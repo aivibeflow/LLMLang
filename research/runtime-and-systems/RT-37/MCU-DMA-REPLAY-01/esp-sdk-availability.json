@@ -1,0 +1,23 @@
+{
+  "profile": "ESP32 DevKitC V4",
+  "required_sdk": {
+    "repository": "https://github.com/espressif/esp-idf",
+    "release": "v5.5.3",
+    "revision": "2c211b236707889e8400c4dc5644dd5c4ee071e0",
+    "configured_IDF_PATH": false,
+    "idf_py_on_PATH": false,
+    "sdk_checkout_or_archive_found": false,
+    "search": "rg --files -uuu /workspace /tmp /opt /home/agent -g idf.py -g idf_tools.py -g 'esp-idf*.tar.*' -g 'esp-idf*.zip' -g esp-idf-version.cmake -g project_description.json",
+    "python_default_environment": {"esptool": false, "idf_component_manager": false}
+  },
+  "observed_toolchain": {
+    "name": "xtensa-esp-elf-gcc",
+    "version": "esp-14.2.0_20251107",
+    "archive_bytes": 176948400,
+    "archive_sha256": "b0065b3b28d2b5d3bf4868f2fda6bc95d6081025583d1c17b286884bead0305d",
+    "vendor_tools_manifest_sha256": "66ebeabd419b4e24d38f513042219e544ca8715b95c6095efa4d3da275a893f3",
+    "application_independent_coordinator": "compiled to Xtensa LX6 windowed ABI relocatable ELF",
+    "application_elf_and_link_map": "unmeasured"
+  },
+  "next_check": "Prepare the exact ESP-IDF checkout with pinned submodules and its Python environment. Compile and link the ESP32 app, then confirm the DMA_ATTR buffer placement in the internal DRAM map."
+}

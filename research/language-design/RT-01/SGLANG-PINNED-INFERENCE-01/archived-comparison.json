@@ -1,0 +1,337 @@
+{
+  "baml": {
+    "all_calls": 10,
+    "all_reply_bytes": 4033,
+    "excluded_deviation_bytes": 405,
+    "generated_minus_strict": {
+      "final": {
+        "by_task": {
+          "held-order-07": 0.0,
+          "held-pin-06": 0.0,
+          "held-rebind-04": 0.0
+        },
+        "draws": 27,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      },
+      "first": {
+        "by_task": {
+          "held-order-07": 0.5,
+          "held-pin-06": 0.5,
+          "held-rebind-04": 0.5
+        },
+        "draws": 27,
+        "max": 0.5,
+        "mean": 0.5,
+        "min": 0.5
+      }
+    },
+    "stop_on_accept": {
+      "generated": {
+        "bytes": 2408,
+        "bytes_per_accept": 401.3333333333333,
+        "final": 6,
+        "first": 6,
+        "replies": 6
+      },
+      "strict": {
+        "bytes": 3628,
+        "bytes_per_accept": 604.6666666666666,
+        "final": 6,
+        "first": 3,
+        "replies": 9
+      }
+    }
+  },
+  "currency_cost_per_accepted_edit": null,
+  "method": "post hoc ordered task resampling, sensitivity only",
+  "outlines": {
+    "costs": {
+      "handwritten": {
+        "accepted": 1,
+        "examined_tokens": 111,
+        "tokens_per_accept": 111.0
+      },
+      "typed": {
+        "accepted": 1,
+        "examined_tokens": 111,
+        "tokens_per_accept": 111.0
+      }
+    },
+    "typed_minus_handwritten_rate": {
+      "by_task": {
+        "held-order-07": 0.0,
+        "held-pin-06": 0.0,
+        "held-rebind-04": 0.0
+      },
+      "draws": 27,
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0
+    }
+  },
+  "sglang": {
+    "acceptance_rate": {
+      "held-order-07": {
+        "fork/free": 0.0,
+        "fork/schema": 0.0,
+        "independent/free": 0.0,
+        "independent/schema": 0.0
+      },
+      "held-pin-06": {
+        "fork/free": 0.0,
+        "fork/schema": 0.0,
+        "independent/free": 0.0,
+        "independent/schema": 0.0
+      },
+      "held-rebind-04": {
+        "fork/free": 0.0,
+        "fork/schema": 0.0,
+        "independent/free": 0.0,
+        "independent/schema": 0.0
+      }
+    },
+    "paired_rate_difference": {
+      "fork/free minus independent/free": {
+        "by_task": {
+          "held-order-07": 0.0,
+          "held-pin-06": 0.0,
+          "held-rebind-04": 0.0
+        },
+        "draws": 27,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      },
+      "fork/schema minus fork/free": {
+        "by_task": {
+          "held-order-07": 0.0,
+          "held-pin-06": 0.0,
+          "held-rebind-04": 0.0
+        },
+        "draws": 27,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      },
+      "fork/schema minus independent/schema": {
+        "by_task": {
+          "held-order-07": 0.0,
+          "held-pin-06": 0.0,
+          "held-rebind-04": 0.0
+        },
+        "draws": 27,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      },
+      "independent/schema minus independent/free": {
+        "by_task": {
+          "held-order-07": 0.0,
+          "held-pin-06": 0.0,
+          "held-rebind-04": 0.0
+        },
+        "draws": 27,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      }
+    },
+    "shorter_than_calibrated_path": {
+      "held-order-07/fork/free/1": 103,
+      "held-order-07/fork/free/2": 103,
+      "held-order-07/fork/schema/1": 103,
+      "held-order-07/fork/schema/2": 103,
+      "held-order-07/independent/free/1": 103,
+      "held-order-07/independent/free/2": 103,
+      "held-order-07/independent/schema/1": 103,
+      "held-order-07/independent/schema/2": 103
+    },
+    "timing": {
+      "37": {
+        "arm_ns": {
+          "fork/free": 42534328823,
+          "fork/schema": 50274633226,
+          "independent/free": 53783981162,
+          "independent/schema": 71689688237
+        },
+        "common_setup_ns": 736708776,
+        "paired_delta_ns_per_task_batch": {
+          "fork/free minus independent/free": {
+            "by_task": {
+              "held-order-07": -10456573460,
+              "held-pin-06": -642506840,
+              "held-rebind-04": -150572039
+            },
+            "draws": 27,
+            "max": -150572039.0,
+            "mean": -3749884113.0,
+            "min": -10456573460.0
+          },
+          "fork/schema minus fork/free": {
+            "by_task": {
+              "held-order-07": 3278690901,
+              "held-pin-06": 3045949899,
+              "held-rebind-04": 1415663603
+            },
+            "draws": 27,
+            "max": 3278690901.0,
+            "mean": 2580101467.6666665,
+            "min": 1415663603.0
+          },
+          "fork/schema minus independent/schema": {
+            "by_task": {
+              "held-order-07": -22377919202,
+              "held-pin-06": -87340644,
+              "held-rebind-04": 1050204835
+            },
+            "draws": 27,
+            "max": 1050204835.0,
+            "mean": -7138351670.333333,
+            "min": -22377919202.0
+          },
+          "independent/schema minus independent/free": {
+            "by_task": {
+              "held-order-07": 15200036643,
+              "held-pin-06": 2490783703,
+              "held-rebind-04": 214886729
+            },
+            "draws": 27,
+            "max": 15200036643.0,
+            "mean": 5968569025.0,
+            "min": 214886729.0
+          }
+        }
+      },
+      "91": {
+        "arm_ns": {
+          "fork/free": 77691135356,
+          "fork/schema": 107143209108,
+          "independent/free": 83933305028,
+          "independent/schema": 92866723394
+        },
+        "common_setup_ns": 2529451394,
+        "paired_delta_ns_per_task_batch": {
+          "fork/free minus independent/free": {
+            "by_task": {
+              "held-order-07": 1828499676,
+              "held-pin-06": -13744754873,
+              "held-rebind-04": 5674085525
+            },
+            "draws": 27,
+            "max": 5674085525.0,
+            "mean": -2080723224.0,
+            "min": -13744754873.0
+          },
+          "fork/schema minus fork/free": {
+            "by_task": {
+              "held-order-07": 7417035523,
+              "held-pin-06": 20423441134,
+              "held-rebind-04": 1611597095
+            },
+            "draws": 27,
+            "max": 20423441134.0,
+            "mean": 9817357917.333334,
+            "min": 1611597095.0
+          },
+          "fork/schema minus independent/schema": {
+            "by_task": {
+              "held-order-07": 2321014913,
+              "held-pin-06": 13208487072,
+              "held-rebind-04": -1253016271
+            },
+            "draws": 27,
+            "max": 13208487072.0,
+            "mean": 4758828571.333333,
+            "min": -1253016271.0
+          },
+          "independent/schema minus independent/free": {
+            "by_task": {
+              "held-order-07": 6924520286,
+              "held-pin-06": -6529800811,
+              "held-rebind-04": 8538698891
+            },
+            "draws": 27,
+            "max": 8538698891.0,
+            "mean": 2977806122.0,
+            "min": -6529800811.0
+          }
+        }
+      }
+    }
+  },
+  "unit": "task including all slots or retries",
+  "xgrammar": {
+    "acceptance_rate": {
+      "held-order-07": {
+        "unconstrained": 0.0,
+        "xgrammar": 0.0
+      },
+      "held-pin-06": {
+        "unconstrained": 0.0,
+        "xgrammar": 0.0
+      },
+      "held-rebind-04": {
+        "unconstrained": 0.0,
+        "xgrammar": 0.0
+      }
+    },
+    "paired_rate_difference": {
+      "xgrammar minus unconstrained": {
+        "by_task": {
+          "held-order-07": 0.0,
+          "held-pin-06": 0.0,
+          "held-rebind-04": 0.0
+        },
+        "draws": 27,
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      }
+    },
+    "shorter_than_calibrated_path": {},
+    "timing": {
+      "37": {
+        "arm_ns": {
+          "unconstrained": 37354326638,
+          "xgrammar": 44117350282
+        },
+        "common_setup_ns": 583135900,
+        "paired_delta_ns_per_task_batch": {
+          "xgrammar minus unconstrained": {
+            "by_task": {
+              "held-order-07": 3869235696,
+              "held-pin-06": 1372128669,
+              "held-rebind-04": 1521659279
+            },
+            "draws": 27,
+            "max": 3869235696.0,
+            "mean": 2254341214.6666665,
+            "min": 1372128669.0
+          }
+        }
+      },
+      "91": {
+        "arm_ns": {
+          "unconstrained": 37540913728,
+          "xgrammar": 45112459339
+        },
+        "common_setup_ns": 838098538,
+        "paired_delta_ns_per_task_batch": {
+          "xgrammar minus unconstrained": {
+            "by_task": {
+              "held-order-07": 3320390011,
+              "held-pin-06": 1888698315,
+              "held-rebind-04": 2362457285
+            },
+            "draws": 27,
+            "max": 3320390011.0,
+            "mean": 2523848537.0,
+            "min": 1888698315.0
+          }
+        }
+      }
+    }
+  }
+}

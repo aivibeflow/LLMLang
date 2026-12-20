@@ -1,0 +1,75 @@
+{
+  "baseline": "ff1295c1769bfe8546c4b63590c9f607349215ee",
+  "python": "3.12.12",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "git": "git version 2.54.0 (Apple Git-157)",
+  "cases": {
+    "identity_focused": {
+      "cwd": "research/PROTOTYPES/DEPENDENCY-GRAPH-01",
+      "args": [
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_identity_lifecycle",
+        "tests.test_semantic_graph"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": "test_context_edit_changes_occurrence_address_without_changing_the_managed_slot (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_context_edit_changes_occurrence_address_without_changing_the_managed_slot) ... ok\ntest_cross_scope_move_requires_continuity_evidence_in_two_models (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_cross_scope_move_requires_continuity_evidence_in_two_models) ... ok\ntest_deletion_and_exact_recreation_expose_the_cost_of_slot_reuse (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_deletion_and_exact_recreation_expose_the_cost_of_slot_reuse) ... ok\ntest_display_alias_and_external_name_have_different_identity_effects (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_display_alias_and_external_name_have_different_identity_effects) ... ok\ntest_equal_values_support_independent_edits_only_with_distinct_selectors (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_equal_values_support_independent_edits_only_with_distinct_selectors) ... ok\ntest_existing_selection_merge_distinguishes_disjoint_and_competing_edits (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_existing_selection_merge_distinguishes_disjoint_and_competing_edits) ... ok\ntest_explicit_split_and_merge_do_not_guess_a_single_successor (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_explicit_split_and_merge_do_not_guess_a_single_successor) ... ok\ntest_ordinal_call_site_keys_misidentify_two_equal_reordered_sites (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_ordinal_call_site_keys_misidentify_two_equal_reordered_sites) ... ok\ntest_stale_conflicting_and_invalid_lineage_fail_closed (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_stale_conflicting_and_invalid_lineage_fail_closed) ... ok\ntest_disjoint_snapshot_changes_merge (tests.test_semantic_graph.SemanticGraphTests.test_disjoint_snapshot_changes_merge) ... ok\ntest_hash_relevant_dependency_changes_dependent_hash (tests.test_semantic_graph.SemanticGraphTests.test_hash_relevant_dependency_changes_dependent_hash) ... ok\ntest_identical_values_deduplicate (tests.test_semantic_graph.SemanticGraphTests.test_identical_values_deduplicate) ... ok\ntest_non_hash_relevant_provenance_does_not_change_value_hash (tests.test_semantic_graph.SemanticGraphTests.test_non_hash_relevant_provenance_does_not_change_value_hash) ... ok\ntest_only_three_of_one_hundred_callers_change (tests.test_semantic_graph.SemanticGraphTests.test_only_three_of_one_hundred_callers_change) ... ok\ntest_rebuilt_dependency_chain_gets_new_hashes (tests.test_semantic_graph.SemanticGraphTests.test_rebuilt_dependency_chain_gets_new_hashes) ... ok\ntest_same_selection_key_conflicts (tests.test_semantic_graph.SemanticGraphTests.test_same_selection_key_conflicts) ... ok\ntest_stored_payload_cannot_be_mutated_through_read (tests.test_semantic_graph.SemanticGraphTests.test_stored_payload_cannot_be_mutated_through_read) ... ok\ntest_transitive_reverse_impact (tests.test_semantic_graph.SemanticGraphTests.test_transitive_reverse_impact) ... ok\ntest_verification_key_changes_with_closure_or_verifier (tests.test_semantic_graph.SemanticGraphTests.test_verification_key_changes_with_closure_or_verifier) ... ok\n\n----------------------------------------------------------------------\nRan 19 tests in 0.003s\n\nOK\n"
+    },
+    "conjunction_benchmark": {
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "args": [
+        "benchmark_rt03_predicate_paths.py"
+      ],
+      "status": 0,
+      "stdout": "Python 3.12.12, SymPy 1.14.0, mpmath 1.3.0\nPlatform: macOS-27.0.1-arm64-arm-64bit; median of 3 runs; backend=dpll2\nvariables assignments truth-table-seconds dpll2-seconds feasible-paths\n8 256 0.000577 0.000762 2\n12 4096 0.011941 0.000716 2\n16 65536 0.245417 0.001133 2\n18 262144 1.039687 0.001317 2\n",
+      "stderr": ""
+    },
+    "json": {
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "args": [
+        "-m",
+        "unittest",
+        "-v",
+        "test_schema_evolution_model"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": "test_adding_defaulted_field_changes_old_wire_semantics_when_default_changes (test_schema_evolution_model.SchemaEvolutionTests.test_adding_defaulted_field_changes_old_wire_semantics_when_default_changes) ... ok\ntest_explicit_false_is_not_affected_by_default_change (test_schema_evolution_model.SchemaEvolutionTests.test_explicit_false_is_not_affected_by_default_change) ... ok\ntest_finite_producer_consumer_policy_product (test_schema_evolution_model.SchemaEvolutionTests.test_finite_producer_consumer_policy_product) ... ok\ntest_four_version_pairs_under_strict_and_permissive_unknown_policy (test_schema_evolution_model.SchemaEvolutionTests.test_four_version_pairs_under_strict_and_permissive_unknown_policy) ... ok\ntest_null_policy_is_independent_of_absent_default (test_schema_evolution_model.SchemaEvolutionTests.test_null_policy_is_independent_of_absent_default) ... ok\ntest_unknown_field_is_not_the_same_as_absent_known_field (test_schema_evolution_model.SchemaEvolutionTests.test_unknown_field_is_not_the_same_as_absent_known_field) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    "fairness": {
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "args": [
+        "-m",
+        "unittest",
+        "-v",
+        "test_scheduler_fairness_model"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": "test_continuously_enabled_task_starvation_violates_weak_and_strong (test_scheduler_fairness_model.SchedulerFairnessTests.test_continuously_enabled_task_starvation_violates_weak_and_strong) ... ok\ntest_intermittently_enabled_starvation_satisfies_weak_not_strong (test_scheduler_fairness_model.SchedulerFairnessTests.test_intermittently_enabled_starvation_satisfies_weak_not_strong) ... ok\ntest_rejects_noncycle_and_illegal_transition (test_scheduler_fairness_model.SchedulerFairnessTests.test_rejects_noncycle_and_illegal_transition) ... ok\ntest_round_robin_bound_for_two_always_runnable_tasks (test_scheduler_fairness_model.SchedulerFairnessTests.test_round_robin_bound_for_two_always_runnable_tasks) ... ok\ntest_starvation_cycles_never_schedule_b (test_scheduler_fairness_model.SchedulerFairnessTests.test_starvation_cycles_never_schedule_b) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+    },
+    "merge": {
+      "cwd": "research/PROTOTYPES/DEPENDENCY-GRAPH-01",
+      "args": [
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_rt24_merge_tree_gate"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": "test_clean_git_merge_can_be_invalid_and_warm_store_masks_the_missing_target (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_clean_git_merge_can_be_invalid_and_warm_store_masks_the_missing_target) ... ok\ntest_clone_reconstruction_and_evidence_replay_at_same_semantics_different_tree (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_clone_reconstruction_and_evidence_replay_at_same_semantics_different_tree) ... ok\ntest_duplicate_value_preserves_two_source_slots_in_the_completeness_comparison (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_duplicate_value_preserves_two_source_slots_in_the_completeness_comparison) ... ok\ntest_explicitly_retaining_the_old_version_reconstructs_the_exact_call (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_explicitly_retaining_the_old_version_reconstructs_the_exact_call) ... ok\ntest_inventory_disagreement_cannot_be_interpreted_as_deletion (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_inventory_disagreement_cannot_be_interpreted_as_deletion) ... ok\ntest_source_comparison_detects_an_omission_shared_by_index_and_payload_audit (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_source_comparison_detects_an_omission_shared_by_index_and_payload_audit) ... ok\ntest_wrong_value_in_a_known_slot_is_detected_even_with_the_same_reverse_edges (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_wrong_value_in_a_known_slot_is_detected_even_with_the_same_reverse_edges) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 3.797s\n\nOK\n"
+    },
+    "orthogonal_oracles": {
+      "cwd": ".",
+      "args": [
+        "oracle.py"
+      ],
+      "status": 0,
+      "stdout": "INDEPENDENT_FAIRNESS_WORDS=21840 LEGAL_CYCLES=138 WEAK_ONLY=114\nINDEPENDENT_GIT_WITNESS=clean-merge-with-missing-declared-source\nINDEPENDENT_SCHEMA_CASES=3456 ACCEPTED=504 REJECTED=2952\n",
+      "stderr": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.748s\n\nOK\n"
+    }
+  }
+}

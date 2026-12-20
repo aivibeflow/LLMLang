@@ -1,0 +1,133 @@
+{
+  "upstream_pins": {
+    "old-upstream": "03dc1db7441bb6c7df56e0b90b32fc7f676e675e",
+    "target-upstream": "e21f480e5eae2b34256d4be8b681c31a937aafaa"
+  },
+  "commit_metadata": {
+    "email": "fixture@example.invalid",
+    "name": "Migration Fixture",
+    "timestamp": "1774000000 +0000"
+  },
+  "old_changes": [
+    {
+      "message": "Old upstream",
+      "changes": {
+        "handoff.md": "Record arrival.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=20\n"
+      }
+    },
+    {
+      "message": "Add handoff instruction",
+      "changes": {"handoff.md": "Record arrival.\nConfirm handoff.\n"}
+    },
+    {
+      "message": "Increase window to thirty minutes",
+      "changes": {"routing.conf": "window_minutes=30\n"}
+    },
+    {
+      "message": "Checkpoint dirty relay note",
+      "changes": {"notes.txt": "Check relay.\nRecord pickup.\n"}
+    }
+  ],
+  "upstream_update": {
+    "message": "Migrate routing units and provider",
+    "changes": {
+      "provider.txt": "relay-2\n",
+      "routing.conf": "window_seconds=1200\n"
+    }
+  },
+  "expected_old_history": [
+    {
+      "message": "Old upstream",
+      "tree": {
+        "handoff.md": "Record arrival.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=20\n"
+      }
+    },
+    {
+      "message": "Add handoff instruction",
+      "tree": {
+        "handoff.md": "Record arrival.\nConfirm handoff.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=20\n"
+      }
+    },
+    {
+      "message": "Increase window to thirty minutes",
+      "tree": {
+        "handoff.md": "Record arrival.\nConfirm handoff.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=30\n"
+      }
+    },
+    {
+      "message": "Checkpoint dirty relay note",
+      "tree": {
+        "handoff.md": "Record arrival.\nConfirm handoff.\n",
+        "notes.txt": "Check relay.\nRecord pickup.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=30\n"
+      }
+    }
+  ],
+  "expected_migrated_history": [
+    {
+      "message": "Old upstream",
+      "tree": {
+        "handoff.md": "Record arrival.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=20\n"
+      }
+    },
+    {
+      "message": "Migrate routing units and provider",
+      "tree": {
+        "handoff.md": "Record arrival.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-2\n",
+        "routing.conf": "window_seconds=1200\n"
+      }
+    },
+    {
+      "message": "Add handoff instruction",
+      "tree": {
+        "handoff.md": "Record arrival.\nConfirm handoff.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-2\n",
+        "routing.conf": "window_seconds=1200\n"
+      }
+    },
+    {
+      "message": "Increase window to thirty minutes",
+      "tree": {
+        "handoff.md": "Record arrival.\nConfirm handoff.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-2\n",
+        "routing.conf": "window_seconds=1800\n"
+      }
+    },
+    {
+      "message": "Checkpoint dirty relay note",
+      "tree": {
+        "handoff.md": "Record arrival.\nConfirm handoff.\n",
+        "notes.txt": "Check relay.\nRecord pickup.\n",
+        "provider.txt": "relay-2\n",
+        "routing.conf": "window_seconds=1800\n"
+      }
+    }
+  ],
+  "intended_edits": {
+    "handoff-instruction": {"path": "handoff.md", "text": "Record arrival.\nConfirm handoff.\n"},
+    "relay-note": {"path": "notes.txt", "text": "Check relay.\nRecord pickup.\n"},
+    "thirty-minute-window": {"path": "routing.conf", "seconds": 1800}
+  },
+  "resolution_bytes": "window_seconds=1800\n",
+  "wrong_resolution_bytes": "window_seconds=1200\n"
+}

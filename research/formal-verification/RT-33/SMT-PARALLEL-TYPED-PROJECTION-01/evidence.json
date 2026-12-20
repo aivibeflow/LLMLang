@@ -1,0 +1,329 @@
+{
+  "engines": {
+    "cvc5": {
+      "args": [
+        "--lang=smt2"
+      ],
+      "controls": {
+        "complete_model_falsifies_no_contract": "false_source_counterexample",
+        "duplicate_source_foreign_job": "receipt_binding_mismatch",
+        "foreign_decoded_witness_with_current_binding": "projection_mismatch",
+        "foreign_projection_receipt": "receipt_binding_mismatch",
+        "incomplete_model": "unsupported_model",
+        "modified_payload_keeps_old_digest": "payload_digest_mismatch",
+        "non_bijective_projection": "invalid_typed_projection"
+      },
+      "matched_admission": {
+        "audit": "checked",
+        "grant": "checked",
+        "grant-recheck": "checked"
+      },
+      "receipts": {
+        "audit": {
+          "binding": {
+            "claim": "audit_requires_grant",
+            "job": "audit",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+            "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+          "source_witness": {
+            "auditWritten": true,
+            "requestGranted": false
+          },
+          "stdout": "sat\n((p true) (q false))\n"
+        },
+        "grant": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true) (q false))\n"
+        },
+        "grant-recheck": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant-recheck",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true) (q false))\n"
+        }
+      },
+      "requests": {
+        "audit": {
+          "binding": {
+            "claim": "audit_requires_grant",
+            "job": "audit",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+            "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "projection": {
+            "p": "auditWritten",
+            "q": "requestGranted"
+          },
+          "source": {
+            "antecedent": "auditWritten",
+            "consequent": "requestGranted",
+            "input_sorts": {
+              "auditWritten": "Bool",
+              "requestGranted": "Bool"
+            }
+          },
+          "wire": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-const p Bool)\n(declare-const q Bool)\n(assert p)\n(assert (not q))\n(check-sat)\n(get-value (p q))\n(exit)\n"
+        },
+        "grant": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "projection": {
+            "p": "requestGranted",
+            "q": "auditWritten"
+          },
+          "source": {
+            "antecedent": "requestGranted",
+            "consequent": "auditWritten",
+            "input_sorts": {
+              "auditWritten": "Bool",
+              "requestGranted": "Bool"
+            }
+          },
+          "wire": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-const p Bool)\n(declare-const q Bool)\n(assert p)\n(assert (not q))\n(check-sat)\n(get-value (p q))\n(exit)\n"
+        },
+        "grant-recheck": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant-recheck",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "projection": {
+            "p": "requestGranted",
+            "q": "auditWritten"
+          },
+          "source": {
+            "antecedent": "requestGranted",
+            "consequent": "auditWritten",
+            "input_sorts": {
+              "auditWritten": "Bool",
+              "requestGranted": "Bool"
+            }
+          },
+          "wire": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-const p Bool)\n(declare-const q Bool)\n(assert p)\n(assert (not q))\n(check-sat)\n(get-value (p q))\n(exit)\n"
+        }
+      },
+      "version": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]",
+      "wire_only_copied_witness_satisfies_audit_counterexample": false
+    },
+    "z3": {
+      "args": [
+        "-in",
+        "-smt2"
+      ],
+      "controls": {
+        "complete_model_falsifies_no_contract": "false_source_counterexample",
+        "duplicate_source_foreign_job": "receipt_binding_mismatch",
+        "foreign_decoded_witness_with_current_binding": "projection_mismatch",
+        "foreign_projection_receipt": "receipt_binding_mismatch",
+        "incomplete_model": "unsupported_model",
+        "modified_payload_keeps_old_digest": "payload_digest_mismatch",
+        "non_bijective_projection": "invalid_typed_projection"
+      },
+      "matched_admission": {
+        "audit": "checked",
+        "grant": "checked",
+        "grant-recheck": "checked"
+      },
+      "receipts": {
+        "audit": {
+          "binding": {
+            "claim": "audit_requires_grant",
+            "job": "audit",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+            "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+          "source_witness": {
+            "auditWritten": true,
+            "requestGranted": false
+          },
+          "stdout": "sat\n((p true)\n (q false))\n"
+        },
+        "grant": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true)\n (q false))\n"
+        },
+        "grant-recheck": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant-recheck",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true)\n (q false))\n"
+        }
+      },
+      "requests": {
+        "audit": {
+          "binding": {
+            "claim": "audit_requires_grant",
+            "job": "audit",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+            "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "projection": {
+            "p": "auditWritten",
+            "q": "requestGranted"
+          },
+          "source": {
+            "antecedent": "auditWritten",
+            "consequent": "requestGranted",
+            "input_sorts": {
+              "auditWritten": "Bool",
+              "requestGranted": "Bool"
+            }
+          },
+          "wire": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-const p Bool)\n(declare-const q Bool)\n(assert p)\n(assert (not q))\n(check-sat)\n(get-value (p q))\n(exit)\n"
+        },
+        "grant": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "projection": {
+            "p": "requestGranted",
+            "q": "auditWritten"
+          },
+          "source": {
+            "antecedent": "requestGranted",
+            "consequent": "auditWritten",
+            "input_sorts": {
+              "auditWritten": "Bool",
+              "requestGranted": "Bool"
+            }
+          },
+          "wire": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-const p Bool)\n(declare-const q Bool)\n(assert p)\n(assert (not q))\n(check-sat)\n(get-value (p q))\n(exit)\n"
+        },
+        "grant-recheck": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant-recheck",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "projection": {
+            "p": "requestGranted",
+            "q": "auditWritten"
+          },
+          "source": {
+            "antecedent": "requestGranted",
+            "consequent": "auditWritten",
+            "input_sorts": {
+              "auditWritten": "Bool",
+              "requestGranted": "Bool"
+            }
+          },
+          "wire": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-const p Bool)\n(declare-const q Bool)\n(assert p)\n(assert (not q))\n(check-sat)\n(get-value (p q))\n(exit)\n"
+        }
+      },
+      "version": "Z3 version 4.13.3 - 64 bit",
+      "wire_only_copied_witness_satisfies_audit_counterexample": false
+    }
+  },
+  "fixture_sha256": "84382ad9e4a26d896d247dbc6e7a869cc7d2d71dc11cf3f6c6fac2e1d98c5e1f",
+  "logic": "QF_UF",
+  "python": "3.12.14",
+  "valuations_per_source": 4
+}

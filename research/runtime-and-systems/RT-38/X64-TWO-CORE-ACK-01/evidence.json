@@ -1,0 +1,434 @@
+{
+  "cases": {
+    "ack-before-completion": {
+      "buckets": {
+        "match=false,sense=false": {
+          "count": 1,
+          "witness": [
+            "payload",
+            "flag",
+            "observe-flag",
+            "read-payload",
+            "arrive-1",
+            "arrive-0",
+            "reuse",
+            "sense",
+            "completion"
+          ]
+        },
+        "match=false,sense=true": {
+          "count": 4,
+          "witness": [
+            "payload",
+            "flag",
+            "arrive-0",
+            "observe-flag",
+            "read-payload",
+            "arrive-1",
+            "sense",
+            "reuse",
+            "completion"
+          ]
+        },
+        "match=true,sense=true": {
+          "count": 4,
+          "witness": [
+            "payload",
+            "flag",
+            "arrive-0",
+            "observe-flag",
+            "read-payload",
+            "arrive-1",
+            "sense",
+            "completion",
+            "reuse"
+          ]
+        }
+      },
+      "projected_traces": 9,
+      "reachable_state_trace_pairs": 83
+    },
+    "correct": {
+      "buckets": {
+        "match=true,sense=false": {
+          "count": 1,
+          "witness": [
+            "payload",
+            "flag",
+            "observe-flag",
+            "read-payload",
+            "completion",
+            "arrive-1",
+            "arrive-0",
+            "reuse",
+            "sense"
+          ]
+        },
+        "match=true,sense=true": {
+          "count": 5,
+          "witness": [
+            "payload",
+            "flag",
+            "arrive-0",
+            "observe-flag",
+            "read-payload",
+            "completion",
+            "arrive-1",
+            "sense",
+            "reuse"
+          ]
+        }
+      },
+      "projected_traces": 6,
+      "reachable_state_trace_pairs": 67
+    },
+    "lost-remote": {
+      "buckets": {
+        "blocked": {
+          "count": 1,
+          "witness": [
+            "payload",
+            "flag",
+            "arrive-0"
+          ]
+        }
+      },
+      "projected_traces": 1,
+      "reachable_state_trace_pairs": 7
+    },
+    "lost-remote-and-omit-wait": {
+      "buckets": {
+        "match=false,sense=false": {
+          "count": 1,
+          "witness": [
+            "payload",
+            "flag",
+            "arrive-0",
+            "reuse"
+          ]
+        }
+      },
+      "projected_traces": 1,
+      "reachable_state_trace_pairs": 8
+    },
+    "omit-sender-wait": {
+      "buckets": {
+        "match=false,sense=false": {
+          "count": 6,
+          "witness": [
+            "payload",
+            "flag",
+            "arrive-0",
+            "observe-flag",
+            "read-payload",
+            "reuse",
+            "completion",
+            "arrive-1",
+            "sense"
+          ]
+        },
+        "match=true,sense=false": {
+          "count": 9,
+          "witness": [
+            "payload",
+            "flag",
+            "arrive-0",
+            "observe-flag",
+            "read-payload",
+            "completion",
+            "arrive-1",
+            "reuse",
+            "sense"
+          ]
+        },
+        "match=true,sense=true": {
+          "count": 5,
+          "witness": [
+            "payload",
+            "flag",
+            "arrive-0",
+            "observe-flag",
+            "read-payload",
+            "completion",
+            "arrive-1",
+            "sense",
+            "reuse"
+          ]
+        }
+      },
+      "projected_traces": 20,
+      "reachable_state_trace_pairs": 138
+    },
+    "publish-flag-first": {
+      "buckets": {
+        "match=false,sense=false": {
+          "count": 3,
+          "witness": [
+            "flag",
+            "observe-flag",
+            "read-payload",
+            "completion",
+            "arrive-1",
+            "payload",
+            "arrive-0",
+            "reuse",
+            "sense"
+          ]
+        },
+        "match=false,sense=true": {
+          "count": 6,
+          "witness": [
+            "flag",
+            "observe-flag",
+            "read-payload",
+            "completion",
+            "arrive-1",
+            "payload",
+            "arrive-0",
+            "sense",
+            "reuse"
+          ]
+        },
+        "match=true,sense=false": {
+          "count": 2,
+          "witness": [
+            "flag",
+            "observe-flag",
+            "payload",
+            "read-payload",
+            "completion",
+            "arrive-1",
+            "arrive-0",
+            "reuse",
+            "sense"
+          ]
+        },
+        "match=true,sense=true": {
+          "count": 9,
+          "witness": [
+            "flag",
+            "observe-flag",
+            "payload",
+            "arrive-0",
+            "read-payload",
+            "completion",
+            "arrive-1",
+            "sense",
+            "reuse"
+          ]
+        }
+      },
+      "projected_traces": 20,
+      "reachable_state_trace_pairs": 194
+    }
+  },
+  "conditional_lean": {
+    "axiom_reports": [
+      "'publishedPayloadBeforeRead' depends on axioms: [propext, Quot.sound]",
+      "'remoteCompletionBeforeReuse' depends on axioms: [propext, Quot.sound]",
+      "'forwardedSenseExample' does not depend on any axioms"
+    ],
+    "input_sha256": "4de7cdf6ef40da7bc461309d0a03587417a25a111ac218cfdcbbcc9825206601",
+    "tool_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "tool_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  },
+  "llmlang_base": "03bcf0f08fd191f2eb0a2ce35d9a08c858637fa3",
+  "prior_inputs": {
+    "draft/adr/052-ownership-and-memory-model.md": "63faa948ea80a078b2b04f5ae7fc8d25f637273f575fe10fffcde3fcf63d9ebd",
+    "research/runtime-and-systems/RT-38/SCOPED-SMP-DMA-REUSE-01/Reuse.lean": "526c595bf36708e863d718f65e467c41ae993db062bb94a5ae951493f2faa181",
+    "research/runtime-and-systems/RT-38/SEL4-X64-PC99-PAGE-WALK-01/evidence.json": "610e0e7a43da6da4953f79d5b25e0403fb4df8f36d393dd0410d2fdedaa8dc12"
+  },
+  "programs": {
+    "ack-before-completion": [
+      [
+        "write-payload",
+        "write-flag",
+        "arrive",
+        "wait",
+        "reuse"
+      ],
+      [
+        "observe-flag",
+        "read-payload",
+        "arrive",
+        "wait",
+        "complete"
+      ]
+    ],
+    "correct": [
+      [
+        "write-payload",
+        "write-flag",
+        "arrive",
+        "wait",
+        "reuse"
+      ],
+      [
+        "observe-flag",
+        "read-payload",
+        "complete",
+        "arrive",
+        "wait"
+      ]
+    ],
+    "lost-remote": [
+      [
+        "write-payload",
+        "write-flag",
+        "arrive",
+        "wait",
+        "reuse"
+      ],
+      []
+    ],
+    "lost-remote-and-omit-wait": [
+      [
+        "write-payload",
+        "write-flag",
+        "arrive",
+        "reuse"
+      ],
+      []
+    ],
+    "omit-sender-wait": [
+      [
+        "write-payload",
+        "write-flag",
+        "arrive",
+        "reuse"
+      ],
+      [
+        "observe-flag",
+        "read-payload",
+        "complete",
+        "arrive",
+        "wait"
+      ]
+    ],
+    "publish-flag-first": [
+      [
+        "write-flag",
+        "write-payload",
+        "arrive",
+        "wait",
+        "reuse"
+      ],
+      [
+        "observe-flag",
+        "read-payload",
+        "complete",
+        "arrive",
+        "wait"
+      ]
+    ]
+  },
+  "python": "3.12.14",
+  "upstream_source": {
+    "apic_barriers": {
+      "include/arch/x86/arch/kernel/x2apic.h": "asm volatile(\"mfence\" ::: \"memory\")",
+      "include/arch/x86/arch/kernel/xapic.h": "asm volatile(\"\" ::: \"memory\")"
+    },
+    "files": {
+      "include/arch/x86/arch/64/mode/kernel/tlb.h": {
+        "git_blob": "ebab4fabf0f4b2cd55beee558e3330fb79e95ef0",
+        "sha256": "e3b62d14c8e60a81340ea395b41e8d77c953fe573aa9a9eab391e4e7a9bb2173"
+      },
+      "include/arch/x86/arch/kernel/x2apic.h": {
+        "git_blob": "3d517c2e73e8e0d7a929f88a5355a4c0f1c36ad3",
+        "sha256": "74ff7cbe8ac126310d72e79feb59ed8d344c9ac3ce04d1f6b7ac2ed8aff7646a"
+      },
+      "include/arch/x86/arch/kernel/xapic.h": {
+        "git_blob": "2be88896e6338a56e7b8004bbcafbb2b58333e65",
+        "sha256": "7767a08a204c64ec1650940f289bb1e556e406c220856a20e91631003a767c86"
+      },
+      "include/smp/lock.h": {
+        "git_blob": "5347f2f9a43fb224d40654debd1adf2f452b048d",
+        "sha256": "b3288696061a04d18c9d75f3f5533aca2cf964a85de1ec65df32c8b5f0d825df"
+      },
+      "src/arch/x86/64/smp/ipi.c": {
+        "git_blob": "b5101455f6c99d1dc8f1aedb58719fba3249c3d5",
+        "sha256": "3341e2423cf1a303bc9f392ccbbcfcae356b825466136a95b8c6fc8fcc93ba4b"
+      },
+      "src/arch/x86/smp/ipi.c": {
+        "git_blob": "b67248941cc300f20cce16713c67ac63d43ff395",
+        "sha256": "12b40a32921e1f71ddbd1e656a283d1560263647435d7689ee5dfa27ca3d1573"
+      },
+      "src/smp/ipi.c": {
+        "git_blob": "b79610e797c4f1aaff67f3f9e1f476ae9939f533",
+        "sha256": "0fa259e0951ee0fc82605f0e7475b60c995276482b11b6edebfbf4f95513bc5b"
+      }
+    },
+    "ordered_source_markers": {
+      "blocking_dispatch": {
+        "markers": {
+          "init_ipi_args(": 141,
+          "ipi_send_mask(": 145,
+          "ipi_wait();": 146
+        },
+        "source": "src/smp/ipi.c"
+      },
+      "complete_before_join": {
+        "markers": {
+          ".ipi = 0": 63,
+          "Mode_handleRemoteCall(": 59,
+          "clh_is_ipi_pending(": 18,
+          "ipi_wait();": 64
+        },
+        "source": "src/arch/x86/smp/ipi.c"
+      },
+      "dispatch_profiles": {
+        "markers": {
+          "#else": 116,
+          "#ifdef CONFIG_USE_LOGICAL_IDS": 114,
+          "generic_ipi_send_mask(": 117,
+          "x86_ipi_send_mask(": 115
+        },
+        "source": "src/arch/x86/smp/ipi.c"
+      },
+      "flag_observe": {
+        "markers": {
+          "__ATOMIC_ACQUIRE": 56,
+          "__atomic_load_n(": 56
+        },
+        "source": "include/smp/lock.h"
+      },
+      "local_then_remote": {
+        "markers": {
+          "doRemoteInvalidatePCID(": 32,
+          "invalidateLocalPCID(": 31
+        },
+        "source": "include/arch/x86/arch/64/mode/kernel/tlb.h"
+      },
+      "pcid_dispatch": {
+        "markers": {
+          "case IpiRemoteCall_InvalidatePCID:": 16,
+          "invalidateLocalPCID(": 17
+        },
+        "source": "src/arch/x86/64/smp/ipi.c"
+      },
+      "publish_flag": {
+        "markers": {
+          "IPI_MEM_BARRIER;": 185,
+          "__ATOMIC_RELEASE": 173,
+          "__atomic_store_n(": 173,
+          "if (nr_target_cores > 0)": 183,
+          "ipi_send_target(": 187
+        },
+        "source": "src/smp/ipi.c"
+      },
+      "sense_barrier": {
+        "markers": {
+          "__ATOMIC_ACQUIRE": 97,
+          "__ATOMIC_ACQ_REL": 89,
+          "__ATOMIC_RELEASE": 92,
+          "__atomic_fetch_add(": 89,
+          "ipi->globalsense": 86,
+          "ipi->globalsense++": 91,
+          "while (localsense == ipi->globalsense)": 96
+        },
+        "source": "src/smp/ipi.c"
+      }
+    },
+    "revision": "62e345c240a15671484530b4e6e069ce266c28d7"
+  }
+}

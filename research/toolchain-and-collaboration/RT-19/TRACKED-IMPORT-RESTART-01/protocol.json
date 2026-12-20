@@ -1,0 +1,25 @@
+{
+  "study": "toolchain-workspace-recovery/c3",
+  "experiment": "TRACKED-IMPORT-RESTART-01",
+  "baseline": "4c68f734ce46ed8c4e7f8761e33cede5190d83d8",
+  "server_build_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "mcp_sdk": "1.29.0",
+  "criterion": "Run the same authorized edits and failures through the persistent API and an independent MCP client. Compare source, SPG, dependencies, permissions, Git and filesystem state after restart, including competing workspaces and external edits.",
+  "question": "Does an authorized replacement of an actually imported Git-tracked package change remembered source or dependency pins after a persistent Toolchain restart, and can an independent MCP stdio client and the direct HTTP API distinguish the persisted snapshot from explicit fresh import?",
+  "matrix": {
+    "fixture_numbers": [37, 91],
+    "store": ["sqlite"],
+    "frontends": ["direct bundled HTTP API", "independent MCP Python SDK through bundled stdio-to-HTTP bridge"]
+  },
+  "workload": [
+    "Author and verify two valid consumer and two valid dependency releases in a disposable publisher. Preserve raw canonical source, exact hashes and dependency versions.",
+    "Create two Git commits in a disposable repository containing the actual imported package and dependency exports. Record tracked Git objects, filesystem bytes and modes. Check out the old commit.",
+    "Import the tracked old versions into a new persistent daemon, open two workspaces on that snapshot and apply a valid edit to only one. Compare working tree state before and after operations.",
+    "Stop the consumer daemon cleanly. Check out the new external commit at the same package paths, then restart on the same persistent state.",
+    "Read the old immutable snapshot and both workspaces, refuse a fresh stale-revision request, and explicitly import the new tracked dependency and package. Verify all exact old and new source and manifest pin identities, and compare exported and Git object bytes, working-tree state and passive daemon endpoint mode."
+  ],
+  "expected": "Clean restart preserves old imported and edited state and exact dependency pins. An explicit import of the new checkout creates an independently resolvable version; it does not rebase either old workspace. A stale request has no semantic or external Git effect. Routes agree on identical author inputs.",
+  "falsifier": "Any remembered source or pin changes with the external checkout or on restart; the applied edit leaks to the sibling; stale revision is applied; fresh ordinary import is unable to distinguish valid versions; filesystem or Git state changes due to daemon actions; the direct and independent routes differ in any checked semantic or persistence value.",
+  "scope_limits": ["One authorized local principal and read-only/passive permission observations", "Clean restart and an external Git checkout, with no concurrent publication or crash injection", "Bundled bridge is production adapter; the independent client speaks stdio, while native daemon ingress is HTTP"]
+}

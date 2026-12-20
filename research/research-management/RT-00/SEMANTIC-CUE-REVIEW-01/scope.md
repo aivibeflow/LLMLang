@@ -1,0 +1,6 @@
+# RT-00-SEMANTIC-CUE-REVIEW-01 scope
+
+- Registry `corpus-reconciliation/c4`. Baseline `bd87b16ad9690f912fdb02d22f63f78a082d2fdb`.
+- Reconstruct the last 32 strong-cue pair identities independently from the original queue and three earlier adjudications. Bind all endpoint source markers and record changes at the current pin. A missing, extra, duplicate, or unbound row falsifies the reconciliation.
+- Check semantic relationships beyond the original text cue. Review the unbound first-party source blocks outside the prior research-management census against their complete statements. Adjudicate apparent cross-document disagreements by comparing the subject, profile, observation, and time at pinned source. Compare selected old and new claims with the underlying observation or accepted status where these are locally accessible. An incompatible same-subject claim, unsupported implication, or uncovered row must be recorded.
+- Distinguish a broken link, candidate procedure, archived state, and contradiction. A finite audit says nothing about corpus-wide completeness. Keep c5 open for outstanding discrepancy inventory, source access, upstream and coverage gaps. No network or specification changes.

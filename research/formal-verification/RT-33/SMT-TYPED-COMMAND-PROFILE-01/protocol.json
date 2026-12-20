@@ -1,0 +1,24 @@
+{
+  "id": "SMT-TYPED-COMMAND-PROFILE-01",
+  "study": "smt-32-37-integration",
+  "criterion": "c3",
+  "baseline": "6b5302ce55425fd1a172938040e2d907486f6428",
+  "question": "Does a deliberately restricted typed command profile round-trip its exact SMT-LIB wire and negotiate capabilities and evidence before solver dispatch?",
+  "profile": "QF_UF with exactly two Boolean scalar symbols, previous declarations, ordered disjunctive literal clauses, and signed Boolean unit assumptions. Capability and evidence negotiation on a separate typed envelope. No unrecognized or variadic extension.",
+  "commands": ["bool", "clause", "check", "values", "push", "pop"],
+  "evidence": "Only status plus a complete requested Boolean valuation, independently checked. Solver UNSAT is advisory. Requiring a checked refutation fails before dispatch.",
+  "oracle": "Independently enumerate the four named truth assignments at each check, filter by literal assumptions and live clauses and check exact model output when the roster has exactly one surviving valuation.",
+  "subjects": [
+    {"id":"assumptions", "symbols":["p","q"], "base_clauses":[["!p","q"]], "trace":[["check","p","!q"],["check","p","q"],["values","p","q"],["check","!p","!q"],["values","p","q"]]},
+    {"id":"frames", "symbols":["p","q"], "base_clauses":[["!p","q"]], "trace":[["check","p","q"],["push"],["clause","!q"],["check","p"],["pop"],["check","p","q"],["values","p","q"]]}
+  ],
+  "budgets": "Independent UTF-8 wire byte and typed command count ceilings, checked before execution. Exact bound must admit and one below must fail. Fixed five-second subprocess timeout. No intentional in-flight cancellation or solver memory-limit test.",
+  "refusals": [
+    "Unknown typed profile, checked-refutation request and excess wire/command budgets",
+    "Unsupported reset, extra SMT-LIB option and unsupported integer sort",
+    "Unknown assumption symbol, malformed assumption literal and pop underflow",
+    "Model request after context change and duplicate model symbol"
+  ],
+  "falsifier": "Any rejected probe dispatches, either solver diverges from the independent Boolean enumeration, returned requested valuation differs, exact-bound limit is refused, or export/import disagrees on an admitted byte representation.",
+  "limits": "Prototype command profile and local limits only. No production API, arbitrary SMT-LIB, learned-state sharing, in-flight scheduling, or separately certified UNSAT proof."
+}

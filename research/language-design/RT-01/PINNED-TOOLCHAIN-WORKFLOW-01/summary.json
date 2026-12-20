@@ -1,0 +1,472 @@
+{
+  "control_counts": {
+    "development": {
+      "accepted": 4,
+      "verification-refused": 4
+    },
+    "heldout": {
+      "accepted": 8
+    }
+  },
+  "development": {
+    "arms": {
+      "semantic/generic": {
+        "counts": {
+          "actual_native_forward_positions": 238,
+          "final_accepted": 0,
+          "first_accepted": 0,
+          "independent_evaluator_ns": 0,
+          "masked_tokens": 18,
+          "model_ns": 5338484964,
+          "native_forward_ns": 4846370234,
+          "recovered": 0,
+          "repairs": 2,
+          "selected_tokens": 20,
+          "solver/toolchain_ns": 8536317121,
+          "tasks": 2,
+          "witness_feedbacks": 0,
+          "workflow_ns": 13874802085,
+          "workflow_seconds_per_accepted": null
+        },
+        "final_dispositions": {
+          "verification-refused": 2
+        },
+        "first_dispositions": {
+          "verification-refused": 2
+        }
+      },
+      "semantic/witness": {
+        "counts": {
+          "actual_native_forward_positions": 275,
+          "final_accepted": 0,
+          "first_accepted": 0,
+          "independent_evaluator_ns": 0,
+          "masked_tokens": 18,
+          "model_ns": 6196596170,
+          "native_forward_ns": 5629536843,
+          "recovered": 0,
+          "repairs": 2,
+          "selected_tokens": 20,
+          "solver/toolchain_ns": 7657656170,
+          "tasks": 2,
+          "witness_feedbacks": 2,
+          "workflow_ns": 13854252340,
+          "workflow_seconds_per_accepted": null
+        },
+        "final_dispositions": {
+          "verification-refused": 2
+        },
+        "first_dispositions": {
+          "verification-refused": 2
+        }
+      },
+      "text/generic": {
+        "counts": {
+          "actual_native_forward_positions": 238,
+          "final_accepted": 0,
+          "first_accepted": 0,
+          "independent_evaluator_ns": 0,
+          "masked_tokens": 18,
+          "model_ns": 5091773652,
+          "native_forward_ns": 4621458742,
+          "recovered": 0,
+          "repairs": 2,
+          "selected_tokens": 20,
+          "solver/toolchain_ns": 7691595102,
+          "tasks": 2,
+          "witness_feedbacks": 0,
+          "workflow_ns": 12783368754,
+          "workflow_seconds_per_accepted": null
+        },
+        "final_dispositions": {
+          "verification-refused": 2
+        },
+        "first_dispositions": {
+          "verification-refused": 2
+        }
+      },
+      "text/witness": {
+        "counts": {
+          "actual_native_forward_positions": 275,
+          "final_accepted": 0,
+          "first_accepted": 0,
+          "independent_evaluator_ns": 0,
+          "masked_tokens": 18,
+          "model_ns": 5987503346,
+          "native_forward_ns": 5367057528,
+          "recovered": 0,
+          "repairs": 2,
+          "selected_tokens": 20,
+          "solver/toolchain_ns": 7470530578,
+          "tasks": 2,
+          "witness_feedbacks": 2,
+          "workflow_ns": 13458033924,
+          "workflow_seconds_per_accepted": null
+        },
+        "final_dispositions": {
+          "verification-refused": 2
+        },
+        "first_dispositions": {
+          "verification-refused": 2
+        }
+      }
+    },
+    "pairs": {
+      "semantic/witness minus semantic/generic": {
+        "final_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "t01": 0,
+            "t02": 0
+          },
+          "resample_draws": 4,
+          "right_minus_left": 0.0
+        },
+        "first_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "t01": 0,
+            "t02": 0
+          },
+          "resample_draws": 4,
+          "right_minus_left": 0.0
+        }
+      },
+      "text/generic minus semantic/generic": {
+        "final_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "t01": 0,
+            "t02": 0
+          },
+          "resample_draws": 4,
+          "right_minus_left": 0.0
+        },
+        "first_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "t01": 0,
+            "t02": 0
+          },
+          "resample_draws": 4,
+          "right_minus_left": 0.0
+        }
+      },
+      "text/witness minus semantic/witness": {
+        "final_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "t01": 0,
+            "t02": 0
+          },
+          "resample_draws": 4,
+          "right_minus_left": 0.0
+        },
+        "first_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "t01": 0,
+            "t02": 0
+          },
+          "resample_draws": 4,
+          "right_minus_left": 0.0
+        }
+      },
+      "text/witness minus text/generic": {
+        "final_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "t01": 0,
+            "t02": 0
+          },
+          "resample_draws": 4,
+          "right_minus_left": 0.0
+        },
+        "first_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "t01": 0,
+            "t02": 0
+          },
+          "resample_draws": 4,
+          "right_minus_left": 0.0
+        }
+      }
+    },
+    "repair_changed_from_first": [
+      [
+        "t02",
+        "semantic",
+        "generic"
+      ],
+      [
+        "t02",
+        "semantic",
+        "witness"
+      ],
+      [
+        "t02",
+        "text",
+        "generic"
+      ],
+      [
+        "t02",
+        "text",
+        "witness"
+      ]
+    ],
+    "witness_changed_repair": []
+  },
+  "heldout": {
+    "arms": {
+      "semantic/generic": {
+        "counts": {
+          "actual_native_forward_positions": 484,
+          "final_accepted": 0,
+          "first_accepted": 0,
+          "independent_evaluator_ns": 0,
+          "masked_tokens": 28,
+          "model_ns": 10727239161,
+          "native_forward_ns": 9709067013,
+          "recovered": 0,
+          "repairs": 4,
+          "selected_tokens": 32,
+          "solver/toolchain_ns": 15631331229,
+          "tasks": 4,
+          "witness_feedbacks": 0,
+          "workflow_ns": 26358570390,
+          "workflow_seconds_per_accepted": null
+        },
+        "final_dispositions": {
+          "verification-refused": 4
+        },
+        "first_dispositions": {
+          "verification-refused": 4
+        }
+      },
+      "semantic/witness": {
+        "counts": {
+          "actual_native_forward_positions": 554,
+          "final_accepted": 0,
+          "first_accepted": 0,
+          "independent_evaluator_ns": 0,
+          "masked_tokens": 28,
+          "model_ns": 11889642029,
+          "native_forward_ns": 10751552772,
+          "recovered": 0,
+          "repairs": 4,
+          "selected_tokens": 32,
+          "solver/toolchain_ns": 16136351430,
+          "tasks": 4,
+          "witness_feedbacks": 4,
+          "workflow_ns": 28025993459,
+          "workflow_seconds_per_accepted": null
+        },
+        "final_dispositions": {
+          "verification-refused": 4
+        },
+        "first_dispositions": {
+          "verification-refused": 4
+        }
+      },
+      "text/generic": {
+        "counts": {
+          "actual_native_forward_positions": 484,
+          "final_accepted": 0,
+          "first_accepted": 0,
+          "independent_evaluator_ns": 0,
+          "masked_tokens": 28,
+          "model_ns": 10342744193,
+          "native_forward_ns": 9281469685,
+          "recovered": 0,
+          "repairs": 4,
+          "selected_tokens": 32,
+          "solver/toolchain_ns": 15650084335,
+          "tasks": 4,
+          "witness_feedbacks": 0,
+          "workflow_ns": 25992828528,
+          "workflow_seconds_per_accepted": null
+        },
+        "final_dispositions": {
+          "verification-refused": 4
+        },
+        "first_dispositions": {
+          "verification-refused": 4
+        }
+      },
+      "text/witness": {
+        "counts": {
+          "actual_native_forward_positions": 554,
+          "final_accepted": 0,
+          "first_accepted": 0,
+          "independent_evaluator_ns": 0,
+          "masked_tokens": 28,
+          "model_ns": 11777256916,
+          "native_forward_ns": 10611470142,
+          "recovered": 0,
+          "repairs": 4,
+          "selected_tokens": 32,
+          "solver/toolchain_ns": 15029100642,
+          "tasks": 4,
+          "witness_feedbacks": 4,
+          "workflow_ns": 26806357558,
+          "workflow_seconds_per_accepted": null
+        },
+        "final_dispositions": {
+          "verification-refused": 4
+        },
+        "first_dispositions": {
+          "verification-refused": 4
+        }
+      }
+    },
+    "pairs": {
+      "semantic/witness minus semantic/generic": {
+        "final_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "handling": 0,
+            "packaging": 0,
+            "summer": 0,
+            "weekend": 0
+          },
+          "resample_draws": 256,
+          "right_minus_left": 0.0
+        },
+        "first_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "handling": 0,
+            "packaging": 0,
+            "summer": 0,
+            "weekend": 0
+          },
+          "resample_draws": 256,
+          "right_minus_left": 0.0
+        }
+      },
+      "text/generic minus semantic/generic": {
+        "final_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "handling": 0,
+            "packaging": 0,
+            "summer": 0,
+            "weekend": 0
+          },
+          "resample_draws": 256,
+          "right_minus_left": 0.0
+        },
+        "first_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "handling": 0,
+            "packaging": 0,
+            "summer": 0,
+            "weekend": 0
+          },
+          "resample_draws": 256,
+          "right_minus_left": 0.0
+        }
+      },
+      "text/witness minus semantic/witness": {
+        "final_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "handling": 0,
+            "packaging": 0,
+            "summer": 0,
+            "weekend": 0
+          },
+          "resample_draws": 256,
+          "right_minus_left": 0.0
+        },
+        "first_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "handling": 0,
+            "packaging": 0,
+            "summer": 0,
+            "weekend": 0
+          },
+          "resample_draws": 256,
+          "right_minus_left": 0.0
+        }
+      },
+      "text/witness minus text/generic": {
+        "final_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "handling": 0,
+            "packaging": 0,
+            "summer": 0,
+            "weekend": 0
+          },
+          "resample_draws": 256,
+          "right_minus_left": 0.0
+        },
+        "first_result": {
+          "empirical_min_max": [
+            0.0,
+            0.0
+          ],
+          "per_task": {
+            "handling": 0,
+            "packaging": 0,
+            "summer": 0,
+            "weekend": 0
+          },
+          "resample_draws": 256,
+          "right_minus_left": 0.0
+        }
+      }
+    },
+    "repair_changed_from_first": [],
+    "witness_changed_repair": []
+  }
+}

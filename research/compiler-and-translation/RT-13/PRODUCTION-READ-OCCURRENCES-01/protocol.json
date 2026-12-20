@@ -1,0 +1,22 @@
+{
+  "id": "RT13-PRODUCTION-READ-OCCURRENCES-01",
+  "criterion": "optimization-preservation/c2",
+  "baseline": "4f0908b796ada99484305135f31e53498825a714",
+  "related": "research/compiler-and-translation/RT-13/RT-13-GRAPH-OCCURRENCE-PRESERVATION-2026-11-25.md",
+  "architecture": ["ADR-016", "ADR-020", "ADR-082"],
+  "question": "Do two identical effectful read expressions retain separate runtime occurrences when the ordinary Toolchain selects a single exact read provider and builds at O0 and O3?",
+  "domain": {"before": [0, 1, 2], "after": [0, 1, 2], "mode": [0, 1, 2]},
+  "modes": ["read twice without write", "write replacement between reads", "write replacement then restore between reads"],
+  "variants": ["reference with two syntactic read calls", "node-only control returning the first read for the second occurrence", "logical state-key control skipping the second read if the logical cell equals its first observation"],
+  "observations": ["both returned words", "final cell word", "ordered read/write journal"],
+  "criteria": [
+    "Compare exact stored sources and caller provider pins, independently count same-argument source occurrences and bind each to the selected generated Rust route and ELF export.",
+    "Execute all 27 cases for each of the three variants in ordinary O0 and O3 C-shared artifacts using an independent full-order oracle.",
+    "As a detached check, distinguish every control in the exact finite outcome model. Keep formal/source/machine boundaries separate."
+  ],
+  "falsifiers": [
+    "Reference loses a read or obtains a wrong value or cell, O0/O3 differ in the full observation, source occurrences are attributed to different providers, or a stronger claimed correspondence has no machine-checked bridge.",
+    "For each optimization, node-only control must disagree with six scalar pairs and with every ordered journal; logical state-key control must agree in every returned pair and final cell but disagree with 21 journals."
+  ],
+  "assumptions": "Single caller thread, scoped local C fixture resets state before each call, no volatile memory model claims, no actual protection, independent bounded observation only. Two CI-required algorithm proofs do not transfer to the new machine artifact."
+}

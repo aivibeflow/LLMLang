@@ -1,0 +1,481 @@
+{
+  "baseline": "ef8dd373c13216569ab910e8aab776897324e63c",
+  "cc": "cc (Debian 14.2.0-19) 14.2.0",
+  "controls": {
+    "dependency_only": {
+      "code": "accepted_edit_only",
+      "dependencies": {
+        "rt20_branch_provider": "2"
+      },
+      "edges": [
+        {
+          "callee": "08fe090c0c14f0f5dd8c56c9df16610af23a49b05e37a04f896d7f3d8a2a13e7",
+          "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        {
+          "callee": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+          "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ],
+      "revision_after": 1,
+      "revision_before": 0
+    },
+    "joined_value": {
+      "code": "ValidationFailed",
+      "message": "call_bound requires a local bound method value",
+      "revision": 0,
+      "workspace_and_graph_unchanged": true
+    }
+  },
+  "inputs": {
+    "bodies_sha256": "c141bbac7e87e3b3e0157e0f4f533bf8a9fa264585fd0e493bde3823edc3d35b",
+    "observer_sha256": "df8345ac609eac99b453d55a1266e27db9a659baf9fcfb9e2e2f9bcfba493b75"
+  },
+  "prior_snapshot_rechecked": true,
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "versions": [
+    {
+      "consumer": {
+        "call_specific_runs": [],
+        "caller": {
+          "arch": "x86_64",
+          "canonicalBody": "{ let entry = Record_cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3 { value : 5i64 } ; if choice < 0i64 { let read = bind_method (& entry , \"read_left\") ; call_bound (read) } else { let read = bind_method (& entry , \"read_right\") ; call_bound (read) } }",
+          "functionSignatureHash": "3caf74cea7a8dade87791c50d789ee2341a4b79f44edac62a5da7aa5090433a0",
+          "implHash": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+          "os": "linux",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "graph_edges": [
+          {
+            "callee": "07e2faafd33b18c8d7a714d1e33c6b1978391a99e6e432339e07d72417332b29",
+            "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          {
+            "callee": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+            "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          }
+        ],
+        "manifest": {
+          "dependencies": {
+            "rt20_branch_provider": "1"
+          },
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "obligations": [
+          {
+            "calleeImplHash": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+            "callerImplHash": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+            "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligationHash": "afd711021ac3351f8f3f745966ab06ca018652e7876becfd09ac8b6ca13deeb6",
+            "verificationContextHash": "04a9ec04bcf79d8145f9a2dcbd1d3cebf7cb9f80dcdf39869d14d9bf72787895"
+          },
+          {
+            "calleeImplHash": "07e2faafd33b18c8d7a714d1e33c6b1978391a99e6e432339e07d72417332b29",
+            "callerImplHash": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+            "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligationHash": "ca958a1613c8501964e62e55a1d1f45cb102b23bac22867b7e0f8351c2c6718f",
+            "verificationContextHash": "4bc682d497ea2f370c46b7c7aa680c85e4ffa0115b7d0b378b56ad1093d4e09c"
+          }
+        ],
+        "resource_canonical_body": "{ let entry = Record_cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3 { value : 5i64 } ; if choice < 0i64 { let read = bind_method (& entry , \"read_left\") ; call_bound (read) } else { let read = bind_method (& entry , \"read_right\") ; call_bound (read) } }",
+        "resource_outgoing_ids": [
+          "07e2faafd33b18c8d7a714d1e33c6b1978391a99e6e432339e07d72417332b29",
+          "3caf74cea7a8dade87791c50d789ee2341a4b79f44edac62a5da7aa5090433a0",
+          "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3",
+          "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012"
+        ],
+        "signature": {
+          "functionSignatureContent": "(choice: I64) -> I64",
+          "functionSignatureHash": "3caf74cea7a8dade87791c50d789ee2341a4b79f44edac62a5da7aa5090433a0"
+        },
+        "snapshot": "81cb6d8de6c3a8f901ab3f8cf08ad07980104bc42ca41ffa500d21442c102753",
+        "version": "1"
+      },
+      "consumer_verdict": "NO_OBLIGATIONS",
+      "native": [
+        {
+          "artifact": {
+            "bytes": 3939336,
+            "sha256": "3b67dbac7295a22831e6a7dfc33c18b9ea61595e86295c3a97716ebe1ae2dfd3"
+          },
+          "header": {
+            "bytes": 169,
+            "sha256": "302096779866a281342b0061be8932637c5049ff831574bcbaf1aa8439ac154b"
+          },
+          "native_rows": [
+            [
+              -9223372036854775808,
+              7
+            ],
+            [
+              -1,
+              7
+            ],
+            [
+              0,
+              17
+            ],
+            [
+              9223372036854775807,
+              17
+            ]
+          ],
+          "optimize": false,
+          "symbol": "llmlang_c_rt20_branch_choose",
+          "verification": "unchecked"
+        },
+        {
+          "artifact": {
+            "bytes": 3550272,
+            "sha256": "a93aa80b0576f5a36d9a360350855de1b950ec7fa1c9aab8f6b371a5dc8ea3d3"
+          },
+          "header": {
+            "bytes": 169,
+            "sha256": "302096779866a281342b0061be8932637c5049ff831574bcbaf1aa8439ac154b"
+          },
+          "native_rows": [
+            [
+              -9223372036854775808,
+              7
+            ],
+            [
+              -1,
+              7
+            ],
+            [
+              0,
+              17
+            ],
+            [
+              9223372036854775807,
+              17
+            ]
+          ],
+          "optimize": true,
+          "symbol": "llmlang_c_rt20_branch_choose",
+          "verification": "unchecked"
+        }
+      ],
+      "provider": {
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "methods": {
+          "read_left": {
+            "binding": {
+              "arch": "",
+              "implHash": "07e2faafd33b18c8d7a714d1e33c6b1978391a99e6e432339e07d72417332b29",
+              "interfaceHash": "cffcc51c99be19b3d2bfd4963b505d39928f99b4d5d1ee3caeffcb4fdf815325",
+              "os": "",
+              "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+            },
+            "contracts": [
+              {
+                "contractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "contractKind": "function"
+              }
+            ],
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.value + 2i64 }",
+              "functionSignatureHash": "6edf7d9f4d3f66b14ca78c3d8e89590b57b2c05451215100eccf44f75bc60ae2",
+              "implHash": "07e2faafd33b18c8d7a714d1e33c6b1978391a99e6e432339e07d72417332b29",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "interface": {
+              "interfaceHash": "cffcc51c99be19b3d2bfd4963b505d39928f99b4d5d1ee3caeffcb4fdf815325",
+              "name": "rt20_branch_provider.Entry.read_left",
+              "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "rules": [],
+            "signature": {
+              "functionSignatureContent": "safe (self: {\"borrow\":\"shared\",\"type\":{\"struct_impl_hash\":\"cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3\"}}) -> I64",
+              "functionSignatureHash": "6edf7d9f4d3f66b14ca78c3d8e89590b57b2c05451215100eccf44f75bc60ae2"
+            }
+          },
+          "read_right": {
+            "binding": {
+              "arch": "",
+              "implHash": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+              "interfaceHash": "a53fdecc415b330c695dc3111f2b594855df7ace79b2a05cae96c78172a10fac",
+              "os": "",
+              "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+            },
+            "contracts": [
+              {
+                "contractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "contractKind": "function"
+              }
+            ],
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.value + 12i64 }",
+              "functionSignatureHash": "6edf7d9f4d3f66b14ca78c3d8e89590b57b2c05451215100eccf44f75bc60ae2",
+              "implHash": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "interface": {
+              "interfaceHash": "a53fdecc415b330c695dc3111f2b594855df7ace79b2a05cae96c78172a10fac",
+              "name": "rt20_branch_provider.Entry.read_right",
+              "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "rules": [],
+            "signature": {
+              "functionSignatureContent": "safe (self: {\"borrow\":\"shared\",\"type\":{\"struct_impl_hash\":\"cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3\"}}) -> I64",
+              "functionSignatureHash": "6edf7d9f4d3f66b14ca78c3d8e89590b57b2c05451215100eccf44f75bc60ae2"
+            }
+          }
+        },
+        "selected_structure_bindings": [
+          {
+            "name": "rt20_branch_provider.Entry",
+            "structImplHash": "cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          }
+        ],
+        "snapshot": "02a62fccc4c79722fa3b1523694e1d0cddddd7856c59934eb367994b7156919d",
+        "version": {
+          "bindingHash": "391641428f55e5765d9fe6d9d6defe7048b4d0a3d3bb67cf6b8957a7463d2705",
+          "version": "1",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        }
+      },
+      "provider_verdict": "NO_OBLIGATIONS"
+    },
+    {
+      "consumer": {
+        "call_specific_runs": [],
+        "caller": {
+          "arch": "x86_64",
+          "canonicalBody": "{ let entry = Record_cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3 { value : 5i64 } ; if choice < 0i64 { let read = bind_method (& entry , \"read_left\") ; call_bound (read) } else { let read = bind_method (& entry , \"read_right\") ; call_bound (read) } }",
+          "functionSignatureHash": "3caf74cea7a8dade87791c50d789ee2341a4b79f44edac62a5da7aa5090433a0",
+          "implHash": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+          "os": "linux",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "graph_edges": [
+          {
+            "callee": "08fe090c0c14f0f5dd8c56c9df16610af23a49b05e37a04f896d7f3d8a2a13e7",
+            "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          {
+            "callee": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+            "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          }
+        ],
+        "manifest": {
+          "dependencies": {
+            "rt20_branch_provider": "2"
+          },
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "obligations": [
+          {
+            "calleeImplHash": "08fe090c0c14f0f5dd8c56c9df16610af23a49b05e37a04f896d7f3d8a2a13e7",
+            "callerImplHash": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+            "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligationHash": "9eaf52b49a5afa7e22834c425e1368a5b54af3469264659ee13458f9e6f48d7b",
+            "verificationContextHash": "038667eecd6daf07de86145d3ae3ea0d7b4ac2f75854d09f81598a7d82dfdc24"
+          },
+          {
+            "calleeImplHash": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+            "callerImplHash": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+            "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligationHash": "dd771b4e272639475dde16f52e0b19e3617365553c0ea5584b41084a6b18edff",
+            "verificationContextHash": "17a8ed6b2f746114c446ff3eca270389089cfda29fd6c7ff239007da23c152a5"
+          }
+        ],
+        "resource_canonical_body": "{ let entry = Record_cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3 { value : 5i64 } ; if choice < 0i64 { let read = bind_method (& entry , \"read_left\") ; call_bound (read) } else { let read = bind_method (& entry , \"read_right\") ; call_bound (read) } }",
+        "resource_outgoing_ids": [
+          "08fe090c0c14f0f5dd8c56c9df16610af23a49b05e37a04f896d7f3d8a2a13e7",
+          "3caf74cea7a8dade87791c50d789ee2341a4b79f44edac62a5da7aa5090433a0",
+          "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3",
+          "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012"
+        ],
+        "signature": {
+          "functionSignatureContent": "(choice: I64) -> I64",
+          "functionSignatureHash": "3caf74cea7a8dade87791c50d789ee2341a4b79f44edac62a5da7aa5090433a0"
+        },
+        "snapshot": "6f478f7eaac1f55370cc76d31b583039e646aef1c2cd651f1ad0a1b8ca753b88",
+        "version": "2"
+      },
+      "consumer_verdict": "NO_OBLIGATIONS",
+      "native": [
+        {
+          "artifact": {
+            "bytes": 3939336,
+            "sha256": "d76c9ca20f1faeb47124abb7189e5ae3f122c07bc708348f518dfc61fd6c528b"
+          },
+          "header": {
+            "bytes": 169,
+            "sha256": "302096779866a281342b0061be8932637c5049ff831574bcbaf1aa8439ac154b"
+          },
+          "native_rows": [
+            [
+              -9223372036854775808,
+              23
+            ],
+            [
+              -1,
+              23
+            ],
+            [
+              0,
+              17
+            ],
+            [
+              9223372036854775807,
+              17
+            ]
+          ],
+          "optimize": false,
+          "symbol": "llmlang_c_rt20_branch_choose",
+          "verification": "unchecked"
+        },
+        {
+          "artifact": {
+            "bytes": 3550272,
+            "sha256": "29043fc81754b3ad193cb6a805499554bac613388f55102627ff59d7d180edca"
+          },
+          "header": {
+            "bytes": 169,
+            "sha256": "302096779866a281342b0061be8932637c5049ff831574bcbaf1aa8439ac154b"
+          },
+          "native_rows": [
+            [
+              -9223372036854775808,
+              23
+            ],
+            [
+              -1,
+              23
+            ],
+            [
+              0,
+              17
+            ],
+            [
+              9223372036854775807,
+              17
+            ]
+          ],
+          "optimize": true,
+          "symbol": "llmlang_c_rt20_branch_choose",
+          "verification": "unchecked"
+        }
+      ],
+      "provider": {
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "methods": {
+          "read_left": {
+            "binding": {
+              "arch": "",
+              "implHash": "08fe090c0c14f0f5dd8c56c9df16610af23a49b05e37a04f896d7f3d8a2a13e7",
+              "interfaceHash": "cffcc51c99be19b3d2bfd4963b505d39928f99b4d5d1ee3caeffcb4fdf815325",
+              "os": "",
+              "versionHash": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+            },
+            "contracts": [
+              {
+                "contractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "contractKind": "function"
+              }
+            ],
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.value + 18i64 }",
+              "functionSignatureHash": "6edf7d9f4d3f66b14ca78c3d8e89590b57b2c05451215100eccf44f75bc60ae2",
+              "implHash": "08fe090c0c14f0f5dd8c56c9df16610af23a49b05e37a04f896d7f3d8a2a13e7",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "interface": {
+              "interfaceHash": "cffcc51c99be19b3d2bfd4963b505d39928f99b4d5d1ee3caeffcb4fdf815325",
+              "name": "rt20_branch_provider.Entry.read_left",
+              "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "rules": [],
+            "signature": {
+              "functionSignatureContent": "safe (self: {\"borrow\":\"shared\",\"type\":{\"struct_impl_hash\":\"cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3\"}}) -> I64",
+              "functionSignatureHash": "6edf7d9f4d3f66b14ca78c3d8e89590b57b2c05451215100eccf44f75bc60ae2"
+            }
+          },
+          "read_right": {
+            "binding": {
+              "arch": "",
+              "implHash": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+              "interfaceHash": "a53fdecc415b330c695dc3111f2b594855df7ace79b2a05cae96c78172a10fac",
+              "os": "",
+              "versionHash": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+            },
+            "contracts": [
+              {
+                "contractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "contractKind": "function"
+              }
+            ],
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.value + 12i64 }",
+              "functionSignatureHash": "6edf7d9f4d3f66b14ca78c3d8e89590b57b2c05451215100eccf44f75bc60ae2",
+              "implHash": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "interface": {
+              "interfaceHash": "a53fdecc415b330c695dc3111f2b594855df7ace79b2a05cae96c78172a10fac",
+              "name": "rt20_branch_provider.Entry.read_right",
+              "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "rules": [],
+            "signature": {
+              "functionSignatureContent": "safe (self: {\"borrow\":\"shared\",\"type\":{\"struct_impl_hash\":\"cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3\"}}) -> I64",
+              "functionSignatureHash": "6edf7d9f4d3f66b14ca78c3d8e89590b57b2c05451215100eccf44f75bc60ae2"
+            }
+          }
+        },
+        "selected_structure_bindings": [
+          {
+            "name": "rt20_branch_provider.Entry",
+            "structImplHash": "cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3",
+            "versionHash": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+          }
+        ],
+        "snapshot": "56eb8dbe31aab0cda77e654c0d60586a40c553e8ec93237257a7ecae561300f4",
+        "version": {
+          "bindingHash": "fd0417377e5e77365fcbaeee7932eb3aa59e1d6465dd4743e7b3fa05d32c458b",
+          "version": "2",
+          "versionHash": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+        }
+      },
+      "provider_verdict": "NO_OBLIGATIONS"
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "affinity_count": 5,
+  "batch": 300,
+  "clock": "perf_counter_ns",
+  "cpu": "",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "repeats": 7,
+  "samples": [
+    {
+      "elapsed_ns": 2801938,
+      "family": "cleanup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 0
+    },
+    {
+      "elapsed_ns": 3372763,
+      "family": "lookup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 0
+    },
+    {
+      "elapsed_ns": 3889745,
+      "family": "progress",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 0
+    },
+    {
+      "elapsed_ns": 3206406,
+      "family": "lookup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 0
+    },
+    {
+      "elapsed_ns": 4185235,
+      "family": "progress",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 0
+    },
+    {
+      "elapsed_ns": 2455493,
+      "family": "cleanup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 0
+    },
+    {
+      "elapsed_ns": 3265421,
+      "family": "lookup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 1
+    },
+    {
+      "elapsed_ns": 2535768,
+      "family": "cleanup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 1
+    },
+    {
+      "elapsed_ns": 3432140,
+      "family": "progress",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 1
+    },
+    {
+      "elapsed_ns": 5345167,
+      "family": "progress",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 1
+    },
+    {
+      "elapsed_ns": 3458474,
+      "family": "lookup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 1
+    },
+    {
+      "elapsed_ns": 2052683,
+      "family": "cleanup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 1
+    },
+    {
+      "elapsed_ns": 3341383,
+      "family": "lookup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 2
+    },
+    {
+      "elapsed_ns": 4226838,
+      "family": "progress",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 2
+    },
+    {
+      "elapsed_ns": 3294125,
+      "family": "progress",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 2
+    },
+    {
+      "elapsed_ns": 1783418,
+      "family": "cleanup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 2
+    },
+    {
+      "elapsed_ns": 3275071,
+      "family": "lookup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 2
+    },
+    {
+      "elapsed_ns": 2920895,
+      "family": "cleanup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 2
+    },
+    {
+      "elapsed_ns": 3075183,
+      "family": "lookup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 3
+    },
+    {
+      "elapsed_ns": 4041250,
+      "family": "cleanup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 3
+    },
+    {
+      "elapsed_ns": 10482820,
+      "family": "progress",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 3
+    },
+    {
+      "elapsed_ns": 4215259,
+      "family": "progress",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 3
+    },
+    {
+      "elapsed_ns": 1799628,
+      "family": "cleanup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 3
+    },
+    {
+      "elapsed_ns": 4010997,
+      "family": "lookup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 3
+    },
+    {
+      "elapsed_ns": 5205163,
+      "family": "progress",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 4
+    },
+    {
+      "elapsed_ns": 3824703,
+      "family": "lookup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 4
+    },
+    {
+      "elapsed_ns": 4026576,
+      "family": "cleanup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 4
+    },
+    {
+      "elapsed_ns": 3704507,
+      "family": "lookup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 4
+    },
+    {
+      "elapsed_ns": 2789173,
+      "family": "cleanup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 4
+    },
+    {
+      "elapsed_ns": 3656137,
+      "family": "progress",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 4
+    },
+    {
+      "elapsed_ns": 4146234,
+      "family": "progress",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 5
+    },
+    {
+      "elapsed_ns": 1805872,
+      "family": "cleanup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 5
+    },
+    {
+      "elapsed_ns": 2566060,
+      "family": "cleanup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 5
+    },
+    {
+      "elapsed_ns": 3122570,
+      "family": "lookup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 5
+    },
+    {
+      "elapsed_ns": 3445999,
+      "family": "lookup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 5
+    },
+    {
+      "elapsed_ns": 3425126,
+      "family": "progress",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 5
+    },
+    {
+      "elapsed_ns": 4350708,
+      "family": "progress",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 6
+    },
+    {
+      "elapsed_ns": 3526511,
+      "family": "progress",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 6
+    },
+    {
+      "elapsed_ns": 2336920,
+      "family": "cleanup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 6
+    },
+    {
+      "elapsed_ns": 3282511,
+      "family": "lookup",
+      "mode": "hybrid",
+      "operations": 300,
+      "repeat": 6
+    },
+    {
+      "elapsed_ns": 3309051,
+      "family": "lookup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 6
+    },
+    {
+      "elapsed_ns": 1990977,
+      "family": "cleanup",
+      "mode": "sentences",
+      "operations": 300,
+      "repeat": 6
+    }
+  ],
+  "seed": 13,
+  "source": "CONTRACT-CNL-01/run.py",
+  "summary": {
+    "cleanup/hybrid": {
+      "max_us": 13.470833333333333,
+      "median_us": 9.297243333333334,
+      "min_us": 7.789733333333333
+    },
+    "cleanup/sentences": {
+      "max_us": 13.42192,
+      "median_us": 6.63659,
+      "min_us": 5.944726666666666
+    },
+    "lookup/hybrid": {
+      "max_us": 12.348356666666666,
+      "median_us": 10.916903333333334,
+      "min_us": 10.25061
+    },
+    "lookup/sentences": {
+      "max_us": 13.36999,
+      "median_us": 11.242543333333334,
+      "min_us": 10.408566666666667
+    },
+    "progress/hybrid": {
+      "max_us": 17.81722333333333,
+      "median_us": 14.089459999999999,
+      "min_us": 13.820780000000001
+    },
+    "progress/sentences": {
+      "max_us": 34.94273333333333,
+      "median_us": 11.755036666666667,
+      "min_us": 10.980416666666667
+    }
+  }
+}

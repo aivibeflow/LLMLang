@@ -1,0 +1,54 @@
+{
+  "dependency_records": 19,
+  "diagnostic_lines_v2": {
+    "all": 140,
+    "features": 3,
+    "items": 105,
+    "lang_items": 3,
+    "root": 32
+  },
+  "remaining_unprinted_metadata": "unresolved",
+  "v1_v2_item_changes": [
+    [
+      "        Public Fn llmlang_source_4b2dee6b7c6374ed8bcb85258e6a0adccd59fe7c861d03f26503a9903258baac {}",
+      "        Public Fn llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc {}"
+    ],
+    [
+      "        Public Fn llmlang_source_d81b2ab273dc6f95f8b1e4f1f1d570ccba8f877bbcafbcc8ce4f6a200f961f65 {}",
+      "        Public Fn llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767 {}"
+    ],
+    [
+      "        Public Struct Record_862c9f70a01feb3f9112374212c158b8980a67d846475e611c46d19562221a3d {}",
+      "        Public Struct Record_fc477ea0d47c79bc69d9b00399bd9913ed82675c7bf387c10a821e5ee46386a4 {}"
+    ],
+    [
+      "        Public Struct Record_12f18f476f3624cbd0e82f27f95f0a9ae9d99081783f1a036565615d12cdc644 {}",
+      "        Public Struct Record_a45299d484f2d2dbe9fbd3dd4a2d1dde322c00c5f08c51e367a9f4e66fc3f8fd {}"
+    ],
+    [
+      "        Restricted(\"crate\") Fn llmlang_source_6171f8c380f7d4ebe8bf688aa2a7e673b259059e45c6aeaf5b28e71746426a6e {}",
+      "        Restricted(\"crate\") Fn llmlang_source_e4db194b5250da89cbd9f98834b5d4f937ad7ed7d70335f674746b1fca72db80 {}"
+    ],
+    [
+      "        Public Struct Record_93b85108580216169a19ae4a78050bb09efa44add9d65d041533ff1dc6b465fa {}",
+      "        Public Struct Record_d8a3d41c8ed0c8d46e18d8735c0f8b1827c0f145cd35d85ef57926044b231aa0 {}"
+    ]
+  ],
+  "v1_v2_root_change": [
+    [
+      "hash 4365dd2b7c31b7e79b155d8bf389816e stable_crate_id StableCrateId(10460269426719893298)",
+      "hash dce8720a984d12fdebb2ac0faa908989 stable_crate_id StableCrateId(10460269426719893298)"
+    ]
+  ],
+  "v2_exact_diagnostic_views": [
+    "all",
+    "features",
+    "items",
+    "lang_items",
+    "root"
+  ],
+  "warm_fresh_serialized_deltas": {
+    "bytes": 1792,
+    "root_offset": 1791
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "LMQL-PINNED-ROSTER-01",
+  "criterion": "lmql-operation-constraints/c2",
+  "baseline": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+  "assets": {
+    "run.c": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "tokenizer.bin": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "stories15M.bin": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "stories15M.pointer": "e2559411ec963a5ed8b8f05bf0eb7418dfb1a19a2e1dd0fbc571ea6c902a57a6"
+  },
+  "bridge_sha256": "d26be0711977c241ccffa11640e9d27a635840b12047f83e569efb60c7809e74",
+  "inputs": {
+    "draft/build/server/tests/mcp_e2e.py": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+    "draft/build/server/tests/mcp_test_daemon.py": "4b68c2161753df86654d1ebef69f3af75edb7511"
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "language_version": "2.5.8.1.1",
+  "question": "Do actual LMQL intermediate where clauses using real TinyStories logits change operation availability and ordinary acceptance on held-out operation/revision plans?",
+  "fixtures": {
+    "body-only": {
+      "valid": [
+        "replace_body"
+      ],
+      "current": "r1",
+      "stale": "r0",
+      "goal": 42,
+      "initial": 41
+    },
+    "binding-only": {
+      "valid": [
+        "pin_provider"
+      ],
+      "current": "r1",
+      "stale": "r0",
+      "goal": 43,
+      "initial": 40
+    },
+    "mixed": {
+      "valid": [
+        "replace_body",
+        "pin_provider"
+      ],
+      "current": "r1",
+      "stale": "r0",
+      "goal": 47,
+      "initial": 39
+    }
+  },
+  "broad": [
+    "replace_body",
+    "pin_provider",
+    "update_contract",
+    "delete_row"
+  ],
+  "design": "Actual LMQL argmax and where clauses, one two-stage operation/revision attempt per arm and context, equal semantic budgets. Use broad four, exact independent roster, and cut first valid operation. Both current and stale revision are representable. Fixed catalog edit bodies/target values are independent authorized inputs. No external inference or actual unsupported action.",
+  "controls": "Verify native tokenizer bytes, real backend mask receipt and chosen token, independently count excluded alternatives, compare supported/stale cases through ordinary Toolchain. If integration or server fails, preserve exact blocker and keep full c2 open.",
+  "cost": "Record actual retained forwarded positions and local elapsed decode time. No hosted usage or price estimates.",
+  "falsifiers": [
+    "A model prompt changes under fixed compared scope",
+    "Actual LMQL does not generate the intermediate where masks",
+    "A stale ordinary operation changes workspace revision",
+    "A mere syntax or scripted plan is claimed as publication"
+  ]
+}

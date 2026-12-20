@@ -1,0 +1,16 @@
+{
+  "criterion": "contract-corpus-routing/c3",
+  "baseline": "5d9a94b1bc54b5f8cd81224f10817a56d6011035",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "target": "linux-x86_64",
+  "optimize": [false, true],
+  "payload_domain": {"lengths": [1, 2], "packed_little_endian_octets": [0, 1, 256, 257]},
+  "application_wire_shape": {"version_1": "[id]", "version_2": "[id, enabled_octet]", "id": [0, 1], "enabled_octet": [0, 1]},
+  "reader_result_encoding": "minus one for refused input, 4+id for version 1 retained absence; 2*id + bool for version 2 interpreted values",
+  "output_wire_encoding": "512*length + packed little-endian octets; minus one for refused input",
+  "old_reader": "Accept and relay the two version 1 records. Refuse all version 2 payloads and inconsistent extra octet in a version 1 packed envelope.",
+  "new_reader": "Interpret exactly six benchmark values. Only old absent enabled defaults to true. Relay accepted input bytes unchanged. Materialize exactly one new explicit enabled octet and preserve explicit false and true.",
+  "negative": "A later attempted ordinary revision changes explicit false to true but retains the same exact strong rule. Refuse the publication and confirm a source witness.",
+  "independent_check": "Build literal byte objects independently, retain byte length and exact bytes for both ordinary snapshots, compare exact generated body and contract routing. No generic deserialization or wire migration support inferred."
+}

@@ -1,0 +1,72 @@
+{
+  "bind-pin": {
+    "exact_equal_option_graphs": 4,
+    "ordered_dispositions": [
+      "value-error",
+      "accepted",
+      "value-error",
+      "value-error",
+      "unexpected-refusal"
+    ]
+  },
+  "bind-unpin": {
+    "exact_equal_option_graphs": 4,
+    "ordered_dispositions": [
+      "value-error",
+      "value-error",
+      "accepted",
+      "value-error",
+      "unexpected-refusal"
+    ]
+  },
+  "trace-forward": {
+    "exact_equal_option_graphs": 4,
+    "ordered_dispositions": [
+      "trace-error",
+      "accepted",
+      "value-error",
+      "value-error",
+      "unexpected-refusal"
+    ]
+  },
+  "trace-reverse": {
+    "exact_equal_option_graphs": 4,
+    "ordered_dispositions": [
+      "trace-error",
+      "accepted",
+      "value-error",
+      "value-error",
+      "unexpected-refusal"
+    ]
+  },
+  "unsupported-async": {
+    "exact_equal_option_graphs": 4,
+    "ordered_dispositions": [
+      "unsupported-mishandled",
+      "unsupported-mishandled",
+      "unsupported-mishandled",
+      "unsupported-mishandled",
+      "unsupported"
+    ]
+  },
+  "value-false": {
+    "exact_equal_option_graphs": 4,
+    "ordered_dispositions": [
+      "value-error",
+      "value-error",
+      "value-error",
+      "accepted",
+      "unexpected-refusal"
+    ]
+  },
+  "value-true": {
+    "exact_equal_option_graphs": 4,
+    "ordered_dispositions": [
+      "accepted",
+      "value-error",
+      "value-error",
+      "value-error",
+      "unexpected-refusal"
+    ]
+  }
+}

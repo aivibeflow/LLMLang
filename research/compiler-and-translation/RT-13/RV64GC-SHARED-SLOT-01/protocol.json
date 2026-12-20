@@ -1,0 +1,31 @@
+{
+  "id": "RT13-RV64GC-SHARED-SLOT-01",
+  "study": "backend-effect-portability",
+  "criterion": "c2",
+  "baseline": "f14274e8008a49d90badfa8f8c5fd460982e2bb9",
+  "question": "Do linked RV64GC Linux pthread executables preserve the identical shared-slot handoff and rejection traces previously observed on native x86-64, shared-memory Wasm and AArch64 Linux user mode?",
+  "shared_slot_inputs_sha256": {
+    "protocol.json": "a2cd5b2e5e762d6bfb5147948c7f14b5eec8b0a3fb9d372d1807fe5ae5985910",
+    "slot.c": "3512e0a4cf92acfe2330b0391cc2556bfecc690859dbb1ff4e258f27db0be237",
+    "slot.h": "7179cf4e0cd46d61a0c7cf3344a2c3c036a88ee3dd23919c2a9f4d5d62afdb48",
+    "native.c": "7f02d898fde00597e79a4f30ed43aa41c80e842e58f5bb45a6072819dc038179",
+    "run.py": "429cd760125eaacf6786b0991eb3200e4c5ab7a35c56c24ce6fb91ca98291808",
+    "evidence.json": "6575e5656d9756d92b9972607086db6a6a437135f01b9ece04b04a8f3d75223b"
+  },
+  "aarch64_inputs_sha256": {
+    "run.py": "e592678ed52ff4c4ff5426a906aeeb67a8b1abdf38519855728f8eafb9438bc0",
+    "evidence.json": "64f5e21de3d1dc8f02c41eed5bd98e65b2feafc904f9d3ca1ec02da8ebde4757"
+  },
+  "profile": {"triple": "riscv64-linux-gnu", "architecture": "rv64gc", "abi": "lp64d",
+              "qemu_cpu": "rv64,zabha=false,zacas=false", "interpreter": "/lib/ld-linux-riscv64-lp64d.so.1"},
+  "compiler_common": ["-pthread", "-D_POSIX_C_SOURCE=200809L", "-std=c11", "-Wall", "-Wextra", "-Werror"],
+  "optimizations": ["O0", "O2"],
+  "seeds": [37, 91],
+  "negative_profile": {"architecture": "rv64imfdc", "diagnostic": "no lock-backed fixture fallback"},
+  "criteria": {
+    "artifact": "Verify exact LP64D guest loader and startup inputs and executed loader resolution. The source atomic order must appear in IR feeding code emission. Linked word LR/SC and ordering instructions must be independently decoded without unresolved atomic helper calls or reliance on Zacas or Zabha. Mismatched ELF, ABI, operations or dependency falsifies the asserted lane.",
+    "effects": "Execute the original eight named histories and sixteen start-gate trials per build. Compare all ordered results and idle checkpoints with the unchanged independent oracle and native, Wasm and AArch64 receipts. One altered observed result, rejection, timeout or byte falsifies agreement.",
+    "no_a": "Compile exactly the same atomic slot source for the RV64 architecture without A, keeping the LP64D ABI. The fixture's explicit lock-free admission must fail before an executable exists. A success or missing expected diagnostic falsifies this fixture guard. No runtime execution is proposed for the no-A lane."
+  },
+  "limits": "QEMU Linux user only on an x86-64 host. Keep RV64 bare-metal A or Zabha, physical machine, no-A runtime helper, optional widths, arbitrary weak-memory schedules and LLMLang frontend qualification separate."
+}

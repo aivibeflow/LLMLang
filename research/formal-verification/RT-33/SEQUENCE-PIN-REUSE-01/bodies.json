@@ -1,0 +1,14 @@
+{
+  "A": {
+    "canonicalBody": "{\n    let capacity = slice::len(dst);\n    if prefix < capacity {\n        dst[prefix] = byte;\n        prefix + 1\n    } else {\n        prefix\n    }\n}"
+  },
+  "B": {
+    "canonicalBody": "{\n    let length = slice::len(dst);\n    if length <= prefix {\n        prefix\n    } else {\n        dst[prefix] = byte;\n        1 + prefix\n    }\n}"
+  },
+  "bad": {
+    "canonicalBody": "{\n    let capacity = slice::len(dst);\n    if prefix < capacity {\n        dst[prefix] = 7u8;\n        prefix + 1\n    } else {\n        prefix\n    }\n}"
+  },
+  "caller": {
+    "canonicalBody": "{ byte_storage_rebind::append(dst, prefix, byte) }"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "E-EXACT-SCAN-RECOVERY-01",
+  "original_local_protocol_commit": "4fb3541790b3ba89af693f52f0408215af85f344",
+  "historical_input": "9b780f67b3e4a33cee32e3e0c0200ea395be1848",
+  "disclosure": "The original protocol was committed in an isolated worktree before archive acquisition and exploratory replay. The shared branch did not contain it when those observations were made. This protocol governs new clean-worktree runs and independent checks after publication.",
+  "budget": "Two offline x86_64 Linux scans of 256 documents, with a 120-second timeout per scan. No remote URL checks. Python hash seeds 37 and 91 vary iteration conditions only.",
+  "fixtures": "Exact merge tree inventory and Git blobs, retained GitHub artifact and selected job lines, and the pinned standalone lychee 0.24.2 binary. Verify identities against protocol.json and provenance.json before replay.",
+  "controls": [
+    "Alter one archive byte while retaining the service digest.",
+    "Bind the correct ZIP to a neighboring historical run.",
+    "Remove, duplicate, or substitute one projected tree entry while retaining the exact tree ID.",
+    "Omit, duplicate, or alter a reported error on otherwise identical archive inputs."
+  ],
+  "decision_rule": "Accept the scoped replay only if both scans exit 2, match the archived totals, preserve the complete error and exclusion line multisets after root normalization, and match the exact grouped error coordinates. An independent parser must bind all error source coordinates and report every missing target at the pinned tree. Every negative control must reject."
+}

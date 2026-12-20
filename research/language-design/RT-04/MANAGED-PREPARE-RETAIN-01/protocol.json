@@ -1,0 +1,9 @@
+{
+  "study":"type-provider-composition/c2",
+  "experiment":"MANAGED-PREPARE-RETAIN-01",
+  "scope":"Ordinary maintained Toolchain, previous runtime-branded Open and Settled exact records, two proposal provider versions, fresh consumer in each run, O0 and O3.",
+  "question":"Can caller retain and consume the exact old owner only after testing admission of a proposed new nominal owner, and does the provider admit an equivalent let-alias or forwarding call?",
+  "tests":["O0 and O3 must observe old 9 on both rejection and success. Amount 2 falls below the credit floor; amount 3 admits at drift 0; drift 1 violates conservation.","Change proposal 2 to 3 through exact optimistic provider rebind, then use the same consumer template and recover the selected exact provider edge.","Try direct return versus let-alias and exact same-type delegated forwarding. Require named ordinary profile refusal for the latter."],
+  "falsifier":"Old owner cannot be used after rejected admission, published records or exact edges differ, optimization changes results, or generalized forwarding unexpectedly admits.",
+  "limits":"Caller-managed re-admission and actual host checks; no claim of atomic cross-owner transition, production proof of owned return, or general effects inference."
+}

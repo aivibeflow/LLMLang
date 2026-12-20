@@ -1,0 +1,39 @@
+{
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "criterion": "optimization-preservation/c2",
+  "experiment": "PRODUCTION-READ-OCCURRENCE-SLICES-01",
+  "falsifiers": [
+    "Wrong SPG identity or recompiled source",
+    "Missing reached or extra provider call, incorrect linked symbol association, or mismatch between native and independently interpreted observations",
+    "A scalar-only comparator presented as detecting omitted read events",
+    "Assumption, unavailable machine edge, or hosted CI check represented as proved"
+  ],
+  "preregistered_acceptance": [
+    "Match earlier authored SPG bodies, caller/provider identities, declared C exports and generated Rust bytes.",
+    "Archive emitted IR and emitted executable identity and per-export linked code bytes/symbol-target evidence. Treat any changed export slice under additional LLVM IR emission as a failed equality control.",
+    "Independently check all 81 reached provider event schedules in the exact optimized LLVM call slices, and where supported, in linked x86-64. An unrecognized instruction, operand, external target or unresolved control-flow edge leaves that portion open.",
+    "The preserving route matches all 27 full observations. Node-only changes six scalar outcomes and 27 journals. Logical-value key changes no scalar outcomes and 21 journals. Use a separate Lean theorem over the minimized extracted schedule, disclose all trusted parsers/models.",
+    "Audit pinned existing CI job and distinguish its actual scope from this local artifact slice. Do not modify workflow/tests or claim hosted acceptance."
+  ],
+  "previous_file_pins": {
+    ".github/workflows/rt13-optimization-research-replay.yml": "21a66bc344c3a6c5ccf6aeb9185e78706e0b2447a8851b7b1078cbed50bb9506",
+    "research/compiler-and-translation/RT-13/OPTIMIZATION-REPLAY-01/hosted-ci.json": "23afea525863d8026b9c59147e6da53df3e7c7488beea797d4240b062321efdb",
+    "research/compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCES-01/bodies.json": "76b2471f876f370d9cef8b23d6b253eca1d22d94f0ddc8580788b366ac12d104",
+    "research/compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCES-01/check.py": "c4b8f2ae2d3675ebd33cca90f44b0883cfebd9093f762106ce3d1034b65d160c",
+    "research/compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCES-01/evidence-37.json": "b360ba4495b89f131af7cb7e3f5783e99930f9a9c0766563abcc88aa237ace41",
+    "research/compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCES-01/generated-rust.rs": "c59451439a7b62bd93d7308fd55b48ad23f9ac97ef3d88a509668965cb5d15e4",
+    "research/compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCES-01/observer.c": "9d2d53f02cbbc6b58355efe6420cfd1f35eabf3a143cfb5461eea7eeeade87ac"
+  },
+  "question": "Can the same ordinary Linux x86-64 read-occurrence fixture independently connect exact O3 Rust compiler input to its emitted LLVM provider-call path and to the selected linked machine-code slice?",
+  "scope": "Reuse exact published source/binding/provider fixtures. before and after are 0..2, mode 0..2, three exports including the retained two effect-changing controls. One returning C observer in one thread. Compare genuine toolchain link-only with the same compiler flags plus simultaneous LLVM IR output, artifact by artifact. No production modifications.",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "tools": [
+    "prepared Toolchain server",
+    "Rust 1.85.1 LLVM 19.1.7",
+    "GNU binutils 2.44",
+    "GCC 14.2.0",
+    "Lean 4.36.0",
+    "Python 3.12.14"
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "python": "3.12.14",
+  "kernel": "6.18.64",
+  "model": [
+    "'P01.forwardPriorWritesDisjoint' depends on axioms: [propext, Quot.sound]",
+    "'P01.backwardPriorWritesDisjoint' depends on axioms: [propext, Quot.sound]",
+    "'P01.destinationFrame' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'P01.sourceFrame' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'P01.forwardRank' depends on axioms: [propext, Quot.sound]",
+    "'P01.backwardRank' depends on axioms: [propext, Quot.sound]",
+    "'P01.wrongDirectionWitness' does not depend on any axioms"
+  ],
+  "tools_sha256": {
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+  },
+  "source_sha256": {
+    "research/formal-verification/RT-07/DAFNY-P01-OVERLAP-01/run.py": "97dc30f3e3a6eccbe0378b469618bf224f9593e046057f63f59c615dc6985ac9",
+    "research/formal-verification/RT-07/DAFNY-P01-OVERLAP-01/Overlap.lean": "ddc12228fba828a44e47615254325444e694cbdd34f112f36be6fc5a75269816",
+    "research/formal-verification/RT-07/DAFNY-P01-OVERLAP-01/copy.llmlang": "8994b7aa89f38dbafdb562f432bcf3aa6a68f15fa760a7ad978e30f908824adb",
+    "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+    "research/language-design/RT-01/T42-TYPED-COPY-REPLAY-01/copy.llmlang": "a9420b1a67e66f4976a9219938e0ddf527999553a92243eb2e7ebf1e993de654"
+  },
+  "runs": {
+    "reference": {
+      "subject": {
+        "row": {
+          "arch": "",
+          "canonical_body": "{\n    if dst > src {\n        let mut remaining = n;\n        while remaining > 0i64 {\n            remaining -= 1i64;\n            unsafe {\n                *c_offset(data, dst + remaining) = *c_offset(data, src + remaining);\n            }\n        }\n    } else {\n        let mut index = 0i64;\n        while index < n {\n            unsafe {\n                *c_offset(data, dst + index) = *c_offset(data, src + index);\n            }\n            index += 1i64;\n        }\n    }\n}",
+          "function_signature_hash": "c3b416a56fc25c1dfa9c297f906843a02ce24d35a385cbfc3629a7803f1622ba",
+          "impl_hash": "e0cd19abf10bd104decef2ccc8d3da600d7c256eaac1ea88638fb3302a182dbe",
+          "os": "",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "assumption": "sha256:d91104002e5cca40a7a297fb89ade7e92c5673c62b3be6ea6f5597c4b069c2c7",
+        "verdict": "ASSUMPTIONS_RECORDED"
+      },
+      "native": {
+        "0": {
+          "cases": 855,
+          "right_overlap_cases": 102,
+          "wrong_value_cases": 0,
+          "first_fault": null,
+          "output_sha256": "173c8347cd1a4eaaf4383e994ad190b202219096ec1fe371b38369a0fb75c6a9"
+        },
+        "3": {
+          "cases": 855,
+          "right_overlap_cases": 102,
+          "wrong_value_cases": 0,
+          "first_fault": null,
+          "output_sha256": "173c8347cd1a4eaaf4383e994ad190b202219096ec1fe371b38369a0fb75c6a9"
+        }
+      }
+    },
+    "forward": {
+      "subject": {
+        "row": {
+          "arch": "",
+          "canonical_body": "{\n    if dst > src && false {\n        let mut remaining = n;\n        while remaining > 0i64 {\n            remaining -= 1i64;\n            unsafe {\n                *c_offset(data, dst + remaining) = *c_offset(data, src + remaining);\n            }\n        }\n    } else {\n        let mut index = 0i64;\n        while index < n {\n            unsafe {\n                *c_offset(data, dst + index) = *c_offset(data, src + index);\n            }\n            index += 1i64;\n        }\n    }\n}",
+          "function_signature_hash": "c3b416a56fc25c1dfa9c297f906843a02ce24d35a385cbfc3629a7803f1622ba",
+          "impl_hash": "55c09d1b3928dcee6a31368c7a306dde73a2962a0aade8e12cf57ed0f33ac3ab",
+          "os": "",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "assumption": "sha256:53c4d5a60fc090dd51085868037ce848d3d8e5d742082a8fc979a6d93477c208",
+        "verdict": "ASSUMPTIONS_RECORDED"
+      },
+      "native": {
+        "0": {
+          "cases": 855,
+          "right_overlap_cases": 102,
+          "wrong_value_cases": 68,
+          "first_fault": {
+            "initial": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "dst": 1,
+            "src": 0,
+            "count": 2,
+            "expected": [
+              0,
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          "output_sha256": "dcdeff5436b33e74f3bb8682eba6483e97ddd24a584b4a738f451f8658e2bfb6"
+        },
+        "3": {
+          "cases": 855,
+          "right_overlap_cases": 102,
+          "wrong_value_cases": 68,
+          "first_fault": {
+            "initial": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "dst": 1,
+            "src": 0,
+            "count": 2,
+            "expected": [
+              0,
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          "output_sha256": "dcdeff5436b33e74f3bb8682eba6483e97ddd24a584b4a738f451f8658e2bfb6"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "experiment": "POB-040-SOURCE-SCANNER",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "3db116db5686e213c15240465a4b10269ee97a28",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "case": "cases/POB-040.json",
+  "question": "Does the maintained ordinary route verify O1 and O2 on the exact executable scanner body across the finite case, and where does it stop for an actual while loop?",
+  "domain": "n in 0..5, cost in 0..3. Verified scope cost 0..2 and selector zero. Selector zero returns 128*completed + work, selector one returns separately accumulated charged visits. Observe 48 input points per eligible body per optimization including selector and cost-three diagnostics. The scan charge is fixture cost per visit, not processor time.",
+  "bodies": "The while candidate performs actual counter, visit and work updates in a single bounded source loop and requests both clauses. The finite positive candidates execute explicit guarded stages with distinct count, visit and work accumulators, preserving the reference ascending and alternative countdown semantics. The rescan control performs explicitly expanded full inner visits at each outer stage for the selected count. The omission control leaves off the last outer stage.",
+  "criteria": "O1 constrains returned 128*completed + work to [128*n,128*(n+1)). O2 requires <=130*n with O1. Correct finite bodies must emit both ordinary body and public proofs and publish. The rescan must fail complete proof but publish under its truthful O1-only scope. Omission must fail full claim but may publish under the narrower upper-bound condition alone. A routine unsupported/authoring refusal or exact ordinary absence for while is recorded without weakening a gate.",
+  "native": "Build and invoke those exact verified snapshots and canonical bodies without separate summary or plain production subject for finite cases. Check loaded ABI exports under O0 and O3 with one small image at a time. The selector-one diagnostic must distinguish zero-cost extra visits. Native equivalence is limited to the exhaustively checked carrier.",
+  "independent": "Independently enumerate completion, visits and work using exact integers, compare finite source executions to selected actual Boogie procedures, and verify ordinary proof and publication receipts together with native output in two seeded replays. Preserve the historical instrumented loop and observed foreign scope separately. No claim of physical load count or general preservation of either unbounded loops or a foreign observer.",
+  "falsifiers": "Missing O1/O2 on the same executable scanner, unsupported role taken as a proof, an accepted stronger faulty body under both clauses, source or artifact identity mismatch, incorrect native values/visit counts, or a false claim that bounded expanded stages discharge the while proof.",
+  "limits": "Only this exact finite arithmetic scanner and explicit scan stages. The original instrumented while loops and general source-loop/count/termination proofs remain separate.",
+  "compiler_capture_extension": "After the first ordinary/native run, register exact generated Rust capture with the unchanged normal compiler forwarding wrapper. Each build must return the ordinary reviewed snapshot, and each C export must call the generated function named by the same implementation identity as the proof."
+}

@@ -1,0 +1,13 @@
+{
+  "digest": "sha256:ef70cd3cb36a8f7b285abcd6f5e8547cbd3661f32698baeff1ca2ab12ccdde59",
+  "id": 17353413593,
+  "name": "rt38-execspec-hosted-1",
+  "size_in_bytes": 26401,
+  "workflow_run": {
+    "head_branch": "codex/research-continuation-2026-12-18",
+    "head_repository_id": 1459849209,
+    "head_sha": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+    "id": 50595292340,
+    "repository_id": 1459849209
+  }
+}

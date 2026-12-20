@@ -1,0 +1,16 @@
+const STANDARD_REBATE: i64 = @STANDARD_REBATE@;
+
+#[no_mangle]
+pub extern "C" fn llmlang_c_t04_rebate(gross: i64, member: bool) -> i64 {
+    let ordinary = if gross >= 1000 { STANDARD_REBATE } else { 0 };
+    if !member {
+        return ordinary;
+    }
+    ordinary.max((gross / 12).min(250))
+}
+
+#[no_mangle]
+pub extern "C" fn llmlang_c_t04_quote(unit: i64, quantity: i64, member: bool) -> i64 {
+    let gross = unit * quantity;
+    gross - llmlang_c_t04_rebate(gross, member)
+}

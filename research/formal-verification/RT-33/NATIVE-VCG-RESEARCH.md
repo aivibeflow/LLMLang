@@ -2,7 +2,7 @@
 
 > [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds [self-hosted solver and checker research](SELF-HOSTED-SMT-RESEARCH.md), reusing the typed query and VCG interfaces. Native VCG migration does not require completing the native SMT solver; preserve direct external routes and the same evidence gate.
 
-**Status:** Planned; architecture accepted in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md).
+**Status:** Architecture accepted in [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). The [plan](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) records scoped results for the initial VCG-01 through VCG-09 research items. VCG-04 and VCG-08 retain open criteria in the [verification registry](../../research-management/registry/stage-2.json). VCG-10 migration acceptance remains open.
 **Tracking:** [#1091](https://github.com/aivibeflow/LLMLang/issues/1091) (architecture documentation), [PLAN §2.7](../../../PLAN.md#27-native-verification-ir-and-certified-vcg) (implementation).
 **Related:** RT-07 semantics and correspondence, RT-32 Lean, RT-33 orchestration and cache, RT-36 assumptions.
 
@@ -18,7 +18,13 @@ shows why exact obligation binding matters; the [batch comparison](RT-33-WHY3-BO
 shows configuration-specific costs, not native VCG performance. No new
 measurements or checked theorems are reported here.
 
+The [frozen scalar baseline](RT-33-NATIVE-VCG-BASELINE.md) replays selected exact legacy obligations and captures separate historical publication and witness roles for VCG-01.
+The [state and native route inventory](RT-33-NATIVE-VCG-ROUTE-INVENTORY.md) completes the initial comparison baseline with seven maintained production scenarios and separate proof, publication and build dispositions.
+
 ## Candidate algorithm and proof work
+
+The [scalar predicate-transformer study](RT-33-NATIVE-VCG-TRANSFORMERS.md) compares forward and backward generation with explicit paths and checks one guarded join with a shared continuation.
+The [first-order symbolic generator](RT-33-NATIVE-VCG-SYMBOLIC-PATHS.md) emits explicit guards and outcomes for the local model and independently replays its JSON output for the pinned model and stored-source cohorts.
 
 Compare weakest precondition (WP), strongest postcondition (SP), SSA/passification
 and typed transition relations for exact semantic coverage and query size.
@@ -67,6 +73,15 @@ Source proof does not establish machine-code, foreign-provider or temporal
 properties beyond the declared scope. The initial outcome is a fragment-level
 theorem with explicit premises; extend only by proving new semantic rules.
 
+The [checked local path model](RT-33-NATIVE-VCG-PATHS.md) proves complete guarded path selection for a small typed statement tree, including checked addition and separate assumption non-vacuity.
+The [pinned I64 call rule](RT-33-NATIVE-VCG-CALL.md) composes input and outcome obligations with provider conformance and checks four exact archived forwarding calls.
+The [loop obligation study](RT-33-NATIVE-VCG-LOOP.md) binds a separate frame and termination rule to the two archived T42 copy subjects and distinguishes frame failure, stuttering and blocked progress.
+The [ordinary filter budget experiment](RT-33-VCG-FILTER-BUDGET.md) independently checks finite loop outputs and separates ordinary admission from callback recognizer exhaustion.
+
+The [repeated projected observation study](RT-33-VCG-REPEATED-OBSERVATION.md) checks ordinary source and solver scopes for calls with identical pins, including the second-visit failure after an intervening store is redirected.
+
+The [recursion obligation study](RT-33-NATIVE-VCG-RECURSION.md) checks each recursive call occurrence in two exact flat-arena bodies and separates decreasing rank from a correct recursive result.
+
 ## Paired benchmark requirements
 
 Use the existing [proof obligation benchmark](PROOF-OBLIGATION-BENCHMARK.md)
@@ -99,6 +114,8 @@ inventing throughput. Compare cold/warm and incremental/full with same
 source subject and stated supported scope. Separate optional oracle costs
 from mandatory core cost. Never use a green legacy run as sole ground truth.
 
+The [paired scalar experiment](RT-33-NATIVE-VCG-PAIRED.md) compares both routes for exact shared subjects, source-confirmed witnesses, and explicit unsupported coverage.
+
 ## Exit gates and open questions
 
 Follow VCG-01–10 in the plan. No required obligation may regress silently.
@@ -107,6 +124,7 @@ theorem scope and proof assumptions, checker binding, and migration gate.
 Do not promote any route merely because a benchmark passes. Before cutover
 prove parity or stronger evidence on the current required scope and
 demonstrate clean dependency-free required CI; leave old CI intact until then.
+The [limited-discovery replay](RT-33-NATIVE-VCG-CLEAN.md) checks the detached proof route and the current production dependency on a fixed scalar cohort.
 
 Research open questions: ideal VIR shape, SP/SSA versus WP trade-offs,
 solver theories and proof formats, reference evaluator coverage,

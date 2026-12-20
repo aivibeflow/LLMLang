@@ -1,0 +1,34 @@
+{
+  "dispose": {
+    "signature": "generated",
+    "canonicalBody": "{\n    let _ = pipe_owner::witness(14i32, self.fd);\n}"
+  },
+  "worker": {
+    "signature": "async () -> I64",
+    "canonicalBody": "{\n    let _ = pipe_owner::witness(10i32, 1i32);\n    if !builtin::task_switch_worker().await { return -1i64; }\n    let fd = pipe_owner::witness(11i32, 0i32);\n    let _writer = record::pipe_owner::Writer { fd: fd };\n    let _ = pipe_owner::witness(15i32, 1i32);\n    while pipe_owner::witness(12i32, 0i32) == 0i32 {\n        builtin::task_sleep_for(1u32).await;\n    }\n    let _ = pipe_owner::witness(13i32, fd);\n    2i64\n}"
+  },
+  "sibling": {
+    "signature": "async () -> I64",
+    "canonicalBody": "{\n    let _ = pipe_owner::witness(26i32, 2i32);\n    23i64\n}"
+  },
+  "before_cleanup": {
+    "signature": "(target: MovableChildI64Mut, mode: I32) -> I64",
+    "canonicalBody": "{\n    if pipe_owner::witness(20i32, 0i32) != 0i32 { return 11i64; }\n    let view = builtin::task_movable_child_completion(target);\n    let _ = pipe_owner::witness(21i32, 0i32);\n    if builtin::task_completion_block_for(&view, 8u32) != Some(false) { return 12i64; }\n    let _ = pipe_owner::witness(22i32, 0i32);\n    match builtin::task_take_movable_result_i64(target) {\n        Ok(None) => (),\n        _ => return 13i64,\n    };\n    if mode == 0i32 {\n        let _ = pipe_owner::witness(23i32, 0i32);\n    } else {\n        let _ = pipe_owner::witness(24i32, 0i32);\n        if !builtin::task_cancel_movable_child_i64(target) { return 14i64; }\n        let _ = pipe_owner::witness(24i32, 1i32);\n    }\n    let queued = pipe_owner::witness(25i32, 0i32);\n    if (mode == 0i32 && queued != 20i32) || (mode == 1i32 && queued != 0i32) {\n        return 15i64;\n    }\n    0i64\n}"
+  },
+  "while_cleaning": {
+    "signature": "(target: MovableChildI64Mut, sibling: MovableChildI64Mut, mode: I32) -> I64",
+    "canonicalBody": "{\n    let view = builtin::task_movable_child_completion(target);\n    let other = builtin::task_movable_child_completion(sibling);\n    if builtin::task_completion_block_for(&other, 2000u32) != Some(true) { return 21i64; }\n    match builtin::task_take_movable_result_i64(sibling) {\n        Ok(Some(Some(23i64))) => (),\n        _ => return 22i64,\n    };\n    match builtin::task_take_movable_result_i64(sibling) {\n        Err(_) => (),\n        _ => return 23i64,\n    };\n    let _ = pipe_owner::witness(27i32, 23i32);\n    let _ = pipe_owner::witness(28i32, 0i32);\n    if builtin::task_completion_block_for(&view, 8u32) != Some(false) { return 24i64; }\n    let _ = pipe_owner::witness(29i32, 0i32);\n    if builtin::task_completion_is_ready(&view) { return 25i64; }\n    match builtin::task_take_movable_result_i64(target) {\n        Ok(None) => (),\n        _ => return 26i64,\n    };\n    let late = builtin::task_cancel_movable_child_i64(target);\n    let _ = pipe_owner::witness(30i32, if late { 1i32 } else { 0i32 });\n    if builtin::task_cancel_movable_child_i64(target) { return 27i64; }\n    let _ = pipe_owner::witness(36i32, 0i32);\n    let _ = pipe_owner::witness(31i32, 0i32);\n    if builtin::task_completion_block_for(&view, 2000u32) != Some(true) { return 28i64; }\n    match builtin::task_take_movable_result_i64(target) {\n        Ok(Some(Some(2i64))) if mode == 0i32 => { let _ = pipe_owner::witness(32i32, 2i32); },\n        Ok(Some(None)) if mode == 1i32 => { let _ = pipe_owner::witness(32i32, -1i32); },\n        _ => return 29i64,\n    };\n    match builtin::task_take_movable_result_i64(target) {\n        Err(_) => { let _ = pipe_owner::witness(33i32, 1i32); },\n        _ => return 30i64,\n    };\n    if builtin::task_cancel_movable_child_i64(target) { return 35i64; }\n    let _ = pipe_owner::witness(37i32, 0i32);\n    0i64\n}"
+  },
+  "scope_body": {
+    "signature": "(scope: MovableScopeRef, mode: I32) -> I64",
+    "canonicalBody": "{\n    let mut child = match builtin::task_submit_movable_child_i64(scope, pipe_owner::worker()) {\n        Some(child) => child,\n        None => return 31i64,\n    };\n    match builtin::thread_run_scoped_i64(|| pipe_owner::before_cleanup(&mut child, mode), || {}) {\n        Ok(0i64) => (),\n        Ok(error) => { let _ = pipe_owner::witness(31i32, 0i32); return error; },\n        Err(_) => { let _ = pipe_owner::witness(31i32, 0i32); return 32i64; },\n    }\n    let mut sibling = match builtin::task_submit_movable_child_i64(scope, pipe_owner::sibling()) {\n        Some(child) => child,\n        None => { let _ = pipe_owner::witness(31i32, 0i32); return 33i64; },\n    };\n    match builtin::thread_run_scoped_i64(|| pipe_owner::while_cleaning(&mut child, &mut sibling, mode), || {}) {\n        Ok(code) => code,\n        Err(_) => 34i64,\n    }\n}"
+  },
+  "main": {
+    "signature": "() -> ExitStatus",
+    "canonicalBody": "{\n    let mode = pipe_owner::witness(0i32, 0i32);\n    match builtin::task_run_movable_scope_i64(|scope| pipe_owner::scope_body(scope, mode)) {\n        Some(0i64) => { let _ = pipe_owner::witness(34i32, 0i32); 0i32 },\n        Some(code) => code as I32,\n        None => 99i32,\n    }\n}"
+  },
+  "witness": {
+    "signature": "(code: I32, value: I32) -> I32",
+    "canonicalBody": "{ pipe_owner::witness_c(code, value) }"
+  }
+}

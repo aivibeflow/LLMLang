@@ -1,0 +1,3319 @@
+{
+  "baseline": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+  "id": "VCG-REPEATED-OBSERVATION-01",
+  "python": "3.12.14",
+  "serverSource": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "tools_sha256": {
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "trials": {
+    "omitted_observation_source": {
+      "audit": {
+        "detached": null,
+        "entry": {
+          "solver": "sat",
+          "wire": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n"
+        },
+        "events": [
+          {
+            "field": "upper",
+            "kind": "write",
+            "step": 1,
+            "value": 1
+          },
+          {
+            "field": "lower",
+            "kind": "write",
+            "step": 2,
+            "value": 1
+          },
+          {
+            "callee": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "kind": "observation",
+            "read": "upper",
+            "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "step": 3
+          },
+          {
+            "field": "upper",
+            "kind": "write",
+            "step": 4,
+            "value": 2
+          },
+          {
+            "field": "upper",
+            "kind": "write",
+            "step": 5,
+            "value": 2
+          },
+          {
+            "field": "lower",
+            "kind": "write",
+            "step": 6,
+            "value": 2
+          }
+        ],
+        "finite_admitted_entries": [
+          {
+            "lower": 0,
+            "upper": 0
+          },
+          {
+            "lower": 0,
+            "upper": 1
+          },
+          {
+            "lower": 0,
+            "upper": 2
+          },
+          {
+            "lower": 1,
+            "upper": 1
+          },
+          {
+            "lower": 1,
+            "upper": 2
+          },
+          {
+            "lower": 2,
+            "upper": 2
+          }
+        ],
+        "finite_grid_points": 25,
+        "roles": [
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              1,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              2,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 1)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              3,
+              "observation",
+              "owner_exit_order"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 1)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              3,
+              "observation",
+              "leaf_exit_lower"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              3,
+              "observation",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              4,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              5,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              6,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              null,
+              "operation_exit",
+              "owner_exit_order"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              null,
+              "operation_exit",
+              "leaf_exit_lower"
+            ],
+            "solver": "unsat"
+          }
+        ]
+      },
+      "ordinary": {
+        "failures": [],
+        "gate": "published",
+        "obligations": [
+          [
+            "0ce10d8cc3524e7b237be2db3e5708d0b56e6ec57879a3a2c799e3f5108f82d0",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "0ce10d8cc3524e7b237be2db3e5708d0b56e6ec57879a3a2c799e3f5108f82d0",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "efa9c2591b58dcc1ec0bc693a3e849d60818ad96ef4ba07aed3ad49904e6f05f"
+              }
+            }
+          ],
+          [
+            "3e6a55d5ce7829ef2c1160450c20ec71385e5b852d296c02746cbb7f79afdc2b",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "3e6a55d5ce7829ef2c1160450c20ec71385e5b852d296c02746cbb7f79afdc2b",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "fd0eebc598322c759a30c96db893d280a614f7083af2529a5ac4f0c9f752de7d"
+              }
+            }
+          ],
+          [
+            "4c728deba883c6c665682c1519b7a755e06b94a9ea4c73d191dab733b376488c",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "4c728deba883c6c665682c1519b7a755e06b94a9ea4c73d191dab733b376488c",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "fcc351cb88b9964abfde8dd1f3e9ccf7db4d37998542f5e0cf8112979c1ab73a"
+              }
+            }
+          ],
+          [
+            "541be474a28dc785ab14137d00626f86e598067ac99c98b05a26e1fe5996cdd5",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "541be474a28dc785ab14137d00626f86e598067ac99c98b05a26e1fe5996cdd5",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "f2c8d82205f047ab66232ec99c2a9344a08cefe25a8a49ad7cb7d2ec92bf4289"
+              }
+            }
+          ],
+          [
+            "623f5904991c5c9fdb617d757f6a49dfbed809728e2aac69de5e3e8121469e2b",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "623f5904991c5c9fdb617d757f6a49dfbed809728e2aac69de5e3e8121469e2b",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "56b45eca96c30aa2305c72b1187d6424c63473ef7c15e42ff8fdea3fbe8e1c65"
+              }
+            }
+          ],
+          [
+            "7582d95046a7f2a0f3fc69f3c86ae2e2479edd35ef6a4dc3e283f8b26a9b8b13",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "7582d95046a7f2a0f3fc69f3c86ae2e2479edd35ef6a4dc3e283f8b26a9b8b13",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "de2b8dc244b500ecf137dad30f785b5220a85f13f51b8b61a30709cad3efa47e"
+              }
+            }
+          ],
+          [
+            "7840a872ec5c5ef203de052baeea9176d011593bda5368c96ed4fe0ef645b532",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "7840a872ec5c5ef203de052baeea9176d011593bda5368c96ed4fe0ef645b532",
+                "structImplHash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+                "verificationContextHash": "f17ebb0c9c8f95d1fbf6a4b64434c271122ce852cd1723236796bae2f371e8e3"
+              }
+            }
+          ],
+          [
+            "b32b84a2282aead38e985891eb49e8794118ba3bde708f488946be2bfefe9983",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "b32b84a2282aead38e985891eb49e8794118ba3bde708f488946be2bfefe9983",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "43559b6cc264f53a1faa4b8b40b6d5bd859d8d39077ee33d43a7f17f860970b7"
+              }
+            }
+          ],
+          [
+            "c4b015c81641ef653e0ac4620e3b260cccad1bb93753c1f4a1a26433bba94b89",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "c4b015c81641ef653e0ac4620e3b260cccad1bb93753c1f4a1a26433bba94b89",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "e3d0216e8fc0f28709c079e279507a6936bfe9a9519199f6b9af9f1ab47ed891"
+              }
+            }
+          ],
+          [
+            "df4ef02012459e3e2cfb53f7d4dcf083f17120b5734ad4011e7b005a0e9233a6",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+                "kind": "structure_contract_check",
+                "obligationHash": "df4ef02012459e3e2cfb53f7d4dcf083f17120b5734ad4011e7b005a0e9233a6",
+                "structImplHash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+                "verificationContextHash": "8f0b6ae4e40b48fda71d0e19dbceb011fbc47101eeaad1c7e359cda7f3b30e52"
+              }
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 1,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "upper"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 2,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "lower"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 3,
+            "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 3,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "write",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 3,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 4,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "upper"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 5,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "upper"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 6,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "lower"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "operation_exit",
+            "component_path": [],
+            "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "write": null,
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "operation_exit",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          }
+        ],
+        "subject": {
+          "caller": {
+            "arch": "",
+            "canonicalBody": "{ self.left.base.upper = 1i64; self.left.base.lower = 1i64; call(\"fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &self.left.base); self.left.base.upper = 2i64; self.left.base.upper = 2i64; self.left.base.lower = 2i64; }",
+            "functionSignatureHash": "07c014e9c76cc0262f7dc7c09105703665c6ebd555100c1c74bc3605e41075f3",
+            "implHash": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "os": "",
+            "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "caller_signature": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca\"}}) -> Unit",
+          "contracts": {
+            "leaf_rules": {
+              "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+              "contractKind": "structure",
+              "stateSignature": {
+                "compatibility": "static",
+                "roles": [
+                  {
+                    "name": "self",
+                    "shape": {
+                      "view": {
+                        "fields": [
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "lower"
+                            ]
+                          },
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "upper"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "owner_rules": {
+              "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+              "contractKind": "structure",
+              "stateSignature": {
+                "compatibility": "static",
+                "roles": [
+                  {
+                    "name": "self",
+                    "shape": {
+                      "view": {
+                        "fields": [
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "left",
+                              "base",
+                              "lower"
+                            ]
+                          },
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "left",
+                              "base",
+                              "upper"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "ids": {
+            "advance": "2a2bc21b1d742b1374f1b4b2f6eb8c6973c94e6320f0fe8eb0ec2c90e5591a2c",
+            "advance_api": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+            "branch": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515",
+            "leaf": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "leaf_rules": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "make": "c81c3592a1bf51d6d31d5b3aa305c35755423e50ed6d8f9ecee824de5691bcf7",
+            "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+            "observe": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "observe_api": "b7bca02181c3f1e52a19747640af9b33594d722aa27164d596a21272eb3026ed",
+            "owner": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "owner_rules": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "provider": {
+            "arch": "",
+            "canonicalBody": "{ self.upper }",
+            "functionSignatureHash": "b9f34e5c94797c71f746342e0bcbaab1ecd99f6811fe58f6ae1f739a425e1ada",
+            "implHash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "os": "",
+            "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "provider_signature": "(self: {\"borrow\":\"shared\",\"type\":{\"struct_impl_hash\":\"da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758\"}}) -> I64",
+          "records": {
+            "branch": {
+              "canonicalDeclaration": {
+                "copyPolicy": "copyable",
+                "fields": [
+                  {
+                    "kind": {
+                      "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+                    },
+                    "name": "base"
+                  }
+                ],
+                "name": "repeated_observation.Branch"
+              },
+              "structImplHash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515",
+              "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+            },
+            "leaf": {
+              "canonicalDeclaration": {
+                "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+                "copyPolicy": "copyable",
+                "fields": [
+                  {
+                    "kind": {
+                      "scalar": "I64"
+                    },
+                    "name": "lower"
+                  },
+                  {
+                    "kind": {
+                      "scalar": "I64"
+                    },
+                    "name": "upper"
+                  }
+                ],
+                "name": "repeated_observation.Leaf"
+              },
+              "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+              "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+              "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+            },
+            "owner": {
+              "canonicalDeclaration": {
+                "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+                "copyPolicy": "copyable",
+                "name": "repeated_observation.Owner",
+                "parents": [
+                  {
+                    "name": "left",
+                    "structImplHash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+                  }
+                ]
+              },
+              "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+              "structImplHash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+              "typeHash": "c8d98e8bca982e044691e97e64db36932923c2000957411daf7560f1c7b42ced"
+            }
+          },
+          "rules": {
+            "leaf_exit_lower": {
+              "component": [
+                "left",
+                "base"
+              ],
+              "name": "leaf_exit_lower",
+              "row": {
+                "checkBoundary": "operation_exit",
+                "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+                "kind": "invariant",
+                "predicate": {
+                  "state": {
+                    "binary": {
+                      "left": {
+                        "integer": "0"
+                      },
+                      "operator": "le",
+                      "right": {
+                        "field": {
+                          "path": [
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      }
+                    }
+                  }
+                },
+                "ruleHash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd"
+              },
+              "terms": [
+                0,
+                "lower"
+              ]
+            },
+            "leaf_write_upper": {
+              "component": [
+                "left",
+                "base"
+              ],
+              "name": "leaf_write_upper",
+              "row": {
+                "checkBoundary": "write",
+                "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+                "kind": "invariant",
+                "predicate": {
+                  "state": {
+                    "binary": {
+                      "left": {
+                        "field": {
+                          "path": [
+                            "upper"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "operator": "le",
+                      "right": {
+                        "integer": "2"
+                      }
+                    }
+                  }
+                },
+                "ruleHash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316"
+              },
+              "terms": [
+                "upper",
+                2
+              ]
+            },
+            "owner_exit_order": {
+              "component": [],
+              "name": "owner_exit_order",
+              "row": {
+                "checkBoundary": "operation_exit",
+                "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+                "kind": "invariant",
+                "predicate": {
+                  "state": {
+                    "binary": {
+                      "left": {
+                        "field": {
+                          "path": [
+                            "left",
+                            "base",
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "operator": "le",
+                      "right": {
+                        "field": {
+                          "path": [
+                            "left",
+                            "base",
+                            "upper"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      }
+                    }
+                  }
+                },
+                "ruleHash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6"
+              },
+              "terms": [
+                "lower",
+                "upper"
+              ]
+            }
+          }
+        },
+        "wires": [
+          "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (<= 0 field_0) :named rule_0))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_1 2) :named rule_1))\n",
+          "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_0 field_1) :named rule_0))\n",
+          "(assert (not (<= 0 0)))\n",
+          "(assert (not (<= 0 0)))\n",
+          "(assert (not (<= 0 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 1)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 1)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= 0 before_0))\n(assert (<= before_1 2))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= 0 before_0))\n(assert (<= before_1 2))\n(assert (not (<= 0 before_0)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= 0 before_0))\n(assert (<= before_1 2))\n(assert (not (<= before_1 2)))\n",
+          "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_0 field_1) :named rule_0))\n(assert (! (<= 0 field_0) :named rule_1))\n(assert (! (<= field_1 2) :named rule_2))\n"
+        ]
+      }
+    },
+    "redirected_store": {
+      "audit": {
+        "detached": null,
+        "entry": {
+          "solver": "sat",
+          "wire": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n"
+        },
+        "events": [
+          {
+            "field": "upper",
+            "kind": "write",
+            "step": 1,
+            "value": 1
+          },
+          {
+            "field": "lower",
+            "kind": "write",
+            "step": 2,
+            "value": 1
+          },
+          {
+            "callee": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "kind": "observation",
+            "read": "upper",
+            "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "step": 3
+          },
+          {
+            "field": "lower",
+            "kind": "write",
+            "step": 4,
+            "value": 2
+          },
+          {
+            "callee": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "kind": "observation",
+            "read": "upper",
+            "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "step": 5
+          },
+          {
+            "field": "upper",
+            "kind": "write",
+            "step": 6,
+            "value": 2
+          },
+          {
+            "field": "lower",
+            "kind": "write",
+            "step": 7,
+            "value": 2
+          }
+        ],
+        "finite_admitted_entries": [
+          {
+            "lower": 0,
+            "upper": 0
+          },
+          {
+            "lower": 0,
+            "upper": 1
+          },
+          {
+            "lower": 0,
+            "upper": 2
+          },
+          {
+            "lower": 1,
+            "upper": 1
+          },
+          {
+            "lower": 1,
+            "upper": 2
+          },
+          {
+            "lower": 2,
+            "upper": 2
+          }
+        ],
+        "finite_grid_points": 25,
+        "roles": [
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              1,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              2,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 1)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              3,
+              "observation",
+              "owner_exit_order"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 1)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              3,
+              "observation",
+              "leaf_exit_lower"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              3,
+              "observation",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              4,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 1)))\n",
+            "ordinary_countermodel": {
+              "lower": 2,
+              "upper": 1
+            },
+            "rejected_grid_points": 6,
+            "role": [
+              5,
+              "observation",
+              "owner_exit_order"
+            ],
+            "solver": "sat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              5,
+              "observation",
+              "leaf_exit_lower"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              5,
+              "observation",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              6,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              7,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              null,
+              "operation_exit",
+              "owner_exit_order"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              null,
+              "operation_exit",
+              "leaf_exit_lower"
+            ],
+            "solver": "unsat"
+          }
+        ]
+      },
+      "ordinary": {
+        "failures": [
+          {
+            "contract": {
+              "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+              "contract_kind": "structure",
+              "review_records": [],
+              "rules": [
+                {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+                  "kind": "invariant",
+                  "predicate": {
+                    "left": {
+                      "op": "field",
+                      "path": [
+                        "left",
+                        "base",
+                        "lower"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    },
+                    "op": "binary",
+                    "operator": "le",
+                    "right": {
+                      "op": "field",
+                      "path": [
+                        "left",
+                        "base",
+                        "upper"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6"
+                }
+              ],
+              "state_signature": {
+                "compatibility": "static",
+                "roles": [
+                  {
+                    "name": "self",
+                    "shape": {
+                      "fields": [
+                        {
+                          "path": [
+                            "left",
+                            "base",
+                            "lower"
+                          ],
+                          "type": "I64"
+                        },
+                        {
+                          "path": [
+                            "left",
+                            "base",
+                            "upper"
+                          ],
+                          "type": "I64"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "user_request_texts": []
+            },
+            "evidence": {
+              "after": {
+                "left.base.lower": 2,
+                "left.base.upper": 1
+              },
+              "before": {
+                "left.base.lower": 2,
+                "left.base.upper": 1
+              },
+              "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+              "check_boundary": "observation",
+              "component_path": [],
+              "component_projection": [
+                {
+                  "name": "left",
+                  "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+                },
+                {
+                  "name": "base",
+                  "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+                }
+              ],
+              "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+              "declared_boundary": "operation_exit",
+              "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+              "kind": "structure_mutation",
+              "reads": [
+                [
+                  "left",
+                  "base",
+                  "upper"
+                ]
+              ],
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+              "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6",
+              "rule_kind": "invariant",
+              "status": "REJECTED",
+              "step": 5,
+              "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+              "write": null,
+              "writes": []
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{ self.left.base.upper = 1i64; self.left.base.lower = 1i64; call(\"fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &self.left.base); self.left.base.lower = 2i64; call(\"fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &self.left.base); self.left.base.upper = 2i64; self.left.base.lower = 2i64; }",
+              "function_signature": {
+                "function_signature_content": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca\"}}) -> Unit",
+                "function_signature_hash": "07c014e9c76cc0262f7dc7c09105703665c6ebd555100c1c74bc3605e41075f3",
+                "typed_signature": {
+                  "parameters": [
+                    {
+                      "name": "self",
+                      "type": {
+                        "borrow": "exclusive",
+                        "type": {
+                          "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca"
+                        }
+                      }
+                    }
+                  ],
+                  "result": "Unit"
+                }
+              },
+              "function_signature_hash": "07c014e9c76cc0262f7dc7c09105703665c6ebd555100c1c74bc3605e41075f3",
+              "impl_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "contract_kind": "function",
+                "review_records": [],
+                "rules": [],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "kind": "state-invariant-on-observation",
+            "structure": {
+              "canonical_declaration": {
+                "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+                "copy_policy": "copyable",
+                "fields": [],
+                "name": "repeated_observation.Owner",
+                "parents": [
+                  {
+                    "name": "left",
+                    "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+                  }
+                ]
+              },
+              "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+              "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+              "type_hash": "c8d98e8bca982e044691e97e64db36932923c2000957411daf7560f1c7b42ced"
+            }
+          }
+        ],
+        "gate": "VerificationFailed",
+        "obligations": [],
+        "rows": [
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 1,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "upper"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 2,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "lower"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 3,
+            "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 3,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "write",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 3,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 4,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "lower"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "after": {
+              "left.base.lower": 2,
+              "left.base.upper": 1
+            },
+            "before": {
+              "left.base.lower": 2,
+              "left.base.upper": 1
+            },
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6",
+            "rule_kind": "invariant",
+            "status": "REJECTED",
+            "step": 5,
+            "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 5,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "write",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 5,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 6,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "upper"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 7,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "lower"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "operation_exit",
+            "component_path": [],
+            "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "write": null,
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "operation_exit",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          }
+        ],
+        "subject": {
+          "caller": {
+            "arch": "",
+            "canonicalBody": "{ self.left.base.upper = 1i64; self.left.base.lower = 1i64; call(\"fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &self.left.base); self.left.base.lower = 2i64; call(\"fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &self.left.base); self.left.base.upper = 2i64; self.left.base.lower = 2i64; }",
+            "functionSignatureHash": "07c014e9c76cc0262f7dc7c09105703665c6ebd555100c1c74bc3605e41075f3",
+            "implHash": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "os": "",
+            "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "caller_signature": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca\"}}) -> Unit",
+          "contracts": {
+            "leaf_rules": {
+              "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+              "contractKind": "structure",
+              "stateSignature": {
+                "compatibility": "static",
+                "roles": [
+                  {
+                    "name": "self",
+                    "shape": {
+                      "view": {
+                        "fields": [
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "lower"
+                            ]
+                          },
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "upper"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "owner_rules": {
+              "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+              "contractKind": "structure",
+              "stateSignature": {
+                "compatibility": "static",
+                "roles": [
+                  {
+                    "name": "self",
+                    "shape": {
+                      "view": {
+                        "fields": [
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "left",
+                              "base",
+                              "lower"
+                            ]
+                          },
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "left",
+                              "base",
+                              "upper"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "ids": {
+            "advance": "d9e3bf29eca54f3bee66c1525b62c55f9658c02eafc15d9c2e05801ac2e66003",
+            "advance_api": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+            "branch": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515",
+            "leaf": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "leaf_rules": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "make": "c81c3592a1bf51d6d31d5b3aa305c35755423e50ed6d8f9ecee824de5691bcf7",
+            "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+            "observe": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "observe_api": "b7bca02181c3f1e52a19747640af9b33594d722aa27164d596a21272eb3026ed",
+            "owner": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "owner_rules": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "provider": {
+            "arch": "",
+            "canonicalBody": "{ self.upper }",
+            "functionSignatureHash": "b9f34e5c94797c71f746342e0bcbaab1ecd99f6811fe58f6ae1f739a425e1ada",
+            "implHash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "os": "",
+            "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "provider_signature": "(self: {\"borrow\":\"shared\",\"type\":{\"struct_impl_hash\":\"da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758\"}}) -> I64",
+          "records": {
+            "branch": {
+              "canonicalDeclaration": {
+                "copyPolicy": "copyable",
+                "fields": [
+                  {
+                    "kind": {
+                      "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+                    },
+                    "name": "base"
+                  }
+                ],
+                "name": "repeated_observation.Branch"
+              },
+              "structImplHash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515",
+              "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+            },
+            "leaf": {
+              "canonicalDeclaration": {
+                "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+                "copyPolicy": "copyable",
+                "fields": [
+                  {
+                    "kind": {
+                      "scalar": "I64"
+                    },
+                    "name": "lower"
+                  },
+                  {
+                    "kind": {
+                      "scalar": "I64"
+                    },
+                    "name": "upper"
+                  }
+                ],
+                "name": "repeated_observation.Leaf"
+              },
+              "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+              "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+              "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+            },
+            "owner": {
+              "canonicalDeclaration": {
+                "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+                "copyPolicy": "copyable",
+                "name": "repeated_observation.Owner",
+                "parents": [
+                  {
+                    "name": "left",
+                    "structImplHash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+                  }
+                ]
+              },
+              "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+              "structImplHash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+              "typeHash": "c8d98e8bca982e044691e97e64db36932923c2000957411daf7560f1c7b42ced"
+            }
+          },
+          "rules": {
+            "leaf_exit_lower": {
+              "component": [
+                "left",
+                "base"
+              ],
+              "name": "leaf_exit_lower",
+              "row": {
+                "checkBoundary": "operation_exit",
+                "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+                "kind": "invariant",
+                "predicate": {
+                  "state": {
+                    "binary": {
+                      "left": {
+                        "integer": "0"
+                      },
+                      "operator": "le",
+                      "right": {
+                        "field": {
+                          "path": [
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      }
+                    }
+                  }
+                },
+                "ruleHash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd"
+              },
+              "terms": [
+                0,
+                "lower"
+              ]
+            },
+            "leaf_write_upper": {
+              "component": [
+                "left",
+                "base"
+              ],
+              "name": "leaf_write_upper",
+              "row": {
+                "checkBoundary": "write",
+                "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+                "kind": "invariant",
+                "predicate": {
+                  "state": {
+                    "binary": {
+                      "left": {
+                        "field": {
+                          "path": [
+                            "upper"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "operator": "le",
+                      "right": {
+                        "integer": "2"
+                      }
+                    }
+                  }
+                },
+                "ruleHash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316"
+              },
+              "terms": [
+                "upper",
+                2
+              ]
+            },
+            "owner_exit_order": {
+              "component": [],
+              "name": "owner_exit_order",
+              "row": {
+                "checkBoundary": "operation_exit",
+                "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+                "kind": "invariant",
+                "predicate": {
+                  "state": {
+                    "binary": {
+                      "left": {
+                        "field": {
+                          "path": [
+                            "left",
+                            "base",
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "operator": "le",
+                      "right": {
+                        "field": {
+                          "path": [
+                            "left",
+                            "base",
+                            "upper"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      }
+                    }
+                  }
+                },
+                "ruleHash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6"
+              },
+              "terms": [
+                "lower",
+                "upper"
+              ]
+            }
+          }
+        },
+        "wires": [
+          "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (<= 0 field_0) :named rule_0))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_1 2) :named rule_1))\n",
+          "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_0 field_1) :named rule_0))\n",
+          "(assert (not (<= 0 0)))\n",
+          "(assert (not (<= 0 0)))\n",
+          "(assert (not (<= 0 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 1)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 1)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 1)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= 0 before_0))\n(assert (<= before_1 2))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= 0 before_0))\n(assert (<= before_1 2))\n(assert (not (<= 0 before_0)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= 0 before_0))\n(assert (<= before_1 2))\n(assert (not (<= before_1 2)))\n",
+          "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_0 field_1) :named rule_0))\n(assert (! (<= 0 field_0) :named rule_1))\n(assert (! (<= field_1 2) :named rule_2))\n"
+        ]
+      }
+    },
+    "reference": {
+      "audit": {
+        "detached": {
+          "coalesced_role_identity": "refused",
+          "omitted_occurrence": "refused",
+          "omitted_second_role_rows": 3
+        },
+        "entry": {
+          "solver": "sat",
+          "wire": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n"
+        },
+        "events": [
+          {
+            "field": "upper",
+            "kind": "write",
+            "step": 1,
+            "value": 1
+          },
+          {
+            "field": "lower",
+            "kind": "write",
+            "step": 2,
+            "value": 1
+          },
+          {
+            "callee": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "kind": "observation",
+            "read": "upper",
+            "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "step": 3
+          },
+          {
+            "field": "upper",
+            "kind": "write",
+            "step": 4,
+            "value": 2
+          },
+          {
+            "callee": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "kind": "observation",
+            "read": "upper",
+            "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "step": 5
+          },
+          {
+            "field": "upper",
+            "kind": "write",
+            "step": 6,
+            "value": 2
+          },
+          {
+            "field": "lower",
+            "kind": "write",
+            "step": 7,
+            "value": 2
+          }
+        ],
+        "finite_admitted_entries": [
+          {
+            "lower": 0,
+            "upper": 0
+          },
+          {
+            "lower": 0,
+            "upper": 1
+          },
+          {
+            "lower": 0,
+            "upper": 2
+          },
+          {
+            "lower": 1,
+            "upper": 1
+          },
+          {
+            "lower": 1,
+            "upper": 2
+          },
+          {
+            "lower": 2,
+            "upper": 2
+          }
+        ],
+        "finite_grid_points": 25,
+        "roles": [
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              1,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              2,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 1)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              3,
+              "observation",
+              "owner_exit_order"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 1)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              3,
+              "observation",
+              "leaf_exit_lower"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              3,
+              "observation",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              4,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              5,
+              "observation",
+              "owner_exit_order"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 1)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              5,
+              "observation",
+              "leaf_exit_lower"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              5,
+              "observation",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              6,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              7,
+              "write",
+              "leaf_write_upper"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              null,
+              "operation_exit",
+              "owner_exit_order"
+            ],
+            "solver": "unsat"
+          },
+          {
+            "goal": "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 2)))\n",
+            "ordinary_countermodel": null,
+            "rejected_grid_points": 0,
+            "role": [
+              null,
+              "operation_exit",
+              "leaf_exit_lower"
+            ],
+            "solver": "unsat"
+          }
+        ]
+      },
+      "ordinary": {
+        "failures": [],
+        "gate": "published",
+        "obligations": [
+          [
+            "03f9cf51f6f2444b4ec7a4fd4d9ef4c558c7ca8746564fb3f533919b8bc3e5c7",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "03f9cf51f6f2444b4ec7a4fd4d9ef4c558c7ca8746564fb3f533919b8bc3e5c7",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "e047c8df1dcddd1d43dd206cd753fe340c408069f716c31562393c8c5ceca2c6"
+              }
+            }
+          ],
+          [
+            "160bc71d63d95d5396d8f6e17d26c14a104d05312a1e8541855d4d6873cb9c9b",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "160bc71d63d95d5396d8f6e17d26c14a104d05312a1e8541855d4d6873cb9c9b",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "6b69223a8b9f5698052914dc96cf83808316c40e89021e43ced196b0af4b7959"
+              }
+            }
+          ],
+          [
+            "28cb3bf5db48a928067d5f0b004aa56a18eafe598f0b8e9184ed92e06525c58f",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "28cb3bf5db48a928067d5f0b004aa56a18eafe598f0b8e9184ed92e06525c58f",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "f447654a7455b3f5999c69f7af739cb55f5c3404795dfa8c720265632510eed8"
+              }
+            }
+          ],
+          [
+            "5803f704c4ff83021fd23e1623f609022450051e153a7c4b60b2e4035b39d90c",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "5803f704c4ff83021fd23e1623f609022450051e153a7c4b60b2e4035b39d90c",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "a24d29784babf609f5a8421d4d6a50ec54621f4ff81c09a695d3c6124b993527"
+              }
+            }
+          ],
+          [
+            "89ab41ab0a2f0e2b3e162e25b372fc924862493e5cd77b1e6d583cd895b4d46f",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "89ab41ab0a2f0e2b3e162e25b372fc924862493e5cd77b1e6d583cd895b4d46f",
+                "structImplHash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+                "verificationContextHash": "236cabc31cb9beddc82cd6ae24ab0ee9dd3d21aaa7d4f2d4e628937dd7a6f197"
+              }
+            }
+          ],
+          [
+            "b1733ba64b668c4945c0455ccd1514b0d443b1928d1b7ec269f20568e1d83071",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "b1733ba64b668c4945c0455ccd1514b0d443b1928d1b7ec269f20568e1d83071",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "6715d8e60c5a41921d6c89882ead2ab4117860572aad526c87e828438b8feede"
+              }
+            }
+          ],
+          [
+            "b45c9c4ca671831b5e260e109aa010599c7a8cf23f0539733de24ba9332a5428",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "b45c9c4ca671831b5e260e109aa010599c7a8cf23f0539733de24ba9332a5428",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "2ed4b932bec4b5e761f98f69696d05cd9c08535af789ead1dd1fbcfa9cb13f30"
+              }
+            }
+          ],
+          [
+            "bad03372d1f8a588445b1e97f87c408eaccc358bbd106d8fe44b9674fb15c288",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "bad03372d1f8a588445b1e97f87c408eaccc358bbd106d8fe44b9674fb15c288",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "3b83f81c73a0ab27cb817f8d0cf8b9b8afec1b4a75c0404cb90a91133b0db67a"
+              }
+            }
+          ],
+          [
+            "c86f901e2cdb996c6c392870baabc7db4478a6828f6e669b3ae629402e514f22",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "c86f901e2cdb996c6c392870baabc7db4478a6828f6e669b3ae629402e514f22",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "54345750c0b04ca00e9c331bbc5b24060d06a72561bd8bd1ae25333edcab1274"
+              }
+            }
+          ],
+          [
+            "d372619ced84c3d4a593a04103b69c8da27cdf19551ee87c277e36a03d530e82",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "d372619ced84c3d4a593a04103b69c8da27cdf19551ee87c277e36a03d530e82",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "3ba68860a4219d5ca3bc209f144a20ad026a3a1ffdda13746ab84562f3b8e1cc"
+              }
+            }
+          ],
+          [
+            "e3c3e994f4b467f791dbafc3e057531e893f0f14ebf5a6b98b640e51f862fe9c",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "e3c3e994f4b467f791dbafc3e057531e893f0f14ebf5a6b98b640e51f862fe9c",
+                "structImplHash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+                "verificationContextHash": "158fdc64072a1cc45ac1fcad323872cf6d86e5eb6778b4dc9ee4a4e3fdb6e9e2"
+              }
+            }
+          ],
+          [
+            "e638c841d058ea0018131fd8aeff2314b170982042c712cd39070c13995c7720",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "e638c841d058ea0018131fd8aeff2314b170982042c712cd39070c13995c7720",
+                "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+                "verificationContextHash": "b130bccd9cdf0dc7847d264475164bca9eccfbb6a2666edab2af7fdcad9add7e"
+              }
+            }
+          ],
+          [
+            "f47ae340db2d073af694095adbadd1d1dfdeaa5e5e31c32f0c7b4c9cdf1d65ad",
+            {
+              "receipts": 2,
+              "scope": {
+                "callerImplHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+                "kind": "structure_contract_check",
+                "obligationHash": "f47ae340db2d073af694095adbadd1d1dfdeaa5e5e31c32f0c7b4c9cdf1d65ad",
+                "structImplHash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+                "verificationContextHash": "3496ff42d0bf502b4bcea6ddb89fb916050aa77f5ed416d60d2671958729ea07"
+              }
+            }
+          ]
+        ],
+        "rows": [
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 1,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "upper"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 2,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "lower"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 3,
+            "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 3,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "write",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 3,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 4,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "upper"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ]
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 5,
+            "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "operation_exit",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 5,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "callee_impl_hash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "check_boundary": "observation",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "component_projection": [
+              {
+                "name": "left",
+                "struct_impl_hash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+              },
+              {
+                "name": "base",
+                "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+              }
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "declared_boundary": "write",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ],
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 5,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": []
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 6,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "upper"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "write",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "step": 7,
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": [
+              "left",
+              "base",
+              "lower"
+            ],
+            "writes": [
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "operation_exit",
+            "component_path": [],
+            "contract_hash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "write": null,
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "operation_exit",
+            "component_path": [
+              "left",
+              "base"
+            ],
+            "contract_hash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "implementation_hash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "rule_hash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "struct_impl_hash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "write": null,
+            "writes": [
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "upper"
+              ],
+              [
+                "left",
+                "base",
+                "lower"
+              ]
+            ]
+          }
+        ],
+        "subject": {
+          "caller": {
+            "arch": "",
+            "canonicalBody": "{ self.left.base.upper = 1i64; self.left.base.lower = 1i64; call(\"fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &self.left.base); self.left.base.upper = 2i64; call(\"fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &self.left.base); self.left.base.upper = 2i64; self.left.base.lower = 2i64; }",
+            "functionSignatureHash": "07c014e9c76cc0262f7dc7c09105703665c6ebd555100c1c74bc3605e41075f3",
+            "implHash": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "os": "",
+            "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "caller_signature": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca\"}}) -> Unit",
+          "contracts": {
+            "leaf_rules": {
+              "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+              "contractKind": "structure",
+              "stateSignature": {
+                "compatibility": "static",
+                "roles": [
+                  {
+                    "name": "self",
+                    "shape": {
+                      "view": {
+                        "fields": [
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "lower"
+                            ]
+                          },
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "upper"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "owner_rules": {
+              "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+              "contractKind": "structure",
+              "stateSignature": {
+                "compatibility": "static",
+                "roles": [
+                  {
+                    "name": "self",
+                    "shape": {
+                      "view": {
+                        "fields": [
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "left",
+                              "base",
+                              "lower"
+                            ]
+                          },
+                          {
+                            "kind": {
+                              "scalar": "I64"
+                            },
+                            "path": [
+                              "left",
+                              "base",
+                              "upper"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "ids": {
+            "advance": "8dd89368cc45aff37fefd522fe02efe56687fbacd57b13008a1bbe291eceaabb",
+            "advance_api": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+            "branch": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515",
+            "leaf": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+            "leaf_rules": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+            "make": "c81c3592a1bf51d6d31d5b3aa305c35755423e50ed6d8f9ecee824de5691bcf7",
+            "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+            "observe": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "observe_api": "b7bca02181c3f1e52a19747640af9b33594d722aa27164d596a21272eb3026ed",
+            "owner": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+            "owner_rules": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+            "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "provider": {
+            "arch": "",
+            "canonicalBody": "{ self.upper }",
+            "functionSignatureHash": "b9f34e5c94797c71f746342e0bcbaab1ecd99f6811fe58f6ae1f739a425e1ada",
+            "implHash": "fa63602e9ac4ef9cd42ff4e612ec743fef5862533bc7c6eead59d599eab699b8",
+            "os": "",
+            "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "provider_signature": "(self: {\"borrow\":\"shared\",\"type\":{\"struct_impl_hash\":\"da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758\"}}) -> I64",
+          "records": {
+            "branch": {
+              "canonicalDeclaration": {
+                "copyPolicy": "copyable",
+                "fields": [
+                  {
+                    "kind": {
+                      "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758"
+                    },
+                    "name": "base"
+                  }
+                ],
+                "name": "repeated_observation.Branch"
+              },
+              "structImplHash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515",
+              "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+            },
+            "leaf": {
+              "canonicalDeclaration": {
+                "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+                "copyPolicy": "copyable",
+                "fields": [
+                  {
+                    "kind": {
+                      "scalar": "I64"
+                    },
+                    "name": "lower"
+                  },
+                  {
+                    "kind": {
+                      "scalar": "I64"
+                    },
+                    "name": "upper"
+                  }
+                ],
+                "name": "repeated_observation.Leaf"
+              },
+              "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+              "structImplHash": "da4b5d53b383e40d1063c2c6b28d56979e5e00a20fe8e7abc4d14a8238db4758",
+              "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+            },
+            "owner": {
+              "canonicalDeclaration": {
+                "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+                "copyPolicy": "copyable",
+                "name": "repeated_observation.Owner",
+                "parents": [
+                  {
+                    "name": "left",
+                    "structImplHash": "c07d0a44b8138bc5933f7f0d9f1abd3f314b9dcc2927255d22d6c0af6f7ba515"
+                  }
+                ]
+              },
+              "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+              "structImplHash": "dfc14cab19e40fcc6d81192d49c7c6578d99e246a14e97f2148538da5783d4ca",
+              "typeHash": "c8d98e8bca982e044691e97e64db36932923c2000957411daf7560f1c7b42ced"
+            }
+          },
+          "rules": {
+            "leaf_exit_lower": {
+              "component": [
+                "left",
+                "base"
+              ],
+              "name": "leaf_exit_lower",
+              "row": {
+                "checkBoundary": "operation_exit",
+                "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+                "kind": "invariant",
+                "predicate": {
+                  "state": {
+                    "binary": {
+                      "left": {
+                        "integer": "0"
+                      },
+                      "operator": "le",
+                      "right": {
+                        "field": {
+                          "path": [
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      }
+                    }
+                  }
+                },
+                "ruleHash": "21ef6ffb88895856076add2d3d004fbc324c1c3abcd0d5879808808e50fea2fd"
+              },
+              "terms": [
+                0,
+                "lower"
+              ]
+            },
+            "leaf_write_upper": {
+              "component": [
+                "left",
+                "base"
+              ],
+              "name": "leaf_write_upper",
+              "row": {
+                "checkBoundary": "write",
+                "contractHash": "0506fb4d7e933ee66fb0c2a4d89ed8a38fb132e17c5599ab8031adf1ac6efc78",
+                "kind": "invariant",
+                "predicate": {
+                  "state": {
+                    "binary": {
+                      "left": {
+                        "field": {
+                          "path": [
+                            "upper"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "operator": "le",
+                      "right": {
+                        "integer": "2"
+                      }
+                    }
+                  }
+                },
+                "ruleHash": "f5597100e72aaab530d9991edfc417f57cd030a0e10a033e57cc9eaeaa858316"
+              },
+              "terms": [
+                "upper",
+                2
+              ]
+            },
+            "owner_exit_order": {
+              "component": [],
+              "name": "owner_exit_order",
+              "row": {
+                "checkBoundary": "operation_exit",
+                "contractHash": "93f323878b8b41323509bf84276972a3f881dc89bb10f45fb769c71aea5b3dd3",
+                "kind": "invariant",
+                "predicate": {
+                  "state": {
+                    "binary": {
+                      "left": {
+                        "field": {
+                          "path": [
+                            "left",
+                            "base",
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "operator": "le",
+                      "right": {
+                        "field": {
+                          "path": [
+                            "left",
+                            "base",
+                            "upper"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      }
+                    }
+                  }
+                },
+                "ruleHash": "f4df81f0a704294ed40e90480873720c293b9dc29557cadee7bd12bc13f7eca6"
+              },
+              "terms": [
+                "lower",
+                "upper"
+              ]
+            }
+          }
+        },
+        "wires": [
+          "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (<= 0 field_0) :named rule_0))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_1 2) :named rule_1))\n",
+          "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_0 field_1) :named rule_0))\n",
+          "(assert (not (<= 0 0)))\n",
+          "(assert (not (<= 0 0)))\n",
+          "(assert (not (<= 0 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 1)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 1)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 1 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 1)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 2 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= before_1 before_0))\n(assert (<= 0 before_1))\n(assert (<= before_0 2))\n(assert (not (<= 0 2)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= 0 before_0))\n(assert (<= before_1 2))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= 0 before_0))\n(assert (<= before_1 2))\n(assert (not (<= 0 before_0)))\n",
+          "(declare-const before_0 Int)\n(assert (>= before_0 (- 9223372036854775808)))\n(assert (<= before_0 9223372036854775807))\n(declare-const before_1 Int)\n(assert (>= before_1 (- 9223372036854775808)))\n(assert (<= before_1 9223372036854775807))\n(assert (<= 0 before_0))\n(assert (<= before_1 2))\n(assert (not (<= before_1 2)))\n",
+          "(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 9223372036854775808)))\n(assert (<= field_1 9223372036854775807))\n(assert (! (<= field_0 field_1) :named rule_0))\n(assert (! (<= 0 field_0) :named rule_1))\n(assert (! (<= field_1 2) :named rule_2))\n"
+        ]
+      }
+    }
+  }
+}

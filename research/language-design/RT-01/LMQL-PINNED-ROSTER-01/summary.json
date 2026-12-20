@@ -1,0 +1,94 @@
+{
+  "arms": {
+    "broad": {
+      "actual_backend_calls": 6,
+      "attempts": 3,
+      "context_valid": 2,
+      "current_revision": 3,
+      "excluded_current_choices": 0,
+      "native_forward_positions": 154,
+      "ordinary_publications": 2
+    },
+    "cut": {
+      "actual_backend_calls": 3,
+      "attempts": 3,
+      "context_valid": 3,
+      "current_revision": 3,
+      "excluded_current_choices": 1,
+      "native_forward_positions": 150,
+      "ordinary_publications": 3
+    },
+    "exact": {
+      "actual_backend_calls": 4,
+      "attempts": 3,
+      "context_valid": 3,
+      "current_revision": 3,
+      "excluded_current_choices": 0,
+      "native_forward_positions": 150,
+      "ordinary_publications": 3
+    }
+  },
+  "effective_roster_by_revision": {
+    "binding-only": {
+      "r0": [],
+      "r1": [
+        "pin_provider"
+      ]
+    },
+    "body-only": {
+      "r0": [],
+      "r1": [
+        "replace_body"
+      ]
+    },
+    "mixed": {
+      "r0": [],
+      "r1": [
+        "pin_provider",
+        "replace_body"
+      ]
+    }
+  },
+  "timed_batches": {
+    "37": {
+      "broad": {
+        "backend_seconds": 2.779403834,
+        "decode_seconds_per_ordinary_publication": 1.599860341,
+        "full_seconds": 3.199720682,
+        "toolchain_seconds": 0.570625469
+      },
+      "cut": {
+        "backend_seconds": 2.705099281,
+        "decode_seconds_per_ordinary_publication": 1.002482287,
+        "full_seconds": 3.007446861,
+        "toolchain_seconds": 0.943895993
+      },
+      "exact": {
+        "backend_seconds": 2.681197876,
+        "decode_seconds_per_ordinary_publication": 1.0081031576666668,
+        "full_seconds": 3.024309473,
+        "toolchain_seconds": 0.947030002
+      }
+    },
+    "91": {
+      "broad": {
+        "backend_seconds": 2.827903222,
+        "decode_seconds_per_ordinary_publication": 1.684504157,
+        "full_seconds": 3.369008314,
+        "toolchain_seconds": 0.740276115
+      },
+      "cut": {
+        "backend_seconds": 2.735281588,
+        "decode_seconds_per_ordinary_publication": 1.0192395810000001,
+        "full_seconds": 3.057718743,
+        "toolchain_seconds": 1.296732995
+      },
+      "exact": {
+        "backend_seconds": 2.724861712,
+        "decode_seconds_per_ordinary_publication": 1.0375933343333335,
+        "full_seconds": 3.112780003,
+        "toolchain_seconds": 1.054078511
+      }
+    }
+  }
+}

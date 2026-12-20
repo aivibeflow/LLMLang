@@ -1,0 +1,850 @@
+{
+  "baseline": "e30753e6d1423cb9598368103632b0d37a4ac687",
+  "case_oracle_sha256": "3d9417cb214e76d9017b7aeaeba676fa3537436922d1025414de6f56c69b22bb",
+  "independent_policy_observations": {
+    "closed-then-revoked": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "inactive-draft",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "exact-current": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "exact-old": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[1,101,17,301]",
+            1,
+            0,
+            "7b935afde61d5947acc427a8c6e2a505b10faab8aea21fb13dcd555bdb65d5cf"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[1,101,17,301]",
+            1,
+            0,
+            "7b935afde61d5947acc427a8c6e2a505b10faab8aea21fb13dcd555bdb65d5cf"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "fixture-conflict": [
+      {
+        "composition": "conflict-provider",
+        "current_composition": "conflict-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "conflict"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "conflict-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "conflict"
+        }
+      },
+      {
+        "composition": "conflict-provider",
+        "current_composition": "conflict-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "conflict"
+        },
+        "currently_applicable_history": false,
+        "final_display": "disputed-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "disputed-draft",
+        "publication": "conflict-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "conflict"
+        }
+      }
+    ],
+    "later-unknown": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "missing-leaf": [
+      {
+        "composition": "missing-leaf",
+        "current_composition": "missing-leaf",
+        "current_roles": {
+          "leaf": "missing",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "missing-leaf",
+        "roles": {
+          "leaf": "missing",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "missing-leaf",
+        "current_composition": "missing-leaf",
+        "current_roles": {
+          "leaf": "missing",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "missing-leaf",
+        "roles": {
+          "leaf": "missing",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "missing-local": [
+      {
+        "composition": "missing-local",
+        "current_composition": "missing-local",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "missing",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "missing",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "missing-local",
+        "roles": {
+          "leaf": "checked",
+          "local": "missing",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "missing-local",
+        "current_composition": "missing-local",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "missing",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "missing",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "hidden",
+        "publication": "missing-local",
+        "roles": {
+          "leaf": "checked",
+          "local": "missing",
+          "provider": "checked"
+        }
+      }
+    ],
+    "missing-provider": [
+      {
+        "composition": "missing-provider",
+        "current_composition": "missing-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "missing"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "missing-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "missing"
+        }
+      },
+      {
+        "composition": "missing-provider",
+        "current_composition": "missing-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "missing"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "missing-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "missing"
+        }
+      }
+    ],
+    "rebound-between-preview-and-commit": [
+      {
+        "composition": "closed",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "stale-request",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "stale-request",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "revoked-before-preview": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "revoked",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "inactive-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "inactive-draft",
+        "publication": "revoked",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "revoked-between-preview-and-commit": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "revoked",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "inactive-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "revoked",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "stale-leaf": [
+      {
+        "composition": "stale-leaf",
+        "current_composition": "stale-leaf",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "stale-leaf",
+        "roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "stale-leaf",
+        "current_composition": "stale-leaf",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "stale-leaf",
+        "roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "stale-parent": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "closed-evidence",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "stale-parent",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "closed-evidence",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "stale-parent",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "stale-provider": [
+      {
+        "composition": "stale-provider",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "stale-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "stale"
+        }
+      },
+      {
+        "composition": "stale-provider",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "stale-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "stale"
+        }
+      }
+    ],
+    "unknown-leaf": [
+      {
+        "composition": "unknown-leaf",
+        "current_composition": "unknown-leaf",
+        "current_roles": {
+          "leaf": "unknown",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "unknown-leaf",
+        "roles": {
+          "leaf": "unknown",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "unknown-leaf",
+        "current_composition": "unknown-leaf",
+        "current_roles": {
+          "leaf": "unknown",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "unknown-leaf",
+        "roles": {
+          "leaf": "unknown",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "wrong-import": [
+      {
+        "composition": "stale-provider",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "stale-provider",
+        "roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        }
+      },
+      {
+        "composition": "stale-provider",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "stale-provider",
+        "roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        }
+      }
+    ]
+  },
+  "kernel": {
+    "axiom_reports": [
+      "'AuthorityFixture.callerLocal' does not depend on any axioms",
+      "'AuthorityFixture.leafOld' does not depend on any axioms",
+      "'AuthorityFixture.leafCurrent' does not depend on any axioms",
+      "'AuthorityFixture.providerOld' does not depend on any axioms",
+      "'AuthorityFixture.providerCurrent' does not depend on any axioms",
+      "'AuthorityFixture.closedOld' does not depend on any axioms",
+      "'AuthorityFixture.closedCurrent' does not depend on any axioms",
+      "'AuthorityFixture.staleProvider' does not depend on any axioms",
+      "'AuthorityFixture.staleImport' does not depend on any axioms"
+    ],
+    "checked_keys": {
+      "current": [
+        2,
+        102,
+        17,
+        302
+      ],
+      "old": [
+        1,
+        101,
+        17,
+        301
+      ]
+    },
+    "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "modules_sha256": {
+      "fixture": "0d246bca273c25dbfc42a96d85270fcf0270aa43ee53368b0e1761ed36411f27",
+      "imported_rules": "407d327483027a4512b805107aef14255dd15bcaf1d82023e3e3345f925c3a03"
+    },
+    "original_role_rules_receipt_sha256": "5fb7283d6ce62bf3f1f863e11fa9cb81fa5906b971bd0df3c9ee056c3d85da0a",
+    "original_role_rules_replay": true,
+    "source_sha256": {
+      "Discharge.lean": "e5a5a199aec959047e9472161b1e7062b41b69f06a0a521920711fa3ad97e514",
+      "Fixture.lean": "3c43f995bc7b4fe51530fe761e29ad737c2436b9258249f4a942d50b78c0aedc",
+      "WrongBinding.lean": "917a9668aa488cbd60528b2023d970cd88ec3df5ffdc08ffd7aaebfb6ffb4ab7"
+    },
+    "tool_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "wrong_binding_refusals": 2
+  },
+  "python": "3.12.14",
+  "schema": "llmlang.rt32.conditional-proof-publication.v1",
+  "sqlite": "3.53.1"
+}

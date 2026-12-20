@@ -1,0 +1,99 @@
+{
+  "actual_daemon_exits": 8,
+  "already_published_exact_recoveries": 4,
+  "matrix": [
+    "json-bundled",
+    "json-independent",
+    "sqlite-bundled",
+    "sqlite-independent"
+  ],
+  "shared_stable_observations": {
+    "git": {
+      "external_bytes": "independent external edit\n",
+      "head": "d1c37c4de82692bc0331b34afed990957106005b",
+      "index_blob": "6da2e7b2d854fa6e1e3c0673b2c6a53707347cb2",
+      "status": "M notes.txt"
+    },
+    "loser_pins": {
+      "add": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+      "author_body": "{ return 44; }",
+      "contract": "8b566ef53581f796b071868cc960c014060b78427611c87234162603adcbcdc9",
+      "main": "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563",
+      "revision": 1
+    },
+    "loser_proof_edges": [
+      [
+        "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+        "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+      ],
+      [
+        "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563",
+        "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+        "8b566ef53581f796b071868cc960c014060b78427611c87234162603adcbcdc9"
+      ]
+    ],
+    "new_package_edges": [
+      [
+        "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+      ],
+      [
+        "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+        "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+      ]
+    ],
+    "old_package_edges": [
+      [
+        "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+        "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+      ]
+    ],
+    "old_pins": {
+      "add": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+      "author_body": "{ return 42; }",
+      "contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+      "main": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "revision": 1
+    },
+    "old_proof_edges": [
+      [
+        "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+        "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+      ]
+    ],
+    "permissions": {
+      "endpoint_mode": "0600",
+      "unauthenticated_http_after": 401,
+      "unauthenticated_http_before": 401
+    },
+    "winner_pins": {
+      "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+      "author_body": "{ return 43; }",
+      "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+      "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+      "revision": 1
+    },
+    "winner_proof_edges": [
+      [
+        "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+      ],
+      [
+        "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+        "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+      ]
+    ]
+  },
+  "staged_early_attempts_discarded": 4,
+  "staged_successor_id_differs_from_late_retry": [
+    4,
+    4
+  ]
+}

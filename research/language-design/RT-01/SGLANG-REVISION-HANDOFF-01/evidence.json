@@ -1,0 +1,272 @@
+{
+  "actual_frontend_payloads_before_http": {
+    "issued_revision_1": {
+      "sampling_params": {
+        "frequency_penalty": 0.0,
+        "ignore_eos": false,
+        "json_schema": "{\"type\":\"object\",\"properties\":{\"op\":{\"enum\":[\"replace_body\"]},\"expected_revision\":{\"type\":\"integer\",\"enum\":[1]},\"body\":{\"type\":\"string\"}},\"required\":[\"op\",\"expected_revision\",\"body\"],\"additionalProperties\":false}",
+        "max_new_tokens": 128,
+        "min_new_tokens": 0,
+        "min_p": 0.0,
+        "n": 1,
+        "presence_penalty": 0.0,
+        "regex": null,
+        "skip_special_tokens": true,
+        "spaces_between_special_tokens": true,
+        "stop": [],
+        "stop_regex": [],
+        "stop_token_ids": [],
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      },
+      "text": "Keep the fixed contract result 42. Current revision is 1."
+    },
+    "numeric_two_revisions": {
+      "sampling_params": {
+        "frequency_penalty": 0.0,
+        "ignore_eos": false,
+        "json_schema": "{\"type\":\"object\",\"properties\":{\"op\":{\"enum\":[\"replace_body\"]},\"expected_revision\":{\"type\":\"integer\",\"enum\":[0,1]},\"body\":{\"type\":\"string\"}},\"required\":[\"op\",\"expected_revision\",\"body\"],\"additionalProperties\":false}",
+        "max_new_tokens": 128,
+        "min_new_tokens": 0,
+        "min_p": 0.0,
+        "n": 1,
+        "presence_penalty": 0.0,
+        "regex": null,
+        "skip_special_tokens": true,
+        "spaces_between_special_tokens": true,
+        "stop": [],
+        "stop_regex": [],
+        "stop_token_ids": [],
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      },
+      "text": "Keep the fixed contract result 42. Current revision is 1."
+    },
+    "refreshed_revision_2": {
+      "sampling_params": {
+        "frequency_penalty": 0.0,
+        "ignore_eos": false,
+        "json_schema": "{\"type\":\"object\",\"properties\":{\"op\":{\"enum\":[\"replace_body\"]},\"expected_revision\":{\"type\":\"integer\",\"enum\":[2]},\"body\":{\"type\":\"string\"}},\"required\":[\"op\",\"expected_revision\",\"body\"],\"additionalProperties\":false}",
+        "max_new_tokens": 128,
+        "min_new_tokens": 0,
+        "min_p": 0.0,
+        "n": 1,
+        "presence_penalty": 0.0,
+        "regex": null,
+        "skip_special_tokens": true,
+        "spaces_between_special_tokens": true,
+        "stop": [],
+        "stop_regex": [],
+        "stop_token_ids": [],
+        "temperature": 0.0,
+        "top_k": -1,
+        "top_p": 1.0
+      },
+      "text": "Keep the fixed contract result 42. Current revision is 2."
+    }
+  },
+  "archived_toolchain_controls": {
+    "baseline": "6c5241cd98c42f4d2e5cc346fae43f213aebecf6",
+    "grammar_receipt_sha256": "7fab453e55720bb02ea44fc415f550e009dc6c92476cadbe96abe41d983278bc",
+    "observations": {
+      "current_correct": {
+        "commit": "published",
+        "edit": "accepted",
+        "reply": {
+          "body": "{ return 42; }",
+          "expected_revision": "r1",
+          "op": "replace_body"
+        }
+      },
+      "current_wrong": {
+        "commit": "VerificationFailed",
+        "edit": "accepted",
+        "reply": {
+          "body": "{ return 41; }",
+          "expected_revision": "r1",
+          "op": "replace_body"
+        }
+      },
+      "stale_correct": {
+        "commit": null,
+        "edit": "StaleRevision",
+        "reply": {
+          "body": "{ return 42; }",
+          "expected_revision": "r0",
+          "op": "replace_body"
+        }
+      }
+    },
+    "runner_sha256": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6",
+    "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "checker_sha256": "9cd4202f40b20e49e042cbf82151c5c3a06b11c42676577f40cdde2d4a79b0c7",
+  "fixed_payload_checks": {
+    "already_stale_integer": {
+      "by_schema": {
+        "issued_revision_1": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        },
+        "numeric_two_revisions": {
+          "json_schema": true,
+          "strict_integer_reader": true
+        },
+        "refreshed_revision_2": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        }
+      },
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":0,\"body\":\"{ return 42; }\"}"
+    },
+    "current_bool": {
+      "by_schema": {
+        "issued_revision_1": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        },
+        "numeric_two_revisions": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        },
+        "refreshed_revision_2": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        }
+      },
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":true,\"body\":\"{ return 42; }\"}"
+    },
+    "current_integer": {
+      "by_schema": {
+        "issued_revision_1": {
+          "json_schema": true,
+          "strict_integer_reader": true
+        },
+        "numeric_two_revisions": {
+          "json_schema": true,
+          "strict_integer_reader": true
+        },
+        "refreshed_revision_2": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        }
+      },
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":1,\"body\":\"{ return 42; }\"}"
+    },
+    "current_integer_decimal": {
+      "by_schema": {
+        "issued_revision_1": {
+          "json_schema": true,
+          "strict_integer_reader": false
+        },
+        "numeric_two_revisions": {
+          "json_schema": true,
+          "strict_integer_reader": false
+        },
+        "refreshed_revision_2": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        }
+      },
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":1.0,\"body\":\"{ return 42; }\"}"
+    },
+    "current_integer_exponent": {
+      "by_schema": {
+        "issued_revision_1": {
+          "json_schema": true,
+          "strict_integer_reader": false
+        },
+        "numeric_two_revisions": {
+          "json_schema": true,
+          "strict_integer_reader": false
+        },
+        "refreshed_revision_2": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        }
+      },
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":1e0,\"body\":\"{ return 42; }\"}"
+    },
+    "current_string": {
+      "by_schema": {
+        "issued_revision_1": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        },
+        "numeric_two_revisions": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        },
+        "refreshed_revision_2": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        }
+      },
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":\"1\",\"body\":\"{ return 42; }\"}"
+    },
+    "current_wrong_body": {
+      "by_schema": {
+        "issued_revision_1": {
+          "json_schema": true,
+          "strict_integer_reader": true
+        },
+        "numeric_two_revisions": {
+          "json_schema": true,
+          "strict_integer_reader": true
+        },
+        "refreshed_revision_2": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        }
+      },
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":1,\"body\":\"{ return 41; }\"}"
+    },
+    "next_integer": {
+      "by_schema": {
+        "issued_revision_1": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        },
+        "numeric_two_revisions": {
+          "json_schema": false,
+          "strict_integer_reader": false
+        },
+        "refreshed_revision_2": {
+          "json_schema": true,
+          "strict_integer_reader": true
+        }
+      },
+      "payload": "{\"op\":\"replace_body\",\"expected_revision\":2,\"body\":\"{ return 42; }\"}"
+    }
+  },
+  "jsonschema_release": "4.26.0",
+  "jsonschema_validator_sha256": "97f171b995b4b0ca05530a9366a1252fb1753f99f3cb7b1068b6d9aab1096fa5",
+  "late_revision_change_fixture": {
+    "accepted_by_issued_shape": true,
+    "issued_revision": 1,
+    "matches_fresh_revision": false,
+    "next_workspace_revision": 2,
+    "server_not_rerun": true
+  },
+  "models_called": 0,
+  "native_matcher_calls": 0,
+  "network_requests": 0,
+  "python": "3.12.14",
+  "repository_pin": "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c",
+  "sglang_pin": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+  "sglang_source_sha256": {
+    "lang/api.py": "4edfca46371b3de699d15299119f35489399ce9b3620b06a02fe0f561c96d174",
+    "lang/backend/runtime_endpoint.py": "2009b31cb172cbaf7e99d8010dc5a1f6a87f9ecba4652a031f56f949f6f2db16",
+    "lang/interpreter.py": "c70b53112689e6df4ce65062f72fbbf570bf4ac4bd8d8b9ee9ca32a4a6989d66",
+    "lang/ir.py": "64d00230c51290620fc84061cab08aa63e9b917eb5fa55d6d095c99d04a7ad87"
+  },
+  "source_sha256": {
+    "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/evidence.json": "a0e7e4276faa941c1a6419a82f0e369416d4103ed7ccf8ab4a68693491841e8e",
+    "research/language-design/RT-01/XGRAMMAR-SCALAR-REPLAY-01/edit.schema.json": "b745373318c3f039d722cd5e29c0fc481bf5851710ad0a97c2c19391f1c57627",
+    "research/language-design/RT-01/XGRAMMAR-SCALAR-REPLAY-01/server.json": "5fbe7201f3f51ef2a276ed11e8a4cfb83005e77f246d285990fd422cd830c26e",
+    "research/language-design/RT-01/XGRAMMAR-SCALAR-REPLAY-01/verify_scalar.py": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6"
+  },
+  "toolchain_calls": 0
+}

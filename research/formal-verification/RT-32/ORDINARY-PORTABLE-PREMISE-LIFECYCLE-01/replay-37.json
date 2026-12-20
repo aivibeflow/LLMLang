@@ -1,0 +1,2066 @@
+{
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "candidate_policy_rows": {
+    "closed-then-revoked": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "inactive-draft",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "exact-current": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "exact-old": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[1,101,17,301]",
+            1,
+            0,
+            "7b935afde61d5947acc427a8c6e2a505b10faab8aea21fb13dcd555bdb65d5cf"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[1,101,17,301]",
+            1,
+            0,
+            "7b935afde61d5947acc427a8c6e2a505b10faab8aea21fb13dcd555bdb65d5cf"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "fixture-conflict": [
+      {
+        "composition": "conflict-provider",
+        "current_composition": "conflict-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "conflict"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "conflict-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "conflict"
+        }
+      },
+      {
+        "composition": "conflict-provider",
+        "current_composition": "conflict-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "conflict"
+        },
+        "currently_applicable_history": false,
+        "final_display": "disputed-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "disputed-draft",
+        "publication": "conflict-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "conflict"
+        }
+      }
+    ],
+    "later-unknown": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": true,
+        "final_display": "closed-evidence",
+        "history": [
+          [
+            1,
+            "[2,102,17,302]",
+            1,
+            0,
+            "65b187073671eb1d4bcc92d0d59513b8356fa71f956fe10be88228cf7d87a960"
+          ]
+        ],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "published",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "missing-leaf": [
+      {
+        "composition": "missing-leaf",
+        "current_composition": "missing-leaf",
+        "current_roles": {
+          "leaf": "missing",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "missing-leaf",
+        "roles": {
+          "leaf": "missing",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "missing-leaf",
+        "current_composition": "missing-leaf",
+        "current_roles": {
+          "leaf": "missing",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "missing-leaf",
+        "roles": {
+          "leaf": "missing",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "missing-local": [
+      {
+        "composition": "missing-local",
+        "current_composition": "missing-local",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "missing",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "missing",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "missing-local",
+        "roles": {
+          "leaf": "checked",
+          "local": "missing",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "missing-local",
+        "current_composition": "missing-local",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "missing",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "missing",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "hidden",
+        "publication": "missing-local",
+        "roles": {
+          "leaf": "checked",
+          "local": "missing",
+          "provider": "checked"
+        }
+      }
+    ],
+    "missing-provider": [
+      {
+        "composition": "missing-provider",
+        "current_composition": "missing-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "missing"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "missing-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "missing"
+        }
+      },
+      {
+        "composition": "missing-provider",
+        "current_composition": "missing-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "missing"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "missing-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "missing"
+        }
+      }
+    ],
+    "rebound-between-preview-and-commit": [
+      {
+        "composition": "closed",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "stale-request",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "stale-request",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "revoked-before-preview": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "revoked",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "inactive-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "inactive-draft",
+        "publication": "revoked",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "revoked-between-preview-and-commit": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "revoked",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "inactive-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": true,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "revoked",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "stale-leaf": [
+      {
+        "composition": "stale-leaf",
+        "current_composition": "stale-leaf",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "stale-leaf",
+        "roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "stale-leaf",
+        "current_composition": "stale-leaf",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "stale-leaf",
+        "roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "stale-parent": [
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "closed-evidence",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "closed-evidence",
+        "publication": "stale-parent",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "closed",
+        "current_composition": "closed",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "closed-evidence",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "closed-evidence",
+        "publication": "stale-parent",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "stale-provider": [
+      {
+        "composition": "stale-provider",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "stale-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "stale"
+        }
+      },
+      {
+        "composition": "stale-provider",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "stale-provider",
+        "roles": {
+          "leaf": "checked",
+          "local": "checked",
+          "provider": "stale"
+        }
+      }
+    ],
+    "unknown-leaf": [
+      {
+        "composition": "unknown-leaf",
+        "current_composition": "unknown-leaf",
+        "current_roles": {
+          "leaf": "unknown",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "unknown-leaf",
+        "roles": {
+          "leaf": "unknown",
+          "local": "checked",
+          "provider": "checked"
+        }
+      },
+      {
+        "composition": "unknown-leaf",
+        "current_composition": "unknown-leaf",
+        "current_roles": {
+          "leaf": "unknown",
+          "local": "checked",
+          "provider": "checked"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "unknown-leaf",
+        "roles": {
+          "leaf": "unknown",
+          "local": "checked",
+          "provider": "checked"
+        }
+      }
+    ],
+    "wrong-import": [
+      {
+        "composition": "stale-provider",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "hidden",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "closed-only",
+        "preview_display": "hidden",
+        "publication": "stale-provider",
+        "roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        }
+      },
+      {
+        "composition": "stale-provider",
+        "current_composition": "stale-provider",
+        "current_roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        },
+        "currently_applicable_history": false,
+        "final_display": "conditional-draft",
+        "history": [],
+        "local": "checked",
+        "nonpublishing_preview_recommendation": false,
+        "policy": "conditional-draft",
+        "preview_display": "conditional-draft",
+        "publication": "stale-provider",
+        "roles": {
+          "leaf": "stale",
+          "local": "checked",
+          "provider": "stale"
+        }
+      }
+    ]
+  },
+  "detached_local_query": {
+    "sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+    "verified": 2
+  },
+  "experiment": "ORDINARY-PORTABLE-PREMISE-LIFECYCLE-01",
+  "ordinary": {
+    "conflicting": {
+      "lookup": "MissingReference",
+      "refusal": {
+        "code": "Conflict",
+        "message": "binding version already identifies another snapshot for this package"
+      },
+      "separate_catalog_consumer": {
+        "body": "{ portable_closure_provider::variant() }",
+        "caller": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+        "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "local_query_sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+        "local_roles": {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        "local_status": "VERIFIED",
+        "publication": "UnsupportedProfile",
+        "published_run_count": 0,
+        "recorded": [],
+        "terminal_status": "UnsupportedProfile"
+      },
+      "stage": "import_package"
+    },
+    "missing": {
+      "code": "MissingDependency",
+      "message": "unavailable portable_closure_provider at 2",
+      "stage": "apply_change_set"
+    },
+    "new_published": {
+      "history": {
+        "files": {
+          "bindings.dump": "18392f364f1f2fb46291e64398e201228d3e474340ca8238ba63b97642d7f86c",
+          "bindings.index.json": "a8ffac5011bcc0c2862da666e9ac7fff69e30efc11dfd5e07b9b70db189f519a",
+          "bindings.json": "3e2bb1ed5b704dcd27ad8784eb1ed43d4802b8cc1125f4cf0cbf9f09f0666167",
+          "constants.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "contract_rules.dump": "7eb3d33864862e7408126022258b16496876ff3bc89222d292e19aa7ba4b315d",
+          "contract_rules.index.json": "9eee720cf2221c460971626f6909fa41e1c8d0f4b1c94c68cda6df106e3a682d",
+          "contract_rules.json": "fe00f6ab2a898c35cb1b94f0a5279c3085f0631ab01984aa7101075689159a1d",
+          "contracts.dump": "8662f7635b63ddf69b8183a976b093d3c84b59a26c5ea4e5276ba1a14111c9d6",
+          "contracts.index.json": "8aa120c44121e97fdcd291e9ab05c2d8f7c121de5249d8500f8efcae5e55636a",
+          "contracts.json": "3cd2d1a94d28b43956b50f8d1e2b04d3e2678637705e23dd4427d733313640cf",
+          "exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "function_signatures.dump": "baa16dc1bf4b8a50dd74d88483da70486f1c4e3cc3330474d785999a4f122d86",
+          "function_signatures.index.json": "1dc62ae462b46f5e4cbaa274073fae0c81cc95beef76803fd7f18b636bbfb58b",
+          "function_signatures.json": "57feaa58bfbd895e4a190a748f5db13d2c794a2701c7fa0836d38e2b0e807380",
+          "functions.dump": "56fabe876c4eeb37b756b82d2000b4d498864e99a4e1bf03a1711d7d031a6715",
+          "functions.index.json": "8b15dd82ca97be10f0b21b3b87ea039ba1792f916541b143cee58187c373bd83",
+          "functions.json": "6ccd5270f32141520351799200bb4566b221d29cc43c73f1753b1ef28f5bc20b",
+          "interfaces.dump": "0572d3b27813b4c0bd82ae2c96649ba3f76a412bdc41a83b85825d4f7cf38aea",
+          "interfaces.index.json": "f7ef0a622ee6a53c8f12b90ff28ffb49f6d3a6ac2843fca664803888b5422060",
+          "interfaces.json": "c5afc982a56cab4435bf061c5e94ce61e8f5c7fd3ad1422070b5d74538618633",
+          "manifest.json": "dad0dc34689374a48ee2c03ddcee8302a8e17e702cb80a1aef28e309dee5a547",
+          "package.json": "a9fa16c0b979cd0a148f0972e2d9511fa50dd794f5540f1cfd0c376a788cbeaa",
+          "structure_bindings.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "structure_layouts.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "structure_types.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "structures.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "verification_obligations.dump": "1c057be55963273d70bc10ea2f4bc8e133ec74c474c8d3492d2418d8f12d9810",
+          "verification_obligations.index.json": "ebfe1ba8a73558f8e4afb97e985249c40a9b3096170db2b3fe8ec4d584c9ec7c",
+          "verification_obligations.json": "c8c3061c2e5a6d1cd6766eaa88527970298c6ea2176b357a7678d305298ade84",
+          "verification_runs.dump": "c0a21455f1c984e4e7d2e217e9bae78c300feafa01f0089ca61d2bd4e821a0cb",
+          "verification_runs.index.json": "e5b2a20502bba270b923a0713711046e24c60f06fd5900a949306da6f44a0558",
+          "verification_runs.json": "0611112c1229c23f5d5cdc1ea54258556ff6adc822569f8231a2322f9c4ef0cc",
+          "versions.dump": "b01699a6436c0696d4c6c95ab43a9f72bb150b010c2a3283c770ae7a304c59f2",
+          "versions.index.json": "1144c0a0c470bfbe9096b4ebece7878be20843c91484ae3b963a024be2519828",
+          "versions.json": "6cd0c559dbe9f25edd14b3cae3c72bae42f04adf8a6d0ba890b4c57a06602f6e"
+        },
+        "runs": [
+          {
+            "obligation": "18f5bde1253b026ffc600e64fe86327569e776d4a5d0eb1bb6c7a9e7d351f911",
+            "role": "body_conformance",
+            "run": "4da4788a406d6c386a12e2fc6861cf0b1b7f49aa45c54348b8269f304d32bd43",
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": "755f29a60abf2399ab1d1d557b646d6d646e95a735099ae64ca075bd7b79c55c",
+            "role": "public_refinement",
+            "run": "70d523f35c3f8bbba9b2a57afcc2e06e31ec8246028ee560fbc22d9711537dc1",
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": "18f5bde1253b026ffc600e64fe86327569e776d4a5d0eb1bb6c7a9e7d351f911",
+            "role": "body_conformance",
+            "run": "f1e3fb7b3ece264040372eeef3a902385044ad8c16f72d708d423d04f37e93b1",
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": "755f29a60abf2399ab1d1d557b646d6d646e95a735099ae64ca075bd7b79c55c",
+            "role": "public_refinement",
+            "run": "fea1362f532d81adc406a5ab378715035fccca6e1ac31e91f17aa493b5148497",
+            "status": "VERIFIED"
+          }
+        ]
+      },
+      "snapshot": "993eee6d4fcb416dd2f6b0b784f6e11c8c0b13bef3c7725589f566a770285321"
+    },
+    "old_published": {
+      "history": {
+        "files": {
+          "bindings.dump": "4bf457bd671f824ec622a882e62ea2b5587793aceb14562ece2ef95b8116ec49",
+          "bindings.index.json": "f568b8b20b9c56c5ab36a7428ee23df66dacd135274dc84540e64553aa41b98c",
+          "bindings.json": "1286d3c27c0e074245fb5cf106e1afa1fed64fadbd6da81a320c1e8c113c101e",
+          "constants.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "contract_rules.dump": "7eb3d33864862e7408126022258b16496876ff3bc89222d292e19aa7ba4b315d",
+          "contract_rules.index.json": "9eee720cf2221c460971626f6909fa41e1c8d0f4b1c94c68cda6df106e3a682d",
+          "contract_rules.json": "fe00f6ab2a898c35cb1b94f0a5279c3085f0631ab01984aa7101075689159a1d",
+          "contracts.dump": "8662f7635b63ddf69b8183a976b093d3c84b59a26c5ea4e5276ba1a14111c9d6",
+          "contracts.index.json": "8aa120c44121e97fdcd291e9ab05c2d8f7c121de5249d8500f8efcae5e55636a",
+          "contracts.json": "3cd2d1a94d28b43956b50f8d1e2b04d3e2678637705e23dd4427d733313640cf",
+          "exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "function_signatures.dump": "baa16dc1bf4b8a50dd74d88483da70486f1c4e3cc3330474d785999a4f122d86",
+          "function_signatures.index.json": "1dc62ae462b46f5e4cbaa274073fae0c81cc95beef76803fd7f18b636bbfb58b",
+          "function_signatures.json": "57feaa58bfbd895e4a190a748f5db13d2c794a2701c7fa0836d38e2b0e807380",
+          "functions.dump": "56fabe876c4eeb37b756b82d2000b4d498864e99a4e1bf03a1711d7d031a6715",
+          "functions.index.json": "8b15dd82ca97be10f0b21b3b87ea039ba1792f916541b143cee58187c373bd83",
+          "functions.json": "6ccd5270f32141520351799200bb4566b221d29cc43c73f1753b1ef28f5bc20b",
+          "interfaces.dump": "0572d3b27813b4c0bd82ae2c96649ba3f76a412bdc41a83b85825d4f7cf38aea",
+          "interfaces.index.json": "f7ef0a622ee6a53c8f12b90ff28ffb49f6d3a6ac2843fca664803888b5422060",
+          "interfaces.json": "c5afc982a56cab4435bf061c5e94ce61e8f5c7fd3ad1422070b5d74538618633",
+          "manifest.json": "c1e9694a2630ec3be91c193fd141162e0c139ed55e974ea6caeb7a1098168263",
+          "package.json": "3352052606a4d75f65cb3e7a06657f877e39a62bf3df8790c64ed742d13d385f",
+          "structure_bindings.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "structure_layouts.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "structure_types.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "structures.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "verification_obligations.dump": "e8da293e79e2b91e7c2fe5a5b1140cafed708d921eb25db6d1b7cf94350f3404",
+          "verification_obligations.index.json": "92901ac5db33b7ce8af982cc9fd2368b3368c2951241165ab76e02ad28f8d913",
+          "verification_obligations.json": "34c748af50a19b63158033c8573fb51695112a207662c7ee58a8e5932c5df183",
+          "verification_runs.dump": "5040d102372c4c966654b606eea4960e340b8702f50595eb89975d1cb1368944",
+          "verification_runs.index.json": "c6d580faccf5fbc0f2eb49ba576e6c0733a9cfef1ae8da4fd62d970ca9abc7b2",
+          "verification_runs.json": "5223bc721389c405d2277d6c8ccd5d9c8cf1a97c2adb34736ce9a42a5f121fa9",
+          "versions.dump": "970859310df4056672bdaab1147a93b2d7b2fd648570d49ae3f406e39f7c7c3c",
+          "versions.index.json": "df428fedcde65fddf06e3cae84e1e8eb0ad5578d5595cd3e7e083678ff71cfa4",
+          "versions.json": "27023da8bd3f0e3a49078ed34c3b80db1c17f78af6d86e50771ed9e21deacecc"
+        },
+        "runs": [
+          {
+            "obligation": "99f93b8f342285cd42bfa8d13610a4607bc998beec4c116d09c9a2ce88d48b0a",
+            "role": "body_conformance",
+            "run": "28e219b976a0c732b5c3e570a80d56c02e3120d9fd0123a2deb2a19d122e0b9b",
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": "264e91932835a8025e02a5e6a5ab874800fe1a0371e2daa0d9bcfdfd1b1239d2",
+            "role": "public_refinement",
+            "run": "6cf6fdf78bff1f143aae053bb6a4c3aba9c2f3a77c17fc8eadb053a6f18b44c5",
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": "264e91932835a8025e02a5e6a5ab874800fe1a0371e2daa0d9bcfdfd1b1239d2",
+            "role": "public_refinement",
+            "run": "9b80114e131d50c61808289b75d1cc556182a66bd9ac508ef0992922b004c5a9",
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": "99f93b8f342285cd42bfa8d13610a4607bc998beec4c116d09c9a2ce88d48b0a",
+            "role": "body_conformance",
+            "run": "c2951e186e2a6d45ef447f33f93f72080f800c430d96e04c51848bea0766e2e8",
+            "status": "VERIFIED"
+          }
+        ]
+      },
+      "snapshot": "7aedb1b5cdcd7300d6b5259fc8c41b4f349540694aa972905ea7193e2f7be452",
+      "unchanged": true
+    },
+    "phase": {
+      "1": {
+        "admitted_context": [
+          {
+            "contextHash": "6cf1e4b2bb98a43d7bf9fb85631b50c77984510217049e35b616f2658281a8f9",
+            "kind": "body_conformance",
+            "obligationHash": "99f93b8f342285cd42bfa8d13610a4607bc998beec4c116d09c9a2ce88d48b0a"
+          },
+          {
+            "contextHash": "d3bb314e886c4ea52d3d2bdb309cabbb7c66d8ed5acd2beb58fa82d2c4dc6c09",
+            "kind": "public_refinement",
+            "obligationHash": "b330c2600e33c8b03173be8d512836ae8de2341871bec9555dd8f838bb42fa70"
+          }
+        ],
+        "binding": {
+          "body": "{ portable_closure_provider::variant() }",
+          "dependency": "1",
+          "implementation": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+          "provided_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+          "revision": 1,
+          "version": "2"
+        },
+        "closure": "VERIFIED",
+        "local": "VERIFIED",
+        "publication": "prior-version-published",
+        "query_sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+        "roles": {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      },
+      "2": {
+        "admitted_context": [],
+        "binding": {
+          "body": "{ portable_closure_provider::variant() }",
+          "dependency": "2",
+          "implementation": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+          "provided_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+          "revision": 2,
+          "version": "2"
+        },
+        "closure": "UnsupportedProfile",
+        "local": "VERIFIED",
+        "publication": "UnsupportedProfile",
+        "query_sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+        "roles": {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      },
+      "3": {
+        "admitted_context": [
+          {
+            "contextHash": "8fa67f891da268dc9e191de2c25eb81429694e006d1c76ab2a7404d1e950da5a",
+            "kind": "body_conformance",
+            "obligationHash": "18f5bde1253b026ffc600e64fe86327569e776d4a5d0eb1bb6c7a9e7d351f911"
+          },
+          {
+            "contextHash": "a8a1f9ba94ab77faa8aa7072492101fe92aa30141f1c78fb03b8ce3e56e9c703",
+            "kind": "public_refinement",
+            "obligationHash": "755f29a60abf2399ab1d1d557b646d6d646e95a735099ae64ca075bd7b79c55c"
+          }
+        ],
+        "binding": {
+          "body": "{ portable_closure_provider::variant() }",
+          "dependency": "3",
+          "implementation": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+          "provided_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+          "revision": 3,
+          "version": "2"
+        },
+        "closure": "VERIFIED",
+        "local": "VERIFIED",
+        "publication": "published",
+        "query_sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+        "roles": {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      }
+    },
+    "provider_selections": {
+      "1": {
+        "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+        "provider_snapshot": "d7001afa6746c263580def5863b0b99eaf16e9cbd9b7f258561f6ec4d39cb68a",
+        "published_providers_verified": [
+          [
+            "25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ],
+          [
+            "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ]
+        ],
+        "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "selections": [
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 81i32; }",
+            "binding_scope": [
+              "aarch64",
+              "macos"
+            ],
+            "delegated": false,
+            "implementation": "25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9",
+            "independent_value": 81,
+            "provided_contract": "fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0",
+            "target": [
+              "aarch64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "armv7",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios-simulator"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "ios-simulator"
+            ]
+          }
+        ]
+      },
+      "2": {
+        "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+        "provider_snapshot": "b975670ded1fdc7b8e19f2b696655b1071229e704e3507ebd53405b0bf58bd91",
+        "published_providers_verified": [
+          [
+            "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ],
+          [
+            "63722fd9122d52fddebc23d3b01f490ea7e651c405f1b4ad8921d4cbbc8ba43b",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ]
+        ],
+        "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "selections": [
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return call(\"25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9\", \"fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0\"); }",
+            "binding_scope": [
+              "aarch64",
+              "macos"
+            ],
+            "delegated": true,
+            "implementation": "63722fd9122d52fddebc23d3b01f490ea7e651c405f1b4ad8921d4cbbc8ba43b",
+            "independent_value": 81,
+            "provided_contract": "fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0",
+            "target": [
+              "aarch64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "armv7",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios-simulator"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "ios-simulator"
+            ]
+          }
+        ]
+      },
+      "3": {
+        "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+        "provider_snapshot": "8ce6c41052c342a142843199e317c0e9258e40eb95c30c96938d677e861195a6",
+        "published_providers_verified": [
+          [
+            "25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ],
+          [
+            "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ]
+        ],
+        "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "selections": [
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 81i32; }",
+            "binding_scope": [
+              "aarch64",
+              "macos"
+            ],
+            "delegated": false,
+            "implementation": "25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9",
+            "independent_value": 81,
+            "provided_contract": "fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0",
+            "target": [
+              "aarch64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "armv7",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios-simulator"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "ios-simulator"
+            ]
+          }
+        ]
+      },
+      "conflicting_1": {
+        "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+        "provider_snapshot": "bf636dda0c9cb1427e61a8db23a0b0a2dd4b9e8826f6d7307816b0d3a7f5ff71",
+        "published_providers_verified": [
+          [
+            "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ],
+          [
+            "63722fd9122d52fddebc23d3b01f490ea7e651c405f1b4ad8921d4cbbc8ba43b",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ]
+        ],
+        "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "selections": [
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return call(\"25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9\", \"fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0\"); }",
+            "binding_scope": [
+              "aarch64",
+              "macos"
+            ],
+            "delegated": true,
+            "implementation": "63722fd9122d52fddebc23d3b01f490ea7e651c405f1b4ad8921d4cbbc8ba43b",
+            "independent_value": 81,
+            "provided_contract": "fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0",
+            "target": [
+              "aarch64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "armv7",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios-simulator"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "ios-simulator"
+            ]
+          }
+        ]
+      }
+    },
+    "public_schema_fields": {
+      "apply_change_set": [
+        "expected_revision",
+        "idempotency_key",
+        "operations",
+        "workspace_id"
+      ],
+      "commit_workspace": [
+        "expected_revision",
+        "run_process_cases",
+        "workspace_id"
+      ],
+      "import_package": [
+        "path"
+      ],
+      "verify_workspace": [
+        "expected_revision",
+        "run_process_cases",
+        "workspace_id"
+      ]
+    },
+    "schema_tool_names": [
+      "apply_change_set",
+      "build_package",
+      "commit_workspace",
+      "create_package",
+      "find_functions_by_parameter_types",
+      "import_package",
+      "inspect_spg",
+      "inspect_workspace",
+      "open_workspace",
+      "verify_workspace"
+    ],
+    "stale_revision": {
+      "commit_workspace": {
+        "code": "StaleRevision",
+        "message": "current revision is 2"
+      },
+      "verify_workspace": {
+        "code": "StaleRevision",
+        "message": "current revision is 2"
+      }
+    }
+  },
+  "python_seed": "37",
+  "sources_sha256": {
+    "draft/adr/082-native-verification-ir-and-vcg.md": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02",
+    "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md": "d3430837cbadc66bd769796ccc016f53fe965cce5a58137093e2ede24b2e0173",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/library/spg.rs": "dcbf4d1ba5e1e9e0580ce2da77ac2e94a4ad610999d81d8d708a5a823bf3eac7",
+    "draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "draft/src/server/main.rs": "ea7404ec6ee988f410414ecd405fbb75ac5a7ab80369b3e9fe8e050bf89c3dec",
+    "draft/src/server/provider_admission.rs": "45b7b9bca9a6ba444dd742bfa46981778ccb36837865202b465e9c4c42f5e8ae",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/formal-verification/RT-32/CONDITIONAL-PROOF-PUBLICATION-AUTHORITY-01/Fixture.lean": "3c43f995bc7b4fe51530fe761e29ad737c2436b9258249f4a942d50b78c0aedc",
+    "research/formal-verification/RT-32/CONDITIONAL-PROOF-PUBLICATION-AUTHORITY-01/WrongBinding.lean": "917a9668aa488cbd60528b2023d970cd88ec3df5ffdc08ffd7aaebfb6ffb4ab7",
+    "research/formal-verification/RT-32/CONDITIONAL-PROOF-PUBLICATION-AUTHORITY-01/cases.json": "3d9417cb214e76d9017b7aeaeba676fa3537436922d1025414de6f56c69b22bb",
+    "research/formal-verification/RT-32/CONDITIONAL-PROOF-PUBLICATION-AUTHORITY-01/check.py": "867f80bbcd444cd3833233fb8fc6db319e79656a3d3962ad6dec4010d63e1ff3",
+    "research/formal-verification/RT-32/CONDITIONAL-PROOF-PUBLICATION-AUTHORITY-01/evidence.json": "fbc5338dc4c1dfbf25994b4332048f063a50c2cfd657fae4ca5c2af0ed086a1c",
+    "research/formal-verification/RT-32/PORTABLE-PROVIDER-CLOSURE-01/bodies.json": "077c3477f7c8d5d7b5d1cb98cf8b4dac17f9e196588ee2a760711d69ff231c5f",
+    "research/formal-verification/RT-32/PORTABLE-PROVIDER-CLOSURE-01/check.py": "5aacf8b98a38448cf29bde2b737c043a64a948a7e53b441c51ab02f5749706e0",
+    "research/formal-verification/RT-32/PORTABLE-PROVIDER-CLOSURE-01/conditional-caller.bpl": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+    "research/formal-verification/RT-32/PORTABLE-PROVIDER-CLOSURE-01/protocol.json": "00f75492888152ff8c56893d0b1a4066f6382e9cce2cec0a310089671ed4a474",
+    "research/formal-verification/RT-32/PORTABLE-PROVIDER-CLOSURE-01/replay-37.json": "167145ba1279551e78a898f388bc167604cff2b33d3791a72eda83d9a169a288",
+    "research/formal-verification/RT-32/PORTABLE-PROVIDER-CLOSURE-01/replay-91.json": "5efd60f79481f354da173e82e04f6929b81c0944a5318935a527ad871784314f",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+    "research/research-management/registry/stage-2.json": "b7525a2a415b3c35b608e0ec946da198f7a8d440d883108f51ad9e3bc3c06224"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

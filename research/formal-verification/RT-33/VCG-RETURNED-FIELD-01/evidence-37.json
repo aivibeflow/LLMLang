@@ -1,0 +1,395 @@
+{
+  "baseline": "43719a62c5b5cff242d2fcdf4b929611cf0b4f87",
+  "input_sha256": {
+    "bodies.json": "04a3514e87f71a8461878c8ed7ae6cca9de9a9a7c03a1914ad5ff32305df33c5",
+    "check.py": "32661095036d584e732ffda0b0fc661573864bd16993f90d0b66721a62230c0d",
+    "observe.c": "337d7871926ec9342f3fb3f4bd244e2af0dd8ea2b0aff4ca01f85eed89ed6377",
+    "protocol.json": "a63ce48e16213a8dc06d0adc454613e65f551262cc3208d05277958a115f8c4a"
+  },
+  "rows": {
+    "different_public": {
+      "admission": "VerificationFailed",
+      "graph": {
+        "body": "{ Record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701 { advanced : (value as U16) + 1u16 , preserved : stamp } }",
+        "implementation": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+        "interface": "204efec1ffe3630bea00c5e489feb3bc630b86a50a22e854fe85c356e56be0f0",
+        "provider_rule": {
+          "contractHash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "record_result(advanced = value + 1, preserved = stamp)"
+          },
+          "ruleHash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436"
+        },
+        "public_rule": {
+          "contractHash": "4e049511837a9802ac89c31c807041f6d65590b13f92348ec295ef3a23e1395b",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "record_result(preserved = stamp, advanced = value + 1)"
+          },
+          "ruleHash": "03159a164e0ad26e7c9070b07e43d6f2b3c885a9861c6040fc92ecb4c12f4785"
+        },
+        "signature": "(value: U8, stamp: U8) -> {\"struct_impl_hash\":\"c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701\"}",
+        "structure": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+      },
+      "verification": {
+        "direct_checks": 1,
+        "ok": false,
+        "record_result_checks": [
+          {
+            "contract_hash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+            "implementation_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+            "kind": "body_conformance",
+            "rule_hash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+          }
+        ],
+        "runs": [
+          {
+            "status": "VERIFIED",
+            "subject": {
+              "caller_impl_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+              "kind": "body_conformance",
+              "obligation_hash": "30c427dd7cea036a85d8f1a50dbecbd8725512b5b4168b4a11fc0eeefcd9a16f",
+              "verification_context_hash": "5a49d8c706c5277791190ddba68fa1e166681920c3c3a820a57d228ab5c36ef4"
+            }
+          },
+          {
+            "status": "UNSUPPORTED",
+            "subject": {
+              "caller_impl_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+              "kind": "public_refinement",
+              "obligation_hash": "e38b4495a255e69f70d55eea733cc0ce089ae87e510ac6a550f3e74c7a8235d4",
+              "public_contract_hash": "4e049511837a9802ac89c31c807041f6d65590b13f92348ec295ef3a23e1395b",
+              "verification_context_hash": "f07aecb033ae5a738064273515198390f7cc0b818477e0d6baded753a1cb0e9a"
+            }
+          }
+        ],
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "4e049511837a9802ac89c31c807041f6d65590b13f92348ec295ef3a23e1395b",
+            "implementation_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+            "interface_hash": "204efec1ffe3630bea00c5e489feb3bc630b86a50a22e854fe85c356e56be0f0",
+            "kind": "public_refinement",
+            "reason": "the verifier has no model for this callable signature and body"
+          }
+        ],
+        "wire": [
+          {
+            "normalized_sha256": "dff61061979f2494da80d285df532b9a9ec3dc9943760f0ae8e1393c6462fe91",
+            "sha256": "0ef43218353fb502b58db4b0b6fbcdc34468e9ecdbcd48dde7229fed610a4226",
+            "verdict": "unsat"
+          }
+        ]
+      }
+    },
+    "omitted_field": {
+      "admission": "ValidationFailed",
+      "graph": {
+        "body": "{ Record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701 { advanced : (value as U16) + 1u16 , preserved : stamp } }",
+        "implementation": "735ff9e933065f431d30d7e636161c39fd2e8e753c37d442c10d6a9a0e25d81f",
+        "interface": "9096f1b83e8524941848492e1e9bd5d1221f113bc1b7f2e872dca72886dec85a",
+        "provider_rule": {
+          "contractHash": "a19b93b4eff7deb3d37dcc879ef58e2e9b7fb92666312a1cad8058d60ab8178d",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "record_result(advanced = value + 1)"
+          },
+          "ruleHash": "42195155cd1237df7ded0bb16161ad60c8251c8d951d943704543a38ccd19181"
+        },
+        "public_rule": {
+          "contractHash": "a19b93b4eff7deb3d37dcc879ef58e2e9b7fb92666312a1cad8058d60ab8178d",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "record_result(advanced = value + 1)"
+          },
+          "ruleHash": "42195155cd1237df7ded0bb16161ad60c8251c8d951d943704543a38ccd19181"
+        },
+        "signature": "(value: U8, stamp: U8) -> {\"struct_impl_hash\":\"c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701\"}",
+        "structure": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+      },
+      "validation": {
+        "code": "ValidationFailed",
+        "message": "record_result must specify every field"
+      }
+    },
+    "reference": {
+      "admission": "published",
+      "graph": {
+        "body": "{ Record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701 { advanced : (value as U16) + 1u16 , preserved : stamp } }",
+        "implementation": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+        "interface": "0bada5828174a15f8c6f0a52f7234eb733bd458d9312e344b4383d38ee8756a4",
+        "provider_rule": {
+          "contractHash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "record_result(advanced = value + 1, preserved = stamp)"
+          },
+          "ruleHash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436"
+        },
+        "public_rule": {
+          "contractHash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "record_result(advanced = value + 1, preserved = stamp)"
+          },
+          "ruleHash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436"
+        },
+        "signature": "(value: U8, stamp: U8) -> {\"struct_impl_hash\":\"c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701\"}",
+        "structure": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+      },
+      "native": {
+        "compressed_output_sha256": "3d4bb5e88a05069872879a6235ad82595546fecd9e901c35c7bda7148ae09946",
+        "elf": {
+          "bytes": 3550264,
+          "sha256": "c9bd791927df355097f7504c196a7f62916b56dd6b8582492f14e63aa6e46716"
+        },
+        "header": "/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n#ifndef LLMLANG_RECORD_C3FC51B88C334166AEA1129F01EBB9FD97E21BC32E03397A4F2AC82CE679D701\n#define LLMLANG_RECORD_C3FC51B88C334166AEA1129F01EBB9FD97E21BC32E03397A4F2AC82CE679D701\nstruct llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701 {\n    uint16_t llmlang_field_advanced;\n    uint8_t llmlang_field_preserved;\n};\n_Static_assert(sizeof(struct llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701) == 4, \"LLMLang llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701 layout mismatch\");\n_Static_assert(_Alignof(struct llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701) == 2, \"LLMLang llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701 layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701, llmlang_field_advanced) == 0, \"LLMLang llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701.advanced layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701, llmlang_field_preserved) == 2, \"LLMLang llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701.preserved layout mismatch\");\n#endif\n\nstruct llmlang_record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701 llmlang_c_returned_field(uint8_t arg_0, uint8_t arg_1);\n",
+        "observations": 65536,
+        "output_bytes": 196608,
+        "output_sha256": "cd4e7d67bd4297a42528472762dd9aa775c34ea15950149a4f563481fa34ae52",
+        "verification_status": "unchecked"
+      },
+      "verification": {
+        "direct_checks": 2,
+        "ok": true,
+        "record_result_checks": [
+          {
+            "contract_hash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+            "implementation_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+            "kind": "body_conformance",
+            "rule_hash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+          },
+          {
+            "contract_hash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+            "implementation_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+            "interface_hash": "0bada5828174a15f8c6f0a52f7234eb733bd458d9312e344b4383d38ee8756a4",
+            "kind": "public_refinement",
+            "rule_hash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+          }
+        ],
+        "runs": [
+          {
+            "status": "VERIFIED",
+            "subject": {
+              "caller_impl_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+              "kind": "body_conformance",
+              "obligation_hash": "99242b5531c5c28f96443833601e025fc35a3333502fcf64e0c06e6ec3cd6d34",
+              "verification_context_hash": "e40874b91ab0e1280559cb653f9c353a9b471524691038e8ba5b2b7216437fcc"
+            }
+          },
+          {
+            "status": "VERIFIED",
+            "subject": {
+              "caller_impl_hash": "6a72185b4476485686b3c3250a83a10105e95b9c655d4b535e9270742ada3073",
+              "kind": "public_refinement",
+              "obligation_hash": "d9ab8d63140a4c109b57c9d9217282e2cc6f50aeaadc46caec4d843b719c0738",
+              "public_contract_hash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+              "verification_context_hash": "43f458939159da394b61284147aab6d617235809efa0500bf5c90200686c1cc2"
+            }
+          }
+        ],
+        "status": "VERIFIED",
+        "unsupported": [],
+        "wire": [
+          {
+            "normalized_sha256": "dff61061979f2494da80d285df532b9a9ec3dc9943760f0ae8e1393c6462fe91",
+            "sha256": "0ef43218353fb502b58db4b0b6fbcdc34468e9ecdbcd48dde7229fed610a4226",
+            "verdict": "unsat"
+          },
+          {
+            "normalized_sha256": "dff61061979f2494da80d285df532b9a9ec3dc9943760f0ae8e1393c6462fe91",
+            "sha256": "0ef43218353fb502b58db4b0b6fbcdc34468e9ecdbcd48dde7229fed610a4226",
+            "verdict": "unsat"
+          }
+        ]
+      }
+    },
+    "wrong_preserved": {
+      "admission": "VerificationFailed",
+      "graph": {
+        "body": "{ Record_c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701 { advanced : (value as U16) + 1u16 , preserved : 7u8 } }",
+        "implementation": "5d400807c18f2d32162161ab67b69d6ae733eb2247254922e8133d40d2ce5860",
+        "interface": "0bada5828174a15f8c6f0a52f7234eb733bd458d9312e344b4383d38ee8756a4",
+        "provider_rule": {
+          "contractHash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "record_result(advanced = value + 1, preserved = stamp)"
+          },
+          "ruleHash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436"
+        },
+        "public_rule": {
+          "contractHash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "record_result(advanced = value + 1, preserved = stamp)"
+          },
+          "ruleHash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436"
+        },
+        "signature": "(value: U8, stamp: U8) -> {\"struct_impl_hash\":\"c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701\"}",
+        "structure": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+      },
+      "verification": {
+        "direct_checks": 2,
+        "ok": false,
+        "record_result_checks": [
+          {
+            "arguments": {
+              "stamp": 0,
+              "value": 0
+            },
+            "contract_hash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+            "expected": {
+              "advanced": 1,
+              "preserved": 0
+            },
+            "implementation_hash": "5d400807c18f2d32162161ab67b69d6ae733eb2247254922e8133d40d2ce5860",
+            "kind": "body_conformance",
+            "result": {
+              "advanced": 1,
+              "preserved": 7
+            },
+            "rule_hash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+          },
+          {
+            "arguments": {
+              "stamp": 0,
+              "value": 0
+            },
+            "contract_hash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+            "expected": {
+              "advanced": 1,
+              "preserved": 0
+            },
+            "implementation_hash": "5d400807c18f2d32162161ab67b69d6ae733eb2247254922e8133d40d2ce5860",
+            "interface_hash": "0bada5828174a15f8c6f0a52f7234eb733bd458d9312e344b4383d38ee8756a4",
+            "kind": "public_refinement",
+            "result": {
+              "advanced": 1,
+              "preserved": 7
+            },
+            "rule_hash": "14ca8966851a1e45272f8d308637741d34a8541b0ab1ff5c7a2899e8adedd436",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "c3fc51b88c334166aea1129f01ebb9fd97e21bc32e03397a4f2ac82ce679d701"
+          }
+        ],
+        "runs": [
+          {
+            "status": "REJECTED",
+            "subject": {
+              "caller_impl_hash": "5d400807c18f2d32162161ab67b69d6ae733eb2247254922e8133d40d2ce5860",
+              "kind": "public_refinement",
+              "obligation_hash": "b3052a3fd998744ccc98e490b582010e19aad9a7365bb9ccaa723185d82898cc",
+              "public_contract_hash": "055be90a39075e1c331508af0eaf10ca27bd7dcd42aca56e660477d39506c43d",
+              "verification_context_hash": "494a3668bc0a81ce3e6cffaf0e8cb532d57c6217dc51a02bc8bfdbbcd7b16e98"
+            }
+          },
+          {
+            "status": "REJECTED",
+            "subject": {
+              "caller_impl_hash": "5d400807c18f2d32162161ab67b69d6ae733eb2247254922e8133d40d2ce5860",
+              "kind": "body_conformance",
+              "obligation_hash": "fbbd0c8daec486d213e65a2ff3cd4a81716c645171ff9998e689823a592bb29c",
+              "verification_context_hash": "bb58ff4f50ceb72709160ce06799bf5e658f83551f90b26f82f94ef9c5d61e1c"
+            }
+          }
+        ],
+        "status": "REJECTED",
+        "unsupported": [],
+        "wire": [
+          {
+            "normalized_sha256": "8509b6d84170974e14e672070a94a3b686737eaed3a9e8f436a02317ed24a2ea",
+            "sha256": "171e811f3c5774cc6c3f6b85d9edaab6d5a0c7bcfe96b3b55ea828f9e2e51ac7",
+            "verdict": "sat"
+          },
+          {
+            "normalized_sha256": "8509b6d84170974e14e672070a94a3b686737eaed3a9e8f436a02317ed24a2ea",
+            "sha256": "171e811f3c5774cc6c3f6b85d9edaab6d5a0c7bcfe96b3b55ea828f9e2e51ac7",
+            "verdict": "sat"
+          }
+        ]
+      }
+    }
+  },
+  "source_pins": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/decimal_target.py": "d1cb05beadc2a02358a6265f0ab2319adef9f71e1ef8dfe290951137e3edb6c9",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "draft/src/server/record_result.rs": "b3624c081d46614dcbd3869266298ef5cee26495c26add66db2f7ecc46b3ef46",
+    "draft/src/server/state_solver.rs": "c998118dd449ebef9565496c9b99d2f0d1afc16347acf969008221805d931694",
+    "research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/capture.sh": "9653658ead2a2d122704238d7ed142cb689fdfe064d4af293d0c0580ffb762b5"
+  },
+  "tool_versions": {
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "python": "3.12.14",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

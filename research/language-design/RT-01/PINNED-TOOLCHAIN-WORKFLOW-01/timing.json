@@ -1,0 +1,416 @@
+{
+  "affinity": [
+    4
+  ],
+  "host": "6.18.64",
+  "rows": [
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1276005402,
+        "solver/toolchain": 2941817251
+      },
+      "id": "t01",
+      "native_forward_ns": 1756266092,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 640635347,
+        "solver/toolchain": 1794534656
+      },
+      "route": "semantic",
+      "split": "development"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1310232589,
+        "solver/toolchain": 1751410311
+      },
+      "id": "t01",
+      "native_forward_ns": 2216765935,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1089788948,
+        "solver/toolchain": 1868974886
+      },
+      "route": "semantic",
+      "split": "development"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1275860091,
+        "solver/toolchain": 1783459101
+      },
+      "id": "t01",
+      "native_forward_ns": 1728638435,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 612624108,
+        "solver/toolchain": 2155084464
+      },
+      "route": "text",
+      "split": "development"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1133179027,
+        "solver/toolchain": 1821620215
+      },
+      "id": "t01",
+      "native_forward_ns": 2014514291,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1033488577,
+        "solver/toolchain": 1791520841
+      },
+      "route": "text",
+      "split": "development"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2298761685,
+        "solver/toolchain": 2023040668
+      },
+      "id": "t02",
+      "native_forward_ns": 3412770908,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1497812948,
+        "solver/toolchain": 2014230305
+      },
+      "route": "semantic",
+      "split": "development"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2281490032,
+        "solver/toolchain": 1868605861
+      },
+      "id": "t02",
+      "native_forward_ns": 2892820307,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 921799421,
+        "solver/toolchain": 1884445676
+      },
+      "route": "text",
+      "split": "development"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2258233936,
+        "solver/toolchain": 1921038771
+      },
+      "id": "t02",
+      "native_forward_ns": 3352543237,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1562601806,
+        "solver/toolchain": 1936350751
+      },
+      "route": "text",
+      "split": "development"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2329788727,
+        "solver/toolchain": 1960137487
+      },
+      "id": "t02",
+      "native_forward_ns": 3090104142,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1092055488,
+        "solver/toolchain": 1839827727
+      },
+      "route": "semantic",
+      "split": "development"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1504219258,
+        "solver/toolchain": 2005354489
+      },
+      "id": "handling",
+      "native_forward_ns": 1972460103,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 621705654,
+        "solver/toolchain": 2163813228
+      },
+      "route": "semantic",
+      "split": "heldout"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1443697502,
+        "solver/toolchain": 2428714512
+      },
+      "id": "handling",
+      "native_forward_ns": 2229326532,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 956107665,
+        "solver/toolchain": 2029001673
+      },
+      "route": "semantic",
+      "split": "heldout"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1476990499,
+        "solver/toolchain": 2153233927
+      },
+      "id": "handling",
+      "native_forward_ns": 2002355044,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 727078441,
+        "solver/toolchain": 1850429875
+      },
+      "route": "text",
+      "split": "heldout"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1389688007,
+        "solver/toolchain": 1966426622
+      },
+      "id": "handling",
+      "native_forward_ns": 2304087501,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1098115993,
+        "solver/toolchain": 1956813382
+      },
+      "route": "text",
+      "split": "heldout"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1489912595,
+        "solver/toolchain": 1969123772
+      },
+      "id": "packaging",
+      "native_forward_ns": 2255141835,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 984023291,
+        "solver/toolchain": 2122790769
+      },
+      "route": "semantic",
+      "split": "heldout"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1348080175,
+        "solver/toolchain": 1955192471
+      },
+      "id": "packaging",
+      "native_forward_ns": 1780273980,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 609538160,
+        "solver/toolchain": 2086621477
+      },
+      "route": "text",
+      "split": "heldout"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1332554817,
+        "solver/toolchain": 1812823543
+      },
+      "id": "packaging",
+      "native_forward_ns": 2101753973,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 996933921,
+        "solver/toolchain": 1772192757
+      },
+      "route": "text",
+      "split": "heldout"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 1667953650,
+        "solver/toolchain": 2197885785
+      },
+      "id": "packaging",
+      "native_forward_ns": 2113880198,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 673695870,
+        "solver/toolchain": 1812846532
+      },
+      "route": "semantic",
+      "split": "heldout"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2205370461,
+        "solver/toolchain": 1842979558
+      },
+      "id": "summer",
+      "native_forward_ns": 2726175671,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 883468286,
+        "solver/toolchain": 1746506286
+      },
+      "route": "text",
+      "split": "heldout"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2091350410,
+        "solver/toolchain": 1856570903
+      },
+      "id": "summer",
+      "native_forward_ns": 3092362513,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1387006581,
+        "solver/toolchain": 1942237880
+      },
+      "route": "text",
+      "split": "heldout"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2267978200,
+        "solver/toolchain": 1913002774
+      },
+      "id": "summer",
+      "native_forward_ns": 2840991104,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 908415542,
+        "solver/toolchain": 1819528033
+      },
+      "route": "semantic",
+      "split": "heldout"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2099466470,
+        "solver/toolchain": 1837523588
+      },
+      "id": "summer",
+      "native_forward_ns": 3076969580,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1364786100,
+        "solver/toolchain": 1939519976
+      },
+      "route": "semantic",
+      "split": "heldout"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2184826479,
+        "solver/toolchain": 1894221352
+      },
+      "id": "weekend",
+      "native_forward_ns": 3113266155,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1296780708,
+        "solver/toolchain": 1827814203
+      },
+      "route": "text",
+      "split": "heldout"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2169761264,
+        "solver/toolchain": 1925979994
+      },
+      "id": "weekend",
+      "native_forward_ns": 2781735608,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 913509723,
+        "solver/toolchain": 1792920394
+      },
+      "route": "semantic",
+      "split": "heldout"
+    },
+    {
+      "feedback": "witness",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2188266981,
+        "solver/toolchain": 1888688780
+      },
+      "id": "weekend",
+      "native_forward_ns": 3190114825,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 1363381425,
+        "solver/toolchain": 1920988360
+      },
+      "route": "semantic",
+      "split": "heldout"
+    },
+    {
+      "feedback": "generic",
+      "first": {
+        "independent_evaluator": 0,
+        "model": 2202833188,
+        "solver/toolchain": 2005832209
+      },
+      "id": "weekend",
+      "native_forward_ns": 2772664990,
+      "repair": {
+        "independent_evaluator": 0,
+        "model": 889384983,
+        "solver/toolchain": 2009288532
+      },
+      "route": "text",
+      "split": "heldout"
+    }
+  ]
+}

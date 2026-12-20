@@ -1,0 +1,215 @@
+{
+  "descriptor_reader": "6.33.4",
+  "googleapis_patches": {
+    "module_dot_bazel.patch": {
+      "sha256": "52f0230d757293a77d442fc670cead2edbd420129aecd6c19f3e55cc2cdd8fe9",
+      "updated_paths": [
+        "MODULE.bazel"
+      ]
+    },
+    "remove_upb_c_rules.patch": {
+      "sha256": "3265c1f98cd7846d398436d5830e52fd565182ee1bdaa8d097438754412d3fb6",
+      "updated_paths": [
+        "google/api/expr/v1alpha1/BUILD.bazel",
+        "google/rpc/BUILD.bazel",
+        "repository_rules.bzl"
+      ]
+    }
+  },
+  "inputs": {
+    "build/bazel/remote/execution/v2/remote_execution.proto": {
+      "git_blob": "67615206f8386fd412bae02e5b2abe75a87160cc",
+      "imports": [
+        "build/bazel/semver/semver.proto",
+        "google/api/annotations.proto",
+        "google/longrunning/operations.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "google/protobuf/wrappers.proto",
+        "google/rpc/status.proto"
+      ],
+      "sha256": "91a1e9c646e7f4ea9b866b4469055228cf13e2f8d2a7f29a9976805683d112b1",
+      "source": "REAPI"
+    },
+    "build/bazel/semver/semver.proto": {
+      "git_blob": "44f83f857648afe2fc789aad4c0280b2231243e7",
+      "imports": [],
+      "sha256": "22b2af125690142af1c8152ba3a4ca15ffaa1265111dedc6e39b5412989b5be1",
+      "source": "REAPI"
+    },
+    "google/api/annotations.proto": {
+      "git_blob": "417edd8fa19db17edfdc1037b6d600ddb7ab3aaa",
+      "imports": [
+        "google/api/http.proto",
+        "google/protobuf/descriptor.proto"
+      ],
+      "sha256": "e79ea741cb605a65e78ca322174764a4af9fde1962c1631e12b84c4934ba9a6c",
+      "source": "googleapis"
+    },
+    "google/api/client.proto": {
+      "git_blob": "3d692560abb23287584c6d54a5beb1f43fcf2505",
+      "imports": [
+        "google/api/launch_stage.proto",
+        "google/protobuf/descriptor.proto",
+        "google/protobuf/duration.proto"
+      ],
+      "sha256": "a5a13ea853fcb58095c645506dadc174fc200185973b2804af679c30ecf7399d",
+      "source": "googleapis"
+    },
+    "google/api/field_behavior.proto": {
+      "git_blob": "1fdaaed11acf92c08fe266080d92139cb1253c71",
+      "imports": [
+        "google/protobuf/descriptor.proto"
+      ],
+      "sha256": "044ba7fc05bdd16182be29348794ba155919c3b77d6fe492ec63b9eeae9a2c5c",
+      "source": "googleapis"
+    },
+    "google/api/http.proto": {
+      "git_blob": "57621b537432592b46ff89d5c89a77e7ee50c38a",
+      "imports": [],
+      "sha256": "4a4d9be6a5c7f1989c93c25c71b48ff1b401645790b8b978ad34d579e29c4a2a",
+      "source": "googleapis"
+    },
+    "google/api/launch_stage.proto": {
+      "git_blob": "1e86c1ad178d9e6d214c8fad81faecc79c777cce",
+      "imports": [],
+      "sha256": "6ffd80d69f94430b4704b40fca9a339e10887f315efa66ac9c3c7d5587d6aba5",
+      "source": "googleapis"
+    },
+    "google/longrunning/operations.proto": {
+      "git_blob": "63df207d258dbcc9db5911a52234791802ba77bf",
+      "imports": [
+        "google/api/annotations.proto",
+        "google/api/client.proto",
+        "google/api/field_behavior.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/descriptor.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/empty.proto",
+        "google/rpc/status.proto"
+      ],
+      "sha256": "5d2e7f9eeb55b8417b50e0a536a092babd32d26e4fbeb7099c6cdcda6e16db9c",
+      "source": "googleapis"
+    },
+    "google/protobuf/any.proto": {
+      "git_blob": "eff44e5099da27f7fb1ef14bb34902ccf4250b89",
+      "imports": [],
+      "sha256": "bcf5de6ce463b1a38ff76b77955aa7e580b4ec12af34a927b1d45c9efb0faf66",
+      "source": "protobuf"
+    },
+    "google/protobuf/descriptor.proto": {
+      "git_blob": "fd129744f11519ce9f084113effd7e5bfed15412",
+      "imports": [],
+      "sha256": "826dd555e98d16a8360edcaae83778057f0a583ea7059e59d2d838096f912918",
+      "source": "protobuf"
+    },
+    "google/protobuf/duration.proto": {
+      "git_blob": "41f40c22247de377be99e30784229f3f128508a2",
+      "imports": [],
+      "sha256": "a3f7301ff2956ec2e30c2241ece07197e4a86c752348d5607224819d4921c9fe",
+      "source": "protobuf"
+    },
+    "google/protobuf/empty.proto": {
+      "git_blob": "b87c89dcfce9e244ff5ef6a4bd394de12e8c8092",
+      "imports": [],
+      "sha256": "ecef3d54cc9e079673b9816c67bac770f7f3bf6dada2d4596ba69d71daa971e6",
+      "source": "protobuf"
+    },
+    "google/protobuf/timestamp.proto": {
+      "git_blob": "fd308bd4b41252aebc0642d6b385ab51ace7097b",
+      "imports": [],
+      "sha256": "79c9bb541fdd52214ca3d3a2c991e0dfec5bb2a9a05ba2e061e3fc68b460407d",
+      "source": "protobuf"
+    },
+    "google/protobuf/wrappers.proto": {
+      "git_blob": "e583e7c40be934d16a1fa2e973487b395d930f42",
+      "imports": [],
+      "sha256": "6878dc7534cf9805eee56345cdc38b5e9ca39dece246710c663c7007a67fef49",
+      "source": "protobuf"
+    },
+    "google/rpc/status.proto": {
+      "git_blob": "dc14c9438caaed651974822d88761c64646c0261",
+      "imports": [
+        "google/protobuf/any.proto"
+      ],
+      "sha256": "3b5c712455570ac4342dd3c521c4c11011652ae9a0fbca75ba22fcc45c6e1991",
+      "source": "googleapis"
+    }
+  },
+  "metadata_inputs": {
+    "MODULE.bazel": "530fdc5efb7e6edc347830fbf32d7afb86f3d7bf9d07f640105f0178fc86be21",
+    "MODULE.bazel.lock": "6218cc4705ca071b35bf9fa515507442d81c54d97b085fdf2fc8eae24ddff89f",
+    "protoc-33.4-linux-x86_64.zip": "c0040ea9aef08fdeb2c74ca609b18d5fdbfc44ea0042fcfbfb38860d35f7dd66",
+    "semver.proto": "22b2af125690142af1c8152ba3a4ca15ffaa1265111dedc6e39b5412989b5be1"
+  },
+  "pin": "5b6da0d4791c625e167ed3740517958f8c27f7a8",
+  "protoc": {
+    "compiler": "libprotoc 33.4",
+    "compiler_sha256": "72e5311d8f2faaea1fcb15d5475ac5f5742ec6dbba8491bb473fc060e4e29e8f",
+    "descriptor_bytes": 42417,
+    "descriptor_sha256": "bc61888df6c46ff651e221d50b049540219722da32e4e213c1e4590d0e819b02",
+    "file_descriptors": 15,
+    "omission_controls": {
+      "build/bazel/semver/semver.proto": {
+        "exit": 1,
+        "missing_import_reported": true
+      },
+      "google/api/annotations.proto": {
+        "exit": 1,
+        "missing_import_reported": true
+      },
+      "google/protobuf/any.proto": {
+        "exit": 1,
+        "missing_import_reported": true
+      }
+    },
+    "source_messages": 56,
+    "source_services": [
+      "Execution",
+      "ActionCache",
+      "ContentAddressableStorage",
+      "Capabilities"
+    ]
+  },
+  "python": "3.12.14",
+  "registry": {
+    "googleapis": {
+      "integrity": "sha256-u+2u795C3WQpE7AmBE3yXs5xT28Ql3VWcUM15m6taZ8=",
+      "overlay": {
+        "MODULE.bazel": "sha256-7zxjOmwjmolQniLktZdmjJIhPO6qo6Zk9lRXpq7FdwA=",
+        "extensions.bzl": "sha256-59FkoqrMX/a/7t3zkSLDmMkuGnajSeOoZI4FZFIwEuw=",
+        "tests/bcr/.bazelrc": "sha256-hFZT+gits3VtXcUkKuh3NCEC9FgBNGuNxaOVCuOiFPk=",
+        "tests/bcr/BUILD.bazel": "sha256-KZzDURLUNDOiMsurUHrnuWYogHPFs7W+Ar9ZrilPLuE=",
+        "tests/bcr/MODULE.bazel": "sha256-4zmBG1uAn7W3ExjUMQChBcrJVSNCE6K8PhIs9SfKy1U=",
+        "tests/bcr/failure_test.bzl": "sha256-AJLzf7NfQOLpWbNIR3TIU28tQMSjd3svlAgh4yCoXm8="
+      },
+      "patch_strip": 0,
+      "patches": {
+        "module_dot_bazel.patch": "sha256-UvAjDXVyk6d9RC/GcM6tLtvUIBKa7NbBnz5VzCzdj+k=",
+        "remove_upb_c_rules.patch": "sha256-MmXB+YzXhG05hDbVgw5S/VZRgu4b2qjQl0OHVEEtP7Y="
+      },
+      "strip_prefix": "googleapis-c0fcb35628690e9eb15dcefae41c651c67cd050b",
+      "url": "https://github.com/googleapis/googleapis/archive/c0fcb35628690e9eb15dcefae41c651c67cd050b.zip"
+    },
+    "protobuf": {
+      "integrity": "sha256-aH6YpHGXO1xf1xF1DEC4uCwK3jP2Sdtl4AspDyk0Wis=",
+      "strip_prefix": "protobuf-33.4",
+      "url": "https://github.com/protocolbuffers/protobuf/releases/download/v33.4/protobuf-33.4.bazel.tar.gz"
+    }
+  },
+  "source_distribution": {
+    "REAPI": 2,
+    "googleapis": 7,
+    "protobuf": 6
+  },
+  "sources_sha256": {
+    "acquire.sh": "9811c6e6651e259a289c33632919b8b019935775a6ff802d20e4d4996c706e20",
+    "check.py": "4f77868352053dcb1d0d1a8ab62303dfa6cc961fa8cb6b7caf2e71b113d261c9"
+  },
+  "upstream": {
+    "googleapis": "c0fcb35628690e9eb15dcefae41c651c67cd050b",
+    "protobuf": "edaa823d8b36a8656d7b2b9241b7d0bfe50af878",
+    "remote_apis": "e0c0554bfc8a37abf336c3e78070684367738e1d"
+  }
+}

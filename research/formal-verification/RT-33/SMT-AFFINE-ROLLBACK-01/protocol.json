@@ -1,0 +1,15 @@
+{
+  "id": "SMT-AFFINE-ROLLBACK-01",
+  "study": "smt-38-40-bootstrap",
+  "criterion": "c4",
+  "baseline": "15e18a3bab305f8783f38b7887ac3ced5658bc25",
+  "question": "Can an isolated clean rebuild and rollback recover the exact retained affine checker package after trying a different Lean build profile?",
+  "source_directory": "research/formal-verification/RT-33/SMT-KERNEL-EXPORT-RECHECK-01",
+  "unchanged_checker": "research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/LinearCertificate.lean",
+  "retained_profile": "Lean 4.36.0, with exact Qualification.checked root previously verified by pinned independent Nanoda and its strict unchanged axiom policy",
+  "alternate_profile": "Lean 4.34.0, compiler and serialized module replay only",
+  "archive_members": ["bin/lean", "bin/leanchecker", "lib/lean/Std.olean", "lib/lean/libleanshared.so"],
+  "plan": "Compare installed and archived bytes for the exact selected members of both cached releases. Build the two unchanged modules in three empty directories for retained, alternate and retained rollback profiles. Require the retained artifacts and selected proof export to match the prior independent qualification receipt. Attempt ordinary import under the retained compiler with the alternate dependency object; keep that result separate from a rollback selected by an exact package manifest. Rebuild and recheck strict independent evidence after changing profiles.",
+  "falsifiers": ["A tracked source or retained root differs from the prior package.", "A selected installed member differs from its archive.", "A checked retained or rollback build changes a qualified module or exported theorem identity, or Nanoda rejects trusted-root evidence.", "An exact package manifest fails to identify a mixed dependency object."],
+  "limits": "An existing exact theorem root provides the independent seed evidence for this fixture. No claim that release archives or compiler build from source are independently certified. Neither the alternate release nor a complete TCB nor a maintained bootstrap is qualified."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "RT03-PARSED-CLEANUP-PANIC-01",
+  "study": "source-paths-and-cleanup/c3",
+  "baseline": "15e18a3bab305f8783f38b7887ac3ced5658bc25",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "architecture": ["ADR-052", "ADR-063", "ADR-082"],
+  "question": "On the ordinary parsed native route, what terminal cleanup and result visibility follow a checked overflow in a destructor during ordinary return versus during existing unwind?",
+  "scope": "Two exact revisions of one Linux x86-64 O3 package. A callee receives one ordinary noncopyable owner and a separate caller owner remains live. The observer returns dynamic I32::MAX, prints only inert markers, and owns no protected or external resource.",
+  "dimensions": {
+    "modes": [0, 1, 2, 3],
+    "mode_bit_0": "select caller-supplied owner tag 2 instead of 1",
+    "mode_bit_1": "attempt checked overflowing addition before callee return",
+    "revisions": {"1": "cleanup attempts checked overflowing addition for tag 2", "2": "same source and callers but selected cleanup binding uses guard 7, outside both observed inner tags"}
+  },
+  "expected_discriminators": [
+    "Ordinary return selects status 17 in the callee, completes both destructors in order, and resumes the caller before caller cleanup.",
+    "Cleanup overflow with no primary panic prevents delivery of the pending return and unwinds through the live caller witness, exit 101.",
+    "Primary overflow with successful destructor unwinds through both owners, exit 101.",
+    "Primary and destructor overflow record both overflow attempts and terminate with SIGABRT before caller cleanup; explicitly classify the process boundary.",
+    "Changing only the selected cleanup binding removes the two observed cleanup-overflow paths while retaining the ordinary primary unwind."
+  ],
+  "falsifiers": ["A wrong owner or result trace, false ordering, publication under an unsupported required check, stale selected destructor, or a claim that native termination outcomes answer the exact analyzer budget."],
+  "deadline_seconds": 10,
+  "limits": "Child process per case, no cores, no unsafe source or native fault exploitation. No FFI unwind, asynchronous destructor semantics, source termination evidence or phase policy change."
+}

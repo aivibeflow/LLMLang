@@ -1,0 +1,1276 @@
+{
+  "baseline": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+  "pinned_sources": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/src/server/http.rs": "0aa8f099a0c2da07a98551e949f59512ff11b16f34b471a13673dca326588557",
+    "draft/src/server/main.rs": "ea7404ec6ee988f410414ecd405fbb75ac5a7ab80369b3e9fe8e050bf89c3dec",
+    "draft/src/server/z3_solver.rs": "8a6a9249b7e414ccd6873255044fbd551456ce5a373c787826febed5e9c69ddf",
+    "research/formal-verification/RT-33/RECORD-CLAIM-REUSE-01/bodies.json": "b31aeffeb12984394e0db55931fe8a89846577a5ad6dee4b7cb6a975480e39da",
+    "research/formal-verification/RT-33/RECORD-CLAIM-REUSE-01/check.py": "d36f56f2d981532687ebcd37fcca43320efd08b3466bafbc08bf0e308e07ad1b"
+  },
+  "routes": {
+    "A/commit_workspace/other": {
+      "ack_before_release": false,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED"
+          ]
+        ],
+        "status": "VERIFIED"
+      },
+      "followup": null,
+      "held_response": "unsat",
+      "id_bearing_diagnostic": -32601,
+      "notice": {
+        "http_status": 202,
+        "message": {
+          "method": "notifications/cancelled",
+          "params": {
+            "reason": "controlled research cancellation",
+            "requestId": 701
+          }
+        }
+      },
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": {
+        "code": "published",
+        "runs": [
+          [
+            "body_conformance",
+            "VERIFIED",
+            "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED",
+            "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2"
+          ]
+        ]
+      }
+    },
+    "A/commit_workspace/plain": {
+      "ack_before_release": null,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED"
+          ]
+        ],
+        "status": "VERIFIED"
+      },
+      "followup": null,
+      "held_response": "unsat",
+      "id_bearing_diagnostic": -32601,
+      "notice": null,
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": {
+        "code": "published",
+        "runs": [
+          [
+            "body_conformance",
+            "VERIFIED",
+            "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED",
+            "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2"
+          ]
+        ]
+      }
+    },
+    "A/commit_workspace/target": {
+      "ack_before_release": false,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED"
+          ]
+        ],
+        "status": "VERIFIED"
+      },
+      "followup": null,
+      "held_response": "unsat",
+      "id_bearing_diagnostic": -32601,
+      "notice": {
+        "http_status": 202,
+        "message": {
+          "method": "notifications/cancelled",
+          "params": {
+            "reason": "controlled research cancellation",
+            "requestId": 700
+          }
+        }
+      },
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": {
+        "code": "published",
+        "runs": [
+          [
+            "body_conformance",
+            "VERIFIED",
+            "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED",
+            "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2"
+          ]
+        ]
+      }
+    },
+    "A/verify_workspace/other": {
+      "ack_before_release": false,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED"
+          ]
+        ],
+        "status": "VERIFIED"
+      },
+      "followup": {
+        "rows": [
+          [
+            "body_conformance",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED"
+          ]
+        ],
+        "status": "VERIFIED"
+      },
+      "held_response": "unsat",
+      "id_bearing_diagnostic": -32601,
+      "notice": {
+        "http_status": 202,
+        "message": {
+          "method": "notifications/cancelled",
+          "params": {
+            "reason": "controlled research cancellation",
+            "requestId": 701
+          }
+        }
+      },
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": null
+    },
+    "A/verify_workspace/plain": {
+      "ack_before_release": null,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED"
+          ]
+        ],
+        "status": "VERIFIED"
+      },
+      "followup": {
+        "rows": [
+          [
+            "body_conformance",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED"
+          ]
+        ],
+        "status": "VERIFIED"
+      },
+      "held_response": "unsat",
+      "id_bearing_diagnostic": -32601,
+      "notice": null,
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": null
+    },
+    "A/verify_workspace/target": {
+      "ack_before_release": false,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED"
+          ]
+        ],
+        "status": "VERIFIED"
+      },
+      "followup": {
+        "rows": [
+          [
+            "body_conformance",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "VERIFIED"
+          ]
+        ],
+        "status": "VERIFIED"
+      },
+      "held_response": "unsat",
+      "id_bearing_diagnostic": -32601,
+      "notice": {
+        "http_status": 202,
+        "message": {
+          "method": "notifications/cancelled",
+          "params": {
+            "reason": "controlled research cancellation",
+            "requestId": 700
+          }
+        }
+      },
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "unsat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 1)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": null
+    },
+    "wrong/commit_workspace/other": {
+      "ack_before_release": false,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "followup": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "held_response": "sat",
+      "id_bearing_diagnostic": -32601,
+      "notice": {
+        "http_status": 202,
+        "message": {
+          "method": "notifications/cancelled",
+          "params": {
+            "reason": "controlled research cancellation",
+            "requestId": 701
+          }
+        }
+      },
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": {
+        "code": "VerificationFailed"
+      }
+    },
+    "wrong/commit_workspace/plain": {
+      "ack_before_release": null,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "followup": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "held_response": "sat",
+      "id_bearing_diagnostic": -32601,
+      "notice": null,
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": {
+        "code": "VerificationFailed"
+      }
+    },
+    "wrong/commit_workspace/target": {
+      "ack_before_release": false,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "followup": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "held_response": "sat",
+      "id_bearing_diagnostic": -32601,
+      "notice": {
+        "http_status": 202,
+        "message": {
+          "method": "notifications/cancelled",
+          "params": {
+            "reason": "controlled research cancellation",
+            "requestId": 700
+          }
+        }
+      },
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": {
+        "code": "VerificationFailed"
+      }
+    },
+    "wrong/verify_workspace/other": {
+      "ack_before_release": false,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "followup": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "held_response": "sat",
+      "id_bearing_diagnostic": -32601,
+      "notice": {
+        "http_status": 202,
+        "message": {
+          "method": "notifications/cancelled",
+          "params": {
+            "reason": "controlled research cancellation",
+            "requestId": 701
+          }
+        }
+      },
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": null
+    },
+    "wrong/verify_workspace/plain": {
+      "ack_before_release": null,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "followup": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "held_response": "sat",
+      "id_bearing_diagnostic": -32601,
+      "notice": null,
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": null
+    },
+    "wrong/verify_workspace/target": {
+      "ack_before_release": false,
+      "completed_before_release": false,
+      "final_status": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "followup": {
+        "rows": [
+          [
+            "body_conformance",
+            "REJECTED"
+          ],
+          [
+            "public_refinement",
+            "REJECTED"
+          ]
+        ],
+        "status": "REJECTED"
+      },
+      "held_response": "sat",
+      "id_bearing_diagnostic": -32601,
+      "notice": {
+        "http_status": 202,
+        "message": {
+          "method": "notifications/cancelled",
+          "params": {
+            "reason": "controlled research cancellation",
+            "requestId": 700
+          }
+        }
+      },
+      "ordinary_smt": [
+        {
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "wire": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "sat"
+          ],
+          "wire": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores false)",
+            "(declare-const record_input_0 Int)",
+            "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+            "(define-fun record_actual_0 () Int record_input_0)",
+            "(define-fun record_expected_0 () Int record_input_0)",
+            "(define-fun record_actual_1 () Int 1)",
+            "(define-fun record_expected_1 () Int 2)",
+            "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ]
+        },
+        {
+          "response": [
+            "((record_input_0 0)",
+            " (record_actual_1 1)",
+            " (record_actual_0 0)",
+            " (record_expected_1 2)",
+            " (record_expected_0 0))"
+          ],
+          "wire": [
+            "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+            "(echo \"llmlang-response-end\")"
+          ]
+        }
+      ],
+      "publication": null
+    }
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "z3_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+}

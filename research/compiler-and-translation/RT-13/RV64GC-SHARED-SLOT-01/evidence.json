@@ -1,0 +1,1485 @@
+{
+  "aarch64_archive_commit": "4e70cf996ef4598521c62f59b98af55f22967a6c",
+  "aarch64_inputs_sha256": {
+    "evidence.json": "64f5e21de3d1dc8f02c41eed5bd98e65b2feafc904f9d3ca1ec02da8ebde4757",
+    "run.py": "e592678ed52ff4c4ff5426a906aeeb67a8b1abdf38519855728f8eafb9438bc0"
+  },
+  "baseline": "f14274e8008a49d90badfa8f8c5fd460982e2bb9",
+  "host": {
+    "kernel": "6.18.64",
+    "machine": "x86_64",
+    "python": "3.12.14",
+    "system": "Linux"
+  },
+  "id": "RT13-RV64GC-SHARED-SLOT-01",
+  "inputs": {
+    "protocol.json": {
+      "bytes": 2836,
+      "sha256": "c929abecfd1145aaa941fce3d31f6bd1fb5bc7346975417068137cb416b922f3"
+    },
+    "run.py": {
+      "bytes": 10329,
+      "sha256": "b7f2e0c65b4a2cac951c45303cbcdf6e4b7dfc2d241d79892ec615f296c989e4"
+    }
+  },
+  "profile": {
+    "abi": "lp64d",
+    "architecture": "rv64gc",
+    "interpreter": "/lib/ld-linux-riscv64-lp64d.so.1",
+    "qemu_cpu": "rv64,zabha=false,zacas=false",
+    "triple": "riscv64-linux-gnu"
+  },
+  "runs": {
+    "O0": {
+      "artifact": {
+        "bytes": 12216,
+        "sha256": "553a1188ea799f252be8fb2845e4ff98dda7485e74ffdfb92682b54c098b681d"
+      },
+      "elf_flags": 5,
+      "header_inputs": {
+        "clang/include/__stdarg___gnuc_va_list.h": {
+          "bytes": 467,
+          "sha256": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0"
+        },
+        "clang/include/__stddef_null.h": {
+          "bytes": 875,
+          "sha256": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69"
+        },
+        "clang/include/__stddef_size_t.h": {
+          "bytes": 708,
+          "sha256": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad"
+        },
+        "clang/include/__stddef_wchar_t.h": {
+          "bytes": 853,
+          "sha256": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001"
+        },
+        "clang/include/stdarg.h": {
+          "bytes": 2497,
+          "sha256": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef"
+        },
+        "clang/include/stddef.h": {
+          "bytes": 5053,
+          "sha256": "b3e62a046ddf28d09eedebe6eb9461cb7060e47cad2c69964b222c4eea10347e"
+        },
+        "glibc/bits/atomic_wide_counter.h": {
+          "bytes": 1283,
+          "sha256": "05531d0ae2a64ce741fe96a6c992190ef77eff1dc72e9e8f9bd0ff3b6bd7ff57"
+        },
+        "glibc/bits/cpu-set.h": {
+          "bytes": 4516,
+          "sha256": "df8b69ed158512eec73529d91f4e3e5b9d2633a7606a38b521993b87064e54b0"
+        },
+        "glibc/bits/endian.h": {
+          "bytes": 1905,
+          "sha256": "f559fd70d8a24202805d1d8a3546e28c427f6ce7808296002687cb6c636fd21f"
+        },
+        "glibc/bits/endianness.h": {
+          "bytes": 267,
+          "sha256": "40b514af92152385688a603843636f0ccadbea9816de46d5c7bc2422f7999a71"
+        },
+        "glibc/bits/floatn-common.h": {
+          "bytes": 10325,
+          "sha256": "a8a1a20b3e3c9811b348f9f7c4a3825d0eae6b27615991d1ca50dd1338e32a00"
+        },
+        "glibc/bits/floatn.h": {
+          "bytes": 3508,
+          "sha256": "0107812ff89fac8a6ba3fe86421f0084852a95ff045d6831921ca76d2bc504c0"
+        },
+        "glibc/bits/libc-header-start.h": {
+          "bytes": 4286,
+          "sha256": "06256b79e2535489e5dce8c21854d3b0bd72d5479a3d013170f09261defc0a4f"
+        },
+        "glibc/bits/long-double.h": {
+          "bytes": 971,
+          "sha256": "282526306b23eb61b06380eb9f4d28c5966cd5f7ac18dcfaea2f2e31f9baf783"
+        },
+        "glibc/bits/pthreadtypes-arch.h": {
+          "bytes": 1574,
+          "sha256": "7ba9ed10ddc5a77889728b23b029417bae51475ede3cf923055813c375f94d77"
+        },
+        "glibc/bits/pthreadtypes.h": {
+          "bytes": 3072,
+          "sha256": "acad99a6a3ef489327e806c8d29b25797ca2126cd5489233837e5c9c01516cd1"
+        },
+        "glibc/bits/sched.h": {
+          "bytes": 5952,
+          "sha256": "2fb6537fb0cbaf6712115cb6241c043e2ccdaf80dddacdbeced8ade2d90a2dea"
+        },
+        "glibc/bits/setjmp.h": {
+          "bytes": 1344,
+          "sha256": "d7e3cbe165aec90a0ac07ec7c215fcbee83b87a6d4ed807e668d5a4de756d554"
+        },
+        "glibc/bits/stdio_lim.h": {
+          "bytes": 1059,
+          "sha256": "436ad57abe906d460631967c822c0622dc100da1e1bd3e0fa8879b6f7f2c6654"
+        },
+        "glibc/bits/stdlib-float.h": {
+          "bytes": 1115,
+          "sha256": "fdd6c94e471e2aa2e03bae449f993392a6593044490fc82601b77d7116381201"
+        },
+        "glibc/bits/struct_mutex.h": {
+          "bytes": 3102,
+          "sha256": "3d2778c7ed446355c1e8d5dc8605a2381c2ab68e3db4ad8a1c1ce8d3796dd1ce"
+        },
+        "glibc/bits/struct_rwlock.h": {
+          "bytes": 2150,
+          "sha256": "54b698f022480831b066e64991585be162ca3005e2c9bb73d319105ce708d654"
+        },
+        "glibc/bits/thread-shared-types.h": {
+          "bytes": 3962,
+          "sha256": "f16fd912b0b1e8a222af4acb11dbbc9c68ba485c381a0dcf49be60b38e581c37"
+        },
+        "glibc/bits/time.h": {
+          "bytes": 3331,
+          "sha256": "9b34f004f183bea846379580cb3d2f19588d96b4c7faafb3ebb7c9ffd9bafd59"
+        },
+        "glibc/bits/time64.h": {
+          "bytes": 1339,
+          "sha256": "3f3b08f67a477815399fc1250b4bec613f4c9771d26eef0d11b6cc126caa2aff"
+        },
+        "glibc/bits/timesize.h": {
+          "bytes": 939,
+          "sha256": "3956bd76413ece951102b22ff5e487beb9b8b8bac59e0e7ebd3282620f4ad49a"
+        },
+        "glibc/bits/types.h": {
+          "bytes": 8806,
+          "sha256": "74d92766725404961cc2908de587aeaf24a5a8ef49a0103c5d3fb9f9fe9dead0"
+        },
+        "glibc/bits/types/FILE.h": {
+          "bytes": 180,
+          "sha256": "37515f78be386f2edad4746f2947c928f480728c56d9a94e25302ebbdaef3c96"
+        },
+        "glibc/bits/types/__FILE.h": {
+          "bytes": 110,
+          "sha256": "26c909942e8a6bc82725e9c402f393aed9e32d94190257ddf71e1b5f819b4e5e"
+        },
+        "glibc/bits/types/__fpos64_t.h": {
+          "bytes": 410,
+          "sha256": "8afae3abf006beb39fd9d4d4bae38745cdf08a91e6217ddf25833c8d4b04751b"
+        },
+        "glibc/bits/types/__fpos_t.h": {
+          "bytes": 381,
+          "sha256": "603e58ab31ed75b7e0ab09a2ca94e99955f7fbc63310466321ce27c906227eb4"
+        },
+        "glibc/bits/types/__locale_t.h": {
+          "bytes": 1661,
+          "sha256": "d2513e510029ea0f2fc3868e9f1c990173b2df593d40bb8957b63c8035a1eb35"
+        },
+        "glibc/bits/types/__mbstate_t.h": {
+          "bytes": 564,
+          "sha256": "c561df72d5b987ccbd022059fdb1bcb6899c3e94b403997a0576ef3e1afb0f94"
+        },
+        "glibc/bits/types/__sigset_t.h": {
+          "bytes": 206,
+          "sha256": "05291a7d38bb1d0da1ed01c09fe85fa2b1f4d5bc708e06bb930efec672db08d5"
+        },
+        "glibc/bits/types/clock_t.h": {
+          "bytes": 143,
+          "sha256": "81e60e8a8d99b28bc723c14b156d7f7fc8ff663d98a857a3f5aea90431f577e3"
+        },
+        "glibc/bits/types/clockid_t.h": {
+          "bytes": 174,
+          "sha256": "dcd64d184855b245e5c7acf21910a0aaca590f1faf094e400da5d30551d11eb0"
+        },
+        "glibc/bits/types/locale_t.h": {
+          "bytes": 983,
+          "sha256": "aee0f473e9900ae9c3f9845cfabce44fb4d60ddf2706a30f802ea89bc6411d4c"
+        },
+        "glibc/bits/types/struct_FILE.h": {
+          "bytes": 4239,
+          "sha256": "5b1e0312496e150398e71409ffd203e00cdff92365772ffa6aa4a198c3b8ea53"
+        },
+        "glibc/bits/types/struct___jmp_buf_tag.h": {
+          "bytes": 1467,
+          "sha256": "05e69f8d10ee12c3ad50204ff9e55926d9b57d3a24634c04b2c718547573f735"
+        },
+        "glibc/bits/types/struct_itimerspec.h": {
+          "bytes": 288,
+          "sha256": "d6299fbc46fc57e7d14635cd5cf69125710ed021ab7305586c84644a03a39f8e"
+        },
+        "glibc/bits/types/struct_sched_param.h": {
+          "bytes": 1073,
+          "sha256": "f302ecf26419064eacddd110ed6fd8758c2e390d7958af69ceae3177f616e1b4"
+        },
+        "glibc/bits/types/struct_timespec.h": {
+          "bytes": 877,
+          "sha256": "798e773d0c7f3796033c043910db2b093d1e43116c4b3d2cf3be85f8c4304cf1"
+        },
+        "glibc/bits/types/struct_tm.h": {
+          "bytes": 760,
+          "sha256": "e7bdda3f42eb0633850ed150fef0a0cf6193cbba8fa740e7505925424a595566"
+        },
+        "glibc/bits/types/time_t.h": {
+          "bytes": 208,
+          "sha256": "d1cc45e24a80009117f61ee4ae9cae5d12f69f38d691e0a933f989f7a1d27bb0"
+        },
+        "glibc/bits/types/timer_t.h": {
+          "bytes": 159,
+          "sha256": "d96a2452da0d933941273d11d1048ea525f033306892835b0a7a0999b13853aa"
+        },
+        "glibc/bits/typesizes.h": {
+          "bytes": 3906,
+          "sha256": "5200f5bab1209f679456bf4b70aec2d4d94d3c551698c279312ec41738ae7415"
+        },
+        "glibc/bits/waitflags.h": {
+          "bytes": 1697,
+          "sha256": "fe55139021b16f8d4a2b00309ce9818b679626ba2d685a63ea527414d852d7b3"
+        },
+        "glibc/bits/waitstatus.h": {
+          "bytes": 2287,
+          "sha256": "af2b2a279b806c772f9dafe54473029d42a06d3c9547a76718745a29565fdbbb"
+        },
+        "glibc/bits/wordsize.h": {
+          "bytes": 1124,
+          "sha256": "4aba803831d034179dd4bed9393a44522b8e8a7784243661dc32550b2db1e521"
+        },
+        "glibc/features-time64.h": {
+          "bytes": 1532,
+          "sha256": "89036fa88ac19881ddfb07d4e65beb620a083d770cbf1c925f148c9ea1ce5a63"
+        },
+        "glibc/features.h": {
+          "bytes": 19214,
+          "sha256": "20c5358da5ab2353b26bda1b36e66400290fbd2b16d30a6a21dc16f4f22ab280"
+        },
+        "glibc/gnu/stubs-lp64d.h": {
+          "bytes": 715,
+          "sha256": "ed7d5ae2987264d7280c59e43aba0804606676fa4daab438d0a48bad9dfb6662"
+        },
+        "glibc/gnu/stubs.h": {
+          "bytes": 569,
+          "sha256": "88615162231600f0d0663d9083ea4562f61090ea6f21173a5d74bfbaaf0e3a4c"
+        },
+        "glibc/pthread.h": {
+          "bytes": 48422,
+          "sha256": "512a6c8b07a201b4e8b5b8644744c3f4c1a9e3c76c58708cf9a958f29d124d52"
+        },
+        "glibc/sched.h": {
+          "bytes": 5043,
+          "sha256": "e7f62b1566aa210bf65da19d44c1b0a516fdb1089d0d79995f7ce26898560209"
+        },
+        "glibc/stdc-predef.h": {
+          "bytes": 2462,
+          "sha256": "82975831ea2d1f95b60225f37ddd6130225f0c3de2318674cb178fea661ad87b"
+        },
+        "glibc/stdio.h": {
+          "bytes": 34172,
+          "sha256": "e5094b40bd7ab3bea3a4e80a4071069882c2e9a4488ff2b1b03174352a0db0b1"
+        },
+        "glibc/stdlib.h": {
+          "bytes": 41039,
+          "sha256": "999cb2acafbb64984f99ee410a42dfd79815de184a0312d7c136e31795a952d2"
+        },
+        "glibc/string.h": {
+          "bytes": 19969,
+          "sha256": "2829e08094d8e97155e863a0aa5ea37cf09d4ffcd6ce86e572571276c2e21a8a"
+        },
+        "glibc/sys/cdefs.h": {
+          "bytes": 34638,
+          "sha256": "69a3c3625bac01b58ab781d02c7800592b5082c4ea962a456260dcf288216f68"
+        },
+        "glibc/time.h": {
+          "bytes": 15115,
+          "sha256": "502077dfa1b92bb9d166d69ab07ba536afbc5188ff0ed4e55308845e7ef9752a"
+        }
+      },
+      "ir_atomic_operations": {
+        "put": [
+          "%25 = load atomic i32, ptr %24 acquire, align 4",
+          "store atomic i32 %33, ptr %31 monotonic, align 4",
+          "store atomic i32 %41, ptr %39 release, align 4"
+        ],
+        "take": [
+          "%22 = load atomic i32, ptr %21 acquire, align 4",
+          "%37 = cmpxchg ptr %34, i32 %35, i32 %36 acq_rel acquire, align 4",
+          "%49 = load atomic i32, ptr %48 monotonic, align 4",
+          "store atomic i32 %53, ptr %52 release, align 4"
+        ]
+      },
+      "ir_input": {
+        "bytes": 8973,
+        "sha256": "6aa717354b021bd47e33bd374a87d6e12e7b068eebe3ceeca14772961fe8f194"
+      },
+      "linked_atomics": {
+        "put": [
+          {
+            "address": "11a0e",
+            "instruction": "fence",
+            "operands": "r, rw"
+          },
+          {
+            "address": "11a58",
+            "instruction": "fence",
+            "operands": "rw, w"
+          }
+        ],
+        "take": [
+          {
+            "address": "11aa0",
+            "instruction": "fence",
+            "operands": "r, rw"
+          },
+          {
+            "address": "11ae8",
+            "instruction": "lr.w.aq",
+            "operands": "a0, (a3)"
+          },
+          {
+            "address": "11af0",
+            "instruction": "sc.w.rl",
+            "operands": "a2, a4, (a3)"
+          },
+          {
+            "address": "11b52",
+            "instruction": "fence",
+            "operands": "rw, w"
+          }
+        ]
+      },
+      "linked_isa_attribute": "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0",
+      "loader_resolved_libc": "/lib/libc.so.6",
+      "no_a_compiler_guard": {
+        "architecture": "rv64imfdc",
+        "diagnostic": "static assertion failed due to requirement '__atomic_always_lock_free(4, 0)': no lock-backed fixture fallback",
+        "exit": 1,
+        "object_emitted": false
+      },
+      "ordered_results": {
+        "concurrent_00": [
+          [
+            "race",
+            65536,
+            66560
+          ],
+          [
+            "snap",
+            0,
+            1024
+          ]
+        ],
+        "concurrent_01": [
+          [
+            "race",
+            65536,
+            66577
+          ],
+          [
+            "snap",
+            0,
+            1041
+          ]
+        ],
+        "concurrent_02": [
+          [
+            "race",
+            65536,
+            66594
+          ],
+          [
+            "snap",
+            0,
+            1058
+          ]
+        ],
+        "concurrent_03": [
+          [
+            "race",
+            65536,
+            66611
+          ],
+          [
+            "snap",
+            0,
+            1075
+          ]
+        ],
+        "concurrent_04": [
+          [
+            "race",
+            65536,
+            66628
+          ],
+          [
+            "snap",
+            0,
+            1092
+          ]
+        ],
+        "concurrent_05": [
+          [
+            "race",
+            65536,
+            66645
+          ],
+          [
+            "snap",
+            0,
+            1109
+          ]
+        ],
+        "concurrent_06": [
+          [
+            "race",
+            65536,
+            66662
+          ],
+          [
+            "snap",
+            0,
+            1126
+          ]
+        ],
+        "concurrent_07": [
+          [
+            "race",
+            65536,
+            66679
+          ],
+          [
+            "snap",
+            0,
+            1143
+          ]
+        ],
+        "concurrent_08": [
+          [
+            "race",
+            65536,
+            66696
+          ],
+          [
+            "snap",
+            0,
+            1160
+          ]
+        ],
+        "concurrent_09": [
+          [
+            "race",
+            65536,
+            66713
+          ],
+          [
+            "snap",
+            0,
+            1177
+          ]
+        ],
+        "concurrent_10": [
+          [
+            "race",
+            65536,
+            66730
+          ],
+          [
+            "snap",
+            0,
+            1194
+          ]
+        ],
+        "concurrent_11": [
+          [
+            "race",
+            65536,
+            66747
+          ],
+          [
+            "snap",
+            0,
+            1211
+          ]
+        ],
+        "concurrent_12": [
+          [
+            "race",
+            65536,
+            66764
+          ],
+          [
+            "snap",
+            0,
+            1228
+          ]
+        ],
+        "concurrent_13": [
+          [
+            "race",
+            65536,
+            66781
+          ],
+          [
+            "snap",
+            0,
+            1245
+          ]
+        ],
+        "concurrent_14": [
+          [
+            "race",
+            65536,
+            66798
+          ],
+          [
+            "snap",
+            0,
+            1262
+          ]
+        ],
+        "concurrent_15": [
+          [
+            "race",
+            65536,
+            66815
+          ],
+          [
+            "snap",
+            0,
+            1279
+          ]
+        ],
+        "duplicate_take": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "take",
+            131071
+          ],
+          [
+            "take",
+            0
+          ],
+          [
+            "snap",
+            0,
+            65535
+          ]
+        ],
+        "empty_before_publish": [
+          [
+            "take",
+            0
+          ],
+          [
+            "snap",
+            0,
+            0
+          ]
+        ],
+        "invalid_identifiers_and_payload": [
+          [
+            "put",
+            2
+          ],
+          [
+            "put",
+            2
+          ],
+          [
+            "put",
+            2
+          ],
+          [
+            "take",
+            2
+          ],
+          [
+            "take",
+            2
+          ],
+          [
+            "snap",
+            0,
+            0
+          ]
+        ],
+        "missing_publish_control": [
+          [
+            "put",
+            5
+          ],
+          [
+            "snap",
+            0,
+            42
+          ],
+          [
+            "take",
+            0
+          ],
+          [
+            "snap",
+            0,
+            42
+          ]
+        ],
+        "occupied_slot": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "put",
+            3
+          ],
+          [
+            "snap",
+            7,
+            42
+          ],
+          [
+            "take",
+            65578
+          ],
+          [
+            "snap",
+            0,
+            42
+          ]
+        ],
+        "publish_and_take": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "snap",
+            7,
+            42
+          ],
+          [
+            "take",
+            65578
+          ],
+          [
+            "snap",
+            0,
+            42
+          ]
+        ],
+        "release_and_reuse": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "take",
+            65536
+          ],
+          [
+            "put",
+            65536
+          ],
+          [
+            "take",
+            1
+          ],
+          [
+            "take",
+            65579
+          ],
+          [
+            "snap",
+            0,
+            43
+          ]
+        ],
+        "wrong_token_then_correct": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "take",
+            1
+          ],
+          [
+            "snap",
+            7,
+            42
+          ],
+          [
+            "take",
+            65578
+          ],
+          [
+            "snap",
+            0,
+            42
+          ]
+        ]
+      },
+      "runtime_inputs": {
+        "lib/crt1.o": {
+          "bytes": 3504,
+          "sha256": "6527188eed3c2bc1bb67d4587900824bc3210255c01d1c70146bc9a6e98c6687"
+        },
+        "lib/crti.o": {
+          "bytes": 680,
+          "sha256": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e"
+        },
+        "lib/crtn.o": {
+          "bytes": 680,
+          "sha256": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e"
+        },
+        "lib/ld-linux-riscv64-lp64d.so.1": {
+          "bytes": 143944,
+          "sha256": "7e97103205227da46cf46b338dba685e4ecc9b6b652a48bb3dd927c3ec8d666f"
+        },
+        "lib/libc.so.6": {
+          "bytes": 1421552,
+          "sha256": "1e622659e9326dc1ac21ec914fa09343489c5c1341df7ec3b37b3acb0db9077f"
+        }
+      }
+    },
+    "O2": {
+      "artifact": {
+        "bytes": 12552,
+        "sha256": "78752ab164e1257b02a256a8c470f9f142cf96bd152db873079d22a5b5d022e2"
+      },
+      "elf_flags": 5,
+      "header_inputs": {
+        "clang/include/__stdarg___gnuc_va_list.h": {
+          "bytes": 467,
+          "sha256": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0"
+        },
+        "clang/include/__stddef_null.h": {
+          "bytes": 875,
+          "sha256": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69"
+        },
+        "clang/include/__stddef_size_t.h": {
+          "bytes": 708,
+          "sha256": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad"
+        },
+        "clang/include/__stddef_wchar_t.h": {
+          "bytes": 853,
+          "sha256": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001"
+        },
+        "clang/include/stdarg.h": {
+          "bytes": 2497,
+          "sha256": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef"
+        },
+        "clang/include/stddef.h": {
+          "bytes": 5053,
+          "sha256": "b3e62a046ddf28d09eedebe6eb9461cb7060e47cad2c69964b222c4eea10347e"
+        },
+        "glibc/bits/atomic_wide_counter.h": {
+          "bytes": 1283,
+          "sha256": "05531d0ae2a64ce741fe96a6c992190ef77eff1dc72e9e8f9bd0ff3b6bd7ff57"
+        },
+        "glibc/bits/cpu-set.h": {
+          "bytes": 4516,
+          "sha256": "df8b69ed158512eec73529d91f4e3e5b9d2633a7606a38b521993b87064e54b0"
+        },
+        "glibc/bits/endian.h": {
+          "bytes": 1905,
+          "sha256": "f559fd70d8a24202805d1d8a3546e28c427f6ce7808296002687cb6c636fd21f"
+        },
+        "glibc/bits/endianness.h": {
+          "bytes": 267,
+          "sha256": "40b514af92152385688a603843636f0ccadbea9816de46d5c7bc2422f7999a71"
+        },
+        "glibc/bits/floatn-common.h": {
+          "bytes": 10325,
+          "sha256": "a8a1a20b3e3c9811b348f9f7c4a3825d0eae6b27615991d1ca50dd1338e32a00"
+        },
+        "glibc/bits/floatn.h": {
+          "bytes": 3508,
+          "sha256": "0107812ff89fac8a6ba3fe86421f0084852a95ff045d6831921ca76d2bc504c0"
+        },
+        "glibc/bits/libc-header-start.h": {
+          "bytes": 4286,
+          "sha256": "06256b79e2535489e5dce8c21854d3b0bd72d5479a3d013170f09261defc0a4f"
+        },
+        "glibc/bits/long-double.h": {
+          "bytes": 971,
+          "sha256": "282526306b23eb61b06380eb9f4d28c5966cd5f7ac18dcfaea2f2e31f9baf783"
+        },
+        "glibc/bits/pthreadtypes-arch.h": {
+          "bytes": 1574,
+          "sha256": "7ba9ed10ddc5a77889728b23b029417bae51475ede3cf923055813c375f94d77"
+        },
+        "glibc/bits/pthreadtypes.h": {
+          "bytes": 3072,
+          "sha256": "acad99a6a3ef489327e806c8d29b25797ca2126cd5489233837e5c9c01516cd1"
+        },
+        "glibc/bits/sched.h": {
+          "bytes": 5952,
+          "sha256": "2fb6537fb0cbaf6712115cb6241c043e2ccdaf80dddacdbeced8ade2d90a2dea"
+        },
+        "glibc/bits/setjmp.h": {
+          "bytes": 1344,
+          "sha256": "d7e3cbe165aec90a0ac07ec7c215fcbee83b87a6d4ed807e668d5a4de756d554"
+        },
+        "glibc/bits/stdio.h": {
+          "bytes": 5599,
+          "sha256": "182891bcd563185c52e7c01f4fdbd885f943f70682dd758ceab319eeaf917c08"
+        },
+        "glibc/bits/stdio_lim.h": {
+          "bytes": 1059,
+          "sha256": "436ad57abe906d460631967c822c0622dc100da1e1bd3e0fa8879b6f7f2c6654"
+        },
+        "glibc/bits/stdlib-bsearch.h": {
+          "bytes": 1516,
+          "sha256": "231afa57a5d88ab4ede48d5d0808f7343986405ee89f85505dd06e1d31971a88"
+        },
+        "glibc/bits/stdlib-float.h": {
+          "bytes": 1115,
+          "sha256": "fdd6c94e471e2aa2e03bae449f993392a6593044490fc82601b77d7116381201"
+        },
+        "glibc/bits/struct_mutex.h": {
+          "bytes": 3102,
+          "sha256": "3d2778c7ed446355c1e8d5dc8605a2381c2ab68e3db4ad8a1c1ce8d3796dd1ce"
+        },
+        "glibc/bits/struct_rwlock.h": {
+          "bytes": 2150,
+          "sha256": "54b698f022480831b066e64991585be162ca3005e2c9bb73d319105ce708d654"
+        },
+        "glibc/bits/thread-shared-types.h": {
+          "bytes": 3962,
+          "sha256": "f16fd912b0b1e8a222af4acb11dbbc9c68ba485c381a0dcf49be60b38e581c37"
+        },
+        "glibc/bits/time.h": {
+          "bytes": 3331,
+          "sha256": "9b34f004f183bea846379580cb3d2f19588d96b4c7faafb3ebb7c9ffd9bafd59"
+        },
+        "glibc/bits/time64.h": {
+          "bytes": 1339,
+          "sha256": "3f3b08f67a477815399fc1250b4bec613f4c9771d26eef0d11b6cc126caa2aff"
+        },
+        "glibc/bits/timesize.h": {
+          "bytes": 939,
+          "sha256": "3956bd76413ece951102b22ff5e487beb9b8b8bac59e0e7ebd3282620f4ad49a"
+        },
+        "glibc/bits/types.h": {
+          "bytes": 8806,
+          "sha256": "74d92766725404961cc2908de587aeaf24a5a8ef49a0103c5d3fb9f9fe9dead0"
+        },
+        "glibc/bits/types/FILE.h": {
+          "bytes": 180,
+          "sha256": "37515f78be386f2edad4746f2947c928f480728c56d9a94e25302ebbdaef3c96"
+        },
+        "glibc/bits/types/__FILE.h": {
+          "bytes": 110,
+          "sha256": "26c909942e8a6bc82725e9c402f393aed9e32d94190257ddf71e1b5f819b4e5e"
+        },
+        "glibc/bits/types/__fpos64_t.h": {
+          "bytes": 410,
+          "sha256": "8afae3abf006beb39fd9d4d4bae38745cdf08a91e6217ddf25833c8d4b04751b"
+        },
+        "glibc/bits/types/__fpos_t.h": {
+          "bytes": 381,
+          "sha256": "603e58ab31ed75b7e0ab09a2ca94e99955f7fbc63310466321ce27c906227eb4"
+        },
+        "glibc/bits/types/__locale_t.h": {
+          "bytes": 1661,
+          "sha256": "d2513e510029ea0f2fc3868e9f1c990173b2df593d40bb8957b63c8035a1eb35"
+        },
+        "glibc/bits/types/__mbstate_t.h": {
+          "bytes": 564,
+          "sha256": "c561df72d5b987ccbd022059fdb1bcb6899c3e94b403997a0576ef3e1afb0f94"
+        },
+        "glibc/bits/types/__sigset_t.h": {
+          "bytes": 206,
+          "sha256": "05291a7d38bb1d0da1ed01c09fe85fa2b1f4d5bc708e06bb930efec672db08d5"
+        },
+        "glibc/bits/types/clock_t.h": {
+          "bytes": 143,
+          "sha256": "81e60e8a8d99b28bc723c14b156d7f7fc8ff663d98a857a3f5aea90431f577e3"
+        },
+        "glibc/bits/types/clockid_t.h": {
+          "bytes": 174,
+          "sha256": "dcd64d184855b245e5c7acf21910a0aaca590f1faf094e400da5d30551d11eb0"
+        },
+        "glibc/bits/types/locale_t.h": {
+          "bytes": 983,
+          "sha256": "aee0f473e9900ae9c3f9845cfabce44fb4d60ddf2706a30f802ea89bc6411d4c"
+        },
+        "glibc/bits/types/struct_FILE.h": {
+          "bytes": 4239,
+          "sha256": "5b1e0312496e150398e71409ffd203e00cdff92365772ffa6aa4a198c3b8ea53"
+        },
+        "glibc/bits/types/struct___jmp_buf_tag.h": {
+          "bytes": 1467,
+          "sha256": "05e69f8d10ee12c3ad50204ff9e55926d9b57d3a24634c04b2c718547573f735"
+        },
+        "glibc/bits/types/struct_itimerspec.h": {
+          "bytes": 288,
+          "sha256": "d6299fbc46fc57e7d14635cd5cf69125710ed021ab7305586c84644a03a39f8e"
+        },
+        "glibc/bits/types/struct_sched_param.h": {
+          "bytes": 1073,
+          "sha256": "f302ecf26419064eacddd110ed6fd8758c2e390d7958af69ceae3177f616e1b4"
+        },
+        "glibc/bits/types/struct_timespec.h": {
+          "bytes": 877,
+          "sha256": "798e773d0c7f3796033c043910db2b093d1e43116c4b3d2cf3be85f8c4304cf1"
+        },
+        "glibc/bits/types/struct_tm.h": {
+          "bytes": 760,
+          "sha256": "e7bdda3f42eb0633850ed150fef0a0cf6193cbba8fa740e7505925424a595566"
+        },
+        "glibc/bits/types/time_t.h": {
+          "bytes": 208,
+          "sha256": "d1cc45e24a80009117f61ee4ae9cae5d12f69f38d691e0a933f989f7a1d27bb0"
+        },
+        "glibc/bits/types/timer_t.h": {
+          "bytes": 159,
+          "sha256": "d96a2452da0d933941273d11d1048ea525f033306892835b0a7a0999b13853aa"
+        },
+        "glibc/bits/typesizes.h": {
+          "bytes": 3906,
+          "sha256": "5200f5bab1209f679456bf4b70aec2d4d94d3c551698c279312ec41738ae7415"
+        },
+        "glibc/bits/waitflags.h": {
+          "bytes": 1697,
+          "sha256": "fe55139021b16f8d4a2b00309ce9818b679626ba2d685a63ea527414d852d7b3"
+        },
+        "glibc/bits/waitstatus.h": {
+          "bytes": 2287,
+          "sha256": "af2b2a279b806c772f9dafe54473029d42a06d3c9547a76718745a29565fdbbb"
+        },
+        "glibc/bits/wordsize.h": {
+          "bytes": 1124,
+          "sha256": "4aba803831d034179dd4bed9393a44522b8e8a7784243661dc32550b2db1e521"
+        },
+        "glibc/features-time64.h": {
+          "bytes": 1532,
+          "sha256": "89036fa88ac19881ddfb07d4e65beb620a083d770cbf1c925f148c9ea1ce5a63"
+        },
+        "glibc/features.h": {
+          "bytes": 19214,
+          "sha256": "20c5358da5ab2353b26bda1b36e66400290fbd2b16d30a6a21dc16f4f22ab280"
+        },
+        "glibc/gnu/stubs-lp64d.h": {
+          "bytes": 715,
+          "sha256": "ed7d5ae2987264d7280c59e43aba0804606676fa4daab438d0a48bad9dfb6662"
+        },
+        "glibc/gnu/stubs.h": {
+          "bytes": 569,
+          "sha256": "88615162231600f0d0663d9083ea4562f61090ea6f21173a5d74bfbaaf0e3a4c"
+        },
+        "glibc/pthread.h": {
+          "bytes": 48422,
+          "sha256": "512a6c8b07a201b4e8b5b8644744c3f4c1a9e3c76c58708cf9a958f29d124d52"
+        },
+        "glibc/sched.h": {
+          "bytes": 5043,
+          "sha256": "e7f62b1566aa210bf65da19d44c1b0a516fdb1089d0d79995f7ce26898560209"
+        },
+        "glibc/stdc-predef.h": {
+          "bytes": 2462,
+          "sha256": "82975831ea2d1f95b60225f37ddd6130225f0c3de2318674cb178fea661ad87b"
+        },
+        "glibc/stdio.h": {
+          "bytes": 34172,
+          "sha256": "e5094b40bd7ab3bea3a4e80a4071069882c2e9a4488ff2b1b03174352a0db0b1"
+        },
+        "glibc/stdlib.h": {
+          "bytes": 41039,
+          "sha256": "999cb2acafbb64984f99ee410a42dfd79815de184a0312d7c136e31795a952d2"
+        },
+        "glibc/string.h": {
+          "bytes": 19969,
+          "sha256": "2829e08094d8e97155e863a0aa5ea37cf09d4ffcd6ce86e572571276c2e21a8a"
+        },
+        "glibc/sys/cdefs.h": {
+          "bytes": 34638,
+          "sha256": "69a3c3625bac01b58ab781d02c7800592b5082c4ea962a456260dcf288216f68"
+        },
+        "glibc/time.h": {
+          "bytes": 15115,
+          "sha256": "502077dfa1b92bb9d166d69ab07ba536afbc5188ff0ed4e55308845e7ef9752a"
+        }
+      },
+      "ir_atomic_operations": {
+        "put": [
+          "%10 = load atomic i32, ptr %0 acquire, align 4",
+          "store atomic i32 %2, ptr %13 monotonic, align 4",
+          "store atomic i32 %1, ptr %0 release, align 4"
+        ],
+        "take": [
+          "%6 = load atomic i32, ptr %0 acquire, align 4",
+          "%11 = cmpxchg ptr %0, i32 %1, i32 -1 acq_rel acquire, align 4",
+          "%15 = load atomic i32, ptr %14 monotonic, align 4",
+          "store atomic i32 0, ptr %0 release, align 4"
+        ]
+      },
+      "ir_input": {
+        "bytes": 5062,
+        "sha256": "01bf4166b084f63ac2b37a22be78bf44e9e7edb9b362ceeeef9e5a7dea7dc545"
+      },
+      "linked_atomics": {
+        "put": [
+          {
+            "address": "11976",
+            "instruction": "fence",
+            "operands": "r, rw"
+          },
+          {
+            "address": "11998",
+            "instruction": "fence",
+            "operands": "rw, w"
+          }
+        ],
+        "take": [
+          {
+            "address": "119d0",
+            "instruction": "fence",
+            "operands": "r, rw"
+          },
+          {
+            "address": "119f8",
+            "instruction": "lr.w.aq",
+            "operands": "a0, (a3)"
+          },
+          {
+            "address": "11a00",
+            "instruction": "sc.w.rl",
+            "operands": "a2, a4, (a3)"
+          },
+          {
+            "address": "11a14",
+            "instruction": "fence",
+            "operands": "rw, w"
+          }
+        ]
+      },
+      "linked_isa_attribute": "rv64i2p1_m2p0_a2p1_f2p2_d2p2_c2p0_zicsr2p0_zifencei2p0_zmmul1p0_zaamo1p0_zalrsc1p0",
+      "loader_resolved_libc": "/lib/libc.so.6",
+      "no_a_compiler_guard": {
+        "architecture": "rv64imfdc",
+        "diagnostic": "static assertion failed due to requirement '__atomic_always_lock_free(4, 0)': no lock-backed fixture fallback",
+        "exit": 1,
+        "object_emitted": false
+      },
+      "ordered_results": {
+        "concurrent_00": [
+          [
+            "race",
+            65536,
+            66560
+          ],
+          [
+            "snap",
+            0,
+            1024
+          ]
+        ],
+        "concurrent_01": [
+          [
+            "race",
+            65536,
+            66577
+          ],
+          [
+            "snap",
+            0,
+            1041
+          ]
+        ],
+        "concurrent_02": [
+          [
+            "race",
+            65536,
+            66594
+          ],
+          [
+            "snap",
+            0,
+            1058
+          ]
+        ],
+        "concurrent_03": [
+          [
+            "race",
+            65536,
+            66611
+          ],
+          [
+            "snap",
+            0,
+            1075
+          ]
+        ],
+        "concurrent_04": [
+          [
+            "race",
+            65536,
+            66628
+          ],
+          [
+            "snap",
+            0,
+            1092
+          ]
+        ],
+        "concurrent_05": [
+          [
+            "race",
+            65536,
+            66645
+          ],
+          [
+            "snap",
+            0,
+            1109
+          ]
+        ],
+        "concurrent_06": [
+          [
+            "race",
+            65536,
+            66662
+          ],
+          [
+            "snap",
+            0,
+            1126
+          ]
+        ],
+        "concurrent_07": [
+          [
+            "race",
+            65536,
+            66679
+          ],
+          [
+            "snap",
+            0,
+            1143
+          ]
+        ],
+        "concurrent_08": [
+          [
+            "race",
+            65536,
+            66696
+          ],
+          [
+            "snap",
+            0,
+            1160
+          ]
+        ],
+        "concurrent_09": [
+          [
+            "race",
+            65536,
+            66713
+          ],
+          [
+            "snap",
+            0,
+            1177
+          ]
+        ],
+        "concurrent_10": [
+          [
+            "race",
+            65536,
+            66730
+          ],
+          [
+            "snap",
+            0,
+            1194
+          ]
+        ],
+        "concurrent_11": [
+          [
+            "race",
+            65536,
+            66747
+          ],
+          [
+            "snap",
+            0,
+            1211
+          ]
+        ],
+        "concurrent_12": [
+          [
+            "race",
+            65536,
+            66764
+          ],
+          [
+            "snap",
+            0,
+            1228
+          ]
+        ],
+        "concurrent_13": [
+          [
+            "race",
+            65536,
+            66781
+          ],
+          [
+            "snap",
+            0,
+            1245
+          ]
+        ],
+        "concurrent_14": [
+          [
+            "race",
+            65536,
+            66798
+          ],
+          [
+            "snap",
+            0,
+            1262
+          ]
+        ],
+        "concurrent_15": [
+          [
+            "race",
+            65536,
+            66815
+          ],
+          [
+            "snap",
+            0,
+            1279
+          ]
+        ],
+        "duplicate_take": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "take",
+            131071
+          ],
+          [
+            "take",
+            0
+          ],
+          [
+            "snap",
+            0,
+            65535
+          ]
+        ],
+        "empty_before_publish": [
+          [
+            "take",
+            0
+          ],
+          [
+            "snap",
+            0,
+            0
+          ]
+        ],
+        "invalid_identifiers_and_payload": [
+          [
+            "put",
+            2
+          ],
+          [
+            "put",
+            2
+          ],
+          [
+            "put",
+            2
+          ],
+          [
+            "take",
+            2
+          ],
+          [
+            "take",
+            2
+          ],
+          [
+            "snap",
+            0,
+            0
+          ]
+        ],
+        "missing_publish_control": [
+          [
+            "put",
+            5
+          ],
+          [
+            "snap",
+            0,
+            42
+          ],
+          [
+            "take",
+            0
+          ],
+          [
+            "snap",
+            0,
+            42
+          ]
+        ],
+        "occupied_slot": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "put",
+            3
+          ],
+          [
+            "snap",
+            7,
+            42
+          ],
+          [
+            "take",
+            65578
+          ],
+          [
+            "snap",
+            0,
+            42
+          ]
+        ],
+        "publish_and_take": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "snap",
+            7,
+            42
+          ],
+          [
+            "take",
+            65578
+          ],
+          [
+            "snap",
+            0,
+            42
+          ]
+        ],
+        "release_and_reuse": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "take",
+            65536
+          ],
+          [
+            "put",
+            65536
+          ],
+          [
+            "take",
+            1
+          ],
+          [
+            "take",
+            65579
+          ],
+          [
+            "snap",
+            0,
+            43
+          ]
+        ],
+        "wrong_token_then_correct": [
+          [
+            "put",
+            65536
+          ],
+          [
+            "take",
+            1
+          ],
+          [
+            "snap",
+            7,
+            42
+          ],
+          [
+            "take",
+            65578
+          ],
+          [
+            "snap",
+            0,
+            42
+          ]
+        ]
+      },
+      "runtime_inputs": {
+        "lib/crt1.o": {
+          "bytes": 3504,
+          "sha256": "6527188eed3c2bc1bb67d4587900824bc3210255c01d1c70146bc9a6e98c6687"
+        },
+        "lib/crti.o": {
+          "bytes": 680,
+          "sha256": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e"
+        },
+        "lib/crtn.o": {
+          "bytes": 680,
+          "sha256": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e"
+        },
+        "lib/ld-linux-riscv64-lp64d.so.1": {
+          "bytes": 143944,
+          "sha256": "7e97103205227da46cf46b338dba685e4ecc9b6b652a48bb3dd927c3ec8d666f"
+        },
+        "lib/libc.so.6": {
+          "bytes": 1421552,
+          "sha256": "1e622659e9326dc1ac21ec914fa09343489c5c1341df7ec3b37b3acb0db9077f"
+        }
+      }
+    }
+  },
+  "shared_slot_inputs_sha256": {
+    "evidence.json": "6575e5656d9756d92b9972607086db6a6a437135f01b9ece04b04a8f3d75223b",
+    "native.c": "7f02d898fde00597e79a4f30ed43aa41c80e842e58f5bb45a6072819dc038179",
+    "protocol.json": "a2cd5b2e5e762d6bfb5147948c7f14b5eec8b0a3fb9d372d1807fe5ae5985910",
+    "run.py": "429cd760125eaacf6786b0991eb3200e4c5ab7a35c56c24ce6fb91ca98291808",
+    "slot.c": "3512e0a4cf92acfe2330b0391cc2556bfecc690859dbb1ff4e258f27db0be237",
+    "slot.h": "7179cf4e0cd46d61a0c7cf3344a2c3c036a88ee3dd23919c2a9f4d5d62afdb48"
+  },
+  "tools": {
+    "clang": {
+      "bytes": 132352,
+      "sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
+      "version": "Debian clang version 19.1.7 (3+b1)"
+    },
+    "clang_cpp": {
+      "bytes": 71043800,
+      "sha256": "0108c687d2f500d77687984c46c9fad663782603f5c623e3c14224c155b4fd21"
+    },
+    "lld": {
+      "bytes": 5634096,
+      "sha256": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e",
+      "version": "Debian LLD 19.1.7 (compatible with GNU linkers)"
+    },
+    "llvm_objdump": {
+      "bytes": 960928,
+      "sha256": "c904a20cf0caeb812b542b69488e5c79738951a92ca99098fbb8941505eb789d",
+      "version": "Debian LLVM version 19.1.7"
+    },
+    "qemu": {
+      "bytes": 14821328,
+      "sha256": "f2bb9b35eb97fc6b67c43a65d944ea9dcd7b1908df95faf28cea68511e762dc5",
+      "version": "qemu-riscv64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+    },
+    "readelf": {
+      "bytes": 777864,
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "RT07-ALETHE-MIXED-STATE-PREMISES-01",
+  "study": "certificate-source-correspondence",
+  "criterion": "c2",
+  "baseline": "4c68f734ce46ed8c4e7f8761e33cede5190d83d8",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Can the ordinary flat state-construction route retain and cold-recheck a complete Alethe proof that combines a Boolean source equality with a numerical source range, and distinguish independent changes to those premises?",
+  "source": "One copyable record with three exact fields: amount: U8, armed: Bool, confirmed: Bool. Constructor accepts amount, flag and spare. The reference copies flag into both armed and confirmed. The state invariant at operation_exit is (armed = confirmed) and (amount >= 0). The amount lower bound comes from U8; the Boolean equality comes from the exact copied argument identity. No Boolean equality is assumed as a separate solver assertion.",
+  "ordinary_pairs": [
+    "Reference with ordinary cvc5 production: record automatic checker result, retained artifact if complete and independently identified solver status.",
+    "Reference with a fixed complete proof supplied as an untrusted cache candidate with producer unavailable: require real Carcara validation, exact ordinary publication and portable proof bytes, then import into a separate empty catalog and recheck under the same exact role/query without using the selected solver check.",
+    "Change confirmed to copy spare, preserving numeric shape and rule. Separately change only the amount scalar type and copied source input from U8 to I8, preserving the Boolean copy and comparison. Keep both otherwise equal. Each ordinary change must produce a current source-confirmed failed conjunct and refuse the required commit. Do not insert changed proof bytes or send synthetic proof material to any target.",
+    "Probe a safe value-preserving numeric initializer expression outside the admitted copy/literal extraction shape. Preserve ordinary unsupported or authoring disposition separately."
+  ],
+  "detached": "On exact positive wire, retain identical proof bytes for each independent missing/mismatched premise. Remove only the unsigned lower bound, and separately replace only one Boolean equality operand with the independent Bool declaration while preserving the numeric assertions. Remove the unused unsigned upper bound as a positive logical control. Reverse polarity, remove the final proof inference and test a malformed proof delimiter. Independently replay actual Carcara results, the arithmetic/Boolean relation and concrete countermodels, and check source/query/polarity/role linkage.",
+  "falsifier": "Identity or type mismatch, a false theorem admitted, loss of distinct Boolean and numerical premises, accepted wrong-scope certificate, failure to distinguish solver completion from certificate status or required refusal, or treating detached scope validity as portable ordinary proof authority.",
+  "limits": "One concrete admitted mixed Boolean/linear state profile. No general native layout correctness, unsupported composition, staged writes, observation routes, first-order symmetry proof, issuer operations, hostile targets or new production trust rules."
+}

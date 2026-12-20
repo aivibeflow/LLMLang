@@ -1,0 +1,539 @@
+{
+  "id": "RT07-ALETHE-CONSTRUCTION-PREMISES-01",
+  "baseline": "ac1434d2406977a774de23f6625cddfa1461dbd8",
+  "format": "alethe/carcara-qf-lia-v1",
+  "semantics": [
+    "2.5.8.1.1",
+    "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+  ],
+  "host": {
+    "arch": "x86_64",
+    "python": "3.12.14",
+    "kernel": "6.18.64"
+  },
+  "inputs": {
+    "criteria.json": {
+      "sha256": "3869d12364211b680f2c73fceb9a7bcc26d9f8cefc3ed6046a1b8eea62a0c2b7",
+      "bytes": 1811
+    },
+    "run.py": {
+      "sha256": "8b667d92291a2dc86b706f07e2782c24b7d63973503d555b50a1ecc5ee48180d",
+      "bytes": 23480
+    },
+    "checker-proxy.py": {
+      "sha256": "e488ab00f0259ba5e82f9cc792d54dc35e1728a1982976fb3936bc278779370d",
+      "bytes": 1072
+    },
+    "Relation.lean": {
+      "sha256": "b474d9e36901387c0cccd26a70f34b97541ed0c2d105a34c4a00f48a33ee7d91",
+      "bytes": 1178
+    },
+    "affine.alethe": {
+      "sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+      "bytes": 642
+    }
+  },
+  "server": {
+    "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "bytes": 212418440,
+    "source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+  },
+  "server_source_files": {
+    "state_solver.rs": {
+      "sha256": "c998118dd449ebef9565496c9b99d2f0d1afc16347acf969008221805d931694",
+      "bytes": 55215
+    },
+    "state_verification.rs": {
+      "sha256": "b7d4df86735cb199729598140f4bf3cfb2a6f3ea2ae0ebd615353405a1a1ba7c",
+      "bytes": 62371
+    },
+    "proof_certificates.rs": {
+      "sha256": "37d5c61b72e9fcd75e0ed803f75264fe056024ddedda13c906dc2f411a42b8f5",
+      "bytes": 7871
+    }
+  },
+  "tools": {
+    "z3": {
+      "sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+      "bytes": 27735528,
+      "version": "Z3 version 4.13.3 - 64 bit"
+    },
+    "cvc5": {
+      "sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+      "bytes": 32241592,
+      "version": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]"
+    },
+    "carcara": {
+      "sha256": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+      "bytes": 4396064,
+      "version": "carcara 1.2.0 [git carcara-1.2.0 main]"
+    },
+    "lean": {
+      "sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "bytes": 9024,
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+    }
+  },
+  "lean_axioms": {
+    "sha256": "4005a41f591ac753460892f39addeba63cc628332271780786b5ee6e73c783e8",
+    "bytes": 487
+  },
+  "source": {
+    "snapshot": "9781f7b904198c0ae3b5f26b42abb250b41c68e0fd2d3d35953818104615a588",
+    "implementation": "d319734c039c4efd0de10ca025fa1da9c9c88298423794c9fa54ef5b6fa2f2bc",
+    "stored_body": "{ Record_f741e9a6d5d525eddcb0d430498eed75e05e538de5c74ceabd20980a3d8e246c { credit : credit , debit : debit } }",
+    "resolved_record": "f741e9a6d5d525eddcb0d430498eed75e05e538de5c74ceabd20980a3d8e246c",
+    "stored_rule": {
+      "checkBoundary": "operation_exit",
+      "contractHash": "ece2d82f5fff308b30fd1559b479f57732f983a0f37bc35e8ea4eba7236e59ff",
+      "kind": "invariant",
+      "predicate": {
+        "state": {
+          "binary": {
+            "left": {
+              "binary": {
+                "left": {
+                  "field": {
+                    "path": [
+                      "credit"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                },
+                "operator": "sub",
+                "right": {
+                  "field": {
+                    "path": [
+                      "debit"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                }
+              }
+            },
+            "operator": "ge",
+            "right": {
+              "integer": "-127"
+            }
+          }
+        }
+      },
+      "ruleHash": "027286311221fc4056fd5ff35e8fc3603e78ef94fd2926ebcb5341b0c8b71073"
+    },
+    "stored_predicate_smt": "(>= (- arg_0 arg_1) (- 127))",
+    "stored_contract": {
+      "contractHash": "ece2d82f5fff308b30fd1559b479f57732f983a0f37bc35e8ea4eba7236e59ff",
+      "contractKind": "structure",
+      "stateSignature": {
+        "compatibility": "static",
+        "roles": [
+          {
+            "name": "self",
+            "shape": {
+              "view": {
+                "fields": [
+                  {
+                    "kind": {
+                      "scalar": "U8"
+                    },
+                    "path": [
+                      "credit"
+                    ]
+                  },
+                  {
+                    "kind": {
+                      "scalar": "I8"
+                    },
+                    "path": [
+                      "debit"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stored_record": {
+      "canonicalDeclaration": {
+        "contractHash": "ece2d82f5fff308b30fd1559b479f57732f983a0f37bc35e8ea4eba7236e59ff",
+        "copyPolicy": "copyable",
+        "fields": [
+          {
+            "kind": {
+              "scalar": "U8"
+            },
+            "name": "credit"
+          },
+          {
+            "kind": {
+              "scalar": "I8"
+            },
+            "name": "debit"
+          }
+        ],
+        "name": "constructor_delta.Account"
+      },
+      "contractHash": "ece2d82f5fff308b30fd1559b479f57732f983a0f37bc35e8ea4eba7236e59ff",
+      "structImplHash": "f741e9a6d5d525eddcb0d430498eed75e05e538de5c74ceabd20980a3d8e246c",
+      "typeHash": "93b01928b0fd662eff4cfa48d932e485b791a0aec59d454bec72f7867cfeaaab"
+    },
+    "source": {
+      "body": "{ record::constructor_delta::Account { credit: credit, debit: debit } }",
+      "predicate": {
+        "op": "binary",
+        "operator": "ge",
+        "left": {
+          "op": "binary",
+          "operator": "sub",
+          "left": {
+            "op": "field",
+            "role": "self",
+            "state": "current",
+            "path": [
+              "credit"
+            ]
+          },
+          "right": {
+            "op": "field",
+            "role": "self",
+            "state": "current",
+            "path": [
+              "debit"
+            ]
+          }
+        },
+        "right": {
+          "op": "int",
+          "value": -127
+        }
+      },
+      "types": [
+        "U8",
+        "I8"
+      ]
+    },
+    "package_tables": {
+      "functions.json": {
+        "sha256": "8590451c8a4bcf275ca5862cb42e9a8afc3db9268e93686af6077700ef9dcb7a",
+        "bytes": 413
+      },
+      "function_signatures.json": {
+        "sha256": "b0bb85d7a92132c0f61051c50bedf7a9af17ecf666cfa06e5866d13536b4903d",
+        "bytes": 245
+      },
+      "structures.json": {
+        "sha256": "59e4547af4eb5018f54d3aba2f48cbc32d76ed3479a6b97e5941792e06fd65c9",
+        "bytes": 508
+      },
+      "contracts.json": {
+        "sha256": "4b501ca4ffba096db1c86ceb773b0ee12f644a0c624f71174564058c4525cb8f",
+        "bytes": 411
+      },
+      "contract_rules.json": {
+        "sha256": "8156d00c00877ac19435df0e891e8bf658ce4be031620ada359c94e7dcb99802",
+        "bytes": 471
+      },
+      "verification_obligations.json": {
+        "sha256": "a18648d861de36a91fb812c589ae8ff70f1cbc1a2ded5b449c1ac1ac26b4f656",
+        "bytes": 385
+      },
+      "verification_runs.json": {
+        "sha256": "00235bf9b6c6989ad303ff9775b34894bd49324b95bdf0d199d66a943f3b2509",
+        "bytes": 1225
+      }
+    }
+  },
+  "automatic_proof": {
+    "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n",
+    "proof_sha256": "8471a5f367ccacf1938561fa83f7d443aff5f3aa036112697b962edbf1fd7e04",
+    "stdout": "holey",
+    "exit": 0,
+    "certificate": "absent",
+    "solver_check": true,
+    "hole_steps": 10,
+    "proof_alethe": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (>= arg_1 (- 128)))\n(assume a3 (! (<= arg_1 127) :named @p_2))\n(assume a4 (! (not (! (>= (! (- arg_0 arg_1) :named @p_4) (! (- 127) :named @p_3)) :named @p_5)) :named @p_6))\n(step t0 (cl (not (! (= (! (< (! (+ arg_1 (! (+ arg_0 (! (* -1 arg_1) :named @p_10)) :named @p_11) (! (* -1 arg_0) :named @p_9)) :named @p_12) (! (+ 127 -127 (! (* -1 0) :named @p_7)) :named @p_8)) :named @p_13) false) :named @p_14)) (not @p_13) false) :rule equiv_pos2)\n(step t1 (cl (= @p_13 (! (not (! (>= @p_12 @p_8) :named @p_20)) :named @p_21))) :rule hole :args (\"untranslated rewrite\"))\n(step t2 (cl (= @p_12 (! (+ @p_9 @p_10 arg_1 arg_0) :named @p_25))) :rule hole :args (\"untranslated rewrite\"))\n(step t3 (cl (= @p_25 0)) :rule hole :args (\"untranslated rewrite\"))\n(step t4 (cl (= @p_12 0)) :rule trans :premises (t2 t3))\n(step t5 (cl (= @p_7 0)) :rule hole :args (\"untranslated rewrite\"))\n(step t6 (cl (= @p_8 (! (+ 127 -127 0) :named @p_24))) :rule cong :premises (t5))\n(step t7 (cl (= @p_24 0)) :rule hole :args (\"untranslated rewrite\"))\n(step t8 (cl (= @p_8 0)) :rule trans :premises (t6 t7))\n(step t9 (cl (= @p_20 (! (>= 0 0) :named @p_23))) :rule cong :premises (t4 t8))\n(step t10 (cl (= @p_23 true)) :rule hole :args (\"untranslated rewrite\"))\n(step t11 (cl (= @p_20 true)) :rule trans :premises (t9 t10))\n(step t12 (cl (= @p_21 (! (not true) :named @p_22))) :rule cong :premises (t11))\n(step t13 (cl (= @p_22 false)) :rule hole :args (\"untranslated rewrite\"))\n(step t14 (cl (= @p_21 false)) :rule trans :premises (t12 t13))\n(step t15 (cl @p_14) :rule trans :premises (t1 t14))\n(step t16 (cl (not @p_2) (not (! (< @p_11 -127) :named @p_15)) (not @p_1) @p_13) :rule la_generic :args (1 1 1 1/1))\n(step t17 (cl (not (! (= (! (not (! (>= @p_11 -127) :named @p_16)) :named @p_17) @p_15) :named @p_18)) (not @p_17) @p_15) :rule equiv_pos2)\n(step t18 (cl (= @p_15 @p_17)) :rule hole :args (\"untranslated rewrite\"))\n(step t19 (cl @p_18) :rule symm :premises (t18))\n(step t20 (cl (not (! (= @p_6 @p_17) :named @p_19)) (not @p_6) @p_17) :rule equiv_pos2)\n(step t21 (cl (= @p_4 @p_11)) :rule hole :args (\"untranslated rewrite\"))\n(step t22 (cl (= @p_3 -127)) :rule hole :args (\"untranslated rewrite\"))\n(step t23 (cl (= @p_5 @p_16)) :rule cong :premises (t21 t22))\n(step t24 (cl @p_19) :rule cong :premises (t23))\n(step t25 (cl @p_17) :rule resolution :premises (t20 t24 a4) :args (@p_19 false @p_6 false))\n(step t26 (cl @p_15) :rule resolution :premises (t17 t19 t25) :args (@p_18 false @p_17 false))\n(step t27 (cl @p_13) :rule resolution :premises (t16 a3 t26 a0) :args (@p_2 false @p_15 false @p_1 false))\n(step t28 (cl false) :rule resolution :premises (t0 t15 t27) :args (@p_14 false @p_13 false))\n(step t29 (cl (not false)) :rule false)\n(step t30 (cl) :rule resolution :premises (t28 t29) :args (false true))\n"
+  },
+  "ordinary_checked_replay": {
+    "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n",
+    "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+    "stdout": "valid",
+    "exit": 0
+  },
+  "certificate_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+  "certificate_alethe": "(assume creditLower (>= arg_0 0))\n(assume debitUpper (<= arg_1 127))\n(assume failedGoal (not (>= (- arg_0 arg_1) (- 127))))\n(step affine (cl (not (>= arg_0 0)) (not (<= arg_1 127)) (>= (- arg_0 arg_1) (- 127))) :rule la_generic :args (1 1 1))\n(step boundCredit (cl (not (<= arg_1 127)) (>= (- arg_0 arg_1) (- 127))) :rule resolution :premises (creditLower affine) :args ((>= arg_0 0) true))\n(step guaranteed (cl (>= (- arg_0 arg_1) (- 127))) :rule resolution :premises (debitUpper boundCredit) :args ((<= arg_1 127) true))\n(step contradiction (cl) :rule resolution :premises (guaranteed failedGoal) :args ((>= (- arg_0 arg_1) (- 127)) true))\n",
+  "proof_assumptions": [
+    "(assume creditLower (>= arg_0 0))",
+    "(assume debitUpper (<= arg_1 127))",
+    "(assume failedGoal (not (>= (- arg_0 arg_1) (- 127))))"
+  ],
+  "certificate_query_digest": "b08d589605b704322ebb3f91e8cbf58ef116e4b878b19d9b371aee7cbaa92a15",
+  "controls": {
+    "exact": {
+      "exit": 0,
+      "stdout": "valid",
+      "stderr": "",
+      "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit-credit-lower": {
+      "exit": 1,
+      "stdout": "invalid",
+      "stderr": "error: could not match term to any of the original problem premises: (>= arg_0 0)\n  --> in file proof.alethe\n  note: checking failed on step creditLower with rule assume",
+      "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n",
+      "independent_model": {
+        "arguments": {
+          "credit": -1,
+          "debit": 127
+        },
+        "state": {
+          "credit": -1,
+          "debit": 127
+        },
+        "difference": -128
+      }
+    },
+    "omit-debit-upper": {
+      "exit": 1,
+      "stdout": "invalid",
+      "stderr": "error: could not match term to any of the original problem premises: (<= arg_1 127)\n  --> in file proof.alethe\n  note: checking failed on step debitUpper with rule assume",
+      "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n",
+      "independent_model": {
+        "arguments": {
+          "credit": 0,
+          "debit": 128
+        },
+        "state": {
+          "credit": 0,
+          "debit": 128
+        },
+        "difference": -128
+      }
+    },
+    "omit-unused-credit-upper": {
+      "exit": 0,
+      "stdout": "valid",
+      "stderr": "",
+      "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit-unused-debit-lower": {
+      "exit": 0,
+      "stdout": "valid",
+      "stderr": "",
+      "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n"
+    },
+    "reverse-polarity": {
+      "exit": 1,
+      "stdout": "invalid",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= (- arg_0 arg_1) (- 127)))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume",
+      "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (>= (- arg_0 arg_1) (- 127)))\n(check-sat)\n(exit)\n",
+      "independent_model": {
+        "arguments": {
+          "credit": 0,
+          "debit": 0
+        },
+        "state": {
+          "credit": 0,
+          "debit": 0
+        },
+        "difference": 0
+      }
+    },
+    "malformed-delimiter": {
+      "exit": 1,
+      "stdout": "invalid",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:118",
+      "proof_sha256": "585f8cf21f87a2ff08c275bd83ff8333eb11dfa79017ca34ae7435f89e85a422",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n"
+    },
+    "missing-final-step": {
+      "exit": 1,
+      "stdout": "invalid",
+      "stderr": "error: proof does not conclude empty clause\n  --> in file proof.alethe",
+      "proof_sha256": "54f6bfa076e9bb0bf222c56e0dc62fc76afb37c2f2ae3c7e6d5d67c7611b496c",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n"
+    }
+  },
+  "source_mutations": {
+    "signed-credit": {
+      "source": {
+        "body": "{ record::constructor_delta::Account { credit: credit, debit: debit } }",
+        "predicate": {
+          "op": "binary",
+          "operator": "ge",
+          "left": {
+            "op": "binary",
+            "operator": "sub",
+            "left": {
+              "op": "field",
+              "role": "self",
+              "state": "current",
+              "path": [
+                "credit"
+              ]
+            },
+            "right": {
+              "op": "field",
+              "role": "self",
+              "state": "current",
+              "path": [
+                "debit"
+              ]
+            }
+          },
+          "right": {
+            "op": "int",
+            "value": -127
+          }
+        },
+        "types": [
+          "I8",
+          "I8"
+        ]
+      },
+      "implementation": "dc69f23cfd866f80609c7f39fb8ca523b7a4b8cdebe6db668409621811359ca5",
+      "checker": {
+        "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 128)))\n(assert (<= arg_0 127))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n",
+        "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+        "stdout": "invalid",
+        "exit": 1
+      },
+      "admission": "VerificationFailed",
+      "model": {
+        "arguments": {
+          "credit": -128,
+          "debit": 0
+        },
+        "state": {
+          "credit": -128,
+          "debit": 0
+        },
+        "difference": -128
+      }
+    },
+    "unsigned-debit": {
+      "source": {
+        "body": "{ record::constructor_delta::Account { credit: credit, debit: debit } }",
+        "predicate": {
+          "op": "binary",
+          "operator": "ge",
+          "left": {
+            "op": "binary",
+            "operator": "sub",
+            "left": {
+              "op": "field",
+              "role": "self",
+              "state": "current",
+              "path": [
+                "credit"
+              ]
+            },
+            "right": {
+              "op": "field",
+              "role": "self",
+              "state": "current",
+              "path": [
+                "debit"
+              ]
+            }
+          },
+          "right": {
+            "op": "int",
+            "value": -127
+          }
+        },
+        "types": [
+          "U8",
+          "U8"
+        ]
+      },
+      "implementation": "bb5cfecee7147d215c2a80cd52345706726710f5c8756bf540f5cc5a06803616",
+      "checker": {
+        "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 255))\n(assert (not (>= (- arg_0 arg_1) (- 127))))\n(check-sat)\n(exit)\n",
+        "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+        "stdout": "invalid",
+        "exit": 1
+      },
+      "admission": "VerificationFailed",
+      "model": {
+        "arguments": {
+          "credit": 0,
+          "debit": 128
+        },
+        "state": {
+          "credit": 0,
+          "debit": 128
+        },
+        "difference": -128
+      }
+    },
+    "reversed-source-operands": {
+      "source": {
+        "body": "{ record::constructor_delta::Account { credit: credit, debit: debit } }",
+        "predicate": {
+          "op": "binary",
+          "operator": "ge",
+          "left": {
+            "op": "binary",
+            "operator": "sub",
+            "left": {
+              "op": "field",
+              "role": "self",
+              "state": "current",
+              "path": [
+                "debit"
+              ]
+            },
+            "right": {
+              "op": "field",
+              "role": "self",
+              "state": "current",
+              "path": [
+                "credit"
+              ]
+            }
+          },
+          "right": {
+            "op": "int",
+            "value": -127
+          }
+        },
+        "types": [
+          "U8",
+          "I8"
+        ]
+      },
+      "implementation": "98dcd368fe6aed8f031556f95e044bd211f57d8bc7ada91fe9da1945ea01945f",
+      "checker": {
+        "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (>= (- arg_1 arg_0) (- 127))))\n(check-sat)\n(exit)\n",
+        "proof_sha256": "9c9ed53550c093bebcd7ddaff226ee3c0edc570b0bf3ef0bd9fb5e35b1a4bcbe",
+        "stdout": "invalid",
+        "exit": 1
+      },
+      "admission": "VerificationFailed",
+      "model": {
+        "arguments": {
+          "credit": 128,
+          "debit": 0
+        },
+        "state": {
+          "credit": 128,
+          "debit": 0
+        },
+        "difference": -128
+      }
+    }
+  },
+  "unsupported": {
+    "code": "InvalidArguments",
+    "message": "unknown variant `mul`, expected one of `and`, `or`, `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `add`, `sub`"
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "cases": [
+    {
+      "definition": null,
+      "formats": true,
+      "instance": {},
+      "name": "empty-bundle-instance",
+      "structural": true
+    },
+    {
+      "definition": "ListToolsRequest",
+      "formats": true,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+          }
+        }
+      },
+      "name": "list-current",
+      "structural": true
+    },
+    {
+      "definition": "JSONRPCMessage",
+      "formats": true,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {}
+      },
+      "name": "list-legacy-envelope",
+      "structural": true
+    },
+    {
+      "definition": "ListToolsRequest",
+      "formats": false,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {}
+      },
+      "name": "list-legacy-operation",
+      "structural": false
+    },
+    {
+      "definition": "ListToolsRequest",
+      "formats": false,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "name": "list-version-missing",
+      "structural": false
+    },
+    {
+      "definition": "ListToolsRequest",
+      "formats": false,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+          },
+          "cursor": 5
+        }
+      },
+      "name": "list-cursor-wrong-type",
+      "structural": false
+    },
+    {
+      "definition": "ListToolsRequest",
+      "formats": true,
+      "instance": {
+        "id": "item",
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+          }
+        }
+      },
+      "name": "list-with-string-id",
+      "structural": true
+    },
+    {
+      "definition": "ListToolsRequest",
+      "formats": false,
+      "instance": {
+        "id": null,
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+          }
+        }
+      },
+      "name": "list-with-null-id",
+      "structural": false
+    },
+    {
+      "definition": "CallToolRequest",
+      "formats": true,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+          },
+          "arguments": {},
+          "name": "catalog"
+        }
+      },
+      "name": "call-current",
+      "structural": true
+    },
+    {
+      "definition": "CallToolRequest",
+      "formats": false,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+          },
+          "arguments": [],
+          "name": "catalog"
+        }
+      },
+      "name": "call-arguments-wrong-type",
+      "structural": false
+    },
+    {
+      "definition": "CallToolRequest",
+      "formats": false,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+          }
+        }
+      },
+      "name": "call-name-missing",
+      "structural": false
+    },
+    {
+      "definition": "JSONRPCMessage",
+      "formats": true,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/call",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+          }
+        }
+      },
+      "name": "call-name-missing-envelope",
+      "structural": true
+    },
+    {
+      "definition": "CallToolRequest",
+      "formats": false,
+      "instance": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+          }
+        }
+      },
+      "name": "call-wrong-method",
+      "structural": false
+    },
+    {
+      "definition": "Resource",
+      "formats": true,
+      "instance": {
+        "name": "Project",
+        "uri": "llmlang://doc/lang.md"
+      },
+      "name": "resource-valid-uri",
+      "structural": true
+    },
+    {
+      "definition": "Resource",
+      "formats": false,
+      "instance": {
+        "name": "Project",
+        "uri": "not an absolute uri"
+      },
+      "name": "resource-invalid-uri",
+      "structural": true
+    }
+  ],
+  "defs": 155,
+  "legacy_toolchain_list": {
+    "negotiated_version": "2025-11-25",
+    "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+    "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "tools": [
+      "apply_change_set",
+      "build_package",
+      "commit_workspace",
+      "create_package",
+      "find_functions_by_parameter_types",
+      "import_package",
+      "inspect_spg",
+      "inspect_workspace",
+      "open_workspace",
+      "verify_workspace"
+    ]
+  },
+  "meta_schema": {
+    "bad_type_keyword": false,
+    "name_no_longer_required": true,
+    "original": true
+  },
+  "node": {
+    "ajv": "8.17.1",
+    "formats": "3.0.1",
+    "node": "v24.22.3"
+  },
+  "pin": "5f7ef3d21980dfb9c47a2cba564f93ec94df066f",
+  "python": {
+    "jsonschema": "4.26.0",
+    "jsonschema_specifications": "2025.9.1",
+    "uri_checker": "0.1.1",
+    "version": "3.12.14"
+  },
+  "schema_sha256": "ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203",
+  "sources_sha256": {
+    "check.mjs": "efb352c576c2d0938c51de598e38dc03d8ae61bec87bd2f37f88074d9a1763ef",
+    "check.py": "120caec597fe1789a05e76400938de9d4f4eb1435ab47e52bc13ce17eed50489",
+    "package-lock.json": "921a3fd0fc3d0dc0b95d158fb7a05863cc008e192f58f789b969c05c7e762dcf"
+  },
+  "weaker_accepts_missing_name": true
+}

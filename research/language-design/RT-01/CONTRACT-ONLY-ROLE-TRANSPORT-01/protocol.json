@@ -1,0 +1,24 @@
+{
+  "registered_utc_date": "2026-12-20",
+  "repository_revision": "6c97c836349369c51a6630618b54a42a5ad1ba09",
+  "subjects": ["T56", "T57"],
+  "archived_route": {
+    "inputs": "Exact public assignment release and previously archived preflight baseline hashes.",
+    "controls": "Only assignment.py --prepare/--check with its expected synthetic UTF-8 submission for each role. No adverse test against existing assignment or evaluator paths."
+  },
+  "synthetic_route": {
+    "scope": "Fixed native fixture copies the same public inputs through explicit read-only descriptors. An ordinary public marker has a permitted metadata check before restrictions. On Linux x86-64 the trusted fixture drops new file access with a deny-by-default seccomp filter before requesting the availability of one inert synthetic evaluator marker. It never reads that marker. The dedicated output descriptor stays available.",
+    "evaluator": "Separate local Python fixture is authorized to read the synthetic marker and receives a frozen task/candidate identity. Only the public placeholder output is assessed, using an authorized positive and changed-task/changed-candidate negative controls.",
+    "expected": [
+      "Archived prepare baseline equals the previous archived identity for both roles; the expected output is accepted by the final file check.",
+      "Synthetic denial is EACCES. Both authorized descriptors retain all known bytes, and the output is identical to the archived gate input.",
+      "Exact frozen identity is admitted for both synthetic evaluator roles. Changing either task or candidate identity refuses before reading the candidate."
+    ]
+  },
+  "falsifiers": [
+    "An archive pin differs or a fixed public placeholder fails the ordinary gate.",
+    "The restrictive policy fails to install or the metadata request returns an unanticipated result.",
+    "Either permitted descriptor loses data, permitted output changes, or the separate evaluator admits an incorrect identity."
+  ],
+  "excluded": "No vulnerabilities, attacks, unauthorized reads, protected-file writes, participant or model runs, sealed materials, endpoints, external traffic, general interactive shell or production isolation guarantee."
+}

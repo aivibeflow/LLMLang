@@ -1,0 +1,336 @@
+{
+  "criterion": "c3",
+  "first_lean": {
+    "axioms": [
+      "'modular' does not depend on any axioms",
+      "'exactCallee' does not depend on any axioms",
+      "'distinctTrueClaim' does not depend on any axioms",
+      "'composed' does not depend on any axioms"
+    ],
+    "compiled_sha256": "546872faa6d7f6362da998dd4c8565497b861933cd3e54c9722605bd1bdbdd5f",
+    "negative_diagnostic": "Wrong.lean:2:36: error: Type mismatch\n  exactCallee\nhas type\n  provider () = 42\nbut is expected to have type\n  provider () = 43\n",
+    "negative_exit": 1,
+    "negative_source_sha256": "2e1709f4bb25be00b6e3434b7262f32a16bd2946c929a341a6a866b1fe33c58c",
+    "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+    "source_sha256": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+    "tool_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "version": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)"
+  },
+  "maintained_issuer_retirements_observed": 0,
+  "maintained_lean_admissions_observed": 0,
+  "offline_case_results": {
+    "cross_checker_bundle_only": {
+      "approved": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+      ],
+      "candidates": [
+        {
+          "checker": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+          "claim": "provider () = 42",
+          "compiled": "546872faa6d7f6362da998dd4c8565497b861933cd3e54c9722605bd1bdbdd5f",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        }
+      ],
+      "compatible_checkers": [],
+      "disposition": "conditional",
+      "revoked": []
+    },
+    "dual_active_either": {
+      "approved": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ],
+      "candidates": [
+        {
+          "checker": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+          "claim": "provider () = 42",
+          "compiled": "546872faa6d7f6362da998dd4c8565497b861933cd3e54c9722605bd1bdbdd5f",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        },
+        {
+          "checker": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+          "claim": "provider () = 42",
+          "compiled": "40264f18f21e203436fae300458e910cbf44d9eac4c12400be3b728e1227d797",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        }
+      ],
+      "compatible_checkers": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ],
+      "disposition": "closed",
+      "revoked": []
+    },
+    "first_exact": {
+      "approved": [
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ],
+      "candidates": [
+        {
+          "checker": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+          "claim": "provider () = 42",
+          "compiled": "546872faa6d7f6362da998dd4c8565497b861933cd3e54c9722605bd1bdbdd5f",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        }
+      ],
+      "compatible_checkers": [
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ],
+      "disposition": "closed",
+      "revoked": []
+    },
+    "no_candidate": {
+      "approved": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+      ],
+      "candidates": [],
+      "compatible_checkers": [],
+      "disposition": "conditional",
+      "revoked": []
+    },
+    "revoked_first_only": {
+      "approved": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ],
+      "candidates": [
+        {
+          "checker": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+          "claim": "provider () = 42",
+          "compiled": "546872faa6d7f6362da998dd4c8565497b861933cd3e54c9722605bd1bdbdd5f",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        }
+      ],
+      "compatible_checkers": [],
+      "disposition": "conditional",
+      "revoked": [
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ]
+    },
+    "revoked_first_plus_current_second": {
+      "approved": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ],
+      "candidates": [
+        {
+          "checker": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+          "claim": "provider () = 42",
+          "compiled": "546872faa6d7f6362da998dd4c8565497b861933cd3e54c9722605bd1bdbdd5f",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        },
+        {
+          "checker": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+          "claim": "provider () = 42",
+          "compiled": "40264f18f21e203436fae300458e910cbf44d9eac4c12400be3b728e1227d797",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        }
+      ],
+      "compatible_checkers": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+      ],
+      "disposition": "closed",
+      "revoked": [
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ]
+    },
+    "revoked_second_only": {
+      "approved": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ],
+      "candidates": [
+        {
+          "checker": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+          "claim": "provider () = 42",
+          "compiled": "40264f18f21e203436fae300458e910cbf44d9eac4c12400be3b728e1227d797",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        }
+      ],
+      "compatible_checkers": [],
+      "disposition": "conditional",
+      "revoked": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+      ]
+    },
+    "second_exact_after_rotation": {
+      "approved": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+      ],
+      "candidates": [
+        {
+          "checker": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+          "claim": "provider () = 42",
+          "compiled": "40264f18f21e203436fae300458e910cbf44d9eac4c12400be3b728e1227d797",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        }
+      ],
+      "compatible_checkers": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+      ],
+      "disposition": "closed",
+      "revoked": []
+    },
+    "stale_first_after_rotation": {
+      "approved": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+      ],
+      "candidates": [
+        {
+          "checker": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+          "claim": "provider () = 42",
+          "compiled": "546872faa6d7f6362da998dd4c8565497b861933cd3e54c9722605bd1bdbdd5f",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        }
+      ],
+      "compatible_checkers": [],
+      "disposition": "conditional",
+      "revoked": []
+    },
+    "wrong_obligation_only": {
+      "approved": [
+        "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+      ],
+      "candidates": [
+        {
+          "checker": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+          "claim": "provider () = 42",
+          "compiled": "546872faa6d7f6362da998dd4c8565497b861933cd3e54c9722605bd1bdbdd5f",
+          "obligation": "3e94a0f2b9dcf6f883ce82f04ae97f619b926c2b79e7b09aecdc0ae21fb85c7e",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "exactCallee"
+        }
+      ],
+      "compatible_checkers": [],
+      "disposition": "conditional",
+      "revoked": []
+    },
+    "wrong_proposition_only": {
+      "approved": [
+        "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+      ],
+      "candidates": [
+        {
+          "checker": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+          "claim": "provider () \u2260 43",
+          "compiled": "40264f18f21e203436fae300458e910cbf44d9eac4c12400be3b728e1227d797",
+          "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "source": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+          "theorem": "distinctTrueClaim"
+        }
+      ],
+      "compatible_checkers": [],
+      "disposition": "conditional",
+      "revoked": []
+    }
+  },
+  "ordinary_spg": {
+    "call_run_count": 2,
+    "call_runs_with_portable_certificate": 0,
+    "callee_body": "{ return 42; }",
+    "callee_signature": "() -> I64",
+    "caller_body": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+    "caller_signature": "() -> I64",
+    "edge": {
+      "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+      "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+    },
+    "exact_reimport": true,
+    "literal_result": 42,
+    "native_gate": "VERIFIED",
+    "obligation": {
+      "calleeImplHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+      "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "callerRequiredContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+      "kind": "call_compatibility",
+      "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+      "verificationContextHash": "92a13a1a5d128bf79c76a56b4bf612ba76d7acf7fdede5058a1429c57203823f"
+    },
+    "required_result": 42,
+    "rule": {
+      "contractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+      "kind": "ensures",
+      "predicate": {
+        "expression": "result == 42"
+      },
+      "ruleHash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+    },
+    "scope_context": {
+      "callee_provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+      "caller_provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+      "dependencies": {},
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "0.1.0.0.0"
+    },
+    "selected_schemas": {
+      "commit_workspace": [
+        "expected_revision",
+        "run_process_cases",
+        "workspace_id"
+      ],
+      "import_package": [
+        "path"
+      ],
+      "verify_workspace": [
+        "expected_revision",
+        "run_process_cases",
+        "workspace_id"
+      ]
+    },
+    "toolchain_digests": [
+      "318327ac95ac4b33aa087d8a96225e3526f85e00d98a4a517f3971f5f7758114"
+    ],
+    "tools": [
+      "apply_change_set",
+      "build_package",
+      "commit_workspace",
+      "create_package",
+      "find_functions_by_parameter_types",
+      "import_package",
+      "inspect_spg",
+      "inspect_workspace",
+      "open_workspace",
+      "verify_workspace"
+    ]
+  },
+  "registry_study_id": "spg-lean-translation",
+  "second_lean": {
+    "axioms": [
+      "'modular' does not depend on any axioms",
+      "'exactCallee' does not depend on any axioms",
+      "'distinctTrueClaim' does not depend on any axioms",
+      "'composed' does not depend on any axioms"
+    ],
+    "compiled_sha256": "40264f18f21e203436fae300458e910cbf44d9eac4c12400be3b728e1227d797",
+    "negative_diagnostic": "Wrong.lean:2:36: error: Type mismatch\n  exactCallee\nhas type\n  provider () = 42\nbut is expected to have type\n  provider () = 43\n",
+    "negative_exit": 1,
+    "negative_source_sha256": "2e1709f4bb25be00b6e3434b7262f32a16bd2946c929a341a6a866b1fe33c58c",
+    "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+    "source_sha256": "1826cbce5f8478b58ccc9128aeada6f216cf337ce9736c0910bbcf64a3718090",
+    "tool_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_commit": "3794e115ab7bd27d3b887c9633e86ebd3e6139c8"
+}

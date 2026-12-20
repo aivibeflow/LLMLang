@@ -1,0 +1,339 @@
+{
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "body_sha256": "4ce377b3c9f8dd247d23a84e52c7a14c1224ef2836d1d3ef27046bcdab31c821",
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "variants": {
+    "terminal": {
+      "admission": {
+        "obligations": [
+          [
+            "body_conformance",
+            "0e01f8bfbc38b0bbc4edb4c6401c897bbcf5675fc75065cabf9d702c20550ec8",
+            "ASSUMED"
+          ],
+          [
+            "body_conformance",
+            "a22aaee3e64941eab5f4973b6ae3b26adebaa821aac8b0d56ce072a40d39d32e",
+            "VERIFIED"
+          ],
+          [
+            "public_refinement",
+            "3d25027918ea7b65b8ef71d04eb7711477d41d8a601b776b8a12e573ec8a6949",
+            "VERIFIED"
+          ]
+        ],
+        "published": true,
+        "release_boundary": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+                "caller_impl_hash": "c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "50637a5bdfcc9baf14d812750ce774867df1e52365a542cb3f25778f89aa460c",
+                "verification_context_hash": "acddbc3e3cc4b3070ec7f41596fab8c0358f684fb78181d6de6f8a8ba3d683db"
+              },
+              {
+                "callee_impl_hash": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+                "caller_impl_hash": "8508c0c6631f9b02a4a33a85454599b44b3a0a0ba69659b1b937af95b7609dc8",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "8a697b5afa74f5b3ca302d09796951b468bbf7f52a92a708cb14232fffea7eda",
+                "verification_context_hash": "acddbc3e3cc4b3070ec7f41596fab8c0358f684fb78181d6de6f8a8ba3d683db"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+            "kind": "syscall_conformance",
+            "primitive_contract_hash": "sha256:156de8ca151fa48d23707136fb61f56880d7199ca8d8e5cf22487f1b97d04c7f",
+            "status": "ASSUMED",
+            "syscall_contract": {
+              "abi_call": {
+                "argument_registers": [
+                  "rdi",
+                  "rsi",
+                  "rdx",
+                  "r10",
+                  "r8",
+                  "r9"
+                ],
+                "clobbered_registers": [
+                  "rcx",
+                  "r11"
+                ],
+                "number_register": "rax",
+                "result_register": "rax",
+                "sources": [
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+                  "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+                ],
+                "word_bits": 64
+              },
+              "abi_error": {
+                "max": -1,
+                "min": -4095,
+                "sources": [
+                  "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+                  "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+                ]
+              },
+              "assumptions": [
+                "native_linux_x86_64",
+                "no_return_interposition"
+              ],
+              "entry": {
+                "declaration": {
+                  "conditions": {
+                    "sources": [
+                      "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n28"
+                    ],
+                    "text": "fd is interpreted in the caller file descriptor table. A descriptor with pending data can incur delayed write errors."
+                  },
+                  "errors": {
+                    "clause": {
+                      "sources": [
+                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n60",
+                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n157"
+                      ],
+                      "text": "EBADF leaves no valid descriptor to close. EINTR, EIO, ENOSPC and EDQUOT can be returned after the descriptor is released on Linux; retrying can close a reused descriptor."
+                    },
+                    "kind": "documented"
+                  },
+                  "observable_effects": {
+                    "sources": [
+                      "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n28",
+                      "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n96"
+                    ],
+                    "text": "Releases the descriptor for reuse, removes the process record locks on the file and may release the last file reference. Buffered data need not reach disk."
+                  },
+                  "success": {
+                    "sources": [
+                      "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n54"
+                    ],
+                    "text": "Zero on successful close."
+                  }
+                },
+                "effects": [
+                  "may_close_descriptor"
+                ],
+                "number": 3,
+                "outcome": {
+                  "can_fail": true,
+                  "kind": "value_range",
+                  "max_success": 0,
+                  "meaning": "status",
+                  "min_success": 0
+                },
+                "primitive_implementation_hash": "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
+                "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "sources": [
+                  "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L15",
+                  "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/close.2#L55-L70",
+                  "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/close.2#L176-L205",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n28",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n54",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n60",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n157",
+                  "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/close.2?id=0b390e80034f9e134560309840fc4053196523f9#n96"
+                ],
+                "state": "recorded",
+                "syscall": "close"
+              },
+              "kernel_commit": "adc218676eef25575469234709c2d87185ca223a"
+            },
+            "syscall_contract_hash": "sha256:f0e72563f8368d0de68d22147df0b051c0a88feb7667bf79861e6bf2dd621cef",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ]
+      },
+      "failure_kinds": [],
+      "identities": {
+        "api": "130010e7b056af5469be1a325e8780733e57b81a2ed4ce7182c93582fbbe7d90",
+        "exit": "ea5b32f267ec40e420f7843fea2d23cfa3486a8be687ffd122ad918592fda3df",
+        "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "proof_checks": [
+        {
+          "cleanup": {
+            "acquisition": {
+              "binding": {
+                "binding_arch": "x86_64",
+                "binding_os": "linux",
+                "interface": {
+                  "interface_hash": "2fd100e287d682ac3cf6124d413a9260f6b60646d1e00a08dee9dee9b75cb8a0",
+                  "name": "syscalls.fcntl",
+                  "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "version_hash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+                },
+                "target_arch": "x86_64",
+                "target_os": "linux"
+              },
+              "callee_impl_hash": "c930fee5b24eff685fac413254799c9a87339c1d349b5158a92ec136194830ed",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "caller": "ea5b32f267ec40e420f7843fea2d23cfa3486a8be687ffd122ad918592fda3df",
+            "disposal": {
+              "binding": {
+                "binding_arch": "x86_64",
+                "binding_os": "linux",
+                "interface": {
+                  "interface_hash": "0a2f653127a344dedb7ac830c97a734341932818a5e203adae27f10c7c1bdb1e",
+                  "name": "stdlib.File.dispose",
+                  "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "version_hash": "0dbab4d3d41fb3b46d5b571b9e1578bd17fcd1d9863d3cc569cc15e074c2645b"
+                },
+                "target_arch": "x86_64",
+                "target_os": "linux"
+              },
+              "callee_impl_hash": "c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "disposal_provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "owner_binding": "file",
+            "owner_package": "stdlib",
+            "record": "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae",
+            "release": {
+              "binding": {
+                "binding_arch": "x86_64",
+                "binding_os": "linux",
+                "interface": {
+                  "interface_hash": "26dffaf28d2476bee8eee5fa3f2979d4dba68c69351d9d457b466085dcbeb201",
+                  "name": "syscalls.close",
+                  "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "version_hash": "12e672b313d44ffbf5cb3b6525a5a09a19e7089f281ce5372303e90792ee13df"
+                },
+                "target_arch": "x86_64",
+                "target_os": "linux"
+              },
+              "callee_impl_hash": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "release_provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "release_syscall_contract": "sha256:f0e72563f8368d0de68d22147df0b051c0a88feb7667bf79861e6bf2dd621cef",
+            "target": [
+              "x86_64",
+              "linux"
+            ]
+          },
+          "contract_hash": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+          "implementation_hash": "ea5b32f267ec40e420f7843fea2d23cfa3486a8be687ffd122ad918592fda3df",
+          "kind": "body_conformance",
+          "provider_cleanup_proof_hash": "1389e1199b00a210d5f68723be971473bfc69e57e8e245639df0c524b7bc7dd5",
+          "returns": [
+            37,
+            36
+          ],
+          "status": "VERIFIED"
+        },
+        {
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "ea5b32f267ec40e420f7843fea2d23cfa3486a8be687ffd122ad918592fda3df",
+          "interface_hash": "130010e7b056af5469be1a325e8780733e57b81a2ed4ce7182c93582fbbe7d90",
+          "kind": "public_refinement",
+          "provider_cleanup_proof_hash": "1389e1199b00a210d5f68723be971473bfc69e57e8e245639df0c524b7bc7dd5",
+          "status": "VERIFIED"
+        }
+      ],
+      "status": "PARTIALLY_VERIFIED",
+      "stored_canonical_body": "{ match resource::acquire(Record_b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae { access: Constant_04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b::ReadOnly }, unsafe { syscalls::fcntl(0u32, 1030u32, 3u64) }) { Ok(file) => return 37i32, Err(_) => return 36i32, } }",
+      "unsupported": []
+    },
+    "two_acquisitions": {
+      "admission": {
+        "code": "VerificationFailed",
+        "published": false
+      },
+      "failure_kinds": [],
+      "identities": {
+        "api": "130010e7b056af5469be1a325e8780733e57b81a2ed4ce7182c93582fbbe7d90",
+        "exit": "44194391f5f4ffdfa2bf08259e12e7ebc55985e37b59aec5267643e378927272",
+        "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "proof_checks": [],
+      "status": "UNSUPPORTED",
+      "stored_canonical_body": "{ let _first = match resource::acquire(Record_b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae { access: Constant_04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b::ReadOnly }, unsafe { syscalls::fcntl(0u32, 1030u32, 3u64) }) { Ok(first) => first, Err(_) => return 36i32, }; match resource::acquire(Record_b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae { access: Constant_04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b::ReadOnly }, unsafe { syscalls::fcntl(0u32, 1030u32, 3u64) }) { Ok(file) => return 37i32, Err(_) => return 36i32, } }",
+      "unsupported": [
+        {
+          "implementation_hash": "44194391f5f4ffdfa2bf08259e12e7ebc55985e37b59aec5267643e378927272",
+          "kind": "structure_cleanup",
+          "reason": "the verifier cannot model implicit structure cleanup",
+          "struct_impl_hash": "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae"
+        },
+        {
+          "contract_hash": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+          "implementation_hash": "44194391f5f4ffdfa2bf08259e12e7ebc55985e37b59aec5267643e378927272",
+          "kind": "body_conformance",
+          "primitive_implementation_hashes": [
+            "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
+            "44194391f5f4ffdfa2bf08259e12e7ebc55985e37b59aec5267643e378927272"
+          ],
+          "reason": "the verifier has no applicable model for the reachable native primitives"
+        },
+        {
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "44194391f5f4ffdfa2bf08259e12e7ebc55985e37b59aec5267643e378927272",
+          "interface_hash": "130010e7b056af5469be1a325e8780733e57b81a2ed4ce7182c93582fbbe7d90",
+          "kind": "public_refinement",
+          "primitive_implementation_hashes": [
+            "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
+            "44194391f5f4ffdfa2bf08259e12e7ebc55985e37b59aec5267643e378927272"
+          ],
+          "reason": "the verifier has no applicable model for the reachable native primitives"
+        }
+      ]
+    },
+    "wrong_return": {
+      "admission": {
+        "code": "VerificationFailed",
+        "published": false
+      },
+      "failure_kinds": [],
+      "identities": {
+        "api": "130010e7b056af5469be1a325e8780733e57b81a2ed4ce7182c93582fbbe7d90",
+        "exit": "60f586c8b7a5ea531e7dab961ee44f62540a60159d37ee3944fb6b463b53eb03",
+        "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "proof_checks": [],
+      "status": "UNSUPPORTED",
+      "stored_canonical_body": "{ match resource::acquire(Record_b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae { access: Constant_04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b::ReadOnly }, unsafe { syscalls::fcntl(0u32, 1030u32, 3u64) }) { Ok(file) => return 37i32, Err(_) => return -1i32, } }",
+      "unsupported": [
+        {
+          "implementation_hash": "60f586c8b7a5ea531e7dab961ee44f62540a60159d37ee3944fb6b463b53eb03",
+          "kind": "structure_cleanup",
+          "reason": "the verifier cannot model implicit structure cleanup",
+          "struct_impl_hash": "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae"
+        },
+        {
+          "contract_hash": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+          "implementation_hash": "60f586c8b7a5ea531e7dab961ee44f62540a60159d37ee3944fb6b463b53eb03",
+          "kind": "body_conformance",
+          "primitive_implementation_hashes": [
+            "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
+            "60f586c8b7a5ea531e7dab961ee44f62540a60159d37ee3944fb6b463b53eb03"
+          ],
+          "reason": "the verifier has no applicable model for the reachable native primitives"
+        },
+        {
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "60f586c8b7a5ea531e7dab961ee44f62540a60159d37ee3944fb6b463b53eb03",
+          "interface_hash": "130010e7b056af5469be1a325e8780733e57b81a2ed4ce7182c93582fbbe7d90",
+          "kind": "public_refinement",
+          "primitive_implementation_hashes": [
+            "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
+            "60f586c8b7a5ea531e7dab961ee44f62540a60159d37ee3944fb6b463b53eb03"
+          ],
+          "reason": "the verifier has no applicable model for the reachable native primitives"
+        }
+      ]
+    }
+  }
+}

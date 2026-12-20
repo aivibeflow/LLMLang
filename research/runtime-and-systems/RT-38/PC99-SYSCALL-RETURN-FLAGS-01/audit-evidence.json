@@ -1,0 +1,36 @@
+{
+  "fastpath-disabled": {
+    "control_unchanged_fields": 5,
+    "entry": {
+      "cs": 8,
+      "eflags": 2,
+      "rip": 18446744071570487160,
+      "ss": 16
+    },
+    "fmask": 2457557,
+    "return": {
+      "cs": 59,
+      "eflags": 514,
+      "rip": 4194333,
+      "ss": 51
+    },
+    "star": 12103458358296576
+  },
+  "upstream-default": {
+    "control_unchanged_fields": 5,
+    "entry": {
+      "cs": 8,
+      "eflags": 2,
+      "rip": 18446744071570487160,
+      "ss": 16
+    },
+    "fmask": 2457557,
+    "return": {
+      "cs": 59,
+      "eflags": 514,
+      "rip": 4194333,
+      "ss": 51
+    },
+    "star": 12103458358296576
+  }
+}

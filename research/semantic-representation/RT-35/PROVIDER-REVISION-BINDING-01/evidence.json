@@ -1,0 +1,286 @@
+{
+  "after_contract_edit": {
+    "discoverable": [],
+    "disposition": "ambiguous",
+    "highest_priority": [
+      "443a63d0cd0289f7a93260b4a23f88c27ae47a36df9c0262476fda3cd461e06a",
+      "50799b0555cf182407573d0c1df6bbb8a401cb37dd89152b00d48f5c4e85b9e6"
+    ],
+    "interface": "4489f214897625806e5daf528813f7af1e64e31294238b80e6eb85ed8602c6d5",
+    "lower_bound": 42,
+    "public_contract": "9ec26e84c9db139c82aac7cca46f4522af24acff2d16660af5d776843d04d0cb",
+    "ranked_table": [
+      {
+        "axes": [
+          "",
+          ""
+        ],
+        "impl": "e98eacfc723f1bc30e6074f1424b6207a0d55176315d5b0da0d38a6b630347b2",
+        "refines_public": true,
+        "specificity": 0,
+        "value": 46
+      },
+      {
+        "axes": [
+          "",
+          "linux"
+        ],
+        "impl": "443a63d0cd0289f7a93260b4a23f88c27ae47a36df9c0262476fda3cd461e06a",
+        "refines_public": true,
+        "specificity": 1,
+        "value": 43
+      },
+      {
+        "axes": [
+          "x86_64",
+          ""
+        ],
+        "impl": "50799b0555cf182407573d0c1df6bbb8a401cb37dd89152b00d48f5c4e85b9e6",
+        "refines_public": true,
+        "specificity": 1,
+        "value": 42
+      }
+    ],
+    "version": "2"
+  },
+  "ambiguous_build": {
+    "code": "AmbiguousBinding",
+    "message": "provider_revision.get at version 2 matches both (\"x86_64\", \"\") and (\"\", \"linux\")"
+  },
+  "baseline": "bd7f6cf381af991ed3a581e63bd2b18b12bad3f0",
+  "baseline_selection": {
+    "discoverable": [
+      "50799b0555cf182407573d0c1df6bbb8a401cb37dd89152b00d48f5c4e85b9e6"
+    ],
+    "disposition": "compatible",
+    "highest_priority": [
+      "50799b0555cf182407573d0c1df6bbb8a401cb37dd89152b00d48f5c4e85b9e6"
+    ],
+    "interface": "9f2276d1d7640b325805388859940b0e511928c39a29d321fd3f36e7c5038130",
+    "lower_bound": 40,
+    "public_contract": "8e3cf62b04b63eae01cea08b9cfbd6f260dc47da85c1d7aade51f714c4051513",
+    "ranked_table": [
+      {
+        "axes": [
+          "",
+          ""
+        ],
+        "impl": "9952b8b920a68423f1cd97b5d76286219697922b5561a05373075b5b60d0f959",
+        "refines_public": true,
+        "specificity": 0,
+        "value": 41
+      },
+      {
+        "axes": [
+          "x86_64",
+          ""
+        ],
+        "impl": "50799b0555cf182407573d0c1df6bbb8a401cb37dd89152b00d48f5c4e85b9e6",
+        "refines_public": true,
+        "specificity": 1,
+        "value": 42
+      }
+    ],
+    "version": "1"
+  },
+  "checker": "6f5789e988d32865967af8cc6ee49ed75c5261733fa1e2f4cae29d82cf29e75e",
+  "host_arch": "x86_64",
+  "incompatible_publication": {
+    "code": "VerificationFailed",
+    "impl": "9952b8b920a68423f1cd97b5d76286219697922b5561a05373075b5b60d0f959",
+    "kind": "provider-guarantee",
+    "message": "scalar verification returned REJECTED",
+    "provided": "be73740db53a1408d44e3ca50ef811ce490082e414070116f573acac176b9308",
+    "public": "9ec26e84c9db139c82aac7cca46f4522af24acff2d16660af5d776843d04d0cb",
+    "witness": {
+      "arguments": {},
+      "kind": "provider-guarantee",
+      "model_outcome": {
+        "error": null,
+        "value": 41
+      },
+      "observed_outcome": {
+        "error": null,
+        "value": 41
+      },
+      "status": "confirmed-source"
+    }
+  },
+  "legacy_verifiers_sha256": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  },
+  "native": [
+    {
+      "artifact_bytes": 3550608,
+      "returned": 42,
+      "shared_artifact_sha256": "5ceebf7de0d2ee2e5570aec263e71608983e14de794bd95019b666cf434b811c"
+    },
+    {
+      "artifact_bytes": 3550608,
+      "returned": 44,
+      "shared_artifact_sha256": "1d3e41693fa05e97067283dd5520ee8cb912b25e11780c4100a152090c831837"
+    }
+  ],
+  "native_tools_sha256": {
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+  },
+  "protocol": "4c945a140646be2921532d1afe8163e5af60375d6580ff650e0916e36666af90",
+  "provisional_exact": {
+    "discoverable": [
+      "9952b8b920a68423f1cd97b5d76286219697922b5561a05373075b5b60d0f959"
+    ],
+    "disposition": "incompatible",
+    "highest_priority": [
+      "9952b8b920a68423f1cd97b5d76286219697922b5561a05373075b5b60d0f959"
+    ],
+    "interface": "4489f214897625806e5daf528813f7af1e64e31294238b80e6eb85ed8602c6d5",
+    "lower_bound": 42,
+    "public_contract": "9ec26e84c9db139c82aac7cca46f4522af24acff2d16660af5d776843d04d0cb",
+    "ranked_table": [
+      {
+        "axes": [
+          "",
+          ""
+        ],
+        "impl": "e98eacfc723f1bc30e6074f1424b6207a0d55176315d5b0da0d38a6b630347b2",
+        "refines_public": true,
+        "specificity": 0,
+        "value": 46
+      },
+      {
+        "axes": [
+          "",
+          "linux"
+        ],
+        "impl": "443a63d0cd0289f7a93260b4a23f88c27ae47a36df9c0262476fda3cd461e06a",
+        "refines_public": true,
+        "specificity": 1,
+        "value": 43
+      },
+      {
+        "axes": [
+          "x86_64",
+          ""
+        ],
+        "impl": "50799b0555cf182407573d0c1df6bbb8a401cb37dd89152b00d48f5c4e85b9e6",
+        "refines_public": true,
+        "specificity": 1,
+        "value": 42
+      },
+      {
+        "axes": [
+          "x86_64",
+          "linux"
+        ],
+        "impl": "9952b8b920a68423f1cd97b5d76286219697922b5561a05373075b5b60d0f959",
+        "refines_public": false,
+        "specificity": 2,
+        "value": 41
+      }
+    ],
+    "version": "3"
+  },
+  "python": "3.12.14",
+  "raw_run_variants": [
+    {
+      "published_snapshots": [
+        "22463c6ce94b3295f11e0f759c6a16c2aad3f647801c3909f5ef03f66b0337cb",
+        "ec4cbdb4bd2a3c3bf2691337676185fbdba4b94e6b632cf194448e3a303de7a2",
+        "35a284671364ce518a53776d4bb38bbdb99bf2563ddbe7b10c7a413106b2dbb8"
+      ],
+      "receipt_sha256": "c53543fc954540ebfd7dbbaf959f1ef90de47433a210362f8cf9465cba391ac6"
+    },
+    {
+      "published_snapshots": [
+        "3e4a65406cacded197176e4a5311676ca1b4e05eec0b1d4eb3d5e21984a83b9e",
+        "84ab48870f54aed80391eb511b6264ac02e85e43dc969e6285cd1e6f6e437c27",
+        "735d8a876137099b772702688e0d8fb0ee59b4bf1f6bc552b8a3248207002892"
+      ],
+      "receipt_sha256": "816f75bd19b2b9aef0dc5d34d65ccc67b4c340b0539aefcdd1c1b81e2561983f"
+    }
+  ],
+  "rebound": {
+    "discoverable": [
+      "b4c10ccdb8fc6430fb87670854fdaa9e2bdf9499568083d7360efc817033f579"
+    ],
+    "disposition": "compatible",
+    "highest_priority": [
+      "b4c10ccdb8fc6430fb87670854fdaa9e2bdf9499568083d7360efc817033f579"
+    ],
+    "interface": "4489f214897625806e5daf528813f7af1e64e31294238b80e6eb85ed8602c6d5",
+    "lower_bound": 42,
+    "public_contract": "9ec26e84c9db139c82aac7cca46f4522af24acff2d16660af5d776843d04d0cb",
+    "ranked_table": [
+      {
+        "axes": [
+          "",
+          ""
+        ],
+        "impl": "e98eacfc723f1bc30e6074f1424b6207a0d55176315d5b0da0d38a6b630347b2",
+        "refines_public": true,
+        "specificity": 0,
+        "value": 46
+      },
+      {
+        "axes": [
+          "",
+          "linux"
+        ],
+        "impl": "443a63d0cd0289f7a93260b4a23f88c27ae47a36df9c0262476fda3cd461e06a",
+        "refines_public": true,
+        "specificity": 1,
+        "value": 43
+      },
+      {
+        "axes": [
+          "x86_64",
+          ""
+        ],
+        "impl": "50799b0555cf182407573d0c1df6bbb8a401cb37dd89152b00d48f5c4e85b9e6",
+        "refines_public": true,
+        "specificity": 1,
+        "value": 42
+      },
+      {
+        "axes": [
+          "x86_64",
+          "linux"
+        ],
+        "impl": "b4c10ccdb8fc6430fb87670854fdaa9e2bdf9499568083d7360efc817033f579",
+        "refines_public": true,
+        "specificity": 2,
+        "value": 44
+      }
+    ],
+    "version": "3"
+  },
+  "revision_schedule": [
+    0,
+    1,
+    0,
+    1,
+    2
+  ],
+  "server_build_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "stale_authoring": {
+    "code": "StaleRevision",
+    "message": "current revision is 1"
+  },
+  "stale_discovery": {
+    "code": "StaleRevision",
+    "message": "current revision is 1"
+  },
+  "stale_row": {
+    "code": "Conflict",
+    "message": "export binding: expected None, found Some(\"9952b8b920a68423f1cd97b5d76286219697922b5561a05373075b5b60d0f959\")"
+  },
+  "tools": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+  }
+}

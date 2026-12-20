@@ -1,0 +1,33 @@
+package main
+
+/*
+#include <stdbool.h>
+#include <stdint.h>
+*/
+import "C"
+
+const ordinaryRebate = @STANDARD_REBATE@
+
+func rebate(gross int64, member bool) int64 {
+	var ordinary int64
+	if gross >= 1000 {
+		ordinary = ordinaryRebate
+	}
+	if !member {
+		return ordinary
+	}
+	return max(ordinary, min(gross/12, 250))
+}
+
+//export llmlang_c_t04_rebate
+func llmlang_c_t04_rebate(gross C.int64_t, member C.bool) C.int64_t {
+	return C.int64_t(rebate(int64(gross), bool(member)))
+}
+
+//export llmlang_c_t04_quote
+func llmlang_c_t04_quote(unit C.int64_t, quantity C.int64_t, member C.bool) C.int64_t {
+	gross := int64(unit) * int64(quantity)
+	return C.int64_t(gross - rebate(gross, bool(member)))
+}
+
+func main() {}

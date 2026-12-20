@@ -1,0 +1,104 @@
+{
+  "native_artifacts_checked": 2,
+  "offline_refusals": [
+    "early-refund",
+    "a-read-before-release",
+    "closed-child-read"
+  ],
+  "ordinary_executor": {
+    "closed-after-ack": {
+      "a_duplicate_refused": true,
+      "a_returned_bytes": 2,
+      "b_admitted": false,
+      "b_read_calls": 0,
+      "b_returned_bytes": 0
+    },
+    "open-after-ack": {
+      "a_duplicate_refused": true,
+      "a_returned_bytes": 2,
+      "b_admitted": true,
+      "b_read_calls": 1,
+      "b_returned_bytes": 3
+    },
+    "open-before-ack": {
+      "a_duplicate_refused": true,
+      "a_returned_bytes": 2,
+      "b_admitted": true,
+      "b_read_calls": 1,
+      "b_returned_bytes": 3
+    }
+  },
+  "provider": {
+    "archive_runs": 2,
+    "available_after_settlement_bytes": 3,
+    "available_at_ack_bytes": 2,
+    "fresh_provider_runs": 1,
+    "held_at_ack_bytes": 3,
+    "reference_rows": [
+      [
+        "reserve_a",
+        3,
+        0,
+        2,
+        0
+      ],
+      [
+        "refuse_b",
+        3,
+        0,
+        2,
+        0
+      ],
+      [
+        "acknowledge_cancel",
+        3,
+        0,
+        2,
+        0
+      ],
+      [
+        "refuse_b_after_ack",
+        3,
+        0,
+        2,
+        0
+      ],
+      [
+        "read_result",
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        "refuse_wrong_result",
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        "settle_a",
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        "refuse_duplicate",
+        0,
+        2,
+        3,
+        1
+      ],
+      [
+        "reserve_b_after_settlement",
+        3,
+        2,
+        0,
+        1
+      ]
+    ],
+    "settled_a_bytes": 2
+  }
+}

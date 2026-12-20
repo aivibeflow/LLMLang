@@ -1,0 +1,2151 @@
+{
+  "baseline": "cb892961ffb18600f0ce3cfc7f08d733d96b3e1b",
+  "input_sha256": {
+    "bodies.json": "fd6fc34acd4297db686a5d737ed2b3f11ffe03614fe4efa8b290ac8845cd149d",
+    "check.py": "6a1d515a0d6b9ac20b1777ba7864b8d9cf21d3886fb555cd13c512eec688fbf4",
+    "protocol.json": "3a25f73fe26331b3cf2e3432685699c08b68bb0dc53014a7f1afc54cd6f6428b",
+    "sqlite_fixture.py": "8982bc86d4870b6539fe4d139d6c9a10fd741c1fd96e2ca1671660b22304dbf2"
+  },
+  "ordinary": {
+    "admitted": {
+      "checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_0de2dfec9d1b0c80512c62daf4178fb85f03cc6ab5ff4766b13ed6e837fdc97c",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "cut": 0,
+                "durable": 1,
+                "prior": 0
+              },
+              "procedure": "domain_provided_function_0de2dfec9d1b0c80512c62daf4178fb85f03cc6ab5ff4766b13ed6e837fdc97c",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "cut": 0,
+                "durable": 1,
+                "prior": 0
+              },
+              "procedure": "domain_public_function_0de2dfec9d1b0c80512c62daf4178fb85f03cc6ab5ff4766b13ed6e837fdc97c",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_0de2dfec9d1b0c80512c62daf4178fb85f03cc6ab5ff4766b13ed6e837fdc97c",
+          "impl_hash": "sha256:66459dd74df53e6b9760645b664f0122821812014b4d81cc56cff64ea1db20ff",
+          "provided_contract_hash": "sha256:72a1e080a115233ae41b4d8f1cd5b8469b0c5df55106863aa309d81b2611a1b3",
+          "public_contract_hash": "sha256:72a1e080a115233ae41b4d8f1cd5b8469b0c5df55106863aa309d81b2611a1b3",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_0de2dfec9d1b0c80512c62daf4178fb85f03cc6ab5ff4766b13ed6e837fdc97c"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_76b0d7dcd209c6a357c91a782af2ceb06407557c8b5730074fa424f7b76ad66c",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "cut": 0,
+                "durable": 1,
+                "prior": 0
+              },
+              "procedure": "domain_provided_function_76b0d7dcd209c6a357c91a782af2ceb06407557c8b5730074fa424f7b76ad66c",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "cut": 0,
+                "durable": 1,
+                "prior": 0
+              },
+              "procedure": "domain_public_function_76b0d7dcd209c6a357c91a782af2ceb06407557c8b5730074fa424f7b76ad66c",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_76b0d7dcd209c6a357c91a782af2ceb06407557c8b5730074fa424f7b76ad66c",
+          "impl_hash": "sha256:a2f53fa11e0459c3c5a2f161cdb37b20d0b26a35475e83004a9ecb5c4c45461e",
+          "provided_contract_hash": "sha256:e95aa54450948bd2e8f08f09abfb16107e5a64e0fc6935ec8cec5dbf083397a5",
+          "public_contract_hash": "sha256:e95aa54450948bd2e8f08f09abfb16107e5a64e0fc6935ec8cec5dbf083397a5",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_76b0d7dcd209c6a357c91a782af2ceb06407557c8b5730074fa424f7b76ad66c"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_9ea18c72f4c7a73351133aeb9fe2319046224d64dbbb4d22f3cc42ca4bf5affb",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "cut": 0,
+                "durable": 1,
+                "prior": 0
+              },
+              "procedure": "domain_provided_function_9ea18c72f4c7a73351133aeb9fe2319046224d64dbbb4d22f3cc42ca4bf5affb",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "cut": 0,
+                "durable": 1,
+                "prior": 0
+              },
+              "procedure": "domain_public_function_9ea18c72f4c7a73351133aeb9fe2319046224d64dbbb4d22f3cc42ca4bf5affb",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_9ea18c72f4c7a73351133aeb9fe2319046224d64dbbb4d22f3cc42ca4bf5affb",
+          "impl_hash": "sha256:585475c62443b7ca1b48983d8d648b29238e9e50f381f90bdfac67d02f74f1e2",
+          "provided_contract_hash": "sha256:e95aa54450948bd2e8f08f09abfb16107e5a64e0fc6935ec8cec5dbf083397a5",
+          "public_contract_hash": "sha256:e95aa54450948bd2e8f08f09abfb16107e5a64e0fc6935ec8cec5dbf083397a5",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_9ea18c72f4c7a73351133aeb9fe2319046224d64dbbb4d22f3cc42ca4bf5affb"
+        }
+      ],
+      "checks_to_subject": {
+        "function_0de2dfec9d1b0c80512c62daf4178fb85f03cc6ab5ff4766b13ed6e837fdc97c": {
+          "implementation_hash": "851d71452201adcdd4d6b7015052c74a813e2b45b4faa301e6f6b708ff317ec0",
+          "provided_contract_hash": "4425e6f2c922e8e731613d260c2f0507a4a7a401d5fd12a2d90483172bbc8a40",
+          "required_or_public_contract_hash": "4425e6f2c922e8e731613d260c2f0507a4a7a401d5fd12a2d90483172bbc8a40"
+        },
+        "function_76b0d7dcd209c6a357c91a782af2ceb06407557c8b5730074fa424f7b76ad66c": {
+          "implementation_hash": "3aa44efc4d4701567bb520c9319510163e88525fd205fc76b369dcacbb4b11da",
+          "provided_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+          "required_or_public_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa"
+        },
+        "function_9ea18c72f4c7a73351133aeb9fe2319046224d64dbbb4d22f3cc42ca4bf5affb": {
+          "implementation_hash": "7134403e482ae4f55730b2556ffb206e8b7a4ea0a2efbcae0f0a1f2a5a596be7",
+          "provided_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+          "required_or_public_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa"
+        }
+      },
+      "failures": [],
+      "ok": true,
+      "runs": [
+        {
+          "obligation": {
+            "caller_impl_hash": "851d71452201adcdd4d6b7015052c74a813e2b45b4faa301e6f6b708ff317ec0",
+            "kind": "public_refinement",
+            "obligation_hash": "0da6c82d6995fd08aef42bf511c4af1a4c2f2eed72da99f4746750265d08e926",
+            "public_contract_hash": "4425e6f2c922e8e731613d260c2f0507a4a7a401d5fd12a2d90483172bbc8a40",
+            "verification_context_hash": "2d6a9a538558929b2c597521a128782f8ecd892fd537adb7f38f12fa96501207"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "3aa44efc4d4701567bb520c9319510163e88525fd205fc76b369dcacbb4b11da",
+            "kind": "body_conformance",
+            "obligation_hash": "297414846e173d78f7e795c4e7e056d7509bf79d3b498a2a7095f259101c38ea",
+            "verification_context_hash": "34a6fdf90d62e054ba25bdf8f4b8bf0eeb06fd2b9cdccd30de4c1ddf27a6d92a"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "7134403e482ae4f55730b2556ffb206e8b7a4ea0a2efbcae0f0a1f2a5a596be7",
+            "kind": "public_refinement",
+            "obligation_hash": "afb9dd296e2bf7614e3e8b8ae14824ec361e493138910a2743d31300f880785e",
+            "public_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+            "verification_context_hash": "781abf4948923f2a015dac11b06f5cc951208266c200ddd2f324fc1b5d48a6a4"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "3aa44efc4d4701567bb520c9319510163e88525fd205fc76b369dcacbb4b11da",
+            "kind": "public_refinement",
+            "obligation_hash": "b8670ea1e7c8fe696cb55b71dbb89d4666e880ed3548c335d6b331d57137ac03",
+            "public_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+            "verification_context_hash": "8547916a732950b25a019e84d1bb3fcb647fdc054f0a19506e611fead534fb24"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "7134403e482ae4f55730b2556ffb206e8b7a4ea0a2efbcae0f0a1f2a5a596be7",
+            "kind": "body_conformance",
+            "obligation_hash": "db43f1847c2b390084ee240a68d787db4a8a67cefaf0f01d7f8de1e0eb0cbdcd",
+            "verification_context_hash": "34a6fdf90d62e054ba25bdf8f4b8bf0eeb06fd2b9cdccd30de4c1ddf27a6d92a"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "851d71452201adcdd4d6b7015052c74a813e2b45b4faa301e6f6b708ff317ec0",
+            "kind": "body_conformance",
+            "obligation_hash": "dcab83638a3a133496fdf25f87c3e0bae959f063aacb39f5d5a95608c721b0c2",
+            "verification_context_hash": "7a6994efe2707f5f4a55982e4d3deb57e2c9c98d743c17f79a10ac9c071ff642"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "status": "VERIFIED",
+      "wire_sha256": "13b51feb883f0f27524c3a42014bff1943a834e70ac9f2ed7ece1c67dee48767"
+    },
+    "graphs": {
+      "admitted": {
+        "committed_log": {
+          "body": "{ if durable == 0 { return prior; } if cut < 2 { return prior; } let committed = prior + 1; return 4 + committed; }",
+          "contract": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+          "implementation": "7134403e482ae4f55730b2556ffb206e8b7a4ea0a2efbcae0f0a1f2a5a596be7",
+          "interface": "7fc37d4e7526a3510bfbb0799ad691d97891a2e144ed459357d23834ae45f0e4",
+          "rules": [
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((cut == 2 and result == prior + 5) or (cut < 2 and result == prior))"
+              },
+              "ruleHash": "0a7185f30cc6a520ce5a831d15ca35d07a7bc1e2d551b1f7f6aa3b0cd8198840"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= prior <= 2"
+              },
+              "ruleHash": "202bda1bb96a561913955240075b0d82d40096c4c0c56391b2140e7ae146d5df"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= cut <= 2"
+              },
+              "ruleHash": "48d26999e2b4862977a53cd874e512e514525a87b7ada1e8087486a0f07a428d"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((cut == 2 and result >= 4) or (cut < 2 and result < 4))"
+              },
+              "ruleHash": "911cb1efb84e145136e98644231e6aea6263ac6ff6d7a5fe10362a655e5e4669"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "requires",
+              "predicate": {
+                "expression": "durable == 1"
+              },
+              "ruleHash": "be592040aaa453e91713a555906ba35c8a5979f85894512daff3febd9a26c9c9"
+            }
+          ]
+        },
+        "prepared_only": {
+          "body": "{ if cut == 2 { if durable == 1 { return prior + 5; } } if cut >= 1 { return prior + 1; } return prior; }",
+          "contract": "4425e6f2c922e8e731613d260c2f0507a4a7a401d5fd12a2d90483172bbc8a40",
+          "implementation": "851d71452201adcdd4d6b7015052c74a813e2b45b4faa301e6f6b708ff317ec0",
+          "interface": "eb8ebe5c6abe01494209a839da2121b6cc6ebcad0af9db36b39f9a872b8bfcf4",
+          "rules": [
+            {
+              "contractHash": "4425e6f2c922e8e731613d260c2f0507a4a7a401d5fd12a2d90483172bbc8a40",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= prior <= 2"
+              },
+              "ruleHash": "202bda1bb96a561913955240075b0d82d40096c4c0c56391b2140e7ae146d5df"
+            },
+            {
+              "contractHash": "4425e6f2c922e8e731613d260c2f0507a4a7a401d5fd12a2d90483172bbc8a40",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= cut <= 2"
+              },
+              "ruleHash": "48d26999e2b4862977a53cd874e512e514525a87b7ada1e8087486a0f07a428d"
+            },
+            {
+              "contractHash": "4425e6f2c922e8e731613d260c2f0507a4a7a401d5fd12a2d90483172bbc8a40",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((cut == 2 and result >= 4) or (cut < 2 and result < 4))"
+              },
+              "ruleHash": "911cb1efb84e145136e98644231e6aea6263ac6ff6d7a5fe10362a655e5e4669"
+            },
+            {
+              "contractHash": "4425e6f2c922e8e731613d260c2f0507a4a7a401d5fd12a2d90483172bbc8a40",
+              "kind": "requires",
+              "predicate": {
+                "expression": "durable == 1"
+              },
+              "ruleHash": "be592040aaa453e91713a555906ba35c8a5979f85894512daff3febd9a26c9c9"
+            }
+          ]
+        },
+        "reference": {
+          "body": "{ if cut == 2 { if durable == 1 { return prior + 5; } } return prior; }",
+          "contract": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+          "implementation": "3aa44efc4d4701567bb520c9319510163e88525fd205fc76b369dcacbb4b11da",
+          "interface": "0cb287e52976c437efeb980ef9d78368d07f61506c64f3dcc3d43857602674a4",
+          "rules": [
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((cut == 2 and result == prior + 5) or (cut < 2 and result == prior))"
+              },
+              "ruleHash": "0a7185f30cc6a520ce5a831d15ca35d07a7bc1e2d551b1f7f6aa3b0cd8198840"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= prior <= 2"
+              },
+              "ruleHash": "202bda1bb96a561913955240075b0d82d40096c4c0c56391b2140e7ae146d5df"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= cut <= 2"
+              },
+              "ruleHash": "48d26999e2b4862977a53cd874e512e514525a87b7ada1e8087486a0f07a428d"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((cut == 2 and result >= 4) or (cut < 2 and result < 4))"
+              },
+              "ruleHash": "911cb1efb84e145136e98644231e6aea6263ac6ff6d7a5fe10362a655e5e4669"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "requires",
+              "predicate": {
+                "expression": "durable == 1"
+              },
+              "ruleHash": "be592040aaa453e91713a555906ba35c8a5979f85894512daff3febd9a26c9c9"
+            }
+          ]
+        }
+      },
+      "refused": {
+        "prepared_only": {
+          "body": "{ if cut == 2 { if durable == 1 { return prior + 5; } } if cut >= 1 { return prior + 1; } return prior; }",
+          "contract": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+          "implementation": "c9f01f0bd0b6ce83bbe98e35b5b845e737875afc1f7fa36be8f2cfbf303450a3",
+          "interface": "4a4cb02fdcbceda20bbbdd96e5750ea885b6936879669f3fd6e19fb92887ee24",
+          "rules": [
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((cut == 2 and result == prior + 5) or (cut < 2 and result == prior))"
+              },
+              "ruleHash": "0a7185f30cc6a520ce5a831d15ca35d07a7bc1e2d551b1f7f6aa3b0cd8198840"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= prior <= 2"
+              },
+              "ruleHash": "202bda1bb96a561913955240075b0d82d40096c4c0c56391b2140e7ae146d5df"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= cut <= 2"
+              },
+              "ruleHash": "48d26999e2b4862977a53cd874e512e514525a87b7ada1e8087486a0f07a428d"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((cut == 2 and result >= 4) or (cut < 2 and result < 4))"
+              },
+              "ruleHash": "911cb1efb84e145136e98644231e6aea6263ac6ff6d7a5fe10362a655e5e4669"
+            },
+            {
+              "contractHash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "kind": "requires",
+              "predicate": {
+                "expression": "durable == 1"
+              },
+              "ruleHash": "be592040aaa453e91713a555906ba35c8a5979f85894512daff3febd9a26c9c9"
+            }
+          ]
+        }
+      }
+    },
+    "native": {
+      "abi_calls": {
+        "committed_log": [
+          {
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              0,
+              0,
+              1
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              0,
+              0,
+              2
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              0,
+              1,
+              1
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              0,
+              1,
+              2
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              0,
+              2,
+              1
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              0,
+              2,
+              2
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              1,
+              0,
+              1
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              1,
+              0,
+              2
+            ],
+            "output": 5
+          },
+          {
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              1,
+              1,
+              1
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              1,
+              1,
+              2
+            ],
+            "output": 6
+          },
+          {
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              1,
+              2,
+              1
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              1,
+              2,
+              2
+            ],
+            "output": 7
+          }
+        ],
+        "prepared_only": [
+          {
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              0,
+              0,
+              1
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              0,
+              0,
+              2
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              0,
+              1,
+              1
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              0,
+              1,
+              2
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              0,
+              2,
+              1
+            ],
+            "output": 3
+          },
+          {
+            "input": [
+              0,
+              2,
+              2
+            ],
+            "output": 3
+          },
+          {
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              1,
+              0,
+              1
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              1,
+              0,
+              2
+            ],
+            "output": 5
+          },
+          {
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              1,
+              1,
+              1
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              1,
+              1,
+              2
+            ],
+            "output": 6
+          },
+          {
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              1,
+              2,
+              1
+            ],
+            "output": 3
+          },
+          {
+            "input": [
+              1,
+              2,
+              2
+            ],
+            "output": 7
+          }
+        ],
+        "reference": [
+          {
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              0,
+              0,
+              1
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              0,
+              0,
+              2
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              0,
+              1,
+              1
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              0,
+              1,
+              2
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              0,
+              2,
+              1
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              0,
+              2,
+              2
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              1,
+              0,
+              1
+            ],
+            "output": 0
+          },
+          {
+            "input": [
+              1,
+              0,
+              2
+            ],
+            "output": 5
+          },
+          {
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              1,
+              1,
+              1
+            ],
+            "output": 1
+          },
+          {
+            "input": [
+              1,
+              1,
+              2
+            ],
+            "output": 6
+          },
+          {
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              1,
+              2,
+              1
+            ],
+            "output": 2
+          },
+          {
+            "input": [
+              1,
+              2,
+              2
+            ],
+            "output": 7
+          }
+        ]
+      },
+      "elf_bytes": 3550568,
+      "elf_sha256": "51c036661d6c5d51653efa33fff637a2db89f1cde713159e3e7e50f0d327656b",
+      "header": "/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nint64_t llmlang_c_pob037_committed_log(int64_t arg_0, int64_t arg_1, int64_t arg_2);\nint64_t llmlang_c_pob037_prepared_only(int64_t arg_0, int64_t arg_1, int64_t arg_2);\nint64_t llmlang_c_pob037_reference(int64_t arg_0, int64_t arg_1, int64_t arg_2);\n",
+      "verification_status": "unchecked"
+    },
+    "refused_publication": "VerificationFailed",
+    "rejected": {
+      "checks": [
+        {
+          "body": "error",
+          "body_counterexamples": [
+            {
+              "arguments": {
+                "cut": 1,
+                "durable": 1,
+                "prior": 0
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 1
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "body_procedure": "body_function_348aee7dfda02ef751562e2233abbddedf856854a0431d77c3d93903cb4629c6",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "cut": 0,
+                "durable": 1,
+                "prior": 0
+              },
+              "procedure": "domain_provided_function_348aee7dfda02ef751562e2233abbddedf856854a0431d77c3d93903cb4629c6",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "cut": 0,
+                "durable": 1,
+                "prior": 0
+              },
+              "procedure": "domain_public_function_348aee7dfda02ef751562e2233abbddedf856854a0431d77c3d93903cb4629c6",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_348aee7dfda02ef751562e2233abbddedf856854a0431d77c3d93903cb4629c6",
+          "impl_hash": "sha256:f17c70981cc804aeced2708b583bbd0cef972aeab7de0644406fc025266feb61",
+          "provided_contract_hash": "sha256:e95aa54450948bd2e8f08f09abfb16107e5a64e0fc6935ec8cec5dbf083397a5",
+          "public_contract_hash": "sha256:e95aa54450948bd2e8f08f09abfb16107e5a64e0fc6935ec8cec5dbf083397a5",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_348aee7dfda02ef751562e2233abbddedf856854a0431d77c3d93903cb4629c6"
+        }
+      ],
+      "checks_to_subject": {
+        "function_348aee7dfda02ef751562e2233abbddedf856854a0431d77c3d93903cb4629c6": {
+          "implementation_hash": "c9f01f0bd0b6ce83bbe98e35b5b845e737875afc1f7fa36be8f2cfbf303450a3",
+          "provided_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+          "required_or_public_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa"
+        }
+      },
+      "failures": [
+        {
+          "contract": {
+            "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+            "contract_kind": "function",
+            "ir": {
+              "ensures": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "cut",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "prior",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "5"
+                                }
+                              ],
+                              "op": "+",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "cut",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "<",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "prior",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "or",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "cut",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "4"
+                            }
+                          ],
+                          "op": ">=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "cut",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "<",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "4"
+                            }
+                          ],
+                          "op": "<",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "or",
+                  "type": "Bool"
+                }
+              ],
+              "errors": {},
+              "parameters": [
+                {
+                  "name": "durable",
+                  "type": "I64"
+                },
+                {
+                  "name": "prior",
+                  "type": "I64"
+                },
+                {
+                  "name": "cut",
+                  "type": "I64"
+                }
+              ],
+              "requires": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        },
+                        {
+                          "name": "cut",
+                          "op": "variable",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "cut",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "2"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        },
+                        {
+                          "name": "prior",
+                          "op": "variable",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "prior",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "2"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "name": "durable",
+                      "op": "variable",
+                      "type": "Int"
+                    },
+                    {
+                      "op": "literal",
+                      "type": "Int",
+                      "value": "1"
+                    }
+                  ],
+                  "op": "==",
+                  "type": "Bool"
+                }
+              ],
+              "returns": "I64",
+              "schema": "llmlang-contract-ir/scalar-v1"
+            },
+            "review_records": [],
+            "rules": [
+              {
+                "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                "kind": "ensures",
+                "predicate": "((cut == 2 and result == prior + 5) or (cut < 2 and result == prior))",
+                "rule_hash": "0a7185f30cc6a520ce5a831d15ca35d07a7bc1e2d551b1f7f6aa3b0cd8198840"
+              },
+              {
+                "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                "kind": "requires",
+                "predicate": "0 <= prior <= 2",
+                "rule_hash": "202bda1bb96a561913955240075b0d82d40096c4c0c56391b2140e7ae146d5df"
+              },
+              {
+                "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                "kind": "requires",
+                "predicate": "0 <= cut <= 2",
+                "rule_hash": "48d26999e2b4862977a53cd874e512e514525a87b7ada1e8087486a0f07a428d"
+              },
+              {
+                "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                "kind": "ensures",
+                "predicate": "((cut == 2 and result >= 4) or (cut < 2 and result < 4))",
+                "rule_hash": "911cb1efb84e145136e98644231e6aea6263ac6ff6d7a5fe10362a655e5e4669"
+              },
+              {
+                "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                "kind": "requires",
+                "predicate": "durable == 1",
+                "rule_hash": "be592040aaa453e91713a555906ba35c8a5979f85894512daff3febd9a26c9c9"
+              }
+            ],
+            "user_request_texts": []
+          },
+          "contract_role": "provided",
+          "evidence": {
+            "arguments": {
+              "cut": 1,
+              "durable": 1,
+              "prior": 0
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 1
+            },
+            "status": "confirmed-source"
+          },
+          "function": {
+            "arch": "",
+            "canonical_body": "{ if cut == 2 { if durable == 1 { return prior + 5; } } if cut >= 1 { return prior + 1; } return prior; }",
+            "function_signature": {
+              "function_signature_content": "(durable: I64, prior: I64, cut: I64) -> I64",
+              "function_signature_hash": "b3fe680823925a9b5e79c73c47e2ddddeb2fae3a53f6fd32b8a9ddc18946f777",
+              "typed_signature": {
+                "parameters": [
+                  {
+                    "name": "durable",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "prior",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "cut",
+                    "type": "I64"
+                  }
+                ],
+                "result": "I64"
+              }
+            },
+            "function_signature_hash": "b3fe680823925a9b5e79c73c47e2ddddeb2fae3a53f6fd32b8a9ddc18946f777",
+            "impl_hash": "c9f01f0bd0b6ce83bbe98e35b5b845e737875afc1f7fa36be8f2cfbf303450a3",
+            "os": "",
+            "provided_contract": {
+              "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "cut",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "2"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "name": "prior",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "5"
+                                  }
+                                ],
+                                "op": "+",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "cut",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "2"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "prior",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "cut",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "2"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "4"
+                              }
+                            ],
+                            "op": ">=",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "cut",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "2"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "4"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "durable",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "prior",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "cut",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "cut",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "cut",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "prior",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "prior",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "durable",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                  "kind": "ensures",
+                  "predicate": "((cut == 2 and result == prior + 5) or (cut < 2 and result == prior))",
+                  "rule_hash": "0a7185f30cc6a520ce5a831d15ca35d07a7bc1e2d551b1f7f6aa3b0cd8198840"
+                },
+                {
+                  "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                  "kind": "requires",
+                  "predicate": "0 <= prior <= 2",
+                  "rule_hash": "202bda1bb96a561913955240075b0d82d40096c4c0c56391b2140e7ae146d5df"
+                },
+                {
+                  "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                  "kind": "requires",
+                  "predicate": "0 <= cut <= 2",
+                  "rule_hash": "48d26999e2b4862977a53cd874e512e514525a87b7ada1e8087486a0f07a428d"
+                },
+                {
+                  "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                  "kind": "ensures",
+                  "predicate": "((cut == 2 and result >= 4) or (cut < 2 and result < 4))",
+                  "rule_hash": "911cb1efb84e145136e98644231e6aea6263ac6ff6d7a5fe10362a655e5e4669"
+                },
+                {
+                  "contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+                  "kind": "requires",
+                  "predicate": "durable == 1",
+                  "rule_hash": "be592040aaa453e91713a555906ba35c8a5979f85894512daff3febd9a26c9c9"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "provided_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa"
+          },
+          "kind": "body-postcondition"
+        }
+      ],
+      "ok": false,
+      "runs": [
+        {
+          "obligation": {
+            "caller_impl_hash": "c9f01f0bd0b6ce83bbe98e35b5b845e737875afc1f7fa36be8f2cfbf303450a3",
+            "kind": "public_refinement",
+            "obligation_hash": "659bfc9ee395fd292fac9addcb4744a2db03c9e2b8a28ea91d24f16ec4a3ce23",
+            "public_contract_hash": "0c6de08ed30e00a18e5b7e55ce36456e2a6196f17faddbc93d857fc47ccda7fa",
+            "verification_context_hash": "3ef5cb4cfb13cb536edad058f04c3833faedf9c30170056baedd5d1c486a833e"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "c9f01f0bd0b6ce83bbe98e35b5b845e737875afc1f7fa36be8f2cfbf303450a3",
+            "kind": "body_conformance",
+            "obligation_hash": "7178ced6e2334fcedd0003ff3ee73d765114642504524ce698a66076cc114d5b",
+            "verification_context_hash": "bd83e3cf4376ad31c3dfcb9e5eb9281f258c3574c79d307decb82921a6e63c6f"
+          },
+          "status": "REJECTED"
+        }
+      ],
+      "status": "REJECTED",
+      "wire_sha256": "ba2e54c1a0993e0e13c903b5b7a3a46b01f87e109ed82f4b540cacf6f96081e0"
+    }
+  },
+  "sources": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB015-DEFINED-DIVISION-01/check.py": "0b5e4ef2c3286be2ee634e952edbd250e2431e5507495813a5a7f2d819e32582",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-037.json": "d4b4f2e6284cf6d618cec1530a72c32421298dd44d23c8744b44ffd7c027f2f2",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/composed_oracles.py": "d4e94510d5e835a194371582f7af4b5d79aee25df4819d65e2bf9526aa3e8a98",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "storage": [
+    {
+      "input": [
+        0,
+        0,
+        0
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            0
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": null,
+        "recovered": {
+          "committed_log": 0,
+          "prepared_only": 0,
+          "reference": 0
+        },
+        "visible": [
+          0,
+          0
+        ]
+      },
+      "writer_exit": 40
+    },
+    {
+      "input": [
+        0,
+        0,
+        1
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            0
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          1
+        ],
+        "recovered": {
+          "committed_log": 0,
+          "prepared_only": 1,
+          "reference": 0
+        },
+        "visible": [
+          0,
+          0
+        ]
+      },
+      "writer_exit": 41
+    },
+    {
+      "input": [
+        0,
+        0,
+        2
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            0
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          1
+        ],
+        "recovered": {
+          "committed_log": 0,
+          "prepared_only": 1,
+          "reference": 0
+        },
+        "visible": [
+          0,
+          0
+        ]
+      },
+      "writer_exit": 42
+    },
+    {
+      "input": [
+        0,
+        1,
+        0
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            1
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": null,
+        "recovered": {
+          "committed_log": 1,
+          "prepared_only": 1,
+          "reference": 1
+        },
+        "visible": [
+          0,
+          1
+        ]
+      },
+      "writer_exit": 40
+    },
+    {
+      "input": [
+        0,
+        1,
+        1
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            1
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          2
+        ],
+        "recovered": {
+          "committed_log": 1,
+          "prepared_only": 2,
+          "reference": 1
+        },
+        "visible": [
+          0,
+          1
+        ]
+      },
+      "writer_exit": 41
+    },
+    {
+      "input": [
+        0,
+        1,
+        2
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            1
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          2
+        ],
+        "recovered": {
+          "committed_log": 1,
+          "prepared_only": 2,
+          "reference": 1
+        },
+        "visible": [
+          0,
+          1
+        ]
+      },
+      "writer_exit": 42
+    },
+    {
+      "input": [
+        0,
+        2,
+        0
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            2
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": null,
+        "recovered": {
+          "committed_log": 2,
+          "prepared_only": 2,
+          "reference": 2
+        },
+        "visible": [
+          0,
+          2
+        ]
+      },
+      "writer_exit": 40
+    },
+    {
+      "input": [
+        0,
+        2,
+        1
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            2
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          3
+        ],
+        "recovered": {
+          "committed_log": 2,
+          "prepared_only": 3,
+          "reference": 2
+        },
+        "visible": [
+          0,
+          2
+        ]
+      },
+      "writer_exit": 41
+    },
+    {
+      "input": [
+        0,
+        2,
+        2
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            2
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          3
+        ],
+        "recovered": {
+          "committed_log": 2,
+          "prepared_only": 3,
+          "reference": 2
+        },
+        "visible": [
+          0,
+          2
+        ]
+      },
+      "writer_exit": 42
+    },
+    {
+      "input": [
+        1,
+        0,
+        0
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            0
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": null,
+        "recovered": {
+          "committed_log": 0,
+          "prepared_only": 0,
+          "reference": 0
+        },
+        "visible": [
+          0,
+          0
+        ]
+      },
+      "writer_exit": 40
+    },
+    {
+      "input": [
+        1,
+        0,
+        1
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            0
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          1
+        ],
+        "recovered": {
+          "committed_log": 0,
+          "prepared_only": 1,
+          "reference": 0
+        },
+        "visible": [
+          0,
+          0
+        ]
+      },
+      "writer_exit": 41
+    },
+    {
+      "input": [
+        1,
+        0,
+        2
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          1
+        ],
+        "recovered": {
+          "committed_log": 1,
+          "prepared_only": 1,
+          "reference": 1
+        },
+        "visible": [
+          1,
+          1
+        ]
+      },
+      "writer_exit": 42
+    },
+    {
+      "input": [
+        1,
+        1,
+        0
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            1
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": null,
+        "recovered": {
+          "committed_log": 1,
+          "prepared_only": 1,
+          "reference": 1
+        },
+        "visible": [
+          0,
+          1
+        ]
+      },
+      "writer_exit": 40
+    },
+    {
+      "input": [
+        1,
+        1,
+        1
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            1
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          2
+        ],
+        "recovered": {
+          "committed_log": 1,
+          "prepared_only": 2,
+          "reference": 1
+        },
+        "visible": [
+          0,
+          1
+        ]
+      },
+      "writer_exit": 41
+    },
+    {
+      "input": [
+        1,
+        1,
+        2
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          2
+        ],
+        "recovered": {
+          "committed_log": 2,
+          "prepared_only": 2,
+          "reference": 2
+        },
+        "visible": [
+          1,
+          2
+        ]
+      },
+      "writer_exit": 42
+    },
+    {
+      "input": [
+        1,
+        2,
+        0
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            2
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": null,
+        "recovered": {
+          "committed_log": 2,
+          "prepared_only": 2,
+          "reference": 2
+        },
+        "visible": [
+          0,
+          2
+        ]
+      },
+      "writer_exit": 40
+    },
+    {
+      "input": [
+        1,
+        2,
+        1
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            2
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          3
+        ],
+        "recovered": {
+          "committed_log": 2,
+          "prepared_only": 3,
+          "reference": 2
+        },
+        "visible": [
+          0,
+          2
+        ]
+      },
+      "writer_exit": 41
+    },
+    {
+      "input": [
+        1,
+        2,
+        2
+      ],
+      "read_only_sqlite": {
+        "commits": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "integrity": "ok",
+        "prepared": [
+          3
+        ],
+        "recovered": {
+          "committed_log": 3,
+          "prepared_only": 3,
+          "reference": 3
+        },
+        "visible": [
+          1,
+          3
+        ]
+      },
+      "writer_exit": 42
+    }
+  ],
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "versions": {
+    "python": "3.12.14",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "sqlite": "3.53.1",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  }
+}

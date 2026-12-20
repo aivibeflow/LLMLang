@@ -1,0 +1,2318 @@
+{
+  "schema": "llmlang-t04-real-qualification/1",
+  "baseline": "cb0d4a8fe10c58e0796f80296d5b7fb58d871dd8",
+  "kernel": "6.18.64",
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": {
+    "run.py": "ce13af169608ea7d1952b5c65badb4ad0db23b600bb04b1878f3c2bd5347d6bb",
+    "t04_mutations.py": "249f432e65c308ff659d4894fe20a74d12ef42df40c593a93a9b21f73fe77547"
+  },
+  "exact_clauses": [
+    "member or gross >= 1000 or result == 0",
+    "member or gross < 1000 or result == 100",
+    "not member or gross >= 1000 or (12 * result <= gross and gross < 12 * (result + 1))",
+    "not member or gross < 1000 or gross >= 1212 or result == 100",
+    "not member or gross < 1212 or gross >= 3000 or (12 * result <= gross and gross < 12 * (result + 1))",
+    "not member or gross < 3000 or result == 250"
+  ],
+  "weak_clauses": [
+    "0 <= result <= 250"
+  ],
+  "rows": {
+    "reference/exact": {
+      "identities": {
+        "goal": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+        "rebate": "8af83e52bca73f138cb081e346e9aef38981102b137336eabd3db605a9524a2b",
+        "rebate_api": "7ae09244d49b2b9a6ed43d016626f616dcd7edff8a0786c8cb2280818ee7b7f6"
+      },
+      "verification": {
+        "ok": true,
+        "report": {
+          "boogie_source_sha256": "983681d2284bce9c9b56c7a6ac01648e23069d8766172a598a83b34eee655df9",
+          "boogie_summary": {
+            "errors": 0,
+            "expected_input_domain_probe_errors": 0,
+            "verified": 2
+          },
+          "calls": [],
+          "checks": [
+            {
+              "body": "verified",
+              "body_procedure": "body_function_9b015a6373846ff49f4621cb800a539fdf2d48e688cb4f2e9ea8dae9235e8dda",
+              "domains": {
+                "provided": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_9b015a6373846ff49f4621cb800a539fdf2d48e688cb4f2e9ea8dae9235e8dda",
+              "impl_hash": "sha256:bb27d360f19c5714587937cdb56d7495be53c117eb714f38f183bd6331745a03",
+              "provided_contract_hash": "sha256:dcc6a359213d6a176dc34005721d0542fb9142efe4ecb04a7d0c0565d51f46f3",
+              "public_contract_hash": "sha256:dcc6a359213d6a176dc34005721d0542fb9142efe4ecb04a7d0c0565d51f46f3",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_9b015a6373846ff49f4621cb800a539fdf2d48e688cb4f2e9ea8dae9235e8dda"
+            }
+          ],
+          "contract_ir": {
+            "8af83e52bca73f138cb081e346e9aef38981102b137336eabd3db605a9524a2b": {
+              "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "member",
+                        "op": "variable",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "100"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "member",
+                        "op": "variable",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1212"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "100"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1212"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "3000"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "name": "result",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<=",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "name": "result",
+                                        "op": "variable",
+                                        "type": "Int"
+                                      },
+                                      {
+                                        "op": "literal",
+                                        "type": "Int",
+                                        "value": "1"
+                                      }
+                                    ],
+                                    "op": "+",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "3000"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "250"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "name": "result",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<=",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "name": "result",
+                                        "op": "variable",
+                                        "type": "Int"
+                                      },
+                                      {
+                                        "op": "literal",
+                                        "type": "Int",
+                                        "value": "1"
+                                      }
+                                    ],
+                                    "op": "+",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "gross",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "member",
+                    "type": "Bool"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "40000"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            }
+          },
+          "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_9b015a6373846ff49f4621cb800a539fdf2d48e688cb4f2e9ea8dae9235e8dda ...\n\nVerifying refinement_function_9b015a6373846ff49f4621cb800a539fdf2d48e688cb4f2e9ea8dae9235e8dda ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+          "identities": {
+            "function_9b015a6373846ff49f4621cb800a539fdf2d48e688cb4f2e9ea8dae9235e8dda": {
+              "implementation_hash": "8af83e52bca73f138cb081e346e9aef38981102b137336eabd3db605a9524a2b",
+              "provided_contract_hash": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+              "required_or_public_contract_hash": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7"
+            }
+          },
+          "no_behavioral_obligations": [],
+          "primitive_boundaries": [],
+          "scalar_status": "VERIFIED",
+          "status": "VERIFIED",
+          "timeout_seconds": 30,
+          "tools": {
+            "Boogie": {
+              "executable_sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+            },
+            "Z3": {
+              "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+              "version": "Z3 version 4.13.3 - 64 bit"
+            }
+          }
+        }
+      },
+      "publication": "admitted"
+    },
+    "reference/weak": {
+      "identities": {
+        "goal": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d",
+        "rebate": "8220b4627746a9bfc49950a5abee111c828de51ee557105250ef8ccb5e4bdcb2",
+        "rebate_api": "2393974024e44f80fa34c0720e4dde5536c3ee023ebcdb45d114e853f50f039a"
+      },
+      "verification": {
+        "ok": true,
+        "report": {
+          "boogie_source_sha256": "f1891347b7ad081301642c672fffa89d9b773fe7c4874ec8a73b83abcedba4b9",
+          "boogie_summary": {
+            "errors": 0,
+            "expected_input_domain_probe_errors": 0,
+            "verified": 2
+          },
+          "calls": [],
+          "checks": [
+            {
+              "body": "verified",
+              "body_procedure": "body_function_a72d604223f4de60c646423c496a6ebb77619bc343ae5323de5bcf3ce037a85a",
+              "domains": {
+                "provided": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_a72d604223f4de60c646423c496a6ebb77619bc343ae5323de5bcf3ce037a85a",
+              "impl_hash": "sha256:5ab9f3ecd737629ccdff15048c6f45418e07c8c7b2da0ae2eb11024054e90c8e",
+              "provided_contract_hash": "sha256:e139da64605d3c669f08157a19acce0051ff6cb5b27169c76d55b51d270f549c",
+              "public_contract_hash": "sha256:e139da64605d3c669f08157a19acce0051ff6cb5b27169c76d55b51d270f549c",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_a72d604223f4de60c646423c496a6ebb77619bc343ae5323de5bcf3ce037a85a"
+            }
+          ],
+          "contract_ir": {
+            "8220b4627746a9bfc49950a5abee111c828de51ee557105250ef8ccb5e4bdcb2": {
+              "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "250"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "gross",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "member",
+                    "type": "Bool"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "40000"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            }
+          },
+          "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_a72d604223f4de60c646423c496a6ebb77619bc343ae5323de5bcf3ce037a85a ...\n\nVerifying refinement_function_a72d604223f4de60c646423c496a6ebb77619bc343ae5323de5bcf3ce037a85a ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+          "identities": {
+            "function_a72d604223f4de60c646423c496a6ebb77619bc343ae5323de5bcf3ce037a85a": {
+              "implementation_hash": "8220b4627746a9bfc49950a5abee111c828de51ee557105250ef8ccb5e4bdcb2",
+              "provided_contract_hash": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d",
+              "required_or_public_contract_hash": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d"
+            }
+          },
+          "no_behavioral_obligations": [],
+          "primitive_boundaries": [],
+          "scalar_status": "VERIFIED",
+          "status": "VERIFIED",
+          "timeout_seconds": 30,
+          "tools": {
+            "Boogie": {
+              "executable_sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+            },
+            "Z3": {
+              "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+              "version": "Z3 version 4.13.3 - 64 bit"
+            }
+          }
+        }
+      },
+      "snapshot": "a39a6eeb7235e598b66f32639f90739c4f078af01b14a0cb97bcaa24af6b3535",
+      "native": {
+        "examples": {
+          "cases": 6,
+          "mismatches": 0,
+          "first": null
+        },
+        "all_quote": {
+          "cases": 80040,
+          "mismatches": 0,
+          "first": null
+        },
+        "all_rebate": {
+          "cases": 80002,
+          "mismatches": 0,
+          "first": null
+        }
+      },
+      "native_counterexamples": []
+    },
+    "nearest_half_up/exact": {
+      "identities": {
+        "goal": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+        "rebate": "21a63aaac59821f99a6ed8c0aa888690923ef4fe42e3405186c525c37922c60c",
+        "rebate_api": "7ae09244d49b2b9a6ed43d016626f616dcd7edff8a0786c8cb2280818ee7b7f6"
+      },
+      "verification": {
+        "code": "VerificationFailed",
+        "message": "scalar verification returned REJECTED",
+        "ok": false,
+        "report": {
+          "boogie_source_sha256": "e00e66ecd82b9c93039b7eaa59c9bc8773bdc0b7215dd34444d39928535c32fb",
+          "boogie_summary": {
+            "errors": 1,
+            "expected_input_domain_probe_errors": 0,
+            "verified": 1
+          },
+          "calls": [],
+          "checks": [
+            {
+              "body": "error",
+              "body_counterexamples": [
+                {
+                  "arguments": {
+                    "gross": 1206,
+                    "member": true
+                  },
+                  "kind": "body-postcondition",
+                  "observed_outcome": {
+                    "error": null,
+                    "value": 101
+                  },
+                  "status": "confirmed-source"
+                }
+              ],
+              "body_procedure": "body_function_4694122e1675c0f01312fd3f7003a10f1b783096bea80de6ceafd28ddec9c391",
+              "domains": {
+                "provided": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_4694122e1675c0f01312fd3f7003a10f1b783096bea80de6ceafd28ddec9c391",
+              "impl_hash": "sha256:58629fd63c417c4d7d212d83e4e123912194de18bc7f1a0b898f6dd1a09e768a",
+              "provided_contract_hash": "sha256:dcc6a359213d6a176dc34005721d0542fb9142efe4ecb04a7d0c0565d51f46f3",
+              "public_contract_hash": "sha256:dcc6a359213d6a176dc34005721d0542fb9142efe4ecb04a7d0c0565d51f46f3",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_4694122e1675c0f01312fd3f7003a10f1b783096bea80de6ceafd28ddec9c391"
+            }
+          ],
+          "contract_ir": {
+            "21a63aaac59821f99a6ed8c0aa888690923ef4fe42e3405186c525c37922c60c": {
+              "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "member",
+                        "op": "variable",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "100"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "member",
+                        "op": "variable",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1212"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "100"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1212"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "3000"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "name": "result",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<=",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "name": "result",
+                                        "op": "variable",
+                                        "type": "Int"
+                                      },
+                                      {
+                                        "op": "literal",
+                                        "type": "Int",
+                                        "value": "1"
+                                      }
+                                    ],
+                                    "op": "+",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "3000"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "250"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "name": "result",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<=",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "name": "result",
+                                        "op": "variable",
+                                        "type": "Int"
+                                      },
+                                      {
+                                        "op": "literal",
+                                        "type": "Int",
+                                        "value": "1"
+                                      }
+                                    ],
+                                    "op": "+",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "gross",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "member",
+                    "type": "Bool"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "40000"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            }
+          },
+          "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_4694122e1675c0f01312fd3f7003a10f1b783096bea80de6ceafd28ddec9c391 ...\nobligations.bpl(50,3): Error: a postcondition could not be proved on this return path\nobligations.bpl(13,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    obligations.bpl(18,16): anon0\n    obligations.bpl(29,3): anon22_Else\n    obligations.bpl(34,3): anon24_Else\n    obligations.bpl(36,3): anon25_Else\n    obligations.bpl(37,3): anon26_Else\n    obligations.bpl(39,3): anon27_Else\n    obligations.bpl(42,5): anon28_Then\n    obligations.bpl(46,5): anon29_Else\n    obligations.bpl(49,16): anon20\n\nVerifying refinement_function_4694122e1675c0f01312fd3f7003a10f1b783096bea80de6ceafd28ddec9c391 ...\n\nBoogie program verifier finished with 1 verified, 1 error",
+          "identities": {
+            "function_4694122e1675c0f01312fd3f7003a10f1b783096bea80de6ceafd28ddec9c391": {
+              "implementation_hash": "21a63aaac59821f99a6ed8c0aa888690923ef4fe42e3405186c525c37922c60c",
+              "provided_contract_hash": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+              "required_or_public_contract_hash": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7"
+            }
+          },
+          "no_behavioral_obligations": [],
+          "primitive_boundaries": [],
+          "scalar_status": "REJECTED",
+          "status": "REJECTED",
+          "timeout_seconds": 30,
+          "tools": {
+            "Boogie": {
+              "executable_sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+            },
+            "Z3": {
+              "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+              "version": "Z3 version 4.13.3 - 64 bit"
+            }
+          }
+        }
+      },
+      "publication": "VerificationFailed"
+    },
+    "nearest_half_up/weak": {
+      "identities": {
+        "goal": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d",
+        "rebate": "566218aaf0fde79ecdcfd5358db0f46de9e3b5becd88851240dbceadab63c19a",
+        "rebate_api": "2393974024e44f80fa34c0720e4dde5536c3ee023ebcdb45d114e853f50f039a"
+      },
+      "verification": {
+        "ok": true,
+        "report": {
+          "boogie_source_sha256": "71fa0e0400712e15bfcc3c3c65d24086ab1a73da0187d7088ae0d3859083d2f0",
+          "boogie_summary": {
+            "errors": 0,
+            "expected_input_domain_probe_errors": 0,
+            "verified": 2
+          },
+          "calls": [],
+          "checks": [
+            {
+              "body": "verified",
+              "body_procedure": "body_function_9cbfa2f72ebbe44070d8b59f16130326b92712cc844cf86bf9134e5ca4a04fb9",
+              "domains": {
+                "provided": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_9cbfa2f72ebbe44070d8b59f16130326b92712cc844cf86bf9134e5ca4a04fb9",
+              "impl_hash": "sha256:f4247726bdca5fc5f3e988a861195c951b53ed76d5cf31a94cded88fa70d1efb",
+              "provided_contract_hash": "sha256:e139da64605d3c669f08157a19acce0051ff6cb5b27169c76d55b51d270f549c",
+              "public_contract_hash": "sha256:e139da64605d3c669f08157a19acce0051ff6cb5b27169c76d55b51d270f549c",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_9cbfa2f72ebbe44070d8b59f16130326b92712cc844cf86bf9134e5ca4a04fb9"
+            }
+          ],
+          "contract_ir": {
+            "566218aaf0fde79ecdcfd5358db0f46de9e3b5becd88851240dbceadab63c19a": {
+              "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "250"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "gross",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "member",
+                    "type": "Bool"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "40000"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            }
+          },
+          "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_9cbfa2f72ebbe44070d8b59f16130326b92712cc844cf86bf9134e5ca4a04fb9 ...\n\nVerifying refinement_function_9cbfa2f72ebbe44070d8b59f16130326b92712cc844cf86bf9134e5ca4a04fb9 ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+          "identities": {
+            "function_9cbfa2f72ebbe44070d8b59f16130326b92712cc844cf86bf9134e5ca4a04fb9": {
+              "implementation_hash": "566218aaf0fde79ecdcfd5358db0f46de9e3b5becd88851240dbceadab63c19a",
+              "provided_contract_hash": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d",
+              "required_or_public_contract_hash": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d"
+            }
+          },
+          "no_behavioral_obligations": [],
+          "primitive_boundaries": [],
+          "scalar_status": "VERIFIED",
+          "status": "VERIFIED",
+          "timeout_seconds": 30,
+          "tools": {
+            "Boogie": {
+              "executable_sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+            },
+            "Z3": {
+              "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+              "version": "Z3 version 4.13.3 - 64 bit"
+            }
+          }
+        }
+      },
+      "snapshot": "64dea2ed459f4669bba7b2bdbffa8fa52e31e5a4eec7e6e7ccfb3396375f0bb4",
+      "native": {
+        "examples": {
+          "cases": 6,
+          "mismatches": 0,
+          "first": null
+        },
+        "all_quote": {
+          "cases": 80040,
+          "mismatches": 4191,
+          "first": [
+            1,
+            6,
+            true,
+            6,
+            5
+          ]
+        },
+        "all_rebate": {
+          "cases": 80002,
+          "mismatches": 1398,
+          "first": [
+            6,
+            true,
+            0,
+            1
+          ]
+        }
+      },
+      "native_counterexamples": [
+        {
+          "gross": 1206,
+          "member": true,
+          "actual": 101,
+          "expected": 100
+        }
+      ]
+    },
+    "early_cap/exact": {
+      "identities": {
+        "goal": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+        "rebate": "ebec2a2a98f355f9bd9d50658bba5dd9ef7e39f2d149e496c50340c0394a42c3",
+        "rebate_api": "7ae09244d49b2b9a6ed43d016626f616dcd7edff8a0786c8cb2280818ee7b7f6"
+      },
+      "verification": {
+        "code": "VerificationFailed",
+        "message": "scalar verification returned REJECTED",
+        "ok": false,
+        "report": {
+          "boogie_source_sha256": "f547984d2e111789d9c19da5baeaa7b36812c3a96af3705a1248f4e638d8c52a",
+          "boogie_summary": {
+            "errors": 1,
+            "expected_input_domain_probe_errors": 0,
+            "verified": 1
+          },
+          "calls": [],
+          "checks": [
+            {
+              "body": "error",
+              "body_counterexamples": [
+                {
+                  "arguments": {
+                    "gross": 2999,
+                    "member": true
+                  },
+                  "kind": "body-postcondition",
+                  "observed_outcome": {
+                    "error": null,
+                    "value": 250
+                  },
+                  "status": "confirmed-source"
+                }
+              ],
+              "body_procedure": "body_function_7e986a5f926eb2ec04e75db495276b73bf94756ee9253ff5b3cf8585e9c3d2ed",
+              "domains": {
+                "provided": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_7e986a5f926eb2ec04e75db495276b73bf94756ee9253ff5b3cf8585e9c3d2ed",
+              "impl_hash": "sha256:9432246569812d94ebb311aa7a995f3f780dc054555dafb3a930dff05abc55d0",
+              "provided_contract_hash": "sha256:dcc6a359213d6a176dc34005721d0542fb9142efe4ecb04a7d0c0565d51f46f3",
+              "public_contract_hash": "sha256:dcc6a359213d6a176dc34005721d0542fb9142efe4ecb04a7d0c0565d51f46f3",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_7e986a5f926eb2ec04e75db495276b73bf94756ee9253ff5b3cf8585e9c3d2ed"
+            }
+          ],
+          "contract_ir": {
+            "ebec2a2a98f355f9bd9d50658bba5dd9ef7e39f2d149e496c50340c0394a42c3": {
+              "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "member",
+                        "op": "variable",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "100"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "member",
+                        "op": "variable",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1212"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "100"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1212"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "3000"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "name": "result",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<=",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "name": "result",
+                                        "op": "variable",
+                                        "type": "Int"
+                                      },
+                                      {
+                                        "op": "literal",
+                                        "type": "Int",
+                                        "value": "1"
+                                      }
+                                    ],
+                                    "op": "+",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "3000"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "250"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "member",
+                            "op": "variable",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "not",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1000"
+                          }
+                        ],
+                        "op": ">=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "name": "result",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<=",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "gross",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "12"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "name": "result",
+                                        "op": "variable",
+                                        "type": "Int"
+                                      },
+                                      {
+                                        "op": "literal",
+                                        "type": "Int",
+                                        "value": "1"
+                                      }
+                                    ],
+                                    "op": "+",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "*",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "gross",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "member",
+                    "type": "Bool"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "40000"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            }
+          },
+          "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_7e986a5f926eb2ec04e75db495276b73bf94756ee9253ff5b3cf8585e9c3d2ed ...\nobligations.bpl(31,5): Error: a postcondition could not be proved on this return path\nobligations.bpl(13,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    obligations.bpl(17,16): anon0\n    obligations.bpl(28,3): anon20_Else\n    obligations.bpl(30,18): anon22_Then\n\nVerifying refinement_function_7e986a5f926eb2ec04e75db495276b73bf94756ee9253ff5b3cf8585e9c3d2ed ...\n\nBoogie program verifier finished with 1 verified, 1 error",
+          "identities": {
+            "function_7e986a5f926eb2ec04e75db495276b73bf94756ee9253ff5b3cf8585e9c3d2ed": {
+              "implementation_hash": "ebec2a2a98f355f9bd9d50658bba5dd9ef7e39f2d149e496c50340c0394a42c3",
+              "provided_contract_hash": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+              "required_or_public_contract_hash": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7"
+            }
+          },
+          "no_behavioral_obligations": [],
+          "primitive_boundaries": [],
+          "scalar_status": "REJECTED",
+          "status": "REJECTED",
+          "timeout_seconds": 30,
+          "tools": {
+            "Boogie": {
+              "executable_sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+            },
+            "Z3": {
+              "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+              "version": "Z3 version 4.13.3 - 64 bit"
+            }
+          }
+        }
+      },
+      "publication": "VerificationFailed"
+    },
+    "early_cap/weak": {
+      "identities": {
+        "goal": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d",
+        "rebate": "9528de610c24a746780e5506597415a3545409cf52a01f76584b20671881642e",
+        "rebate_api": "2393974024e44f80fa34c0720e4dde5536c3ee023ebcdb45d114e853f50f039a"
+      },
+      "verification": {
+        "ok": true,
+        "report": {
+          "boogie_source_sha256": "6b42329645d4ea4cd2014dc4c94924a5dad60a84c67bb20b72a3b43c7d7987bd",
+          "boogie_summary": {
+            "errors": 0,
+            "expected_input_domain_probe_errors": 0,
+            "verified": 2
+          },
+          "calls": [],
+          "checks": [
+            {
+              "body": "verified",
+              "body_procedure": "body_function_2dfe218b7ae0f08bb94ed021c3dcbed501f51ac8575754e94f9dcdbc9ed713fb",
+              "domains": {
+                "provided": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {
+                    "gross": 0,
+                    "member": false
+                  },
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_2dfe218b7ae0f08bb94ed021c3dcbed501f51ac8575754e94f9dcdbc9ed713fb",
+              "impl_hash": "sha256:e5cf36bd199be03850d5e302406c144be84c2dcefaafe9d73df9fa74733ef9ce",
+              "provided_contract_hash": "sha256:e139da64605d3c669f08157a19acce0051ff6cb5b27169c76d55b51d270f549c",
+              "public_contract_hash": "sha256:e139da64605d3c669f08157a19acce0051ff6cb5b27169c76d55b51d270f549c",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_2dfe218b7ae0f08bb94ed021c3dcbed501f51ac8575754e94f9dcdbc9ed713fb"
+            }
+          ],
+          "contract_ir": {
+            "9528de610c24a746780e5506597415a3545409cf52a01f76584b20671881642e": {
+              "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "250"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "gross",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "member",
+                    "type": "Bool"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "gross",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "40000"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            }
+          },
+          "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_2dfe218b7ae0f08bb94ed021c3dcbed501f51ac8575754e94f9dcdbc9ed713fb ...\n\nVerifying refinement_function_2dfe218b7ae0f08bb94ed021c3dcbed501f51ac8575754e94f9dcdbc9ed713fb ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+          "identities": {
+            "function_2dfe218b7ae0f08bb94ed021c3dcbed501f51ac8575754e94f9dcdbc9ed713fb": {
+              "implementation_hash": "9528de610c24a746780e5506597415a3545409cf52a01f76584b20671881642e",
+              "provided_contract_hash": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d",
+              "required_or_public_contract_hash": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d"
+            }
+          },
+          "no_behavioral_obligations": [],
+          "primitive_boundaries": [],
+          "scalar_status": "VERIFIED",
+          "status": "VERIFIED",
+          "timeout_seconds": 30,
+          "tools": {
+            "Boogie": {
+              "executable_sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+            },
+            "Z3": {
+              "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+              "version": "Z3 version 4.13.3 - 64 bit"
+            }
+          }
+        }
+      },
+      "snapshot": "611765b0a75fe72ae8cafbc3f62cb4a312cd880a567300dbf0b89fb7567d6d0a",
+      "native": {
+        "examples": {
+          "cases": 6,
+          "mismatches": 0,
+          "first": null
+        },
+        "all_quote": {
+          "cases": 80040,
+          "mismatches": 0,
+          "first": null
+        },
+        "all_rebate": {
+          "cases": 80002,
+          "mismatches": 1,
+          "first": [
+            2999,
+            true,
+            249,
+            250
+          ]
+        }
+      },
+      "native_counterexamples": [
+        {
+          "gross": 2999,
+          "member": true,
+          "actual": 250,
+          "expected": 249
+        }
+      ]
+    }
+  }
+}

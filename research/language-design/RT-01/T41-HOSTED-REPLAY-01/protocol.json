@@ -1,0 +1,16 @@
+{
+  "id": "T41-HOSTED-REPLAY-01",
+  "study": "optimization-preservation",
+  "criterion": "c2",
+  "baseline": "7e6b6ab99bede36c710ffb13c01a624be11db7b1",
+  "question": "Can one independent read-only hosted job reproduce the registered exact archived T41 source, two linked ELF replays and checked arithmetic and byte facts without changing required CI or using an ordinary Toolchain?",
+  "preconditions": "Use the existing archived source, historical SPG association, exact linked ELF archives, finite observation and Lean receipts. Keep historical artifacts immutable.",
+  "validation": [
+    "Use the same replay entry locally and in the proposed PR-triggered research job. Pin each external action and pin Lean archive and the exact executable. Reproduce both Python hash seeds byte-for-byte against the registered evidence, generated Lean input and axiom records.",
+    "Check the effect-only completion-branch control and arithmetic controls through the unchanged prior replay. Verify rejection of a changed byte-derived Lean input and a changed artifact receipt or proof executable identity before attributing success.",
+    "Observe actual hosted workflow status and exact head. Report completion only after the hosted job succeeds. If queued or external acquisition fails, retain the pending or failed outcome.",
+    "Keep workflow permissions read-only and required suite unchanged. Do not run loaded artifacts or introduce a new mandatory verifier."
+  ],
+  "falsifiers": "A receipt or Lean input mismatches, the wrong job revision is used, malformed checked inputs pass, or the required gate list or checked scope changes.",
+  "limits": "Hosted reproduction, if observed, covers the exact existing bounded archive and Lean lemmas. General source-to-compiler-to-linked completeness, external panic handling, the native ABI/loader relation and all-path machine proof remain distinct."
+}

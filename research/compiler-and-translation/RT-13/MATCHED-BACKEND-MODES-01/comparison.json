@@ -1,0 +1,59 @@
+{
+  "ledger_sha256": [
+    "927f2bcca99d9a894dfcd7dd5c35c408398d96ab7d988b5ce4cac646b59ce79c",
+    "8905e2c5687526036b3ed21f905131b8f86a2f08000d6de2ad9bf5bf3fe62709"
+  ],
+  "stable_exact_artifacts": [
+    "cranelift-speed",
+    "gcc-cpp-debug-Og",
+    "llvm-orc-O3",
+    "rust-release-O3",
+    "shared-llvm-debug-O0",
+    "shared-llvm-release-O3"
+  ],
+  "timed_oracle_cases": 275760,
+  "process": [
+    {
+      "profile": "cranelift-speed",
+      "samples": 10,
+      "minimum_ms": 8.426781,
+      "median_ms": 9.083670000000001,
+      "maximum_ms": 14.53278
+    },
+    {
+      "profile": "gcc-cpp-debug-Og",
+      "samples": 10,
+      "minimum_ms": 4.351511,
+      "median_ms": 5.1614260000000005,
+      "maximum_ms": 14.152203
+    },
+    {
+      "profile": "llvm-orc-O3",
+      "samples": 10,
+      "minimum_ms": 28.483555,
+      "median_ms": 30.578664,
+      "maximum_ms": 112.286678
+    },
+    {
+      "profile": "rust-release-O3",
+      "samples": 10,
+      "minimum_ms": 4.024507,
+      "median_ms": 5.0487614999999995,
+      "maximum_ms": 7.188837
+    },
+    {
+      "profile": "shared-llvm-debug-O0",
+      "samples": 10,
+      "minimum_ms": 4.308373,
+      "median_ms": 5.763875499999999,
+      "maximum_ms": 13.039861
+    },
+    {
+      "profile": "shared-llvm-release-O3",
+      "samples": 10,
+      "minimum_ms": 3.700117,
+      "median_ms": 5.156281,
+      "maximum_ms": 6.854065
+    }
+  ]
+}

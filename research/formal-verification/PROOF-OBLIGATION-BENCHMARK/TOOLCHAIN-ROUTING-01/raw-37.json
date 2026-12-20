@@ -1,0 +1,933 @@
+{
+  "baseline": "ab2087a6f6c99d8c67ec77f472aad56d7433a023",
+  "first_authoring_refusal": {
+    "code": "ValidationFailed",
+    "message": "scalar body line 1, column 7: expected a plain immutable local name"
+  },
+  "foreign_oracle": {
+    "archive_sha256": "8020ee78d26d2d8e2ddadb37bea680f7ad231ab9ae4ffb87cddab52076396dcb",
+    "observations": [
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ]
+    ],
+    "source_sha256": "857abf6c9b870a95326b6a1c71ab1b556e818d5fc86b32ea9c6cb41885b08ec7"
+  },
+  "foreign_partial": {
+    "attempts": [
+      {
+        "obligation": {
+          "caller_impl_hash": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+          "kind": "body_conformance",
+          "obligation_hash": "61dd9e6861fb690a41b77e7543d2f6c99e90d512fd3937e33f073b82ee1bf25c",
+          "verification_context_hash": "012098cc058c15a771be299328e0ea06b35764fa9a66ad83d423f5c1812537e6"
+        },
+        "obligation_hash": "61dd9e6861fb690a41b77e7543d2f6c99e90d512fd3937e33f073b82ee1bf25c",
+        "status": "VERIFIED",
+        "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+      },
+      {
+        "obligation": {
+          "caller_impl_hash": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+          "kind": "public_refinement",
+          "obligation_hash": "6599705aa0b23e7b4ce57cb96d70754ed8d71e02d535392ef56e53c9614d3263",
+          "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+          "verification_context_hash": "d149459467d317e0d36f9ca4dbc1ead4fee43434a004edbbf411fc07e9fb0b47"
+        },
+        "obligation_hash": "6599705aa0b23e7b4ce57cb96d70754ed8d71e02d535392ef56e53c9614d3263",
+        "status": "VERIFIED",
+        "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+      },
+      {
+        "obligation": {
+          "caller_impl_hash": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+          "kind": "body_conformance",
+          "obligation_hash": "8fb55248977bfb1f1f887b726bf176df7dfa6035eed2126988ff2ce8a97c5adb",
+          "verification_context_hash": "012098cc058c15a771be299328e0ea06b35764fa9a66ad83d423f5c1812537e6"
+        },
+        "obligation_hash": "8fb55248977bfb1f1f887b726bf176df7dfa6035eed2126988ff2ce8a97c5adb",
+        "status": "VERIFIED",
+        "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+      },
+      {
+        "obligation": {
+          "caller_impl_hash": "5e82e099390537ae2502781f97df022d118668a6ac55e56f71c683d92ba1c331",
+          "kind": "body_conformance",
+          "obligation_hash": "b8845749b8229a3c3c1e1bb5657c4f199c9e70b5705fcc2d5a5a479c3ba0863a",
+          "verification_context_hash": "e718accd4fb2ec28643f88d282dce88aa46ff26da4052b8d6c639ba340d1dc9d"
+        },
+        "obligation_hash": "b8845749b8229a3c3c1e1bb5657c4f199c9e70b5705fcc2d5a5a479c3ba0863a",
+        "status": "ASSUMED",
+        "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+      },
+      {
+        "obligation": {
+          "caller_impl_hash": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+          "kind": "public_refinement",
+          "obligation_hash": "c8d13fa075fdc3e6da1eff5d3fd1fcd126c1cc0bf34fc8ae416e421c0081bd19",
+          "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+          "verification_context_hash": "caeb2c1817593db5b61bc2030b2742a34d4567677b804bd97dc7c5f9d49bb3ca"
+        },
+        "obligation_hash": "c8d13fa075fdc3e6da1eff5d3fd1fcd126c1cc0bf34fc8ae416e421c0081bd19",
+        "status": "VERIFIED",
+        "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+      }
+    ],
+    "impl_hash": "5e82e099390537ae2502781f97df022d118668a6ac55e56f71c683d92ba1c331",
+    "report": {
+      "boogie_source_sha256": "db36cb43bb297b2d2684dea390bf52f945a40e5b1326f735edd89ad9e5bb46c7",
+      "checks": {
+        "admit": {
+          "body": "verified",
+          "body_procedure": "body_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712"
+        },
+        "translate": {
+          "body": "verified",
+          "body_procedure": "body_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16"
+        }
+      },
+      "scalar_status": "VERIFIED",
+      "status": "PARTIALLY_VERIFIED",
+      "unsupported": []
+    },
+    "snapshot": "225b5f974b7f92870e3b9f1e54af92fd72bf7c1b4b61731d24673e008aea1463"
+  },
+  "host": {
+    "machine": "x86_64",
+    "node": "9e063501aec6",
+    "processor": "",
+    "release": "6.18.64",
+    "system": "Linux",
+    "version": "#1 SMP Fri Nov 20 00:21:14 UTC 2026"
+  },
+  "oracle": {
+    "POB-013": {
+      "different": [
+        0,
+        1,
+        2
+      ],
+      "explicit_witness": 0,
+      "mutant": [
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "reference": [
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "POB-024": {
+      "different": [
+        3,
+        4
+      ],
+      "explicit_witness": 3,
+      "mutant": [
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "reference": [
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    }
+  },
+  "prepared_server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "python": "3.12.14",
+  "python_hash_seed": "37",
+  "reference": {
+    "attempts": [
+      {
+        "obligation": {
+          "caller_impl_hash": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+          "kind": "body_conformance",
+          "obligation_hash": "120e1839e69ad3cbac4cdd2f83536eaae6eeafdf0b3a7d4b6fb22531a720577a",
+          "verification_context_hash": "2d3459b45f0ea2c37f0cc552680cdc08f30fcc8e669a3b6bf1d3f3cd7d66fa79"
+        },
+        "obligation_hash": "120e1839e69ad3cbac4cdd2f83536eaae6eeafdf0b3a7d4b6fb22531a720577a",
+        "status": "VERIFIED",
+        "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+      },
+      {
+        "obligation": {
+          "caller_impl_hash": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+          "kind": "body_conformance",
+          "obligation_hash": "19aa36994e2f0b46cdf7b464f0e916c17e1e653c9f40fb5a7204191010300170",
+          "verification_context_hash": "2d3459b45f0ea2c37f0cc552680cdc08f30fcc8e669a3b6bf1d3f3cd7d66fa79"
+        },
+        "obligation_hash": "19aa36994e2f0b46cdf7b464f0e916c17e1e653c9f40fb5a7204191010300170",
+        "status": "VERIFIED",
+        "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+      },
+      {
+        "obligation": {
+          "caller_impl_hash": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+          "kind": "public_refinement",
+          "obligation_hash": "a1498bc5e6f855db65f0a87236b4bd6276d04398267d4a6cce72da3583fbef99",
+          "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+          "verification_context_hash": "e567708e85ecb60e9b4931774ddbb250a3fd32803d1ce320ce487c41490d65ce"
+        },
+        "obligation_hash": "a1498bc5e6f855db65f0a87236b4bd6276d04398267d4a6cce72da3583fbef99",
+        "status": "VERIFIED",
+        "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+      },
+      {
+        "obligation": {
+          "caller_impl_hash": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+          "kind": "public_refinement",
+          "obligation_hash": "c2cf2965688b444f6bcd7e815b92070f6fb3a0ab89625402484d282ae8f944a8",
+          "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+          "verification_context_hash": "f19534ae80d10f156ee5ea7f3168a9c7c9f6622f8b4478467969c3a9782b33b9"
+        },
+        "obligation_hash": "c2cf2965688b444f6bcd7e815b92070f6fb3a0ab89625402484d282ae8f944a8",
+        "status": "VERIFIED",
+        "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+      }
+    ],
+    "body_hashes": {
+      "admit": "e8b9361dbe6bc687363a4ccb1aa1c4eede04dd4fc324e36d26fe93fa7c504ebf",
+      "translate": "596f41248ca3fef37f725cbb8db93f28e04de4847ebb7b47a49d2cdd204ac940"
+    },
+    "native": {
+      "artifact_sha256": "545943a08bf49425827bc8b2a20db8626c03a140503bb7555664b7b13adc626e",
+      "snapshot": "e907aae94683849071f4c279384f0743eb9a0a6ba52cda4b0e7fb277973c68ce",
+      "truth_tables": {
+        "POB-013": [
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "POB-024": [
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    "reimport": "unchecked",
+    "report": {
+      "boogie_source_sha256": "db36cb43bb297b2d2684dea390bf52f945a40e5b1326f735edd89ad9e5bb46c7",
+      "checks": {
+        "admit": {
+          "body": "verified",
+          "body_procedure": "body_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712"
+        },
+        "translate": {
+          "body": "verified",
+          "body_procedure": "body_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16"
+        }
+      },
+      "scalar_status": "VERIFIED",
+      "status": "VERIFIED",
+      "unsupported": []
+    },
+    "subjects": {
+      "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff": "admit",
+      "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a": "translate"
+    }
+  },
+  "revisions": {
+    "dropped_upper": {
+      "attempts": [
+        {
+          "obligation": {
+            "caller_impl_hash": "407c1e8e85840b22894f7f475809844c5817c5c69adbdbb1dfec1a9ff7c69453",
+            "kind": "public_refinement",
+            "obligation_hash": "36a653234c29820a31663d4ddbe67966c4a6468a929612f3672ae11eed5144ca",
+            "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+            "verification_context_hash": "8f4f43846f46c62cbe7fca120217a1331b3ed392ed4ae18ba775bf59ba3500a6"
+          },
+          "obligation_hash": "36a653234c29820a31663d4ddbe67966c4a6468a929612f3672ae11eed5144ca",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "407c1e8e85840b22894f7f475809844c5817c5c69adbdbb1dfec1a9ff7c69453",
+            "kind": "body_conformance",
+            "obligation_hash": "4fa42d1bfd045a6bad3f3d1672c1bcc481694bc5203d39576f243378fb05d48c",
+            "verification_context_hash": "121efedeed7785cf3870e5cc196f1113b67a1b0da60b1d79853bfb0a44e105f5"
+          },
+          "obligation_hash": "4fa42d1bfd045a6bad3f3d1672c1bcc481694bc5203d39576f243378fb05d48c",
+          "status": "REJECTED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+            "kind": "body_conformance",
+            "obligation_hash": "8473d87c13d34af7a9846292e94d8110c9e760983064eec6cdf550c2c67814fe",
+            "verification_context_hash": "121efedeed7785cf3870e5cc196f1113b67a1b0da60b1d79853bfb0a44e105f5"
+          },
+          "obligation_hash": "8473d87c13d34af7a9846292e94d8110c9e760983064eec6cdf550c2c67814fe",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+            "kind": "body_conformance",
+            "obligation_hash": "9a32c1de4650453353228a6e235c0f26c1ae78d201f624252e3f818be42ca710",
+            "verification_context_hash": "121efedeed7785cf3870e5cc196f1113b67a1b0da60b1d79853bfb0a44e105f5"
+          },
+          "obligation_hash": "9a32c1de4650453353228a6e235c0f26c1ae78d201f624252e3f818be42ca710",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+            "kind": "public_refinement",
+            "obligation_hash": "d4b01569f831625cfd1ffd11477416f36f4bc0d4f1d38c5d7831a54ac1841fd7",
+            "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+            "verification_context_hash": "830f661a817f30a7bd72c6cca6ecd70e59c0e089c2f5d250e6306b40ef4e6312"
+          },
+          "obligation_hash": "d4b01569f831625cfd1ffd11477416f36f4bc0d4f1d38c5d7831a54ac1841fd7",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        }
+      ],
+      "commit": "VerificationFailed",
+      "prior_impl": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+      "replacement_impl": "407c1e8e85840b22894f7f475809844c5817c5c69adbdbb1dfec1a9ff7c69453",
+      "replacement_source_hash": "71ebefc2148c5d7fcd2ddbd1a555a8658dd2d1ac14b294c46b8b47b3cc491bb7",
+      "report": {
+        "boogie_source_sha256": "6ae066794a8134e8258741bd4d9c30418018b58467563867d671d9a6747bf97d",
+        "checks": {
+          "admit": {
+            "body": "verified",
+            "body_procedure": "body_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712"
+          },
+          "prior_translate": {
+            "body": "verified",
+            "body_procedure": "body_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16"
+          },
+          "translate": {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "n": 3
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 1
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_2660eba2983f4924ea2b03a826dbc812cdf89cd393fa19e7cf7f5a759f88c14f",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_2660eba2983f4924ea2b03a826dbc812cdf89cd393fa19e7cf7f5a759f88c14f"
+          }
+        },
+        "scalar_status": "REJECTED",
+        "status": "REJECTED",
+        "unsupported": []
+      },
+      "unchanged_impl": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+      "workspace_state": "open"
+    },
+    "empty_accept": {
+      "attempts": [
+        {
+          "obligation": {
+            "caller_impl_hash": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+            "kind": "public_refinement",
+            "obligation_hash": "33b27f8d0db3a63c8034d4d4144cecb99a43d0fd5e1dd2f975400e53edaadb17",
+            "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+            "verification_context_hash": "a3d697615a2669bdc2fca64bd46ff3a50e78cfc53b1e4e0006dfcd3776ee7dec"
+          },
+          "obligation_hash": "33b27f8d0db3a63c8034d4d4144cecb99a43d0fd5e1dd2f975400e53edaadb17",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "c75dedbfe5cb9da51c8b75cdec4bdf377037131f44af6347849a78444a695815",
+            "kind": "body_conformance",
+            "obligation_hash": "c97291f825c76aab5c397f86876d9ba14e40885c6fc6ecf96815d7bee2da877e",
+            "verification_context_hash": "847ca271ad4538e01d27cb875b50480f01f6f4b22c10be2d0ec24daef7860e4b"
+          },
+          "obligation_hash": "c97291f825c76aab5c397f86876d9ba14e40885c6fc6ecf96815d7bee2da877e",
+          "status": "REJECTED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "c75dedbfe5cb9da51c8b75cdec4bdf377037131f44af6347849a78444a695815",
+            "kind": "public_refinement",
+            "obligation_hash": "dbb2371ce8eb72eb0c81493e41c7c448eb8d79ae2ab7c4d56a11207d3ce5982e",
+            "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+            "verification_context_hash": "5316f805452b0f69654cdf583c26b71c8d7ff6957a8e4bd0b58ab1a8d065a1a7"
+          },
+          "obligation_hash": "dbb2371ce8eb72eb0c81493e41c7c448eb8d79ae2ab7c4d56a11207d3ce5982e",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+            "kind": "body_conformance",
+            "obligation_hash": "e93f94c141bbc8e8ee92eaf09242b5e81e02219baeddc422cded8cd3d6763113",
+            "verification_context_hash": "847ca271ad4538e01d27cb875b50480f01f6f4b22c10be2d0ec24daef7860e4b"
+          },
+          "obligation_hash": "e93f94c141bbc8e8ee92eaf09242b5e81e02219baeddc422cded8cd3d6763113",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+            "kind": "body_conformance",
+            "obligation_hash": "f573ce929f6cca627d60298b1a6b56724525a13799aa433be274a11e6987a06a",
+            "verification_context_hash": "847ca271ad4538e01d27cb875b50480f01f6f4b22c10be2d0ec24daef7860e4b"
+          },
+          "obligation_hash": "f573ce929f6cca627d60298b1a6b56724525a13799aa433be274a11e6987a06a",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        }
+      ],
+      "commit": "VerificationFailed",
+      "prior_impl": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+      "replacement_impl": "c75dedbfe5cb9da51c8b75cdec4bdf377037131f44af6347849a78444a695815",
+      "replacement_source_hash": "6ce9fc80db254d48050a8112879f5add98775d77c845f579a093d8fd709a6e83",
+      "report": {
+        "boogie_source_sha256": "430810e766193fe86872558b30a4b83f443969d4b5d767bfde19b28f53aaa0e8",
+        "checks": {
+          "admit": {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "n": 0
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 0
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_163f3e1a47222942ae28b448b4e3f9936881c31872b747b5819d0d4de26a4604",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_163f3e1a47222942ae28b448b4e3f9936881c31872b747b5819d0d4de26a4604"
+          },
+          "prior_admit": {
+            "body": "verified",
+            "body_procedure": "body_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712"
+          },
+          "translate": {
+            "body": "verified",
+            "body_procedure": "body_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16"
+          }
+        },
+        "scalar_status": "REJECTED",
+        "status": "REJECTED",
+        "unsupported": []
+      },
+      "unchanged_impl": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+      "workspace_state": "open"
+    },
+    "foreign_unsupported": {
+      "attempts": [
+        {
+          "obligation": {
+            "caller_impl_hash": "5e82e099390537ae2502781f97df022d118668a6ac55e56f71c683d92ba1c331",
+            "kind": "body_conformance",
+            "obligation_hash": "4129c5a8079d9f67fe0554544b1f798288b54b68dfdacf1fd3d1ba762ce118e4",
+            "verification_context_hash": "19a3d4a425644b7d44d56b988ed044a234fa844a057568faafaf7a5533917122"
+          },
+          "obligation_hash": "4129c5a8079d9f67fe0554544b1f798288b54b68dfdacf1fd3d1ba762ce118e4",
+          "status": "ASSUMED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+            "kind": "public_refinement",
+            "obligation_hash": "68daaa0eaf12704753ce75e624e69cbfd359b4601aa8131b85b5231ada99b983",
+            "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+            "verification_context_hash": "17c3590bab6f26258da88e01c45d8000bec9e4c493c036dd5b3a5612ba2e69c1"
+          },
+          "obligation_hash": "68daaa0eaf12704753ce75e624e69cbfd359b4601aa8131b85b5231ada99b983",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+            "kind": "body_conformance",
+            "obligation_hash": "8bcab61d76742e9f905deee7b5dfcfcb330a9cd6430971dee8816f51007e882e",
+            "verification_context_hash": "692d48e4842a782050c3b7b132561d5a64e72c700f8727bca04f353e6dacf444"
+          },
+          "obligation_hash": "8bcab61d76742e9f905deee7b5dfcfcb330a9cd6430971dee8816f51007e882e",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "5e82e099390537ae2502781f97df022d118668a6ac55e56f71c683d92ba1c331",
+            "kind": "public_refinement",
+            "obligation_hash": "a0c74e40b8bfc14736a07b4f51c58362a3ddded9d499326290c05a63e6e21e0a",
+            "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+            "verification_context_hash": "723313f8da9bc43558ebd2531844eafaa874755d7a13bcecc10a77bde709035d"
+          },
+          "obligation_hash": "a0c74e40b8bfc14736a07b4f51c58362a3ddded9d499326290c05a63e6e21e0a",
+          "status": "UNSUPPORTED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+            "kind": "public_refinement",
+            "obligation_hash": "a93ed1d95801f724cc11466cdf8890a12168626c01c3da8775076ee7ea5a2c54",
+            "public_contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+            "verification_context_hash": "f0bf93ef96baa5cf43dffbb0878b2341611b8ad9c96046dcf25a00787f0acac8"
+          },
+          "obligation_hash": "a93ed1d95801f724cc11466cdf8890a12168626c01c3da8775076ee7ea5a2c54",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+            "kind": "body_conformance",
+            "obligation_hash": "fb96b4ee43d0fe7bdfc590307a766150f223ce29b1a44469248834c8a99b6cba",
+            "verification_context_hash": "692d48e4842a782050c3b7b132561d5a64e72c700f8727bca04f353e6dacf444"
+          },
+          "obligation_hash": "fb96b4ee43d0fe7bdfc590307a766150f223ce29b1a44469248834c8a99b6cba",
+          "status": "VERIFIED",
+          "toolchain_digest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        }
+      ],
+      "commit": "VerificationFailed",
+      "prior_impl": "40fb6ef1a09042b40fe9a38576fc948a5aad3212960f93ca32fbd9237e54ea6a",
+      "replacement_impl": "5e82e099390537ae2502781f97df022d118668a6ac55e56f71c683d92ba1c331",
+      "replacement_source_hash": "857abf6c9b870a95326b6a1c71ab1b556e818d5fc86b32ea9c6cb41885b08ec7",
+      "report": {
+        "boogie_source_sha256": "db36cb43bb297b2d2684dea390bf52f945a40e5b1326f735edd89ad9e5bb46c7",
+        "checks": {
+          "admit": {
+            "body": "verified",
+            "body_procedure": "body_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_63826c8d92d5e7413fdb5ca89d78a9ebe904e834387afe37f5c0b7e006768712"
+          },
+          "prior_translate": {
+            "body": "verified",
+            "body_procedure": "body_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_fa8997f428eae84b4aa66fc262cb6e17dfd24c2c2c16e5a53c5ec9fb9e56fd16"
+          }
+        },
+        "scalar_status": "VERIFIED",
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "5f28e1febf14d5a2b773b521b3dfa6d7f2043c14af7dc03c30ef9b90204db0bd",
+            "implementation_hash": "5e82e099390537ae2502781f97df022d118668a6ac55e56f71c683d92ba1c331",
+            "interface_hash": "c4fd6f68bc8d80bbafdf6a0c1f3a8fe3dea1c356e0fb90b06ae4e322a7b43d71",
+            "kind": "public_refinement",
+            "primitive_implementation_hashes": [
+              "5e82e099390537ae2502781f97df022d118668a6ac55e56f71c683d92ba1c331"
+            ],
+            "reason": "the verifier has no applicable model for the reachable native primitives"
+          }
+        ]
+      },
+      "unchanged_impl": "152912599bfe22b7e8597a406b6a80376d5977d35e7f6e939424064df5178aff",
+      "workspace_state": "open"
+    }
+  },
+  "sampled_scratch_bytes": 3622112,
+  "source_sha256": {
+    "draft/adr/082-native-verification-ir-and-vcg.md": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02",
+    "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md": "d3430837cbadc66bd769796ccc016f53fe965cce5a58137093e2ede24b2e0173",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/boogie_verify.rs": "430559887ef049a6f4d266e1802c0a246155d897e3185350d4e9e214e42fcd55",
+    "draft/src/server/scalar_source.rs": "e942541313b7e4f38d478758a501adbd0acfaac641cccdd285699843d2f4bfd6",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-013.json": "ccc46338acaad2d75e56a1da3f0b64345f7139e03d7229c357a330ad190b419a",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-024.json": "eac664246a059ba63972d090e766ef065f8a9549e8f7721bb4e1f775126821eb",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tool_sha256": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

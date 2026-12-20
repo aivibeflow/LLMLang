@@ -1,0 +1,35 @@
+{
+  "baseline": "8f7fe56767b91dffef5e8f0bce14077658cb0ad2",
+  "comparison_scope": "ordinary native tag and amount, checked independently on private probe histories",
+  "inputs_sha256": {
+    "audit.py": "3004648db8bd609b27495e29042583cc369f13d945ad2e1883fa074ef5ff2d96",
+    "bodies.json": "1afafd418ab7e537419596e4ef5f96287e09c550cbd7f39f0e958632fe970588",
+    "case_storage.py": "30996d62a3ad3588cc3fb12488a6bfeb50c430b3ad46b5c3c1ca64f3b23bb68b",
+    "check.py": "10f33b4f791d367cb87afe7ab55cdeb128ba4554c012a8addefe0b4516569b75",
+    "native.rs": "9591cbc6fe3770c991d0100af740037d6360375954950bf372600dbde42bdce1",
+    "oracle.py": "f9b4466c996e55ea867fc87c741dc0ea5080dec8ec7b422e0fb2c60b5a52fef5",
+    "protocol.json": "c00f11b62b5262d5f8dfeeee094dce51f705f3f9f009d87de9bdd5f36ad0a643"
+  },
+  "matched_profiles": [
+    "O0_seed37",
+    "O3_seed91"
+  ],
+  "native_build_status": "unchecked",
+  "participant_trials": 0,
+  "pricing_state_proof": "NO_OBLIGATIONS",
+  "python": "3.12.14",
+  "reference_coverage_per_profile": {
+    "cached_inert_flag_conflicts": 10,
+    "changed_policy_witnesses": 10,
+    "direct_tag_amount_pairs": 70,
+    "native_chooser_calls_in_baskets": 20,
+    "native_stock_holds": 20,
+    "priority_tag_only_witnesses": 2,
+    "stateful_command_observations": 90,
+    "tied_offers": 5,
+    "unique_winner": 5,
+    "untouched_shortages": 10
+  },
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

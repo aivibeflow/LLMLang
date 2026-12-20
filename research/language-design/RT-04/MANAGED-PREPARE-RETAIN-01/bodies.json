@@ -1,0 +1,8 @@
+{
+ "direct":{"canonicalBody":"{ return receiver; }"},
+ "alias":{"canonicalBody":"{ let forwarded = receiver; return forwarded; }"},
+ "delegated":{"canonicalBody":"{ nominal_rt04::direct_forward(receiver) }"},
+ "proposal_one":{"canonicalBody":"{ return 2; }"},
+ "proposal_two":{"canonicalBody":"{ return 3; }"},
+ "entry":{"canonicalBody":"{ let Some(owner) = region_admit(\"$open_domain\", \"$open_record\", record::nominal_rt04::Open { left: record::nominal_rt04::Account { balance: 9i64 }, right: record::nominal_rt04::Account { balance: 4i64 } }, [(\"payer\",\"left\"),(\"payee\",\"right\")]) else { return -1i64; }; let left = nominal_rt04::open_source(&owner); let right = nominal_rt04::open_destination(&owner); let proposal = match nominal_rt04::proposal() { Ok(value) => value, Err(_) => return -2i64 }; let debit = left - proposal; let credit = right + proposal + drift; let candidate = region_admit(\"$settled_domain\", \"$settled_record\", record::nominal_rt04::Settled { debit: record::nominal_rt04::Account { balance: debit }, credit: record::nominal_rt04::Account { balance: credit }, pad: 99i64 }, [(\"debit_role\",\"debit\"),(\"credit_role\",\"credit\")]); let old = nominal_rt04::open_consume(owner); let Some(settled) = candidate else { return old; }; let d = nominal_rt04::settled_source(&settled); let c = nominal_rt04::settled_destination(&settled); let end = nominal_rt04::settled_consume(settled); old + 16i64 + 32i64*d + 512i64*c + 8192i64*end }"}
+}

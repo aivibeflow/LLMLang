@@ -1,0 +1,222 @@
+{
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "pins": {
+    ".github/workflows/package-index.yml": "17c1264513289b228632f686d76febf7621e8a78e1be8896fec7f3f96ce83ca3",
+    "draft/build/server/Cargo.lock": "ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa",
+    "draft/src/library/language_version.rs": "f2f7864153efb94139e0b04cef35b85f0facbfff793ede4a83b5bcdadb7dce1c",
+    "draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "draft/src/server/main.rs": "ea7404ec6ee988f410414ecd405fbb75ac5a7ab80369b3e9fe8e050bf89c3dec",
+    "draft/src/server/native.rs": "7d242999092766c1c88e2270b6b981685ff9b477a619a246473491263c4de579",
+    "research/toolchain-and-collaboration/RT-11/ACTION-BAZEL-CONSUMER-01/summary.json": "1a22aa2f043a70259a94fcd92670724ea3b4668ed44c4f0a30fc101c9a4eec6f",
+    "research/toolchain-and-collaboration/RT-11/CONSUMED-CONTRACT-NATIVE-ACTION-01/check.py": "49fb7d6da62eebce463c75266760b38d0e25f1f733085b686f06ad6b812c67b5",
+    "research/toolchain-and-collaboration/RT-11/CONSUMED-CONTRACT-NATIVE-ACTION-01/evidence.json": "46f1fa89f8f34e1bc6510821d26036f09759d26b78d09d1338fa59263261381a",
+    "research/toolchain-and-collaboration/RT-11/CONSUMED-CONTRACT-SHARED-LIBRARY-01/evidence.json": "6d20d37cd8ec41ac5da53f31160235f34182f1e4e1a4de7f78bf03526ee44696",
+    "research/toolchain-and-collaboration/RT-11/CONSUMED-CONTRACT-SHARED-LIBRARY-01/run.py": "115eff801c0bc17d985ef6d3436977d5263a005eedcd1f3229744bfa7fc84ef2",
+    "research/toolchain-and-collaboration/RT-11/CONSUMED-CONTRACT-SHARED-LIBRARY-01/trace_rustc.py": "2b5e88203634e3287b4f9145160f831464f866792028cdad8bc6c43934183883"
+  },
+  "result": {
+    "auth_http_status": 401,
+    "build_input_fields": [
+      "artifact_kind",
+      "optimize",
+      "pinned_heavy_loop",
+      "pinned_heavy_policy",
+      "pinned_heavy_quantum_ns",
+      "runtime_profile",
+      "snapshot_id",
+      "target"
+    ],
+    "deliberately_blocked_compiler_invocations": 2,
+    "different_incumbent_code": "BuildFailed",
+    "exact_incumbent_code": "BuildFailed",
+    "exact_incumbent_replaced": true,
+    "manifest_current": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+    "normal_rebuilt": {
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "source": "package.rs",
+        "source_bytes": 26282,
+        "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+      },
+      "identity": {
+        "artifact": {
+          "bytes": 3550272,
+          "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+        },
+        "header": {
+          "bytes": 162,
+          "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+        }
+      },
+      "native": 41
+    },
+    "normal_repeated": {
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "source": "package.rs",
+        "source_bytes": 26282,
+        "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+      },
+      "identity": {
+        "artifact": {
+          "bytes": 3550272,
+          "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+        },
+        "header": {
+          "bytes": 162,
+          "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+        }
+      },
+      "native": 41
+    },
+    "offer_code": "InvalidArguments",
+    "optimized": {
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "source": "package.rs",
+        "source_bytes": 26282,
+        "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+      },
+      "identity": {
+        "artifact": {
+          "bytes": 3550272,
+          "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+        },
+        "header": {
+          "bytes": 162,
+          "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+        }
+      },
+      "native": 41
+    },
+    "registry": {
+      "append": {
+        "code": "ValidationFailed",
+        "registry_digest": "6933d1f3eb75e99ac7f502fa9b71673c1f8c8289acecfc95ed05bf22088472ea"
+      },
+      "reorder": {
+        "code": "ValidationFailed",
+        "registry_digest": "285982c800fa6b8c84b9b6144d6131b74cdf7c6d9d7f44798a20efae08c6ed67"
+      }
+    },
+    "tools": [
+      "apply_change_set",
+      "build_package",
+      "commit_workspace",
+      "create_package",
+      "find_functions_by_parameter_types",
+      "import_package",
+      "inspect_spg",
+      "inspect_workspace",
+      "open_workspace",
+      "verify_workspace"
+    ],
+    "unoptimized": {
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "source": "package.rs",
+        "source_bytes": 26282,
+        "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+      },
+      "identity": {
+        "artifact": {
+          "bytes": 3551256,
+          "sha256": "f36135eabc5d4be35b42752f0b952ef960fb3c64625bc3647f1cd541f6c2b728"
+        },
+        "header": {
+          "bytes": 162,
+          "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+        }
+      },
+      "native": 41
+    }
+  },
+  "tool_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

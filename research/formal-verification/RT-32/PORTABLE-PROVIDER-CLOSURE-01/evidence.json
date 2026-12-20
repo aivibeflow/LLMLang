@@ -1,0 +1,52 @@
+{
+  "distinct_positive_contexts": 2,
+  "local_query": {
+    "boogie_image_sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "proof_checks_verified": 2,
+    "query_sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+    "z3_image_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "target_selections_per_replay": 42,
+  "terminal_publications_per_replay": 2,
+  "versions": {
+    "1": {
+      "caller": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+      "default_count": 13,
+      "delegated_roots": 0,
+      "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+      "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+      "overrides": 1,
+      "publication": "published",
+      "published_run_count": 4,
+      "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+      "target_count": 14,
+      "terminal_status": "VERIFIED"
+    },
+    "2": {
+      "caller": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+      "default_count": 13,
+      "delegated_roots": 1,
+      "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+      "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+      "overrides": 1,
+      "publication": "UnsupportedProfile",
+      "published_run_count": 0,
+      "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+      "target_count": 14,
+      "terminal_status": "UnsupportedProfile"
+    },
+    "3": {
+      "caller": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+      "default_count": 13,
+      "delegated_roots": 0,
+      "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+      "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+      "overrides": 1,
+      "publication": "published",
+      "published_run_count": 4,
+      "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+      "target_count": 14,
+      "terminal_status": "VERIFIED"
+    }
+  }
+}

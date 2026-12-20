@@ -1,0 +1,20 @@
+{
+  "id": "SMT-TYPED-CANCEL-NOTICE-01",
+  "study": "smt-32-37-integration",
+  "criterion": "c3",
+  "baseline": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+  "question": "Does an ordinary MCP cancellation notice interrupt an authenticated in-flight typed verification or commit, independently of a real solver decision and the configured process deadline?",
+  "fixture": "Owned loopback instance on the exact previously qualified two-field U8 record. Compare both correct and refuted tag claims. Relay the actual ordinary SMT request verbatim and hold the first genuine solver answer behind a test-owned barrier.",
+  "routes": ["no notification", "same-session notice for live request ID", "same-session notice for another request ID", "request-form method diagnostic after live comparison"],
+  "checks": [
+    "Use ordinary initialized Streamable HTTP MCP with the same session in the live notification arms. Confirm the solver already returned a result and the typed reply is outstanding when the notice is sent.",
+    "Record whether the selected request ends before release, whether an acknowledgement is observed, raw solver status, normalized queries, stored proof rows and required commit or refusal. Check all admitted U8 inputs independently.",
+    "Repeat verification after return and inspect ordinary result and published evidence where eligible. Verify no notice changes the exact solver queries. Inspect pinned request/notification dispatch."
+  ],
+  "falsifiers": [
+    "A correctly timed exact-ID notice interrupts the typed request before fixture release while the other-ID and no-notice controls do not.",
+    "An unrelated notice changes source, queries, evidence or terminal result.",
+    "A released counterexample is admitted, a supposed cancellation is based only on acknowledgement, or the selected check had not actually run before the notice."
+  ],
+  "limits": "Authenticated single-fixture loopback and normal MCP notices. No product or policy changes. Terminal evidence limited to the selected ordinary record fixture; general client-requested cancellation and capability negotiation are separate."
+}

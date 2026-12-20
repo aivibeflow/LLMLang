@@ -1,0 +1,92 @@
+{
+  "declined_source_shapes": [
+    "wrong_guard",
+    "wrong_increment",
+    "wrong_public_read",
+    "wrong_reset",
+    "wrong_source_read",
+    "wrong_stage_write",
+    "wrong_status"
+  ],
+  "generated_sha256": "6fe2979b73ecd1ae54c00df40b012ac4333b8953e9e4e7524336888d8bcf3988",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "proof": {
+    "Snapshot": [
+      "'LLMLang.DafnyP01.Snapshot.copiedPrefix' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP01.Snapshot.stagedFrame' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP01.Snapshot.dataEffect' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP01.Snapshot.referenceCopy' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP01.Snapshot.indexBounds' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP01.Snapshot.shiftedWitness' depends on axioms: [propext]"
+    ],
+    "Subjects": [
+      "'referenceSubject' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'shiftedSubject' depends on axioms: [propext]"
+    ]
+  },
+  "python": "3.12.14",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-07/DAFNY-P01-SNAPSHOT-FAULT-01/copy.llmlang": "9ec8aa6db87376c2927e5d4cf15a1fd7b2b5b2ebfcb0f8badf1baa762ecbff35",
+    "research/formal-verification/RT-07/DAFNY-P01-SNAPSHOT-FAULT-01/evidence.json": "e01885d59ddaefc6c53486fccef6647056ed2462fb3e3b59ac1c991fcfb0b275",
+    "research/formal-verification/RT-07/DAFNY-P01-SNAPSHOT-FAULT-01/run.py": "7bc94d43eada896e82357a945581a19661205faf3b8df17706696573d0ca1871",
+    "research/formal-verification/RT-07/DAFNY-P01-SNAPSHOT-PROOF-01/Snapshot.lean": "bb69e38785fba99a3121a1070469c93c6d4488bd10094b55862be80484108e3a",
+    "research/formal-verification/RT-07/DAFNY-P01-SNAPSHOT-PROOF-01/run.py": "24b0211103e44f60ffc81814677146de4409cd7362b9c65cfa8cdde52a9d8809"
+  },
+  "subjects": {
+    "reference": {
+      "body_sha256": "dfd85df9f8f820bc0d14915726f5c357ad92e07822d54cc4671e9d4aa19955cc",
+      "boundary": {
+        "calls": [],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "4817228db33a6f7997bad5288287ec4bc1ed828fa3d957178323e2cae73564cb",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:7c51d049ee34c7667e3773eacda657b96562bc88065f18ea51df15e65f9e3c68",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "implementation": "4817228db33a6f7997bad5288287ec4bc1ed828fa3d957178323e2cae73564cb",
+      "shifted": false,
+      "signature_hash": "61191aee9c37e53d53309456208844a6600dd531321501c85f86e30be7b779f9",
+      "status": "ASSUMPTIONS_RECORDED",
+      "typed_subject_sha256": "8ab832b07e02b219c160658f60f8b12ea107b5c31e61acfa4a77966ec5fecf2b"
+    },
+    "shifted": {
+      "body_sha256": "5958fc29861b1519c19631ad3b1faeff064d1961d46aa8262c6af1de79c1ddd9",
+      "boundary": {
+        "calls": [],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "4eb405e83465e4547163d5978a0842bf9760b43873dfb0c5aeaa51fa3e9cd2a8",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:98181abff01351892573f1ad4c956782cf27af11c256cf705293bae41521c9dc",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "implementation": "4eb405e83465e4547163d5978a0842bf9760b43873dfb0c5aeaa51fa3e9cd2a8",
+      "shifted": true,
+      "signature_hash": "61191aee9c37e53d53309456208844a6600dd531321501c85f86e30be7b779f9",
+      "status": "ASSUMPTIONS_RECORDED",
+      "typed_subject_sha256": "989a7515c60a952052574d1923219d9c1559692b8c9d6f0073f77b0e6515a26e"
+    }
+  },
+  "tools_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

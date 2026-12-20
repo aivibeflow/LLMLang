@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "type-provider-composition",
+      "goal": "Compare type and ownership extensions at a provider boundary.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md",
+        "r2": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md",
+        "r3": "research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md",
+        "r4": "research/language-design/RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md",
+        "r5": "research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md",
+        "r6": "research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md",
+        "r7": "research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md",
+        "r8": "research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md",
+        "r9": "research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md",
+        "r10": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The Rust client distinguished two return types with the same physical layout. Owned-return fixtures exposed different guarantees after cleanup failure.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Test an owned record with an explicit receiver and invariant. Compare admission, inferred effects, ownership transfer and typestate across alternative representations and provider changes.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Exercise composition and publication under synchronization, then test inheritance and dynamic dispatch separately with incompatible implementations.",
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runtime-migration-cleanup",
+      "goal": "Check ownership and visible state when a migrating task is cancelled during an update.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+        "r2": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+        "r3": "research/language-design/RT-04/RT-04-RUNTIME-MIGRATION-CLEANUP.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The two-write fixture distinguished rollback from intermediate visibility. A separate T33 experiment exercised cleanup after a native worker handoff.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Combine migration, cancellation between writes and a failing cleanup on the same task. Compare ordered effects, outstanding ownership and final state with an independent reference, and list missing native paths.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runtime-budget-settlement",
+      "goal": "Verify resource attribution and limits across task migration, delegation and cancellation.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md",
+        "r2": "research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md",
+        "r3": "research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md",
+        "r4": "research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md",
+        "r5": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md",
+        "r6": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md",
+        "r7": "research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md",
+        "r8": "research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md",
+        "r9": "research/runtime-and-systems/RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md",
+        "r10": "research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md",
+        "r11": "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md",
+        "r12": "research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md",
+        "r13": "research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The cancellation model exposed over-admission on early refund. Native Linux reads exercised joint admission against parent and child budgets.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Run the five-byte shared-budget case through the executor. Refuse the competing three-byte request, retain credit on cancellation acknowledgment and settle the matching two-byte result only once.",
+          "status": "open",
+          "evidence": [
+            "r5",
+            "r7",
+            "r8",
+            "r9",
+            "r11",
+            "r13"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Trace worker intervals and delegated effects to stable task identities. Separate logical, resident, virtual and transport measures and record coverage, live authority checks and overshoot bounds for each provider.",
+          "status": "open",
+          "evidence": [
+            "r6",
+            "r7",
+            "r8",
+            "r10",
+            "r11",
+            "r12",
+            "r13"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "posix-profile-comparison",
+      "goal": "Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The edition and descriptor checks distinguish Issue 7 facilities from tested Issue 8 additions and identify unavailable header features.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The comparison maps all seven questions to evidence or limits. The 66 Linux copy runs support an initial regular-file subset with explicit error, partial-write and signal behavior.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first-native-linux-architecture",
+      "goal": "Identify the first native Linux architecture and the boundaries of its ABI commitments.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The RT-10 experiment identifies the Linux x86-64 ABI and its syscall result domain. The plan links the exact delivery milestone and ADR-040 and ADR-059 for that target.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "firmware-target-replay",
+      "goal": "Compare firmware startup, ABI and peripheral behavior across the required MCU families and define physical replay cases.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md",
+        "r2": "research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md",
+        "r3": "research/runtime-and-systems/RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md",
+        "r4": "research/runtime-and-systems/RT-37/RT-37-ESP32-DMA-SDK-LINK.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The STM32F103, STM32F407 and ESP32 LX6 profiles bind vendor startup, SDK, link and peripheral evidence to specific targets.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The hosted replay checks the generic Cortex-M3 trace against an independent model, reruns both STM32 emulator fixtures and checks the archived ESP32 trace. The board procedure specifies timing calibration and GPIO and UART observations.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Supply a reproducible DMA case for each applicable board with the channel, buffer contents, transfer count, cache policy, calibration inputs and expected completion and readback observations. Include a control for premature buffer reuse.",
+          "status": "met",
+          "evidence": [
+            "r2",
+            "r3",
+            "r4"
+          ]
+        }
+      ]
+    }
+  ]
+}

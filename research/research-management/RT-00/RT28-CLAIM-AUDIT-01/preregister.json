@@ -1,0 +1,21 @@
+{
+  "id": "RT28-CLAIM-AUDIT-01",
+  "study": "corpus-claim-evidence",
+  "criteria": ["c3", "c4"],
+  "baseline": "010724e976153ef454fc5ba687a252983eac7222",
+  "question": "Which claim units in the complete pinned RT-28 partition are independently reproducible and where do source binding, foreign execution, artifact provenance, and rollout authority remain narrower than migration?",
+  "selection": "Every direct Markdown document under research/compiler-and-translation/RT-28, before checking any structural warnings.",
+  "unit": "Exact report range with revision URL, connected Git evidence, evidence class, falsifier, consequence for the proposal and reproduction scope.",
+  "registered_checks": [
+    "Verify direct Git document roster, read all six reports and bind every retained review unit to exact text and primary source paths.",
+    "Reconstruct the full finite signed-affine C/Python comparison and issue fresh baseline GCC O0/O3 observations using a separate native driver and observer. Compare every tag and caller-owned output; preserve exact archived compiler-profile scope.",
+    "Reconstruct zlib fixture checksums and compare the archived ordered observation digest, cohort sizes, alternate-modulus differences, source versus ELF identity, and release evidence boundaries without fetching archives.",
+    "Independently recompute source occurrence/binding impact closures from saved facts and replay arithmetic for native build handoff and the fixture-local contribution/cutover matrix."
+  ],
+  "falsifiers": [
+    "A missing report, out-of-range claim or wrongly identified source invalidates the inventory.",
+    "Any native baseline result or retained ordered observation digest disagrees with an independent oracle.",
+    "A finite hypothetical or local action cannot authorize automatic migration, supplier authentication, deployment routing, or external publication without its own supported observation."
+  ],
+  "bounds": "Read archived Git evidence, generate a finite scratch native observer and run local deterministic oracles. No remote writes, network fetching, changes to production interfaces, or new migration architecture decision."
+}

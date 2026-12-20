@@ -1,0 +1,153 @@
+{
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "runner_sha256": "3a6b6531eb01d93e0fbef9e8caf722f3ee76e531e3bcb881a15ad35555bc730e",
+  "results": {
+    "T01": [
+      {
+        "case": "reference",
+        "status": "VERIFIED",
+        "canonical_body": "{ return u * q; }",
+        "identities": {
+          "quote": "545ad72ec7fda471169d8372f80d410fe5f74f947b49da5dbbd3ca355e43420f",
+          "quote_api": "a5308b2fcc0c1e5046887d2f10ccc7c6ea95bdc96f77c82f2389a2b18f1d2a92",
+          "quote_contract": "dd963520bc94e1c3f9da49d8ee725df0f61b5adc2de9b3f3aab4587f07b53b16"
+        },
+        "quote_results_checked": 40020
+      },
+      {
+        "case": "plus_one",
+        "status": "REJECTED",
+        "canonical_body": "{ return u * q + 1; }",
+        "identities": {
+          "quote": "d46ed6b8227d7fc8ea51aace63bff52966fbcf5e9fd00dfe1e900fbb43ebf872",
+          "quote_api": "a5308b2fcc0c1e5046887d2f10ccc7c6ea95bdc96f77c82f2389a2b18f1d2a92",
+          "quote_contract": "dd963520bc94e1c3f9da49d8ee725df0f61b5adc2de9b3f3aab4587f07b53b16"
+        },
+        "quote_results_checked": 0,
+        "witnesses": [
+          {
+            "arguments": {
+              "q": 1,
+              "u": 0
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 1
+            },
+            "status": "confirmed-source"
+          }
+        ]
+      },
+      {
+        "case": "narrow_domain",
+        "status": "VERIFIED",
+        "canonical_body": "{ return u * q; }",
+        "identities": {
+          "quote": "6e479aa846cb64638359e49c8a11c8bf0ffe991a9a77832d31853d1cc6366dd7",
+          "quote_api": "15494c383d1a7205911bdf36e82f7084774e250970b64e69bd1b53a3f357e0b3",
+          "quote_contract": "60cf7c61417ea7079a075b54a5aa66a223e4bcc7b19a9240b584074058b54f3e"
+        },
+        "quote_results_checked": 0,
+        "independent_domain_refusal": {
+          "witness": {
+            "u": 100,
+            "q": 20
+          }
+        }
+      }
+    ],
+    "T02": [
+      {
+        "case": "reference",
+        "status": "VERIFIED",
+        "canonical_body": "{ let gross = u * q; if gross >= 1000 { return gross - 100; } return gross; }",
+        "identities": {
+          "quote": "c3eb3aa1c93a5182168ff04ca1af9c0eca70328f1c0b6f872c6e2523256bc65e",
+          "quote_api": "78425dce57b11c1aa94bb98eca7bfa58cb6792b0c40764eb6e8aaec89487c7aa",
+          "quote_contract": "dea9b98e3b86541b8fc3be280c8da6f38288b574f76f035885709a1e3c9b0bfd"
+        },
+        "quote_results_checked": 40020
+      },
+      {
+        "case": "strict_cutoff",
+        "status": "REJECTED",
+        "canonical_body": "{ let gross = u * q; if gross > 1000 { return gross - 100; } return gross; }",
+        "identities": {
+          "quote": "a133cc05df0365de6eb9bafecde7b92c790ae6e48c45fa659ee1b8cbdec82410",
+          "quote_api": "78425dce57b11c1aa94bb98eca7bfa58cb6792b0c40764eb6e8aaec89487c7aa",
+          "quote_contract": "dea9b98e3b86541b8fc3be280c8da6f38288b574f76f035885709a1e3c9b0bfd"
+        },
+        "quote_results_checked": 0,
+        "witnesses": [
+          {
+            "arguments": {
+              "q": 1,
+              "u": 1000
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 1000
+            },
+            "status": "confirmed-source"
+          }
+        ]
+      }
+    ],
+    "T03": [
+      {
+        "case": "reference",
+        "status": "VERIFIED",
+        "canonical_body": "{ let gross = u * q; return gross - call(\"f89a744a1460cd3980c6ae0625f771e12be432269c9ffb666f99d15cb73835f6\", \"95c5317f4410ac68b8062d8c09373ac16a0d3c3da508d8d1889333be80a30cbf\", gross); }",
+        "identities": {
+          "quote": "7cdb2677f3efdbc7c1cc669228575527094d8ec64e230c484064b0a7a08f964d",
+          "quote_api": "78425dce57b11c1aa94bb98eca7bfa58cb6792b0c40764eb6e8aaec89487c7aa"
+        },
+        "quote_results_checked": 40020,
+        "private_helper_pins": [
+          "7cdb2677f3efdbc7c1cc669228575527094d8ec64e230c484064b0a7a08f964d",
+          "f89a744a1460cd3980c6ae0625f771e12be432269c9ffb666f99d15cb73835f6",
+          "95c5317f4410ac68b8062d8c09373ac16a0d3c3da508d8d1889333be80a30cbf"
+        ],
+        "direct_helper_results_checked": 40001
+      },
+      {
+        "case": "unused_helper",
+        "status": "VERIFIED",
+        "canonical_body": "{ let gross = u * q; if gross >= 1000 { return gross - 100; } return gross; }",
+        "identities": {
+          "quote": "c3eb3aa1c93a5182168ff04ca1af9c0eca70328f1c0b6f872c6e2523256bc65e",
+          "quote_api": "78425dce57b11c1aa94bb98eca7bfa58cb6792b0c40764eb6e8aaec89487c7aa"
+        },
+        "quote_results_checked": 40020,
+        "independent_structure_refusal": true
+      },
+      {
+        "case": "wrong_argument",
+        "status": "REJECTED",
+        "canonical_body": "{ let gross = u * q; return gross - call(\"f89a744a1460cd3980c6ae0625f771e12be432269c9ffb666f99d15cb73835f6\", \"95c5317f4410ac68b8062d8c09373ac16a0d3c3da508d8d1889333be80a30cbf\", u); }",
+        "identities": {
+          "quote": "00a9f4d962a67c5264e796a4a4a3513100b8c90a52f58641fdb42d21aea03b04",
+          "quote_api": "78425dce57b11c1aa94bb98eca7bfa58cb6792b0c40764eb6e8aaec89487c7aa"
+        },
+        "quote_results_checked": 0,
+        "witnesses": [
+          {
+            "arguments": {
+              "q": 20,
+              "u": 50
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 1000
+            },
+            "status": "confirmed-source"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "MATCHED-BACKEND-DECISION-01",
+  "criterion": "synthesis-candidate-comparison/c2",
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "scope": "Read-only retrospective quantified comparison for integrated checked-add backend paths. Policy fixed before new scoring, with awareness of published component reports. No new timings, target execution, complete C1\u2013C4 implementation or architecture selection.",
+  "question": "Which timing preferences and portability requirements can distinguish the six exact backend paths on one checked-arithmetic workload, and when do missing timing or product measurements prevent a stable choice?",
+  "inputs": {
+    "launch_first": {
+      "path": "research/compiler-and-translation/RT-13/MATCHED-BACKEND-MODES-01/evidence.json",
+      "blob": "ccc411cfb04dba98f0ea5cc9a5a008957506c138"
+    },
+    "launch_replay": {
+      "path": "research/compiler-and-translation/RT-13/MATCHED-BACKEND-MODES-01/replay.json",
+      "blob": "fe4fdf5dba1d63e4c10280b9d8c349e25b34c22c"
+    },
+    "warm_37": {
+      "path": "research/compiler-and-translation/RT-13/CRANELIFT-MATCHED-WARM-LOOP-01/37.json",
+      "blob": "146c2098d745359e02c1e934461f8887a62cb514"
+    },
+    "warm_91": {
+      "path": "research/compiler-and-translation/RT-13/CRANELIFT-MATCHED-WARM-LOOP-01/91.json",
+      "blob": "cc60803155116e41accd3d961cb2ed8e87703f5d"
+    },
+    "completion": {
+      "path": "research/compiler-and-translation/RT-13/MODE-COMPARISON-COMPLETION-01/evidence.json",
+      "blob": "ac442033af085db11afa9965a431b97228ba9e12"
+    }
+  },
+  "workload": {
+    "cases": 4596,
+    "changed_reverse_effect_cases": 3661,
+    "warm_calls_per_sample": 4596000,
+    "launch_batches_per_replay": 5,
+    "warm_batches_per_seed": 7,
+    "launch_key": "trial",
+    "warm_key": "batch",
+    "oracle": "status, output slot and ordered callback effects, exact same ordered corpus and reference digest"
+  },
+  "profiles": {
+    "LLVM Debug": {
+      "launch": "shared-llvm-debug-O0",
+      "warm": "aot_O0"
+    },
+    "GCC Debug": {
+      "launch": "gcc-cpp-debug-Og",
+      "warm": null
+    },
+    "LLVM Release": {
+      "launch": "shared-llvm-release-O3",
+      "warm": "aot_O3"
+    },
+    "Rust Release": {
+      "launch": "rust-release-O3",
+      "warm": null
+    },
+    "LLVM ORC": {
+      "launch": "llvm-orc-O3",
+      "warm": "orc_O3"
+    },
+    "Cranelift": {
+      "launch": "cranelift-speed",
+      "warm": "cranelift_speed"
+    }
+  },
+  "reference": "LLVM Release",
+  "weights": {
+    "launch_fraction": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "unknown_product_fraction": [
+      0,
+      0.25,
+      0.5
+    ],
+    "relative_practical_tie": 0.02,
+    "illustrative_missing_ratio_bounds": [
+      0.5,
+      2
+    ]
+  },
+  "rules": [
+    "Check all exact cohort rosters and raw oracle identities first. Pair within trial and within batch, never across runtime boundaries or between replays.",
+    "Use median of integer duration ratios against the matched LLVM Release sample, range and count of strict wins, ties, losses. Retain every sample; inspect both replays separately and every leave-one-block pooled analysis.",
+    "Apply weights to the sum of logarithms of dimensionless median paired ratios. The result is a policy score, not a duration, and no source-to-target times or costs are added.",
+    "For the all-six comparison, represent missing warm timing and pooled unknown product costs with explicit intervals. Report possible and guaranteed membership in the 2 percent leading tier across independent missing terms. Known zero weight makes an unknown term irrelevant. An unbounded required missing metric supplies no ranking.",
+    "Also report the four-route measured subset with no missing warm term. Evaluate minimum workload eligibility separately for x86-64 native, emulated AArch64 and physical AArch64; portable correctness never fills a timing cell.",
+    "Cross-check centering, strict signs, support sizes and medians by exact rational calculation, independently from the score code. Treat repetitions and calls as workload volume, not independent observations."
+  ],
+  "falsifiers": [
+    "Exact workload or ordered oracle digest changes within or across the scored cohorts.",
+    "A trial is incomplete, any route changes drivers within a timing boundary, or a reversed-effect control has a different scope or result.",
+    "A reported leader omits an observed competitor because of missing data, or does not disclose dependence on a missing score or a timing preference."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "criterion": "partial",
+  "observations_per_seed": {
+    "both_conflict_orders_with_ancestor": 2,
+    "exact_matched_caller_edges": 2,
+    "merge_refusals_without_ancestor": 2,
+    "ordinary_crossed_refusals": 4,
+    "ordinary_tip_imports": 4
+  },
+  "seeds": [
+    37,
+    91
+  ]
+}

@@ -1,6 +1,7 @@
 # Research Scenario 32 — Canonical Typed Relational Query IR
 
-**Status:** Python typed query IR, SMT-LIB renderer, deterministic version-2 JSON exporter, and 30 focused tests pass. Lean version-2 decoder, parser-state binding, independent factor-pair construction, and adversarial fixtures are implemented; pinned Lean CI is running for the current revision. Source-to-query correspondence remains unproved.  
+**Status:** Python typed query IR, SMT-LIB renderer, deterministic version-2 JSON exporter, and 30 focused tests pass. Lean version-2 decoder, parser-state binding, independent factor-pair construction, and adversarial fixtures are implemented. [Section 9](#9-parser-state-bridge-sketch-superseded-by-compiled-prototype) records pinned CI for the compiled bridge. [Scenario 34](RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md) supplies the follow-up source correspondence for its admitted Int/Bool fragment.
+
 **Date:** 2026-11-17  
 **Depends on:** Scenarios 29–31.  
 **Question:** What intermediate representation is needed so that one canonical relational query can drive independent SMT-LIB and Logos proof-term generation without making rendered text the semantic source of truth?

@@ -1,0 +1,601 @@
+{
+  "baseline": "e2c9992d9b9984c0f662a362af228c57816401d5",
+  "candidate_decisions": [
+    {
+      "candidate": "none",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_initial",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_initial",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_initial",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "A",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_initial",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "A_initial",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "A_initial",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_initial",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_initial",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "B",
+      "decision": "reuse_different",
+      "observations": {
+        "all_sampled_abi": false,
+        "negative_abi_only": true,
+        "whole_elf": false
+      },
+      "request": "A_initial",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_repeat",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_repeat",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_repeat",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "A",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_repeat",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "A_repeat",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "A_repeat",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_repeat",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_repeat",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "B",
+      "decision": "reuse_different",
+      "observations": {
+        "all_sampled_abi": false,
+        "negative_abi_only": true,
+        "whole_elf": false
+      },
+      "request": "A_repeat",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_restored",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_restored",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_restored",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "A",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_restored",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "A_restored",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "A_restored",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_restored",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_restored",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "B",
+      "decision": "reuse_different",
+      "observations": {
+        "all_sampled_abi": false,
+        "negative_abi_only": true,
+        "whole_elf": false
+      },
+      "request": "A_restored",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_unselected_archive",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_unselected_archive",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_unselected_archive",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "A",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_unselected_archive",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "A_unselected_archive",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "A_unselected_archive",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "A_unselected_archive",
+      "selected_family": "A",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "A_unselected_archive",
+      "selected_family": "A",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "B",
+      "decision": "reuse_different",
+      "observations": {
+        "all_sampled_abi": false,
+        "negative_abi_only": true,
+        "whole_elf": false
+      },
+      "request": "A_unselected_archive",
+      "selected_family": "A",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "B_clean",
+      "selected_family": "B",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "B_clean",
+      "selected_family": "B",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "B_clean",
+      "selected_family": "B",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "A",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "B_clean",
+      "selected_family": "B",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "A",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "B_clean",
+      "selected_family": "B",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_different",
+      "observations": {
+        "all_sampled_abi": false,
+        "negative_abi_only": true,
+        "whole_elf": false
+      },
+      "request": "B_clean",
+      "selected_family": "B",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "B_clean",
+      "selected_family": "B",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "B",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "B_clean",
+      "selected_family": "B",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "B",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "B_clean",
+      "selected_family": "B",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "B_warm",
+      "selected_family": "B",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "B_warm",
+      "selected_family": "B",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "none",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "B_warm",
+      "selected_family": "B",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "A",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "B_warm",
+      "selected_family": "B",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "A",
+      "decision": "fresh_build_needed",
+      "observations": null,
+      "request": "B_warm",
+      "selected_family": "B",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "A",
+      "decision": "reuse_different",
+      "observations": {
+        "all_sampled_abi": false,
+        "negative_abi_only": true,
+        "whole_elf": false
+      },
+      "request": "B_warm",
+      "selected_family": "B",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "B",
+      "decision": "fresh_build",
+      "observations": null,
+      "request": "B_warm",
+      "selected_family": "B",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "B",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "B_warm",
+      "selected_family": "B",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "B",
+      "decision": "reuse_equal",
+      "observations": {
+        "all_sampled_abi": true,
+        "negative_abi_only": true,
+        "whole_elf": true
+      },
+      "request": "B_warm",
+      "selected_family": "B",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "none",
+      "decision": "selected_input_missing",
+      "observations": null,
+      "request": "missing",
+      "selected_family": "missing",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "none",
+      "decision": "selected_input_missing",
+      "observations": null,
+      "request": "missing",
+      "selected_family": "missing",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "none",
+      "decision": "selected_input_missing",
+      "observations": null,
+      "request": "missing",
+      "selected_family": "missing",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "A",
+      "decision": "selected_input_missing",
+      "observations": null,
+      "request": "missing",
+      "selected_family": "missing",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "A",
+      "decision": "selected_input_missing",
+      "observations": null,
+      "request": "missing",
+      "selected_family": "missing",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "A",
+      "decision": "selected_input_missing",
+      "observations": null,
+      "request": "missing",
+      "selected_family": "missing",
+      "strategy": "archive_omitting"
+    },
+    {
+      "candidate": "B",
+      "decision": "selected_input_missing",
+      "observations": null,
+      "request": "missing",
+      "selected_family": "missing",
+      "strategy": "fresh"
+    },
+    {
+      "candidate": "B",
+      "decision": "selected_input_missing",
+      "observations": null,
+      "request": "missing",
+      "selected_family": "missing",
+      "strategy": "archive_complete"
+    },
+    {
+      "candidate": "B",
+      "decision": "selected_input_missing",
+      "observations": null,
+      "request": "missing",
+      "selected_family": "missing",
+      "strategy": "archive_omitting"
+    }
+  ],
+  "fixture_build_invocations": 6,
+  "input_sha256": "9e1bb002b280d663a53a4df28263d70d68f0c00c1aa6750f5ef39c62c163c52d",
+  "scenario_counts": {
+    "archive_complete": {
+      "fresh_build_needed": 12,
+      "reuse_equal": 6,
+      "selected_input_missing": 3
+    },
+    "archive_omitting": {
+      "fresh_build_needed": 6,
+      "reuse_different": 6,
+      "reuse_equal": 6,
+      "selected_input_missing": 3
+    },
+    "fresh": {
+      "fresh_build": 18,
+      "selected_input_missing": 3
+    }
+  },
+  "wrong_reuses_hidden_by_negative_input": 6
+}

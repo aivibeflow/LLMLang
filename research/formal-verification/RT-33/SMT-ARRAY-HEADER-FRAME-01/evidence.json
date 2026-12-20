@@ -1,0 +1,202 @@
+{
+  "cases": {
+    "full": {
+      "binding": {
+        "active_guards": [
+          "firstPayload",
+          "secondPayload"
+        ],
+        "array_lemma_sha256": "f442e7c3dddfc16dccaefd3b4887b610c66dea15f2d05aa81646a992ae80af3d",
+        "evidence_profile": "two-payload-header-frame-v1",
+        "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "polarity": "negated_frame",
+        "profile": "mathematical-int-arrays-v1",
+        "proof_module_sha256": "e1cae9f1706d78c4ff01de2c2c64a9e98e41aab6a3d73c5dd3de205fc0e962e6",
+        "query_sha256": "6d0f80dadc9a05f186e44b76b04a4aabf78b97bdab00a02fddd684fb7d9114c5",
+        "scope": "two-payload-writes",
+        "source_sha256": "a5c7f5eaaedd9e373db06a77f0c01e20f145d1e70a89c1a11f018b831dade7b7"
+      },
+      "frame_admission": "checked_fixture",
+      "lean_theorem": "HeaderFrame.composed",
+      "query": "(set-logic QF_AUFLIA)\n(declare-const header Int)\n(declare-const firstOffset Int)\n(declare-const secondOffset Int)\n(declare-const before (Array Int Int))\n(define-fun afterFirst () (Array Int Int) (store before (+ header firstOffset) 10))\n(define-fun afterSecond () (Array Int Int) (store afterFirst (+ header secondOffset) 20))\n(assert (! (<= 1 firstOffset) :named firstPayload))\n(assert (! (<= 1 secondOffset) :named secondPayload))\n(assert (! (not (= (select afterSecond header) (select before header))) :named frameViolation))\n(check-sat)\n(exit)\n",
+      "solver": {
+        "cvc5": {
+          "arguments": [
+            "--lang=smt2"
+          ],
+          "stdout": "unsat\n"
+        },
+        "z3": {
+          "arguments": [
+            "-in",
+            "-smt2"
+          ],
+          "stdout": "unsat\n"
+        }
+      }
+    },
+    "missing_first": {
+      "binding": {
+        "active_guards": [
+          "secondPayload"
+        ],
+        "array_lemma_sha256": "f442e7c3dddfc16dccaefd3b4887b610c66dea15f2d05aa81646a992ae80af3d",
+        "evidence_profile": "two-payload-header-frame-v1",
+        "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "polarity": "negated_frame",
+        "profile": "mathematical-int-arrays-v1",
+        "proof_module_sha256": "e1cae9f1706d78c4ff01de2c2c64a9e98e41aab6a3d73c5dd3de205fc0e962e6",
+        "query_sha256": "5856888b960dd61e48bcb4909f2802ef5374c8bdbae389d2826bf17f05855799",
+        "scope": "two-payload-writes",
+        "source_sha256": "a5c7f5eaaedd9e373db06a77f0c01e20f145d1e70a89c1a11f018b831dade7b7"
+      },
+      "frame_admission": "missing_guard",
+      "lean_theorem": "HeaderFrame.missing_first",
+      "query": "(set-logic QF_AUFLIA)\n(declare-const header Int)\n(declare-const firstOffset Int)\n(declare-const secondOffset Int)\n(declare-const before (Array Int Int))\n(define-fun afterFirst () (Array Int Int) (store before (+ header firstOffset) 10))\n(define-fun afterSecond () (Array Int Int) (store afterFirst (+ header secondOffset) 20))\n(assert (! (<= 1 secondOffset) :named secondPayload))\n(assert (! (not (= (select afterSecond header) (select before header))) :named frameViolation))\n(check-sat)\n(exit)\n",
+      "solver": {
+        "cvc5": {
+          "arguments": [
+            "--lang=smt2"
+          ],
+          "stdout": "sat\n"
+        },
+        "z3": {
+          "arguments": [
+            "-in",
+            "-smt2"
+          ],
+          "stdout": "sat\n"
+        }
+      }
+    },
+    "missing_second": {
+      "binding": {
+        "active_guards": [
+          "firstPayload"
+        ],
+        "array_lemma_sha256": "f442e7c3dddfc16dccaefd3b4887b610c66dea15f2d05aa81646a992ae80af3d",
+        "evidence_profile": "two-payload-header-frame-v1",
+        "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "polarity": "negated_frame",
+        "profile": "mathematical-int-arrays-v1",
+        "proof_module_sha256": "e1cae9f1706d78c4ff01de2c2c64a9e98e41aab6a3d73c5dd3de205fc0e962e6",
+        "query_sha256": "ebcfbc80a50509239599fbce3f2d93787a52e4d18222cb25b15ec6f468dc2408",
+        "scope": "two-payload-writes",
+        "source_sha256": "a5c7f5eaaedd9e373db06a77f0c01e20f145d1e70a89c1a11f018b831dade7b7"
+      },
+      "frame_admission": "missing_guard",
+      "lean_theorem": "HeaderFrame.missing_second",
+      "query": "(set-logic QF_AUFLIA)\n(declare-const header Int)\n(declare-const firstOffset Int)\n(declare-const secondOffset Int)\n(declare-const before (Array Int Int))\n(define-fun afterFirst () (Array Int Int) (store before (+ header firstOffset) 10))\n(define-fun afterSecond () (Array Int Int) (store afterFirst (+ header secondOffset) 20))\n(assert (! (<= 1 firstOffset) :named firstPayload))\n(assert (! (not (= (select afterSecond header) (select before header))) :named frameViolation))\n(check-sat)\n(exit)\n",
+      "solver": {
+        "cvc5": {
+          "arguments": [
+            "--lang=smt2"
+          ],
+          "stdout": "sat\n"
+        },
+        "z3": {
+          "arguments": [
+            "-in",
+            "-smt2"
+          ],
+          "stdout": "sat\n"
+        }
+      }
+    },
+    "shared_payload": {
+      "binding": {
+        "active_guards": [
+          "firstPayload",
+          "secondPayload"
+        ],
+        "array_lemma_sha256": "f442e7c3dddfc16dccaefd3b4887b610c66dea15f2d05aa81646a992ae80af3d",
+        "evidence_profile": "two-payload-header-frame-v1",
+        "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "polarity": "witness",
+        "profile": "mathematical-int-arrays-v1",
+        "proof_module_sha256": "e1cae9f1706d78c4ff01de2c2c64a9e98e41aab6a3d73c5dd3de205fc0e962e6",
+        "query_sha256": "5222d411b8f42edc33f7b59b964192b8eded59c18c6a872d49d393dc4cc98d41",
+        "scope": "two-payload-writes",
+        "source_sha256": "a5c7f5eaaedd9e373db06a77f0c01e20f145d1e70a89c1a11f018b831dade7b7"
+      },
+      "frame_admission": "unsupported_polarity",
+      "lean_theorem": "HeaderFrame.shared_payload",
+      "query": "(set-logic QF_AUFLIA)\n(declare-const header Int)\n(declare-const firstOffset Int)\n(declare-const secondOffset Int)\n(declare-const before (Array Int Int))\n(define-fun afterFirst () (Array Int Int) (store before (+ header firstOffset) 10))\n(define-fun afterSecond () (Array Int Int) (store afterFirst (+ header secondOffset) 20))\n(assert (! (<= 1 firstOffset) :named firstPayload))\n(assert (! (<= 1 secondOffset) :named secondPayload))\n(assert (= header 0))\n(assert (= firstOffset 1))\n(assert (= secondOffset 1))\n(assert (= (select before header) 0))\n(assert (= (select afterSecond header) (select before header)))\n(assert (= (select afterSecond 1) 20))\n(check-sat)\n(exit)\n",
+      "solver": {
+        "cvc5": {
+          "arguments": [
+            "--lang=smt2"
+          ],
+          "stdout": "sat\n"
+        },
+        "z3": {
+          "arguments": [
+            "-in",
+            "-smt2"
+          ],
+          "stdout": "sat\n"
+        }
+      }
+    }
+  },
+  "certificate": {
+    "binding": {
+      "active_guards": [
+        "firstPayload",
+        "secondPayload"
+      ],
+      "array_lemma_sha256": "f442e7c3dddfc16dccaefd3b4887b610c66dea15f2d05aa81646a992ae80af3d",
+      "evidence_profile": "two-payload-header-frame-v1",
+      "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "polarity": "negated_frame",
+      "profile": "mathematical-int-arrays-v1",
+      "proof_module_sha256": "e1cae9f1706d78c4ff01de2c2c64a9e98e41aab6a3d73c5dd3de205fc0e962e6",
+      "query_sha256": "6d0f80dadc9a05f186e44b76b04a4aabf78b97bdab00a02fddd684fb7d9114c5",
+      "scope": "two-payload-writes",
+      "source_sha256": "a5c7f5eaaedd9e373db06a77f0c01e20f145d1e70a89c1a11f018b831dade7b7"
+    },
+    "conclusion": "HeaderFrame.composed",
+    "steps": [
+      {
+        "guard": "firstPayload",
+        "input": "before",
+        "output": "afterFirst",
+        "read": "header",
+        "rule": "positive_offset_frame",
+        "update": "first"
+      },
+      {
+        "guard": "secondPayload",
+        "input": "afterFirst",
+        "output": "afterSecond",
+        "read": "header",
+        "rule": "positive_offset_frame",
+        "update": "second"
+      }
+    ]
+  },
+  "lean_axioms": [
+    "'HeaderFrame.positive_offset_frame' depends on axioms: [propext, Quot.sound]",
+    "'HeaderFrame.composed' depends on axioms: [propext, Quot.sound]",
+    "'HeaderFrame.missing_first' does not depend on any axioms",
+    "'HeaderFrame.missing_second' does not depend on any axioms",
+    "'HeaderFrame.shared_payload' does not depend on any axioms"
+  ],
+  "negative_controls": {
+    "replayed_on_missing_guard_query": "binding_mismatch",
+    "skipped_intermediate_state": "unsupported_step_or_frame_link",
+    "stale_scope": "binding_mismatch",
+    "wrong_guard": "unsupported_step_or_frame_link"
+  },
+  "python": "3.12.14",
+  "tool_hashes": {
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  },
+  "tools": {
+    "cvc5": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]",
+    "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  }
+}

@@ -1,0 +1,283 @@
+{
+  "conditions": {
+    "increment_fault": {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 348,
+        "receipt": 779,
+        "wire": 217
+      },
+      "cold": {
+        "checker": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 738008,
+            "median": 737146.0,
+            "min": 734920
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 509763433,
+            "median": 385049861.0,
+            "min": 341486837
+          }
+        },
+        "encoding": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 16256,
+            "median": 16256.0,
+            "min": 16256
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 186917272,
+            "median": 129210608.0,
+            "min": 125844614
+          }
+        },
+        "generation": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 756432,
+            "median": 755682.0,
+            "min": 755020
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 678347690,
+            "median": 367108922.0,
+            "min": 356892904
+          }
+        },
+        "proof_assembly": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 14464,
+            "median": 14400.0,
+            "min": 14336
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 74039606,
+            "median": 62003419.5,
+            "min": 54600770
+          }
+        },
+        "solving": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 18616,
+            "median": 18616.0,
+            "min": 18616
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 6938154,
+            "median": 6032384.0,
+            "min": 5336573
+          }
+        },
+        "total": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 756432,
+            "median": 755682.0,
+            "min": 755020
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 1408391299,
+            "median": 1036788042.0,
+            "min": 973121658
+          }
+        }
+      },
+      "dispositions": {
+        "cold_hits": 0,
+        "independent_evidence": "checked-witness",
+        "solver": "sat",
+        "warm_hits": 8
+      },
+      "ratios": {
+        "count": 8,
+        "max": 10.328263630836537,
+        "median": 7.498920709246809,
+        "min": 4.388989055859688
+      },
+      "warm": {
+        "lookup": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 106002970,
+            "median": 52905046.0,
+            "min": 49865355
+          }
+        },
+        "total": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 266233246,
+            "median": 135547861.5,
+            "min": 127080007
+          }
+        }
+      }
+    },
+    "increment_reference": {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 357,
+        "receipt": 783,
+        "wire": 217
+      },
+      "cold": {
+        "checker": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 741164,
+            "median": 739310.0,
+            "min": 738716
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 607261078,
+            "median": 398903287.0,
+            "min": 376920106
+          }
+        },
+        "encoding": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 16256,
+            "median": 16256.0,
+            "min": 16256
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 210713815,
+            "median": 140507741.0,
+            "min": 132333603
+          }
+        },
+        "generation": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 757540,
+            "median": 755452.0,
+            "min": 755124
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 609037024,
+            "median": 386292795.5,
+            "min": 354181874
+          }
+        },
+        "proof_assembly": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 14464,
+            "median": 14336.0,
+            "min": 14336
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 101075615,
+            "median": 61840128.0,
+            "min": 57688583
+          }
+        },
+        "solving": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 18488,
+            "median": 18488.0,
+            "min": 18488
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 25441563,
+            "median": 6469551.5,
+            "min": 5670758
+          }
+        },
+        "total": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 757540,
+            "median": 755452.0,
+            "min": 755124
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 1645762360,
+            "median": 1064711690.5,
+            "min": 1028336576
+          }
+        }
+      },
+      "dispositions": {
+        "cold_hits": 0,
+        "independent_evidence": "checked-refutation",
+        "solver": "unsat",
+        "warm_hits": 8
+      },
+      "ratios": {
+        "count": 8,
+        "max": 12.901820062138368,
+        "median": 9.791582596144798,
+        "min": 5.902024113336041
+      },
+      "warm": {
+        "lookup": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 106898895,
+            "median": 53094326.0,
+            "min": 50268930
+          }
+        },
+        "total": {
+          "peak_rss_kib": {
+            "count": 8,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 8,
+            "max": 177162214,
+            "median": 112329168.5,
+            "min": 102748726
+          }
+        }
+      }
+    }
+  },
+  "controls": {
+    "changed_scope": "ValueError: refused stale authority",
+    "corrupt_proof": "ValueError: refused changed proof"
+  },
+  "paired_blocks": 8,
+  "recorded_pipelines": 32,
+  "resource_cpu": 0
+}

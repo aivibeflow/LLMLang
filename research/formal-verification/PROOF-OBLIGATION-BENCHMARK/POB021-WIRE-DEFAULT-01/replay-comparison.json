@@ -1,0 +1,58 @@
+{
+  "removed_from_repeat_projection": [
+    "result.earlier.snapshot",
+    "result.revised.snapshot",
+    "result.native[*].readers.*.artifact_sha256"
+  ],
+  "runs": [
+    {
+      "native_artifacts": [
+        {
+          "artifacts": {
+            "new": "5e5324e3aeaa32b360f31930f6f9508764963613c9b5ec22d6c56b79b17ec7f6",
+            "old": "522e722dae15884a83e502fa80e7fe9bf93993a05200ddd87e3fa20ddd37831f"
+          },
+          "optimize": false
+        },
+        {
+          "artifacts": {
+            "new": "098e4419d81f2ec676354bb170a7a1c9e36034e2a4d57dd93ea8c23e03ba298f",
+            "old": "a75e16c489987c4ab5175efd3cff31c2fef5ab2e19c0e27602ed073c3534cbee"
+          },
+          "optimize": true
+        }
+      ],
+      "receipt_sha256": "928583acd9a80be0f2ade10a74ba3127bcd76d119f7df22035f919fed5157a9d",
+      "seed": 37,
+      "snapshots": {
+        "earlier": "6bd9bc1ba0ee8956bb8accd3f82ca851a8b39633ee1401222219e19b5be5e944",
+        "revised": "238ca85bb16059580062baf9e1efb440ad3bbe59fc91b1ce008599e2e5cb2abb"
+      }
+    },
+    {
+      "native_artifacts": [
+        {
+          "artifacts": {
+            "new": "6f593576d46516110f8cfd4697898fd9c2394c28e666ab89272763fdf52543d8",
+            "old": "9f99f3cd6818e1fa1d6735a44ef64145d505f3f7b9c3c74288ac6bf7aae9cca5"
+          },
+          "optimize": false
+        },
+        {
+          "artifacts": {
+            "new": "098e4419d81f2ec676354bb170a7a1c9e36034e2a4d57dd93ea8c23e03ba298f",
+            "old": "a75e16c489987c4ab5175efd3cff31c2fef5ab2e19c0e27602ed073c3534cbee"
+          },
+          "optimize": true
+        }
+      ],
+      "receipt_sha256": "5f59eea3e6877fb95d321d5e3bba52b7c4350941d3ae0f50b2c31b87887c8344",
+      "seed": 91,
+      "snapshots": {
+        "earlier": "919a362b6757ed1bf236f29a27d0918d762940f6f101d2687cc80b54a744b223",
+        "revised": "e3f54ec0a89358e686c674e265a66c41c0fce54dd288cb3fb95691118735d123"
+      }
+    }
+  ],
+  "stable_projection_sha256": "d5e43c46d2c6ccb27ebafd8951d1697cab3537a332a2e9223042d1388e3902f7"
+}

@@ -1,0 +1,22 @@
+{
+  "37": {
+    "dependency_dirty": {
+      "value": 337,
+      "canonicalBody": "{ return 337; }"
+    },
+    "consumer_dirty": {
+      "value": 40,
+      "canonicalBody": "{ return 40; }"
+    }
+  },
+  "91": {
+    "dependency_dirty": {
+      "value": 391,
+      "canonicalBody": "{ return 391; }"
+    },
+    "consumer_dirty": {
+      "value": 94,
+      "canonicalBody": "{ return 94; }"
+    }
+  }
+}

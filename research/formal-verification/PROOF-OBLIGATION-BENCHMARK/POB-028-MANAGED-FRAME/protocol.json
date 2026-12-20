@@ -1,0 +1,19 @@
+{
+  "registered_utc": "2026-12-20T01:07:45Z",
+  "repository": "4e70cf996ef4598521c62f59b98af55f22967a6c",
+  "case": "POB-028 revision 1",
+  "case_sha256": "c83a144daf45c255906c47486227006dc9d6ec418c00d1077c852c61b62ba4e4",
+  "scope": "Exact ordinary managed owned-record publication with exclusive &mut region handle and two static disjoint roles. Nine before pairs in 0..2 squared, request guarded to 1..1, plus nine outside-assumption alias rows mapped to one fixed rejected authoring variant.",
+  "independent_oracle": "Enumerate the cartesian product directly. For disjoint slots the expected outcome is (target + 1, other), and the named mutation produces (target + 1, other + 1). Alias rows have no required output. The copy-on-write abstract alternative is outside executable scope.",
+  "predictions": [
+    "The reference yields ordinary VERIFIED arithmetic and publication rows pinned to the source, structure and exact transition contract, then commits with those verified checks.",
+    "The changed-other source yields a REJECTED publication proof and VerificationFailed at commit. The reported witness is in range and shows the target advances by one and the other advances by one. The containing invariant permits both possible after-value ranges, so the frame is the distinguishing rule.",
+    "Mapping both roles to target fails normal admission, authoring, or verification before any publication. This is one static role-map refusal, not nine runtime rejections."
+  ],
+  "falsifiers": [
+    "Any reference proof missing, unsupported, unbound, or commit fails.",
+    "The named mutant verifies, publishes, or only fails for a different premise.",
+    "The overlapping map publishes, or fails for an unrelated reason."
+  ],
+  "scope_exclusions": "No copy-on-write run, native binary execution or built-artifact verification, arbitrary borrowed-record proof, cross-backend coverage, source changes, ABI, or concurrency claim. Do not alter proof/build gates. The 2 MiB scratch budget excludes standard executable builds."
+}

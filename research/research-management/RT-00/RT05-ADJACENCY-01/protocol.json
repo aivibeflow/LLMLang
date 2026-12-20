@@ -1,0 +1,21 @@
+{
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "experiment": "RT05-ADJACENCY-01",
+  "baseline": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+  "original_queue": "c85c8a892d035670601ee456259013083dc5a555",
+  "queue_ledger": "075f2166ff03b72d52c67579c9cfebe703611913",
+  "predecessor_baseline": "ef8dd373c13216569ab910e8aab776897324e63c",
+  "selection": "Use the complete r47 residual stratum where one endpoint is a direct RT-05 report and the other endpoint is directly in RT-05, RT-06, RT-09 or RT-32. These are exact profile, semantic dependency, target representation and source-to-evidence counterparts. Retain other RT-05 links as residual. Do not duplicate any previous disposition.",
+  "checks": [
+    "Validate the exact historical partition, source cue bytes and both current report claims. Preserve original/current Git identities and exact line positions. Record accepted ADR boundaries by exact source, and preserve evidence role and stale claims.",
+    "Independently derive direct and separate provider conformance for the archived finite fixtures, match stored interpreted SPG observations to the explicit scalar and ordered effect oracle and distinguish them from unobserved ownership, authorization or ABI. Independently recompute current per-property obligation outcomes from archived subject inputs.",
+    "Recompute exact traditional signed I64 encoding and candidate typed JSON/CBOR byte/round-trip claims, comparing them with exact archived native/representation identities. Recompute the typed-edge/role transfer from retained evidence if sufficient and retain unproved integration claims."
+  ],
+  "falsifiers": [
+    "The selected set misses a residual direct report under the named selector or overlaps an older disposition, or an exact cue or endpoint differs.",
+    "An independent recomputation disagrees with a recorded verdict, scalar observation, canonical byte, or transferred claim.",
+    "Equal representation values or type identities are treated as interchangeable full-byte subjects, or scoped fixture checks are carried to production ownership, ABI authorization or deployed evidence."
+  ],
+  "bounds": "Exact committed artifacts and compact local deterministic oracles only. No downloads, new authority exercise, safety compromise, or work on cryptographic security."
+}

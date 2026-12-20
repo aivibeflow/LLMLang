@@ -1,0 +1,38 @@
+{
+  "ref": {
+    "signature": "(n: I64, b: I64, slot: I64) -> I64",
+    "canonicalBody": "{\n    if slot == 2 { return 0; }\n    if b < n { return b; }\n    return n;\n}"
+  },
+  "alt": {
+    "signature": "(n: I64, b: I64, slot: I64) -> I64",
+    "canonicalBody": "{\n    if slot < 2 {\n        if n < b { return n; }\n        return b;\n    }\n    return 0;\n}"
+  },
+  "mut": {
+    "signature": "(n: I64, b: I64, slot: I64) -> I64",
+    "canonicalBody": "{\n    if slot < 2 {\n        if b < n { return b; }\n        return n;\n    }\n    if b == 0 { return 0; }\n    if n == 0 { return 0; }\n    return 1;\n}"
+  },
+  "control": {
+    "signature": "(op: I32, arg: I32) -> I32",
+    "canonicalBody": "{\n    budget_owner::provider(op, arg)\n}"
+  },
+  "dispose": {
+    "signature": "generated",
+    "canonicalBody": "{\n    if self.slot >= 0i32 && !self.keep {\n        let _ = budget_owner::control(3i32, self.slot);\n    }\n}"
+  },
+  "worker": {
+    "signature": "async (n: I32, b: I32, variant: I32) -> I64",
+    "canonicalBody": "{\n    if variant == 2i32 {\n        let count = budget_owner::control(2i32, n);\n        let _group = record::budget_owner::Owner { slot: 3i32, keep: false };\n        builtin::task_yield().await;\n        return count as I64;\n    }\n    let limit = if n < b { n } else { b };\n    let first = if n >= 1i32 { budget_owner::control(1i32, 0i32) } else { -1i32 };\n    let one = record::budget_owner::Owner { slot: first, keep: variant == 1i32 && limit == 1i32 };\n    let second = if n >= 2i32 && first >= 0i32 { budget_owner::control(1i32, 0i32) } else { -1i32 };\n    let two = record::budget_owner::Owner { slot: second, keep: variant == 1i32 && limit == 2i32 };\n    let third = if n >= 3i32 && second >= 0i32 { budget_owner::control(1i32, 0i32) } else { -1i32 };\n    let three = record::budget_owner::Owner { slot: third, keep: variant == 1i32 && limit == 3i32 };\n    builtin::task_yield().await;\n    let count = if three.slot >= 0i32 { 3i64 } else if two.slot >= 0i32 { 2i64 }\n        else if one.slot >= 0i32 { 1i64 } else { 0i64 };\n    count\n}"
+  },
+  "peer": {
+    "signature": "async () -> I64",
+    "canonicalBody": "{\n    let _ = budget_owner::control(5i32, 0i32);\n    7i64\n}"
+  },
+  "native": {
+    "signature": "(n: I32, b: I32, variant: I32) -> I64",
+    "canonicalBody": "{\n    if n < 0i32 || n > 3i32 || b < 0i32 || b > 3i32 || variant < 0i32 || variant > 2i32 {\n        return -1i64;\n    }\n    if budget_owner::control(0i32, n * 16i32 + b * 4i32 + variant) != 0i32 {\n        return -1i64;\n    }\n    match builtin::task_run_pair_i64(budget_owner::worker(n, b, variant), budget_owner::peer()) {\n        Some(pair) if pair.second == 7i64 && pair.first >= 0i64 => {\n            let live = budget_owner::control(4i32, pair.first as I32);\n            if live < 0i32 { return -1i64; }\n            return pair.first * 4i64 + live as I64;\n        },\n        _ => return -1i64,\n    }\n}"
+  },
+  "main": {
+    "signature": "() -> ExitStatus",
+    "canonicalBody": "{\n    let code = budget_owner::control(8i32, 0i32);\n    if code < 0i32 { return 255i32; }\n    return budget_owner::native(code / 16i32, (code / 4i32) % 4i32, code % 4i32) as I32;\n}"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "ctl": {
+    "signature": "(operation: I32, value: I32) -> I32",
+    "canonicalBody": "{ offload_budget::control_c(operation, value) }"
+  },
+  "receive": {
+    "signature": "(invocation: I32) -> I64",
+    "canonicalBody": "{ offload_budget::receive_c(invocation) as I64 }"
+  },
+  "dispose": {
+    "signature": "OWNER_DISPOSE_SIGNATURE",
+    "canonicalBody": "{ let _ = offload_budget::ctl(9i32, self.tag); }"
+  },
+  "worker": {
+    "signature": "async () -> I64",
+    "canonicalBody": "{\n    let witness = record::offload_budget::Witness { tag: 17i32 };\n    let _ = offload_budget::ctl(1i32, witness.tag);\n    let invocation = witness.tag;\n    let receipt = match builtin::task_offload_i64(move || offload_budget::receive(invocation)).await {\n        Some(receipt) if receipt.errno == 0i32 => receipt.value,\n        _ => return -2i64,\n    };\n    if witness.tag != 17i32 { return -3i64; }\n    let _ = offload_budget::ctl(8i32, receipt as I32);\n    receipt\n}"
+  },
+  "peer": {
+    "signature": "async (target: TaskCancelRef, mode: I32) -> I64",
+    "canonicalBody": "{\n    while offload_budget::ctl(2i32, 0i32) == 0i32 { builtin::task_yield().await; }\n    let Some(completion) = builtin::task_completion(target) else { return -3i64; };\n    if offload_budget::ctl(3i32, 3i32) != 0i32 { return -4i64; }\n    let accepted = if mode >= 2i32 { builtin::task_cancel(target) } else { false };\n    if accepted != (mode >= 2i32) { return -5i64; }\n    let _ = offload_budget::ctl(4i32, if accepted { 1i32 } else { 0i32 });\n    builtin::task_yield().await;\n    let pending = if builtin::task_completion_is_ready(&completion) { 1i32 } else { 0i32 };\n    if offload_budget::ctl(5i32, pending) != 0i32 { return -6i64; }\n    if offload_budget::ctl(3i32, 3i32) != 0i32 { return -7i64; }\n    let _ = offload_budget::ctl(6i32, 0i32);\n    builtin::task_completion_wait(&completion).await;\n    if !builtin::task_completion_is_ready(&completion) { return -8i64; }\n    let _ = offload_budget::ctl(10i32, 1i32);\n    25i64\n}"
+  },
+  "main": {
+    "signature": "() -> ExitStatus",
+    "canonicalBody": "{\n    let mode = offload_budget::ctl(0i32, 0i32);\n    if mode < 0i32 { return 1i32; }\n    let worker_control = builtin::task_cancel_new();\n    let peer_control = builtin::task_cancel_new();\n    let Some(pair) = builtin::task_run_cancellable_pair_i64(\n        &worker_control, offload_budget::worker(), &peer_control, offload_budget::peer(&worker_control, mode)\n    ) else { return 2i32; };\n    if pair.second != Some(25i64) { return 3i32; }\n    let published = match pair.first {\n        Some(receipt) if mode < 2i32 && receipt > 0i64 => receipt as I32,\n        None if mode >= 2i32 => -1i32,\n        _ => return 4i32,\n    };\n    if offload_budget::ctl(11i32, published) != 0i32 { return 5i32; }\n    0i32\n}"
+  }
+}

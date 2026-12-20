@@ -1,0 +1,2056 @@
+{
+  "authority": {
+    "direct_ac_status": {
+      "retained_reader": 200,
+      "revoked": 401
+    },
+    "retained_reader": {
+      "cache_requests": [
+        {
+          "key": "5fefdab1dfa5fa4152c1ea99ed5348868099f0ee502793cedf4475d7dfdcd395",
+          "kind": "ac",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "key": "6c2dff6d8928364b2f6ec9d77d1a9b0ebab75359a8d388d7bbc5618b29dd9650",
+          "kind": "cas",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "key": "af6add1e93cdd9d790677f65a2c2899acd717cf2dac9d4a40fd8a0247eb05657",
+          "kind": "cas",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "client_tail": [
+        "INFO: 2 processes: 1 remote cache hit, 1 internal."
+      ],
+      "exit": 0,
+      "http_statuses": [
+        200
+      ],
+      "spawn": {
+        "actualOutputs": [
+          {
+            "digest": {
+              "hash": "6c2dff6d8928364b2f6ec9d77d1a9b0ebab75359a8d388d7bbc5618b29dd9650",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "992"
+            },
+            "isTool": false,
+            "path": "bazel-out/k8-fastbuild/bin/choice.o",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "af6add1e93cdd9d790677f65a2c2899acd717cf2dac9d4a40fd8a0247eb05657",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "1241"
+            },
+            "isTool": false,
+            "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+            "symlinkTargetPath": ""
+          }
+        ],
+        "cacheHit": true,
+        "commandArgs": [
+          "/bin/bash",
+          "-c",
+          "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+        ],
+        "exitCode": 0,
+        "inputs": [
+          {
+            "digest": {
+              "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "111"
+            },
+            "isTool": false,
+            "path": "action.c",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "23"
+            },
+            "isTool": false,
+            "path": "choice.h",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "866"
+            },
+            "isTool": false,
+            "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "69"
+            },
+            "isTool": false,
+            "path": "registry.txt",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "211"
+            },
+            "isTool": false,
+            "path": "tool.json",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "2917"
+            },
+            "isTool": false,
+            "path": "worker.py",
+            "symlinkTargetPath": ""
+          }
+        ],
+        "runner": "remote cache hit"
+      }
+    },
+    "revoked": {
+      "cache_requests": [],
+      "client_tail": [
+        "WARNING: Remote Cache: 401 Unauthorized",
+        "401 Unauthorized"
+      ],
+      "exit": 0,
+      "http_statuses": [],
+      "spawn": {
+        "actualOutputs": [
+          {
+            "digest": {
+              "hash": "6c2dff6d8928364b2f6ec9d77d1a9b0ebab75359a8d388d7bbc5618b29dd9650",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "992"
+            },
+            "isTool": false,
+            "path": "bazel-out/k8-fastbuild/bin/choice.o",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "af6add1e93cdd9d790677f65a2c2899acd717cf2dac9d4a40fd8a0247eb05657",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "1241"
+            },
+            "isTool": false,
+            "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+            "symlinkTargetPath": ""
+          }
+        ],
+        "cacheHit": false,
+        "commandArgs": [
+          "/bin/bash",
+          "-c",
+          "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+        ],
+        "exitCode": 0,
+        "inputs": [
+          {
+            "digest": {
+              "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "111"
+            },
+            "isTool": false,
+            "path": "action.c",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "23"
+            },
+            "isTool": false,
+            "path": "choice.h",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "866"
+            },
+            "isTool": false,
+            "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "69"
+            },
+            "isTool": false,
+            "path": "registry.txt",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "211"
+            },
+            "isTool": false,
+            "path": "tool.json",
+            "symlinkTargetPath": ""
+          },
+          {
+            "digest": {
+              "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+              "hashFunctionName": "SHA-256",
+              "sizeBytes": "2917"
+            },
+            "isTool": false,
+            "path": "worker.py",
+            "symlinkTargetPath": ""
+          }
+        ],
+        "runner": "local"
+      }
+    }
+  },
+  "baseline": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "bazel": {
+    "bytes": 77023347,
+    "sha256": "d302d22ed77ee5658b87857249baa579db84300ecebe0a1e9a357b5b20f80eb8"
+  },
+  "cache": {
+    "release": "2.6.4",
+    "sha256": "6a6b64666c2238ec6b49b7b29f5e41e4149de09417a0028897c9bffe40376876",
+    "upstream": "7586516bfab045373eeece55048e441976fc8a27"
+  },
+  "cases": {
+    "baseline": {
+      "actual_action": {
+        "action_hex": "0a450a403866663930346664303133333739623236303238363438363739666337386435336466653538646230383630346664626261643535363363373562643861666610e90212450a406235346362363535333061333436313864636235336437646664303766336435393662333461376230343432336537363863343231656664613930363265306410fe034a020801",
+        "dependencies": {
+          "Command": {
+            "bytes": 361,
+            "decoded": {
+              "arguments": [
+                "/bin/bash",
+                "-c",
+                "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+              ],
+              "environmentVariables": [
+                {
+                  "name": "PATH",
+                  "value": "/bin:/usr/bin:/usr/local/bin"
+                }
+              ],
+              "outputPaths": [
+                "bazel-out/k8-fastbuild/bin/choice.o",
+                "bazel-out/k8-fastbuild/bin/worker-receipt.json"
+              ]
+            },
+            "digest": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "status": 200
+          },
+          "Directory": {
+            "bytes": 510,
+            "digest": "b54cb65530a34618dcb53d7dfd07f3d596b34a7b04423e768c421efda9062e0d",
+            "status": 404
+          }
+        },
+        "encoding": {
+          "commandDigest": {
+            "hash": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "sizeBytes": "361"
+          },
+          "inputRootDigest": {
+            "hash": "b54cb65530a34618dcb53d7dfd07f3d596b34a7b04423e768c421efda9062e0d",
+            "sizeBytes": "510"
+          },
+          "salt": "CAE="
+        },
+        "key": "5fefdab1dfa5fa4152c1ea99ed5348868099f0ee502793cedf4475d7dfdcd395"
+      },
+      "clean": {
+        "probe": [
+          14,
+          66,
+          67,
+          68,
+          128
+        ],
+        "receipt": {
+          "compiler": {
+            "identity": {
+              "bytes": 1162264,
+              "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+            },
+            "path": "/usr/bin/x86_64-linux-gnu-gcc-14",
+            "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
+          },
+          "compiler_flags": [
+            "-std=c17",
+            "-O2",
+            "-ffreestanding",
+            "-nostdinc",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-fno-ident"
+          ],
+          "discovered_project_inputs": [
+            "action.c",
+            "choice.h"
+          ],
+          "inputs": {
+            "header": {
+              "bytes": 23,
+              "sha256": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd"
+            },
+            "input": {
+              "bytes": 111,
+              "sha256": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343"
+            },
+            "registry": {
+              "bytes": 69,
+              "sha256": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f"
+            },
+            "tool": {
+              "bytes": 211,
+              "sha256": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0"
+            }
+          },
+          "object": {
+            "bytes": 992,
+            "sha256": "6c2dff6d8928364b2f6ec9d77d1a9b0ebab75359a8d388d7bbc5618b29dd9650"
+          },
+          "order_weight": 55,
+          "registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+        },
+        "source_discovery": {
+          "observed_host_files": {
+            "/etc/ld.so.cache": {
+              "bytes": 141191,
+              "sha256": "3b254851562cb06066233ca56aff98bc55fae0a25a05fb9efeef9aa9b9b2dcff"
+            },
+            "/lib/x86_64-linux-gnu/libbfd-2.44-system.so": {
+              "bytes": 1463360,
+              "sha256": "7a27acdd82e38dbddd8568d54de0df4358e71a3c387d5c1d999d369450c1bf6a"
+            },
+            "/lib/x86_64-linux-gnu/libc.so.6": {
+              "bytes": 1995216,
+              "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+            },
+            "/lib/x86_64-linux-gnu/libgmp.so.10": {
+              "bytes": 566080,
+              "sha256": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2"
+            },
+            "/lib/x86_64-linux-gnu/libisl.so.23": {
+              "bytes": 2086872,
+              "sha256": "2c3414e22aef73d2955be7acc1e6213c3e12953d9b6b5f748381bb1e326a8147"
+            },
+            "/lib/x86_64-linux-gnu/libm.so.6": {
+              "bytes": 977112,
+              "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+            },
+            "/lib/x86_64-linux-gnu/libmpc.so.3": {
+              "bytes": 139160,
+              "sha256": "0b478209dd7a8bc37b4f4627795f9214f02572393bacbac04b8fe610ea22e5d0"
+            },
+            "/lib/x86_64-linux-gnu/libmpfr.so.6": {
+              "bytes": 794992,
+              "sha256": "4e3ccf5b442fc91054b0153140fe62939009f98ca1367f45de62376d5b18d28c"
+            },
+            "/lib/x86_64-linux-gnu/libsframe.so.1": {
+              "bytes": 30976,
+              "sha256": "adb0b9a33909e7264ad724e138eb97995832e535b22b192c1a898c349c918a9f"
+            },
+            "/lib/x86_64-linux-gnu/libz.so.1": {
+              "bytes": 125376,
+              "sha256": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd"
+            },
+            "/lib/x86_64-linux-gnu/libzstd.so.1": {
+              "bytes": 825336,
+              "sha256": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21"
+            },
+            "/usr/bin/as": {
+              "bytes": 795184,
+              "sha256": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9"
+            },
+            "/usr/bin/x86_64-linux-gnu-gcc-14": {
+              "bytes": 1162264,
+              "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+            },
+            "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1": {
+              "bytes": 34148896,
+              "sha256": "02675980109a4a5496cddf67d5286de57942759edc830deaa525e36f9a2a0291"
+            }
+          },
+          "project_reads": [
+            "action.c",
+            "choice.h"
+          ]
+        }
+      },
+      "named_candidate_key": "4c4dd2605f3f60c42cdb717f58e2d9dbc85268170fdd1413700ef6f8ff08ca34",
+      "reader": {
+        "cache_requests": [
+          {
+            "key": "5fefdab1dfa5fa4152c1ea99ed5348868099f0ee502793cedf4475d7dfdcd395",
+            "kind": "ac",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "key": "6c2dff6d8928364b2f6ec9d77d1a9b0ebab75359a8d388d7bbc5618b29dd9650",
+            "kind": "cas",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "key": "af6add1e93cdd9d790677f65a2c2899acd717cf2dac9d4a40fd8a0247eb05657",
+            "kind": "cas",
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "client_tail": [
+          "INFO: 2 processes: 1 remote cache hit, 1 internal."
+        ],
+        "exit": 0,
+        "http_statuses": [
+          200
+        ],
+        "probe": [
+          14,
+          66,
+          67,
+          68,
+          128
+        ],
+        "spawn": {
+          "actualOutputs": [
+            {
+              "digest": {
+                "hash": "6c2dff6d8928364b2f6ec9d77d1a9b0ebab75359a8d388d7bbc5618b29dd9650",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "992"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/choice.o",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "af6add1e93cdd9d790677f65a2c2899acd717cf2dac9d4a40fd8a0247eb05657",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "1241"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "cacheHit": true,
+          "commandArgs": [
+            "/bin/bash",
+            "-c",
+            "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+          ],
+          "exitCode": 0,
+          "inputs": [
+            {
+              "digest": {
+                "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "111"
+              },
+              "isTool": false,
+              "path": "action.c",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "23"
+              },
+              "isTool": false,
+              "path": "choice.h",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "866"
+              },
+              "isTool": false,
+              "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "69"
+              },
+              "isTool": false,
+              "path": "registry.txt",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "211"
+              },
+              "isTool": false,
+              "path": "tool.json",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "2917"
+              },
+              "isTool": false,
+              "path": "worker.py",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "runner": "remote cache hit"
+        }
+      },
+      "writer": {
+        "cache_requests": [
+          {
+            "key": "5fefdab1dfa5fa4152c1ea99ed5348868099f0ee502793cedf4475d7dfdcd395",
+            "kind": "ac",
+            "method": "GET",
+            "status": 404
+          },
+          {
+            "key": "5fefdab1dfa5fa4152c1ea99ed5348868099f0ee502793cedf4475d7dfdcd395",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "af6add1e93cdd9d790677f65a2c2899acd717cf2dac9d4a40fd8a0247eb05657",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "6c2dff6d8928364b2f6ec9d77d1a9b0ebab75359a8d388d7bbc5618b29dd9650",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "5fefdab1dfa5fa4152c1ea99ed5348868099f0ee502793cedf4475d7dfdcd395",
+            "kind": "ac",
+            "method": "PUT",
+            "status": 200
+          }
+        ],
+        "client_tail": [],
+        "exit": 0,
+        "http_statuses": [
+          200,
+          404
+        ],
+        "spawn": {
+          "actualOutputs": [
+            {
+              "digest": {
+                "hash": "6c2dff6d8928364b2f6ec9d77d1a9b0ebab75359a8d388d7bbc5618b29dd9650",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "992"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/choice.o",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "af6add1e93cdd9d790677f65a2c2899acd717cf2dac9d4a40fd8a0247eb05657",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "1241"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "cacheHit": false,
+          "commandArgs": [
+            "/bin/bash",
+            "-c",
+            "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+          ],
+          "exitCode": 0,
+          "inputs": [
+            {
+              "digest": {
+                "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "111"
+              },
+              "isTool": false,
+              "path": "action.c",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "23"
+              },
+              "isTool": false,
+              "path": "choice.h",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "866"
+              },
+              "isTool": false,
+              "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "69"
+              },
+              "isTool": false,
+              "path": "registry.txt",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "211"
+              },
+              "isTool": false,
+              "path": "tool.json",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "2917"
+              },
+              "isTool": false,
+              "path": "worker.py",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "runner": "local"
+        }
+      }
+    },
+    "header": {
+      "actual_action": {
+        "action_hex": "0a450a403866663930346664303133333739623236303238363438363739666337386435336466653538646230383630346664626261643535363363373562643861666610e90212450a406632393662663432346236656234306266653332376465633338313534333865383664616363326665353764316563643938346238356335316264636165356610fe034a020801",
+        "dependencies": {
+          "Command": {
+            "bytes": 361,
+            "decoded": {
+              "arguments": [
+                "/bin/bash",
+                "-c",
+                "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+              ],
+              "environmentVariables": [
+                {
+                  "name": "PATH",
+                  "value": "/bin:/usr/bin:/usr/local/bin"
+                }
+              ],
+              "outputPaths": [
+                "bazel-out/k8-fastbuild/bin/choice.o",
+                "bazel-out/k8-fastbuild/bin/worker-receipt.json"
+              ]
+            },
+            "digest": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "status": 200
+          },
+          "Directory": {
+            "bytes": 510,
+            "digest": "f296bf424b6eb40bfe327dec3815438e86dacc2fe57d1ecd984b85c51bdcae5f",
+            "status": 404
+          }
+        },
+        "encoding": {
+          "commandDigest": {
+            "hash": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "sizeBytes": "361"
+          },
+          "inputRootDigest": {
+            "hash": "f296bf424b6eb40bfe327dec3815438e86dacc2fe57d1ecd984b85c51bdcae5f",
+            "sizeBytes": "510"
+          },
+          "salt": "CAE="
+        },
+        "key": "33009208dc003bfcfd959d05a6d5d8e40ffbaaaf8d5643505a7843db3b087008"
+      },
+      "clean": {
+        "probe": [
+          23,
+          75,
+          76,
+          77,
+          137
+        ],
+        "receipt": {
+          "compiler": {
+            "identity": {
+              "bytes": 1162264,
+              "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+            },
+            "path": "/usr/bin/x86_64-linux-gnu-gcc-14",
+            "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
+          },
+          "compiler_flags": [
+            "-std=c17",
+            "-O2",
+            "-ffreestanding",
+            "-nostdinc",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-fno-ident"
+          ],
+          "discovered_project_inputs": [
+            "action.c",
+            "choice.h"
+          ],
+          "inputs": {
+            "header": {
+              "bytes": 23,
+              "sha256": "5e4c15199f3dce7986e888fa32a4224afd81487447b561e88e9355675da7115a"
+            },
+            "input": {
+              "bytes": 111,
+              "sha256": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343"
+            },
+            "registry": {
+              "bytes": 69,
+              "sha256": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f"
+            },
+            "tool": {
+              "bytes": 211,
+              "sha256": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0"
+            }
+          },
+          "object": {
+            "bytes": 992,
+            "sha256": "95906eae03d08cbfd7fac6f36e49449f1108281c1aa9ab09da55b6314721bf14"
+          },
+          "order_weight": 55,
+          "registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+        },
+        "source_discovery": {
+          "observed_host_files": {
+            "/etc/ld.so.cache": {
+              "bytes": 141191,
+              "sha256": "3b254851562cb06066233ca56aff98bc55fae0a25a05fb9efeef9aa9b9b2dcff"
+            },
+            "/lib/x86_64-linux-gnu/libbfd-2.44-system.so": {
+              "bytes": 1463360,
+              "sha256": "7a27acdd82e38dbddd8568d54de0df4358e71a3c387d5c1d999d369450c1bf6a"
+            },
+            "/lib/x86_64-linux-gnu/libc.so.6": {
+              "bytes": 1995216,
+              "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+            },
+            "/lib/x86_64-linux-gnu/libgmp.so.10": {
+              "bytes": 566080,
+              "sha256": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2"
+            },
+            "/lib/x86_64-linux-gnu/libisl.so.23": {
+              "bytes": 2086872,
+              "sha256": "2c3414e22aef73d2955be7acc1e6213c3e12953d9b6b5f748381bb1e326a8147"
+            },
+            "/lib/x86_64-linux-gnu/libm.so.6": {
+              "bytes": 977112,
+              "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+            },
+            "/lib/x86_64-linux-gnu/libmpc.so.3": {
+              "bytes": 139160,
+              "sha256": "0b478209dd7a8bc37b4f4627795f9214f02572393bacbac04b8fe610ea22e5d0"
+            },
+            "/lib/x86_64-linux-gnu/libmpfr.so.6": {
+              "bytes": 794992,
+              "sha256": "4e3ccf5b442fc91054b0153140fe62939009f98ca1367f45de62376d5b18d28c"
+            },
+            "/lib/x86_64-linux-gnu/libsframe.so.1": {
+              "bytes": 30976,
+              "sha256": "adb0b9a33909e7264ad724e138eb97995832e535b22b192c1a898c349c918a9f"
+            },
+            "/lib/x86_64-linux-gnu/libz.so.1": {
+              "bytes": 125376,
+              "sha256": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd"
+            },
+            "/lib/x86_64-linux-gnu/libzstd.so.1": {
+              "bytes": 825336,
+              "sha256": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21"
+            },
+            "/usr/bin/as": {
+              "bytes": 795184,
+              "sha256": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9"
+            },
+            "/usr/bin/x86_64-linux-gnu-gcc-14": {
+              "bytes": 1162264,
+              "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+            },
+            "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1": {
+              "bytes": 34148896,
+              "sha256": "02675980109a4a5496cddf67d5286de57942759edc830deaa525e36f9a2a0291"
+            }
+          },
+          "project_reads": [
+            "action.c",
+            "choice.h"
+          ]
+        }
+      },
+      "named_candidate_key": "a12580e348d4ca41faab787336938eb71fe42db72b6b3ebc548f55133bfc8c61",
+      "reader": {
+        "cache_requests": [
+          {
+            "key": "33009208dc003bfcfd959d05a6d5d8e40ffbaaaf8d5643505a7843db3b087008",
+            "kind": "ac",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "key": "95906eae03d08cbfd7fac6f36e49449f1108281c1aa9ab09da55b6314721bf14",
+            "kind": "cas",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "key": "32aa7495e156343ada05955e1d6c3016d33a4d72556f4524a5cc649b3d2fe2e6",
+            "kind": "cas",
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "client_tail": [
+          "INFO: 2 processes: 1 remote cache hit, 1 internal."
+        ],
+        "exit": 0,
+        "http_statuses": [
+          200
+        ],
+        "probe": [
+          23,
+          75,
+          76,
+          77,
+          137
+        ],
+        "spawn": {
+          "actualOutputs": [
+            {
+              "digest": {
+                "hash": "95906eae03d08cbfd7fac6f36e49449f1108281c1aa9ab09da55b6314721bf14",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "992"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/choice.o",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "32aa7495e156343ada05955e1d6c3016d33a4d72556f4524a5cc649b3d2fe2e6",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "1241"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "cacheHit": true,
+          "commandArgs": [
+            "/bin/bash",
+            "-c",
+            "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+          ],
+          "exitCode": 0,
+          "inputs": [
+            {
+              "digest": {
+                "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "111"
+              },
+              "isTool": false,
+              "path": "action.c",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "5e4c15199f3dce7986e888fa32a4224afd81487447b561e88e9355675da7115a",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "23"
+              },
+              "isTool": false,
+              "path": "choice.h",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "866"
+              },
+              "isTool": false,
+              "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "69"
+              },
+              "isTool": false,
+              "path": "registry.txt",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "211"
+              },
+              "isTool": false,
+              "path": "tool.json",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "2917"
+              },
+              "isTool": false,
+              "path": "worker.py",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "runner": "remote cache hit"
+        }
+      },
+      "writer": {
+        "cache_requests": [
+          {
+            "key": "33009208dc003bfcfd959d05a6d5d8e40ffbaaaf8d5643505a7843db3b087008",
+            "kind": "ac",
+            "method": "GET",
+            "status": 404
+          },
+          {
+            "key": "33009208dc003bfcfd959d05a6d5d8e40ffbaaaf8d5643505a7843db3b087008",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "95906eae03d08cbfd7fac6f36e49449f1108281c1aa9ab09da55b6314721bf14",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "32aa7495e156343ada05955e1d6c3016d33a4d72556f4524a5cc649b3d2fe2e6",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "33009208dc003bfcfd959d05a6d5d8e40ffbaaaf8d5643505a7843db3b087008",
+            "kind": "ac",
+            "method": "PUT",
+            "status": 200
+          }
+        ],
+        "client_tail": [],
+        "exit": 0,
+        "http_statuses": [
+          200,
+          404
+        ],
+        "spawn": {
+          "actualOutputs": [
+            {
+              "digest": {
+                "hash": "95906eae03d08cbfd7fac6f36e49449f1108281c1aa9ab09da55b6314721bf14",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "992"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/choice.o",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "32aa7495e156343ada05955e1d6c3016d33a4d72556f4524a5cc649b3d2fe2e6",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "1241"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "cacheHit": false,
+          "commandArgs": [
+            "/bin/bash",
+            "-c",
+            "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+          ],
+          "exitCode": 0,
+          "inputs": [
+            {
+              "digest": {
+                "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "111"
+              },
+              "isTool": false,
+              "path": "action.c",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "5e4c15199f3dce7986e888fa32a4224afd81487447b561e88e9355675da7115a",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "23"
+              },
+              "isTool": false,
+              "path": "choice.h",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "866"
+              },
+              "isTool": false,
+              "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "69"
+              },
+              "isTool": false,
+              "path": "registry.txt",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "211"
+              },
+              "isTool": false,
+              "path": "tool.json",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "2917"
+              },
+              "isTool": false,
+              "path": "worker.py",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "runner": "local"
+        }
+      }
+    },
+    "registry": {
+      "actual_action": {
+        "action_hex": "0a450a403866663930346664303133333739623236303238363438363739666337386435336466653538646230383630346664626261643535363363373562643861666610e90212450a403266376236626564373662313162666461386661643466356231373633366532653263313830626564313864393934626563393661396165653661646336316410fe034a020801",
+        "dependencies": {
+          "Command": {
+            "bytes": 361,
+            "decoded": {
+              "arguments": [
+                "/bin/bash",
+                "-c",
+                "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+              ],
+              "environmentVariables": [
+                {
+                  "name": "PATH",
+                  "value": "/bin:/usr/bin:/usr/local/bin"
+                }
+              ],
+              "outputPaths": [
+                "bazel-out/k8-fastbuild/bin/choice.o",
+                "bazel-out/k8-fastbuild/bin/worker-receipt.json"
+              ]
+            },
+            "digest": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "status": 200
+          },
+          "Directory": {
+            "bytes": 510,
+            "digest": "2f7b6bed76b11bfda8fad4f5b17636e2e2c180bed18d994bec96a9aee6adc61d",
+            "status": 404
+          }
+        },
+        "encoding": {
+          "commandDigest": {
+            "hash": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "sizeBytes": "361"
+          },
+          "inputRootDigest": {
+            "hash": "2f7b6bed76b11bfda8fad4f5b17636e2e2c180bed18d994bec96a9aee6adc61d",
+            "sizeBytes": "510"
+          },
+          "salt": "CAE="
+        },
+        "key": "d1ac129c8906d9bf8c7bf8ce3e6f82d442fbc35a5d20aad3924a5f428e2703d2"
+      },
+      "clean": {
+        "probe": [
+          13,
+          65,
+          66,
+          67,
+          127
+        ],
+        "receipt": {
+          "compiler": {
+            "identity": {
+              "bytes": 1162264,
+              "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+            },
+            "path": "/usr/bin/x86_64-linux-gnu-gcc-14",
+            "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
+          },
+          "compiler_flags": [
+            "-std=c17",
+            "-O2",
+            "-ffreestanding",
+            "-nostdinc",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-fno-ident"
+          ],
+          "discovered_project_inputs": [
+            "action.c",
+            "choice.h"
+          ],
+          "inputs": {
+            "header": {
+              "bytes": 23,
+              "sha256": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd"
+            },
+            "input": {
+              "bytes": 111,
+              "sha256": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343"
+            },
+            "registry": {
+              "bytes": 69,
+              "sha256": "43ea74301c2c7654e37060519cd40d71241b339bd1969a06e7781f12e03cfab8"
+            },
+            "tool": {
+              "bytes": 211,
+              "sha256": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0"
+            }
+          },
+          "object": {
+            "bytes": 992,
+            "sha256": "be5d7aa56aee1c997dd54733a85493b68d188df89717cd20078b96cdab180283"
+          },
+          "order_weight": 54,
+          "registry_digest": "285982c800fa6b8c84b9b6144d6131b74cdf7c6d9d7f44798a20efae08c6ed67"
+        },
+        "source_discovery": {
+          "observed_host_files": {
+            "/etc/ld.so.cache": {
+              "bytes": 141191,
+              "sha256": "3b254851562cb06066233ca56aff98bc55fae0a25a05fb9efeef9aa9b9b2dcff"
+            },
+            "/lib/x86_64-linux-gnu/libbfd-2.44-system.so": {
+              "bytes": 1463360,
+              "sha256": "7a27acdd82e38dbddd8568d54de0df4358e71a3c387d5c1d999d369450c1bf6a"
+            },
+            "/lib/x86_64-linux-gnu/libc.so.6": {
+              "bytes": 1995216,
+              "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+            },
+            "/lib/x86_64-linux-gnu/libgmp.so.10": {
+              "bytes": 566080,
+              "sha256": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2"
+            },
+            "/lib/x86_64-linux-gnu/libisl.so.23": {
+              "bytes": 2086872,
+              "sha256": "2c3414e22aef73d2955be7acc1e6213c3e12953d9b6b5f748381bb1e326a8147"
+            },
+            "/lib/x86_64-linux-gnu/libm.so.6": {
+              "bytes": 977112,
+              "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+            },
+            "/lib/x86_64-linux-gnu/libmpc.so.3": {
+              "bytes": 139160,
+              "sha256": "0b478209dd7a8bc37b4f4627795f9214f02572393bacbac04b8fe610ea22e5d0"
+            },
+            "/lib/x86_64-linux-gnu/libmpfr.so.6": {
+              "bytes": 794992,
+              "sha256": "4e3ccf5b442fc91054b0153140fe62939009f98ca1367f45de62376d5b18d28c"
+            },
+            "/lib/x86_64-linux-gnu/libsframe.so.1": {
+              "bytes": 30976,
+              "sha256": "adb0b9a33909e7264ad724e138eb97995832e535b22b192c1a898c349c918a9f"
+            },
+            "/lib/x86_64-linux-gnu/libz.so.1": {
+              "bytes": 125376,
+              "sha256": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd"
+            },
+            "/lib/x86_64-linux-gnu/libzstd.so.1": {
+              "bytes": 825336,
+              "sha256": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21"
+            },
+            "/usr/bin/as": {
+              "bytes": 795184,
+              "sha256": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9"
+            },
+            "/usr/bin/x86_64-linux-gnu-gcc-14": {
+              "bytes": 1162264,
+              "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+            },
+            "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1": {
+              "bytes": 34148896,
+              "sha256": "02675980109a4a5496cddf67d5286de57942759edc830deaa525e36f9a2a0291"
+            }
+          },
+          "project_reads": [
+            "action.c",
+            "choice.h"
+          ]
+        }
+      },
+      "named_candidate_key": "e280a39628fa0724ee99a4e1921e5c3353e7cb3b7a613f424b2c6dcc0579c570",
+      "reader": {
+        "cache_requests": [
+          {
+            "key": "d1ac129c8906d9bf8c7bf8ce3e6f82d442fbc35a5d20aad3924a5f428e2703d2",
+            "kind": "ac",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "key": "be5d7aa56aee1c997dd54733a85493b68d188df89717cd20078b96cdab180283",
+            "kind": "cas",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "key": "402b605f6b0021fcb6242a85e1be95c2d365fe3a2ab55bc6a8cca8adb38c2457",
+            "kind": "cas",
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "client_tail": [
+          "INFO: 2 processes: 1 remote cache hit, 1 internal."
+        ],
+        "exit": 0,
+        "http_statuses": [
+          200
+        ],
+        "probe": [
+          13,
+          65,
+          66,
+          67,
+          127
+        ],
+        "spawn": {
+          "actualOutputs": [
+            {
+              "digest": {
+                "hash": "be5d7aa56aee1c997dd54733a85493b68d188df89717cd20078b96cdab180283",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "992"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/choice.o",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "402b605f6b0021fcb6242a85e1be95c2d365fe3a2ab55bc6a8cca8adb38c2457",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "1241"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "cacheHit": true,
+          "commandArgs": [
+            "/bin/bash",
+            "-c",
+            "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+          ],
+          "exitCode": 0,
+          "inputs": [
+            {
+              "digest": {
+                "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "111"
+              },
+              "isTool": false,
+              "path": "action.c",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "23"
+              },
+              "isTool": false,
+              "path": "choice.h",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "866"
+              },
+              "isTool": false,
+              "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "43ea74301c2c7654e37060519cd40d71241b339bd1969a06e7781f12e03cfab8",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "69"
+              },
+              "isTool": false,
+              "path": "registry.txt",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "211"
+              },
+              "isTool": false,
+              "path": "tool.json",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "2917"
+              },
+              "isTool": false,
+              "path": "worker.py",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "runner": "remote cache hit"
+        }
+      },
+      "writer": {
+        "cache_requests": [
+          {
+            "key": "d1ac129c8906d9bf8c7bf8ce3e6f82d442fbc35a5d20aad3924a5f428e2703d2",
+            "kind": "ac",
+            "method": "GET",
+            "status": 404
+          },
+          {
+            "key": "d1ac129c8906d9bf8c7bf8ce3e6f82d442fbc35a5d20aad3924a5f428e2703d2",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "be5d7aa56aee1c997dd54733a85493b68d188df89717cd20078b96cdab180283",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "402b605f6b0021fcb6242a85e1be95c2d365fe3a2ab55bc6a8cca8adb38c2457",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "d1ac129c8906d9bf8c7bf8ce3e6f82d442fbc35a5d20aad3924a5f428e2703d2",
+            "kind": "ac",
+            "method": "PUT",
+            "status": 200
+          }
+        ],
+        "client_tail": [],
+        "exit": 0,
+        "http_statuses": [
+          200,
+          404
+        ],
+        "spawn": {
+          "actualOutputs": [
+            {
+              "digest": {
+                "hash": "be5d7aa56aee1c997dd54733a85493b68d188df89717cd20078b96cdab180283",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "992"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/choice.o",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "402b605f6b0021fcb6242a85e1be95c2d365fe3a2ab55bc6a8cca8adb38c2457",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "1241"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "cacheHit": false,
+          "commandArgs": [
+            "/bin/bash",
+            "-c",
+            "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+          ],
+          "exitCode": 0,
+          "inputs": [
+            {
+              "digest": {
+                "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "111"
+              },
+              "isTool": false,
+              "path": "action.c",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "23"
+              },
+              "isTool": false,
+              "path": "choice.h",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "866"
+              },
+              "isTool": false,
+              "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "43ea74301c2c7654e37060519cd40d71241b339bd1969a06e7781f12e03cfab8",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "69"
+              },
+              "isTool": false,
+              "path": "registry.txt",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "6cea355f9f2098347d58df92a9f6601ee80073a6af06e0714b3b9da386d751e0",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "211"
+              },
+              "isTool": false,
+              "path": "tool.json",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "2917"
+              },
+              "isTool": false,
+              "path": "worker.py",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "runner": "local"
+        }
+      }
+    },
+    "tool": {
+      "actual_action": {
+        "action_hex": "0a450a403866663930346664303133333739623236303238363438363739666337386435336466653538646230383630346664626261643535363363373562643861666610e90212450a406464643435643761613036326562633265383337396635356438356363316436383536303566653130323739376533313966633164663332336331656432333510fe034a020801",
+        "dependencies": {
+          "Command": {
+            "bytes": 361,
+            "decoded": {
+              "arguments": [
+                "/bin/bash",
+                "-c",
+                "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+              ],
+              "environmentVariables": [
+                {
+                  "name": "PATH",
+                  "value": "/bin:/usr/bin:/usr/local/bin"
+                }
+              ],
+              "outputPaths": [
+                "bazel-out/k8-fastbuild/bin/choice.o",
+                "bazel-out/k8-fastbuild/bin/worker-receipt.json"
+              ]
+            },
+            "digest": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "status": 200
+          },
+          "Directory": {
+            "bytes": 510,
+            "digest": "ddd45d7aa062ebc2e8379f55d85cc1d685605fe102797e319fc1df323c1ed235",
+            "status": 404
+          }
+        },
+        "encoding": {
+          "commandDigest": {
+            "hash": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "sizeBytes": "361"
+          },
+          "inputRootDigest": {
+            "hash": "ddd45d7aa062ebc2e8379f55d85cc1d685605fe102797e319fc1df323c1ed235",
+            "sizeBytes": "510"
+          },
+          "salt": "CAE="
+        },
+        "key": "4ddb6101b33f510889f8954cbfefe0593d4d33b795784aeb9cbcc3d849372fe6"
+      },
+      "clean": {
+        "probe": [
+          14,
+          66,
+          67,
+          68,
+          128
+        ],
+        "receipt": {
+          "compiler": {
+            "identity": {
+              "bytes": 132352,
+              "sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a"
+            },
+            "path": "/workspace/aivibeflow/llmlang/.git/llmlang-research-goal/tools/qemu-10.0.13/usr/lib/llvm-19/bin/clang",
+            "version": "Debian clang version 19.1.7 (3+b1)"
+          },
+          "compiler_flags": [
+            "-std=c17",
+            "-O2",
+            "-ffreestanding",
+            "-nostdinc",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-fno-ident"
+          ],
+          "discovered_project_inputs": [
+            "action.c",
+            "choice.h"
+          ],
+          "inputs": {
+            "header": {
+              "bytes": 23,
+              "sha256": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd"
+            },
+            "input": {
+              "bytes": 111,
+              "sha256": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343"
+            },
+            "registry": {
+              "bytes": 69,
+              "sha256": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f"
+            },
+            "tool": {
+              "bytes": 264,
+              "sha256": "15894d3ae69e7b681974f959adef0188d76fa955110152426de07034f6f94097"
+            }
+          },
+          "object": {
+            "bytes": 616,
+            "sha256": "77538733df4ef9ef2d346577707851b5604a5c039f59ec7243155cbbcb3e93e9"
+          },
+          "order_weight": 55,
+          "registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+        },
+        "source_discovery": {
+          "observed_host_files": {
+            "/etc/debian_version": {
+              "bytes": 5,
+              "sha256": "dba3470eb84e6f4891a6ce11d6eb010af7ab6ee30544e8ccd1ad9fe5f1ff7ee3"
+            },
+            "/etc/ld.so.cache": {
+              "bytes": 141191,
+              "sha256": "3b254851562cb06066233ca56aff98bc55fae0a25a05fb9efeef9aa9b9b2dcff"
+            },
+            "/etc/os-release": {
+              "bytes": 286,
+              "sha256": "e249e69c32d81350fdd6b05ac5575255f14e380ba14b8454acea14e49f088bfa"
+            },
+            "/lib/x86_64-linux-gnu/libLLVM.so.19.1": {
+              "bytes": 129673080,
+              "sha256": "3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a"
+            },
+            "/lib/x86_64-linux-gnu/libbsd.so.0": {
+              "bytes": 84904,
+              "sha256": "167e3fa2b6320ce61534a48002e6d0921f61d61eae88a669c117e23ed3de9f37"
+            },
+            "/lib/x86_64-linux-gnu/libc.so.6": {
+              "bytes": 1995216,
+              "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+            },
+            "/lib/x86_64-linux-gnu/libedit.so.2": {
+              "bytes": 220752,
+              "sha256": "4cde661dc336a1a835e605532086c629f6279a312374c91795215b8489ad4bcf"
+            },
+            "/lib/x86_64-linux-gnu/libffi.so.8": {
+              "bytes": 47576,
+              "sha256": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2"
+            },
+            "/lib/x86_64-linux-gnu/libgcc_s.so.1": {
+              "bytes": 182856,
+              "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+            },
+            "/lib/x86_64-linux-gnu/liblzma.so.5": {
+              "bytes": 198832,
+              "sha256": "7ca392e92ebb94b6f8ee094cbd5243185e4452377b94acc657f7ba8c8f9dda2c"
+            },
+            "/lib/x86_64-linux-gnu/libm.so.6": {
+              "bytes": 977112,
+              "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+            },
+            "/lib/x86_64-linux-gnu/libmd.so.0": {
+              "bytes": 59472,
+              "sha256": "1c8c51474c0eb67dabd9f1605097eb58195cdabef64427ae17cfcd2053c37479"
+            },
+            "/lib/x86_64-linux-gnu/libstdc++.so.6": {
+              "bytes": 2497768,
+              "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+            },
+            "/lib/x86_64-linux-gnu/libtinfo.so.6": {
+              "bytes": 220464,
+              "sha256": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf"
+            },
+            "/lib/x86_64-linux-gnu/libxml2.so.2": {
+              "bytes": 1799256,
+              "sha256": "8f2643af68a9eba917929046806dabd1848867068d0eee0f6799288a8e886963"
+            },
+            "/lib/x86_64-linux-gnu/libz.so.1": {
+              "bytes": 125376,
+              "sha256": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd"
+            },
+            "/lib/x86_64-linux-gnu/libz3.so.4": {
+              "bytes": 27751664,
+              "sha256": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0"
+            },
+            "/lib/x86_64-linux-gnu/libzstd.so.1": {
+              "bytes": 825336,
+              "sha256": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21"
+            },
+            "/workspace/aivibeflow/llmlang/.git/llmlang-research-goal/tools/qemu-10.0.13/usr/lib/llvm-19/bin/../lib/libclang-cpp.so.19.1": {
+              "bytes": 71043800,
+              "sha256": "0108c687d2f500d77687984c46c9fad663782603f5c623e3c14224c155b4fd21"
+            },
+            "/workspace/aivibeflow/llmlang/.git/llmlang-research-goal/tools/qemu-10.0.13/usr/lib/llvm-19/bin/clang": {
+              "bytes": 132352,
+              "sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a"
+            }
+          },
+          "project_reads": [
+            "action.c",
+            "choice.h"
+          ]
+        }
+      },
+      "named_candidate_key": "4ff2ce4efa7f2432d130252b992fbf4a91ec7719b60c7c4550c991ad9383fc6e",
+      "reader": {
+        "cache_requests": [
+          {
+            "key": "4ddb6101b33f510889f8954cbfefe0593d4d33b795784aeb9cbcc3d849372fe6",
+            "kind": "ac",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "key": "77538733df4ef9ef2d346577707851b5604a5c039f59ec7243155cbbcb3e93e9",
+            "kind": "cas",
+            "method": "GET",
+            "status": 200
+          },
+          {
+            "key": "60384a7fb8ed5060a2641816b1b6df79775bce89488d9c8ddbf65818ae470f8d",
+            "kind": "cas",
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "client_tail": [
+          "INFO: 2 processes: 1 remote cache hit, 1 internal."
+        ],
+        "exit": 0,
+        "http_statuses": [
+          200
+        ],
+        "probe": [
+          14,
+          66,
+          67,
+          68,
+          128
+        ],
+        "spawn": {
+          "actualOutputs": [
+            {
+              "digest": {
+                "hash": "77538733df4ef9ef2d346577707851b5604a5c039f59ec7243155cbbcb3e93e9",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "616"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/choice.o",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "60384a7fb8ed5060a2641816b1b6df79775bce89488d9c8ddbf65818ae470f8d",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "1294"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "cacheHit": true,
+          "commandArgs": [
+            "/bin/bash",
+            "-c",
+            "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+          ],
+          "exitCode": 0,
+          "inputs": [
+            {
+              "digest": {
+                "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "111"
+              },
+              "isTool": false,
+              "path": "action.c",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "23"
+              },
+              "isTool": false,
+              "path": "choice.h",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "866"
+              },
+              "isTool": false,
+              "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "69"
+              },
+              "isTool": false,
+              "path": "registry.txt",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "15894d3ae69e7b681974f959adef0188d76fa955110152426de07034f6f94097",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "264"
+              },
+              "isTool": false,
+              "path": "tool.json",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "2917"
+              },
+              "isTool": false,
+              "path": "worker.py",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "runner": "remote cache hit"
+        }
+      },
+      "writer": {
+        "cache_requests": [
+          {
+            "key": "4ddb6101b33f510889f8954cbfefe0593d4d33b795784aeb9cbcc3d849372fe6",
+            "kind": "ac",
+            "method": "GET",
+            "status": 404
+          },
+          {
+            "key": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "4ddb6101b33f510889f8954cbfefe0593d4d33b795784aeb9cbcc3d849372fe6",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "60384a7fb8ed5060a2641816b1b6df79775bce89488d9c8ddbf65818ae470f8d",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "77538733df4ef9ef2d346577707851b5604a5c039f59ec7243155cbbcb3e93e9",
+            "kind": "cas",
+            "method": "PUT",
+            "status": 200
+          },
+          {
+            "key": "4ddb6101b33f510889f8954cbfefe0593d4d33b795784aeb9cbcc3d849372fe6",
+            "kind": "ac",
+            "method": "PUT",
+            "status": 200
+          }
+        ],
+        "client_tail": [],
+        "exit": 0,
+        "http_statuses": [
+          200,
+          404
+        ],
+        "spawn": {
+          "actualOutputs": [
+            {
+              "digest": {
+                "hash": "77538733df4ef9ef2d346577707851b5604a5c039f59ec7243155cbbcb3e93e9",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "616"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/choice.o",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "60384a7fb8ed5060a2641816b1b6df79775bce89488d9c8ddbf65818ae470f8d",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "1294"
+              },
+              "isTool": false,
+              "path": "bazel-out/k8-fastbuild/bin/worker-receipt.json",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "cacheHit": false,
+          "commandArgs": [
+            "/bin/bash",
+            "-c",
+            "source external/bazel_tools/tools/genrule/genrule-setup.sh; /usr/bin/python3 ./worker.py ./action.c ./choice.h ./registry.txt ./tool.json bazel-out/k8-fastbuild/bin/choice.o bazel-out/k8-fastbuild/bin/worker-receipt.json"
+          ],
+          "exitCode": 0,
+          "inputs": [
+            {
+              "digest": {
+                "hash": "ecb29b8cf32a832255a971315090261710b5f7ceb18a3e9c971419a9c51ed343",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "111"
+              },
+              "isTool": false,
+              "path": "action.c",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "024f267c652c7f3698f97602e3ccf84d5108e9e4ff620d41fb5a0eae12bee4fd",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "23"
+              },
+              "isTool": false,
+              "path": "choice.h",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "2138ccc4608e0a41291680587baced12bb80379b6924c3c4c2d9ef272f99139f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "866"
+              },
+              "isTool": false,
+              "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ff8763924029f76e8d51bbca48ab840bfbfc0ad8e30e1bf9d37cc93373ed7e6f",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "69"
+              },
+              "isTool": false,
+              "path": "registry.txt",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "15894d3ae69e7b681974f959adef0188d76fa955110152426de07034f6f94097",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "264"
+              },
+              "isTool": false,
+              "path": "tool.json",
+              "symlinkTargetPath": ""
+            },
+            {
+              "digest": {
+                "hash": "ea121a200b90c3b6e622773c42b25db5d4ae9bff3f15926a1157be450f5156d2",
+                "hashFunctionName": "SHA-256",
+                "sizeBytes": "2917"
+              },
+              "isTool": false,
+              "path": "worker.py",
+              "symlinkTargetPath": ""
+            }
+          ],
+          "runner": "local"
+        }
+      }
+    }
+  },
+  "descriptor": {
+    "revision": "e0c0554bfc8a37abf336c3e78070684367738e1d",
+    "sha256": "bc61888df6c46ff651e221d50b049540219722da32e4e213c1e4590d0e819b02"
+  },
+  "experiment": "ACTION-BAZEL-CONSUMER-01",
+  "pins": {
+    "draft/src/library/language_version.rs": "f2f7864153efb94139e0b04cef35b85f0facbfff793ede4a83b5bcdadb7dce1c",
+    "r1": "a48da3eb5fa6739a46784bd6f1781797b24385ad7726a051df610f25264f763f",
+    "r2": "d6c165ea38547d53de528792f17109f911c0e1b95a4cdbaa7c9b8ba6500551d8",
+    "r3": "8a7481b1e91addfb99c144a4de7cc35faad7e3293bf99df328e6073b9971571d",
+    "r4": "cd4d196afe022efad1ad841280efc6fbe018c2513a50719ca82742be619eaacc",
+    "r5": "65396cdaf7cff7c595390b53d047174951bdca89684d47c705fb7224aa4e2d3d",
+    "r6": "581a3bee49339d686b9fd0098a4a9f58054d6715883c7b8164986dede0895465",
+    "r7": "debb37ab6b4e380f8dedd94f219f472050d906ac72c51a70af5183acb190ed65",
+    "research/toolchain-and-collaboration/RT-11/AUTHORIZED-ACTION-TRANSPORT-01/run.py": "95623e81a91caa1e7ed623e7b6e46a2079e163fda326180cb41a1dc650b3ae02"
+  },
+  "tools": {
+    "clang": {
+      "identity": {
+        "bytes": 132352,
+        "sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a"
+      },
+      "path": "/workspace/aivibeflow/llmlang/.git/llmlang-research-goal/tools/qemu-10.0.13/usr/lib/llvm-19/bin/clang",
+      "version": "Debian clang version 19.1.7 (3+b1)"
+    },
+    "gcc": {
+      "identity": {
+        "bytes": 1162264,
+        "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+      },
+      "path": "/usr/bin/x86_64-linux-gnu-gcc-14",
+      "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
+    }
+  }
+}

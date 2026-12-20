@@ -1,0 +1,8 @@
+{
+  "id": "RT-32-STORED-CALLEE-CHECKER-REPLAY-01",
+  "trigger": "The first authoring probe shows an ordinary package-version edit drops imported verification rows. The maintained changes::apply clears the verification obligations and verification runs before regenerating the selected program.",
+  "effect_on_criterion": "Retain the initial protocol and separate two ordinary actions so evidence is observed in its real scope rather than adding back historical rows.",
+  "unchanged_imported_workspace": "No edit. Replay ordinary preview with A history intact while the selected checker path is absent, then on first and repeated B, when B is unreachable again and after restoring B. Require failure withholding any current success while A and, later, B history is still readable.",
+  "publication_candidate": "Open the same genuine snapshot separately and make the version-only change by ordinary API. Show the cleared rows, fixed function and binding endpoint, and regenerated call obligation identity. On that one fixed revision try required commit with no reachable current checker and recover on the restored B configuration. Do not assert the edited workspace carries imported runs.",
+  "falsifier": "Any historical row inserted by the harness, lost unchanged-workspace history, reuse or publish with no available checker for an exact required call, or conflation of either observation with production issuer retirement."
+}

@@ -1,0 +1,1671 @@
+{
+  "base": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "edit_track": {
+    "A": {
+      "commit": {
+        "obligations": {
+          "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67": {
+            "callerImplHash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "obligationHash": "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+            "verificationContextHash": "9f96b5e96782d7e19d779619e7d6851b4761a9397f17f73da581b7162b3561d3"
+          },
+          "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2": {
+            "callerImplHash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "public_refinement",
+            "obligationHash": "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+            "publicContractHash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "verificationContextHash": "7aba1d15bd47d9800128f1276f18a09ff1b0fbfdca502e63399ea7d31798a345"
+          }
+        },
+        "published": true,
+        "snapshot_id": "c7267646deb005e823db0a75cc20360500b49b2076de59ce652aa4dc58bfedf8",
+        "verifier": {
+          "body_conformance": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          },
+          "public_refinement": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          }
+        }
+      },
+      "first": {
+        "failures": [],
+        "reused": 0,
+        "rows": [
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+            "kind": "public_refinement",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+        "contract": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+        "impl": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      },
+      "repeat": {
+        "failures": [],
+        "reused": 2,
+        "rows": [
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+            "kind": "public_refinement",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 0
+      }
+    },
+    "B": {
+      "commit": {
+        "obligations": {
+          "42dfcdfd61aac5a1666f2cbd1ba161fa4e3a42d3f0c98e5bada7f8253f6011d6": {
+            "callerImplHash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "body_conformance",
+            "obligationHash": "42dfcdfd61aac5a1666f2cbd1ba161fa4e3a42d3f0c98e5bada7f8253f6011d6",
+            "verificationContextHash": "18ccd2b70fc8b552eac435e1df8d1a37e446480e57e2c9a6d8a5092f6d3e930a"
+          },
+          "4fd2f4596bf8f41ad9378d915559bd2ecb5ab0dca1361e75a938e1d067917cfa": {
+            "callerImplHash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "public_refinement",
+            "obligationHash": "4fd2f4596bf8f41ad9378d915559bd2ecb5ab0dca1361e75a938e1d067917cfa",
+            "publicContractHash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "verificationContextHash": "55663363aef7af0084cdfd913651f6b1473af7f10b2472c3779e0dd79e622e9e"
+          }
+        },
+        "published": true,
+        "snapshot_id": "dad0a53a85bed29887f14e1221c49417cbd3172511900146ea94d7342bc6be99",
+        "verifier": {
+          "body_conformance": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          },
+          "public_refinement": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          }
+        }
+      },
+      "first": {
+        "failures": [],
+        "reused": 0,
+        "rows": [
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "body_conformance",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "interface_hash": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+            "kind": "public_refinement",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+        "contract": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+        "impl": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      },
+      "repeat": {
+        "failures": [],
+        "reused": 2,
+        "rows": [
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "body_conformance",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "interface_hash": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+            "kind": "public_refinement",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 0
+      }
+    },
+    "version_only": {
+      "failures": [],
+      "reused": 2,
+      "rows": [
+        {
+          "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+          "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+          "kind": "body_conformance",
+          "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        },
+        {
+          "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+          "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+          "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+          "kind": "public_refinement",
+          "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      ],
+      "status": "VERIFIED",
+      "z3_calls": 0
+    },
+    "wrong": {
+      "commit": {
+        "refused": "VerificationFailed",
+        "rows": [
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "kind": "body_conformance",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+            "kind": "public_refinement",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ]
+      },
+      "first": {
+        "failures": [
+          "record-result-postcondition",
+          "record-result-postcondition"
+        ],
+        "reused": 0,
+        "rows": [
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "kind": "body_conformance",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+            "kind": "public_refinement",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "REJECTED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+        "contract": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+        "impl": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      },
+      "repeat": {
+        "failures": [
+          "record-result-postcondition",
+          "record-result-postcondition"
+        ],
+        "reused": 0,
+        "rows": [
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "kind": "body_conformance",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+            "kind": "public_refinement",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "REJECTED",
+        "z3_calls": 2
+      }
+    }
+  },
+  "edited_wire": {
+    "A": {
+      "commit": {
+        "obligations": {
+          "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67": {
+            "callerImplHash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "obligationHash": "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+            "verificationContextHash": "9f96b5e96782d7e19d779619e7d6851b4761a9397f17f73da581b7162b3561d3"
+          },
+          "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2": {
+            "callerImplHash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "public_refinement",
+            "obligationHash": "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+            "publicContractHash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "verificationContextHash": "7aba1d15bd47d9800128f1276f18a09ff1b0fbfdca502e63399ea7d31798a345"
+          }
+        },
+        "published": true,
+        "snapshot_id": "7145541d7fb3899d46c149c431d4af66df1120e991ef2aa4e134cb2b34c5bbf6",
+        "verifier": {
+          "body_conformance": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "4a454179cef83c07b063940a359827e111b0258a38d50f79c14ab8ad6fa11d32"
+          },
+          "public_refinement": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "4a454179cef83c07b063940a359827e111b0258a38d50f79c14ab8ad6fa11d32"
+          }
+        }
+      },
+      "first": {
+        "failures": [],
+        "requests": [
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 1)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 1)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+        ],
+        "reused": 0,
+        "rows": [
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+            "kind": "public_refinement",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+        "contract": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+        "impl": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      },
+      "repeat": {
+        "failures": [],
+        "requests": [],
+        "reused": 2,
+        "rows": [
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+            "kind": "public_refinement",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 0
+      }
+    },
+    "B": {
+      "commit": {
+        "obligations": {
+          "42dfcdfd61aac5a1666f2cbd1ba161fa4e3a42d3f0c98e5bada7f8253f6011d6": {
+            "callerImplHash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "body_conformance",
+            "obligationHash": "42dfcdfd61aac5a1666f2cbd1ba161fa4e3a42d3f0c98e5bada7f8253f6011d6",
+            "verificationContextHash": "18ccd2b70fc8b552eac435e1df8d1a37e446480e57e2c9a6d8a5092f6d3e930a"
+          },
+          "4fd2f4596bf8f41ad9378d915559bd2ecb5ab0dca1361e75a938e1d067917cfa": {
+            "callerImplHash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "public_refinement",
+            "obligationHash": "4fd2f4596bf8f41ad9378d915559bd2ecb5ab0dca1361e75a938e1d067917cfa",
+            "publicContractHash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "verificationContextHash": "55663363aef7af0084cdfd913651f6b1473af7f10b2472c3779e0dd79e622e9e"
+          }
+        },
+        "published": true,
+        "snapshot_id": "851394e5de55176c1eab9481b7f8a786b0b7a69e2e389de93c3e84cbb3630f23",
+        "verifier": {
+          "body_conformance": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "4a454179cef83c07b063940a359827e111b0258a38d50f79c14ab8ad6fa11d32"
+          },
+          "public_refinement": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "4a454179cef83c07b063940a359827e111b0258a38d50f79c14ab8ad6fa11d32"
+          }
+        }
+      },
+      "first": {
+        "failures": [],
+        "requests": [
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 1)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 1)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+        ],
+        "reused": 0,
+        "rows": [
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "body_conformance",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "interface_hash": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+            "kind": "public_refinement",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+        "contract": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+        "impl": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      },
+      "repeat": {
+        "failures": [],
+        "requests": [],
+        "reused": 2,
+        "rows": [
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "body_conformance",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "interface_hash": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+            "kind": "public_refinement",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 0
+      }
+    },
+    "version_only": {
+      "failures": [],
+      "requests": [],
+      "reused": 2,
+      "rows": [
+        {
+          "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+          "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+          "kind": "body_conformance",
+          "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        },
+        {
+          "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+          "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+          "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+          "kind": "public_refinement",
+          "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      ],
+      "status": "VERIFIED",
+      "z3_calls": 0
+    },
+    "wrong": {
+      "commit": {
+        "refused": "VerificationFailed",
+        "rows": [
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "kind": "body_conformance",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+            "kind": "public_refinement",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ]
+      },
+      "first": {
+        "failures": [
+          "record-result-postcondition",
+          "record-result-postcondition"
+        ],
+        "requests": [
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 2)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 2)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+        ],
+        "reused": 0,
+        "rows": [
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "kind": "body_conformance",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+            "kind": "public_refinement",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "REJECTED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+        "contract": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+        "impl": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      },
+      "repeat": {
+        "failures": [
+          "record-result-postcondition",
+          "record-result-postcondition"
+        ],
+        "requests": [
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 2)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 2)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+        ],
+        "reused": 0,
+        "rows": [
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "kind": "body_conformance",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+            "kind": "public_refinement",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "REJECTED",
+        "z3_calls": 2
+      }
+    }
+  },
+  "fixture_sha256": "b31aeffeb12984394e0db55931fe8a89846577a5ad6dee4b7cb6a975480e39da",
+  "fresh": {
+    "A": {
+      "commit": {
+        "obligations": {
+          "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67": {
+            "callerImplHash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "obligationHash": "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+            "verificationContextHash": "9f96b5e96782d7e19d779619e7d6851b4761a9397f17f73da581b7162b3561d3"
+          },
+          "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2": {
+            "callerImplHash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "public_refinement",
+            "obligationHash": "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+            "publicContractHash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "verificationContextHash": "7aba1d15bd47d9800128f1276f18a09ff1b0fbfdca502e63399ea7d31798a345"
+          }
+        },
+        "published": true,
+        "snapshot_id": "6610fa851ab4b8c3032280c4f265a0d7df9dedede42912658feb720157fe94b8",
+        "verifier": {
+          "body_conformance": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          },
+          "public_refinement": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          }
+        }
+      },
+      "first": {
+        "failures": [],
+        "reused": 0,
+        "rows": [
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+            "kind": "public_refinement",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+        "contract": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+        "impl": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      }
+    },
+    "B": {
+      "commit": {
+        "obligations": {
+          "42dfcdfd61aac5a1666f2cbd1ba161fa4e3a42d3f0c98e5bada7f8253f6011d6": {
+            "callerImplHash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "body_conformance",
+            "obligationHash": "42dfcdfd61aac5a1666f2cbd1ba161fa4e3a42d3f0c98e5bada7f8253f6011d6",
+            "verificationContextHash": "18ccd2b70fc8b552eac435e1df8d1a37e446480e57e2c9a6d8a5092f6d3e930a"
+          },
+          "4fd2f4596bf8f41ad9378d915559bd2ecb5ab0dca1361e75a938e1d067917cfa": {
+            "callerImplHash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "public_refinement",
+            "obligationHash": "4fd2f4596bf8f41ad9378d915559bd2ecb5ab0dca1361e75a938e1d067917cfa",
+            "publicContractHash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "verificationContextHash": "55663363aef7af0084cdfd913651f6b1473af7f10b2472c3779e0dd79e622e9e"
+          }
+        },
+        "published": true,
+        "snapshot_id": "036f7d16d4b1cd288bd2ab90c679d739f95ff536401ba576a2ba5de538c62919",
+        "verifier": {
+          "body_conformance": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          },
+          "public_refinement": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          }
+        }
+      },
+      "first": {
+        "failures": [],
+        "reused": 0,
+        "rows": [
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "kind": "body_conformance",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+            "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+            "interface_hash": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+            "kind": "public_refinement",
+            "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+        "contract": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+        "impl": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      }
+    },
+    "version_only": {
+      "commit": {
+        "obligations": {
+          "4a82656d07f62fb35037f93a953f805c0cc813f9f548873c1b7bd3e78fb3cf6a": {
+            "callerImplHash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "obligationHash": "4a82656d07f62fb35037f93a953f805c0cc813f9f548873c1b7bd3e78fb3cf6a",
+            "verificationContextHash": "9bf96276528e4e408c38bcf98ebaacee186362a76b08663dec02f650a6467eb5"
+          },
+          "ae179bc9f793f779c9dca83386886278ee6c08834c79855334f1ad88a24809cf": {
+            "callerImplHash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "public_refinement",
+            "obligationHash": "ae179bc9f793f779c9dca83386886278ee6c08834c79855334f1ad88a24809cf",
+            "publicContractHash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "verificationContextHash": "0c7b222fcf8c4a4a059f00ac7b578f98d403179df9b5d87b96c4483e763242c4"
+          }
+        },
+        "published": true,
+        "snapshot_id": "68fc6e9589b75f953e852d0cd7c44bdce473482cdd77154d88fb52ac99103d0b",
+        "verifier": {
+          "body_conformance": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          },
+          "public_refinement": {
+            "hasCertificate": false,
+            "status": "VERIFIED",
+            "toolchainDigest": "1fbe622516da6d7605d66046c4d149b627c9be87a0be234846a07bbe908d188e"
+          }
+        }
+      },
+      "first": {
+        "failures": [],
+        "reused": 0,
+        "rows": [
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "kind": "body_conformance",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+            "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+            "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+            "kind": "public_refinement",
+            "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "VERIFIED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+        "contract": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+        "impl": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      }
+    },
+    "wrong": {
+      "commit": {
+        "refused": "VerificationFailed",
+        "rows": [
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "kind": "body_conformance",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+            "kind": "public_refinement",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ]
+      },
+      "first": {
+        "failures": [
+          "record-result-postcondition",
+          "record-result-postcondition"
+        ],
+        "reused": 0,
+        "rows": [
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "kind": "body_conformance",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          },
+          {
+            "arguments": {
+              "sample": 0
+            },
+            "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+            "expected": {
+              "tag": 2,
+              "value": 0
+            },
+            "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+            "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+            "kind": "public_refinement",
+            "result": {
+              "tag": 1,
+              "value": 0
+            },
+            "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+            "signature": {
+              "roles": [
+                {
+                  "name": "result",
+                  "shape": {
+                    "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                  }
+                }
+              ]
+            },
+            "status": "REJECTED",
+            "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+          }
+        ],
+        "status": "REJECTED",
+        "z3_calls": 2
+      },
+      "ids": {
+        "api": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+        "contract": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+        "impl": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      }
+    }
+  },
+  "grounding": {
+    "A": [
+      {
+        "input_range": [
+          0,
+          255
+        ],
+        "sat": 0,
+        "tag_actual": 1,
+        "tag_claimed": 1,
+        "unsat": 256
+      }
+    ],
+    "B": [
+      {
+        "input_range": [
+          0,
+          255
+        ],
+        "sat": 0,
+        "tag_actual": 1,
+        "tag_claimed": 1,
+        "unsat": 256
+      }
+    ],
+    "wrong": [
+      {
+        "input_range": [
+          0,
+          255
+        ],
+        "sat": 256,
+        "tag_actual": 1,
+        "tag_claimed": 2,
+        "unsat": 0
+      }
+    ]
+  },
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "wire": {
+    "A": {
+      "ids": {
+        "api": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+        "contract": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+        "impl": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      },
+      "requests": [
+        "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 1)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+        "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 1)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+      ],
+      "rows": [
+        {
+          "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+          "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+          "kind": "body_conformance",
+          "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        },
+        {
+          "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+          "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+          "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+          "kind": "public_refinement",
+          "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      ]
+    },
+    "B": {
+      "ids": {
+        "api": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+        "contract": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+        "impl": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      },
+      "requests": [
+        "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 1)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+        "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 1)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+      ],
+      "rows": [
+        {
+          "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+          "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+          "kind": "body_conformance",
+          "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        },
+        {
+          "contract_hash": "efaf8fe85fe737f32fce3efe3dba86cc8a3ffa097f3f9abd0f04ccaf74651162",
+          "implementation_hash": "25d895aa30da4b75e13c2e677a67f9abc826e7b21d8022939739d80796f986d9",
+          "interface_hash": "52b1a3512148350bbc7bf34080c2f2d871b1824f7aa4d02ddcecce749b8814ef",
+          "kind": "public_refinement",
+          "rule_hash": "37295060ac1a464d967a814677556a762d669ed4c29da521aaa070133270df1c",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      ]
+    },
+    "wrong": {
+      "ids": {
+        "api": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+        "contract": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+        "impl": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+        "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+      },
+      "requests": [
+        "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 2)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+        "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const record_input_0 Int)\n(assert (and (<= 0 record_input_0) (<= record_input_0 255)))\n(define-fun record_actual_0 () Int record_input_0)\n(define-fun record_expected_0 () Int record_input_0)\n(define-fun record_actual_1 () Int 1)\n(define-fun record_expected_1 () Int 2)\n(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+      ],
+      "rows": [
+        {
+          "arguments": {
+            "sample": 0
+          },
+          "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+          "expected": {
+            "tag": 2,
+            "value": 0
+          },
+          "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+          "kind": "body_conformance",
+          "result": {
+            "tag": 1,
+            "value": 0
+          },
+          "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "REJECTED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        },
+        {
+          "arguments": {
+            "sample": 0
+          },
+          "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+          "expected": {
+            "tag": 2,
+            "value": 0
+          },
+          "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+          "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+          "kind": "public_refinement",
+          "result": {
+            "tag": 1,
+            "value": 0
+          },
+          "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+          "signature": {
+            "roles": [
+              {
+                "name": "result",
+                "shape": {
+                  "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                }
+              }
+            ]
+          },
+          "status": "REJECTED",
+          "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      ]
+    }
+  },
+  "z3_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+}

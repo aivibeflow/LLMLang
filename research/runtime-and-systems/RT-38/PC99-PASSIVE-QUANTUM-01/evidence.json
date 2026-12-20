@@ -1,0 +1,244 @@
+{
+  "cells": [
+    {
+      "event_records_equal": true,
+      "ips": 40000000,
+      "outcomes": {
+        "accepted-kernel-vector": 2
+      },
+      "quantum": 1,
+      "subject": "combined",
+      "trials": [
+        {
+          "kernel_init_tick": 350721150,
+          "kernel_reset_tick": 350721150,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 350721154,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        },
+        {
+          "kernel_init_tick": 350721150,
+          "kernel_reset_tick": 350721150,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 350721154,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        }
+      ]
+    },
+    {
+      "event_records_equal": true,
+      "ips": 80000000,
+      "outcomes": {
+        "accepted-kernel-vector": 2
+      },
+      "quantum": 1,
+      "subject": "combined",
+      "trials": [
+        {
+          "kernel_init_tick": 485480909,
+          "kernel_reset_tick": 485480909,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 485480913,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        },
+        {
+          "kernel_init_tick": 485480909,
+          "kernel_reset_tick": 485480909,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 485480913,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        }
+      ]
+    },
+    {
+      "event_records_equal": true,
+      "ips": 40000000,
+      "outcomes": {
+        "accepted-kernel-vector": 2
+      },
+      "quantum": 4,
+      "subject": "combined",
+      "trials": [
+        {
+          "kernel_init_tick": 420190180,
+          "kernel_reset_tick": 420190180,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 420190184,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        },
+        {
+          "kernel_init_tick": 420190180,
+          "kernel_reset_tick": 420190180,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 420190184,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        }
+      ]
+    },
+    {
+      "event_records_equal": true,
+      "ips": 80000000,
+      "outcomes": {
+        "accepted-kernel-vector": 2
+      },
+      "quantum": 4,
+      "subject": "combined",
+      "trials": [
+        {
+          "kernel_init_tick": 554872554,
+          "kernel_reset_tick": 554872554,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 554872558,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        },
+        {
+          "kernel_init_tick": 554872554,
+          "kernel_reset_tick": 554872554,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 554872558,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        }
+      ]
+    },
+    {
+      "event_records_equal": true,
+      "ips": 40000000,
+      "outcomes": {
+        "accepted-kernel-vector": 2
+      },
+      "quantum": 16,
+      "subject": "combined",
+      "trials": [
+        {
+          "kernel_init_tick": 619162052,
+          "kernel_reset_tick": 619162052,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 619162068,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 16,
+          "terminal": "post-sipi-window"
+        },
+        {
+          "kernel_init_tick": 619162052,
+          "kernel_reset_tick": 619162052,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 619162068,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 16,
+          "terminal": "post-sipi-window"
+        }
+      ]
+    },
+    {
+      "event_records_equal": true,
+      "ips": 80000000,
+      "outcomes": {
+        "accepted-kernel-vector": 2
+      },
+      "quantum": 16,
+      "subject": "combined",
+      "trials": [
+        {
+          "kernel_init_tick": 753849274,
+          "kernel_reset_tick": 753849274,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 753849290,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 16,
+          "terminal": "post-sipi-window"
+        },
+        {
+          "kernel_init_tick": 753849274,
+          "kernel_reset_tick": 753849274,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 753849290,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 16,
+          "terminal": "post-sipi-window"
+        }
+      ]
+    },
+    {
+      "event_records_equal": true,
+      "ips": 80000000,
+      "outcomes": {
+        "accepted-kernel-vector": 2
+      },
+      "quantum": 4,
+      "subject": "smp-affinity-keep",
+      "trials": [
+        {
+          "kernel_init_tick": 546632454,
+          "kernel_reset_tick": 546632454,
+          "kernel_serial_drop_message": true,
+          "kernel_sipi_tick": 546632458,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        },
+        {
+          "kernel_init_tick": 546632454,
+          "kernel_reset_tick": 546632454,
+          "kernel_serial_drop_message": true,
+          "kernel_sipi_tick": 546632458,
+          "outcome": "accepted-kernel-vector",
+          "sipi_minus_init_ticks": 4,
+          "terminal": "post-sipi-window"
+        }
+      ]
+    },
+    {
+      "event_records_equal": true,
+      "ips": 80000000,
+      "outcomes": {
+        "sipi-before-reset-and-wait": 2
+      },
+      "quantum": 16,
+      "subject": "smp-affinity-keep",
+      "trials": [
+        {
+          "kernel_init_tick": 729848171,
+          "kernel_reset_tick": 729848171,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 729848171,
+          "outcome": "sipi-before-reset-and-wait",
+          "sipi_minus_init_ticks": 0,
+          "terminal": "post-sipi-window"
+        },
+        {
+          "kernel_init_tick": 729848171,
+          "kernel_reset_tick": 729848171,
+          "kernel_serial_drop_message": false,
+          "kernel_sipi_tick": 729848171,
+          "outcome": "sipi-before-reset-and-wait",
+          "sipi_minus_init_ticks": 0,
+          "terminal": "post-sipi-window"
+        }
+      ]
+    }
+  ],
+  "combined_baseline_archived_ticks_match": true,
+  "offline_refusals": {
+    "firmware-vector-in-place-of-kernel": "refused",
+    "other-iso": "refused",
+    "reset-out-of-order": "refused",
+    "unobserved-user-endpoint": "refused",
+    "wrong-effective-quantum": "refused"
+  }
+}

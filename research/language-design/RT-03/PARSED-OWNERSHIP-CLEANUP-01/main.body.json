@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    let mode = owned_paths::event(1i32);\n    if mode == 1i32 {\n        if owned_paths::cancel() { return 0; }\n        return 11;\n    }\n    if mode == 7i32 {\n        if !owned_paths::cancel() { return 13; }\n        if owned_paths::run_case(2i32) {\n            owned_paths::event(90i32);\n        } else {\n            owned_paths::event(91i32);\n        }\n        owned_paths::run_case(6i32);\n        return 14;\n    }\n    let finished = owned_paths::run_case(mode);\n    owned_paths::event(40i32);\n    if finished { return 0; }\n    if mode == 2i32 { return 20; }\n    12\n}"
+}

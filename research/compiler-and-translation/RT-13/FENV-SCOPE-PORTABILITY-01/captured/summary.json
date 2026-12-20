@@ -1,0 +1,98 @@
+{
+  "aarch64/O0/37": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "aarch64/O0/91": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "aarch64/O2/37": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "aarch64/O2/91": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "riscv64/O0/37": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "riscv64/O0/91": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "riscv64/O2/37": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "riscv64/O2/91": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "x86_64/O0/37": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "x86_64/O0/91": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "x86_64/O2/37": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  },
+  "x86_64/O2/91": {
+    "control_immediate_flags_differ_from_discard": 64,
+    "control_immediate_flags_differ_from_merge": 32,
+    "control_post_sentinel_flags_differ_from_discard": 32,
+    "control_round_and_bits_match_discard": 64,
+    "control_rows": 64,
+    "normal_rows": 128
+  }
+}

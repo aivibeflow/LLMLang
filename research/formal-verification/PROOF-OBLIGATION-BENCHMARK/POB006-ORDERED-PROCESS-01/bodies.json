@@ -1,0 +1,8 @@
+{
+  "reference": {
+    "canonicalBody": "{\n    let size = slice::len(args);\n    if size > 7 { return 95; }\n    let count = (size / 2) as I32;\n    let fail = (size % 2) as I32;\n    let result = pob_cleanup::reference(count, fail);\n    pob_cleanup::event(960i32);\n    result\n}"
+  },
+  "deferred": {
+    "canonicalBody": "{\n    let size = slice::len(args);\n    if size > 7 { return 95; }\n    let count = (size / 2) as I32;\n    let fail = (size % 2) as I32;\n    let result = pob_cleanup::deferred(count, fail);\n    pob_cleanup::event(960i32);\n    result\n}"
+  }
+}

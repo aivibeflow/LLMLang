@@ -1,5 +1,58 @@
 # Runtime, resources, embedded and operating systems
 
+- [Owned CNode guard replay](RT-38/PC99-OWN-CNODE-GUARD-01/REPORT.md) checks an authorized copy and a documented guard refusal on two exact upstream images.
+
+- [PC99 PAT initialization](RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) independently checks an exact source-to-linked control register transformation and its feature-absent branch.
+- [PC99 boot control registers](RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md) checks CR0.WP and CPUID-gated CR4 updates on exact loaded instructions and positive and absent feature profiles.
+- [Cold ASpec one-shot](RT-38/X64-ASPEC-HOSTED-01/REPORT.md) prepares actual hosted execution from the exact release inputs, with retained resource and proof receipts.
+- [ASpec input qualification](RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact tracked and generated inputs from two clean source pairs and records the path-sensitive presentation file.
+- [Qualified cold X64 ExecSpec](RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md) validates strict Word_Lib and ExecSpec outcomes on exact release inputs and records the fresh heap digest.
+- [First hosted ExecSpec receipt](RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md) verifies exact inputs, Word_Lib progress and the document-tool failure.
+- [X64 ExecSpec cold-input preflight](RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md) reproduces exact upstream release inputs and separates cold prerequisites from the official warm session observations.
+- [X64 proof-admission census](RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md) maps reached release sources and the named initialization axiom chain for an independent theorem-object replay.
+- [TCP cancelled offload](RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md) distinguishes native executor cancellation and transport consumption from the separate study ledger.
+- [Fresh X64 replay feasibility](RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md) pins the exact runner inputs and architecture and independently bounds the workbench archive. The [optional hosted provisioning smoke](RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) records an actual runner execution with strict proof options and positive and negative proof controls. Full fresh X64 prover execution stays open.
+
+- [PC99 passive startup quantum replay](RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md) compares repeated exact passive starts over explicit emulator timing settings and separates AP trampoline acceptance from userspace or physical behavior.
+
+- [Official X64 proof job log recovery](RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md) matches all reported targets, the actual manifest pins and restored heaps, and independently checks release source tree differences. The fresh exact Isabelle replay remains open.
+
+- [PC99 affinity migration replay](RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md) compares live affinity writes and user context continuity with a same-core control under an explicit observed startup premise.
+
+- [PC99 self-priority replay](RT-38/PC99-SELF-PRIORITY-01/REPORT.md) joins exact source, linked comparisons and stores, and userspace replies on two upstream images for selected normal priority changes and an out-of-range refusal.
+
+- [Managed quota CPU observations](RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md) attributes 36 nonoverlapping thread-clock brackets to separate providers and task observations while retaining the prior settlement trace.
+
+- [PC99 runtime image replay](RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md) matches exact linked and originally loaded bytes for live text and read-only data under the active kernel root on both upstream profiles.
+
+- [Movable and cancellable quota replay](RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md) checks actual destination settlement and acknowledged cancellation on separate maintained test-host routes, with a refused dynamic movable offload.
+
+- [PC99 descriptor load replay](RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md) observes three previously unsampled sites per image and checks all 256 installed IDT gates against exact linked symbols. Gate delivery and general system correspondence remain open.
+
+- [PC99 M1 transition census](RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md) maps bounded reached and excluded instruction sites on both exact kernels and observes a new initial FPU save and restore.
+
+- [PC99 APIC observer comparison](RT-38/PC99-APIC-OBSERVER-01/REPORT.md) compares passive startup and exact paired stopping controls and identifies changed AP reset ordering on the same loaded image.
+
+- [PC99 combined manifest replay](RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md) rebuilds both pinned configurations and distinguishes detailed- and coarse-observer boot outcomes on the same combined ELF.
+
+- [Concurrent movable mapping attribution](RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md) separates virtual span, sampled private residency and unchanged pipe bytes under two scoped provider policies.
+
+- [PC99 timer IRQ FS context replay](RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md) observes the exact linked save and restoration of FS base and validates the returned user marker.
+
+- [Ordinary executor credit boundary](RT-26/EXECUTOR-ADMISSION-CREDIT-01/REPORT.md) compares exact five-byte provider settlement with actual movable-child admission before and after cancellation acknowledgement.
+
+- [Pc99 repeated cross-core stall replay](RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md) records two blocking rounds separated by a successful resume on the exact two-core ELF and an omitted-second-call control.
+
+- [RT-26 native delegated metric settlement](RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md) compares exact callback and worker observations with logical, transport and memory measures.
+- [RT-38 X64 ready-priority selector](RT-38/RT-38-SEL4-X64-READY-PRIORITY.md) checks a coherent one-domain scheduler view and preserves queue and model boundaries.
+- [RT-38 X64 ready queue head](RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md) checks a supplied ordered candidate queue separately from concrete kernel effects.
+- [RT-38 X64 scheduler-view composition](RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md) composes exact priority and queue-head providers through ordinary source and compares the complete declared finite cohort.
+
+- [RT-38 exact PC99 timer interrupt and return](RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md) checks the linked interrupt gate and restoration on both archived kernel images.
+
+- [RT-25 parallel LLMLang packet allocation](RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md) observes file-pinned allocator selection and same-address frees across worker transfers.
+- [RT-26 shared read budget in the native executor](RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md) checks task cancellation and actual reads with separate research provider accounting.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.
@@ -11,11 +64,24 @@ This direction groups related research studies without changing their RT identif
 - [RT-25 static allocator selection](RT-25/RT-25-STATIC-ALLOCATOR-SELECTION-2026-11-25.md) compares exact static provider ownership in Rust, public C and component scopes.
 - [RT-26 CPU timer scope](RT-26/RT-26-CPU-TIMER-SCOPE-2026-11-25.md) distinguishes process and worker charging from targeted notification.
 - [Embedded systems and operating-system kernels](embedded-and-kernels/README.md) · RT-37, RT-38
+- [RT-38 PC99 XSAVE boot replay](RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md) binds exact feature checks and XCR0 changes to two archived images and exercises the linked feature refusal.
+- [RT-38 PC99 boot qualification](RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md) checks exact early boot and a distinct diagnostic user-mode control under QEMU. The [Bochs handoff](RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md) establishes the observed PCID-enabled endpoint for both exact pinned images. The [seL4_Yield replay](RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md) checks the syscall entry and return on those images. The [physical page-walk replay](RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md) reconstructs the probe translation and the absent null page from the raw physical words. The [linked INVPCID replay](RT-38/RT-38-SEL4-X64-PC99-INVPCID.md) observes the type-2 instruction complete at boot on both exact images, with cache effects still open. The [linked Yield dispatch replay](RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md) follows the selected case and its scheduler call sites on both exact images. The [PC99 load-material replay](RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md) checks all three loaded intervals at the GRUB handoff for each exact ELF, including file-backed bytes and zero tails. The [Multiboot2 handoff replay](RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md) checks the tagged block and exact boot module in memory for both upstream images.
 - [RT-38 executable HAL comparison](RT-38/RT-38-RV64-HAL-QEMU-2026-11-25.md) checks linked RV64 HAL observations through Sv39 remap and revocation in QEMU.
 - [RT-38 timer preemption](RT-38/RT-38-RV64-TIMER-PREEMPTION-2026-11-25.md) checks real machine timer delivery, task context and bounded runnable progress.
 - [RT-38 preemptive IPC](RT-38/RT-38-RV64-PREEMPTIVE-IPC-2026-11-25.md) checks wakeup and generation revocation across two live Sv39 roots.
 - [RT-38 live frame replacement](RT-38/RT-38-RV64-LIVE-FRAME-IPC-2026-11-25.md) checks private data reallocation before waking a blocked task.
 - [RT-38 scoped SMP and DMA reuse](RT-38/RT-38-SCOPED-SMP-DMA-REUSE-2026-11-25.md) checks distinct CPU and device completion claims before frame reuse.
+- [RT-38 PC99 two-node startup](RT-38/RT-38-X64-PC99-SMP-STARTUP.md) matches the observed AP boot and lock instructions against the exact linked image.
+- [RT-38 PC99 proof launcher preflight](RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md) checks explicit target and environment selection for the pinned session launcher.
+- [RT-38 PC99 syscall return flags](RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md) checks exact saved and restored architectural state against independently decoded observations.
+- [PC99 TSS and interrupt stack replay](RT-38/PC99-TSS-IST-01/REPORT.md) checks linked task-register setup and independently binds an APIC timer frame to the live IST1 stack on both original kernels.
+- [PC99 long mode replay](RT-38/PC99-LONG-MODE-01/REPORT.md) checks the exact linked transition, independent page walk, first instruction bytes and retirement on both original kernels.
+- [PC99 initial application ELF replay](RT-38/PC99-ROOT-ELF-01/REPORT.md) checks the exact load, relocation, five-page user mapping and observations against independent ELF projection on both original kernels.
+- [PC99 cross-core reschedule replay](RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md) observes exact interrupt delivery and a user thread on the second CPU in a separate capacity profile with a same-core control.
+- [PC99 blocking cross-core stall replay](RT-38/PC99-SMP-STALL-01/REPORT.md) checks both arrival events, barrier transition, successful suspend and the separate absence-of-call control on the exact capacity profile.
+- [PC99 singleton queue replay](RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md) checks the exact ready queue bank and selected TCB in each upstream image. Multiple ready threads and LLMLang source correspondence remain open.
+- [PC99 two-thread scheduler replay](RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md) records the prerequisite refusal on the original kernels and FIFO handoff on the separately configured BootInfo profile.
+- [Movable pipe cleanup replay](RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md) checks actual pending state, independent sibling settlement and the accepted late cancel request that still yields a completed result.
 
 ## Studies
 
@@ -29,9 +95,16 @@ This direction groups related research studies without changing their RT identif
 
 ## Recent bounded rechecks
 
+- [RT-25 macOS concurrent allocator replay](RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md) runs the packet ownership fixture with Darwin's system provider.
+- [Thread publication and join](pthread-publication/README.md) models handle ownership, result visibility and competing join callers. See the [model and replay files](pthread-publication/).
+- [RT-37 DMA replay](RT-37/RT-37-MCU-DMA-REPLAY.md) supplies three board cases, checks buffer ownership on the host and verifies placement in both STM32 target ELFs.
 - [RT-37 cross-MCU pilot](RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md) checks separate STM32 and ESP32 firmware paths against one independent C trace.
+- [RT-37 same-ELF calibration replay](RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md) checks the exact STM32 firmware gates and untouched buffers before DMA.
+- [RT-37 exact ESP32 DMA application link](RT-37/RT-37-ESP32-DMA-SDK-LINK.md) verifies the full SDK image and the 72-byte internal DRAM buffer under a reproducibly restored environment.
+- [RT-26 cancelled offload delivery](RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md) observes the native worker and waiter separately while the test provider holds a byte reservation.
 - [RT-37 MCU target manifests](RT-37/RT-37-MCU-TARGET-MANIFESTS-2026-11-25.md) pins STM32F103, STM32F407 and ESP32 research profiles and checks their ABI objects.
 - [RT-26 task-switch accounting](RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) separates runtime dispatch and suspension from logical owner and kernel switches.
+- [RT-37 hosted MCU replay](RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md#hosted-replay-of-the-generic-and-stm32-pilots) replays generic QEMU and both STM32 Renode targets and keeps ESP32 archive scope separate.
 - [RT-37 Cortex-M3 NVIC pending clear](RT-37/RT-37-CORTEX-M3-NVIC-PENDING-CLEAR-2026-11-25.md) checks exact write-one-to-clear and read-modify-write effects.
 - [RT-37 Cortex-M3 nested exception stack](RT-37/RT-37-CORTEX-M3-NESTED-EXCEPTION-STACK-2026-11-25.md) compares priority, masking and observed frame displacement.
 - [RT-37 Cortex-M3 startup RAM retention](RT-37/RT-37-CORTEX-M3-STARTUP-RETENTION-2026-11-25.md) checks exact copy and clear intervals during software re-entry.
@@ -40,6 +113,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-10 libc error carriers](RT-10/RT-10-LIBC-ERROR-CARRIERS-2026-11-25.md) compares return-carried errors and scoped errno capture.
 - [RT-10 Linux syscall architectures](RT-10/RT-10-LINUX-SYSCALL-ARCHITECTURES-2026-11-25.md) compares freestanding adapters on native x86-64 and emulated AArch64.
 - [RT-10 POSIX startup and file I/O slice](RT-10/RT-10-POSIX-STARTUP-IO-SLICE-2026-11-25.md) composes process startup, typed errors and regular-file progress.
+- [RT-10 LLMLang POSIX copy](RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md) compares the actual native copy artifact with two POSIX libc references.
 - [RT-10 POSIX profile evidence](RT-10/RT-10-POSIX-PROFILE-EVIDENCE-2026-11-25.md) checks exact scope, availability and runtime claim coverage.
 - [RT-10 libc and syscall cancellation](RT-10/RT-10-LIBC-SYSCALL-CANCELLATION-2026-11-25.md) distinguishes a cancelled join from byte settlement.
 - [RT-10 typed readv progress](RT-10/RT-10-POSIX-READV-TYPED-PROGRESS-2026-11-25.md) distinguishes zero requests, EOF, would-block and vector continuation.
@@ -66,6 +140,7 @@ This direction groups related research studies without changing their RT identif
 ## Dedicated research artifacts
 
 - [PROTOTYPES](PROTOTYPES/)
+- [Thread publication and join model](pthread-publication/) checks single-claim handle ownership and exit-before-return in a bounded model.
 
 ## Cross-direction evidence
 
@@ -79,3 +154,8 @@ This direction groups related research studies without changing their RT identif
 See [shared executable research prototypes](../PROTOTYPES/README.md) for integrated experiments that are used across directions.
 
 - [RT-38 X64 verification extension](RT-38/RT-38-SEL4-X64-END-TO-END.md) — proposed source-to-linked-binary refinement and scoped security, SMP and virtualization/DMA gates.
+
+## Additional study reports
+
+- [RT-10 — Native error domains at the primitive boundary](RT-10/RT-10-PRIMITIVE-ERROR-DOMAINS-2026-11-25.md)
+- [RT-38 Frame reuse, mapping publication and scheduler wakeup](RT-38/RT-38-COMPOSED-WAKEUP-AND-REUSE-2026-11-25.md)

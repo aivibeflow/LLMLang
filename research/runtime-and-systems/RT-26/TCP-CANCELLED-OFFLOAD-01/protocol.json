@@ -1,0 +1,19 @@
+{
+  "study": "runtime-budget-settlement",
+  "criterion": "c3",
+  "experiment": "RT26-TCP-CANCELLED-OFFLOAD-01",
+  "baseline": "4d0f9605659a1007f75e8860123c98142083918d",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can socket-scoped TCP payload advance while an actual ordinary LLMLang task has an acknowledged cancellation, a blocked delegate and undelivered result? Can the same trace independently distinguish a sibling's alias peek, delegate copy and dequeue, retired or held delivery credit, and final drain?",
+  "profiles": "Private IPv4 loopback TCP, one socket duplicated to a sibling peek, ordinary local cancellable pair with blocking offload, payloads of two and seven bytes crossed with acknowledged cancellation and a no-cancel control.",
+  "tests": [
+    "Observe zero TCP payload and queue before initiating traffic, even after acknowledging cancellation where requested. Hold the native worker at a gate and preserve outstanding provider credit.",
+    "Send only after the acknowledgement observer, sample both descriptor views and exact sender TCP ACK and receiver TCP payload on the same connection. The sibling copies two bytes using MSG_PEEK, leaving socket payload and receive queue unchanged.",
+    "Observe the delegate consume at most three bytes once on a distinct thread. With cancellation it still completes the receive but the awaiting body delivers no logical bytes; its matching worker value alone cannot settle the fixture reservation. With no cancellation, a matching logical receipt settles once.",
+    "Drain only the known residual on the observer path, keeping transport, task copy and observer copy separately reconstructed. Alias views identify one socket rather than two disjoint payload charges.",
+    "For each profile independently check stored wrong invocation, wrong word and repeated settlement; retain raw worker timing, live authority scope and observed logical buffer maximum."
+  ],
+  "falsifier": "Payload appears before the boundary, the alias denotes a distinct socket, a peek consumes bytes or advances the transport counter, peer and delegate identity collapse, cancellation suppresses the authorized already-started receive or delivers its result after cancellation in this route, or standalone counters are mislabeled as quota or wire measurements.",
+  "limits": ["No maintained quota-authority integration claim", "No kernel wire or aggregate memory accounting", "No TCP loss, external network or new design behavior"]
+}

@@ -1,0 +1,157 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "python": "3.12.14",
+  "node": "v24.22.3",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "git": "git version 2.56.1",
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "environment": {
+    "LC_ALL": "C",
+    "PYTHONHASHSEED": "37"
+  },
+  "per_command_timeout_seconds": 180,
+  "digest_migration_archive": "2a780731513f21c0028bf43e94bfae9d37041ac5",
+  "observations": {
+    "SPG-GRANULARITY-01/verify.py": {
+      "runner_sha256": "9e73c6a7a7c18207bc38735807ce15dac34a5fade682c6bd6e0ee007d6256c1c",
+      "archived_sha256": "ee00e4f7bac47554091391e509d3a05e92d28a0076638ef0591ee6b276662c75",
+      "observed_sha256": "ee00e4f7bac47554091391e509d3a05e92d28a0076638ef0591ee6b276662c75",
+      "byte_equal": true
+    },
+    "EVIDENCE-GRANULARITY-01/run.py": {
+      "runner_sha256": "300876a404b357f911a23793c9e40d9a10059ee38003e6ec05087dc909314613",
+      "archived_sha256": "fe82a965be5a76f1f70e990cab6c18afd0dea629d3e34ef4ed74a681b37e78c1",
+      "observed_sha256": "fe82a965be5a76f1f70e990cab6c18afd0dea629d3e34ef4ed74a681b37e78c1",
+      "byte_equal": true
+    },
+    "WIRE-SUITE-01/check.py": {
+      "runner_sha256": "99397b4ea227279445cad8601545d30c2480291e6d263f8a7380c3a4fd4c5442",
+      "archived_sha256": "1d10986ad0623779c76601a30ee3dc9a9e9d7c91fa7669021e0df40da26da816",
+      "observed_sha256": "1d10986ad0623779c76601a30ee3dc9a9e9d7c91fa7669021e0df40da26da816",
+      "byte_equal": true
+    },
+    "STABLE-ID-PUBLICATION-01/check.py": {
+      "runner_sha256": "9628de977bd7e5c6b43d65d1a390176c4b10ad74249bc04899fc7fb2776d7c39",
+      "archived_sha256": "ddb9e89f4a484d95da015aaaae74fd4b4d0b1279786039ab8015f0c428256f3a",
+      "observed_sha256": "ddb9e89f4a484d95da015aaaae74fd4b4d0b1279786039ab8015f0c428256f3a",
+      "byte_equal": true
+    },
+    "ROLE-CYCLE-BOUNDARY-01/check.py": {
+      "runner_sha256": "2b7609e2ab23691b19240969d8aaf3fff4ea41bc6efcaf58a29bd0da692ffedb",
+      "archived_sha256": "b1d3b9dc54ddf24620ff714867bf66335caf1ac89c4ac6b7a2e9df2d668ce268",
+      "observed_sha256": "b1d3b9dc54ddf24620ff714867bf66335caf1ac89c4ac6b7a2e9df2d668ce268",
+      "byte_equal": true
+    },
+    "RECURSIVE-BOUNDARY-01/check.py": {
+      "runner_sha256": "f39aa9d539369469a4a848a4820862b020cb6fe4d6c575db50ec1bd88d535ee4",
+      "archived_sha256": "399a4705681d7e85560dc02dbac0164156ff2be44a368370e2cd91f97f9db7cc",
+      "observed_sha256": "399a4705681d7e85560dc02dbac0164156ff2be44a368370e2cd91f97f9db7cc",
+      "byte_equal": true
+    },
+    "DIGEST-MIGRATION-01/run.py": {
+      "runner_sha256": "a3411411649e71791286b5dc254ffda5dbc66e32a132fa89005554e5451c8f14",
+      "archived_sha256": "2300fbd9fe6cd4981ffbad1843ecdeaebcfc3c1b1a70d465acd8cbe0c250268a",
+      "observed_sha256": "2300fbd9fe6cd4981ffbad1843ecdeaebcfc3c1b1a70d465acd8cbe0c250268a",
+      "byte_equal": true
+    },
+    "OPERATION-IDENTITY-01/run.py": {
+      "runner_sha256": "ae50eba1846cd237a4e92c69c033cb833883f22bd353bba88c8f01d13e191592",
+      "archived_sha256": "61c4d7bf9d35c8eee5ebf42265eaf4cfc1fc2d6242f2d45ff09ba5fceb2d84c7",
+      "observed_sha256": "f430fe547737ee444fd1de58f6ff2d1ea6f0ea324fa30c30f8023670eaf6babb",
+      "byte_equal": false,
+      "archived_host": {
+        "python": "3.12.14",
+        "system": "Linux",
+        "architecture": "x86_64",
+        "kernel": "6.18.57",
+        "libc": [
+          "glibc",
+          "2.41"
+        ]
+      },
+      "current_host": {
+        "python": "3.12.14",
+        "system": "Linux",
+        "architecture": "x86_64",
+        "kernel": "6.18.64",
+        "libc": [
+          "glibc",
+          "2.41"
+        ]
+      },
+      "independent_observation_check": [
+        {
+          "arithmetic": "wrap",
+          "provider": "stay",
+          "inputs": 256,
+          "joint_admissions": 256,
+          "false_projection_admissions": 0
+        },
+        {
+          "arithmetic": "wrap",
+          "provider": "advance",
+          "inputs": 256,
+          "joint_admissions": 256,
+          "false_projection_admissions": 0
+        },
+        {
+          "arithmetic": "wrap",
+          "provider": "parity",
+          "inputs": 256,
+          "joint_admissions": 256,
+          "false_projection_admissions": 0
+        },
+        {
+          "arithmetic": "wrap",
+          "provider": "mixed",
+          "inputs": 256,
+          "joint_admissions": 0,
+          "false_projection_admissions": 256
+        },
+        {
+          "arithmetic": "wrap",
+          "provider": "reordered",
+          "inputs": 256,
+          "joint_admissions": 0,
+          "false_projection_admissions": 0
+        },
+        {
+          "arithmetic": "saturate",
+          "provider": "stay",
+          "inputs": 256,
+          "joint_admissions": 256,
+          "false_projection_admissions": 0
+        },
+        {
+          "arithmetic": "saturate",
+          "provider": "advance",
+          "inputs": 256,
+          "joint_admissions": 256,
+          "false_projection_admissions": 0
+        },
+        {
+          "arithmetic": "saturate",
+          "provider": "parity",
+          "inputs": 256,
+          "joint_admissions": 256,
+          "false_projection_admissions": 0
+        },
+        {
+          "arithmetic": "saturate",
+          "provider": "mixed",
+          "inputs": 256,
+          "joint_admissions": 1,
+          "false_projection_admissions": 255
+        },
+        {
+          "arithmetic": "saturate",
+          "provider": "reordered",
+          "inputs": 256,
+          "joint_admissions": 0,
+          "false_projection_admissions": 0
+        }
+      ]
+    }
+  },
+  "axiom_output": "'OperationIdentity.anySelectionSatisfiesContract' does not depend on any axioms\n'OperationIdentity.validChoicesAreDistinguishable' does not depend on any axioms\n'OperationIdentity.marginalRefutation' does not depend on any axioms\n'OperationIdentity.wrapBoundaryIsOutsideSaturatedContract' does not depend on any axioms\n"
+}

@@ -1,0 +1,341 @@
+{
+  "baseline": "baec4d49a0e241d896e93f73ed8f31bf38046674",
+  "finite_invariant_entry_states": 12,
+  "layouts": {
+    "padded": {
+      "by_value_identity": "UNSUPPORTED",
+      "invalid_wrapper_first_write": {
+        "after": {
+          "lower": 2,
+          "phase": 0,
+          "upper": 1
+        },
+        "before": {
+          "lower": 2,
+          "phase": 0,
+          "upper": 2
+        }
+      },
+      "negative_compile": {
+        "moved_open": [
+          "E0382"
+        ],
+        "settled_receiver": [
+          "E0308"
+        ]
+      },
+      "versions": {
+        "1": {
+          "direct_provider_final": {
+            "lower": 0,
+            "phase": 0,
+            "upper": 2
+          },
+          "wrapper_effect": {
+            "reads": [],
+            "writes": [
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          },
+          "wrapper_final": {
+            "lower": 0,
+            "phase": 1,
+            "upper": 1
+          }
+        },
+        "2": {
+          "direct_provider_final": {
+            "lower": 1,
+            "phase": 0,
+            "upper": 2
+          },
+          "wrapper_effect": {
+            "reads": [],
+            "writes": [
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          },
+          "wrapper_final": {
+            "lower": 0,
+            "phase": 1,
+            "upper": 1
+          }
+        },
+        "3": {
+          "direct_provider_final": {
+            "lower": 1,
+            "phase": 0,
+            "upper": 2
+          },
+          "wrapper_effect": {
+            "reads": [
+              [
+                "upper"
+              ]
+            ],
+            "writes": [
+              [
+                "lower"
+              ],
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          },
+          "wrapper_final": {
+            "lower": 1,
+            "phase": 1,
+            "upper": 1
+          }
+        },
+        "4": {
+          "direct_provider_final": {
+            "lower": 2,
+            "phase": 0,
+            "upper": 2
+          },
+          "wrapper_effect": {
+            "reads": [
+              [
+                "upper"
+              ]
+            ],
+            "writes": [
+              [
+                "lower"
+              ],
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          },
+          "wrapper_final": {
+            "lower": 1,
+            "phase": 1,
+            "upper": 1
+          }
+        }
+      }
+    },
+    "plain": {
+      "by_value_identity": "UNSUPPORTED",
+      "invalid_wrapper_first_write": {
+        "after": {
+          "lower": 2,
+          "phase": 0,
+          "upper": 1
+        },
+        "before": {
+          "lower": 2,
+          "phase": 0,
+          "upper": 2
+        }
+      },
+      "negative_compile": {
+        "moved_open": [
+          "E0382"
+        ],
+        "settled_receiver": [
+          "E0308"
+        ]
+      },
+      "versions": {
+        "1": {
+          "direct_provider_final": {
+            "lower": 0,
+            "phase": 0,
+            "upper": 2
+          },
+          "wrapper_effect": {
+            "reads": [],
+            "writes": [
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          },
+          "wrapper_final": {
+            "lower": 0,
+            "phase": 1,
+            "upper": 1
+          }
+        },
+        "2": {
+          "direct_provider_final": {
+            "lower": 1,
+            "phase": 0,
+            "upper": 2
+          },
+          "wrapper_effect": {
+            "reads": [],
+            "writes": [
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          },
+          "wrapper_final": {
+            "lower": 0,
+            "phase": 1,
+            "upper": 1
+          }
+        },
+        "3": {
+          "direct_provider_final": {
+            "lower": 1,
+            "phase": 0,
+            "upper": 2
+          },
+          "wrapper_effect": {
+            "reads": [
+              [
+                "upper"
+              ]
+            ],
+            "writes": [
+              [
+                "lower"
+              ],
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          },
+          "wrapper_final": {
+            "lower": 1,
+            "phase": 1,
+            "upper": 1
+          }
+        },
+        "4": {
+          "direct_provider_final": {
+            "lower": 2,
+            "phase": 0,
+            "upper": 2
+          },
+          "wrapper_effect": {
+            "reads": [
+              [
+                "upper"
+              ]
+            ],
+            "writes": [
+              [
+                "lower"
+              ],
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "lower"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "upper"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          },
+          "wrapper_final": {
+            "lower": 1,
+            "phase": 1,
+            "upper": 1
+          }
+        }
+      }
+    }
+  },
+  "native_runs": 32
+}

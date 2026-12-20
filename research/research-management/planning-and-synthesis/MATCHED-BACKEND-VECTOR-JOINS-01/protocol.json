@@ -1,0 +1,30 @@
+{
+  "id": "MATCHED-BACKEND-VECTOR-JOINS-01",
+  "study": "synthesis-vector-compatibility",
+  "criterion": "c2",
+  "baseline": "4c68f734ce46ed8c4e7f8761e33cede5190d83d8",
+  "scope": "Same exact checked-add finite corpus of 4596 accepted inputs and reversed callback control across six native x86-64 and six AArch64 Linux-user observed execution instances. No fresh timing, ABI extrapolation or production architecture selection.",
+  "edges": [
+    "DEP-007",
+    "DEP-012",
+    "DEP-016",
+    "DEP-023",
+    "DEP-024",
+    "DEP-035",
+    "DEP-039"
+  ],
+  "requirements": {
+    "finite_observation": "Same original input roster, independent full status/output/callback oracle, one reversed-effect negative and same declared checked arithmetic.",
+    "warm_measurement": "Both subjects must have observed warm intervals at the same exact driver, target, execution environment, measured call count and clock boundary. Ordinary original host whole-process samples cannot substitute for common-driver warm measurements.",
+    "loaded_closure": "Both must bind the exact loaded names and member byte identities for the named warm artifacts, plus target/environment. An object's DT_NEEDED names alone are insufficient.",
+    "callback_origin": "Both must have the same exact origin request, selected artifact, packaging and sidecar/map identities. An equality of executable machine text or observed return cannot replace the origin claim. A separate registered-ORC observation does not attach to another measured launcher."
+  },
+  "controls": [
+    "Run all ordered joins with self, same-target cross-profile and cross-target cases. Unknown if the required artifacts are unavailable.",
+    "Validate actual retained registered ORC symbol ELF bytes from both phases and both seeds, read executable text and DWARF section identities, check architecture and compare original vs updated source origins; never identify symbol file as launcher.",
+    "Validate retained original native Cranelift launcher digest, ELF architecture and needed-library names optionally when supplied as an explicit input. No binary execution.",
+    "Isolate same source / different ELF (native and guest GNU/Rust), same code and identical debug packaging / different Rust source map (origin edit), live registration vs different measured ORC launcher, and only declared dependency names vs exact loaded libraries."
+  ],
+  "decision_boundary": "Tie observed finite backend properties to the relevant candidate-vector dependency. None proves independent implementation policies, full ownership, actor scheduler, effect handler semantics, publication authority or generic language correctness. Existing ADRs and broader c2 stay unchanged.",
+  "reproducibility": "Two hash seeds, pin both raw replay files for each execution comparison and precise archived source/tool/name identities. Optional exact retained artifact inspection recorded separately."
+}

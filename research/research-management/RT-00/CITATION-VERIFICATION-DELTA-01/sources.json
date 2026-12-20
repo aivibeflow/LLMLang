@@ -1,0 +1,40 @@
+{
+  "pinned_replacements": {
+    "https://cvc5.github.io/docs/latest/proofs/output_alethe.html": {
+      "bytes": 1453,
+      "git_blob": "60c7c7a4eeaec4fa20927d49c2aef0b72a7571ed",
+      "sha256": "de840fa65e947c327720d989c91d9ba3a2ded46b071dc9f62336450be6fc19ea",
+      "source": "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst"
+    },
+    "https://cvc5.github.io/docs/latest/proofs/output_cpc.html": {
+      "bytes": 7346,
+      "git_blob": "e96cb5c39bd1c3532fcfb4b882cf65c5c3e6677f",
+      "sha256": "ab578d85886a15e64efbf6049a7dc2203b7b017bbe1dfea77b8d6bde5b948de6",
+      "source": "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst"
+    },
+    "https://cvc5.github.io/docs/latest/proofs/proofs.html": {
+      "bytes": 1361,
+      "git_blob": "27f2aa01901ef764cba33ced8205389f4f160a3b",
+      "sha256": "257f7c9ffc08ce11554fe1d3d78a0b64bf57efd36747eaaa10f25344686fa252",
+      "source": "https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst"
+    },
+    "https://docs.sel4.systems/Hardware/": {
+      "bytes": 7850,
+      "git_blob": "8c31928184ed3c051c69115865b5f936baec94e3",
+      "sha256": "16055b1825e6b6e9c276585537abdffd1d858dc6de0b06646641c29c35afe317",
+      "source": "https://github.com/seL4/docs/blob/97021d2f0b9458703d2254a34553a57f1f2ec3a1/Hardware/index.md"
+    },
+    "https://smtcoq.github.io/": {
+      "bytes": 5606,
+      "git_blob": "c52d43dc077eae29fbfe943cb226127b99b04a23",
+      "sha256": "ed245c0bbffc6ac583b02d5d25440a5a0eaaf349e2ba471763ba1c61c3b7f526",
+      "source": "https://github.com/smtcoq/smtcoq/blob/53608432daeae58cf1b7e8dfb17c14671b3e47b9/README.md"
+    }
+  },
+  "related_simplex": {
+    "bytes": 1019,
+    "git_blob": "df7c7920a99ae327caeb3b086520363d85056e88",
+    "sha256": "c015c3d3945435939d7fc2e306ec6c56a479703bca2317cd6805c9da4e6c21d9",
+    "source": "https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml"
+  }
+}

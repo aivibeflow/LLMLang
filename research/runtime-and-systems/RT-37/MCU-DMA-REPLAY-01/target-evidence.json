@@ -1,0 +1,141 @@
+{
+  "arm": {
+    "f1": {
+      "abi_flags": 83886592,
+      "cpu_arch": "v7",
+      "device_commit": "8a76309ed1250d817e9c888c4417171d2ba3ba63",
+      "effective_layout_sha256": "d989c47e0e1db102224a64f608654c508f4888debbfc980863e34a90a6643ebe",
+      "elf_map_agreement": {
+        ".isr_vector": [
+          134217728,
+          268
+        ],
+        "Reset_Handler": [
+          134218257,
+          52
+        ],
+        "buffers": [
+          536871132,
+          72
+        ],
+        "dma_board_count": [
+          536871204,
+          4
+        ],
+        "dma_board_done": [
+          536871208,
+          4
+        ],
+        "dma_board_result": [
+          536870916,
+          216
+        ],
+        "dma_calibration_ticks": [
+          536871216,
+          4
+        ],
+        "dma_core_clock_hz": [
+          536871212,
+          4
+        ]
+      },
+      "elf_sha256": "70b7e50a2a52a7c0b21b48cea904c7dcad5b3891198f26df4db8d17dc7d04665",
+      "initial_stack": 536891392,
+      "map_sha256": "8e3484712eb6e118bc018172016cddef42b0542907d57c9fa61750d07f01ea44",
+      "thumb_entry": 134218257,
+      "vendor_inputs_sha256": {
+        "f1-layout.ld": "d989c47e0e1db102224a64f608654c508f4888debbfc980863e34a90a6643ebe",
+        "f1-startup.s": "2383dc2f6becf92725d0898b37a08ee00aa3e05d27f9fdfdf778e5cae9edc977",
+        "system_stm32f1xx.c": "6f13b57054f33b4dcb8f3f23fa05b2942d9dca8abd9a2a08ecde6f99693505a5"
+      }
+    },
+    "f4": {
+      "abi_flags": 83887104,
+      "ccm_placement_negative": {
+        "address": 268435456,
+        "diagnostic": "buffers outside aligned DMA-capable main SRAM",
+        "size": 72
+      },
+      "cpu_arch": "v7E-M",
+      "device_commit": "3c77349ce04c8af401454cc51f85ea9a50e34fc1",
+      "effective_layout_sha256": "5ca1223e34cc78b4014ab7a1056bd6efaef5df46f7f09938d76d84d66774bf21",
+      "elf_map_agreement": {
+        ".isr_vector": [
+          134217728,
+          392
+        ],
+        "Reset_Handler": [
+          134218381,
+          56
+        ],
+        "buffers": [
+          536871132,
+          72
+        ],
+        "dma_board_count": [
+          536871204,
+          4
+        ],
+        "dma_board_done": [
+          536871208,
+          4
+        ],
+        "dma_board_result": [
+          536870916,
+          216
+        ],
+        "dma_calibration_ticks": [
+          536871216,
+          4
+        ],
+        "dma_core_clock_hz": [
+          536871212,
+          4
+        ]
+      },
+      "elf_sha256": "dac3761a6dd9330770bbc3e5a98dadeeff49d099e286d11047977746890affc7",
+      "initial_stack": 537001984,
+      "map_sha256": "9ad988cfa6f3810ffb78f0f7bbcc02aba452240bec781b348bf592f413d0b5d3",
+      "thumb_entry": 134218381,
+      "vendor_inputs_sha256": {
+        "f4-layout.ld": "53c288fabad63c3e4b5b7c7402d9b06f6c5af175f7d38b319f631922daf00c5e",
+        "f4-startup.s": "7312b3fa37e0f749e1122b9bbf50de71e1bab533394280647404b96807058903",
+        "system_stm32f4xx.c": "a31929eab936ac98db060c18917118acf79dc96e1f03ed4b57d614535dd06d70"
+      }
+    }
+  },
+  "board_runs": "unmeasured",
+  "esp": {
+    "abi": "Xtensa windowed",
+    "application_compiled": false,
+    "compiler": "xtensa-esp-elf-gcc (crosstool-NG esp-14.2.0_20251107) 14.2.0",
+    "compiler_sha256": "6d1f2028fac63b319f5ae7cd56fe6719377a0a5cd30d2cac5e7bad7b93949566",
+    "coordinator_object_sha256": "9fd3c77a9180a70f78bd4041f01cd4ecd6f1f351ee421b7dbf926ec7dc2cd549",
+    "elf_type": "relocatable",
+    "required_sdk_revision": "2c211b236707889e8400c4dc5644dd5c4ee071e0"
+  },
+  "inputs_sha256": {
+    "arm_eabi.c": "5703f172808d148bd6683dead605048f92da985b38718f8fb67f54abfd8dc065",
+    "build-targets.py": "dec0d74e5570e6e9b1e9cbc75ee2bee019cee51d0652e2c20cdd1038b23d335b",
+    "dma_case.c": "30137e338641f04532a02d42d2c3fcae41a580aec16d33b74a57ece5a477750f",
+    "dma_case.h": "a91390f54d3737c9eab42c2fdfb734850bc2bd25d61e55989fbbb510e5ddd51b",
+    "stm32.c": "9135f1bf6af1b0faed8abc01ac590fb35a8c205251ebf1ca53068d7ba0fd8b0b",
+    "vendor-pins.json": "86daa209d82cb6861d6171213c472a7563450b7fa614f621a78eb56e762bc128"
+  },
+  "protocol_sha256": "c2c8ebc1245aa3a91d0668f6e50e524bfbd48b5c5b637b75d3e6b3ef3a6e186f",
+  "source_baseline": "9048fc90632ccc58660bcb3f3eebf4dd26ed01c6",
+  "tools": {
+    "clang": [
+      "Debian clang version 19.1.7 (3+b1)",
+      "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a"
+    ],
+    "lld": [
+      "Debian LLD 19.1.7 (compatible with GNU linkers)",
+      "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e"
+    ],
+    "readelf": [
+      "GNU readelf (GNU Binutils for Debian) 2.44",
+      "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+    ]
+  }
+}

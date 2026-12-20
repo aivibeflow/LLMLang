@@ -1,0 +1,20 @@
+{
+  "llvm@19": {
+    "platform": "arm64_golden_gate",
+    "url": "https://ghcr.io/v2/homebrew/core/llvm/19/blobs/sha256:e7865a7b30dcc44fd36a2e61259de7cb8d92e1a042ad7ff3ed8928a82b6cb64f",
+    "sha256": "e7865a7b30dcc44fd36a2e61259de7cb8d92e1a042ad7ff3ed8928a82b6cb64f",
+    "bytes": 383143956
+  },
+  "lld@19": {
+    "platform": "arm64_golden_gate",
+    "url": "https://ghcr.io/v2/homebrew/core/lld/19/blobs/sha256:66194715013e326b9985c0a437772a37e62145567d3894636ee2fabc5fa896eb",
+    "sha256": "66194715013e326b9985c0a437772a37e62145567d3894636ee2fabc5fa896eb",
+    "bytes": 1811888
+  },
+  "zstd": {
+    "platform": "arm64_golden_gate",
+    "url": "https://ghcr.io/v2/homebrew/core/zstd/blobs/sha256:78df508100eba34ed911f4e3ced121d5d001f1a340ae800f38f2325df56bfe2a",
+    "sha256": "78df508100eba34ed911f4e3ced121d5d001f1a340ae800f38f2325df56bfe2a",
+    "bytes": 964118
+  }
+}

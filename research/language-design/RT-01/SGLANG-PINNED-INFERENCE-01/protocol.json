@@ -1,0 +1,37 @@
+{
+  "id": "SGLANG-PINNED-INFERENCE-01",
+  "criterion": "sglang-generation-and-branching/c3",
+  "baseline": "010724e976153ef454fc5ba687a252983eac7222",
+  "question": "On the same held-out staged edits, which differences follow from live schema masking and from SGLang frontend orchestration when each request runs identical cold CPU inference?",
+  "frontend": "SGLang 40fa10022ceab0c782dd59ce956b70551fbb5c1c Python DSL/runtime endpoint, not the SGLang engine.",
+  "model": "Same local stories15M checkpoint, tokenizer, compiler, XGrammar vocabulary and llama2.c adapter as the pinned inference study.",
+  "inputs": {
+    "research/language-design/RT-01/BAML-INHERITED-LIVE-01/tasks.json": "35b327c2728759f17a9d97bc7f24481b31bb98b6",
+    "research/language-design/RT-01/XGRAMMAR-STAGED-MASK-01/oracle.py": "860e586c21da2cdc2c7f3074a95e01f3f7be0aef",
+    "research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01/run.py": "6117f2ba3729e4407d7e489221be4ba63383a790",
+    "research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01/bridge.c": "54cccab147b8153ee33af9fb1873025d52c37738",
+    "research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01/protocol.json": "e50fbff9f37f2fc24a56d6d6bb9c7e1d7c8a7c7b"
+  },
+  "cases": "Three held-out staged edit tasks from BAML. Three answer-free prompt variants per case; matching exact bytes, grammar, token limit and decoding in both orchestration arms.",
+  "design": "Cross independent sequential calls or fork(3)/join with schema off or on. Run all four arms with equal three-attempt caps. The branch route explicitly materializes the main prefix. The serial HTTP CPU bridge measures cold independent inference every time; zero-token preload is recorded and does no compute. Run orders reverse by seed and rotate by case. Preserve transport, generated IDs and bytes, stops, budgets and timing. No retries.",
+  "oracle": "Pinned separate staged semantic implementation compares full ordered binding, scope and effects. Include independent accepted, wrong binding, wrong scope and wrong ordered effect controls. Pair each arm by case and slot, and count accepted attempts and unique accepted cases separately.",
+  "cost": "Measure setup, total synchronous route through semantic check and per-request model intervals. No cost ratio when accepted count is zero. Do not add nested spans or imply cache savings from a preload.",
+  "falsifiers": [
+    "A matching route differs in issued prompt, schema or available budget.",
+    "The oracle accepts a mutated binding, scope or ordered effect.",
+    "Any reported successful edit lacks an independent staged check.",
+    "A scripted response or synthetic substituted answer is included as a live generation."
+  ],
+  "limits": "Pinned weak base model, three fixed cases, local model per-arm actual CPU argmax with no cache reuse. No production SGLang engine, throughput, KV residency or ordinary workspace publication claim.",
+  "preflight_amendment": {
+    "initial_formal_binding": "b26acdb7730d41590e38ba7d7e3534b59bbad841",
+    "reason": "The longest held-out prompt exceeded shared context preflight after adding one source-neutral suffix. A launch failed before producing a receipt. Earlier case forwards from that launch were not archived or used for selection. No outputs were inspected.",
+    "suffixes": [
+      "",
+      "Object only.\n",
+      "In order.\n"
+    ],
+    "maximum_prompt_ids": 157,
+    "policy": "Preflight every slot against the context before serving any actual requests. Keep the issued user edits, three slots, independent oracle, same comparison, and 144 request cap."
+  }
+}

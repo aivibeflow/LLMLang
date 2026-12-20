@@ -1,0 +1,155 @@
+{
+  "filtered_trace_followups": {
+    "pinned_fiber-filtered-restricted-37": {
+      "application_artifact_statuses": [
+        "unchecked",
+        "unchecked"
+      ],
+      "authoring_refusals": 32,
+      "build_refusals": 0,
+      "direct_z3_checks_observed": 0,
+      "extra_rust_runtime_suite_exits": 1,
+      "generated_application_exits": 2,
+      "maintenance_scenario_completed": false,
+      "primitive_assumptions": 35,
+      "proof_status_counts": {
+        "PARTIALLY_VERIFIED": 1
+      },
+      "publications": 3
+    }
+  },
+  "matched_full_trace_results": {
+    "local_semaphore": {
+      "application_artifact_statuses": [
+        "unchecked",
+        "unchecked"
+      ],
+      "authoring_refusals": 0,
+      "build_refusals": 1,
+      "completed_by_arm_and_seed": {
+        "managed": [
+          true,
+          true
+        ],
+        "restricted": [
+          true,
+          true
+        ]
+      },
+      "direct_z3_checks_observed": 0,
+      "extra_rust_runtime_suite_exits": 0,
+      "generated_application_exits": 2,
+      "maintenance_scenario_completed": true,
+      "primitive_assumptions": 16,
+      "proof_status_counts": {
+        "ASSUMPTIONS_RECORDED": 1
+      },
+      "publications": 4
+    },
+    "pinned_fiber": {
+      "application_artifact_statuses": [
+        "unchecked",
+        "unchecked"
+      ],
+      "authoring_refusals": 32,
+      "build_refusals": 0,
+      "completed_by_arm_and_seed": {
+        "managed": [
+          false,
+          false
+        ],
+        "restricted": [
+          false,
+          false
+        ]
+      },
+      "direct_z3_checks_observed": 0,
+      "extra_rust_runtime_suite_exits": 1,
+      "generated_application_exits": 2,
+      "maintenance_scenario_completed": false,
+      "primitive_assumptions": 35,
+      "proof_status_counts": {
+        "PARTIALLY_VERIFIED": 1
+      },
+      "publications": 3
+    },
+    "serialized_executor": {
+      "application_artifact_statuses": [
+        "unchecked",
+        "unchecked"
+      ],
+      "authoring_refusals": 0,
+      "build_refusals": 0,
+      "completed_by_arm_and_seed": {
+        "managed": [
+          true,
+          true
+        ],
+        "restricted": [
+          true,
+          true
+        ]
+      },
+      "direct_z3_checks_observed": 0,
+      "extra_rust_runtime_suite_exits": 0,
+      "generated_application_exits": 2,
+      "maintenance_scenario_completed": true,
+      "primitive_assumptions": 13,
+      "proof_status_counts": {
+        "ASSUMPTIONS_RECORDED": 1
+      },
+      "publications": 2
+    }
+  },
+  "run_count_full_trace": 12,
+  "source_derived_expected_diagnostics": {
+    "capacity_path": [
+      4294967295,
+      4294967294,
+      4294967295
+    ],
+    "closed_pair": [
+      13,
+      23
+    ],
+    "semaphore_pairs": [
+      [
+        null,
+        41
+      ],
+      [
+        null,
+        41
+      ],
+      [
+        7,
+        41
+      ]
+    ],
+    "serialized_executor": [
+      {
+        "events": 6,
+        "final_owner": 0,
+        "result_pair": [
+          null,
+          29
+        ]
+      },
+      {
+        "events": 6,
+        "final_owner": 0,
+        "result_pair": [
+          17,
+          29
+        ]
+      }
+    ]
+  },
+  "untraced_followup": {
+    "error": "TimeoutExpired",
+    "state": "failed",
+    "terminal_frame": "subprocess.py:2045",
+    "timed_out_tool": "rustc",
+    "timeout_s": 29.999981961998856
+  }
+}

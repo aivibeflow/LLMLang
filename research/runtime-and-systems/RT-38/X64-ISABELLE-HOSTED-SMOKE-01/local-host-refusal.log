@@ -1,0 +1,4 @@
+revision=f08ffbf8a0f25cd5a42cc6050168ca157196793e
+runner_os=local runner_arch=local
+image_manifest=sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc image_config=sha256:56809f7a384ef4164595061efd2899665ec5a57ada526dd8b0813b25eda70d77
+Cannot resolve the local Docker data filesystem: /home/dockerd/.local/share/docker

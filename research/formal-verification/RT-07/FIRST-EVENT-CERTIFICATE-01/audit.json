@@ -1,0 +1,226 @@
+{
+  "certificate_bytes": 66,
+  "independent_controls": {
+    "omit_whole_assertion": {
+      "current_digest_same_witness_bytes": "missing_assertion",
+      "recorded_prefix_retained": "missing_assertion",
+      "wire": "(declare-const yielded Bool)\n        ",
+      "z3": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "sat\n"
+      }
+    },
+    "out_of_range_index": {
+      "candidate_hex": "6435373238353330616239616366653464383438316136326666663463383961316138336138393031653661376130313966303564636163663730663166613800ff",
+      "disposition": "bad_assertion_index"
+    },
+    "truncated": {
+      "candidate_hex": "6435373238353330616239616366653464383438316136326666663463383961316138336138393031653661376130313966303564636163663730663166613800",
+      "disposition": "incomplete_payload"
+    },
+    "withhold_none_guard": {
+      "current_digest_same_witness_bytes": "true_selected_assertion",
+      "recorded_prefix_retained": "wrong_query_identity",
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and true (not (not yielded)))))",
+      "z3": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "sat\n"
+      }
+    },
+    "withhold_yield_guard": {
+      "current_digest_same_witness_bytes": "true_selected_assertion",
+      "recorded_prefix_retained": "wrong_query_identity",
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and true (not yielded)) (and (not yielded) (not (not yielded)))))",
+      "z3": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "sat\n"
+      }
+    },
+    "wrong_polarity": {
+      "current_digest_same_witness_bytes": "true_selected_assertion",
+      "recorded_prefix_retained": "wrong_query_identity",
+      "wire": "(declare-const yielded Bool)\n        (assert (not (or (and yielded (not yielded)) (and (not yielded) (not (not yielded))))))",
+      "z3": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "sat\n"
+      }
+    },
+    "wrong_prefix": {
+      "candidate_hex": "303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030303030300000",
+      "disposition": "wrong_query_identity"
+    },
+    "wrong_sort": {
+      "current_digest_same_witness_bytes": "unsupported_wire",
+      "recorded_prefix_retained": "unsupported_wire",
+      "wire": "(declare-const yielded Int)\n        (assert (or (and yielded (not yielded)) (and (not yielded) (not (not yielded)))))",
+      "z3": {
+        "exit": 1,
+        "stderr": "",
+        "stdout": "(error \"line 2 column 45: Sort mismatch at argument #1 for function (declare-fun not (Bool) Bool) supplied sort is Int\")\nsat\n"
+      }
+    }
+  },
+  "native_artifact_matches_within_mode": {
+    "reference": {
+      "O0": {
+        "archive_sha256": false,
+        "observer_sha256": false
+      },
+      "O3": {
+        "archive_sha256": false,
+        "observer_sha256": false
+      }
+    },
+    "rename": {
+      "O0": {
+        "archive_sha256": false,
+        "observer_sha256": false
+      },
+      "O3": {
+        "archive_sha256": false,
+        "observer_sha256": false
+      }
+    }
+  },
+  "ordinary_finite_model": {
+    "continue": {
+      "rows": [
+        {
+          "event": "continue",
+          "item": null,
+          "pulls_until_observed": 1,
+          "violation": false,
+          "yielded": false
+        },
+        {
+          "event": "continue",
+          "item": "unresolved",
+          "pulls_until_observed": 2,
+          "violation": true,
+          "yielded": true
+        }
+      ],
+      "z3": "sat"
+    },
+    "drop": {
+      "rows": [
+        {
+          "event": "drop",
+          "item": null,
+          "pulls_until_observed": 1,
+          "violation": false,
+          "yielded": false
+        },
+        {
+          "event": "drop",
+          "item": null,
+          "pulls_until_observed": 1,
+          "violation": true,
+          "yielded": true
+        }
+      ],
+      "z3": "sat"
+    },
+    "reference": {
+      "rows": [
+        {
+          "event": "return",
+          "item": null,
+          "pulls_until_observed": 1,
+          "violation": false,
+          "yielded": false
+        },
+        {
+          "event": "return",
+          "item": "first",
+          "pulls_until_observed": 1,
+          "violation": false,
+          "yielded": true
+        }
+      ],
+      "z3": "unsat"
+    },
+    "rename": {
+      "rows": [
+        {
+          "event": "return",
+          "item": null,
+          "pulls_until_observed": 1,
+          "violation": false,
+          "yielded": false
+        },
+        {
+          "event": "return",
+          "item": "first",
+          "pulls_until_observed": 1,
+          "violation": false,
+          "yielded": true
+        }
+      ],
+      "z3": "unsat"
+    }
+  },
+  "payload_hex": "643537323835333061623961636665346438343831613632666666346338396131613833613839303165366137613031396630356463616366373066316661380000",
+  "profiles": {
+    "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+    "criterion": "c2",
+    "maintained": [
+      {
+        "encoder": "draft/src/server/sequence_proof.rs",
+        "existing_reports": [
+          "r6"
+        ],
+        "format": "llmlang-bool-enumeration/v1",
+        "independent_evidence": [
+          "ZIP-BOOLEAN-CERTIFICATE-01",
+          "FIRST-EVENT-CERTIFICATE-01"
+        ],
+        "parser_and_checker": "draft/src/server/boolean_certificates.rs",
+        "replay": "draft/src/server/sequence_proof.rs",
+        "scope": "Exact propositional body-conformance sequence queries with separate generated violating assertion and no deferred framing or C-string providers on history lookup. Current evidence covers iterator zip and single first-event next.",
+        "transport": "draft/src/library/verification_certificate.rs"
+      },
+      {
+        "encoder": "draft/src/server/state_solver.rs",
+        "existing_reports": [
+          "r5",
+          "r8"
+        ],
+        "format": "alethe/carcara-qf-lia-v1",
+        "independent_evidence": [
+          "ALETHE-CONSTRUCTION-PREMISES-01",
+          "NESTED-CONSTRUCTION-CERTIFICATES-01",
+          "RT-33-VCG-STATE-CERTIFICATE-DEADLINE",
+          "RT-33-SMT-EXTERNAL-CERTIFICATE-CACHE"
+        ],
+        "option_and_replay": "draft/src/server/proof_certificates.rs",
+        "parser_and_checker": "Carcara 1.2.0 receives exact QF_LIA query and Alethe bytes under the regular strict check invocation; it must return valid",
+        "replay": "draft/src/server/proof_certificates.rs",
+        "scope": "Eligible nonstaged and nonobservational state-construction jobs. Context and query distinguish checked certificates from optional cvc5 generation and trusted Z3 results.",
+        "source_extractor": "draft/src/server/state_verification.rs",
+        "transport": "draft/src/library/verification_certificate.rs"
+      }
+    ],
+    "other_evidence": [
+      {
+        "existing_reports": [
+          "r1",
+          "r2",
+          "r3",
+          "r4",
+          "r7"
+        ],
+        "scope": "Detached CPC/Logos/Lean and assumption provenance"
+      },
+      {
+        "existing_reports": [],
+        "scope": "Detached LRAT proof and resource replay"
+      }
+    ],
+    "study": "certificate-source-correspondence"
+  }
+}

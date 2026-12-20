@@ -1,0 +1,22 @@
+{
+  "experiment": "POB-001-BOUNDED-SUM",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "14f6e8cc66663695412f4bf9ee700747faf860b4",
+  "candidate_server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "case": "cases/POB-001.json",
+  "question": "Does the maintained Toolchain accept and distinguish a complete length-sensitive sum claim for an exact bounded sequence traversal and its scalar carrier, and do the actual native bodies agree with the independent finite sum?",
+  "domain": "All 40 words of lengths 0..3 over -1,0,1. Pad to three ABI cells after the logical prefix. For each lengths 0..2, repeat with arbitrary in-alphabet padding to ensure the wrapper ignores it. Expect 108 total carrier inputs, 40 distinct logical lists. The drop-last fault differs from O1 on 26 logical lists and 54 carrier inputs.",
+  "variants": {
+    "typed_reference": "Complete checked length-bounded traversal of a slice of three supplied I64 cells",
+    "typed_drop_last": "Same read mechanism with its final logical element omitted",
+    "scalar_reference": "Explicit straight-line sum of the first n supplied values",
+    "scalar_drop_last": "Same carrier but omits its final logical term"
+  },
+  "ordinary": "Use unchanged ordinary authoring, verification and required publication with one exact subject per package. State the finite arithmetic sum through four independently spelled length cases over named carrier cells. Derive an actual slice view in the typed body and preserve its exact approved source and binding. If a stock exact typed obligation cannot be expressed or discharged, preserve the authoring or verification refusal as such, with emitted backend inputs where present. A scalar publication supplies no typed proof.",
+  "native": "Use O0 and O3 on one ordinary plain-contract artifact with exact same body bytes if required strong publication is unavailable for one or both typed subjects. Keep plain subjects separate. One artifact on disk at a time. Compare all native outputs to the independent oracle, including an honest empty case and out-of-range poison input only as normal authoring examples if needed. Check loaded symbol and exact artifact identity.",
+  "independent": "Construct length-bounded tuples by product and independently sum the logical prefix, counting in-range pairs and the first drop-last witness. Decode ordinary role records, gate outcomes and actually submitted solver inputs independently of source generation. Reproduce semantic results under two fixed Python hash seeds.",
+  "falsifiers": "Wrong reference output, an admitted full drop-last claim, a positive route missing its deliberate strong length conditions, a mismatch between exact body/provided/public binding, any read of padding contributing to the recorded sum, or any typed proof claim derived solely from the scalar or plain build.",
+  "limits": "Finite admitted input alphabet and length, unchanged Toolchain policy, no proof of arbitrary sequence sums or physical reads, no new verifier dependency.",
+  "amendment_after_initial_run": "The initial scalar authoring profiles rejected the final expression and never selected a proof backend. Retain exact initial templates and raw receipts. Retry the scalar endings with explicit return statements only, preserving all four predicates, all typed body bytes, and the same domain. Typed authoring refused both original exact candidates; repeat unchanged with both seeds."
+}

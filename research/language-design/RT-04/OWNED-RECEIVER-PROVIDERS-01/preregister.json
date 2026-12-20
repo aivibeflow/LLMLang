@@ -1,0 +1,17 @@
+{
+  "checkpoint": "f25984aa44fd6294f31c4b1700fb23e963d99f24",
+  "criterion": "type-provider-composition/c2",
+  "route": "ordinary Toolchain MCP structure, state contract, exact binding, verification, commit and native archive; independent Rust client",
+  "representations": ["flat fields", "nested cell"],
+  "providers": ["one phase write", "extra redundant phase read and write", "rewind control"],
+  "public_observations": ["typed owned Open and Settled records", "exclusive receiver advance", "phase in 0..1 and monotone on operation exit", "consume Open to construct Settled", "unchanged payload and admitted phase sequence"],
+  "planned_native_cases": "Both admitted providers for both representations, O0 and O3 independently, for eight positive native probes plus wrong-receiver and moved-owner type-check controls.",
+  "falsifiers": [
+    "Either admitted provider crosses the declared invariant or changes the independently predicted state sequence.",
+    "The projected state footprint loses the alternate provider's extra read or write.",
+    "The rewind admits publication despite a source-confirmed phase 1 to phase 0 violation.",
+    "A settled receiver type or previously moved owner passes the generated native type boundary.",
+    "Any unsupported or unexecuted representation is counted as complete."
+  ],
+  "limits": "Bounded plain move-only records, distinct state types and an explicit phase value. Ordered state footprints are separate from general effect-row inference. No live participant, cleanup failure, concurrency, inheritance, dynamic dispatch or arbitrary backend theorem."
+}

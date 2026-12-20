@@ -1,0 +1,7 @@
+{
+  "package": "ready_priority",
+  "helper_signature": "(word: U64) -> I64",
+  "helper_body": "{\n    let mut cursor = 64u64;\n    while cursor != 0u64 {\n        cursor = cursor - 1u64;\n        if ((word >> cursor) & 1u64) != 0u64 {\n            return cursor as I64;\n        }\n    }\n    -1i64\n}",
+  "entry_signature": "(summary: U64, hi: U64, mid_hi: U64, mid_lo: U64, lo: U64) -> I64",
+  "entry_body": "{\n    let mut expected = 0u64;\n    if lo != 0u64 { expected = expected + 1u64; }\n    if mid_lo != 0u64 { expected = expected + 2u64; }\n    if mid_hi != 0u64 { expected = expected + 4u64; }\n    if hi != 0u64 { expected = expected + 8u64; }\n    if summary != expected { return -2i64; }\n    if hi != 0u64 { return 192i64 + ready_priority::top_bit(hi); }\n    if mid_hi != 0u64 { return 128i64 + ready_priority::top_bit(mid_hi); }\n    if mid_lo != 0u64 { return 64i64 + ready_priority::top_bit(mid_lo); }\n    if lo != 0u64 { return ready_priority::top_bit(lo); }\n    -1i64\n}"
+}

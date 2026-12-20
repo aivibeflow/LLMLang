@@ -1,0 +1,532 @@
+{
+  "binding": {
+    "contract_ir_sha256": "420be1807542e1272a75cec7a62495404744fdada760547e5c6641991b426f4c",
+    "identities": {
+      "api": "a6a9b3a6a86ca3742f98d520e18b0a2046185cddaa406a9237c9d7121169e666",
+      "f": "0db2b863093c108dea875f3dd18261baa518f108cf21ef6c707aab7b2eb1cafb",
+      "goal": "056105b8dfeef7298d74e9aac74e862ca677d15f26a58794c94439f201b78df1"
+    },
+    "signature": "(premises: I64, conclusion: I64) -> I64",
+    "status": "VERIFIED",
+    "stored_content": "32e053776af2d194b8878462b77655b730d25347939e62c1707b2717da2170d3"
+  },
+  "binutils": {
+    "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+    "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+  },
+  "input_sha256": {
+    "lean-model": "08d2660a0ad867f626c2f9fd777ead6f2de2b0443767ac07083c41d1f626cc6b",
+    "native-source": "c23ddc3c87ed30009d4338ed0e13295703ccf2e273115b379a42635c9840e041",
+    "prior-checker": "c7d47258b4918e04b2979c805efba81b993552ab09b1b98fd17b10498e041b12",
+    "prior-receipt": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577",
+    "prior-runner": "60c63b63a3ec3f69a69882f64110c2822c738f0fec2f5a25ad015e7c0deb8f2b",
+    "reordered-proof": "f2bea74153642aed850fa5d96e9004fc0aa8efcffa8c3550941e9ef6d10b1ef9"
+  },
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "profiles": {
+    "O0": {
+      "accepted": 6561,
+      "certificate_replay": {
+        "deleted_hint": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "de02837f44b8586bba2c0fc577cb144260b45273efc901059276b4d20d69f461"
+        },
+        "extra_step_after_close": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "f0ef9db2bc33fbf4ca44d7787d8d10a4a176a3c7694c99f6948e67e14bdee567"
+        },
+        "four": {
+          "formula": "four",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 3,
+              "hints": [
+                3,
+                4
+              ],
+              "id": 5,
+              "intersection": 3
+            },
+            {
+              "accepted": 1,
+              "claim": 10,
+              "hints": [
+                5,
+                1
+              ],
+              "id": 6,
+              "intersection": 2
+            },
+            {
+              "accepted": 1,
+              "claim": 0,
+              "hints": [
+                6,
+                5,
+                2
+              ],
+              "id": 7,
+              "intersection": 0
+            }
+          ],
+          "outcome": "checked",
+          "proof_sha256": "5e40968c18e42f8af6ee4b6bd5057ef5cadd386c51b0572e8f90f55da74e1c1d"
+        },
+        "implication": {
+          "formula": "implication",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 204,
+              "hints": [
+                1,
+                2
+              ],
+              "id": 5,
+              "intersection": 136
+            },
+            {
+              "accepted": 1,
+              "claim": 240,
+              "hints": [
+                5,
+                3
+              ],
+              "id": 6,
+              "intersection": 192
+            },
+            {
+              "accepted": 1,
+              "claim": 0,
+              "hints": [
+                6,
+                4
+              ],
+              "id": 7,
+              "intersection": 0
+            }
+          ],
+          "outcome": "checked",
+          "proof_sha256": "0df5471b4b3f5c4d1e48c4490faaab749fdd0ca21259739b96cfa012e6eca650"
+        },
+        "malformed_terminator": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "malformed",
+          "proof_sha256": "a00b85a50344812b7241917ca0c7757ae2af7d34b279d57708fd088a1ca4d08b"
+        },
+        "missing_empty_ending": {
+          "formula": "four",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 3,
+              "hints": [
+                3,
+                4
+              ],
+              "id": 5,
+              "intersection": 3
+            },
+            {
+              "accepted": 1,
+              "claim": 10,
+              "hints": [
+                5,
+                1
+              ],
+              "id": 6,
+              "intersection": 2
+            }
+          ],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "6a97e4391731946af6e38c08bd6017fb20a13e37755789052c4ae2d136c50c4b"
+        },
+        "nonsequential_addition": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "59f9caff501fcfdb7ed2320656c7d658bba69b7063737232d54421b97c167cfd"
+        },
+        "order_only": {
+          "formula": "four",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 3,
+              "hints": [
+                3,
+                4
+              ],
+              "id": 5,
+              "intersection": 3
+            },
+            {
+              "accepted": 1,
+              "claim": 10,
+              "hints": [
+                5,
+                1
+              ],
+              "id": 6,
+              "intersection": 2
+            },
+            {
+              "accepted": 1,
+              "claim": 0,
+              "hints": [
+                2,
+                6,
+                5
+              ],
+              "id": 7,
+              "intersection": 0
+            }
+          ],
+          "outcome": "checked",
+          "proof_sha256": "f2bea74153642aed850fa5d96e9004fc0aa8efcffa8c3550941e9ef6d10b1ef9"
+        },
+        "out_of_scope_hint": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "e7c29e43bd64e881e15c13abaa4fc3cf31c2ffae4363ea85031ec9f7b3406241"
+        },
+        "oversize_text": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "text-profile-refused",
+          "proof_sha256": "2167ed44be7b731a917c3460491a234f0d5375dd5443455e648138c6e63f59e1"
+        },
+        "swapped_formula": {
+          "formula": "swapped",
+          "hint_checks": [
+            {
+              "accepted": 0,
+              "claim": 0,
+              "hints": [
+                1,
+                2
+              ],
+              "id": 3,
+              "intersection": 2
+            }
+          ],
+          "outcome": "checker-refused",
+          "proof_sha256": "2e9bf73f333fd3624376d1eb676ce8d6240ba39924936c22bc1a522bfb01b8cc"
+        },
+        "unit": {
+          "formula": "unit",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 0,
+              "hints": [
+                1,
+                2
+              ],
+              "id": 3,
+              "intersection": 0
+            }
+          ],
+          "outcome": "checked",
+          "proof_sha256": "2e9bf73f333fd3624376d1eb676ce8d6240ba39924936c22bc1a522bfb01b8cc"
+        },
+        "wrong_hints": {
+          "formula": "unit",
+          "hint_checks": [
+            {
+              "accepted": 0,
+              "claim": 0,
+              "hints": [
+                1,
+                1
+              ],
+              "id": 3,
+              "intersection": 2
+            }
+          ],
+          "outcome": "checker-refused",
+          "proof_sha256": "c5d45ac8a6de5e9154b1a35d7f307f8326fb404a19dd6f82f6ec8e63eaa8fced"
+        }
+      },
+      "elf": {
+        "bytes": 3559656,
+        "code_sha256": "b48e2e1b39238b400d617875dc2257666c354af1027279848c7a7a8912051b90",
+        "scratch_suffixes_normalized": 1,
+        "sha256_after_normalization": "f88e4ec93556a12920a6acb6ac88d9c946e883d36f5940c9e772629f5105e896"
+      },
+      "inputs": 65536,
+      "ordered_boolean_digest": "cae08ef84d52faab29ddeefa3008556728f9ef1028b8f60049b7b65710ce37ac"
+    },
+    "O3": {
+      "accepted": 6561,
+      "certificate_replay": {
+        "deleted_hint": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "de02837f44b8586bba2c0fc577cb144260b45273efc901059276b4d20d69f461"
+        },
+        "extra_step_after_close": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "f0ef9db2bc33fbf4ca44d7787d8d10a4a176a3c7694c99f6948e67e14bdee567"
+        },
+        "four": {
+          "formula": "four",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 3,
+              "hints": [
+                3,
+                4
+              ],
+              "id": 5,
+              "intersection": 3
+            },
+            {
+              "accepted": 1,
+              "claim": 10,
+              "hints": [
+                5,
+                1
+              ],
+              "id": 6,
+              "intersection": 2
+            },
+            {
+              "accepted": 1,
+              "claim": 0,
+              "hints": [
+                6,
+                5,
+                2
+              ],
+              "id": 7,
+              "intersection": 0
+            }
+          ],
+          "outcome": "checked",
+          "proof_sha256": "5e40968c18e42f8af6ee4b6bd5057ef5cadd386c51b0572e8f90f55da74e1c1d"
+        },
+        "implication": {
+          "formula": "implication",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 204,
+              "hints": [
+                1,
+                2
+              ],
+              "id": 5,
+              "intersection": 136
+            },
+            {
+              "accepted": 1,
+              "claim": 240,
+              "hints": [
+                5,
+                3
+              ],
+              "id": 6,
+              "intersection": 192
+            },
+            {
+              "accepted": 1,
+              "claim": 0,
+              "hints": [
+                6,
+                4
+              ],
+              "id": 7,
+              "intersection": 0
+            }
+          ],
+          "outcome": "checked",
+          "proof_sha256": "0df5471b4b3f5c4d1e48c4490faaab749fdd0ca21259739b96cfa012e6eca650"
+        },
+        "malformed_terminator": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "malformed",
+          "proof_sha256": "a00b85a50344812b7241917ca0c7757ae2af7d34b279d57708fd088a1ca4d08b"
+        },
+        "missing_empty_ending": {
+          "formula": "four",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 3,
+              "hints": [
+                3,
+                4
+              ],
+              "id": 5,
+              "intersection": 3
+            },
+            {
+              "accepted": 1,
+              "claim": 10,
+              "hints": [
+                5,
+                1
+              ],
+              "id": 6,
+              "intersection": 2
+            }
+          ],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "6a97e4391731946af6e38c08bd6017fb20a13e37755789052c4ae2d136c50c4b"
+        },
+        "nonsequential_addition": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "59f9caff501fcfdb7ed2320656c7d658bba69b7063737232d54421b97c167cfd"
+        },
+        "order_only": {
+          "formula": "four",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 3,
+              "hints": [
+                3,
+                4
+              ],
+              "id": 5,
+              "intersection": 3
+            },
+            {
+              "accepted": 1,
+              "claim": 10,
+              "hints": [
+                5,
+                1
+              ],
+              "id": 6,
+              "intersection": 2
+            },
+            {
+              "accepted": 1,
+              "claim": 0,
+              "hints": [
+                2,
+                6,
+                5
+              ],
+              "id": 7,
+              "intersection": 0
+            }
+          ],
+          "outcome": "checked",
+          "proof_sha256": "f2bea74153642aed850fa5d96e9004fc0aa8efcffa8c3550941e9ef6d10b1ef9"
+        },
+        "out_of_scope_hint": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "action-profile-refused",
+          "proof_sha256": "e7c29e43bd64e881e15c13abaa4fc3cf31c2ffae4363ea85031ec9f7b3406241"
+        },
+        "oversize_text": {
+          "formula": "unit",
+          "hint_checks": [],
+          "outcome": "text-profile-refused",
+          "proof_sha256": "2167ed44be7b731a917c3460491a234f0d5375dd5443455e648138c6e63f59e1"
+        },
+        "swapped_formula": {
+          "formula": "swapped",
+          "hint_checks": [
+            {
+              "accepted": 0,
+              "claim": 0,
+              "hints": [
+                1,
+                2
+              ],
+              "id": 3,
+              "intersection": 2
+            }
+          ],
+          "outcome": "checker-refused",
+          "proof_sha256": "2e9bf73f333fd3624376d1eb676ce8d6240ba39924936c22bc1a522bfb01b8cc"
+        },
+        "unit": {
+          "formula": "unit",
+          "hint_checks": [
+            {
+              "accepted": 1,
+              "claim": 0,
+              "hints": [
+                1,
+                2
+              ],
+              "id": 3,
+              "intersection": 0
+            }
+          ],
+          "outcome": "checked",
+          "proof_sha256": "2e9bf73f333fd3624376d1eb676ce8d6240ba39924936c22bc1a522bfb01b8cc"
+        },
+        "wrong_hints": {
+          "formula": "unit",
+          "hint_checks": [
+            {
+              "accepted": 0,
+              "claim": 0,
+              "hints": [
+                1,
+                1
+              ],
+              "id": 3,
+              "intersection": 2
+            }
+          ],
+          "outcome": "checker-refused",
+          "proof_sha256": "c5d45ac8a6de5e9154b1a35d7f307f8326fb404a19dd6f82f6ec8e63eaa8fced"
+        }
+      },
+      "elf": {
+        "bytes": 3550456,
+        "code_sha256": "f4e641800d43d7a76c276a8fc248eda5b8fdee9a70b04b62d77f856a18f48072",
+        "scratch_suffixes_normalized": 0,
+        "sha256_after_normalization": "9d9d63f561f9c3b418f3c9e31f44af75248e879af140729ec29e983812778aae"
+      },
+      "inputs": 65536,
+      "ordered_boolean_digest": "cae08ef84d52faab29ddeefa3008556728f9ef1028b8f60049b7b65710ce37ac"
+    }
+  },
+  "python": "3.12.14",
+  "remainder_control": {
+    "binding": {
+      "code": "ValidationFailed",
+      "message": "scalar body line 1, column 15: unsupported scalar operator"
+    },
+    "source": "{ if premises % 2 == 1 { if conclusion % 2 == 0 { return 0; } } return 1; }"
+  },
+  "revision": "1503de1957607137bdfb3ab724006845d3c5fdcd",
+  "standard_checker_reordered": "checker-refused",
+  "theorems": [
+    "'LRATMask.quotient_digit' depends on axioms: [propext, Quot.sound]",
+    "'LRATMask.clear_bit' depends on axioms: [propext, Quot.sound]",
+    "'LRATMask.exact' depends on axioms: [propext, Quot.sound]",
+    "'LRATMask.empty_clause' depends on axioms: [propext, Quot.sound]"
+  ],
+  "tools": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "verifier_tools": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

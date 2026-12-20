@@ -1,0 +1,8 @@
+{
+  "reference": {
+    "canonicalBody": "{ record::returned_field::Pair { advanced: (value as U16) + 1u16, preserved: stamp } }"
+  },
+  "wrong_preserved": {
+    "canonicalBody": "{ record::returned_field::Pair { advanced: (value as U16) + 1u16, preserved: 7u8 } }"
+  }
+}

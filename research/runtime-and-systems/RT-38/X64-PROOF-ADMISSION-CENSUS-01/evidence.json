@@ -1,0 +1,192 @@
+{
+  "inputs": {
+    "archive_sha256": "d29656d2ec54f3e148cd265af2088326e457de59bf32ee6cf038f080477046b6",
+    "controls": [
+      "nested-comment",
+      "quoted-term-and-document-cartouche",
+      "ML-cartouche",
+      "wrong-architecture",
+      "ambiguous-import",
+      "unavailable-import"
+    ],
+    "generated_x64_inputs": 72,
+    "git_tree_sha256": "589503d2cac724ce765f37f475602a0ba3b374fcc3d4c3cc6fa367d48f89f243",
+    "l4v": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+    "prior_receipt_sha256": "ae9273b0937ad9580635f7cbad7cc97c7b13dd8a7d35e08944789a10f121ae9c",
+    "python": "3.12.14"
+  },
+  "nearby_source_controls": {
+    "lib/Eisbach_Tools/Apply_Trace.thy": {
+      "git_blob": "13cb3cecc854ac4f5e6146e932fd3d415b6ce9d5",
+      "markers": [
+        {
+          "expression": "Thm.add_oracle",
+          "kind": "Thm.add_oracle",
+          "line": 51,
+          "syntax": "ML-cartouche"
+        }
+      ],
+      "reached": true
+    },
+    "proof/crefine/X64/Init_C.thy": {
+      "git_blob": "ef6cd4527f253a236b1bf4eb30480cc38428ce66",
+      "markers": [
+        {
+          "kind": "axiomatization",
+          "line": 17,
+          "syntax": "outer"
+        }
+      ],
+      "reached": true
+    },
+    "proof/refine/KernelInit_R.thy": {
+      "git_blob": "67f7fd28704023ab87655fc035baeaaba2e9dfac",
+      "markers": [
+        {
+          "kind": "axiomatization",
+          "line": 17,
+          "syntax": "outer"
+        },
+        {
+          "kind": "axiomatization",
+          "line": 24,
+          "syntax": "outer"
+        },
+        {
+          "kind": "axiomatization",
+          "line": 28,
+          "syntax": "outer"
+        },
+        {
+          "kind": "axiomatization",
+          "line": 32,
+          "syntax": "outer"
+        },
+        {
+          "kind": "axiomatization",
+          "line": 36,
+          "syntax": "outer"
+        },
+        {
+          "kind": "axiomatization",
+          "line": 40,
+          "syntax": "outer"
+        },
+        {
+          "kind": "axiomatization",
+          "line": 44,
+          "syntax": "outer"
+        }
+      ],
+      "reached": true
+    },
+    "tools/autocorres/Auto_Separation_Algebra.thy": {
+      "git_blob": "f3ceed8125dd00fd63511eb6effea0dbf4aa0f4a",
+      "markers": [
+        {
+          "expression": "Skip_Proof.cheat_tac",
+          "kind": "Skip_Proof",
+          "line": 391,
+          "syntax": "ML-cartouche"
+        },
+        {
+          "expression": "Skip_Proof.cheat_tac",
+          "kind": "Skip_Proof",
+          "line": 392,
+          "syntax": "ML-cartouche"
+        },
+        {
+          "expression": "Skip_Proof.cheat_tac",
+          "kind": "Skip_Proof",
+          "line": 393,
+          "syntax": "ML-cartouche"
+        },
+        {
+          "expression": "Skip_Proof.cheat_tac",
+          "kind": "Skip_Proof",
+          "line": 394,
+          "syntax": "ML-cartouche"
+        }
+      ],
+      "reached": false
+    },
+    "tools/autocorres/experiments/alloc-proof/Alloc_Simp.thy": {
+      "git_blob": "4c1729b0e8df7fc9a11d4f27765398e58f9e90c0",
+      "markers": [
+        {
+          "kind": "sorry",
+          "line": 109,
+          "syntax": "outer"
+        }
+      ],
+      "reached": false
+    }
+  },
+  "raw_receipts_sha256": {
+    "files.jsonl": "c99629b08f78ed98df2e2bdbc829d1020f431c347662edf014996ac4488d5f4f",
+    "ml-edges.jsonl": "b18545bc89b914855ef3662263789eaf8e349bcd867f3d4dfbc9f2dc61d22480",
+    "root-entries.jsonl": "5d317ba5a0f2128fab0b8e44f9b94a9f92220585816c0fa7afaeb929344cb381",
+    "theory-edges.jsonl": "fba07138c615864e57993987e23820e2f494b4b0ace095c3c122a7de139f2a33"
+  },
+  "summary": {
+    "active_root_entry_resolutions": {
+      "generated": 2,
+      "tracked": 168
+    },
+    "distinct_ml_edge_resolutions": {
+      "tracked": 86,
+      "unresolved": 3
+    },
+    "distinct_scanned_files": {
+      "generated/ROOT-direct": 2,
+      "generated/import-only": 69,
+      "tracked/ML-file": 86,
+      "tracked/ROOT-direct": 168,
+      "tracked/import-only": 385
+    },
+    "distinct_theory_source_edges": {
+      "external": 61,
+      "external-qualifier": 50,
+      "generated": 202,
+      "tracked": 1001,
+      "unresolved": 6
+    },
+    "external_session_names": [
+      "HOL",
+      "HOL-Eisbach",
+      "HOL-Library",
+      "HOL-Statespace"
+    ],
+    "inactive_root_entries": 10,
+    "marker_placement": {
+      "ML-file/Skip_Proof": 2,
+      "ML-file/quick_and_dirty": 2,
+      "ML-file/skip_proofs": 1,
+      "ROOT-direct/axiomatization": 2,
+      "ROOT-direct/oops": 37,
+      "import-only/Thm.add_oracle": 1,
+      "import-only/axiomatization": 11,
+      "import-only/oops": 28
+    },
+    "markers": {
+      "Skip_Proof": 2,
+      "Thm.add_oracle": 1,
+      "axiomatization": 13,
+      "oops": 65,
+      "quick_and_dirty": 2,
+      "skip_proofs": 1
+    },
+    "proof_sessions_executed": 0,
+    "root_declarations": 21,
+    "theory_edge_resolutions_by_session_context": {
+      "external": 620,
+      "external-qualifier": 673,
+      "generated": 1211,
+      "tracked": 6578,
+      "unresolved": 29
+    },
+    "unvisited_generated_x64_files": [
+      "spec/design/X64/ArchHook_H.thy"
+    ]
+  }
+}

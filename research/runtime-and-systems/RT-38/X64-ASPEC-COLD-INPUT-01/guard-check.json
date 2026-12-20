@@ -1,0 +1,21 @@
+{
+  "condition": {
+    "set": {
+      "exit": 0,
+      "intercepted": []
+    },
+    "unset": {
+      "exit": 0,
+      "intercepted": [
+        "getenv -b ISABELLE_OUTPUT"
+      ]
+    }
+  },
+  "l4v": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+  "prover_sessions_executed": 0,
+  "source": "misc/isa-common.mk",
+  "source_identity": {
+    "bytes": 1932,
+    "sha256": "3fdee437a504f60265fa4ca02fe4f9519036632ad7dc98a78077997f05addc66"
+  }
+}

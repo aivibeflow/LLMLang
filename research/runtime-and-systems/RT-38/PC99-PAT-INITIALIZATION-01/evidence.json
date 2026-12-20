@@ -1,0 +1,102 @@
+{
+  "fastpath-disabled": {
+    "formula": {
+      "canonical_keep_mask": "0xfffffff8f8f8f8f8",
+      "independent_basis_inputs": 66,
+      "raw_linked_and": "0xfffffff8f8fff8f8",
+      "raw_linked_or": "0x0000000100070406",
+      "rejected_controls": [
+        "wrong-slot-constant",
+        "wrong-preservation-bit"
+      ],
+      "replace_mask": "0x0000000707070707",
+      "set_bits": "0x0000000100070406"
+    },
+    "observations": {
+      "baseline": {
+        "branch_target": "0xffffffff8010bd82",
+        "changed": "0x0000000700000000",
+        "cpuid_leaf_1_edx": "0xbfebfbff",
+        "kernel_return": 1,
+        "new": "0x0007040100070406",
+        "old": "0x0007040600070406",
+        "reached_pat_reads": 2,
+        "reached_pat_writes": 1,
+        "rejected_controls": [
+          "wrong-loaded-site",
+          "wrong-leaf",
+          "wrong-feature",
+          "wrong-return",
+          "wrong-msr",
+          "different-read-snapshots",
+          "wrong-write-operand",
+          "wrong-observed-pat"
+        ],
+        "user_ring": 3
+      },
+      "pat-absent": {
+        "branch_target": "0xffffffff8010bdb8",
+        "cpuid_leaf_1_edx": "0xbfeafbff",
+        "kernel_return": 0,
+        "reached_pat_reads": 0,
+        "reached_pat_writes": 0,
+        "rejected_controls": [
+          "wrong-loaded-site",
+          "wrong-leaf",
+          "wrong-feature",
+          "wrong-return"
+        ]
+      }
+    }
+  },
+  "upstream-default": {
+    "formula": {
+      "canonical_keep_mask": "0xfffffff8f8f8f8f8",
+      "independent_basis_inputs": 66,
+      "raw_linked_and": "0xfffffff8f8fff8f8",
+      "raw_linked_or": "0x0000000100070406",
+      "rejected_controls": [
+        "wrong-slot-constant",
+        "wrong-preservation-bit"
+      ],
+      "replace_mask": "0x0000000707070707",
+      "set_bits": "0x0000000100070406"
+    },
+    "observations": {
+      "baseline": {
+        "branch_target": "0xffffffff8010bd82",
+        "changed": "0x0000000700000000",
+        "cpuid_leaf_1_edx": "0xbfebfbff",
+        "kernel_return": 1,
+        "new": "0x0007040100070406",
+        "old": "0x0007040600070406",
+        "reached_pat_reads": 2,
+        "reached_pat_writes": 1,
+        "rejected_controls": [
+          "wrong-loaded-site",
+          "wrong-leaf",
+          "wrong-feature",
+          "wrong-return",
+          "wrong-msr",
+          "different-read-snapshots",
+          "wrong-write-operand",
+          "wrong-observed-pat"
+        ],
+        "user_ring": 3
+      },
+      "pat-absent": {
+        "branch_target": "0xffffffff8010bdb8",
+        "cpuid_leaf_1_edx": "0xbfeafbff",
+        "kernel_return": 0,
+        "reached_pat_reads": 0,
+        "reached_pat_writes": 0,
+        "rejected_controls": [
+          "wrong-loaded-site",
+          "wrong-leaf",
+          "wrong-feature",
+          "wrong-return"
+        ]
+      }
+    }
+  }
+}

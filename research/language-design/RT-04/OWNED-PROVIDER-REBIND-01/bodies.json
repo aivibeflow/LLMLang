@@ -1,0 +1,23 @@
+{
+  "make_open": {
+    "canonicalBody": "{ record::@PACKAGE@::Open { @SENTINEL@ lower: 0i64, upper: 0i64, phase: 0i64 } }"
+  },
+  "make_settled": {
+    "canonicalBody": "{ record::@PACKAGE@::Settled { @SENTINEL@ lower: 1i64, upper: 1i64, phase: 1i64 } }"
+  },
+  "first": {
+    "canonicalBody": "{ self.upper = 2i64; }"
+  },
+  "second": {
+    "canonicalBody": "{ self.lower = 0i64; self.upper = 1i64; self.lower = self.upper; self.upper = 2i64; }"
+  },
+  "third": {
+    "canonicalBody": "{ self.upper = 2i64; self.lower = self.upper; }"
+  },
+  "drive": {
+    "canonicalBody": "{ self.lower = 0i64; call(\"@CALLEE@\", \"@CONTRACT@\", &mut *self); self.upper = 1i64; self.phase = 1i64; }"
+  },
+  "same_type_owner": {
+    "canonicalBody": "{ owner }"
+  }
+}

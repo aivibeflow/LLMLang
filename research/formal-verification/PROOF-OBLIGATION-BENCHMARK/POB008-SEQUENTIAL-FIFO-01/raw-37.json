@@ -1,0 +1,4221 @@
+{
+  "baseline": "615f369de38f4919b191ffd00b6828c0b21e1a6b",
+  "bodies": "3dd77f26dd9ef110b61f59d637c81ac807c29b536e2de1d8cfd953cb2f6f2600",
+  "checker": "7fa01a4e48c29753fbae886f7dc2ff17d7587b007de513c7ea025024ad035fb2",
+  "history_reference": [
+    {
+      "history": [],
+      "steps": []
+    },
+    {
+      "history": [
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 2
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 2
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 2
+        },
+        {
+          "queue": [],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 2
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 2
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 2
+        },
+        {
+          "queue": [],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        0,
+        2,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 3
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 3
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        0,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 3
+        },
+        {
+          "queue": [],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 3
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 3
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 3
+        },
+        {
+          "queue": [],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        0,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        },
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        },
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        0,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            0,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        0,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 2
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        1,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [
+            1,
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        },
+        {
+          "queue": [],
+          "reply": 3
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            0
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [
+            1
+          ],
+          "reply": 0
+        }
+      ]
+    },
+    {
+      "history": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "steps": [
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        },
+        {
+          "queue": [],
+          "reply": 1
+        }
+      ]
+    }
+  ],
+  "mutant_disagreeing_histories": [
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      1,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      1,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      1,
+      2
+    ],
+    [
+      0,
+      1,
+      2,
+      0
+    ],
+    [
+      0,
+      1,
+      2,
+      1
+    ],
+    [
+      0,
+      1,
+      2,
+      2
+    ],
+    [
+      1,
+      0,
+      0,
+      2
+    ],
+    [
+      1,
+      0,
+      1,
+      2
+    ],
+    [
+      1,
+      0,
+      2,
+      0
+    ],
+    [
+      1,
+      0,
+      2,
+      1
+    ],
+    [
+      1,
+      0,
+      2,
+      2
+    ],
+    [
+      1,
+      1,
+      0,
+      2
+    ],
+    [
+      2,
+      0,
+      1,
+      2
+    ],
+    [
+      2,
+      1,
+      0,
+      2
+    ]
+  ],
+  "profiles": {
+    "mutant": {
+      "proof": {
+        "body": "error",
+        "body_counterexamples": [
+          {
+            "arguments": {
+              "op": 2,
+              "q": 12
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 10
+            },
+            "status": "confirmed-source"
+          }
+        ],
+        "body_procedure": "body_function_badba128190848ebab793f6edc71b57d8d043083cd14d376bcdcfb8bb6cfe92e",
+        "domains": {
+          "provided": {
+            "arguments": {
+              "op": 0,
+              "q": 0
+            },
+            "status": "inhabited"
+          },
+          "public": {
+            "arguments": {
+              "op": 0,
+              "q": 0
+            },
+            "status": "inhabited"
+          }
+        },
+        "function": "function_badba128190848ebab793f6edc71b57d8d043083cd14d376bcdcfb8bb6cfe92e",
+        "impl_hash": "sha256:5da3a78725c65577850c4090dbe3fbce509b8dbdf4a9243e29574412bd0d74db",
+        "provided_contract_hash": "sha256:c270fee143f5a1a1f690a97f297e4c1b36c7ece91c08d91437191d141f59b489",
+        "public_contract_hash": "sha256:c270fee143f5a1a1f690a97f297e4c1b36c7ece91c08d91437191d141f59b489",
+        "refinement": "verified",
+        "refinement_procedure": "refinement_function_badba128190848ebab793f6edc71b57d8d043083cd14d376bcdcfb8bb6cfe92e"
+      },
+      "subject": {
+        "api": "0dfcbd60c4174198fb8620ae068c8157307e6714ff5f125ef945e8d5a20a540b",
+        "queue_step": "ef27b7eff44717d356368f91d98b0848956f7897f1bae4977ad7477a42f5aa68",
+        "table": "6e40df2d16be83c81ff2d6563d78fb48d23881b5f465cb49e56fb40f22a7bc95"
+      },
+      "wire_sha256": "4afe450be4d975561212f27af96f1e2def142e6cf312b6c1c11197cf76e634a8"
+    },
+    "reference": {
+      "O0": {
+        "artifact_status": "unchecked",
+        "elf_bytes": 3551560,
+        "elf_sha256": "baa8b6300dba532b020ad79d27f2421f1fe2fed651464768901a7554e55b239f",
+        "observation_sha256": "134c77aa94e8ec2886cf1b4c12bad85f1a424394f431804306a31024ec879260"
+      },
+      "O3": {
+        "artifact_status": "unchecked",
+        "elf_bytes": 3550456,
+        "elf_sha256": "d1bef18ad4d24df0580de3f6770569fbf59b7fadb2a24ddd4fac90efeb52f071",
+        "observation_sha256": "134c77aa94e8ec2886cf1b4c12bad85f1a424394f431804306a31024ec879260"
+      },
+      "proof": {
+        "body": "verified",
+        "body_procedure": "body_function_7f7196fa0754f6127e68e565e324856369e51b9f2596e58ec27c736237a6e3cb",
+        "domains": {
+          "provided": {
+            "arguments": {
+              "op": 0,
+              "q": 0
+            },
+            "status": "inhabited"
+          },
+          "public": {
+            "arguments": {
+              "op": 0,
+              "q": 0
+            },
+            "status": "inhabited"
+          }
+        },
+        "function": "function_7f7196fa0754f6127e68e565e324856369e51b9f2596e58ec27c736237a6e3cb",
+        "impl_hash": "sha256:59bcc6aadf5537ea875531566ee44bf152d91ffd6d2473076711edc78df02198",
+        "provided_contract_hash": "sha256:c270fee143f5a1a1f690a97f297e4c1b36c7ece91c08d91437191d141f59b489",
+        "public_contract_hash": "sha256:c270fee143f5a1a1f690a97f297e4c1b36c7ece91c08d91437191d141f59b489",
+        "refinement": "verified",
+        "refinement_procedure": "refinement_function_7f7196fa0754f6127e68e565e324856369e51b9f2596e58ec27c736237a6e3cb"
+      },
+      "subject": {
+        "api": "0dfcbd60c4174198fb8620ae068c8157307e6714ff5f125ef945e8d5a20a540b",
+        "queue_step": "58763d29d70cc93d051a787b47839d50cb6cbfd4efe0abb62bf5f4ec1041ae63",
+        "table": "6e40df2d16be83c81ff2d6563d78fb48d23881b5f465cb49e56fb40f22a7bc95"
+      },
+      "wire_sha256": "5dd64da7c47536e9fd2ea4af73ca5d97c3935e4f0a004c3a42085de717f7c797"
+    }
+  },
+  "protocol": "2ce72058ff54fdeae97f2e9d8449d21f87f9334ae2711956a4bdcffb63906811",
+  "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-008.json": "e3ec220633e07d1c657a13f027059b66b090f6b02db0eebdba201143f4103ef1",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "table": [
+    [
+      0,
+      0,
+      4
+    ],
+    [
+      0,
+      1,
+      8
+    ],
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      1,
+      0,
+      44
+    ],
+    [
+      1,
+      1,
+      84
+    ],
+    [
+      1,
+      2,
+      2
+    ],
+    [
+      2,
+      0,
+      48
+    ],
+    [
+      2,
+      1,
+      88
+    ],
+    [
+      2,
+      2,
+      3
+    ],
+    [
+      11,
+      0,
+      444
+    ],
+    [
+      11,
+      1,
+      844
+    ],
+    [
+      11,
+      2,
+      6
+    ],
+    [
+      21,
+      0,
+      484
+    ],
+    [
+      21,
+      1,
+      884
+    ],
+    [
+      21,
+      2,
+      10
+    ],
+    [
+      12,
+      0,
+      448
+    ],
+    [
+      12,
+      1,
+      848
+    ],
+    [
+      12,
+      2,
+      7
+    ],
+    [
+      22,
+      0,
+      488
+    ],
+    [
+      22,
+      1,
+      888
+    ],
+    [
+      22,
+      2,
+      11
+    ],
+    [
+      111,
+      0,
+      4444
+    ],
+    [
+      111,
+      1,
+      8444
+    ],
+    [
+      111,
+      2,
+      46
+    ],
+    [
+      211,
+      0,
+      4844
+    ],
+    [
+      211,
+      1,
+      8844
+    ],
+    [
+      211,
+      2,
+      86
+    ],
+    [
+      121,
+      0,
+      4484
+    ],
+    [
+      121,
+      1,
+      8484
+    ],
+    [
+      121,
+      2,
+      50
+    ],
+    [
+      221,
+      0,
+      4884
+    ],
+    [
+      221,
+      1,
+      8884
+    ],
+    [
+      221,
+      2,
+      90
+    ],
+    [
+      112,
+      0,
+      4448
+    ],
+    [
+      112,
+      1,
+      8448
+    ],
+    [
+      112,
+      2,
+      47
+    ],
+    [
+      212,
+      0,
+      4848
+    ],
+    [
+      212,
+      1,
+      8848
+    ],
+    [
+      212,
+      2,
+      87
+    ],
+    [
+      122,
+      0,
+      4488
+    ],
+    [
+      122,
+      1,
+      8488
+    ],
+    [
+      122,
+      2,
+      51
+    ],
+    [
+      222,
+      0,
+      4888
+    ],
+    [
+      222,
+      1,
+      8888
+    ],
+    [
+      222,
+      2,
+      91
+    ],
+    [
+      1111,
+      2,
+      446
+    ],
+    [
+      2111,
+      2,
+      846
+    ],
+    [
+      1211,
+      2,
+      486
+    ],
+    [
+      2211,
+      2,
+      886
+    ],
+    [
+      1121,
+      2,
+      450
+    ],
+    [
+      2121,
+      2,
+      850
+    ],
+    [
+      1221,
+      2,
+      490
+    ],
+    [
+      2221,
+      2,
+      890
+    ],
+    [
+      1112,
+      2,
+      447
+    ],
+    [
+      2112,
+      2,
+      847
+    ],
+    [
+      1212,
+      2,
+      487
+    ],
+    [
+      2212,
+      2,
+      887
+    ],
+    [
+      1122,
+      2,
+      451
+    ],
+    [
+      2122,
+      2,
+      851
+    ],
+    [
+      1222,
+      2,
+      491
+    ],
+    [
+      2222,
+      2,
+      891
+    ]
+  ],
+  "verifiers": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

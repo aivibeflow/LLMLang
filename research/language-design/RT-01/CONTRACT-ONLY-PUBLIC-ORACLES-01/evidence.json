@@ -1,0 +1,1169 @@
+{
+  "cohorts": {
+    "calculator": {
+      "calls": {
+        "*": {
+          "implementation": "4cacf0de7c23d67b4f43c467a12d255cb803c01afcb120feff7cae10e0184f62",
+          "required_contract": "72ae7df35a9442f5d743e49ed26a0f5c451eac876849af2a09fdc87ae2e12aaf",
+          "signature": "5de68d0e514c7846299f6cd8ec84d134f571cf13608cae4c40dfbb156eda1006"
+        },
+        "+": {
+          "implementation": "813ce46e06bb9a15e5cc464eca65bd4456bd99b40791ff99204f78b2e3c8b7c2",
+          "required_contract": "1bf68eca58a3500bc8086bc2789c7eab25ad102ab971e85fe28cac226a69bbbd",
+          "signature": "5de68d0e514c7846299f6cd8ec84d134f571cf13608cae4c40dfbb156eda1006"
+        },
+        "-": {
+          "implementation": "fc24b3eb8d8971c995ceabfd812b0bd689281fff33d79bcd510dc161b006f4fd",
+          "required_contract": "85beade45e38109ac496e801097ef106eb46ee4c677451c621f940591e03c9b0",
+          "signature": "5de68d0e514c7846299f6cd8ec84d134f571cf13608cae4c40dfbb156eda1006"
+        },
+        "/": {
+          "implementation": "887b517a1eb6a153e11339c608b41b738c021148257b8003ee59ec4311e83a85",
+          "required_contract": "4b007f41615113f1b9ccbeb2f62f320c5e9cd4a367b9b6b4b85c52fcc1eba8a4",
+          "signature": "5de68d0e514c7846299f6cd8ec84d134f571cf13608cae4c40dfbb156eda1006"
+        }
+      },
+      "counts": {
+        "helper_ArithmeticOverflow": 160,
+        "helper_DivisionByZero": 14,
+        "helper_Ok": 610,
+        "partitioned_observations": 32256,
+        "streams": 10752
+      },
+      "frozen_sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8",
+      "supplied_clauses": {
+        "C1": "unjustified digit cap",
+        "C2": "aligned",
+        "C3": "wrong negative rounding",
+        "C4": "unconstrained failure stdout",
+        "C5": "inherits incomplete output frame"
+      },
+      "witnesses": {
+        "C1_leading_zeros": {
+          "input": "00000000000000000000000000000000000000003 + 1",
+          "required": [
+            0,
+            "4\n",
+            ""
+          ]
+        },
+        "C3_floor": {
+          "input": "-27 / 4",
+          "required": [
+            0,
+            "-6\n",
+            ""
+          ],
+          "supplied": [
+            0,
+            "-7\n",
+            ""
+          ]
+        },
+        "C4_failure_stdout": {
+          "input": "1 / 0",
+          "permitted": [
+            1,
+            "unrelated text\n",
+            "division by zero\n"
+          ],
+          "required": [
+            1,
+            "",
+            "division by zero\n"
+          ]
+        }
+      }
+    },
+    "commit": {
+      "counts": {
+        "Conflict": 1158,
+        "Published": 6,
+        "Stale": 378,
+        "Unverified": 774,
+        "frozen_provider_snapshot_differences": 6
+      },
+      "supplied_clauses": {
+        "C1": "absent receipt excluded",
+        "C2": "aligned on admitted calls",
+        "C3": "revision and provider snapshot omitted",
+        "C4": "aligned",
+        "C5": "provider frame omitted",
+        "C6": "aligned"
+      },
+      "witnesses": {
+        "C1_absent": {
+          "expected": [
+            "Unverified",
+            [
+              [
+                "old",
+                "new"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                "old",
+                "new"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ],
+            1,
+            "new",
+            null
+          ],
+          "observed": "outside supplied domain"
+        },
+        "C3_revision_omitted": {
+          "expected": [
+            "Stale",
+            [
+              [
+                "old",
+                "new"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                "old",
+                "new"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ],
+            1,
+            "new",
+            [
+              1,
+              "new",
+              [
+                1,
+                "new"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              "Pass"
+            ]
+          ],
+          "observed": [
+            "Published",
+            [
+              [
+                "old",
+                "new",
+                "new"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ]
+          ]
+        },
+        "C5_provider_frame": {
+          "expected": [
+            "Published",
+            [
+              [
+                "old",
+                "new",
+                "new"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                "old",
+                "new"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ],
+            1,
+            "new",
+            [
+              1,
+              "new",
+              [
+                2,
+                "new"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              "Pass"
+            ]
+          ],
+          "observed": [
+            "Published",
+            [
+              [
+                "old",
+                "new",
+                "new"
+              ],
+              [
+                "new-binding",
+                "new-snapshot"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ]
+          ]
+        },
+        "provider_snapshot": {
+          "expected": [
+            "Stale",
+            [
+              [
+                "old"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                "old"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ],
+            0,
+            "old",
+            [
+              0,
+              "old",
+              [
+                1,
+                "candidate-A"
+              ],
+              [
+                "V",
+                "provider-old"
+              ],
+              "Pass"
+            ]
+          ],
+          "observed": [
+            "Published",
+            [
+              [
+                "old",
+                "candidate-A"
+              ],
+              [
+                "V",
+                "provider-current"
+              ],
+              [
+                [
+                  1,
+                  "candidate-A"
+                ],
+                [
+                  2,
+                  "new"
+                ]
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "ledger": {
+      "counts": {
+        "Conflict": 133500,
+        "Full": 49680,
+        "Insufficient": 145800,
+        "JournalFull": 12420,
+        "Posted": 31050,
+        "Replayed": 1500,
+        "SameAccount": 135000,
+        "WriteFailed": 31050,
+        "frozen_frame_failures": 8280
+      },
+      "observations": 540000,
+      "supplied_clauses": {
+        "C1": "restricts same account",
+        "C2": "omits amount",
+        "C3": "reverses priority",
+        "C4": "weak frame",
+        "C5": "weak outside balance and journal prefix"
+      },
+      "witnesses": {
+        "C1_same_account": {
+          "expected": [
+            "SameAccount",
+            [
+              [
+                4,
+                2,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                4,
+                2,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            ],
+            [
+              5,
+              1,
+              1,
+              1
+            ],
+            false
+          ],
+          "observed": "outside supplied domain"
+        },
+        "C2_changed_amount": {
+          "expected": [
+            "Conflict",
+            [
+              [
+                4,
+                2,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                4,
+                2,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            ],
+            [
+              0,
+              0,
+              1,
+              3
+            ],
+            false
+          ],
+          "observed": [
+            "Replayed",
+            [
+              [
+                4,
+                2,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            ]
+          ]
+        },
+        "C3_priority": {
+          "expected": [
+            "Insufficient",
+            [
+              [
+                0,
+                10,
+                0
+              ],
+              []
+            ]
+          ],
+          "input": [
+            [
+              [
+                0,
+                10,
+                0
+              ],
+              []
+            ],
+            [
+              5,
+              0,
+              1,
+              1
+            ],
+            false
+          ],
+          "observed": [
+            "Full",
+            [
+              [
+                0,
+                10,
+                0
+              ],
+              []
+            ]
+          ]
+        },
+        "C5_journal_prefix": {
+          "expected": [
+            "Posted",
+            [
+              [
+                3,
+                3,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  0,
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                4,
+                2,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            ],
+            [
+              5,
+              0,
+              1,
+              1
+            ],
+            false
+          ],
+          "observed": [
+            "Posted",
+            [
+              [
+                3,
+                3,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  9
+                ],
+                [
+                  5,
+                  0,
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ]
+        },
+        "C5_uninvolved_balance": {
+          "expected": [
+            "Posted",
+            [
+              [
+                3,
+                3,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  0,
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                4,
+                2,
+                9
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ]
+              ]
+            ],
+            [
+              5,
+              0,
+              1,
+              1
+            ],
+            false
+          ],
+          "observed": [
+            "Posted",
+            [
+              [
+                3,
+                3,
+                10
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  0,
+                  1,
+                  1
+                ]
+              ]
+            ]
+          ]
+        },
+        "frozen_frame": {
+          "expected": [
+            "WriteFailed",
+            [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            ],
+            [
+              2,
+              2,
+              0,
+              1
+            ],
+            true
+          ],
+          "observed": [
+            "WriteFailed",
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                [
+                  0,
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "lowering": {
+      "counts": {
+        "frozen_differences": 220284,
+        "observations": 1889536,
+        "programs": 7381
+      },
+      "supplied_clauses": {
+        "C1": "omits negative extreme",
+        "C2": "aligned on admitted domain",
+        "C3": "omits failures",
+        "C4": "loses order and failure prefix",
+        "C5": "requires unnecessary fusion"
+      },
+      "witnesses": {
+        "C1_minus_128": {
+          "expected": "admitted",
+          "input": [
+            [
+              "add",
+              -128
+            ]
+          ],
+          "observed": "excluded"
+        },
+        "C3_erased_failure": {
+          "expected": [
+            "Overflow",
+            null,
+            []
+          ],
+          "input": [
+            [
+              [
+                "add",
+                1
+              ],
+              [
+                "add",
+                -1
+              ]
+            ],
+            127
+          ],
+          "observed": [
+            "Ok",
+            127,
+            []
+          ]
+        },
+        "C4_same_multiset": {
+          "expected": [
+            "Ok",
+            7,
+            [
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                7
+              ]
+            ]
+          ],
+          "input": [
+            [
+              [
+                "emit",
+                0
+              ],
+              [
+                "emit",
+                1
+              ]
+            ],
+            7
+          ],
+          "observed": [
+            "Ok",
+            7,
+            [
+              [
+                1,
+                7
+              ],
+              [
+                0,
+                7
+              ]
+            ]
+          ]
+        },
+        "C5_legal_unfused": {
+          "expected": "either pass allowed",
+          "input": [
+            [
+              "add",
+              1
+            ],
+            [
+              "add",
+              2
+            ]
+          ],
+          "observed": "unfused forbidden"
+        },
+        "frozen_changed_failure": {
+          "expected": [
+            "Overflow",
+            null,
+            []
+          ],
+          "input": [
+            [
+              [
+                "add",
+                -128
+              ],
+              [
+                "add",
+                1
+              ]
+            ],
+            -1
+          ],
+          "observed": [
+            "Ok",
+            -128,
+            []
+          ]
+        }
+      }
+    },
+    "pricing": {
+      "direct": 80002,
+      "direct_only_witness": {
+        "expected": [
+          250,
+          "Member"
+        ],
+        "input": [
+          39999,
+          true
+        ],
+        "observed": [
+          250,
+          "Member"
+        ]
+      },
+      "direct_positive_ties": 12,
+      "quote_positive_ties": 46,
+      "quotes": 80040,
+      "strict_win_control": {
+        "expected": [
+          100,
+          "Store"
+        ],
+        "input": [
+          1100,
+          true
+        ],
+        "observed": [
+          100,
+          "Member"
+        ]
+      },
+      "supplied_clauses": {
+        "C1": "aligned",
+        "C2": "aligned",
+        "C3": "aligned",
+        "C4": "aligned"
+      }
+    },
+    "recovery": {
+      "counts": {
+        "calls_without_reply": 11664,
+        "checked_commands": 17496,
+        "durable_appends": 4680
+      },
+      "local_but_no_joint_order": {
+        "all_linearizations": [
+          {
+            "final": [
+              [
+                "a",
+                0,
+                "one"
+              ]
+            ],
+            "order": [
+              "a",
+              "b"
+            ],
+            "replies": {
+              "a": [
+                "Published",
+                1
+              ],
+              "b": [
+                "Conflict",
+                1
+              ]
+            }
+          },
+          {
+            "final": [
+              [
+                "b",
+                0,
+                "two"
+              ]
+            ],
+            "order": [
+              "b",
+              "a"
+            ],
+            "replies": {
+              "a": [
+                "Conflict",
+                1
+              ],
+              "b": [
+                "Published",
+                1
+              ]
+            }
+          }
+        ],
+        "both_claim": {
+          "a": [
+            "Published",
+            1
+          ],
+          "b": [
+            "Published",
+            1
+          ]
+        }
+      },
+      "replay_revision": [
+        [
+          "Published",
+          1
+        ],
+        [
+          [
+            "a",
+            0,
+            "one"
+          ],
+          [
+            "b",
+            1,
+            "two"
+          ]
+        ]
+      ],
+      "supplied_clauses": {
+        "C1": "aligned",
+        "C2": "replay revision weakened",
+        "C3": "aligned",
+        "C4": "aligned",
+        "C5": "separate existential witnesses replace a single joint witness"
+      }
+    },
+    "verification": {
+      "counts": {
+        "admissions": 8025,
+        "qualifying_eighth": 7,
+        "two_row_resolutions": 409600
+      },
+      "supplied_clauses": {
+        "C1": "aligned",
+        "C2": "wrong premise and certificate routes",
+        "C3": "wrong eligible set inherited",
+        "C4": "nonproved provider admitted"
+      },
+      "witnesses": {
+        "cross_path_certificate": {
+          "policy": [
+            "Proved",
+            0
+          ],
+          "row": [
+            {
+              "premises": "premise-0",
+              "query": "query-0",
+              "role": "caller"
+            },
+            "Proved",
+            "b",
+            true,
+            true
+          ],
+          "supplied_eligible": false
+        },
+        "failed_replay_at_current_path": {
+          "policy": [
+            "Unknown",
+            null
+          ],
+          "row": [
+            {
+              "premises": "premise-0",
+              "query": "query-0",
+              "role": "caller"
+            },
+            "Proved",
+            "a",
+            true,
+            false
+          ],
+          "supplied_eligible": true
+        },
+        "omitted_premise": {
+          "policy": [
+            "Unknown",
+            null
+          ],
+          "row": [
+            {
+              "premises": "premise-1",
+              "query": "query-0",
+              "role": "caller"
+            },
+            "Proved",
+            "a",
+            false,
+            false
+          ],
+          "supplied_eligible": true
+        },
+        "unknown_provider": {
+          "policy": false,
+          "supplied_admission": true
+        }
+      }
+    }
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/CONTRACT-ONLY.md": "333bf607f2870ceaefebac071702adae570838667fdf4bc490d2e1a5c25a47ed",
+    "agent-test-tasks/examples/T56-author-pricing.md": "b7f194d96406f75e71a1c1edf44d3a4fbb51a40ee6b393a66b9ce70b741cbe65",
+    "agent-test-tasks/examples/T57-audit-pricing.md": "81cc76c9822da61f158fe511cbd7fcb4a26e4157df788c51f0c526232dd89c6e",
+    "agent-test-tasks/examples/T58-author-ledger.md": "b7f19a0c39c8d8ab0637905a18ac993bb4d2c015b617a203a95c7cadb2beca92",
+    "agent-test-tasks/examples/T59-audit-ledger.md": "f09f98e732c8c52cecf5d6f2b96544920f153110a46e13e24d0a54fc8367b14c",
+    "agent-test-tasks/examples/T60-specify-checked-lowering.md": "26c2d6bba2c62bd1995f994dd177177a310b0cd00eb893b06edb2f3aa544ea2f",
+    "agent-test-tasks/examples/T61-audit-checked-lowering.md": "97b6333ff6295f6c0de33a8cf5df67c2335be5d8ba4c9d02c1f7317d669aea04",
+    "agent-test-tasks/examples/T62-specify-proof-reuse.md": "021c57bb91840876fb8cc5eb49b8656c6d9842c14ac885c9bc462943d34a6e1b",
+    "agent-test-tasks/examples/T63-audit-proof-reuse.md": "7a62f27a4f0267ec76b42a6526c04666393a657d55cb4edf7ab54b69daa1e268",
+    "agent-test-tasks/examples/T64-specify-workspace-commit.md": "f9fd6e44247391498abf469eb1e2cd9488a0a0a8ffb0ed42b863cc082d64b43e",
+    "agent-test-tasks/examples/T65-audit-workspace-commit.md": "d4aba9b027cd3d7dc6df3991d7028ba186c6422ea65462019e5c5656e5b5f03a",
+    "agent-test-tasks/examples/T66-specify-publication-recovery.md": "3548de3bcd095dc762d193192f13c83a7dd399f8f08b619cd3b6b11c9d0c8416",
+    "agent-test-tasks/examples/T67-audit-publication-recovery.md": "2354247cfd1a57a568f4722c7ec9eddc7cbcc13f551deb03e5f8946820eeb6e5",
+    "agent-test-tasks/examples/T68-author-calculator.md": "6d41e9f506ff9992d0ba436950ae56f9ad52555e5cd9f0fb116ae007b580a30c",
+    "agent-test-tasks/examples/T69-audit-calculator.md": "7abc7389b97710d51cf1487b8cb996a67ee553d78a44d4e403ff2c80b0bedfc5",
+    "agent-test-tasks/examples/projects/calculator.json": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8",
+    "agent-test-tasks/examples/projects/commit.py": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d",
+    "agent-test-tasks/examples/projects/ledger.py": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c",
+    "agent-test-tasks/examples/projects/lowering.py": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c",
+    "agent-test-tasks/examples/projects/pricing.py": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7",
+    "agent-test-tasks/examples/projects/recovery.py": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a",
+    "agent-test-tasks/examples/projects/verification.py": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e",
+    "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/calculator.py": "11cf9d0061b096b9dab115dadc65aa47436ef4cc8106a09f21b5648b3133df2c",
+    "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/check.py": "237e1f3b817a632e8088729ebbe966f23f5a4a9fc667d4ffe2f7c0a2f355d66d"
+  }
+}

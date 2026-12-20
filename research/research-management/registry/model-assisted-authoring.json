@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "sglang-generation-and-branching",
+      "goal": "Separate the effects of SGLang schema constraints and branching on the cost of verified edits.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md",
+        "r2": "research/language-design/RT-01/RT-01-SGLANG-REVISION-HANDOFF.md",
+        "r3": "research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md",
+        "r4": "research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "r5": "research/language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The frontend replay compares four arms with 18 scripted attempts each, tracking malformed replies, distinct candidates, stale edits, verification failures and publication.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The revision handoff checks schema acceptance, strict parsing and the effect of a revision change after issuing a request.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Run matched live comparisons on held-out staged edits. Vary schema constraints and branching separately at equal attempt budgets, check binding, scope and ordered effects, and report paired outcomes and total cost per accepted edit.",
+          "status": "open",
+          "evidence": [
+            "r5"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "The source comparison and independent scalar controls distinguish schema validity from contract acceptance and prompt prefix reuse from revision identity.",
+          "status": "met",
+          "evidence": [
+            "r3",
+            "r4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lmql-operation-constraints",
+      "goal": "Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md",
+        "r2": "research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "On a synthetic vocabulary the exact clause reduces refusals from 35 of 72 broad proposals to zero. A narrower clause excludes one of the two valid mixed-context operations.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Repeat the comparison on held-out staged edits with an independent operation roster per revision. Measure exclusions, Toolchain acceptance and cost with a pinned live model and tokenizer.",
+          "status": "open",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baml-client-parsing",
+      "goal": "Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md",
+        "r2": "research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md",
+        "r3": "research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Across 23 loopback cases, BAML parses 16 replies and the strict client parses six. The replay separates transport errors, normalization, parsing failures and three shared Toolchain controls.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Compare both clients on identical live replies for held-out staged edits. Track changes to binding, scope and effect order after normalization, independent acceptance and cost including retries.",
+          "status": "open",
+          "evidence": [
+            "r2",
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guidance-dependent-fields",
+      "goal": "Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md",
+        "r2": "research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md",
+        "r3": "research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Across 32 fixed preferences, whole and staged dependent grammars both eliminate 24 inconsistent replies. They use 96 and 160 local Mock logits calls respectively.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Compare whole and staged generation on held-out dependent edits. Measure actual model calls, inconsistent fields, independently verified edits and cost under matched live settings.",
+          "status": "open",
+          "evidence": [
+            "r2",
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outlines-typed-schemas",
+      "goal": "Check whether typed Outlines constraints and a handwritten schema admit the same edits.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md",
+        "r2": "research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Both routes agree on 350 scalar cases with a byte vocabulary. Each accepts 48 of 100 reader-valid cases and rejects all 250 invalid cases, including missing fields, extra fields and invalid enum choices.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Test both schema sources with a real tokenizer on held-out staged edits. Compare independent parsing, binding and scope checks, ordered effects and cost per accepted edit.",
+          "status": "open",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xgrammar-conformance",
+      "goal": "Measure XGrammar acceptance errors and the cost of enforcing reply constraints.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md",
+        "r2": "research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md",
+        "r3": "research/language-design/RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The byte-token matcher rejects 46 of 100 reader-valid scalar cases and accepts none of 250 invalid cases, including truncations and mutations.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The CPU study records 51 uncached compilations and per-token matching costs with and without mask construction.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Repeat conformance and timing checks on held-out staged edits with a production tokenizer. Measure the effect of constraints on independently accepted edits and total inference cost separately from matcher time.",
+          "status": "open",
+          "evidence": [
+            "r2",
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dspy-instruction-optimization",
+      "goal": "Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md",
+        "r2": "research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md",
+        "r3": "research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The scripted COPRO replay separates four development cases from eight evaluation cases. Both arms publish seven edits after at most one retry, with different first-pass counts and a case-level regression.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Optimize only on development tasks and compare the frozen selection with the original prompt on held-out live task families. Report first-pass and repaired success, individual regressions, paired uncertainty and costs including optimization.",
+          "status": "open",
+          "evidence": [
+            "r2",
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vllm-sglang-prefix-reuse",
+      "goal": "Compare vLLM and SGLang request latency, throughput and prefix reuse under matched serving conditions.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md",
+        "r2": "research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md",
+        "r3": "research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Eight loopback pairs check stream and cache accounting. Pinned cache routines cover 23,814 prefix cases and distinguish block-pool hits from request-level reuse.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The protocol identifies a shared grammar engine, reset limitations and the unavailable common live configuration.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Replay identical cold and warm traces with the same hardware, model, tokenizer, concurrency and decoding settings. Verify reset and cache telemetry and report time to first token, throughput, reuse and unsupported configurations.",
+          "status": "open",
+          "evidence": [
+            "r3"
+          ]
+        }
+      ]
+    }
+  ]
+}

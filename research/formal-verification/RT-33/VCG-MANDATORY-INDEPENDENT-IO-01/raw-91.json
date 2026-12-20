@@ -1,0 +1,296 @@
+{
+  "arch": "x86_64",
+  "baseline": "9048fc90632ccc58660bcb3f3eebf4dd26ed01c6",
+  "fixture_sources_sha256": {
+    "libc_fixtures.py": "7361df4a4334daf72e900b6401f27b92613d97e41750f4c407f548ab351764ab",
+    "libc_io_target.py": "6785b726a600c4717fb096d512d0339daa7812bbdf73501d162bd8b04007814f",
+    "mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "pthread_target.py": "6567a5c019378040593efb60581f75d9a2326be755526f2c7dc9b0acf0b1b746",
+    "shared_errno_target.py": "b384b60265110c17d8b64265ac1eac2855a3530f45707dbe7e7df3477b972d8d"
+  },
+  "maximum_sampled_scratch_bytes": 1755865,
+  "observations": {
+    "authored": {
+      "body_sha256": "407295855c961e58a221126a433545692f74afeb0e510beb3bc6937b8286f516",
+      "dependency_versions": {
+        "libc": "57",
+        "syscalls": "39"
+      },
+      "implementation": "afebe233aa7ba1093a0e3930850dc629b617d0b3982882cb058a0baad16cc42d",
+      "signature_hash": "d2b7b1e4cf2da8dd72357b07d33b41a272c5770015e917ac85fdcd25dd83827c"
+    },
+    "publication": {
+      "snapshot_id": "4e6175e63dc10710362e7c1dfe12bb3aad88d31d07cd876eb6897c04d99be102",
+      "verification_status": null
+    },
+    "reimport": {
+      "snapshot_id": "4e6175e63dc10710362e7c1dfe12bb3aad88d31d07cd876eb6897c04d99be102",
+      "verification_status": "unchecked"
+    },
+    "resolved_input_snapshots": {
+      "builtin": {
+        "snapshot_id": "a44a85c55f12b0ab0b431b43dde61b4515de940dee4115513e7398ed65e573e6",
+        "version": "1.3"
+      },
+      "catalog_builtin": {
+        "snapshot_id": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+        "version": "0.4.32"
+      },
+      "darwin_io": {
+        "snapshot_id": "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7",
+        "version": "0.3.0"
+      },
+      "libc": {
+        "snapshot_id": "4c0d06fdcc0202f36fe117f26aef2ebdf42a855deb9e7809123eccb73203acab",
+        "version": "57"
+      },
+      "stdlib": {
+        "snapshot_id": "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f",
+        "version": "0.9.42"
+      },
+      "syscalls": {
+        "snapshot_id": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
+        "version": "39"
+      }
+    },
+    "verification": {
+      "primitives": {
+        "builtin__libc_task_errno_slot": "ASSUMED",
+        "builtin__libc_thread_errno_slot": "ASSUMED",
+        "builtin__syscall": "ASSUMED",
+        "unsafe_source": "ASSUMED"
+      },
+      "report_keys": [
+        "checks",
+        "no_behavioral_obligations",
+        "pointer_origin_checks",
+        "primitive_boundaries",
+        "status",
+        "syscall_boundaries"
+      ],
+      "reported_direct_obligations": null,
+      "status": "PARTIALLY_VERIFIED",
+      "syscalls": {
+        "close": {
+          "number": 3,
+          "status": "ASSUMED"
+        },
+        "dup": {
+          "number": 32,
+          "status": "ASSUMED"
+        },
+        "dup3": {
+          "number": 292,
+          "status": "ASSUMED"
+        },
+        "fchmod": {
+          "number": 91,
+          "status": "ASSUMED"
+        },
+        "fsync": {
+          "number": 74,
+          "status": "ASSUMED"
+        },
+        "ftruncate": {
+          "number": 77,
+          "status": "ASSUMED"
+        },
+        "lseek": {
+          "number": 8,
+          "status": "ASSUMED"
+        },
+        "openat": {
+          "number": 257,
+          "status": "ASSUMED"
+        },
+        "pipe2": {
+          "number": 293,
+          "status": "ASSUMED"
+        },
+        "pread64": {
+          "number": 17,
+          "status": "ASSUMED"
+        },
+        "pwrite64": {
+          "number": 18,
+          "status": "ASSUMED"
+        },
+        "read": {
+          "number": 0,
+          "status": "ASSUMED"
+        },
+        "truncate": {
+          "number": 76,
+          "status": "ASSUMED"
+        },
+        "write": {
+          "number": 1,
+          "status": "ASSUMED"
+        }
+      }
+    }
+  },
+  "optimizations": {
+    "O0": {
+      "cases": [
+        {
+          "exit": 0,
+          "input_bytes": 3,
+          "input_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "stderr_hex": "",
+          "stdout_hex": "616263"
+        },
+        {
+          "exit": 38,
+          "input_bytes": 3,
+          "input_sha256": "b2bdab4230154046ad0b7dfa830a9260caa5bd6ae230e582a2244ab4bf0b4ca5",
+          "stderr_hex": "",
+          "stdout_hex": ""
+        },
+        {
+          "exit": 0,
+          "input_bytes": 4096,
+          "input_sha256": "73fbfd76aa2143de160edd509ff93771f44db16924bd51235f311f32aaf5fc42",
+          "stderr_hex": "",
+          "stdout_hex": "616263"
+        },
+        {
+          "exit": 38,
+          "input_bytes": 4096,
+          "input_sha256": "ee6fad42f7119a10bfd8b72ed4be3b5381205de15758e07d23a40699051ef8b5",
+          "stderr_hex": "",
+          "stdout_hex": ""
+        }
+      ],
+      "elf": {
+        "artifact_bytes": 21728,
+        "elf_sha256": "f0bb5bd6501a0cb16fc189870601271c46eeee6e5b84adcb5f0f5d1841c316fb",
+        "machine": 62,
+        "program_header_types": [
+          1,
+          1,
+          1,
+          1,
+          4,
+          1685382480,
+          1685382481,
+          1685382482
+        ],
+        "text_sha256": "262f2cd5a33c95371b6c0e8f2d47054c1fe0e713cd23f0d8ae6e4613dc04458e"
+      },
+      "request": {
+        "optimize": false,
+        "runtime_profile": "independent",
+        "snapshot_id": "4e6175e63dc10710362e7c1dfe12bb3aad88d31d07cd876eb6897c04d99be102",
+        "target": "linux-x86_64"
+      }
+    },
+    "O3": {
+      "cases": [
+        {
+          "exit": 0,
+          "input_bytes": 3,
+          "input_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "stderr_hex": "",
+          "stdout_hex": "616263"
+        },
+        {
+          "exit": 38,
+          "input_bytes": 3,
+          "input_sha256": "b2bdab4230154046ad0b7dfa830a9260caa5bd6ae230e582a2244ab4bf0b4ca5",
+          "stderr_hex": "",
+          "stdout_hex": ""
+        },
+        {
+          "exit": 0,
+          "input_bytes": 4096,
+          "input_sha256": "73fbfd76aa2143de160edd509ff93771f44db16924bd51235f311f32aaf5fc42",
+          "stderr_hex": "",
+          "stdout_hex": "616263"
+        },
+        {
+          "exit": 38,
+          "input_bytes": 4096,
+          "input_sha256": "ee6fad42f7119a10bfd8b72ed4be3b5381205de15758e07d23a40699051ef8b5",
+          "stderr_hex": "",
+          "stdout_hex": ""
+        }
+      ],
+      "elf": {
+        "artifact_bytes": 13376,
+        "elf_sha256": "379ba70f3cdfffe194292cca53760c8b3bdc634dc8d3b5814c704c24aa75185a",
+        "machine": 62,
+        "program_header_types": [
+          1,
+          1,
+          1,
+          1,
+          4,
+          1685382480,
+          1685382481,
+          1685382482
+        ],
+        "text_sha256": "b9a96922df64bcecbf28d7d7db522f4d2248c53ebb3abcac8f442194cf0fe60e"
+      },
+      "request": {
+        "optimize": true,
+        "runtime_profile": "independent",
+        "snapshot_id": "4e6175e63dc10710362e7c1dfe12bb3aad88d31d07cd876eb6897c04d99be102",
+        "target": "linux-x86_64"
+      }
+    }
+  },
+  "package_trees": {
+    "builtin": "90e8bac063793549390f11992d52f824e9c7506d",
+    "darwin_io": "0d222227795befa9fc7e64bd18a8dccd07f210c1",
+    "libc": "c70caacaa6849603e3cfb2b4137904ccd144c795",
+    "stdlib": "5eac422bb31ec17edcc3b74e21a038f3ab44184b",
+    "syscalls": "110aebe14271d6d690def41c1a92500fc2342d5d"
+  },
+  "profile": "maintained independent-libc subroute under managed tooling",
+  "python": "3.12.14",
+  "route": {
+    "current_workflows_sha256": {
+      ".github/workflows/ci-required.yml": "5cd508e53984f2efb2c1c2cf0549b55c7661d8b910dcc0ea6875da88d69cecaa",
+      ".github/workflows/llmlang-linux-syscalls.yml": "7c86e52b70d9ad6f5cb1ab4b748d132788ccee8160667a0b1d94a430e2cc10f0",
+      ".github/workflows/llmlang-server.yml": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c"
+    },
+    "io_selector": [
+      "check_libc_io",
+      "check_shared_errno"
+    ],
+    "managed_cohort": {
+      "abi": "llmlang-server / verification (abi)",
+      "authoring": "llmlang-server / verification (authoring)",
+      "io": "llmlang-server / verification (io)",
+      "linux_migrations": "llmlang-linux-syscalls / migrations",
+      "linux_packages": "llmlang-linux-syscalls / packages",
+      "linux_rust": "llmlang-linux-syscalls / rust",
+      "numeric": "llmlang-server / verification (numeric)",
+      "scheduling": "llmlang-server / verification (scheduling)"
+    },
+    "prior_coverage_receipt_sha256": "e2886d2784d7bf94d4cbff986c1c4cd4bd0b215d704d9ea16794c9b01b4017db",
+    "required_workflow_added_lines": [
+      "+      - name: Check research registry and plan evidence",
+      "+        env:",
+      "+          PR_BASE: ${{ github.event.pull_request.base.sha }}",
+      "+        run: python3 -B tools/check_research_registry.py --base \"$PR_BASE\"",
+      "+      - name: Exercise research registry controls",
+      "+        run: python3 -B -m unittest discover -s tools -p 'test_check_research_registry.py'"
+    ]
+  },
+  "server_build_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "support_sources_sha256": {
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/libc_errno_location.py": "2651719772ef0ce9d7370cf82afe13d8ba29e4e4f48f9c4ebec14dad9710863f",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+  },
+  "tool_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

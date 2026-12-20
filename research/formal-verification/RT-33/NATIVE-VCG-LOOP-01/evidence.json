@@ -1,0 +1,84 @@
+{
+  "archived_matcher_refusals": [
+    "missed_zero_guard",
+    "non_unit_decrement",
+    "offset_input",
+    "changed_order",
+    "different_observed_input"
+  ],
+  "axiom_reports": {
+    "Copy": [
+      "'outside' depends on axioms: [propext, Quot.sound]",
+      "'copied' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'access_frame' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'access_count' depends on axioms: [propext, Quot.sound]",
+      "'within_u64' depends on axioms: [propext, Quot.sound]",
+      "'shift_is_visible' depends on axioms: [propext]"
+    ],
+    "CopyCase": [
+      "'CopyLoopVC.initiation' depends on axioms: [propext, Quot.sound]",
+      "'CopyLoopVC.preservation' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CopyLoopVC.direct_frame' depends on axioms: [propext, Quot.sound]",
+      "'CopyLoopVC.direct_obligations' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CopyLoopVC.decrease' depends on axioms: [propext, Quot.sound]",
+      "'CopyLoopVC.terminating' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CopyLoopVC.operational_trace' depends on axioms: [propext]",
+      "'CopyLoopVC.reference_vcs' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CopyLoopVC.shifted_control' depends on axioms: [propext]",
+      "'CopyLoopVC.stutter_control' does not depend on any axioms",
+      "'CopyLoopVC.stutter_never_exits' does not depend on any axioms",
+      "'CopyLoopVC.blocked_control' depends on axioms: [propext, Quot.sound]"
+    ],
+    "Operational": [],
+    "Rules": [
+      "'NativeLoop.partial_correctness' does not depend on any axioms",
+      "'NativeLoop.trace_frame' depends on axioms: [propext, Quot.sound]",
+      "'NativeLoop.exits' does not depend on any axioms",
+      "'NativeLoop.no_infinite_descent' depends on axioms: [propext, Quot.sound]"
+    ],
+    "Subject": [
+      "'referenceTrace' depends on axioms: [propext, Quot.sound]",
+      "'referenceFrame' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'emptySubject' does not depend on any axioms",
+      "'explicitNonempty' depends on axioms: [propext]",
+      "'shiftedFrameFails' depends on axioms: [propext]",
+      "'OperationalCopy.final_cursors' depends on axioms: [propext, Quot.sound]",
+      "'OperationalCopy.bounded_step' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ]
+  },
+  "base_revision": "1751c96762252ae6f74bdc1bd838ae0cbd4e0b79",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "operational_receipt_sha256": "7b4a5af94e050681b8b787367e2fd18d2359b8d420350e16449364de46722363",
+  "python": "3.12.14",
+  "source_server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-33/NATIVE-VCG-LOOP-01/CopyCase.lean": "dd3f1bab21752b04645accd13b5e3c21e9a6e2de554a98503032d143a715fe48",
+    "research/formal-verification/RT-33/NATIVE-VCG-LOOP-01/Rules.lean": "2ee8df2638a2eb4bcbf165b78badccf1e3d1ab4be2b117ec93a9a970d5c8f984",
+    "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/Operational.lean": "bae4aef3acb49b977ac1cbfea30d359c27bd6c932ce2146e4f3992f8430f6953",
+    "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/Subject.lean": "4f1dc1ead84f29ce12692c714cb40f2616a542912be4510c2ad0a80bf75fee58",
+    "research/language-design/RT-01/T42-RANGE-COPY-QUALIFICATION-01/Copy.lean": "6028711260c5caaf3c6deca7be60b803db130ab5667c3053beb089c9ecb4ed1c"
+  },
+  "subjects": {
+    "reference": {
+      "body_sha256": "a408cb116a7035ef6b71335879017823ecc9a3dcaa46571663708a890cf95ec1",
+      "content_hash": "247a53196c871f2ccd4b142415ea2c46d23a37686f3942003e0415230e1e46e8",
+      "impl_hash": "bfb066d499bb9e37e46b9a60b1f406fa4eacf08d3fd47854a02e4392b289e848",
+      "language_version": "2.5.8.1.1",
+      "production_premise": "sha256:f1d576c975da4180528da6ed6b879d51e2fab2e38be6762c72cdadcfbb556029",
+      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "signature_hash": "fe00a9c23eec61dd6c86eee2e3f99784a58bb9ba0b98f281f40493fec95d8387",
+      "write_displacement": 0
+    },
+    "shifted": {
+      "body_sha256": "7a8c5c32eba1f805ad9beb4c0849fc5e67c58f0885a48d7df8d1bcaeff3090a3",
+      "content_hash": "c7ddb211d57b2132e0cee2190ee81ff1c610fa8d9d1d809334d1616829fc6b04",
+      "impl_hash": "f2019e2781c5311a6f630988e0565d1b44c35ff99541900644107185357cd197",
+      "language_version": "2.5.8.1.1",
+      "production_premise": "sha256:d78605931a9ab5ce604564f60a3c1fbe3ed906cfdf732b198039102bbdf20d87",
+      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "signature_hash": "fe00a9c23eec61dd6c86eee2e3f99784a58bb9ba0b98f281f40493fec95d8387",
+      "write_displacement": 1
+    }
+  }
+}

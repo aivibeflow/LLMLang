@@ -1,0 +1,18 @@
+{
+  "id": "RT37-ESP32-DMA-SDK-LINK-01",
+  "study": "firmware-target-replay/c3",
+  "baseline": "cb892961ffb18600f0ce3cfc7f08d733d96b3e1b",
+  "fixture": "research/runtime-and-systems/RT-37/MCU-DMA-REPLAY-01",
+  "question": "Can the exact existing ESP32 DevKitC v4 SPI DMA case compile and link under the pinned ESP-IDF release using the previously qualified Xtensa compiler, and does the resulting ELF place buffers wholly in internal DMA-accessible DRAM?",
+  "sdk": {"release": "v5.5.3", "commit": "2c211b236707889e8400c4dc5644dd5c4ee071e0", "repository": "https://github.com/espressif/esp-idf.git"},
+  "board": "ESP32-DevKitC V4 / original Xtensa LX6",
+  "criteria": [
+    "Acquire the named release's exact Git commit with exact pinned recursive source inputs and record the Python tooling requirements and resolved toolchain identities.",
+    "Run ordinary supported ESP-IDF CMake/Ninja application building for the existing case, keeping exact fixture bytes, target and declared configuration.",
+    "If the build succeeds, archive configuration and tool/input receipts and inspect complete ELF, map and flash file identities. Derive the DMA buffer symbol address, size, alignment and owning loadable segment independently.",
+    "If an input or environment check fails, preserve the exact phase, disposition and actionable rerun. A partial object is a different artifact from a linked SDK application."
+  ],
+  "falsifier": "SDK or gitlink mismatch, authoring changes to the case fixture, unsupported ordinary build, no linked loadable buffer region, unaligned or out-of-range buffer, or a duplicate build that cannot reproduce the scoped link relation.",
+  "limits": "Build qualification only, no physical flashing, peripheral transfer, timing, hardware calibration or automatic support for another chip. Migrate nothing into required CI.",
+  "resource_bounds": "Existing toolchain binaries, disposable private memory-backed scratch for SDK/build; bounded native build concurrency. Keep public inputs only."
+}

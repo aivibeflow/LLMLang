@@ -1,0 +1,3114 @@
+{
+  "native": {
+    "alternative": {
+      "O0": {
+        "digest": "6cf7144e54d3fb54b58c4a3591037cedb5ebddd8749eb3d5b1d460cb39f02818",
+        "samples": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "size": 4011024,
+        "verification_status": "unchecked"
+      },
+      "O3": {
+        "digest": "6bf64557fdcbc12b199f7d04e5dd7e2a72f9f40dd0973fad0c90d8c20e4068ef",
+        "samples": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "size": 3974424,
+        "verification_status": "unchecked"
+      }
+    },
+    "reference": {
+      "O0": {
+        "digest": "5f14f816790da8fb40ed4f99fbb1114473c9e5ae005184c30536c77c8f948df7",
+        "samples": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          6,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "size": 4010952,
+        "verification_status": "unchecked"
+      },
+      "O3": {
+        "digest": "7c6f418ce6d2eff80a57c3dce34033a3ec6fe65d61502faf48b378156d501603",
+        "samples": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "size": 3974432,
+        "verification_status": "unchecked"
+      }
+    },
+    "truthful_mutation": {
+      "O0": {
+        "digest": "a135832e25334b6e1baf276774311ae90e687539379a8944b510b12a18030dc7",
+        "samples": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "size": 4011024,
+        "verification_status": "unchecked"
+      },
+      "O3": {
+        "digest": "cbf672ffb5379ac1789f21726cc8dc7dc1f78155c1ed9338bbbbd1b73140d8f2",
+        "samples": [
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          6,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9,
+          9
+        ],
+        "size": 3974416,
+        "verification_status": "unchecked"
+      }
+    }
+  },
+  "primitive_snapshot": "ada8d809c0a9f1e616a29fd9a3d4803adb729b9fbca4cd52c671f6ff51324035",
+  "primitive_version": "1.2",
+  "proof": {
+    "alternative": {
+      "gate": "published",
+      "proof": {
+        "failures": [],
+        "ok": true,
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "85c4dd47152cf6fdcadedbb202bc736be12ea5668b684350533fe7a659749620",
+              "kind": "body_conformance",
+              "obligation_hash": "4d94908d55efd776aece8ede9085766f8386d22b8fdd5f2b96cf9bee28adb677",
+              "verification_context_hash": "0f7e3001f0caf084b19616908168bd6d8608f1082b3ec9172b81a82721321ee4"
+            },
+            "status": "PROVED_UNDER_ASSUMPTION"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "85c4dd47152cf6fdcadedbb202bc736be12ea5668b684350533fe7a659749620",
+              "kind": "public_refinement",
+              "obligation_hash": "bc268595198c8d1a9da4f016849336e756d7e8639a3bae6d07c91d3cdc6301fe",
+              "public_contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+              "verification_context_hash": "6ea08a12ff1d3a0c78356b7902fa42cf71bd5e7ad4c3ccbffab95f6971ee95cf"
+            },
+            "status": "PROVED_UNDER_ASSUMPTION"
+          }
+        ],
+        "sequence": [
+          {
+            "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "worker:0",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "fence",
+                    "name": "worker:1",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "parent:0",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "fence",
+                    "name": "parent:1",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "85c4dd47152cf6fdcadedbb202bc736be12ea5668b684350533fe7a659749620",
+            "kind": "body_conformance",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:a8c458c58214097f9c997692655d2f6a714ee88dab13d359756533c66c909d1c",
+                "implementation_hash": "531d3110fc11d6f6e2e3979cbc0355945ade4c7126f94704838c7c381f723e33",
+                "primitive": "builtin__atomic_fetch_add_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:9cdc97487891b85d02efca5d07f322e3be277b309015a275b82fa181ad699c92",
+                "implementation_hash": "d41150586cf5d8320c299c9ac8a1f9e0c387080c6a42974d053435748754de35",
+                "primitive": "builtin__atomic_fence",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "rules": [
+              {
+                "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+              }
+            ],
+            "status": "VERIFIED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "worker:0",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "fence",
+                    "name": "worker:1",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "parent:0",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "fence",
+                    "name": "parent:1",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "85c4dd47152cf6fdcadedbb202bc736be12ea5668b684350533fe7a659749620",
+            "interface_hash": "93ae70aa2c9fb4adf243ec80da156a788158692d00af4fdc64bbbf5f83a76eed",
+            "kind": "public_refinement",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:a8c458c58214097f9c997692655d2f6a714ee88dab13d359756533c66c909d1c",
+                "implementation_hash": "531d3110fc11d6f6e2e3979cbc0355945ade4c7126f94704838c7c381f723e33",
+                "primitive": "builtin__atomic_fetch_add_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:9cdc97487891b85d02efca5d07f322e3be277b309015a275b82fa181ad699c92",
+                "implementation_hash": "d41150586cf5d8320c299c9ac8a1f9e0c387080c6a42974d053435748754de35",
+                "primitive": "builtin__atomic_fence",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "rules": [
+              {
+                "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+              }
+            ],
+            "status": "VERIFIED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "status": "PARTIALLY_VERIFIED"
+      },
+      "subject": {
+        "body": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        builtin::atomic_fence(SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        builtin::atomic_fence(SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}",
+        "contract": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+        "implementation": "85c4dd47152cf6fdcadedbb202bc736be12ea5668b684350533fe7a659749620",
+        "interface": "93ae70aa2c9fb4adf243ec80da156a788158692d00af4fdc64bbbf5f83a76eed",
+        "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+        "rule": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+      }
+    },
+    "mutation": {
+      "gate": "VerificationFailed",
+      "proof": {
+        "failures": [
+          {
+            "contract": {
+              "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+              "contract_kind": "function",
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+                  "kind": "ensures",
+                  "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                  "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "provided",
+            "evidence": {
+              "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+              "execution": {
+                "locations": {
+                  "counter": 0
+                },
+                "result": {
+                  "left": {
+                    "left": {
+                      "constant": 4
+                    },
+                    "op": "multiply",
+                    "right": {
+                      "read": "worker:after"
+                    }
+                  },
+                  "op": "add",
+                  "right": {
+                    "read": "parent:after"
+                  }
+                },
+                "start_failure_result": -1,
+                "threads": [
+                  [
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "worker:before",
+                      "order": "seq_cst"
+                    },
+                    {
+                      "kind": "store",
+                      "location": "counter",
+                      "name": "worker:1",
+                      "order": "seq_cst",
+                      "value": {
+                        "add": 1,
+                        "read": "worker:before"
+                      }
+                    },
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "worker:after",
+                      "order": "seq_cst"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "parent:before",
+                      "order": "seq_cst"
+                    },
+                    {
+                      "kind": "store",
+                      "location": "counter",
+                      "name": "parent:1",
+                      "order": "seq_cst",
+                      "value": {
+                        "add": 1,
+                        "read": "parent:before"
+                      }
+                    },
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "parent:after",
+                      "order": "seq_cst"
+                    }
+                  ]
+                ]
+              },
+              "implementation_hash": "27fc040577a5041d51aef6b5162bbc25963aa674bad403e5376018fdff3a8a55",
+              "kind": "body_conformance",
+              "language_version": "2.5.8.1.1",
+              "model": "llmlang.adr-052.bounded.v1",
+              "possible_results": [
+                -1,
+                5,
+                6,
+                9,
+                10
+              ],
+              "primitive_assumptions": [
+                {
+                  "contract_hash": "sha256:07608600fd82f6650fb9d662f72abadd8791e4f2084d497873b2c592c5adc9bb",
+                  "implementation_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+                  "primitive": "builtin__atomic_store_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                  "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                  "primitive": "builtin__atomic_new_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                  "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                  "primitive": "builtin__thread_run_scoped_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                  "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                  "primitive": "builtin__atomic_load_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                }
+              ],
+              "result": 5,
+              "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf",
+              "rules": [
+                {
+                  "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                  "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+                }
+              ],
+              "status": "REJECTED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              },
+              "witness": {
+                "comparisons": [],
+                "hb": [
+                  [
+                    "init:counter",
+                    "parent:1"
+                  ],
+                  [
+                    "init:counter",
+                    "parent:after"
+                  ],
+                  [
+                    "init:counter",
+                    "parent:before"
+                  ],
+                  [
+                    "init:counter",
+                    "worker:1"
+                  ],
+                  [
+                    "init:counter",
+                    "worker:after"
+                  ],
+                  [
+                    "init:counter",
+                    "worker:before"
+                  ],
+                  [
+                    "parent:1",
+                    "parent:after"
+                  ],
+                  [
+                    "parent:before",
+                    "parent:1"
+                  ],
+                  [
+                    "parent:before",
+                    "parent:after"
+                  ],
+                  [
+                    "worker:1",
+                    "worker:after"
+                  ],
+                  [
+                    "worker:before",
+                    "worker:1"
+                  ],
+                  [
+                    "worker:before",
+                    "worker:after"
+                  ]
+                ],
+                "mo": [
+                  [
+                    "counter",
+                    [
+                      "init:counter",
+                      "worker:1",
+                      "parent:1"
+                    ]
+                  ]
+                ],
+                "observations": [
+                  [
+                    "worker:before",
+                    0
+                  ],
+                  [
+                    "worker:after",
+                    1
+                  ],
+                  [
+                    "parent:before",
+                    0
+                  ],
+                  [
+                    "parent:after",
+                    1
+                  ]
+                ],
+                "races": [],
+                "rf": [
+                  [
+                    "worker:before",
+                    "init:counter"
+                  ],
+                  [
+                    "worker:after",
+                    "worker:1"
+                  ],
+                  [
+                    "parent:before",
+                    "init:counter"
+                  ],
+                  [
+                    "parent:after",
+                    "parent:1"
+                  ]
+                ],
+                "sb": [
+                  [
+                    "parent:1",
+                    "parent:after"
+                  ],
+                  [
+                    "parent:before",
+                    "parent:1"
+                  ],
+                  [
+                    "parent:before",
+                    "parent:after"
+                  ],
+                  [
+                    "worker:1",
+                    "worker:after"
+                  ],
+                  [
+                    "worker:before",
+                    "worker:1"
+                  ],
+                  [
+                    "worker:before",
+                    "worker:after"
+                  ]
+                ],
+                "sc": [
+                  "parent:before",
+                  "worker:before",
+                  "worker:1",
+                  "worker:after",
+                  "parent:1",
+                  "parent:after"
+                ],
+                "sw": [
+                  [
+                    "parent:1",
+                    "parent:after"
+                  ],
+                  [
+                    "worker:1",
+                    "worker:after"
+                  ]
+                ]
+              }
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}",
+              "function_signature": {
+                "function_signature_content": "() -> I64",
+                "function_signature_hash": "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199",
+                "typed_signature": {
+                  "parameters": [],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199",
+              "impl_hash": "27fc040577a5041d51aef6b5162bbc25963aa674bad403e5376018fdff3a8a55",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+                "contract_kind": "function",
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+                    "kind": "ensures",
+                    "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                    "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0"
+            },
+            "kind": "concurrent-result-domain"
+          },
+          {
+            "contract": {
+              "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+              "contract_kind": "function",
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+                  "kind": "ensures",
+                  "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                  "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "public",
+            "evidence": {
+              "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+              "execution": {
+                "locations": {
+                  "counter": 0
+                },
+                "result": {
+                  "left": {
+                    "left": {
+                      "constant": 4
+                    },
+                    "op": "multiply",
+                    "right": {
+                      "read": "worker:after"
+                    }
+                  },
+                  "op": "add",
+                  "right": {
+                    "read": "parent:after"
+                  }
+                },
+                "start_failure_result": -1,
+                "threads": [
+                  [
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "worker:before",
+                      "order": "seq_cst"
+                    },
+                    {
+                      "kind": "store",
+                      "location": "counter",
+                      "name": "worker:1",
+                      "order": "seq_cst",
+                      "value": {
+                        "add": 1,
+                        "read": "worker:before"
+                      }
+                    },
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "worker:after",
+                      "order": "seq_cst"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "parent:before",
+                      "order": "seq_cst"
+                    },
+                    {
+                      "kind": "store",
+                      "location": "counter",
+                      "name": "parent:1",
+                      "order": "seq_cst",
+                      "value": {
+                        "add": 1,
+                        "read": "parent:before"
+                      }
+                    },
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "parent:after",
+                      "order": "seq_cst"
+                    }
+                  ]
+                ]
+              },
+              "implementation_hash": "27fc040577a5041d51aef6b5162bbc25963aa674bad403e5376018fdff3a8a55",
+              "interface_hash": "93ae70aa2c9fb4adf243ec80da156a788158692d00af4fdc64bbbf5f83a76eed",
+              "kind": "public_refinement",
+              "language_version": "2.5.8.1.1",
+              "model": "llmlang.adr-052.bounded.v1",
+              "possible_results": [
+                -1,
+                5,
+                6,
+                9,
+                10
+              ],
+              "primitive_assumptions": [
+                {
+                  "contract_hash": "sha256:07608600fd82f6650fb9d662f72abadd8791e4f2084d497873b2c592c5adc9bb",
+                  "implementation_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+                  "primitive": "builtin__atomic_store_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                  "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                  "primitive": "builtin__atomic_new_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                  "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                  "primitive": "builtin__thread_run_scoped_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                  "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                  "primitive": "builtin__atomic_load_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                }
+              ],
+              "result": 5,
+              "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf",
+              "rules": [
+                {
+                  "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                  "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+                }
+              ],
+              "status": "REJECTED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              },
+              "witness": {
+                "comparisons": [],
+                "hb": [
+                  [
+                    "init:counter",
+                    "parent:1"
+                  ],
+                  [
+                    "init:counter",
+                    "parent:after"
+                  ],
+                  [
+                    "init:counter",
+                    "parent:before"
+                  ],
+                  [
+                    "init:counter",
+                    "worker:1"
+                  ],
+                  [
+                    "init:counter",
+                    "worker:after"
+                  ],
+                  [
+                    "init:counter",
+                    "worker:before"
+                  ],
+                  [
+                    "parent:1",
+                    "parent:after"
+                  ],
+                  [
+                    "parent:before",
+                    "parent:1"
+                  ],
+                  [
+                    "parent:before",
+                    "parent:after"
+                  ],
+                  [
+                    "worker:1",
+                    "worker:after"
+                  ],
+                  [
+                    "worker:before",
+                    "worker:1"
+                  ],
+                  [
+                    "worker:before",
+                    "worker:after"
+                  ]
+                ],
+                "mo": [
+                  [
+                    "counter",
+                    [
+                      "init:counter",
+                      "worker:1",
+                      "parent:1"
+                    ]
+                  ]
+                ],
+                "observations": [
+                  [
+                    "worker:before",
+                    0
+                  ],
+                  [
+                    "worker:after",
+                    1
+                  ],
+                  [
+                    "parent:before",
+                    0
+                  ],
+                  [
+                    "parent:after",
+                    1
+                  ]
+                ],
+                "races": [],
+                "rf": [
+                  [
+                    "worker:before",
+                    "init:counter"
+                  ],
+                  [
+                    "worker:after",
+                    "worker:1"
+                  ],
+                  [
+                    "parent:before",
+                    "init:counter"
+                  ],
+                  [
+                    "parent:after",
+                    "parent:1"
+                  ]
+                ],
+                "sb": [
+                  [
+                    "parent:1",
+                    "parent:after"
+                  ],
+                  [
+                    "parent:before",
+                    "parent:1"
+                  ],
+                  [
+                    "parent:before",
+                    "parent:after"
+                  ],
+                  [
+                    "worker:1",
+                    "worker:after"
+                  ],
+                  [
+                    "worker:before",
+                    "worker:1"
+                  ],
+                  [
+                    "worker:before",
+                    "worker:after"
+                  ]
+                ],
+                "sc": [
+                  "parent:before",
+                  "worker:before",
+                  "worker:1",
+                  "worker:after",
+                  "parent:1",
+                  "parent:after"
+                ],
+                "sw": [
+                  [
+                    "parent:1",
+                    "parent:after"
+                  ],
+                  [
+                    "worker:1",
+                    "worker:after"
+                  ]
+                ]
+              }
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}",
+              "function_signature": {
+                "function_signature_content": "() -> I64",
+                "function_signature_hash": "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199",
+                "typed_signature": {
+                  "parameters": [],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199",
+              "impl_hash": "27fc040577a5041d51aef6b5162bbc25963aa674bad403e5376018fdff3a8a55",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+                "contract_kind": "function",
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+                    "kind": "ensures",
+                    "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                    "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0"
+            },
+            "kind": "concurrent-result-domain"
+          }
+        ],
+        "ok": false,
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "27fc040577a5041d51aef6b5162bbc25963aa674bad403e5376018fdff3a8a55",
+              "kind": "public_refinement",
+              "obligation_hash": "c7c63769662f29d5682a9904b894454f511bc060eadfcb8881855adf85945773",
+              "public_contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+              "verification_context_hash": "193282e2806be27c73fe3902709d560166deb2bd13f83d85c218f523fa0b1541"
+            },
+            "status": "REJECTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "27fc040577a5041d51aef6b5162bbc25963aa674bad403e5376018fdff3a8a55",
+              "kind": "body_conformance",
+              "obligation_hash": "f892f5548413fb7ba9fb04de5bf3baf6760200290f7b43eb5d88d47265f46406",
+              "verification_context_hash": "2b5e049d6f289675371e34807e86caa13fe51350426c7096ce74dc0e9f457204"
+            },
+            "status": "REJECTED"
+          }
+        ],
+        "sequence": [
+          {
+            "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "store",
+                    "location": "counter",
+                    "name": "worker:1",
+                    "order": "seq_cst",
+                    "value": {
+                      "add": 1,
+                      "read": "worker:before"
+                    }
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "store",
+                    "location": "counter",
+                    "name": "parent:1",
+                    "order": "seq_cst",
+                    "value": {
+                      "add": 1,
+                      "read": "parent:before"
+                    }
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "27fc040577a5041d51aef6b5162bbc25963aa674bad403e5376018fdff3a8a55",
+            "kind": "body_conformance",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              5,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:07608600fd82f6650fb9d662f72abadd8791e4f2084d497873b2c592c5adc9bb",
+                "implementation_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+                "primitive": "builtin__atomic_store_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "result": 5,
+            "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf",
+            "rules": [
+              {
+                "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+              }
+            ],
+            "status": "REJECTED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            },
+            "witness": {
+              "comparisons": [],
+              "hb": [
+                [
+                  "init:counter",
+                  "parent:1"
+                ],
+                [
+                  "init:counter",
+                  "parent:after"
+                ],
+                [
+                  "init:counter",
+                  "parent:before"
+                ],
+                [
+                  "init:counter",
+                  "worker:1"
+                ],
+                [
+                  "init:counter",
+                  "worker:after"
+                ],
+                [
+                  "init:counter",
+                  "worker:before"
+                ],
+                [
+                  "parent:1",
+                  "parent:after"
+                ],
+                [
+                  "parent:before",
+                  "parent:1"
+                ],
+                [
+                  "parent:before",
+                  "parent:after"
+                ],
+                [
+                  "worker:1",
+                  "worker:after"
+                ],
+                [
+                  "worker:before",
+                  "worker:1"
+                ],
+                [
+                  "worker:before",
+                  "worker:after"
+                ]
+              ],
+              "mo": [
+                [
+                  "counter",
+                  [
+                    "init:counter",
+                    "worker:1",
+                    "parent:1"
+                  ]
+                ]
+              ],
+              "observations": [
+                [
+                  "worker:before",
+                  0
+                ],
+                [
+                  "worker:after",
+                  1
+                ],
+                [
+                  "parent:before",
+                  0
+                ],
+                [
+                  "parent:after",
+                  1
+                ]
+              ],
+              "races": [],
+              "rf": [
+                [
+                  "worker:before",
+                  "init:counter"
+                ],
+                [
+                  "worker:after",
+                  "worker:1"
+                ],
+                [
+                  "parent:before",
+                  "init:counter"
+                ],
+                [
+                  "parent:after",
+                  "parent:1"
+                ]
+              ],
+              "sb": [
+                [
+                  "parent:1",
+                  "parent:after"
+                ],
+                [
+                  "parent:before",
+                  "parent:1"
+                ],
+                [
+                  "parent:before",
+                  "parent:after"
+                ],
+                [
+                  "worker:1",
+                  "worker:after"
+                ],
+                [
+                  "worker:before",
+                  "worker:1"
+                ],
+                [
+                  "worker:before",
+                  "worker:after"
+                ]
+              ],
+              "sc": [
+                "parent:before",
+                "worker:before",
+                "worker:1",
+                "worker:after",
+                "parent:1",
+                "parent:after"
+              ],
+              "sw": [
+                [
+                  "parent:1",
+                  "parent:after"
+                ],
+                [
+                  "worker:1",
+                  "worker:after"
+                ]
+              ]
+            }
+          },
+          {
+            "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "store",
+                    "location": "counter",
+                    "name": "worker:1",
+                    "order": "seq_cst",
+                    "value": {
+                      "add": 1,
+                      "read": "worker:before"
+                    }
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "store",
+                    "location": "counter",
+                    "name": "parent:1",
+                    "order": "seq_cst",
+                    "value": {
+                      "add": 1,
+                      "read": "parent:before"
+                    }
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "27fc040577a5041d51aef6b5162bbc25963aa674bad403e5376018fdff3a8a55",
+            "interface_hash": "93ae70aa2c9fb4adf243ec80da156a788158692d00af4fdc64bbbf5f83a76eed",
+            "kind": "public_refinement",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              5,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:07608600fd82f6650fb9d662f72abadd8791e4f2084d497873b2c592c5adc9bb",
+                "implementation_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+                "primitive": "builtin__atomic_store_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "result": 5,
+            "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf",
+            "rules": [
+              {
+                "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+              }
+            ],
+            "status": "REJECTED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            },
+            "witness": {
+              "comparisons": [],
+              "hb": [
+                [
+                  "init:counter",
+                  "parent:1"
+                ],
+                [
+                  "init:counter",
+                  "parent:after"
+                ],
+                [
+                  "init:counter",
+                  "parent:before"
+                ],
+                [
+                  "init:counter",
+                  "worker:1"
+                ],
+                [
+                  "init:counter",
+                  "worker:after"
+                ],
+                [
+                  "init:counter",
+                  "worker:before"
+                ],
+                [
+                  "parent:1",
+                  "parent:after"
+                ],
+                [
+                  "parent:before",
+                  "parent:1"
+                ],
+                [
+                  "parent:before",
+                  "parent:after"
+                ],
+                [
+                  "worker:1",
+                  "worker:after"
+                ],
+                [
+                  "worker:before",
+                  "worker:1"
+                ],
+                [
+                  "worker:before",
+                  "worker:after"
+                ]
+              ],
+              "mo": [
+                [
+                  "counter",
+                  [
+                    "init:counter",
+                    "worker:1",
+                    "parent:1"
+                  ]
+                ]
+              ],
+              "observations": [
+                [
+                  "worker:before",
+                  0
+                ],
+                [
+                  "worker:after",
+                  1
+                ],
+                [
+                  "parent:before",
+                  0
+                ],
+                [
+                  "parent:after",
+                  1
+                ]
+              ],
+              "races": [],
+              "rf": [
+                [
+                  "worker:before",
+                  "init:counter"
+                ],
+                [
+                  "worker:after",
+                  "worker:1"
+                ],
+                [
+                  "parent:before",
+                  "init:counter"
+                ],
+                [
+                  "parent:after",
+                  "parent:1"
+                ]
+              ],
+              "sb": [
+                [
+                  "parent:1",
+                  "parent:after"
+                ],
+                [
+                  "parent:before",
+                  "parent:1"
+                ],
+                [
+                  "parent:before",
+                  "parent:after"
+                ],
+                [
+                  "worker:1",
+                  "worker:after"
+                ],
+                [
+                  "worker:before",
+                  "worker:1"
+                ],
+                [
+                  "worker:before",
+                  "worker:after"
+                ]
+              ],
+              "sc": [
+                "parent:before",
+                "worker:before",
+                "worker:1",
+                "worker:after",
+                "parent:1",
+                "parent:after"
+              ],
+              "sw": [
+                [
+                  "parent:1",
+                  "parent:after"
+                ],
+                [
+                  "worker:1",
+                  "worker:after"
+                ]
+              ]
+            }
+          }
+        ],
+        "status": "REJECTED"
+      },
+      "subject": {
+        "body": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}",
+        "contract": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+        "implementation": "27fc040577a5041d51aef6b5162bbc25963aa674bad403e5376018fdff3a8a55",
+        "interface": "93ae70aa2c9fb4adf243ec80da156a788158692d00af4fdc64bbbf5f83a76eed",
+        "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+        "rule": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+      }
+    },
+    "no_start_failure": {
+      "gate": "VerificationFailed",
+      "proof": {
+        "failures": [
+          {
+            "contract": {
+              "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+              "contract_kind": "function",
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+                  "kind": "ensures",
+                  "predicate": "result == 6 or result == 9 or result == 10",
+                  "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "provided",
+            "evidence": {
+              "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+              "execution": {
+                "locations": {
+                  "counter": 0
+                },
+                "result": {
+                  "left": {
+                    "left": {
+                      "constant": 4
+                    },
+                    "op": "multiply",
+                    "right": {
+                      "read": "worker:after"
+                    }
+                  },
+                  "op": "add",
+                  "right": {
+                    "read": "parent:after"
+                  }
+                },
+                "start_failure_result": -1,
+                "threads": [
+                  [
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "worker:before",
+                      "order": "seq_cst"
+                    },
+                    {
+                      "kind": "fetch_add",
+                      "location": "counter",
+                      "name": "worker:1",
+                      "order": "seq_cst",
+                      "value": 1
+                    },
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "worker:after",
+                      "order": "seq_cst"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "parent:before",
+                      "order": "seq_cst"
+                    },
+                    {
+                      "kind": "fetch_add",
+                      "location": "counter",
+                      "name": "parent:1",
+                      "order": "seq_cst",
+                      "value": 1
+                    },
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "parent:after",
+                      "order": "seq_cst"
+                    }
+                  ]
+                ]
+              },
+              "implementation_hash": "5d95b618da045dad8c63ff779d521fc55825bd7ae6eed9a43650b3c23b0511d1",
+              "kind": "body_conformance",
+              "language_version": "2.5.8.1.1",
+              "model": "llmlang.adr-052.bounded.v1",
+              "possible_results": [
+                -1,
+                6,
+                9,
+                10
+              ],
+              "primitive_assumptions": [
+                {
+                  "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                  "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                  "primitive": "builtin__atomic_new_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                  "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                  "primitive": "builtin__thread_run_scoped_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:a8c458c58214097f9c997692655d2f6a714ee88dab13d359756533c66c909d1c",
+                  "implementation_hash": "531d3110fc11d6f6e2e3979cbc0355945ade4c7126f94704838c7c381f723e33",
+                  "primitive": "builtin__atomic_fetch_add_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                  "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                  "primitive": "builtin__atomic_load_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                }
+              ],
+              "result": -1,
+              "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325",
+              "rules": [
+                {
+                  "predicate": "result == 6 or result == 9 or result == 10",
+                  "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325"
+                }
+              ],
+              "status": "REJECTED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              },
+              "witness": {
+                "kind": "thread_start_failure"
+              }
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}",
+              "function_signature": {
+                "function_signature_content": "() -> I64",
+                "function_signature_hash": "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199",
+                "typed_signature": {
+                  "parameters": [],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199",
+              "impl_hash": "5d95b618da045dad8c63ff779d521fc55825bd7ae6eed9a43650b3c23b0511d1",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+                "contract_kind": "function",
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+                    "kind": "ensures",
+                    "predicate": "result == 6 or result == 9 or result == 10",
+                    "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44"
+            },
+            "kind": "concurrent-result-domain"
+          },
+          {
+            "contract": {
+              "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+              "contract_kind": "function",
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+                  "kind": "ensures",
+                  "predicate": "result == 6 or result == 9 or result == 10",
+                  "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "public",
+            "evidence": {
+              "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+              "execution": {
+                "locations": {
+                  "counter": 0
+                },
+                "result": {
+                  "left": {
+                    "left": {
+                      "constant": 4
+                    },
+                    "op": "multiply",
+                    "right": {
+                      "read": "worker:after"
+                    }
+                  },
+                  "op": "add",
+                  "right": {
+                    "read": "parent:after"
+                  }
+                },
+                "start_failure_result": -1,
+                "threads": [
+                  [
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "worker:before",
+                      "order": "seq_cst"
+                    },
+                    {
+                      "kind": "fetch_add",
+                      "location": "counter",
+                      "name": "worker:1",
+                      "order": "seq_cst",
+                      "value": 1
+                    },
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "worker:after",
+                      "order": "seq_cst"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "parent:before",
+                      "order": "seq_cst"
+                    },
+                    {
+                      "kind": "fetch_add",
+                      "location": "counter",
+                      "name": "parent:1",
+                      "order": "seq_cst",
+                      "value": 1
+                    },
+                    {
+                      "kind": "load",
+                      "location": "counter",
+                      "name": "parent:after",
+                      "order": "seq_cst"
+                    }
+                  ]
+                ]
+              },
+              "implementation_hash": "5d95b618da045dad8c63ff779d521fc55825bd7ae6eed9a43650b3c23b0511d1",
+              "interface_hash": "2d802addf1615799052cbf33600538639e421964ae25ce87fc52434818f857d0",
+              "kind": "public_refinement",
+              "language_version": "2.5.8.1.1",
+              "model": "llmlang.adr-052.bounded.v1",
+              "possible_results": [
+                -1,
+                6,
+                9,
+                10
+              ],
+              "primitive_assumptions": [
+                {
+                  "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                  "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                  "primitive": "builtin__atomic_new_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                  "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                  "primitive": "builtin__thread_run_scoped_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:a8c458c58214097f9c997692655d2f6a714ee88dab13d359756533c66c909d1c",
+                  "implementation_hash": "531d3110fc11d6f6e2e3979cbc0355945ade4c7126f94704838c7c381f723e33",
+                  "primitive": "builtin__atomic_fetch_add_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                },
+                {
+                  "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                  "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                  "primitive": "builtin__atomic_load_i64",
+                  "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+                }
+              ],
+              "result": -1,
+              "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325",
+              "rules": [
+                {
+                  "predicate": "result == 6 or result == 9 or result == 10",
+                  "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325"
+                }
+              ],
+              "status": "REJECTED",
+              "target": {
+                "arch": "x86_64",
+                "os": "linux"
+              },
+              "witness": {
+                "kind": "thread_start_failure"
+              }
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}",
+              "function_signature": {
+                "function_signature_content": "() -> I64",
+                "function_signature_hash": "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199",
+                "typed_signature": {
+                  "parameters": [],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199",
+              "impl_hash": "5d95b618da045dad8c63ff779d521fc55825bd7ae6eed9a43650b3c23b0511d1",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+                "contract_kind": "function",
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+                    "kind": "ensures",
+                    "predicate": "result == 6 or result == 9 or result == 10",
+                    "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44"
+            },
+            "kind": "concurrent-result-domain"
+          }
+        ],
+        "ok": false,
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "5d95b618da045dad8c63ff779d521fc55825bd7ae6eed9a43650b3c23b0511d1",
+              "kind": "public_refinement",
+              "obligation_hash": "e6ae145a947e4898684cb26c25e3e533b4f1ce19c2a7a81fd7822f0f30f1f6e8",
+              "public_contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+              "verification_context_hash": "093254515f83c8bf82830d16b0968b222d1d1f881fb6524a9b20052c227f8b9c"
+            },
+            "status": "REJECTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "5d95b618da045dad8c63ff779d521fc55825bd7ae6eed9a43650b3c23b0511d1",
+              "kind": "body_conformance",
+              "obligation_hash": "fdc4b85f8cbc455f353ff3956ec6b71ec1ebacef78a323a9996187d31e102a22",
+              "verification_context_hash": "3b7be6bdd184888262e53a03a79e9c498a476477d6037656a477f73da68c2924"
+            },
+            "status": "REJECTED"
+          }
+        ],
+        "sequence": [
+          {
+            "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "worker:1",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "parent:1",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "5d95b618da045dad8c63ff779d521fc55825bd7ae6eed9a43650b3c23b0511d1",
+            "kind": "body_conformance",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:a8c458c58214097f9c997692655d2f6a714ee88dab13d359756533c66c909d1c",
+                "implementation_hash": "531d3110fc11d6f6e2e3979cbc0355945ade4c7126f94704838c7c381f723e33",
+                "primitive": "builtin__atomic_fetch_add_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "result": -1,
+            "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325",
+            "rules": [
+              {
+                "predicate": "result == 6 or result == 9 or result == 10",
+                "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325"
+              }
+            ],
+            "status": "REJECTED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            },
+            "witness": {
+              "kind": "thread_start_failure"
+            }
+          },
+          {
+            "contract_hash": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "worker:1",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "parent:1",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "5d95b618da045dad8c63ff779d521fc55825bd7ae6eed9a43650b3c23b0511d1",
+            "interface_hash": "2d802addf1615799052cbf33600538639e421964ae25ce87fc52434818f857d0",
+            "kind": "public_refinement",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:a8c458c58214097f9c997692655d2f6a714ee88dab13d359756533c66c909d1c",
+                "implementation_hash": "531d3110fc11d6f6e2e3979cbc0355945ade4c7126f94704838c7c381f723e33",
+                "primitive": "builtin__atomic_fetch_add_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "result": -1,
+            "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325",
+            "rules": [
+              {
+                "predicate": "result == 6 or result == 9 or result == 10",
+                "rule_hash": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325"
+              }
+            ],
+            "status": "REJECTED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            },
+            "witness": {
+              "kind": "thread_start_failure"
+            }
+          }
+        ],
+        "status": "REJECTED"
+      },
+      "subject": {
+        "body": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}",
+        "contract": "ddd0bcc8d356a7a75d86e14154ea42c8cc0f121198d16691b56ff68282701f44",
+        "implementation": "5d95b618da045dad8c63ff779d521fc55825bd7ae6eed9a43650b3c23b0511d1",
+        "interface": "2d802addf1615799052cbf33600538639e421964ae25ce87fc52434818f857d0",
+        "predicate": "result == 6 or result == 9 or result == 10",
+        "rule": "984534eeeb5152dbcf8c0a39b83b2d274a8085cc7a08ab6536d915ca72b62325"
+      }
+    },
+    "reference": {
+      "gate": "published",
+      "proof": {
+        "failures": [],
+        "ok": true,
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "1d439234b4c73c447094f3070089d2a7d0f7e7f4ac977572f4ba4eff2a0ce181",
+              "kind": "body_conformance",
+              "obligation_hash": "bba76b0390e621d67d34b8737ff81a5069b8288eb6c3275260bbc6128f770b54",
+              "verification_context_hash": "77978c0fcbf23b6af6d2ad572e5d19625d919fdff2f46ba509a80a22fd51aa7f"
+            },
+            "status": "PROVED_UNDER_ASSUMPTION"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "1d439234b4c73c447094f3070089d2a7d0f7e7f4ac977572f4ba4eff2a0ce181",
+              "kind": "public_refinement",
+              "obligation_hash": "e50dd5f2d661c1fb18832debb3bbf3b2abdef444f244d164f7c890f8c80ca133",
+              "public_contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+              "verification_context_hash": "6df66c31921557f978d2ed74e94b5bed4677b190b094ccfb59d3d98603a98a3c"
+            },
+            "status": "PROVED_UNDER_ASSUMPTION"
+          }
+        ],
+        "sequence": [
+          {
+            "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "worker:1",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "parent:1",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "1d439234b4c73c447094f3070089d2a7d0f7e7f4ac977572f4ba4eff2a0ce181",
+            "kind": "body_conformance",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:a8c458c58214097f9c997692655d2f6a714ee88dab13d359756533c66c909d1c",
+                "implementation_hash": "531d3110fc11d6f6e2e3979cbc0355945ade4c7126f94704838c7c381f723e33",
+                "primitive": "builtin__atomic_fetch_add_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "rules": [
+              {
+                "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+              }
+            ],
+            "status": "VERIFIED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "contract_hash": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "worker:1",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "fetch_add",
+                    "location": "counter",
+                    "name": "parent:1",
+                    "order": "seq_cst",
+                    "value": 1
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "1d439234b4c73c447094f3070089d2a7d0f7e7f4ac977572f4ba4eff2a0ce181",
+            "interface_hash": "93ae70aa2c9fb4adf243ec80da156a788158692d00af4fdc64bbbf5f83a76eed",
+            "kind": "public_refinement",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:a8c458c58214097f9c997692655d2f6a714ee88dab13d359756533c66c909d1c",
+                "implementation_hash": "531d3110fc11d6f6e2e3979cbc0355945ade4c7126f94704838c7c381f723e33",
+                "primitive": "builtin__atomic_fetch_add_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "rules": [
+              {
+                "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+                "rule_hash": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+              }
+            ],
+            "status": "VERIFIED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "status": "PARTIALLY_VERIFIED"
+      },
+      "subject": {
+        "body": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}",
+        "contract": "1c1463d2940e3e74dcf78b35fc39d05a1ede7d1d0802355bbd1c9e9ca04c5cd0",
+        "implementation": "1d439234b4c73c447094f3070089d2a7d0f7e7f4ac977572f4ba4eff2a0ce181",
+        "interface": "93ae70aa2c9fb4adf243ec80da156a788158692d00af4fdc64bbbf5f83a76eed",
+        "predicate": "result == -1 or result == 6 or result == 9 or result == 10",
+        "rule": "707802ea6abfe52b1ba692d95c412853249df6541288776fa5bdff836318fbdf"
+      }
+    },
+    "truthful_mutation": {
+      "gate": "published",
+      "proof": {
+        "failures": [],
+        "ok": true,
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "8d060c17b194cfe8b383ae445bb2eeba5dc43b81ab0c17737f61d5db0c4c1ebc",
+              "kind": "body_conformance",
+              "obligation_hash": "5a75657c85240218f83ba59b1f4c161f439c694abb8e5cdc37f7fde9ad664cdf",
+              "verification_context_hash": "44ccee57beb08c03323864d7b1330b2861c4c87dc4dc99dd7976cc9fa6315a69"
+            },
+            "status": "PROVED_UNDER_ASSUMPTION"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "8d060c17b194cfe8b383ae445bb2eeba5dc43b81ab0c17737f61d5db0c4c1ebc",
+              "kind": "public_refinement",
+              "obligation_hash": "e6b389c452edbcbca8467a99756188bbfd590a663a23777979518ea568b18c24",
+              "public_contract_hash": "98d9ceaee36c4b2ca4a7110a03011f671eb6ab3bd971b5190037ea337d870e23",
+              "verification_context_hash": "acb5f78a338e16caf2abe24cedaa06508ad5ec6884618ab94ee9ec00bdbdfe55"
+            },
+            "status": "PROVED_UNDER_ASSUMPTION"
+          }
+        ],
+        "sequence": [
+          {
+            "contract_hash": "98d9ceaee36c4b2ca4a7110a03011f671eb6ab3bd971b5190037ea337d870e23",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "store",
+                    "location": "counter",
+                    "name": "worker:1",
+                    "order": "seq_cst",
+                    "value": {
+                      "add": 1,
+                      "read": "worker:before"
+                    }
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "store",
+                    "location": "counter",
+                    "name": "parent:1",
+                    "order": "seq_cst",
+                    "value": {
+                      "add": 1,
+                      "read": "parent:before"
+                    }
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "8d060c17b194cfe8b383ae445bb2eeba5dc43b81ab0c17737f61d5db0c4c1ebc",
+            "kind": "body_conformance",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              5,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:07608600fd82f6650fb9d662f72abadd8791e4f2084d497873b2c592c5adc9bb",
+                "implementation_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+                "primitive": "builtin__atomic_store_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "rules": [
+              {
+                "predicate": "result == -1 or result == 5 or result == 6 or result == 9 or result == 10",
+                "rule_hash": "0983bb813f9a116c7c38200a6f12e016b6006f0e7c8c164aae1e01154ade687f"
+              }
+            ],
+            "status": "VERIFIED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "contract_hash": "98d9ceaee36c4b2ca4a7110a03011f671eb6ab3bd971b5190037ea337d870e23",
+            "execution": {
+              "locations": {
+                "counter": 0
+              },
+              "result": {
+                "left": {
+                  "left": {
+                    "constant": 4
+                  },
+                  "op": "multiply",
+                  "right": {
+                    "read": "worker:after"
+                  }
+                },
+                "op": "add",
+                "right": {
+                  "read": "parent:after"
+                }
+              },
+              "start_failure_result": -1,
+              "threads": [
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "store",
+                    "location": "counter",
+                    "name": "worker:1",
+                    "order": "seq_cst",
+                    "value": {
+                      "add": 1,
+                      "read": "worker:before"
+                    }
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "worker:after",
+                    "order": "seq_cst"
+                  }
+                ],
+                [
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:before",
+                    "order": "seq_cst"
+                  },
+                  {
+                    "kind": "store",
+                    "location": "counter",
+                    "name": "parent:1",
+                    "order": "seq_cst",
+                    "value": {
+                      "add": 1,
+                      "read": "parent:before"
+                    }
+                  },
+                  {
+                    "kind": "load",
+                    "location": "counter",
+                    "name": "parent:after",
+                    "order": "seq_cst"
+                  }
+                ]
+              ]
+            },
+            "implementation_hash": "8d060c17b194cfe8b383ae445bb2eeba5dc43b81ab0c17737f61d5db0c4c1ebc",
+            "interface_hash": "dd07b096773e66be974ace89935f692744e272fc01e15f44931cdd9f37ff82a7",
+            "kind": "public_refinement",
+            "language_version": "2.5.8.1.1",
+            "model": "llmlang.adr-052.bounded.v1",
+            "possible_results": [
+              -1,
+              5,
+              6,
+              9,
+              10
+            ],
+            "primitive_assumptions": [
+              {
+                "contract_hash": "sha256:07608600fd82f6650fb9d662f72abadd8791e4f2084d497873b2c592c5adc9bb",
+                "implementation_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+                "primitive": "builtin__atomic_store_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+                "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "primitive": "builtin__atomic_new_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+                "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "primitive": "builtin__thread_run_scoped_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              },
+              {
+                "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+                "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "primitive": "builtin__atomic_load_i64",
+                "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+              }
+            ],
+            "rules": [
+              {
+                "predicate": "result == -1 or result == 5 or result == 6 or result == 9 or result == 10",
+                "rule_hash": "0983bb813f9a116c7c38200a6f12e016b6006f0e7c8c164aae1e01154ade687f"
+              }
+            ],
+            "status": "VERIFIED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "status": "PARTIALLY_VERIFIED"
+      },
+      "subject": {
+        "body": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}",
+        "contract": "98d9ceaee36c4b2ca4a7110a03011f671eb6ab3bd971b5190037ea337d870e23",
+        "implementation": "8d060c17b194cfe8b383ae445bb2eeba5dc43b81ab0c17737f61d5db0c4c1ebc",
+        "interface": "dd07b096773e66be974ace89935f692744e272fc01e15f44931cdd9f37ff82a7",
+        "predicate": "result == -1 or result == 5 or result == 6 or result == 9 or result == 10",
+        "rule": "0983bb813f9a116c7c38200a6f12e016b6006f0e7c8c164aae1e01154ade687f"
+      }
+    }
+  },
+  "sources": {
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-020.json": "e47e2a468a25781e92a58a94ddecfed8517cb1e6dc448870d776996e6d6f77f5"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  }
+}

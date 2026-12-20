@@ -1,0 +1,35 @@
+{
+  "id": "POB-003-BOUNDED-SORT",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "case": "cases/POB-003.json",
+  "case_sha256": "efdaafeb6f3b4d64d3711f8c407ef28bcfdefa261d52f50ec369a44fd3b9616c",
+  "baseline": "8f7706cee61229491b278cf917d22e83fbd6c400",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can ordinary admission distinguish correct sorted permutation from the original deduplication and an independent order fault, and what exact evidence reaches the backend for a typed real slice input versus a scalar carrier?",
+  "domain": "All 40 words of length 0..3 over -1,0,1, all 108 fixed-width carriers under arbitrary in-alphabet padding",
+  "result": "Base-4 packed length and three digits. The highest base-4 digit is length; the next three encode -1,0,1 as 1,2,3 and pads as 0.",
+  "variants": {
+    "reference": "Three-comparator ascending network on the logical prefix, preserving count and multiplicities.",
+    "deduplicate": "Same ascending network followed by duplicate removal. This is the original benchmark fault.",
+    "reverse": "Descending network preserves every input element. This isolates ordering from multiplicity."
+  },
+  "routes": {
+    "slice": "Use a real extent-n slice of a fixed I64 array in the body to feed the fixed sorting network. Submit the same complete finite contract under ordinary authoring and required publication. Preserve any precise authoring or proof-route status.",
+    "scalar": "Use the exact same encoding and full truth relation over the direct scalar cells. Compare ordinary scoped body-conformance and public-refinement outcomes. Archive submitted backend material, ordinary roles, identity and any source-confirmed witnesses.",
+    "native": "Check all 108 carrier inputs per body at O0 and O3. Use separate plain-contract native subjects to observe typed routes and rejected controls when not normally published under the full contract, and retain exact body equality across routes."
+  },
+  "independent": "Check ordered adjacency and input multiplicities separately after decoding. Enumerate mathematical candidates across admitted inputs and review exact emitted contract and selected bodies independently on that domain.",
+  "falsifiers": [
+    "Wrong reference order, multiplicity, empty result or padding sensitivity.",
+    "Admitted full claim for either seeded fault.",
+    "Any positive proof role unbound to its selected exact submitted predicate and scope.",
+    "Any slice-level proof statement based on the separate scalar or plain-contract route."
+  ],
+  "hash_seeds": [
+    37,
+    91
+  ],
+  "amendment": "Initial scalar source was refused at authoring for mutable local names. Retain its exact bodies and receipt. Use equivalent immutable comparison branches in both tiers, preserving the carrier, all predicates, fixtures, and orthogonal semantic faults. The typed bodies still read an actual extent-n I64 slice."
+}

@@ -1,0 +1,42 @@
+{
+  "archives": {
+    "37": "9cc82a45bef198820abc3d830c8e3548f4bd6158dddc5aea8ac2a994a3b2209f",
+    "91": "3849e89beee5f13fce1533c84ec8cb25783a26a64670a811a95f4aea6899f1c6",
+    "fresh_locked": "0b274267dafb58dd73fb68964844dacfaa630391de816e5b4cb1e2425e65ecb6"
+  },
+  "buffer_interval": {
+    "end_exclusive": 1073420212,
+    "start": 1073420140
+  },
+  "changed_elf_bytes": 13156,
+  "different_contents": [
+    "bootloader.bin",
+    "mcu_dma_replay.bin",
+    "mcu_dma_replay.elf"
+  ],
+  "dram_interval": {
+    "end_exclusive": 1073594880,
+    "start": 1073414144
+  },
+  "fresh_locked_scope_equal": true,
+  "load_changes": [
+    {
+      "address": 1061158944,
+      "changed_file_offsets": [
+        4212,
+        4214,
+        4215
+      ],
+      "time_strings": [
+        "05:11:32",
+        "05:12:47"
+      ]
+    }
+  ],
+  "same_contents": [
+    "flasher_args.json",
+    "mcu_dma_replay.map",
+    "partition-table.bin",
+    "sdkconfig"
+  ]
+}

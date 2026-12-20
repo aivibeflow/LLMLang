@@ -1,0 +1,4206 @@
+{
+  "baseline": "89e7408da8397622cb5f0d7f86d18ab2b4c87632",
+  "node": "v24.22.3",
+  "packages_sha256": {
+    "base64-js-1.5.1.tgz": "b1b7a945b52685269083425216d6597e33d97bf21699d656e92fdb3eb5210a85",
+    "js-tiktoken-1.0.21.tgz": "3b1f24b185565ca9a8d8f51466dfc4f99d67f1f05bc009258710ddb7a8d810fa"
+  },
+  "packets": [
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T01-line-total.md",
+          "role": "brief",
+          "sha256": "4efff3a66b6f51ac066f86047c35398d2d09d219e5cb8110fdc45707d36b3eeb"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T01",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1104,
+          "sha256": "57c680a312b91b5a3a3b0d5224d247745f95e0a5c9ca78875a9eaa48ae6c9190",
+          "tokens": {
+            "cl100k_base": 325,
+            "o200k_base": 328
+          }
+        },
+        "literal_text": {
+          "bytes": 1095,
+          "sha256": "f5d24d1435e0833677927d8a2231ce1b7d49962c4ba5bdc771072193583ca248",
+          "tokens": {
+            "cl100k_base": 317,
+            "o200k_base": 319
+          }
+        },
+        "pretty_json": {
+          "bytes": 1162,
+          "sha256": "7e59b748b6020197557d8211063495cb4a046d8b2ecb7948c0b065ab43d2b588",
+          "tokens": {
+            "cl100k_base": 351,
+            "o200k_base": 353
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T02-threshold-discount.md",
+          "role": "brief",
+          "sha256": "5100435dab0159b228361840025d6192b71f43b712acd1d69e48623f6c9391b6"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T02",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1137,
+          "sha256": "fdbfa654fd5a9248bdb7a7ebc7c742cf9c7f4e8ed4fb7074a267dea454131072",
+          "tokens": {
+            "cl100k_base": 338,
+            "o200k_base": 340
+          }
+        },
+        "literal_text": {
+          "bytes": 1126,
+          "sha256": "19c6e707966dec6d2b22bb046fead96fe8bb43ce50669e0049916141e2edc05c",
+          "tokens": {
+            "cl100k_base": 327,
+            "o200k_base": 328
+          }
+        },
+        "pretty_json": {
+          "bytes": 1195,
+          "sha256": "97f1cf490b6750d05b343d152ca2777d86ebeb4b3be4b9fa0e74b5f18861a190",
+          "tokens": {
+            "cl100k_base": 364,
+            "o200k_base": 365
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T03-extract-the-pricing-rule.md",
+          "role": "brief",
+          "sha256": "95e3e5a6427fa70dcbb0744d31b964a1d15c8690dbad67f1dd5b179b1d6e48f0"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T03",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1287,
+          "sha256": "8a14a78ae7d3ca78e5ec2efb7c04434289450d4560206240cfb091174242720e",
+          "tokens": {
+            "cl100k_base": 370,
+            "o200k_base": 372
+          }
+        },
+        "literal_text": {
+          "bytes": 1277,
+          "sha256": "d6e3b2fa1aea178d13cf14f6fcea2bc3d696785b704fab1f59dfb10807e1f2f8",
+          "tokens": {
+            "cl100k_base": 361,
+            "o200k_base": 362
+          }
+        },
+        "pretty_json": {
+          "bytes": 1345,
+          "sha256": "4980fde2e07703fd306ebab6f1903f6e374417c1df933147cff3735f09bc2ee5",
+          "tokens": {
+            "cl100k_base": 396,
+            "o200k_base": 397
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T04-capped-member-discount.md",
+          "role": "brief",
+          "sha256": "1d8ff75f3f7445305503c2fa93ad02d2ec06c9dc46b4e0cf6f33117dc3ec3bdd"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T04",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1452,
+          "sha256": "d10fd9b2041f3e3dccd4d5fbd7252d6049c4b7d465f68440df2122d5fff4addf",
+          "tokens": {
+            "cl100k_base": 422,
+            "o200k_base": 425
+          }
+        },
+        "literal_text": {
+          "bytes": 1442,
+          "sha256": "5cfdc2eca386f8d33ee6fe401054d85af8ffcb47e3ca5349abadcc4e453582a0",
+          "tokens": {
+            "cl100k_base": 413,
+            "o200k_base": 415
+          }
+        },
+        "pretty_json": {
+          "bytes": 1510,
+          "sha256": "6437940a9e1734910e72190ffed3649d3b21fdc5662e1e52a9f92684ff93545a",
+          "tokens": {
+            "cl100k_base": 448,
+            "o200k_base": 450
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T05-shared-pricing-package.md",
+          "role": "brief",
+          "sha256": "623fe2bfc608a86bd77e4b42768f71c34bf6ceda0af8cf1b9adb07fc6f9398c9"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T05",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1480,
+          "sha256": "9a518e8ae7ca530bf5691d0280113f0516f009804a2b5f20ed043541604c465f",
+          "tokens": {
+            "cl100k_base": 405,
+            "o200k_base": 410
+          }
+        },
+        "literal_text": {
+          "bytes": 1470,
+          "sha256": "ef9702dea8aa74b491c45c8024c27cea6a3a598292e4ea8640035565a7b74973",
+          "tokens": {
+            "cl100k_base": 397,
+            "o200k_base": 400
+          }
+        },
+        "pretty_json": {
+          "bytes": 1538,
+          "sha256": "935e10feceee4acc147664a50a4c06c21b1ca418e18497b896cdc71486b9298b",
+          "tokens": {
+            "cl100k_base": 431,
+            "o200k_base": 435
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T06-replace-the-pricing-provider.md",
+          "role": "brief",
+          "sha256": "c185a2d3bf584d0f9ee83dfeeb241340af58eae361cc65b2904ac8c9c8fd5787"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T06",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1926,
+          "sha256": "899ad398836496daf4095d541e036384cb33ba28144ac723fb92d0cf9261868d",
+          "tokens": {
+            "cl100k_base": 482,
+            "o200k_base": 486
+          }
+        },
+        "literal_text": {
+          "bytes": 1916,
+          "sha256": "daab52f336528ee6b76c3ffcf133613d14f098e005632fb7579fedf1829f3be1",
+          "tokens": {
+            "cl100k_base": 474,
+            "o200k_base": 476
+          }
+        },
+        "pretty_json": {
+          "bytes": 1984,
+          "sha256": "ac3169444a4bddcf6a56e010792bc6fe38b47884f636cff9d97d8ffd0b989030",
+          "tokens": {
+            "cl100k_base": 508,
+            "o200k_base": 511
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T07-stock-ledger.md",
+          "role": "brief",
+          "sha256": "64ad9f879858a152313221364678734fe35d74ce2351de505f3866ddd9d41214"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T07",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1452,
+          "sha256": "85803f398dee9afbf3c6ef7570ad7754a01107e0a00ca7fb5ca04a30dbbb3a20",
+          "tokens": {
+            "cl100k_base": 402,
+            "o200k_base": 403
+          }
+        },
+        "literal_text": {
+          "bytes": 1444,
+          "sha256": "12390ea1382a665377bee4f72e35bb334c9ae54903960d5d0bc3a33d2095ee72",
+          "tokens": {
+            "cl100k_base": 396,
+            "o200k_base": 396
+          }
+        },
+        "pretty_json": {
+          "bytes": 1510,
+          "sha256": "d1d29017d32a024a2916b0d662c891b766683718ef7d319f9e791783221c8525",
+          "tokens": {
+            "cl100k_base": 428,
+            "o200k_base": 428
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T08-order-lifecycle.md",
+          "role": "brief",
+          "sha256": "f66e3a361b813f04b7106434d1ada3402effbf690d2cc29f8c6422acc11f5911"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T08",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1869,
+          "sha256": "b25e45fcdc63f5d21f94b28b1b51ac889d8be93f216eb44028bea10932290c72",
+          "tokens": {
+            "cl100k_base": 509,
+            "o200k_base": 507
+          }
+        },
+        "literal_text": {
+          "bytes": 1859,
+          "sha256": "f2226c918797534cb05b17e9c2b0fa8814f0ab8b93dd07ec8058493024782aca",
+          "tokens": {
+            "cl100k_base": 501,
+            "o200k_base": 498
+          }
+        },
+        "pretty_json": {
+          "bytes": 1927,
+          "sha256": "5784419b6d0de6fad67effb9ec479026e79d68e1ce1c296db3b092ec8b0f5f38",
+          "tokens": {
+            "cl100k_base": 535,
+            "o200k_base": 532
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T09-idempotent-commands.md",
+          "role": "brief",
+          "sha256": "9e56219def944df508975b0ce984ec58079863edcec53cf3d0d99adb008f53ef"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T09",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1879,
+          "sha256": "6f3b7fe5251e8f34deb7ad49118dc3912d69f501cfb202d4cd490c943364e400",
+          "tokens": {
+            "cl100k_base": 463,
+            "o200k_base": 464
+          }
+        },
+        "literal_text": {
+          "bytes": 1871,
+          "sha256": "bec40ed8b81074965b256d72c719b74898f3802132d8b7a7df02b8be010d7e6b",
+          "tokens": {
+            "cl100k_base": 457,
+            "o200k_base": 457
+          }
+        },
+        "pretty_json": {
+          "bytes": 1937,
+          "sha256": "f886cc0217256399a3c72d12615495b75d9bfc125660da9deed643596ae12139",
+          "tokens": {
+            "cl100k_base": 489,
+            "o200k_base": 489
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T10-atomic-multi-item-holds.md",
+          "role": "brief",
+          "sha256": "6b596e2e02a80c61a0bd657adde5df1841012c8de9dfc3cbfbc0dd69093b1cd7"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T10",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1840,
+          "sha256": "72f77922d7542939ef39532fa973a0762a8e736c7aa754f85c04c6f00b4ad530",
+          "tokens": {
+            "cl100k_base": 493,
+            "o200k_base": 492
+          }
+        },
+        "literal_text": {
+          "bytes": 1830,
+          "sha256": "4955e44a491c79166106efad1c8dffa3b9ba5672251dbeed5d6d718ea1e80217",
+          "tokens": {
+            "cl100k_base": 485,
+            "o200k_base": 483
+          }
+        },
+        "pretty_json": {
+          "bytes": 1898,
+          "sha256": "e6593b3b18d03e295988435ae4b090290621b3f631b370635a4bfbfc14f5cbbd",
+          "tokens": {
+            "cl100k_base": 519,
+            "o200k_base": 517
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T11-expiring-reservations.md",
+          "role": "brief",
+          "sha256": "4c2defd0b40010f8641e14b65c8e4be2245410c5647eee71e8274ec674e4aab1"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T11",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2029,
+          "sha256": "db0f40ff9e7091e835a9617c4516f0b3b23b4abf100ae8964312a975919616ef",
+          "tokens": {
+            "cl100k_base": 517,
+            "o200k_base": 520
+          }
+        },
+        "literal_text": {
+          "bytes": 2021,
+          "sha256": "e1bde71076fde6d298b05ce3fb6bfdcba7c495136b9d897a26a1c14419c20250",
+          "tokens": {
+            "cl100k_base": 511,
+            "o200k_base": 513
+          }
+        },
+        "pretty_json": {
+          "bytes": 2087,
+          "sha256": "7e3ca6c4102c0afd33b6f93aa85d39cc6cebadeb95dc5054fcfc3efb66e682d7",
+          "tokens": {
+            "cl100k_base": 543,
+            "o200k_base": 545
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T12-crash-recovery.md",
+          "role": "brief",
+          "sha256": "e3829e2e371d72c41d8a2b5c6662ce0b870e17f05fa02458847ab1b0c50ed9a8"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T12",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1791,
+          "sha256": "cecd455495a8f371c40eb11a2295079d907f003a37b096d439dbf2c2944717c7",
+          "tokens": {
+            "cl100k_base": 437,
+            "o200k_base": 438
+          }
+        },
+        "literal_text": {
+          "bytes": 1783,
+          "sha256": "49a3cb8d24faf02e1f62d7e0bbcdc6a47c084c733b8a60d1b06a10e823e36de7",
+          "tokens": {
+            "cl100k_base": 431,
+            "o200k_base": 431
+          }
+        },
+        "pretty_json": {
+          "bytes": 1849,
+          "sha256": "b26fe1bffac3d6e70763359790c7561971599d68d5a8f59d0df8192c63153307",
+          "tokens": {
+            "cl100k_base": 463,
+            "o200k_base": 463
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T13-concurrent-reservations.md",
+          "role": "brief",
+          "sha256": "0da26a357060f8577ea7f7098210ab657a5b60dff7d3981395d1d191588646e8"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T13",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1696,
+          "sha256": "24aa0d2b4d80b66e91ada9f1ae143fec08aad1562921eaa5f1a97c4c5c6da6d9",
+          "tokens": {
+            "cl100k_base": 407,
+            "o200k_base": 410
+          }
+        },
+        "literal_text": {
+          "bytes": 1688,
+          "sha256": "f652e3efa8b5503ca6eade05770bd9abfdafedc1f98373dc23bbb375c24cb8cb",
+          "tokens": {
+            "cl100k_base": 400,
+            "o200k_base": 402
+          }
+        },
+        "pretty_json": {
+          "bytes": 1754,
+          "sha256": "a2af42fd96dff237bbab44f7e8c713bc970e01d98f3242d11671ac64557248c2",
+          "tokens": {
+            "cl100k_base": 433,
+            "o200k_base": 435
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T14-rolling-policy-change.md",
+          "role": "brief",
+          "sha256": "ecf7d196807c516dca97f819335737ee034714af98c472b3117963ff5a4e20b7"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T14",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2094,
+          "sha256": "629524da54a3a21db2d6e01ab98ce9408bfb112d8fb6fc6d6c59e1f783ad717c",
+          "tokens": {
+            "cl100k_base": 528,
+            "o200k_base": 525
+          }
+        },
+        "literal_text": {
+          "bytes": 2084,
+          "sha256": "9fcea0e9c90717fc9b4c163fe2cf3224bf87438957cc6d78a895e2b7755d3941",
+          "tokens": {
+            "cl100k_base": 520,
+            "o200k_base": 516
+          }
+        },
+        "pretty_json": {
+          "bytes": 2152,
+          "sha256": "15e7f23df1cc9ef2c256f9264290ce2f986b772c800bd3a519148ef1b3b0e464",
+          "tokens": {
+            "cl100k_base": 554,
+            "o200k_base": 550
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T15-promotion-combinations.md",
+          "role": "brief",
+          "sha256": "bafc3dfc819cdec69eefadaa482da33e054080a20f467d23c6cb88b1d4b4ce67"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T15",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1679,
+          "sha256": "5501bb0a159715676c8047baa4bb345138b899f129ce9c03872af2f93e8616fd",
+          "tokens": {
+            "cl100k_base": 471,
+            "o200k_base": 470
+          }
+        },
+        "literal_text": {
+          "bytes": 1663,
+          "sha256": "5fcbbbdf495b02cd941ac8ab25eb6d1b5c692fb116ae38df2ec39d6084729ebb",
+          "tokens": {
+            "cl100k_base": 457,
+            "o200k_base": 455
+          }
+        },
+        "pretty_json": {
+          "bytes": 1737,
+          "sha256": "dd631209b0313abc0989bfe20eb0c17719aaaae61b51ba4417ea0bf4b51eec67",
+          "tokens": {
+            "cl100k_base": 497,
+            "o200k_base": 495
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T16-partial-refunds.md",
+          "role": "brief",
+          "sha256": "00a9a381e75c43e442dd00a256af5ef99205ef2042a20c6223c8032373c7390d"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T16",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1802,
+          "sha256": "85f89f863ef6892cdf5fe4d6fbcf25a815e15683051213fddd0a852ad70607b3",
+          "tokens": {
+            "cl100k_base": 470,
+            "o200k_base": 471
+          }
+        },
+        "literal_text": {
+          "bytes": 1792,
+          "sha256": "089b9c3334a6277e9ea3b2ec4bd63e41a1b528a7f9bd4e754b41a29bd36461f7",
+          "tokens": {
+            "cl100k_base": 461,
+            "o200k_base": 461
+          }
+        },
+        "pretty_json": {
+          "bytes": 1860,
+          "sha256": "dd89bd90e55c2f495a8ad866304241acd7872421bcc12b30c36982f09b24f031",
+          "tokens": {
+            "cl100k_base": 496,
+            "o200k_base": 496
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T17-discount-allocation.md",
+          "role": "brief",
+          "sha256": "344290361b826bb6a12749852ffe61ba138401d78027414ee417d2b480c77732"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T17",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1875,
+          "sha256": "31d5e121adc1c9ec9e512cf931bc362a66e1720b5c2b4ef791643cdb99d89a43",
+          "tokens": {
+            "cl100k_base": 492,
+            "o200k_base": 493
+          }
+        },
+        "literal_text": {
+          "bytes": 1865,
+          "sha256": "e5523032b130e43761da06c423cc4260c227b5177ca4e4a6c66ebe426629f4e2",
+          "tokens": {
+            "cl100k_base": 482,
+            "o200k_base": 482
+          }
+        },
+        "pretty_json": {
+          "bytes": 1933,
+          "sha256": "1a3923971926445b4f9048a6662ad4442db4cf137c867fe4e8557bf96ff9d0ba",
+          "tokens": {
+            "cl100k_base": 518,
+            "o200k_base": 518
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T18-currency-conversion.md",
+          "role": "brief",
+          "sha256": "db2548c4fbba41716d9c17f30b1f1292dbb9aea8bdae732dc4e4db2a2e2d38e8"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T18",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1920,
+          "sha256": "de9923a101bae276ed730c29442706d20394a48049f2a8ab43fe6b19f6794377",
+          "tokens": {
+            "cl100k_base": 499,
+            "o200k_base": 500
+          }
+        },
+        "literal_text": {
+          "bytes": 1910,
+          "sha256": "e52788b4e77df1ec339f1235e8c0668c4150f0e22f4312c30f5f7fc84c423a4c",
+          "tokens": {
+            "cl100k_base": 491,
+            "o200k_base": 491
+          }
+        },
+        "pretty_json": {
+          "bytes": 1978,
+          "sha256": "185652b8968e66aaaf736d6b9f813cb28ad469a056ddbb53c058f08476945180",
+          "tokens": {
+            "cl100k_base": 525,
+            "o200k_base": 525
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T19-expiring-points.md",
+          "role": "brief",
+          "sha256": "1b66d8f25f0cb1fd13d597ad78bef7623812d0cb94f1dad3840140be1bd78b10"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T19",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2408,
+          "sha256": "dc6e23b6d21e3d9d9b4683a57550cf6741974f2afe254345a519e10b46de161e",
+          "tokens": {
+            "cl100k_base": 576,
+            "o200k_base": 575
+          }
+        },
+        "literal_text": {
+          "bytes": 2387,
+          "sha256": "fe313099ea812cce5745ccbe81722cbca3d5851f74fecfd629927e05587ee52c",
+          "tokens": {
+            "cl100k_base": 564,
+            "o200k_base": 562
+          }
+        },
+        "pretty_json": {
+          "bytes": 2466,
+          "sha256": "a5019eacd21c02fb1016a3adb73d42fd8de6698d6f301528046fc451e75a3431",
+          "tokens": {
+            "cl100k_base": 602,
+            "o200k_base": 600
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T20-split-fulfillment.md",
+          "role": "brief",
+          "sha256": "1210a0747f8994970fe750c8b888132ccaabe276a07a9e11d8a17c4e8ffecc74"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T20",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1811,
+          "sha256": "e6a55540ffea6cd38597f836788ac59a774f7c697d0316113b1e62f450144a35",
+          "tokens": {
+            "cl100k_base": 497,
+            "o200k_base": 495
+          }
+        },
+        "literal_text": {
+          "bytes": 1797,
+          "sha256": "5d676f6578b57bf8146c3ef9a29504082280d7753acd1b9f31cae6826613604a",
+          "tokens": {
+            "cl100k_base": 485,
+            "o200k_base": 482
+          }
+        },
+        "pretty_json": {
+          "bytes": 1869,
+          "sha256": "7bd3ded44fb4570117bf8cd3b9953a037198f10a4e8ac151613bb9e74d0d7a3b",
+          "tokens": {
+            "cl100k_base": 523,
+            "o200k_base": 520
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T21-nested-transactions.md",
+          "role": "brief",
+          "sha256": "bc94c5fe3d9f7426fd117910713196500fabb188b81cf4a56259ee9132a0cbb9"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T21",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1902,
+          "sha256": "f79a9537216b7aea802f4e0365d4b57bb7c595fde7834512be906d5d3a53c27f",
+          "tokens": {
+            "cl100k_base": 479,
+            "o200k_base": 480
+          }
+        },
+        "literal_text": {
+          "bytes": 1890,
+          "sha256": "e5e2bc06fc87969a73ba39e25a438e95884167d341dd383c712d8dc88f01b0a5",
+          "tokens": {
+            "cl100k_base": 469,
+            "o200k_base": 469
+          }
+        },
+        "pretty_json": {
+          "bytes": 1960,
+          "sha256": "329a0d8ff88a4731ba4c406b0a66f608801340ae24df1a2f634a85af01e16879",
+          "tokens": {
+            "cl100k_base": 505,
+            "o200k_base": 505
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T22-asynchronous-cancellation.md",
+          "role": "brief",
+          "sha256": "3295438f1eb8141d350e208b1ad17d47c12d144f130466988dd62e6309909bed"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T22",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1935,
+          "sha256": "e9875f1b1c0656056e1da2caaf1792f02a222639e081b40f9b3381c45d02f729",
+          "tokens": {
+            "cl100k_base": 454,
+            "o200k_base": 452
+          }
+        },
+        "literal_text": {
+          "bytes": 1922,
+          "sha256": "ca71fe2f44640b54acf907b5251e96a3cf50d116ddb08cfba7908f93c21b8018",
+          "tokens": {
+            "cl100k_base": 443,
+            "o200k_base": 440
+          }
+        },
+        "pretty_json": {
+          "bytes": 1993,
+          "sha256": "6916d9dc0575026ae4c7db740e589e4192f37f892066b4d7d5ea15dfca7d33a1",
+          "tokens": {
+            "cl100k_base": 480,
+            "o200k_base": 477
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T23-out-of-order-events.md",
+          "role": "brief",
+          "sha256": "9a21564eb954c4ea77745a0b0eb1af2122355c801ac84caeace11135fb4cb83a"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T23",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1681,
+          "sha256": "6d0be867b7dda9b0aca2cb145cbfc192643ae1e3a472215cea1667d487c94739",
+          "tokens": {
+            "cl100k_base": 466,
+            "o200k_base": 467
+          }
+        },
+        "literal_text": {
+          "bytes": 1671,
+          "sha256": "ab7d612af24f25b8fb233dbcec39e14ce125781d92536290bb137be7baa00606",
+          "tokens": {
+            "cl100k_base": 457,
+            "o200k_base": 457
+          }
+        },
+        "pretty_json": {
+          "bytes": 1739,
+          "sha256": "fd3a8cd7ca064c185673f676834af0e04773f6c6d472dfdf7a71aeb32f192a1c",
+          "tokens": {
+            "cl100k_base": 492,
+            "o200k_base": 492
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T24-distributed-reservations.md",
+          "role": "brief",
+          "sha256": "2280284fb5ff455d8e79d3fcf4f40b2813fa84b4a003232abad0bde7760dfa96"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T24",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2811,
+          "sha256": "7c015c627b1b34b418dd51728c0e542675f219055366fc32881900a805e71ca3",
+          "tokens": {
+            "cl100k_base": 643,
+            "o200k_base": 645
+          }
+        },
+        "literal_text": {
+          "bytes": 2780,
+          "sha256": "922b98762e3c749be7319772417dd35c6590018b7e8fe1ca2b0f7d812db79b78",
+          "tokens": {
+            "cl100k_base": 618,
+            "o200k_base": 619
+          }
+        },
+        "pretty_json": {
+          "bytes": 2869,
+          "sha256": "b5106c331c31fcd40b32cc85c4758569304180cdb4a649879aafdea885aaba95",
+          "tokens": {
+            "cl100k_base": 669,
+            "o200k_base": 670
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T25-hierarchical-quotas.md",
+          "role": "brief",
+          "sha256": "51a830e0e7f791965c2228beef9106e17d720452eeafcf02e9667a3524d8756e"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T25",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2041,
+          "sha256": "6aa4e01a763b17e98121fef0fc1e09e0ce83b63fdd851f6789c2af12f3a23df9",
+          "tokens": {
+            "cl100k_base": 532,
+            "o200k_base": 533
+          }
+        },
+        "literal_text": {
+          "bytes": 2030,
+          "sha256": "5c55c9ab760ce34d64c1eb7b5acf6976bd52f596a117ab11c3d260564ebe4118",
+          "tokens": {
+            "cl100k_base": 522,
+            "o200k_base": 522
+          }
+        },
+        "pretty_json": {
+          "bytes": 2099,
+          "sha256": "dd240617dfa7c1b22fee87e0e5a5c3adf6452dad53520c01ee0e6faab66372d4",
+          "tokens": {
+            "cl100k_base": 558,
+            "o200k_base": 558
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T26-transitive-contract-change.md",
+          "role": "brief",
+          "sha256": "36e47e814110d93b30527af53679be1f1dbf3101fb6832b8718f3e808408a2cf"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T26",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1985,
+          "sha256": "23398f4167193a2d9eab6e8847c817ee3c01cb51f323a4798a94b32c2ebbe1d2",
+          "tokens": {
+            "cl100k_base": 520,
+            "o200k_base": 520
+          }
+        },
+        "literal_text": {
+          "bytes": 1954,
+          "sha256": "abb2ea2bc05928a371bdbb648a3498b7372fdf8dcbe335edc4f3d50ac3873217",
+          "tokens": {
+            "cl100k_base": 495,
+            "o200k_base": 494
+          }
+        },
+        "pretty_json": {
+          "bytes": 2043,
+          "sha256": "e93159526cf1f5b99a3261846e6358ab6fc696b3b43daf884613c773f79aa2ee",
+          "tokens": {
+            "cl100k_base": 546,
+            "o200k_base": 545
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T27-many-consumers.md",
+          "role": "brief",
+          "sha256": "2c14d9d7f7313da86bae7116c2bb90aac0130d4b24d4c1d0172620c8c3fe06d5"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T27",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2336,
+          "sha256": "60b43458c9ad244407c1effd70bb0947d74cf8a79d4534f425f87595994dc663",
+          "tokens": {
+            "cl100k_base": 564,
+            "o200k_base": 564
+          }
+        },
+        "literal_text": {
+          "bytes": 2318,
+          "sha256": "c91cf0dd24eec2f04e0be4ff555c9ec753f01ef15189984c4d7dc5474c2c559c",
+          "tokens": {
+            "cl100k_base": 548,
+            "o200k_base": 547
+          }
+        },
+        "pretty_json": {
+          "bytes": 2394,
+          "sha256": "e5c1a5ba93f7cac923c0f1d2dcfd1ae62afea7ad9fa326a262308cbb4c615088",
+          "tokens": {
+            "cl100k_base": 590,
+            "o200k_base": 589
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T28-historical-migration.md",
+          "role": "brief",
+          "sha256": "991629cebc26ec5a809dc3836d1cf4ed64c32745fd05653b971ce4850e93e024"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T28",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2132,
+          "sha256": "3d51a9688169343078ebf01d0eb42f727c89a76ea43e39fa3ed846a6c3ed2c14",
+          "tokens": {
+            "cl100k_base": 567,
+            "o200k_base": 570
+          }
+        },
+        "literal_text": {
+          "bytes": 2117,
+          "sha256": "058e661559a8b664d55221ecfb9800e8b1c75a04489ab988c07e7505b1fdf086",
+          "tokens": {
+            "cl100k_base": 554,
+            "o200k_base": 556
+          }
+        },
+        "pretty_json": {
+          "bytes": 2190,
+          "sha256": "9a2659d14e41a4b69291c955d1e857c8196e3565a41a4c9061bcdaa4f146185f",
+          "tokens": {
+            "cl100k_base": 593,
+            "o200k_base": 595
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T29-interacting-rules.md",
+          "role": "brief",
+          "sha256": "2ef4a42cf20e3c6cf8cc6db12629f58b3513d8215ea5a2027d9c1b0df5a85f05"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T29",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2392,
+          "sha256": "409f9f5d4668960adfc717ac3f29735d5278baf8d9574e431afae3990e91e782",
+          "tokens": {
+            "cl100k_base": 648,
+            "o200k_base": 647
+          }
+        },
+        "literal_text": {
+          "bytes": 2374,
+          "sha256": "0b8e28de0782ecfbe0b8233c6fa8aca0693ccdb7f966c30d2961206b5e512330",
+          "tokens": {
+            "cl100k_base": 632,
+            "o200k_base": 630
+          }
+        },
+        "pretty_json": {
+          "bytes": 2450,
+          "sha256": "18f01df99313a0c37aff8d606faef4176ee722e6bbd649f3f4b5407e7db02331",
+          "tokens": {
+            "cl100k_base": 674,
+            "o200k_base": 672
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T30-longitudinal-maintenance.md",
+          "role": "brief",
+          "sha256": "e565d81c2ae3f72221f7289c8390be4bda1bb315855200d57de502aa66c9d37f"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T30-release-1",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1897,
+          "sha256": "578eb07df8f051e1e118246022ed1a3b11f9e98936c72ef561dcfe179f754745",
+          "tokens": {
+            "cl100k_base": 462,
+            "o200k_base": 464
+          }
+        },
+        "literal_text": {
+          "bytes": 1885,
+          "sha256": "3f2b5b5fcd01607721341ff76b4ec7675826e660b246512555cafef8fa58e6df",
+          "tokens": {
+            "cl100k_base": 452,
+            "o200k_base": 453
+          }
+        },
+        "pretty_json": {
+          "bytes": 1955,
+          "sha256": "024be3ef88386c9709b9bc04b2d26494040fa2f01ac5a64bb8d41ba14fa3d897",
+          "tokens": {
+            "cl100k_base": 488,
+            "o200k_base": 489
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T30-longitudinal-maintenance.md",
+          "role": "brief",
+          "sha256": "578b45bef9466bb27f557faa4008a27f932d55aec50c509a65385a28ebf850f8"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T30-release-2",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2246,
+          "sha256": "60722ed06c7c0cdd41bde3b48dfedbe55873ae75b48d8e4584677f1117d2ae78",
+          "tokens": {
+            "cl100k_base": 547,
+            "o200k_base": 545
+          }
+        },
+        "literal_text": {
+          "bytes": 2233,
+          "sha256": "f9357bb2b526b3010af30ef127cd59060e9f37a0ca62606ce2cad59d8ad32c50",
+          "tokens": {
+            "cl100k_base": 536,
+            "o200k_base": 533
+          }
+        },
+        "pretty_json": {
+          "bytes": 2304,
+          "sha256": "080a27a643294d584d3fbda7a8fff6ac35125b339684a8bc2ea0bbcbf2a9be1d",
+          "tokens": {
+            "cl100k_base": 573,
+            "o200k_base": 570
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T30-longitudinal-maintenance.md",
+          "role": "brief",
+          "sha256": "8853182857a8e97aafe96d3f750d94cf1bb0de2284342cfbfe5b5424f7d823fc"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T30-release-3",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2431,
+          "sha256": "59c95ef83d02fe1b915d34e680ec83a9cdac0590b3dda7cd86a77b3e023d0d12",
+          "tokens": {
+            "cl100k_base": 593,
+            "o200k_base": 592
+          }
+        },
+        "literal_text": {
+          "bytes": 2417,
+          "sha256": "8a2dd986cf869b9a1f2dda85bd77c1da1b962359b375eeee13cd1ca1133079e8",
+          "tokens": {
+            "cl100k_base": 581,
+            "o200k_base": 579
+          }
+        },
+        "pretty_json": {
+          "bytes": 2489,
+          "sha256": "422f1866afd605f0727fc14ba16df644692f2faa3f23707f15bd24facdaec18a",
+          "tokens": {
+            "cl100k_base": 619,
+            "o200k_base": 617
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T30-longitudinal-maintenance.md",
+          "role": "brief",
+          "sha256": "a377c395f2bef4b2f742ccc0d235505c62b4b6ccde1e3db83ed63fd1f8c2bedb"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T30-release-4",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2575,
+          "sha256": "5edb7030fb65846c49cd405d8647c16562d11361e392bb3de5f90eb128bff552",
+          "tokens": {
+            "cl100k_base": 640,
+            "o200k_base": 639
+          }
+        },
+        "literal_text": {
+          "bytes": 2560,
+          "sha256": "21127b9cb6b658607051ccc601b3da65cd0ddc9cc42f58516e2a170ede35cdba",
+          "tokens": {
+            "cl100k_base": 627,
+            "o200k_base": 625
+          }
+        },
+        "pretty_json": {
+          "bytes": 2633,
+          "sha256": "0ebfcdb428dedfbbe015ff4f9f792bc623c18a610010f0d18b5a5b74aad29137",
+          "tokens": {
+            "cl100k_base": 666,
+            "o200k_base": 664
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T30-longitudinal-maintenance.md",
+          "role": "brief",
+          "sha256": "601d64edf757e643c78768b918eada8f1fd41fa0652171a1883a69fe8b9df3a1"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T30-release-5",
+      "profiles": {
+        "compact_json": {
+          "bytes": 2790,
+          "sha256": "ea91c8275fa2d06bc9cbfabf36fb68ada06ed255e92de6f811a52e73352cda9d",
+          "tokens": {
+            "cl100k_base": 691,
+            "o200k_base": 689
+          }
+        },
+        "literal_text": {
+          "bytes": 2774,
+          "sha256": "4df865c6c8b0cfb19ab89d0fd0d656ed3c332fb8d70f65b24d01877438a12dda",
+          "tokens": {
+            "cl100k_base": 677,
+            "o200k_base": 674
+          }
+        },
+        "pretty_json": {
+          "bytes": 2848,
+          "sha256": "82935c878bce87cf1464cfb831004983daa8229269afc6088fe1247f29d1bf9d",
+          "tokens": {
+            "cl100k_base": 717,
+            "o200k_base": 714
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T31-fifo-mutex.md",
+          "role": "brief",
+          "sha256": "568dfe2460673da959761d4765e334afe776877bc4aeeb69a8145f0fbe631ee5"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T31",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3815,
+          "sha256": "4ca2e7d3333983c649ee0b2a8422f7f819eba4993b5aa49439e6dbd42a86f103",
+          "tokens": {
+            "cl100k_base": 810,
+            "o200k_base": 808
+          }
+        },
+        "literal_text": {
+          "bytes": 3793,
+          "sha256": "3b1cb3be6bb2ac817c530e380606e201194eca5be77b2dc93462ef1d25edb56f",
+          "tokens": {
+            "cl100k_base": 791,
+            "o200k_base": 788
+          }
+        },
+        "pretty_json": {
+          "bytes": 3873,
+          "sha256": "56cb511514e1edaa4e6261765d9395552db7dcbdee2a123cdf8d308315d22b7a",
+          "tokens": {
+            "cl100k_base": 836,
+            "o200k_base": 833
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T32-bounded-fifo-queue.md",
+          "role": "brief",
+          "sha256": "4f4cdd5df14266b3009503076a3ea8d9ef047e7f99e7c794e2c84f0085b0c4f4"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T32",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3717,
+          "sha256": "5ed81e19c236421a6c0829a65fbdf62f4b32e2f6a421d1864d14cb88bd66e5cf",
+          "tokens": {
+            "cl100k_base": 808,
+            "o200k_base": 809
+          }
+        },
+        "literal_text": {
+          "bytes": 3696,
+          "sha256": "34ba23575cf04f5c9dfbaf2bdbb023e2fe35e9d71633313cbae3b18b519e2c1b",
+          "tokens": {
+            "cl100k_base": 789,
+            "o200k_base": 789
+          }
+        },
+        "pretty_json": {
+          "bytes": 3775,
+          "sha256": "b8f4f386f8fbf98d0c5d2febdf77967ec7cbf8cff977bbc7766f889c3d9a873f",
+          "tokens": {
+            "cl100k_base": 834,
+            "o200k_base": 834
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T33-scheduler-cancellation.md",
+          "role": "brief",
+          "sha256": "2ddb80910d1393a6e9ab65003e67c5e63918a30ae681db08c3c10c6e6c726c61"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T33",
+      "profiles": {
+        "compact_json": {
+          "bytes": 7056,
+          "sha256": "94ff617f8c26ac27fd7fcf3f1f6930cc2ab020f74012fe3609034d16142d1680",
+          "tokens": {
+            "cl100k_base": 1434,
+            "o200k_base": 1439
+          }
+        },
+        "literal_text": {
+          "bytes": 7020,
+          "sha256": "f0f4892f58946c0e66e835cc73f56fbbde2f782c53156a594f45bf22c18a9056",
+          "tokens": {
+            "cl100k_base": 1399,
+            "o200k_base": 1403
+          }
+        },
+        "pretty_json": {
+          "bytes": 7114,
+          "sha256": "87219351f7337be06983415e87e0ffe02989bdbf92212006b1668cc73021d255",
+          "tokens": {
+            "cl100k_base": 1460,
+            "o200k_base": 1464
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T34-readers-writer-lock.md",
+          "role": "brief",
+          "sha256": "a9895a0b262425d23fb65bd1a0b5e312ce93423f9c5ea128ee81173062fa212c"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T34",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3877,
+          "sha256": "2cf64b5400e5af59f8ef36c63ea4a7680922d18ae74e163f1110732a1b95d73b",
+          "tokens": {
+            "cl100k_base": 834,
+            "o200k_base": 829
+          }
+        },
+        "literal_text": {
+          "bytes": 3855,
+          "sha256": "6ee13c185b927f492086d14bafac9755efe50d2dcbf998390f9c407d205fe442",
+          "tokens": {
+            "cl100k_base": 815,
+            "o200k_base": 809
+          }
+        },
+        "pretty_json": {
+          "bytes": 3935,
+          "sha256": "65b487a6b43fe17809d562a37d59773100afa68ae857b6f06d788379fbb558b0",
+          "tokens": {
+            "cl100k_base": 860,
+            "o200k_base": 854
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T35-concurrent-bank-transfers.md",
+          "role": "brief",
+          "sha256": "984ab54a05371064c66330f775cfb04158d79172a3e71161747525454bb894e3"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T35",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4099,
+          "sha256": "0c8747f983ea1a8267972880060bd4e50d00e17f883d450ba68a09d16db8be17",
+          "tokens": {
+            "cl100k_base": 871,
+            "o200k_base": 871
+          }
+        },
+        "literal_text": {
+          "bytes": 4078,
+          "sha256": "92ed735fe65062bdf1f79a7bf4006884edc6b8258adaf1c28f630902d9918521",
+          "tokens": {
+            "cl100k_base": 853,
+            "o200k_base": 852
+          }
+        },
+        "pretty_json": {
+          "bytes": 4157,
+          "sha256": "f23ce3748aba84789c7809738a8d7fdf2b6a9ee9f960110e512ae0a43ef4d367",
+          "tokens": {
+            "cl100k_base": 897,
+            "o200k_base": 896
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T36-lease-fencing.md",
+          "role": "brief",
+          "sha256": "242106af0fe00002261dff6937ad2d6463bca47cc76dfcb9d6ee82596825f36e"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T36",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4406,
+          "sha256": "634c30ba2e565c8f5f317d77628027565ff16f7fe08956e66842aa3d4991bf62",
+          "tokens": {
+            "cl100k_base": 950,
+            "o200k_base": 951
+          }
+        },
+        "literal_text": {
+          "bytes": 4386,
+          "sha256": "d34b1d38e411d73f4e43fb8634c0470f7919e3b82f7d7c88d20e040371549a59",
+          "tokens": {
+            "cl100k_base": 933,
+            "o200k_base": 933
+          }
+        },
+        "pretty_json": {
+          "bytes": 4464,
+          "sha256": "b356db3a5b3cdd7fdd5515a131b7b1a9a5f743fcfe23af14b20f0a844dbf7149",
+          "tokens": {
+            "cl100k_base": 976,
+            "o200k_base": 976
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T37-two-phase-commit.md",
+          "role": "brief",
+          "sha256": "a2cb8dcec51f684211367000f4d314a361014633aff5d858f5adf937d9c1c995"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T37",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4992,
+          "sha256": "5e42cdda394dba2398a32574bb7af76311cfed4f23e566dc5f5994f561845f52",
+          "tokens": {
+            "cl100k_base": 1016,
+            "o200k_base": 1016
+          }
+        },
+        "literal_text": {
+          "bytes": 4970,
+          "sha256": "d949dc28351373c65c25dc52ec148612aa04404a8585646b9d5c5fa7847919d7",
+          "tokens": {
+            "cl100k_base": 997,
+            "o200k_base": 996
+          }
+        },
+        "pretty_json": {
+          "bytes": 5050,
+          "sha256": "7e1b648287f50b556a278b8920f448ef2ff2bbc1867e8320b1f59c1ff4a351de",
+          "tokens": {
+            "cl100k_base": 1042,
+            "o200k_base": 1041
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T38-replicated-log.md",
+          "role": "brief",
+          "sha256": "c43549dfe8aea67e40c2cf4bc589c5a8374e430877d965a94f464840e3dbbf44"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T38",
+      "profiles": {
+        "compact_json": {
+          "bytes": 5376,
+          "sha256": "293f4c739c9fca164f1cbe45df3dbe54c968276d80b48078ea6aa56861856939",
+          "tokens": {
+            "cl100k_base": 1083,
+            "o200k_base": 1084
+          }
+        },
+        "literal_text": {
+          "bytes": 5356,
+          "sha256": "f6b96ff54d0ca89d0139f6aca1aa02b1aa08ad6bb309956aaf087546dead735e",
+          "tokens": {
+            "cl100k_base": 1066,
+            "o200k_base": 1066
+          }
+        },
+        "pretty_json": {
+          "bytes": 5434,
+          "sha256": "30af0de04c75a835daa9d08cdc8236137a440a8b48d9123f3666a5fc727abc3e",
+          "tokens": {
+            "cl100k_base": 1109,
+            "o200k_base": 1109
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T39-consensus-reconfiguration.md",
+          "role": "brief",
+          "sha256": "4d12f2f018f30d54907d96bd233e5af116253a272150bf91b5896493e0303a2a"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T39",
+      "profiles": {
+        "compact_json": {
+          "bytes": 5283,
+          "sha256": "022ea71d50456a4d01217042b8de99890e0dd3aaa30c5d4bddbfab738ab247ee",
+          "tokens": {
+            "cl100k_base": 1105,
+            "o200k_base": 1098
+          }
+        },
+        "literal_text": {
+          "bytes": 5261,
+          "sha256": "36158e19e39d84138fd7eaf86da26e351d6fbc44a459e46a2320b9865457956b",
+          "tokens": {
+            "cl100k_base": 1086,
+            "o200k_base": 1078
+          }
+        },
+        "pretty_json": {
+          "bytes": 5341,
+          "sha256": "9640dc261226140ba0cfeb4f03f2f0222a8ef6c81c4207f110212acb20413ce9",
+          "tokens": {
+            "cl100k_base": 1131,
+            "o200k_base": 1123
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T40-distributed-order-service.md",
+          "role": "brief",
+          "sha256": "0b31c248d87ba4a124c391d9206f92ce0fe3d05bec427a609d1a11922f3d79e7"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T40",
+      "profiles": {
+        "compact_json": {
+          "bytes": 6758,
+          "sha256": "9443772e51d1bbb4584223285f14590c88ae27f10e74b3892eae679eecb8cce9",
+          "tokens": {
+            "cl100k_base": 1420,
+            "o200k_base": 1421
+          }
+        },
+        "literal_text": {
+          "bytes": 6701,
+          "sha256": "f9464d44063cf6801b26358ffbc77d448ada0310291dbbf66ec4a4e4f7f3f1a9",
+          "tokens": {
+            "cl100k_base": 1370,
+            "o200k_base": 1370
+          }
+        },
+        "pretty_json": {
+          "bytes": 6816,
+          "sha256": "724421aec21c1d295ccd4b314e7506852d6db6a9a18efe30618d19cbd9f32ad4",
+          "tokens": {
+            "cl100k_base": 1446,
+            "o200k_base": 1446
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T41-checked-array-sum.md",
+          "role": "brief",
+          "sha256": "63279077ac9649ee494266a01448ee00ff41b5c976535676a24515d656e08470"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T41",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3138,
+          "sha256": "60562eba30622a8ed8cdbf33997df4b28735389fb0b6e86da0e003a8a8635c58",
+          "tokens": {
+            "cl100k_base": 693,
+            "o200k_base": 698
+          }
+        },
+        "literal_text": {
+          "bytes": 3120,
+          "sha256": "1f7f5419dfe44c6168a90679ba5ec30e93c2522a13150f1546ad102da1334eaf",
+          "tokens": {
+            "cl100k_base": 678,
+            "o200k_base": 682
+          }
+        },
+        "pretty_json": {
+          "bytes": 3196,
+          "sha256": "53a88164a78e18d63322d03e6ea3cbf2ce3835c527bf2a998e90d9270787dece",
+          "tokens": {
+            "cl100k_base": 719,
+            "o200k_base": 723
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T42-range-copy.md",
+          "role": "brief",
+          "sha256": "bc1f691d0ef93d871c2fdf3b144c4d95f5460dce437aff217fd7144f651f1ed2"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T42",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3446,
+          "sha256": "761df6844df11daaf811cebcf67212ffd4de223b8aff14d04588869f39ec1791",
+          "tokens": {
+            "cl100k_base": 755,
+            "o200k_base": 760
+          }
+        },
+        "literal_text": {
+          "bytes": 3426,
+          "sha256": "eca7ec4309a59d1fea820f2b17b05ed18889a930e62e063ed1b2d46514f67032",
+          "tokens": {
+            "cl100k_base": 738,
+            "o200k_base": 742
+          }
+        },
+        "pretty_json": {
+          "bytes": 3504,
+          "sha256": "699ed5f0662865563f5b2f68ca2ef6a97e25a6c44e637478b62d1ad47f3e5abc",
+          "tokens": {
+            "cl100k_base": 781,
+            "o200k_base": 785
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T43-binary-search.md",
+          "role": "brief",
+          "sha256": "ee219c659dc7ba6edd13d84f940ac314e39a9179f1b625c98831598d88e4759c"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T43",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3237,
+          "sha256": "190c21f26f6ba1ea554b6113505aefd35630e8c2e36b6ee741ff7cf3777787cc",
+          "tokens": {
+            "cl100k_base": 720,
+            "o200k_base": 723
+          }
+        },
+        "literal_text": {
+          "bytes": 3219,
+          "sha256": "c676f482547a51b90399bf017da73f0f918e51fc6db4b7c59fab9562ae4cef65",
+          "tokens": {
+            "cl100k_base": 704,
+            "o200k_base": 706
+          }
+        },
+        "pretty_json": {
+          "bytes": 3295,
+          "sha256": "da19545adab836756e83dd73f9b12c261d2bdaf1281d8e5f36f6b95219d19089",
+          "tokens": {
+            "cl100k_base": 746,
+            "o200k_base": 748
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T44-in-place-sorting.md",
+          "role": "brief",
+          "sha256": "9b7c0d383ac005a3c1d160d27d260823f226051387ba5d0dc03ad57e91dcf676"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T44",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3218,
+          "sha256": "184bd8c81f91cde7ffad75f51f8fb40f6364107c93d57cc17d1d8e10251cb7fa",
+          "tokens": {
+            "cl100k_base": 702,
+            "o200k_base": 704
+          }
+        },
+        "literal_text": {
+          "bytes": 3200,
+          "sha256": "9beb74cd23bdd26922564945a76e360b2f514bbd343c02ed3d376d6390159f26",
+          "tokens": {
+            "cl100k_base": 687,
+            "o200k_base": 688
+          }
+        },
+        "pretty_json": {
+          "bytes": 3276,
+          "sha256": "1d424ae330ef61f28d608f63333bc0f0de304b9ac2cffcb0146ab61d47f108dc",
+          "tokens": {
+            "cl100k_base": 728,
+            "o200k_base": 729
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T45-linked-list-reversal.md",
+          "role": "brief",
+          "sha256": "b75026e75c945e8685ca70be7cd70dd4ab3a7307e5a4f786ae20c810667d66e0"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T45",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3461,
+          "sha256": "24f1f298724700b0b4b24fc8da639c659e97bfb959c296c42cd2b9f909202a4c",
+          "tokens": {
+            "cl100k_base": 746,
+            "o200k_base": 751
+          }
+        },
+        "literal_text": {
+          "bytes": 3441,
+          "sha256": "9a90f080ff8139166962a48507046f3246184b3ae924941da52088e15c140bb7",
+          "tokens": {
+            "cl100k_base": 729,
+            "o200k_base": 733
+          }
+        },
+        "pretty_json": {
+          "bytes": 3519,
+          "sha256": "a28ade5828845a0d4ac93e35cbf9936f839691b921ad7638d0072b526f9fd60e",
+          "tokens": {
+            "cl100k_base": 772,
+            "o200k_base": 776
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T46-balanced-search-tree.md",
+          "role": "brief",
+          "sha256": "da58dce19e09264b670633f7224789ee14f2a9565f4a1d5ab1a8db6f189b7283"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T46",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3982,
+          "sha256": "ee0f2e53c99ff367c2ca2aabb258ff42a9862166a8960b55a8937b77883e962e",
+          "tokens": {
+            "cl100k_base": 853,
+            "o200k_base": 854
+          }
+        },
+        "literal_text": {
+          "bytes": 3962,
+          "sha256": "c0d879ccc495d58faf81e8d42970ab0d1856457a9149b7ea71251d69407465c6",
+          "tokens": {
+            "cl100k_base": 835,
+            "o200k_base": 835
+          }
+        },
+        "pretty_json": {
+          "bytes": 4040,
+          "sha256": "2148390ce8efe526e7e2855c891ccf94d03639d93406dc5648f7319828e8df46",
+          "tokens": {
+            "cl100k_base": 879,
+            "o200k_base": 879
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T47-rounded-allocation.md",
+          "role": "brief",
+          "sha256": "429af2b6591088488e44fa41e1eb0e0a760f2dc428f7b6e35d63f3e82d694c38"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T47",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3706,
+          "sha256": "f8dd20e01aa0c985468226d489d257eb45ec0d2ccb560ad73a11ad26382a56a1",
+          "tokens": {
+            "cl100k_base": 835,
+            "o200k_base": 839
+          }
+        },
+        "literal_text": {
+          "bytes": 3686,
+          "sha256": "836e25a46fc0da05203a28a9fdc282268c1a877d8ffe8f071d58dea8232a8cbf",
+          "tokens": {
+            "cl100k_base": 817,
+            "o200k_base": 820
+          }
+        },
+        "pretty_json": {
+          "bytes": 3764,
+          "sha256": "b74bb9681e609d529b11b54d32932c75d999e5baa48b1578fd95af2805b04326",
+          "tokens": {
+            "cl100k_base": 861,
+            "o200k_base": 864
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T48-equivalent-implementations.md",
+          "role": "brief",
+          "sha256": "da28a25510b58e659d38cab84a07c41063cdc042cc8a6d86d0067946204506e3"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T48",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4318,
+          "sha256": "94ace5412e7647fb7ae70949d2a26791245674f14f588cbb256e46f75735a1a8",
+          "tokens": {
+            "cl100k_base": 905,
+            "o200k_base": 908
+          }
+        },
+        "literal_text": {
+          "bytes": 4298,
+          "sha256": "72b4c38d09a7740a364b9b82b47eebad3d8d034b9a1243c0b7581bae5d3012d0",
+          "tokens": {
+            "cl100k_base": 888,
+            "o200k_base": 890
+          }
+        },
+        "pretty_json": {
+          "bytes": 4376,
+          "sha256": "0555329326a5ec8654868035871c5e73f2cae22a5b1c10ff06c172ddb1b134c4",
+          "tokens": {
+            "cl100k_base": 931,
+            "o200k_base": 933
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T49-ir-optimization.md",
+          "role": "brief",
+          "sha256": "c3da36cb481263f30b5e88a71139aaff4932b934a678a2e6c7b5aec7cf94d5f8"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T49",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4172,
+          "sha256": "1cb4dfd9cd82acccac2c16d722024ec9a20bf0e2d45991c9409c007efe223bf5",
+          "tokens": {
+            "cl100k_base": 897,
+            "o200k_base": 898
+          }
+        },
+        "literal_text": {
+          "bytes": 4152,
+          "sha256": "fd0626d82f9ec2afea1c777069806effcafe5d1a6d66f994a2e549ff77f8ad2e",
+          "tokens": {
+            "cl100k_base": 877,
+            "o200k_base": 877
+          }
+        },
+        "pretty_json": {
+          "bytes": 4230,
+          "sha256": "115fa0a10c641efc20022afc69c993db704a022972ef4d19315c59e6caddeeba",
+          "tokens": {
+            "cl100k_base": 923,
+            "o200k_base": 923
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T50-linked-range-copy.md",
+          "role": "brief",
+          "sha256": "38e153443260a19d7f5962a3c4701856464eb9d88c8d982147731470eb087181"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T50",
+      "profiles": {
+        "compact_json": {
+          "bytes": 5101,
+          "sha256": "dc425cfc762c1b0fe7253e4e0617503ca010228fceae1dcfc452145a10fd6822",
+          "tokens": {
+            "cl100k_base": 1051,
+            "o200k_base": 1058
+          }
+        },
+        "literal_text": {
+          "bytes": 5079,
+          "sha256": "b3c909c168871e2d87aaa172979cf686cf8ab394ada9d93384558d727beafc58",
+          "tokens": {
+            "cl100k_base": 1032,
+            "o200k_base": 1038
+          }
+        },
+        "pretty_json": {
+          "bytes": 5159,
+          "sha256": "b85a6f140d1579528da48d5226201f6c09a928ca6995f774c00b63b9ca7ac257",
+          "tokens": {
+            "cl100k_base": 1077,
+            "o200k_base": 1083
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T51-concurrent-bank-ledger.md",
+          "role": "brief",
+          "sha256": "649986e62ee9442a5b48f97c88261c5ef830c8ac3baa427fd5c2cc696d638bfe"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T51",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4510,
+          "sha256": "ae19464227635ee74a50f4311e5ccb65c3e043d787c43e4f409c3474ed85bf49",
+          "tokens": {
+            "cl100k_base": 943,
+            "o200k_base": 941
+          }
+        },
+        "literal_text": {
+          "bytes": 4486,
+          "sha256": "1aef3af450558a31ec1e6bfc0f53c4b29a72e32e417dbd0207fc6f4cd61a70db",
+          "tokens": {
+            "cl100k_base": 922,
+            "o200k_base": 919
+          }
+        },
+        "pretty_json": {
+          "bytes": 4568,
+          "sha256": "4d4c82d5a2fb3a9f89c20fea244853824db4c85eb236457ed792b3db94b522d9",
+          "tokens": {
+            "cl100k_base": 969,
+            "o200k_base": 966
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T52-concurrent-queue.md",
+          "role": "brief",
+          "sha256": "5aeb435b29e9fdaa478ed5de73f54bccca68a3a973e1708d835a73da4c9b622a"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T52",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4580,
+          "sha256": "c32b478b578cf69ed19fadcc2b94267bd43e0b9819aed0ea12b5e88ce32393cf",
+          "tokens": {
+            "cl100k_base": 947,
+            "o200k_base": 949
+          }
+        },
+        "literal_text": {
+          "bytes": 4556,
+          "sha256": "2f8c78bc004815eaf29ef20bfff40d6cc1c045842eccc086dc7200270723d307",
+          "tokens": {
+            "cl100k_base": 926,
+            "o200k_base": 927
+          }
+        },
+        "pretty_json": {
+          "bytes": 4638,
+          "sha256": "c127400aa8619ee85c905c245efdbdf13f3e5964f0d303d2e08f91264fb28318",
+          "tokens": {
+            "cl100k_base": 973,
+            "o200k_base": 974
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T53-hierarchical-quota-transfers.md",
+          "role": "brief",
+          "sha256": "0bc11bfeaaa29a565e367c6cd4d3a8d9e8256a5f7a8ab8cf6ed0db433aeea918"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T53",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4944,
+          "sha256": "5ed19092d5fbcb3e9afc1b64c0b08c18fa3d3c980ba305424a4811267d7a5bd2",
+          "tokens": {
+            "cl100k_base": 1083,
+            "o200k_base": 1090
+          }
+        },
+        "literal_text": {
+          "bytes": 4916,
+          "sha256": "8797864d774dd075dc95de39e715fa21e7ed0cb3f9bc263daa83b905b4abb928",
+          "tokens": {
+            "cl100k_base": 1058,
+            "o200k_base": 1064
+          }
+        },
+        "pretty_json": {
+          "bytes": 5002,
+          "sha256": "82361ed4e6bbd68c9a151871f6de917d74466319230faf3eb98fa5dd872f32a4",
+          "tokens": {
+            "cl100k_base": 1109,
+            "o200k_base": 1115
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T54-distributed-payments.md",
+          "role": "brief",
+          "sha256": "760cab473f0b5c5ade0a36980debc27a9647e62aa982d441b7b0649c2e7756e7"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T54",
+      "profiles": {
+        "compact_json": {
+          "bytes": 5212,
+          "sha256": "a24b3fdeadac810233c3e8f18f9604a6ce27fb73bf522e318b1077af573fa412",
+          "tokens": {
+            "cl100k_base": 1102,
+            "o200k_base": 1096
+          }
+        },
+        "literal_text": {
+          "bytes": 5186,
+          "sha256": "a78713b90da05e2114853f333e6295f0783f1b71e0aeb4cdf642ef1120b62ff7",
+          "tokens": {
+            "cl100k_base": 1079,
+            "o200k_base": 1072
+          }
+        },
+        "pretty_json": {
+          "bytes": 5270,
+          "sha256": "cc244501a40e7700ff4d986b20a9a4f81dae085870504358d9e682f9cebb7955",
+          "tokens": {
+            "cl100k_base": 1128,
+            "o200k_base": 1121
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T55-scheduler-refinement.md",
+          "role": "brief",
+          "sha256": "2f0aeeaa302cd76c775e2d9893daac85765d90368195671967e9ebf492cac53b"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T55",
+      "profiles": {
+        "compact_json": {
+          "bytes": 6591,
+          "sha256": "686afd4c15ae14e0ac708bf5f18cd28e8ee118d1b060ffc49d605f0c55ab0a0a",
+          "tokens": {
+            "cl100k_base": 1392,
+            "o200k_base": 1392
+          }
+        },
+        "literal_text": {
+          "bytes": 6536,
+          "sha256": "65af5b7172a1fd9281aff20c90e6f9e8c3075fa14686040aec9cfb9ed61b5a77",
+          "tokens": {
+            "cl100k_base": 1347,
+            "o200k_base": 1346
+          }
+        },
+        "pretty_json": {
+          "bytes": 6649,
+          "sha256": "ae334f61be81a2d746b67c1ca12e41c67eab57498cd5fee9639615fd2fc4d9a2",
+          "tokens": {
+            "cl100k_base": 1418,
+            "o200k_base": 1417
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T56-author-pricing.md",
+          "role": "brief",
+          "sha256": "ad5949fc324e3981ebd032e78bf465e31657a1912fb09ddcb8a4fabb42367131"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/pricing.py",
+          "role": "frozen_project",
+          "sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T56",
+      "profiles": {
+        "compact_json": {
+          "bytes": 3498,
+          "sha256": "f29471c1b419a241813c6a8a61c069e04a1039592ae9a5a03bce5b4b2a9f3c19",
+          "tokens": {
+            "cl100k_base": 874,
+            "o200k_base": 875
+          }
+        },
+        "literal_text": {
+          "bytes": 3456,
+          "sha256": "efeda48bb578b2c48065d442418b2457a408021ebbba412bcce119d36bfd6f43",
+          "tokens": {
+            "cl100k_base": 844,
+            "o200k_base": 844
+          }
+        },
+        "pretty_json": {
+          "bytes": 3598,
+          "sha256": "307c13151beb49a30266cb9143bca56ed3c17d3f7b99afafa00fa492123a5123",
+          "tokens": {
+            "cl100k_base": 915,
+            "o200k_base": 915
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T57-audit-pricing.md",
+          "role": "brief",
+          "sha256": "e47f79d6293b0e6d05301fb94a463a9430f4050c19c578351c5b8a818bbc22b1"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/pricing.py",
+          "role": "frozen_project",
+          "sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T57",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4261,
+          "sha256": "4361dc61bf2540e942ac012e8255d2feb7d6eca0499a9bac05f758e2c6ddfcd4",
+          "tokens": {
+            "cl100k_base": 1101,
+            "o200k_base": 1102
+          }
+        },
+        "literal_text": {
+          "bytes": 4210,
+          "sha256": "a9967dfd592db0caab617c5443680907068ebb972f064cf07f471ab3d01338da",
+          "tokens": {
+            "cl100k_base": 1063,
+            "o200k_base": 1063
+          }
+        },
+        "pretty_json": {
+          "bytes": 4361,
+          "sha256": "651794afb22bddc5b0633e95521c9e5efc49b8b6528a3ee0f206ee315e5125ef",
+          "tokens": {
+            "cl100k_base": 1142,
+            "o200k_base": 1142
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T58-author-ledger.md",
+          "role": "brief",
+          "sha256": "c47b4ac7ae1d6dca7466cfaf5f4ab4aeded3b595af2ca43f647532941db5887b"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/ledger.py",
+          "role": "frozen_project",
+          "sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T58",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4505,
+          "sha256": "f28353274b12f4a81dc62fefac507596784b220c74eb84837fa66dd9efbdb128",
+          "tokens": {
+            "cl100k_base": 1129,
+            "o200k_base": 1129
+          }
+        },
+        "literal_text": {
+          "bytes": 4432,
+          "sha256": "74c828938a16c2af83e56d539a39e0384c029e1aeb638024b53d14c3461663f1",
+          "tokens": {
+            "cl100k_base": 1082,
+            "o200k_base": 1081
+          }
+        },
+        "pretty_json": {
+          "bytes": 4605,
+          "sha256": "e1255dffd2aa3ba0c306e684cf68702d72610511889749a810908a91b709546f",
+          "tokens": {
+            "cl100k_base": 1170,
+            "o200k_base": 1169
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T59-audit-ledger.md",
+          "role": "brief",
+          "sha256": "2bfe1f3a505ba2b8236f5bb6a3ec9f832fa731ef1c017cea781d5ae7af92b316"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/ledger.py",
+          "role": "frozen_project",
+          "sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T59",
+      "profiles": {
+        "compact_json": {
+          "bytes": 5623,
+          "sha256": "9bbf39c95925b497b4b08e1af343b2ef8b9951a2832fdf3d18200591e906380f",
+          "tokens": {
+            "cl100k_base": 1381,
+            "o200k_base": 1383
+          }
+        },
+        "literal_text": {
+          "bytes": 5540,
+          "sha256": "27b7f399cc02515919cf8ffb9140f180d26e0db090464a89ad065ca5a463d1aa",
+          "tokens": {
+            "cl100k_base": 1325,
+            "o200k_base": 1326
+          }
+        },
+        "pretty_json": {
+          "bytes": 5723,
+          "sha256": "79babc6fcab458b1f41aa251722e084ef585d3e085c26a9dcf3d7dc40a6a73a2",
+          "tokens": {
+            "cl100k_base": 1422,
+            "o200k_base": 1423
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T60-specify-checked-lowering.md",
+          "role": "brief",
+          "sha256": "1c7c33c63dfc17a71c47762180354ee6f80c5fe7e5658528fb2458c0db98f4cc"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/lowering.py",
+          "role": "frozen_project",
+          "sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T60",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4353,
+          "sha256": "e82b9fe0f84e558d0303ec8fe3640d4c1f522dd4b9de3645a2a9b1b5a04191aa",
+          "tokens": {
+            "cl100k_base": 1076,
+            "o200k_base": 1078
+          }
+        },
+        "literal_text": {
+          "bytes": 4269,
+          "sha256": "99b2dd20383432e96548c619983d753202b44be13bed0f16e5f409769c89b9e7",
+          "tokens": {
+            "cl100k_base": 1016,
+            "o200k_base": 1017
+          }
+        },
+        "pretty_json": {
+          "bytes": 4453,
+          "sha256": "392c16f564e339bd911713187d895179d54e0c309be3604e03dc23d2ebf81c74",
+          "tokens": {
+            "cl100k_base": 1117,
+            "o200k_base": 1118
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T61-audit-checked-lowering.md",
+          "role": "brief",
+          "sha256": "14286972adf0dd5d641c1663cdfec66d507ae03d47a11692e14f77f87ebce452"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/lowering.py",
+          "role": "frozen_project",
+          "sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T61",
+      "profiles": {
+        "compact_json": {
+          "bytes": 5137,
+          "sha256": "116850de1e7e9d4453b22debbc3970a1ac60006f6213562f40ba99283cb36acb",
+          "tokens": {
+            "cl100k_base": 1249,
+            "o200k_base": 1253
+          }
+        },
+        "literal_text": {
+          "bytes": 5043,
+          "sha256": "75f8e18b820d0d3d2cf8863d7829fc62d921dd88037bc7eb1f476d089b6ee126",
+          "tokens": {
+            "cl100k_base": 1180,
+            "o200k_base": 1183
+          }
+        },
+        "pretty_json": {
+          "bytes": 5237,
+          "sha256": "5fd0f0e89d2df636b7b07ae909961fd60ad02dcec9c327089851e6a86113eca4",
+          "tokens": {
+            "cl100k_base": 1290,
+            "o200k_base": 1293
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T62-specify-proof-reuse.md",
+          "role": "brief",
+          "sha256": "02154ecf5ac016eeeb681e2ca854c82cee0d2e6cfa91303f693c3bde7da6e71d"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/verification.py",
+          "role": "frozen_project",
+          "sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T62",
+      "profiles": {
+        "compact_json": {
+          "bytes": 5171,
+          "sha256": "b2087e0b8967742f21f68b4fbd18d2b3d726964d17ea44c9761e41ca72fb3f7b",
+          "tokens": {
+            "cl100k_base": 1232,
+            "o200k_base": 1233
+          }
+        },
+        "literal_text": {
+          "bytes": 5081,
+          "sha256": "beb05c828b711adf1645025773dc01483691bf887c48376e79b2e66e6fa8b69d",
+          "tokens": {
+            "cl100k_base": 1177,
+            "o200k_base": 1176
+          }
+        },
+        "pretty_json": {
+          "bytes": 5271,
+          "sha256": "8b6ccfd96df9f6c24f8f349a94df359aa198d97a47553dbe44a961bac22ac36c",
+          "tokens": {
+            "cl100k_base": 1273,
+            "o200k_base": 1273
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T63-audit-proof-reuse.md",
+          "role": "brief",
+          "sha256": "f1cfd99143a9f64d4f4da45c04e16c1fe1decf3379701382d03b35612ad97bf8"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/verification.py",
+          "role": "frozen_project",
+          "sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T63",
+      "profiles": {
+        "compact_json": {
+          "bytes": 5875,
+          "sha256": "6a519ecf4f87428bb5e5b3846bb3ca8626bddef5455a68c846e10985945f6651",
+          "tokens": {
+            "cl100k_base": 1405,
+            "o200k_base": 1406
+          }
+        },
+        "literal_text": {
+          "bytes": 5774,
+          "sha256": "70208524a711e704edaac031e22f1af0af8bd8ba6413845d7de82aee1b201601",
+          "tokens": {
+            "cl100k_base": 1341,
+            "o200k_base": 1340
+          }
+        },
+        "pretty_json": {
+          "bytes": 5975,
+          "sha256": "84f430d0c9ec2b71237d0d82b6ff8fb5e67fca7dd31a8c415999bb5e957b127c",
+          "tokens": {
+            "cl100k_base": 1446,
+            "o200k_base": 1446
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T64-specify-workspace-commit.md",
+          "role": "brief",
+          "sha256": "941919d4d75b38a9ac005ca2a6dcdbe4f48d7fa7c04e4cec5bfb564784bb02fc"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/commit.py",
+          "role": "frozen_project",
+          "sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T64",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4451,
+          "sha256": "9184a2b87949560d0ea19e04aa5061821c04ed94033eced4456fd8c35cf5cf6c",
+          "tokens": {
+            "cl100k_base": 1059,
+            "o200k_base": 1063
+          }
+        },
+        "literal_text": {
+          "bytes": 4382,
+          "sha256": "52db530b455cf91075c6fabbda59e325e75217244b499e1ef6cc5a3da78aeb40",
+          "tokens": {
+            "cl100k_base": 1010,
+            "o200k_base": 1012
+          }
+        },
+        "pretty_json": {
+          "bytes": 4551,
+          "sha256": "04b0a4ad09c769cf5d43fff5dbba27feeef807003dfd8e495a8d0c8ffea9bb2e",
+          "tokens": {
+            "cl100k_base": 1100,
+            "o200k_base": 1103
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T65-audit-workspace-commit.md",
+          "role": "brief",
+          "sha256": "a7465b0799282c0af6a9f2785527ef5d9b8e001a0859cb0f8fbfccda92bd8066"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/commit.py",
+          "role": "frozen_project",
+          "sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T65",
+      "profiles": {
+        "compact_json": {
+          "bytes": 5274,
+          "sha256": "cbc6c34400a8f7d8714141dcc8c6519ebdd6ecd5313738f1fa1156b1f371c645",
+          "tokens": {
+            "cl100k_base": 1236,
+            "o200k_base": 1242
+          }
+        },
+        "literal_text": {
+          "bytes": 5196,
+          "sha256": "88bebe3c432d96ade97c4b8096acb0c1bd3b26865cd6c25b4b7c5c7fb86e1e4a",
+          "tokens": {
+            "cl100k_base": 1178,
+            "o200k_base": 1182
+          }
+        },
+        "pretty_json": {
+          "bytes": 5374,
+          "sha256": "812b832d59e851c91c84301feb67f4fdcd8c6fbc46b25f83f5182a06de8f002c",
+          "tokens": {
+            "cl100k_base": 1277,
+            "o200k_base": 1282
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T66-specify-publication-recovery.md",
+          "role": "brief",
+          "sha256": "0563cd34b10ca4bb3e049f0f1ac1828fbfda57614ffecbe69f6e751ee2d3bc10"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/recovery.py",
+          "role": "frozen_project",
+          "sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T66",
+      "profiles": {
+        "compact_json": {
+          "bytes": 4873,
+          "sha256": "3e916b1795d37574adb777fa96c18f44b5c12c093b72a1728edb7f6c870932f5",
+          "tokens": {
+            "cl100k_base": 1153,
+            "o200k_base": 1159
+          }
+        },
+        "literal_text": {
+          "bytes": 4795,
+          "sha256": "fcce6444b1400985dbf39f2d1c802b50d6912599b4675462121382dba8663f85",
+          "tokens": {
+            "cl100k_base": 1096,
+            "o200k_base": 1099
+          }
+        },
+        "pretty_json": {
+          "bytes": 4973,
+          "sha256": "1f0d7564d6856ca028098b2fda7c1a58cbef4b9a20988f9b238a3471f834e4b9",
+          "tokens": {
+            "cl100k_base": 1194,
+            "o200k_base": 1199
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T67-audit-publication-recovery.md",
+          "role": "brief",
+          "sha256": "364a5202cb51c0bf4930ac4c4bfd859a23e3437ad31c26e6e169d3da847fa9fc"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/recovery.py",
+          "role": "frozen_project",
+          "sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T67",
+      "profiles": {
+        "compact_json": {
+          "bytes": 6134,
+          "sha256": "f9007e421bede448899aef82731c8b97d1e5653847369c1393c94ac75e9b01bd",
+          "tokens": {
+            "cl100k_base": 1413,
+            "o200k_base": 1419
+          }
+        },
+        "literal_text": {
+          "bytes": 6048,
+          "sha256": "be1d847c543d730887a274ed52cf115662d9fcf323998ecc70ee28aaa8fb73dd",
+          "tokens": {
+            "cl100k_base": 1349,
+            "o200k_base": 1352
+          }
+        },
+        "pretty_json": {
+          "bytes": 6234,
+          "sha256": "9567a2e6aeccab770f1491c93c104566f5d79fad0c24e869ed19587b61ee3df9",
+          "tokens": {
+            "cl100k_base": 1454,
+            "o200k_base": 1459
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T68-author-calculator.md",
+          "role": "brief",
+          "sha256": "805b9736fd6dc311c3cd6f0af9b8ac2330f32e7fbdd5aa32fe3f248ca7afea1b"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/calculator.json",
+          "role": "frozen_project",
+          "sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T68",
+      "profiles": {
+        "compact_json": {
+          "bytes": 10033,
+          "sha256": "5df219db97e51b2c32c52732142475198687ae31fbe71bafc96e597f531c84a8",
+          "tokens": {
+            "cl100k_base": 3135,
+            "o200k_base": 3148
+          }
+        },
+        "literal_text": {
+          "bytes": 9809,
+          "sha256": "71bcfe8e5d6cd2b539cecc39b28c1012560a5d3d842e34f09ca40382e2ac3532",
+          "tokens": {
+            "cl100k_base": 3059,
+            "o200k_base": 3071
+          }
+        },
+        "pretty_json": {
+          "bytes": 10133,
+          "sha256": "42e0d388b4cd09b5d3032212f234532ae14a6e5ea4dc7eda6b3e4bb5bb400985",
+          "tokens": {
+            "cl100k_base": 3177,
+            "o200k_base": 3189
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/T69-audit-calculator.md",
+          "role": "brief",
+          "sha256": "00d71ee972c2612a4a3a435a154ee04e67e81b568a9bc1f3e1773c0eb03db829"
+        },
+        {
+          "origin": "89e7408da8397622cb5f0d7f86d18ab2b4c87632:agent-test-tasks/examples/projects/calculator.json",
+          "role": "frozen_project",
+          "sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8"
+        }
+      ],
+      "family": "public_packet",
+      "packet": "T69",
+      "profiles": {
+        "compact_json": {
+          "bytes": 10991,
+          "sha256": "2f76cc61c470ff6d4333b33dc07f10ed00ec8bdec126ac73fa96d1a456dd0bac",
+          "tokens": {
+            "cl100k_base": 3346,
+            "o200k_base": 3358
+          }
+        },
+        "literal_text": {
+          "bytes": 10758,
+          "sha256": "31c2571bbc20e7362fd0532d225825e117e2dbccf439b54d1ecd46d02fd8c3be",
+          "tokens": {
+            "cl100k_base": 3261,
+            "o200k_base": 3272
+          }
+        },
+        "pretty_json": {
+          "bytes": 11091,
+          "sha256": "110f3c8ec2e673fe768b7667d5216209db9890ca0040a534a9aeb3b2df0c8711",
+          "tokens": {
+            "cl100k_base": 3388,
+            "o200k_base": 3399
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "brief",
+        "frozen_project"
+      ],
+      "scope": "released"
+    },
+    {
+      "facts": [
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+          "role": "contract",
+          "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+        },
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+          "role": "test",
+          "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+        },
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+          "role": "note",
+          "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "guarded-call-review-r1",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1535,
+          "sha256": "dee2bf148c0fa05deddc70e10941de6e162dd016c47173d74d8e6913e04e92d6",
+          "tokens": {
+            "cl100k_base": 461,
+            "o200k_base": 466
+          }
+        },
+        "literal_text": {
+          "bytes": 1547,
+          "sha256": "8e052b035ab776f4bf3d1fa5557d37a8e4291662167379d931b41e00960da4a2",
+          "tokens": {
+            "cl100k_base": 468,
+            "o200k_base": 472
+          }
+        },
+        "pretty_json": {
+          "bytes": 1677,
+          "sha256": "9cc1d047b63869b1d2aa11d059d75e9fd2eea745ab3f8534c829755f5bf9a2a8",
+          "tokens": {
+            "cl100k_base": 517,
+            "o200k_base": 521
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "full"
+    },
+    {
+      "facts": [
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+          "role": "contract",
+          "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+        },
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+          "role": "test",
+          "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "guarded-call-review-r1",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1097,
+          "sha256": "ab3e5245995226a7a3ce431368fa3e4512a340e2348b6fe99df6cfb3b5db0991",
+          "tokens": {
+            "cl100k_base": 331,
+            "o200k_base": 335
+          }
+        },
+        "literal_text": {
+          "bytes": 1105,
+          "sha256": "6df1582b3f0f90ee3bc928f43740483d3d25d7102e9988bd31adba1c575c671e",
+          "tokens": {
+            "cl100k_base": 336,
+            "o200k_base": 339
+          }
+        },
+        "pretty_json": {
+          "bytes": 1197,
+          "sha256": "ac8b78cb4db2707eacae70e6fd54d1f0cb483a08abfecf85bebb6b3c056d3052",
+          "tokens": {
+            "cl100k_base": 372,
+            "o200k_base": 375
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "mandatory"
+    },
+    {
+      "facts": [
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+          "role": "contract",
+          "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "guarded-call-review-r1",
+      "profiles": {
+        "compact_json": {
+          "bytes": 731,
+          "sha256": "8c43f5b4d7e763d99fd3ff56047127de472a0cc150a2f231e4c6566b4c137a08",
+          "tokens": {
+            "cl100k_base": 197,
+            "o200k_base": 201
+          }
+        },
+        "literal_text": {
+          "bytes": 735,
+          "sha256": "4d0d5ed01374fb87bceb94d5ed02b6b4870d55c1d2563d377238434e7d5b3f53",
+          "tokens": {
+            "cl100k_base": 200,
+            "o200k_base": 203
+          }
+        },
+        "pretty_json": {
+          "bytes": 789,
+          "sha256": "d53096f68aa238e06d12a97b85c03e7adcf8314fe59b2a794fc787c7c1984cd3",
+          "tokens": {
+            "cl100k_base": 223,
+            "o200k_base": 226
+          }
+        }
+      },
+      "required_covered": false,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "incomplete"
+    },
+    {
+      "facts": [
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+          "role": "contract",
+          "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+        },
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+          "role": "test",
+          "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "guarded-call-review-r1",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1097,
+          "sha256": "73a5536ff533bd05323fd07383be25fc75cc726dddb7e131d5a2728c9255819d",
+          "tokens": {
+            "cl100k_base": 332,
+            "o200k_base": 336
+          }
+        },
+        "literal_text": {
+          "bytes": 1105,
+          "sha256": "b40317f71fc3b54ded503fa125626bd36b39bb11be59808649fd4f31bbf4d8ef",
+          "tokens": {
+            "cl100k_base": 337,
+            "o200k_base": 340
+          }
+        },
+        "pretty_json": {
+          "bytes": 1197,
+          "sha256": "b078f35c3fa20dd28184c27697a7cc01d315e250a38b61f0d69a162a274407b9",
+          "tokens": {
+            "cl100k_base": 373,
+            "o200k_base": 376
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "recovered"
+    },
+    {
+      "facts": [
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+          "role": "contract",
+          "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+        },
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+          "role": "test",
+          "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+        },
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+          "role": "note",
+          "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "guarded-call-review-r2",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1535,
+          "sha256": "fa35e5e13d1ef6dbdfbf4d7ac1d49fd1244db09fa40e13589319d33f03d5862b",
+          "tokens": {
+            "cl100k_base": 476,
+            "o200k_base": 481
+          }
+        },
+        "literal_text": {
+          "bytes": 1547,
+          "sha256": "292fe23cfd17739a5eb2d935e0a0663fefc450f4436975242ebfcc295039606e",
+          "tokens": {
+            "cl100k_base": 483,
+            "o200k_base": 487
+          }
+        },
+        "pretty_json": {
+          "bytes": 1677,
+          "sha256": "53de365e3930c45d0288e511135ada34f22a0d872a83c87227bfcd3cc0636258",
+          "tokens": {
+            "cl100k_base": 532,
+            "o200k_base": 536
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "full"
+    },
+    {
+      "facts": [
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+          "role": "contract",
+          "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+        },
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+          "role": "test",
+          "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "guarded-call-review-r2",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1097,
+          "sha256": "a297a79fcb293ad97be7bdb42a0ffc91afd3ac2a6553aae73e1033e64042163a",
+          "tokens": {
+            "cl100k_base": 341,
+            "o200k_base": 345
+          }
+        },
+        "literal_text": {
+          "bytes": 1105,
+          "sha256": "0a2b944e69cef5f8c2bd741e493d25dfff335a313efddf7ed95ea284a6fe16c0",
+          "tokens": {
+            "cl100k_base": 346,
+            "o200k_base": 349
+          }
+        },
+        "pretty_json": {
+          "bytes": 1197,
+          "sha256": "f065009d67b22f9d6be35117018bfe6d779b8deec5871d328a7a5095445e53b0",
+          "tokens": {
+            "cl100k_base": 382,
+            "o200k_base": 385
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "mandatory"
+    },
+    {
+      "facts": [
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+          "role": "contract",
+          "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "guarded-call-review-r2",
+      "profiles": {
+        "compact_json": {
+          "bytes": 731,
+          "sha256": "ee0ed84814172d0bb84a7f1f2058e5407ed8c9480943f62191eebf5cdbb9c685",
+          "tokens": {
+            "cl100k_base": 202,
+            "o200k_base": 206
+          }
+        },
+        "literal_text": {
+          "bytes": 735,
+          "sha256": "1ec5078d7422e511e6bc01cd78d835fdd97e09f6098420ef99fc213270b61765",
+          "tokens": {
+            "cl100k_base": 205,
+            "o200k_base": 208
+          }
+        },
+        "pretty_json": {
+          "bytes": 789,
+          "sha256": "943ae1a336c33115d819155908f2e7b4b488b65ab266fbbb222b0a34fa6c821b",
+          "tokens": {
+            "cl100k_base": 228,
+            "o200k_base": 231
+          }
+        }
+      },
+      "required_covered": false,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "incomplete"
+    },
+    {
+      "facts": [
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+          "role": "contract",
+          "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+        },
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+          "role": "test",
+          "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "guarded-call-review-r2",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1097,
+          "sha256": "4081dde6f5512d06ef5c35489e561d49b69ff36adbb49f3267f267159e94d9aa",
+          "tokens": {
+            "cl100k_base": 342,
+            "o200k_base": 346
+          }
+        },
+        "literal_text": {
+          "bytes": 1105,
+          "sha256": "4e420f67173f65462b8d55dff8c3e42807a5812f35b4c72d3e642bc070b92bab",
+          "tokens": {
+            "cl100k_base": 347,
+            "o200k_base": 350
+          }
+        },
+        "pretty_json": {
+          "bytes": 1197,
+          "sha256": "8ef8ebc56e1e0538e853470a4edfd3acc51efa529413cefdbced3fcbe367e5d6",
+          "tokens": {
+            "cl100k_base": 383,
+            "o200k_base": 386
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "recovered"
+    },
+    {
+      "facts": [
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+          "role": "contract",
+          "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+        },
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+          "role": "test",
+          "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+        },
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+          "role": "note",
+          "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "scalar-authoring-review-r1",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1748,
+          "sha256": "eb0f558c417a75bfcd6a50cd1ee986e9247bc06eb7897834fe348cc4dde8f0a7",
+          "tokens": {
+            "cl100k_base": 505,
+            "o200k_base": 508
+          }
+        },
+        "literal_text": {
+          "bytes": 1760,
+          "sha256": "111e1e3764add22eed5f4da6ca9ea5ca56d42ee1b4e71e818b09564a1420d523",
+          "tokens": {
+            "cl100k_base": 512,
+            "o200k_base": 514
+          }
+        },
+        "pretty_json": {
+          "bytes": 1890,
+          "sha256": "c298d9ec99bb97636c1af338e7d907b3e5d4407d9ae29c71538950e51df6affc",
+          "tokens": {
+            "cl100k_base": 561,
+            "o200k_base": 563
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "full"
+    },
+    {
+      "facts": [
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+          "role": "contract",
+          "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+        },
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+          "role": "test",
+          "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "scalar-authoring-review-r1",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1132,
+          "sha256": "5d21c853c89b0a3ac64079db2cd8edd29e828c5a6985c1fe3301aba11c48eaf8",
+          "tokens": {
+            "cl100k_base": 329,
+            "o200k_base": 331
+          }
+        },
+        "literal_text": {
+          "bytes": 1140,
+          "sha256": "308f536ac03bcda16d7dc39bdf87ed4a74539cdb2de07649aeca90d8e3c2cfb4",
+          "tokens": {
+            "cl100k_base": 334,
+            "o200k_base": 335
+          }
+        },
+        "pretty_json": {
+          "bytes": 1232,
+          "sha256": "6b175be89c3c90954dba05b25a691618bd1fbe7b2f6bcad23a235ebb6d409811",
+          "tokens": {
+            "cl100k_base": 370,
+            "o200k_base": 371
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "mandatory"
+    },
+    {
+      "facts": [
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+          "role": "contract",
+          "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "scalar-authoring-review-r1",
+      "profiles": {
+        "compact_json": {
+          "bytes": 582,
+          "sha256": "7dd1eaa55fbb4c2d8f6d5dba2bdbf4f244441f841758fdd06eb36f0beae13b0b",
+          "tokens": {
+            "cl100k_base": 173,
+            "o200k_base": 174
+          }
+        },
+        "literal_text": {
+          "bytes": 586,
+          "sha256": "8a4538e89f9d6d1c051ce4cefc4f9668f10193de6356218e9882c9433071839a",
+          "tokens": {
+            "cl100k_base": 176,
+            "o200k_base": 176
+          }
+        },
+        "pretty_json": {
+          "bytes": 640,
+          "sha256": "9299aed4e872343d82993a29de523c29f78e99fba0c151665ee690aeb2bbb09f",
+          "tokens": {
+            "cl100k_base": 199,
+            "o200k_base": 199
+          }
+        }
+      },
+      "required_covered": false,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "incomplete"
+    },
+    {
+      "facts": [
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+          "role": "contract",
+          "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+        },
+        {
+          "origin": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+          "role": "test",
+          "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "scalar-authoring-review-r1",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1132,
+          "sha256": "b8a73090d7dca89166d1b42a12e95a0de7e35498993051476742fa8be0cc054d",
+          "tokens": {
+            "cl100k_base": 330,
+            "o200k_base": 332
+          }
+        },
+        "literal_text": {
+          "bytes": 1140,
+          "sha256": "560e2c1c149864490a12028eadffe1dca51b740c87f235c805413e39bed7f3e4",
+          "tokens": {
+            "cl100k_base": 335,
+            "o200k_base": 336
+          }
+        },
+        "pretty_json": {
+          "bytes": 1232,
+          "sha256": "e6f04077fc1e4753e0d5d49c6a9cb1fcc4145f7a838433002780612fce6b6075",
+          "tokens": {
+            "cl100k_base": 371,
+            "o200k_base": 372
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "recovered"
+    },
+    {
+      "facts": [
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+          "role": "contract",
+          "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+        },
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+          "role": "test",
+          "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+        },
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+          "role": "note",
+          "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "scalar-authoring-review-r2",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1748,
+          "sha256": "a820deca99998db411ed55abb36879e1dd024195016593e3f417bcecc57c746e",
+          "tokens": {
+            "cl100k_base": 520,
+            "o200k_base": 523
+          }
+        },
+        "literal_text": {
+          "bytes": 1760,
+          "sha256": "75066b3f7763e51b881850c7fc7905c27f34209e9333d7e14cfb35488f695caa",
+          "tokens": {
+            "cl100k_base": 527,
+            "o200k_base": 529
+          }
+        },
+        "pretty_json": {
+          "bytes": 1890,
+          "sha256": "e4ac1029b94e8e0caa901ffac5db25fb5fe3f4a8e36661ef06c9c1fb7284e522",
+          "tokens": {
+            "cl100k_base": 576,
+            "o200k_base": 578
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "full"
+    },
+    {
+      "facts": [
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+          "role": "contract",
+          "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+        },
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+          "role": "test",
+          "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "scalar-authoring-review-r2",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1132,
+          "sha256": "feeb98c8a13f53f086fb73a5c2a97c34ac00b5ea0547064cfdd30f996031b98f",
+          "tokens": {
+            "cl100k_base": 339,
+            "o200k_base": 341
+          }
+        },
+        "literal_text": {
+          "bytes": 1140,
+          "sha256": "679e7826276295692632d4d220122e80bbbafbc8e698a16e7e0d9791ed25eb94",
+          "tokens": {
+            "cl100k_base": 344,
+            "o200k_base": 345
+          }
+        },
+        "pretty_json": {
+          "bytes": 1232,
+          "sha256": "6a1e44dde2922ea790756611126b70fd4ee8a094e0c6325cbe7844df5325c4be",
+          "tokens": {
+            "cl100k_base": 380,
+            "o200k_base": 381
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "mandatory"
+    },
+    {
+      "facts": [
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+          "role": "contract",
+          "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "scalar-authoring-review-r2",
+      "profiles": {
+        "compact_json": {
+          "bytes": 582,
+          "sha256": "57132bd1a67a7daa7910d8f24373276415d9be1d64d42fd9b25f5fcee3864553",
+          "tokens": {
+            "cl100k_base": 178,
+            "o200k_base": 179
+          }
+        },
+        "literal_text": {
+          "bytes": 586,
+          "sha256": "01391ec0056bdd45deaadfc24a71e0486c3af77ff176993479d4a98c8ac8c194",
+          "tokens": {
+            "cl100k_base": 181,
+            "o200k_base": 181
+          }
+        },
+        "pretty_json": {
+          "bytes": 640,
+          "sha256": "a29c44606dd372aa7864f9599e750a8437e6a15f698f7cfcde13cf62e576c318",
+          "tokens": {
+            "cl100k_base": 204,
+            "o200k_base": 204
+          }
+        }
+      },
+      "required_covered": false,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "incomplete"
+    },
+    {
+      "facts": [
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+          "role": "contract",
+          "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+        },
+        {
+          "origin": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+          "role": "test",
+          "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+        }
+      ],
+      "family": "pinned_context",
+      "packet": "scalar-authoring-review-r2",
+      "profiles": {
+        "compact_json": {
+          "bytes": 1132,
+          "sha256": "15864608070b1c5003556705480ec511b301fd83859782c8b2cab1610b753218",
+          "tokens": {
+            "cl100k_base": 340,
+            "o200k_base": 342
+          }
+        },
+        "literal_text": {
+          "bytes": 1140,
+          "sha256": "714cde2c6ed2a397f4ae2ac1358a44fa7bd1c902ee9132535526403a8f5dffba",
+          "tokens": {
+            "cl100k_base": 345,
+            "o200k_base": 346
+          }
+        },
+        "pretty_json": {
+          "bytes": 1232,
+          "sha256": "a2507fd5cf30c77589d7fe586b6777448383c626f5d9ff5dbc8e4b7691d9f021",
+          "tokens": {
+            "cl100k_base": 381,
+            "o200k_base": 382
+          }
+        }
+      },
+      "required_covered": true,
+      "required_roles": [
+        "contract",
+        "test"
+      ],
+      "scope": "recovered"
+    }
+  ],
+  "python": "3.12.14",
+  "source_sha256": {
+    "agent-test-tasks/assignment.py": "1cfc4dee342c8d1069a8a4fb7186d2d108852a13ef5514e956a7b1e4060fd4c1",
+    "research/language-design/RT-01/PUBLIC-ASSIGNMENT-PREFLIGHT-01/evidence.json": "45f9da5e3e64c4c39981350ed20ca56836e0e118d5d1c176c20bd5de85205000",
+    "research/language-design/RT-31/CONTEXT-TOKENIZATION-01/run.py": "054e5bee5550adb0a667bcb5443c290651875f1f0ce585a3cd72a4b87757ad40",
+    "research/language-design/RT-31/CONTEXT-TOKENIZATION-01/tokenize.cjs": "02e544d8f29c32d11a3079cbcc37c51cd94e18fbf8db716d2d1031f80c8d1c2b",
+    "research/toolchain-and-collaboration/RT-14/PINNED-CONTEXT-REPLAY-01/evidence.json": "19dd5e88f21c54870ecf12fbcbe3156e7aeec8db65488b224d94984834f04617",
+    "research/toolchain-and-collaboration/RT-14/PINNED-CONTEXT-REPLAY-01/tasks.json": "4c94eaf30e873953570b6a74a95245f7513e152430c36db3b6225a3524617d3e"
+  },
+  "summary": {
+    "pinned_context/full/cl100k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": 7,
+        "median": 7.0,
+        "min": 7
+      },
+      "samples": 4,
+      "token_counts": {
+        "compact_json": {
+          "max": 520,
+          "median": 490.5,
+          "min": 461
+        },
+        "literal_text": {
+          "max": 527,
+          "median": 497.5,
+          "min": 468
+        },
+        "pretty_json": {
+          "max": 576,
+          "median": 546.5,
+          "min": 517
+        }
+      }
+    },
+    "pinned_context/full/o200k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": 6,
+        "median": 6.0,
+        "min": 6
+      },
+      "samples": 4,
+      "token_counts": {
+        "compact_json": {
+          "max": 523,
+          "median": 494.5,
+          "min": 466
+        },
+        "literal_text": {
+          "max": 529,
+          "median": 500.5,
+          "min": 472
+        },
+        "pretty_json": {
+          "max": 578,
+          "median": 549.5,
+          "min": 521
+        }
+      }
+    },
+    "pinned_context/incomplete/cl100k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": 3,
+        "median": 3.0,
+        "min": 3
+      },
+      "samples": 4,
+      "token_counts": {
+        "compact_json": {
+          "max": 202,
+          "median": 187.5,
+          "min": 173
+        },
+        "literal_text": {
+          "max": 205,
+          "median": 190.5,
+          "min": 176
+        },
+        "pretty_json": {
+          "max": 228,
+          "median": 213.5,
+          "min": 199
+        }
+      }
+    },
+    "pinned_context/incomplete/o200k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": 2,
+        "median": 2.0,
+        "min": 2
+      },
+      "samples": 4,
+      "token_counts": {
+        "compact_json": {
+          "max": 206,
+          "median": 190.0,
+          "min": 174
+        },
+        "literal_text": {
+          "max": 208,
+          "median": 192.0,
+          "min": 176
+        },
+        "pretty_json": {
+          "max": 231,
+          "median": 215.0,
+          "min": 199
+        }
+      }
+    },
+    "pinned_context/mandatory/cl100k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": 5,
+        "median": 5.0,
+        "min": 5
+      },
+      "samples": 4,
+      "token_counts": {
+        "compact_json": {
+          "max": 341,
+          "median": 335.0,
+          "min": 329
+        },
+        "literal_text": {
+          "max": 346,
+          "median": 340.0,
+          "min": 334
+        },
+        "pretty_json": {
+          "max": 382,
+          "median": 376.0,
+          "min": 370
+        }
+      }
+    },
+    "pinned_context/mandatory/o200k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": 4,
+        "median": 4.0,
+        "min": 4
+      },
+      "samples": 4,
+      "token_counts": {
+        "compact_json": {
+          "max": 345,
+          "median": 338.0,
+          "min": 331
+        },
+        "literal_text": {
+          "max": 349,
+          "median": 342.0,
+          "min": 335
+        },
+        "pretty_json": {
+          "max": 385,
+          "median": 378.0,
+          "min": 371
+        }
+      }
+    },
+    "pinned_context/recovered/cl100k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": 5,
+        "median": 5.0,
+        "min": 5
+      },
+      "samples": 4,
+      "token_counts": {
+        "compact_json": {
+          "max": 342,
+          "median": 336.0,
+          "min": 330
+        },
+        "literal_text": {
+          "max": 347,
+          "median": 341.0,
+          "min": 335
+        },
+        "pretty_json": {
+          "max": 383,
+          "median": 377.0,
+          "min": 371
+        }
+      }
+    },
+    "pinned_context/recovered/o200k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": 4,
+        "median": 4.0,
+        "min": 4
+      },
+      "samples": 4,
+      "token_counts": {
+        "compact_json": {
+          "max": 346,
+          "median": 339.0,
+          "min": 332
+        },
+        "literal_text": {
+          "max": 350,
+          "median": 343.0,
+          "min": 336
+        },
+        "pretty_json": {
+          "max": 386,
+          "median": 379.0,
+          "min": 372
+        }
+      }
+    },
+    "public_packet/released/cl100k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": -6,
+        "median": -17,
+        "min": -85
+      },
+      "samples": 73,
+      "token_counts": {
+        "compact_json": {
+          "max": 3346,
+          "median": 720,
+          "min": 325
+        },
+        "literal_text": {
+          "max": 3261,
+          "median": 704,
+          "min": 317
+        },
+        "pretty_json": {
+          "max": 3388,
+          "median": 746,
+          "min": 351
+        }
+      }
+    },
+    "public_packet/released/o200k_base": {
+      "compact_vs_literal_reversals": 0,
+      "literal_minus_compact": {
+        "max": -7,
+        "median": -18,
+        "min": -86
+      },
+      "samples": 73,
+      "token_counts": {
+        "compact_json": {
+          "max": 3358,
+          "median": 723,
+          "min": 328
+        },
+        "literal_text": {
+          "max": 3272,
+          "median": 706,
+          "min": 319
+        },
+        "pretty_json": {
+          "max": 3399,
+          "median": 748,
+          "min": 353
+        }
+      }
+    }
+  },
+  "tokenizer_files_sha256": {
+    "cl100k_base.cjs": "f0a4af744f6bcdbe1d9748e0054543d180300785f063dd1b20c43fc99d93c67f",
+    "index.cjs": "9ca95aad3c36db42d478b237d70a49a2b8693785a050d00407d3d586fde7c7a8",
+    "index.js": "829eadd8a1a441d25be0cb93b00e16a0d0c20fd294db95d8f2ed87e6954b7182",
+    "lite.cjs": "e055861839442275fc6934696b102b3a5a09c34b5199b4e8d5ea8f4d3587e327",
+    "o200k_base.cjs": "d2a4d9f263b2de045dcd98f347c50e38d71104141948918b6c30a92fb2411f42"
+  }
+}

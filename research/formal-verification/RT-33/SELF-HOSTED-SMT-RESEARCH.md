@@ -24,10 +24,10 @@ existing VCG/legacy verification gates. The following prior art motivates
 research choices; pin tool versions and licenses during SMT-01:
 
 - [Z3](https://github.com/Z3Prover/z3), [cvc5](https://github.com/cvc5/cvc5), [veriT](https://www.verit-solver.org/): comparison engines, architectures and evidence support.
-- [SMTCoq](https://smtcoq.github.io/): certified checking of external proof witnesses in its supported fragments.
-- [cvc5 proof production](https://cvc5.github.io/docs/latest/proofs/proofs.html), [CPC](https://cvc5.github.io/docs/latest/proofs/output_cpc.html), [Alethe](https://cvc5.github.io/docs/latest/proofs/output_alethe.html): proof formats, including documented incomplete/trust steps; never admit an unsupported rule as proof under strict policy.
+- [SMTCoq](https://github.com/smtcoq/smtcoq/blob/53608432daeae58cf1b7e8dfb17c14671b3e47b9/README.md) describes certified checking of external proof witnesses in its supported fragments.
+- Pinned cvc5 documentation covers proof production, CPC, Alethe and incomplete or trusted steps. A strict evidence policy requires a supported rule for each step. [Proof production](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst) · [CPC](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst) · [Alethe](https://github.com/cvc5/cvc5/blob/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst)
 - [Ethos](https://github.com/cvc5/ethos), [Carcara](https://github.com/ufmg-smite/carcara): checker/elaboration comparisons, not proof that LLMLang has equivalent guarantees.
-- [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) and [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13): scoped formally verified arithmetic solver research.
+- The AFP entry describes the executable incremental Simplex formalization and its total correctness proof. The original bibliographic references remain listed. [AFP Simplex](https://github.com/isabelle-prover/mirror-afp-devel/blob/b64022d80e2e60ef05a33db53988790d1a48fbd1/metadata/entries/Simplex.toml) · [CeTA](https://cl-informatik.uibk.ac.at/software/ceta/) · [Verifying an Incremental Theory Solver for Linear Arithmetic in Isabelle/HOL](https://doi.org/10.1007/978-3-030-29007-8_13)
 - [SMT-LIB](https://smt-lib.org/): standard logics and benchmarks; pin versions, licenses and corpus splits. Standard conformance must be checked per declared profile.
 
 ## Research approach
@@ -79,7 +79,16 @@ individual certificate. Completeness and termination require a precisely
 stated decidable profile and no unsupported cutoff. Even a correctly
 checked proof of the query cannot bypass the VCG/source correspondence.
 
+The [Alethe closure cohort](RT-33-ALETHE-CERTIFICATE-SCOPE.md) checks 48 external exports from twelve independently rederived scalar queries and identifies unresolved holes and rewrite rules.
+The [bounded LRAT checker baseline](RT-33-LRAT-CHECKER-BASELINE.md) compares three exact certificate action streams against a verified Lean checker and independent kernel truth-table proofs.
+The [matched CPC study](RT-33-CPC-SCALAR-CLOSURE.md) checks two external exports per frozen scalar query under exact ordered assumption binding and records the separate upstream native-computation trust boundary.
+The [solver and proof-format inventory](RT-33-SMT-PROOF-INVENTORY.md) checks pinned source, licenses and exact binary interfaces and compares LRAT, DRAT, CPC, Alethe and LFSC evidence boundaries for the selected cohort.
+The [array frame baseline](RT-33-SMT-ARRAY-FRAME.md) compares eight QF_AX cases with separate Lean update proofs and keeps final-array equality distinct from transient access observations.
+The [array interval combination study](RT-33-SMT-ARRAY-INTERVALS.md) checks the shared index binding between arithmetic interval separation and an extensional array frame.
+
 ## Required solver and checker benchmark cohort
+
+The [frozen exact evidence cohort](RT-33-SMT-EXACT-COHORT.md) records 297 queries in five explicitly bounded fragments and their exact source, model or refutation and trust roles.
 
 Derive oracle labels independently: exhaustive finite enumeration for
 small Boolean/bit-vector cases, explicit models/refutations, separately
@@ -115,6 +124,8 @@ peak memory, query/receipt size, incremental versus cold cost, scope
 invalidation, cache hits and proof/checker overhead. Pin hardware, configs,
 warmups and sample counts; publish raw JSON/CSV and analysis scripts when
 measurements exist. Do not fabricate performance estimates.
+
+The [ordinary state proof polarity study](RT-33-SMT-STATE-POLARITY.md) checks the original generated certificate and both changed-source model routes at their exact query keys. The deployed strict-policy test remains open.
 
 ## Open decisions and migration gates
 

@@ -52,7 +52,7 @@ RT-19 should resolve the operational details that the RFC leaves open: workspace
 6. **Independent checking:** model claims are not evidence; validators and verification engines determine their own results.
 7. **Protocol independence:** MCP is an adapter over a transport-neutral domain API, not the domain model itself.
 
-These invariants are consistent with ADR-014's proposed Git-authoritative repository direction. ADR-014 remains Proposed and is not changed by this research.
+[ADR-014](../../../draft/adr/014-git-semantic-merge.md) adopts Git-visible reconstruction and treats indexes and caches as derived state. These research invariants apply that boundary while local recovery and deployment choices remain open.
 
 ## 3. Proposed logical architecture
 

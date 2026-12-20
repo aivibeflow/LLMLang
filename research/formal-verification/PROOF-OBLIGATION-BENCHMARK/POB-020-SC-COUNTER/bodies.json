@@ -1,0 +1,11 @@
+{
+  "reference": {
+    "canonicalBody": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}"
+  },
+  "alternative": {
+    "canonicalBody": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        builtin::atomic_fence(SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        builtin::atomic_fetch_add_i64(&counter, 1i64, SeqCst);\n        builtin::atomic_fence(SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}"
+  },
+  "mutation": {
+    "canonicalBody": "{\n    let counter = builtin::atomic_new_i64(0i64);\n    let mut saved = -2i64;\n    match builtin::thread_run_scoped_i64(|| {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        after\n    }, || {\n        let before = builtin::atomic_load_i64(&counter, SeqCst);\n        builtin::atomic_store_i64(&counter, before + 1i64, SeqCst);\n        let after = builtin::atomic_load_i64(&counter, SeqCst);\n        saved = after;\n    }) {\n        Ok(worker) => 4i64 * worker + saved,\n        Err(_) => -1i64,\n    }\n}"
+  }
+}

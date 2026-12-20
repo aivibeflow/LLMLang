@@ -1,0 +1,43 @@
+{
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "checks": [
+    "Both low-budget cases produce Z3 unknown with resource-related reason and request it on the wire; neither publishes or produces a proved receipt before the allowanced retry.",
+    "The unrestricted same-workspace retry agrees with an unrestricted fresh catalog on exact verification roles, outcome, query shape, finite oracle and reported SAT model when relevant.",
+    "One transport resource value changes only the solver execution boundary. Compare server timeout response separately with reported backend resource reason; an unsupported field or timeout is not mislabeled as the resource outcome.",
+    "Keep unexposed typed cancellation and unsupported mechanism/scopes open. Reproduce at two seeds and preserve actual backend command, response and normal verification evidence."
+  ],
+  "criterion": "c3",
+  "experiment": "SMT-TYPED-RESOURCE-01",
+  "falsifiers": [
+    "Any status injected or misattributed",
+    "Limited evidence admitted as proved",
+    "Retry differs from fresh oracle or consumes a stale unknown result",
+    "Reported resource cap confused with timeout or general cancellation"
+  ],
+  "fixtures": [
+    "Previously admitted record_result A with expected tag=1",
+    "Same literal body with wrong claim tag=2"
+  ],
+  "inputs": "One U8 sample. Literal record { value: sample, tag: 1 }. Independent oracle checks all 256 assignments and any reported SAT model.",
+  "method": "Run existing verify_workspace and commit_workspace. A transparent test launcher forwards real Z3 commands and results, adding only set-option :rlimit before check-sat. Record every actual status, reason, SMT-LIB request and process generation. Use exact matching typed inputs and no client-supplied limit field. On the same workspace, limited preview and repeat and attempted commit may not reach theorem admission. Reset effective backend limit to zero and retry. Separate fresh catalogs use the same pinned Z3 with no numeric restriction. No fabricated check status, no actual downstream service.",
+  "previous_pins": {
+    "draft/src/server/record_result.rs": "b3624c081d46614dcbd3869266298ef5cee26495c26add66db2f7ecc46b3ef46",
+    "draft/src/server/z3_solver.rs": "8a6a9249b7e414ccd6873255044fbd551456ce5a373c787826febed5e9c69ddf",
+    "research/formal-verification/RT-33/RECORD-CLAIM-REUSE-01/bodies.json": "b31aeffeb12984394e0db55931fe8a89846577a5ad6dee4b7cb6a975480e39da",
+    "research/formal-verification/RT-33/RECORD-CLAIM-REUSE-01/check.py": "d36f56f2d981532687ebcd37fcca43320efd08b3466bafbc08bf0e308e07ad1b",
+    "research/formal-verification/RT-33/SAT-BOOLEAN-BOUNDARY-01/protocol.json": "7bd050154e584facd5f17c74d740d1544dedc62f84980d56dcfdd897a83a8b45",
+    "research/formal-verification/RT-33/SMT-TYPED-COMMAND-PROFILE-01/protocol.json": "3e82febfc151afdca3ace3636feef8455115825a2ff8c41517a5d7d162b7c7b3"
+  },
+  "question": "Does the maintained typed workspace API report actual solver resource exhaustion as inconclusive and preserve fresh equivalence on a normal retry?",
+  "resource_profiles": {
+    "low": 1,
+    "unlimited_numerical_budget": 0
+  },
+  "seeds": [
+    37,
+    91
+  ],
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "study": "smt-32-37-integration"
+}

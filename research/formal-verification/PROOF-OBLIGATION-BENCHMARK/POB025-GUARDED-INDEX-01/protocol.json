@@ -1,0 +1,18 @@
+{
+  "id": "POB025-GUARDED-INDEX-01",
+  "criterion": "contract-corpus-routing/c3",
+  "baseline": "4e70cf996ef4598521c62f59b98af55f22967a6c",
+  "fixture": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-025.json",
+  "decisions": ["ADR-018", "ADR-082", "ADR-083"],
+  "question": "On the exact twenty logical inputs, does ordinary native code preserve conditional bounded element selection, and which claims does the normal verification and publication path admit?",
+  "domain": {"length": [0, 1, 2, 3], "index": [-1, 0, 1, 2, 3]},
+  "admission": "0 <= i < n",
+  "sample_structure": "I64 boundary, logical slice of [0, 1, 2] with exact length n; invalid original index returns -1 before selecting a slot; invalid computed index returns -2 before element access",
+  "candidate_roster": {"reference": "i", "alternative": "n - (n - i)", "shifted": "i + 1"},
+  "native_test": "All three exact typed bodies at ordinary O0 and O3. Independently enumerate the members of each logical list, expected requested element, successor availability and value. Recompute O1/O2 separately across admitted rows and keep outside probes distinct.",
+  "ordinary_proof_test": "Per candidate ordinary provided and public claims with fixed bounds and conditional admission, in each of two separate encodings: exact typed slice, and scalar selector result. Compare actual submitted verifier input, diagnostic, and required commit. The scalar route exposes the selected index, not general indexing or a compiler proof.",
+  "falsifier": "Any wrong admitted result for a correct candidate, an unexpected original-index rejection or unsafe access, the successor control passing a strong claim, or an accepted required proof with unsupported evidence. A typed unsupported result remains a coverage gap even if native results match.",
+  "controls": "Off-by-one under the unchanged claim, separated invalid original index versus invalid shifted index, and an algebraically equivalent candidate distinct in source.",
+  "independent_expected": "Six admitted rows and fourteen outside probes per candidate. On admitted rows shifted gives a wrong in-bounds element three times and misses the logical end three times.",
+  "limits": "No arbitrary arrays, C pointer input, unbounded arithmetic, broad index safety proof, bare-metal profile, or claim that the scalar and typed artifacts have the same verification identity."
+}

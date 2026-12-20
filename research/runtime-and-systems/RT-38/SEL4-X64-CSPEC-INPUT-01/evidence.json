@@ -1,0 +1,74 @@
+{
+  "artifacts": {
+    "1": {
+      "direct_cmake_matches": true,
+      "domain_override": [
+        "INPUT_NUM_DOMAINS=1"
+      ],
+      "fastpath": true,
+      "generated_kernel_domains": "1",
+      "kernel_all_c_pp_matches_raw_preprocessed": true,
+      "normalized_bytes": 800142,
+      "normalized_cspec_sha256": "586b54cd7e95e4a0323bb68f97e68d99a1fd3d9911900121ab364196d8795ec4"
+    },
+    "default": {
+      "direct_cmake_matches": true,
+      "domain_override": [],
+      "fastpath": true,
+      "generated_kernel_domains": "16",
+      "kernel_all_c_pp_matches_raw_preprocessed": true,
+      "normalized_bytes": 800158,
+      "normalized_cspec_sha256": "8eb449515db88dd56fa7cb8b8023c988df227267535777a7173c57040e4562ac"
+    }
+  },
+  "base_revision": "6260e108be37ff6206b82ba42c2e56d5e34fef1f",
+  "isabelle_sessions_replayed": 0,
+  "kernel_revision": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "l4v_revision": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+  "make_version": "GNU Make 4.4.1",
+  "makefile_blobs": {
+    "Makefile": "ceaf73a3b87f4f0aa8175c871c80d68a7cf7b855",
+    "kernel.mk": "a2bd6b43ee7aed4c8f444c46cb4af9ad03bc8b77"
+  },
+  "python": "3.12.14",
+  "tools": {
+    "cmake": {
+      "sha256": "9a2692f4d712265eb29c90c3366bfc40df400ea586b0477edabbcf3bae745dc1",
+      "version": "cmake version 3.31.6"
+    },
+    "gcc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "ld": {
+      "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+      "version": "GNU ld (GNU Binutils for Debian) 2.44"
+    },
+    "librhash.so.1.4.5": {
+      "sha256": "2030a286a6e0647cdb76485617d096370e77b2e3b92f7885a2b613e24d105995"
+    },
+    "libuv.so.1.0.0": {
+      "sha256": "45ab1c65e26ca96c0b44b752fd7ce8eadb35df2c6e05c641fc285c1ebec0878c"
+    },
+    "ninja": {
+      "sha256": "e8e646527e23aa7a66d0f04b86b89f1bb2f25edcc1c5e402a0989e5364c8779b",
+      "version": "1.12.1"
+    },
+    "python3": {
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "version": "Python 3.13.5"
+    },
+    "readelf": {
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    },
+    "typing_extensions.py": {
+      "sha256": "a38f2a7004e54faa907112f33af6b34a33d71d4d2709bc392d28709748ebb5a8"
+    },
+    "xmllint": {
+      "sha256": "e17c5db6dd44245d989eca51eab75e631d8789f9918fad262ec3234359e054b3",
+      "version": "xmllint: using libxml version 20914"
+    }
+  },
+  "verified_kernel_sources": 1010
+}

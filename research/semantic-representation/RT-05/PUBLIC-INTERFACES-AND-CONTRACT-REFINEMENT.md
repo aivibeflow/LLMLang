@@ -213,3 +213,41 @@ A candidate proof obligation is not automatically a theorem. The basic pre/post 
 ## Explicit assumptions and conditional verification (RT-36; proposed)
 
 An opaque foreign provider may be modeled by an explicit assumed body-to-provider conformance claim while provider-to-public refinement is checked. Keep strict verified admission fail-closed; investigate separately labeled conditional admission under authorized trust policy, with exact artifact/ABI and adapter correspondence, residual assumptions and revocation. This does not relax the proposed proof-required rule. See [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](../../formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md). This is a candidate follow-up, not an adopted rule or new experimental result.
+
+## Plan-baseline check of public profiles and exact binding
+
+At `9176a0144c43833b77511af6c1c71bdcea6d6797`, four scoped studies reproduced under CPython 3.12.14, GCC 14.2.0-19 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`. A changed outcome, weakened negative control or different receipt digest would fail the corresponding check. These checks complete the bounded [§1.3.1](../../../PLAN.md#131-public-interfaces-and-verified-provider-binding-rt-0520-proposed) comparison. They preserve the accepted [exact implementation binding](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) and the accepted single-Toolchain compatibility scope.
+
+| Profile | Positive outcomes | Negative outcomes and evidence boundary |
+| --- | --- | --- |
+| Signature-only gate | 14 of 15 fixtures admit. | Rejects the one signature mismatch. It admits the strengthened-precondition, weaker-guarantee and changed-effect cases, so it can serve as an initial shape gate only. |
+| Direct body versus public contract | Eight admit and one remains unknown. | Refuses six. It still admits a body that satisfies the current public observations while contradicting its declared provider contract. This gate cannot establish the stronger modular judgment. |
+| Separate body and provider refinement | The baseline, widened-precondition/tighter-result case, and observationally distinct conforming body all admit. | Eleven reject, including the too-strong precondition, the currently declared provider promise that the body breaks, changed effects and the vacuous contract. One unsupported observation remains unknown. These are finite Python/Lean cases. |
+| Exact scoped export and invocation | Five direct, four portable-operation and two foreign call cases bind. | 49 of 60 remain pending. Wrong scope or stale operation withholds selection. A foreign calling-convention mismatch can leave abstract operation resolution available while withholding native invocation. |
+| Independent native observation and public relation | Two providers satisfy the public property on all 64 inputs each, and their successful values differ for 12 inputs. Both C optimization routes agree with the bounded source model on all 320 input and profile pairs. | Reordered effects and excess work cause 12 public refutations each. Unscoped authority causes 32. Agreement between the two execution models alone admits those behaviors as accurately reproduced and does not certify the public contract. |
+| Exact evidence after a binding edit | Fresh binding, exact provider and exact caller checks restore bounded agreement. | Old receipts alone, fresh provider evidence without fresh caller evidence, and fresh caller evidence without fresh provider evidence each remain insufficient. An observed failed provider promise is refuted. |
+
+[Finite refinement cases](PUBLIC-INTERFACE-FINITE-REFINEMENT-PILOT-2026-11-24.md) · [Export matrix](RT-05-PUBLIC-EXPORTS-AND-BINDING-MODES-2026-11-25.md) · [Native observations](RT-05-PUBLIC-BACKEND-CORRESPONDENCE-2026-11-25.md) · [Rebind cases](PUBLIC-INTERFACE-VERIFICATION-REBIND-2026-11-24.md)
+
+The independent public observation check first selects the expected outcome category from authority, fuel and payload sign, then forms the allowed outcome set. For no grant, the set is just denied with no effects or work. For a grant and fuel below two, it is budget refusal with no effects or work. With sufficient fuel and a negative payload, it is domain refusal, one reserve event and one work unit. Successful work admits either exact result increment and requires the exact reserve-then-commit sequence with work from zero through two. Recounting every recorded row by membership in this set matched all 320 published conformance decisions. This oracle shares the protocol and parsed records with the runner. It separately encodes membership but does not revalidate the compiler's translation or augment the finite input domain.
+
+There is evidence for retaining signature compatibility as a prerequisite, checking provider conformance and refinement separately, and attaching these judgments to an exact binding and policy scope. Portable operation selection can preserve an adequately scoped public caller judgment, while a closed executable still needs an exact current realization. Foreign ABI authority and current environment assumptions remain prerequisites. Protocol, liveness and general resource properties require appropriate independently defined observation models. None of these experiments settles the general `OpHash` envelope, dispatch policy or who may issue evidence beyond existing Toolchain rules.
+
+To replay the four ledgers, run the commands below from the root. All `cmp` checks passed. The SHA-256 values in command order were `faaa70340bf90f48fe669ad2da9013bed857a1bdf58d11aae507d14a941e101f`, `19f7e3b43a162f2afec0ac837dac12011b94d255cdbca49e15d57b79da1fd8b5`, `bd0bfeca5ac952e13539053aefda42143fead9509ef436965dac0885200f523d` and `122a7de30412c2b582f6e48e01a82df45f186f905ef52736f53ef3c7c0e029b0`.
+
+```sh
+dir=research/semantic-representation/RT-05
+out=$(mktemp -d "$PWD/.rt05-public.XXXXXX")
+export LC_ALL=C PYTHONHASHSEED=37
+pilot="$dir/public-refinement-pilot"
+python3 -B "$pilot/run.py" --lean "$LEAN_436" --output "$out/finite.json"
+cmp "$pilot/results.json" "$out/finite.json"
+python3 -B "$dir/PUBLIC-EXPORT-BINDING-01/check.py" > "$out/export.json"
+cmp "$dir/PUBLIC-EXPORT-BINDING-01/evidence.json" "$out/export.json"
+python3 -B "$dir/PUBLIC-CORRESPONDENCE-01/check.py" > "$out/native.json"
+cmp "$dir/PUBLIC-CORRESPONDENCE-01/evidence.json" "$out/native.json"
+python3 -B "$pilot/provider_evidence_rebind.py" --lean "$LEAN_436" --output "$out/rebind.json"
+cmp "$pilot/rebind-results.json" "$out/rebind.json"
+```
+
+For this addendum, Q1–Q3 pass for the linked executable evidence, source baseline and scoped method. Q4 passes for the advertised mismatch, refinement, binding and observation negatives. Q5 passes for the separation of experimental and accepted behavior. The protocol diagram above covers the flow from interface and provider to admission. This addendum records new replay results for the existing fixture models and does not revise their original evidence.

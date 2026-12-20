@@ -1,0 +1,4 @@
+'pairs_agree_with_count' does not depend on any axioms
+'disjoint_majorities_impossible' does not depend on any axioms
+'one_vote_is_insufficient' does not depend on any axioms
+'shared_vote_permits_two_majorities' does not depend on any axioms

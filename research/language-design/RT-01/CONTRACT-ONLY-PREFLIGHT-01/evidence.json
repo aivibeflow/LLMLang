@@ -1,0 +1,297 @@
+{
+  "python": "3.12.14",
+  "frozen_project_test_count": 7,
+  "workspace_gates": {
+    "T56": {
+      "accepted_shape": {
+        "baseline_sha256": "05fb9def8495954217c7d305463ae5b8a0ea3a52fbd6acea3beece74184a5954",
+        "output": "contract.md"
+      },
+      "missing": "keep the original inputs and submit only contract.md",
+      "wrong_role": "keep the original inputs and submit only contract.md",
+      "extra": "keep the original inputs and submit only contract.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T57": {
+      "accepted_shape": {
+        "baseline_sha256": "3b903f8bb1390b40178014eeca1b79b41b462dbb5c83cf2492d34ccc1514a7b5",
+        "output": "audit.md"
+      },
+      "missing": "keep the original inputs and submit only audit.md",
+      "wrong_role": "keep the original inputs and submit only audit.md",
+      "extra": "keep the original inputs and submit only audit.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T58": {
+      "accepted_shape": {
+        "baseline_sha256": "6c03c6ca57551ecb2e4aac78a22cf3941da7f17f1597359d502241bcac49e376",
+        "output": "contract.md"
+      },
+      "missing": "keep the original inputs and submit only contract.md",
+      "wrong_role": "keep the original inputs and submit only contract.md",
+      "extra": "keep the original inputs and submit only contract.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T59": {
+      "accepted_shape": {
+        "baseline_sha256": "fe3971491dab9edf0ff6cab36efe69e24c65d38c8849fc56b9c7f3d86d66da88",
+        "output": "audit.md"
+      },
+      "missing": "keep the original inputs and submit only audit.md",
+      "wrong_role": "keep the original inputs and submit only audit.md",
+      "extra": "keep the original inputs and submit only audit.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T60": {
+      "accepted_shape": {
+        "baseline_sha256": "f6337502e678c7f719637999716d147fa48a4f62b433ea2953134fd91408288b",
+        "output": "contract.md"
+      },
+      "missing": "keep the original inputs and submit only contract.md",
+      "wrong_role": "keep the original inputs and submit only contract.md",
+      "extra": "keep the original inputs and submit only contract.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T61": {
+      "accepted_shape": {
+        "baseline_sha256": "002b24e5e9aea18fb02a0b41a8a6e75d57fbf6075b950c1448cd307139e6b124",
+        "output": "audit.md"
+      },
+      "missing": "keep the original inputs and submit only audit.md",
+      "wrong_role": "keep the original inputs and submit only audit.md",
+      "extra": "keep the original inputs and submit only audit.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T62": {
+      "accepted_shape": {
+        "baseline_sha256": "d4077f495f02e92ef5c32d8e72b3a89f3665c14ab20f74e4ee82738e3d73994f",
+        "output": "contract.md"
+      },
+      "missing": "keep the original inputs and submit only contract.md",
+      "wrong_role": "keep the original inputs and submit only contract.md",
+      "extra": "keep the original inputs and submit only contract.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T63": {
+      "accepted_shape": {
+        "baseline_sha256": "86ede63074bee7023adcf8d9c3a710eedd870bbd38049db63a52f170632c1b55",
+        "output": "audit.md"
+      },
+      "missing": "keep the original inputs and submit only audit.md",
+      "wrong_role": "keep the original inputs and submit only audit.md",
+      "extra": "keep the original inputs and submit only audit.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T64": {
+      "accepted_shape": {
+        "baseline_sha256": "b8f3360448f4a3985e74e00c528c5b9706b2eb8030b8c6a0b83859b2cd2650eb",
+        "output": "contract.md"
+      },
+      "missing": "keep the original inputs and submit only contract.md",
+      "wrong_role": "keep the original inputs and submit only contract.md",
+      "extra": "keep the original inputs and submit only contract.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T65": {
+      "accepted_shape": {
+        "baseline_sha256": "4118f4db9e10ba73518bc11224bc1a1311feb0c97079ac00716280e4dc81c28d",
+        "output": "audit.md"
+      },
+      "missing": "keep the original inputs and submit only audit.md",
+      "wrong_role": "keep the original inputs and submit only audit.md",
+      "extra": "keep the original inputs and submit only audit.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T66": {
+      "accepted_shape": {
+        "baseline_sha256": "a99ef2ba784139f101287a60670eb4ba3be663711c10ec2372559d7f64c40b78",
+        "output": "contract.md"
+      },
+      "missing": "keep the original inputs and submit only contract.md",
+      "wrong_role": "keep the original inputs and submit only contract.md",
+      "extra": "keep the original inputs and submit only contract.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T67": {
+      "accepted_shape": {
+        "baseline_sha256": "045a23722edb7a96d9d2d0d4b3395286879c4bb376ce7b6aa5ef9f3dea6e25d3",
+        "output": "audit.md"
+      },
+      "missing": "keep the original inputs and submit only audit.md",
+      "wrong_role": "keep the original inputs and submit only audit.md",
+      "extra": "keep the original inputs and submit only audit.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T68": {
+      "accepted_shape": {
+        "baseline_sha256": "36a059f9e50f77c71bad86eddab799b3d280bebdf9c7075e0b415a71fa2bd6e6",
+        "output": "contract.md"
+      },
+      "missing": "keep the original inputs and submit only contract.md",
+      "wrong_role": "keep the original inputs and submit only contract.md",
+      "extra": "keep the original inputs and submit only contract.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    },
+    "T69": {
+      "accepted_shape": {
+        "baseline_sha256": "805fb494ad514cba661d54da36344c8b4dbe31b5f4788de28a5f4ea1994aa1af",
+        "output": "audit.md"
+      },
+      "missing": "keep the original inputs and submit only audit.md",
+      "wrong_role": "keep the original inputs and submit only audit.md",
+      "extra": "keep the original inputs and submit only audit.md",
+      "changed_brief": "changed project or brief",
+      "symlink": "expected regular, unlinked workspace files",
+      "hardlink": "expected regular, unlinked workspace files",
+      "invalid_utf8": "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte",
+      "whitespace": "expected a nonempty UTF-8 submission",
+      "nul": "expected a nonempty UTF-8 submission"
+    }
+  },
+  "pricing": {
+    "counts": {
+      "helper_inputs": 80002,
+      "equivalent_helper_contract": 80002,
+      "losing_label_inputs": 78978,
+      "tie_overrestriction_inputs": 12,
+      "improper_domain_exclusions": 43494,
+      "helper_mutation_refutations": 1,
+      "quote_inputs": 80040
+    },
+    "witnesses": {
+      "losing_label": {
+        "gross": 12,
+        "member": true,
+        "wrong": [
+          1,
+          "Store"
+        ],
+        "allowed": [
+          [
+            1,
+            "Member"
+          ]
+        ]
+      },
+      "tie_overrestriction": {
+        "gross": 1200,
+        "member": true,
+        "allowed": [
+          [
+            100,
+            "Member"
+          ],
+          [
+            100,
+            "Store"
+          ]
+        ],
+        "frozen_body": [
+          100,
+          "Store"
+        ]
+      },
+      "missing_helper_domain": {
+        "gross": 2003,
+        "member": false,
+        "allowed": [
+          [
+            100,
+            "Store"
+          ]
+        ]
+      },
+      "early_cap": {
+        "gross": 2999,
+        "member": true,
+        "mutant": [
+          250,
+          "Member"
+        ],
+        "allowed": [
+          [
+            249,
+            "Member"
+          ]
+        ]
+      }
+    }
+  },
+  "sources": {
+    "research/language-design/RT-01/CONTRACT-ONLY-PREFLIGHT-01/run.py": "822a6e0636f9753d974b9593fe919575d9b419a39ecda3204a163382d10c1d9a",
+    "agent-test-tasks/assignment.py": "1cfc4dee342c8d1069a8a4fb7186d2d108852a13ef5514e956a7b1e4060fd4c1",
+    "agent-test-tasks/examples/projects/pricing.py": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7",
+    "agent-test-tasks/test_frozen_projects.py": "142f0ad1500790cbbb61b99619734f08485a4fec793c47d16a1950ce41a303e5",
+    "agent-test-tasks/examples/projects/calculator.json": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8",
+    "agent-test-tasks/examples/projects/commit.py": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d",
+    "agent-test-tasks/examples/projects/ledger.py": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c",
+    "agent-test-tasks/examples/projects/lowering.py": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c",
+    "agent-test-tasks/examples/projects/recovery.py": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a",
+    "agent-test-tasks/examples/projects/verification.py": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e"
+  }
+}

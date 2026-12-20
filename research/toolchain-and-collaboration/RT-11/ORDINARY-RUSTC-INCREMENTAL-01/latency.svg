@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 296" role="img" aria-labelledby="t d">
+<title id="t">RT-11 observed elapsed time</title>
+<desc id="d">Stock compiler and whole ordinary request times in milliseconds. Circles are seed 37, diamonds seed 91.</desc>
+<rect width="900" height="296" fill="white"/>
+<g font-family="sans-serif" font-size="13" fill="#172b3a">
+<text x="22" y="24">Two preregistered runs • circle: seed 37 • diamond: seed 91</text>
+<text x="174" y="58" font-weight="bold">Stock rustc elapsed (ms)</text>
+<path d="M174.0 80v160" stroke="#c1cad1"/><text x="174.0" y="259" text-anchor="middle">0</text>
+<path d="M235.6 80v160" stroke="#c1cad1"/><text x="235.6" y="259" text-anchor="middle">90</text>
+<path d="M297.2 80v160" stroke="#c1cad1"/><text x="297.2" y="259" text-anchor="middle">180</text>
+<path d="M358.8 80v160" stroke="#c1cad1"/><text x="358.8" y="259" text-anchor="middle">270</text>
+<path d="M420.4 80v160" stroke="#c1cad1"/><text x="420.4" y="259" text-anchor="middle">360</text>
+<path d="M482.0 80v160" stroke="#c1cad1"/><text x="482.0" y="259" text-anchor="middle">450</text>
+<text x="22" y="99">Prime v1</text>
+<circle cx="425.36" cy="91" r="4" fill="#176d8e"><title>367.244 ms</title></circle>
+<path d="M391.72 95l4 4-4 4-4-4z" fill="#ad4a20"><title>318.090 ms</title></path>
+<text x="22" y="131">Repeat v1</text>
+<circle cx="286.61" cy="123" r="4" fill="#176d8e"><title>164.525 ms</title></circle>
+<path d="M253.48 127l4 4-4 4-4-4z" fill="#ad4a20"><title>116.120 ms</title></path>
+<text x="22" y="163">First edited v2</text>
+<circle cx="323.96" cy="155" r="4" fill="#176d8e"><title>219.098 ms</title></circle>
+<path d="M286.78 159l4 4-4 4-4-4z" fill="#ad4a20"><title>164.769 ms</title></path>
+<text x="22" y="195">Repeat v2</text>
+<circle cx="252.55" cy="187" r="4" fill="#176d8e"><title>114.767 ms</title></circle>
+<path d="M252.62 191l4 4-4 4-4-4z" fill="#ad4a20"><title>114.870 ms</title></path>
+<text x="22" y="227">Empty-cache v2</text>
+<circle cx="355.92" cy="219" r="4" fill="#176d8e"><title>265.797 ms</title></circle>
+<path d="M389.78 223l4 4-4 4-4-4z" fill="#ad4a20"><title>315.269 ms</title></path>
+<text x="548" y="58" font-weight="bold">Ordinary build request elapsed (ms)</text>
+<path d="M548.0 80v160" stroke="#c1cad1"/><text x="548.0" y="259" text-anchor="middle">0</text>
+<path d="M609.6 80v160" stroke="#c1cad1"/><text x="609.6" y="259" text-anchor="middle">200</text>
+<path d="M671.2 80v160" stroke="#c1cad1"/><text x="671.2" y="259" text-anchor="middle">400</text>
+<path d="M732.8 80v160" stroke="#c1cad1"/><text x="732.8" y="259" text-anchor="middle">600</text>
+<path d="M794.4 80v160" stroke="#c1cad1"/><text x="794.4" y="259" text-anchor="middle">800</text>
+<path d="M856.0 80v160" stroke="#c1cad1"/><text x="856.0" y="259" text-anchor="middle">1000</text>
+<circle cx="829.89" cy="91" r="4" fill="#176d8e"><title>915.238 ms</title></circle>
+<path d="M829.04 95l4 4-4 4-4-4z" fill="#ad4a20"><title>912.480 ms</title></path>
+<circle cx="630.35" cy="123" r="4" fill="#176d8e"><title>267.382 ms</title></circle>
+<path d="M612.10 127l4 4-4 4-4-4z" fill="#ad4a20"><title>208.115 ms</title></path>
+<circle cx="678.10" cy="155" r="4" fill="#176d8e"><title>422.405 ms</title></circle>
+<path d="M658.51 159l4 4-4 4-4-4z" fill="#ad4a20"><title>358.808 ms</title></path>
+<circle cx="615.19" cy="187" r="4" fill="#176d8e"><title>218.159 ms</title></circle>
+<path d="M633.19 191l4 4-4 4-4-4z" fill="#ad4a20"><title>276.588 ms</title></path>
+<circle cx="778.04" cy="219" r="4" fill="#176d8e"><title>746.890 ms</title></circle>
+<path d="M806.14 223l4 4-4 4-4-4z" fill="#ad4a20"><title>838.106 ms</title></path>
+</g></svg>

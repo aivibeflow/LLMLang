@@ -1,0 +1,434 @@
+{
+  "baseline": "3794e115ab7bd27d3b887c9633e86ebd3e6139c8",
+  "independent_outcomes": {
+    "hosted": {
+      "extra_traced": 8,
+      "matrix_ids": 11,
+      "ordinary": 28,
+      "sizes": [
+        7504,
+        7128,
+        9584,
+        8592
+      ],
+      "skip_controls": 4
+    },
+    "lifecycle": {
+      "archived_cases": 28,
+      "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+      "controls": 6,
+      "fresh_runs": 16,
+      "sizes": [
+        16488,
+        693,
+        16488,
+        568
+      ]
+    },
+    "matched": {
+      "cases": 275760,
+      "first_fault_input": [
+        0,
+        1,
+        0
+      ],
+      "jit_min_median_max_ms": [
+        6.8,
+        7.44,
+        40.67
+      ],
+      "launches": 60,
+      "ordered_faults_per_mode": 3661,
+      "process_min_median_max_ms": {
+        "cranelift-speed": [
+          8.43,
+          9.08,
+          14.53
+        ],
+        "gcc-cpp-debug-Og": [
+          4.35,
+          5.16,
+          14.15
+        ],
+        "llvm-orc-O3": [
+          28.48,
+          30.58,
+          112.29
+        ],
+        "rust-release-O3": [
+          4.02,
+          5.05,
+          7.19
+        ],
+        "shared-llvm-debug-O0": [
+          4.31,
+          5.76,
+          13.04
+        ],
+        "shared-llvm-release-O3": [
+          3.7,
+          5.16,
+          6.85
+        ]
+      },
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    "raw_linux": {
+      "extra_traced": 12,
+      "ordinary": 28,
+      "sizes": [
+        2240,
+        1720,
+        2424,
+        1768
+      ],
+      "skip_controls": 4
+    },
+    "workloads": {
+      "api_refusals": 4,
+      "direct_oracle_checks": 118464,
+      "recorded_files": 298,
+      "shipped_processes": 102,
+      "timing": {
+        "0001-hello-world/O0": {
+          "build_ms": [
+            1555.763,
+            1669.459,
+            1799.038
+          ],
+          "process_ms": [
+            0.964,
+            1.039,
+            1.325
+          ],
+          "sizes": {
+            "artifact": 17560,
+            "debug_artifact": 598712
+          }
+        },
+        "0001-hello-world/O3": {
+          "build_ms": [
+            1530.932,
+            1584.399,
+            1927.843
+          ],
+          "process_ms": [
+            0.884,
+            1.01,
+            1.173
+          ],
+          "sizes": {
+            "artifact": 13232,
+            "debug_artifact": 589328
+          }
+        },
+        "0003-calculator/O0": {
+          "build_ms": [
+            2241.189,
+            2300.943,
+            2344.617
+          ],
+          "process_ms": [
+            22.406,
+            24.584,
+            35.216
+          ],
+          "sizes": {
+            "artifact": 387872,
+            "debug_artifact": 3800576
+          }
+        },
+        "0003-calculator/O3": {
+          "build_ms": [
+            2662.3,
+            2768.947,
+            4321.986
+          ],
+          "process_ms": [
+            26.989,
+            31.016,
+            39.031
+          ],
+          "sizes": {
+            "artifact": 363304,
+            "debug_artifact": 3763672
+          }
+        },
+        "checked_sadd/O0": {
+          "build_ms": [
+            68.103,
+            72.418,
+            84.595
+          ],
+          "process_ms": [
+            2.123,
+            2.323,
+            2.325
+          ],
+          "sizes": {
+            "artifact": 16576
+          }
+        },
+        "checked_sadd/O3": {
+          "build_ms": [
+            76.012,
+            78.295,
+            86.87
+          ],
+          "process_ms": [
+            1.823,
+            1.998,
+            2.256
+          ],
+          "sizes": {
+            "artifact": 16576
+          }
+        },
+        "checked_sdiv/O0": {
+          "build_ms": [
+            70.213,
+            71.053,
+            94.856
+          ],
+          "process_ms": [
+            1.854,
+            2.413,
+            2.444
+          ],
+          "sizes": {
+            "artifact": 16576
+          }
+        },
+        "checked_sdiv/O3": {
+          "build_ms": [
+            77.338,
+            83.417,
+            157.809
+          ],
+          "process_ms": [
+            2.035,
+            2.36,
+            2.936
+          ],
+          "sizes": {
+            "artifact": 16576
+          }
+        }
+      }
+    }
+  },
+  "inventory": {
+    "reports": {
+      "MATCHED-BACKEND-MODES": {
+        "claims": [
+          {
+            "decision": "backend-mode-alternatives/c2",
+            "decision_status": "met",
+            "ledger_row": 1,
+            "line": 27
+          },
+          {
+            "decision": "backend-mode-alternatives/c3",
+            "decision_status": "open",
+            "ledger_row": 2,
+            "line": 86
+          },
+          {
+            "decision": "backend-mode-alternatives/c2",
+            "decision_status": "met",
+            "ledger_row": 3,
+            "line": 28
+          },
+          {
+            "decision": "backend-mode-alternatives/c2",
+            "decision_status": "met",
+            "ledger_row": 4,
+            "line": 99
+          },
+          {
+            "decision": "backend-mode-alternatives/c2",
+            "decision_status": "met",
+            "ledger_row": 5,
+            "line": 99
+          },
+          {
+            "decision": "backend-mode-alternatives/c2",
+            "decision_status": "met",
+            "ledger_row": 6,
+            "line": 99
+          },
+          {
+            "decision": "backend-mode-alternatives/c3",
+            "decision_status": "open",
+            "ledger_row": 7,
+            "line": 101
+          }
+        ],
+        "receipt_sha256": "927f2bcca99d9a894dfcd7dd5c35c408398d96ab7d988b5ce4cac646b59ce79c",
+        "report_blob": "0d1affe9176689b188fada4921a9f05844df9723",
+        "warnings": []
+      },
+      "REAL-DESCRIPTOR-LIFECYCLE": {
+        "claims": [
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 1,
+            "line": 26
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 2,
+            "line": 68
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 3,
+            "line": 84
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 4,
+            "line": 88
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 5,
+            "line": 88
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 6,
+            "line": 92
+          }
+        ],
+        "receipt_sha256": "08de00cfd19dbdb52e2c236f0a6c2bb8b43d48b2fb974c50ad5f40f23d04cef8",
+        "report_blob": "cccc4acbcdf09145f03c638d27f64aeefda3e6a2",
+        "warnings": []
+      },
+      "REAL-DESCRIPTOR-LINUX-USER": {
+        "claims": [
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 1,
+            "line": 25
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 2,
+            "line": 26
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 3,
+            "line": 27
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 4,
+            "line": 28
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 5,
+            "line": 85
+          }
+        ],
+        "receipt_sha256": "51663b64d373b9fe227b35d3a81c0f5d399acb8c0afbbcdb6c5e6601911e2b42",
+        "report_blob": "8f45f7fd0ea8233eac340ef873eafc1108d15e41",
+        "warnings": []
+      },
+      "REAL-DESCRIPTOR-RAW-LINUX": {
+        "claims": [
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 1,
+            "line": 25
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 2,
+            "line": 26
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 3,
+            "line": 27
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 4,
+            "line": 28
+          },
+          {
+            "decision": "backend-effect-portability/c2",
+            "decision_status": "open",
+            "ledger_row": 5,
+            "line": 92
+          }
+        ],
+        "receipt_sha256": "5334d8099e1c9a1dc6193c14407fe95f58623d51b74b6e40974d7764894db3a3",
+        "report_blob": "ecf09b92b35177cecf6b40e986fa3344d297fc2f",
+        "warnings": []
+      },
+      "REPOSITORY-LLVM-WORKLOADS": {
+        "claims": [
+          {
+            "decision": "llvm-workload-coverage/c3",
+            "decision_status": "met",
+            "ledger_row": 1,
+            "line": 21
+          },
+          {
+            "decision": "llvm-workload-coverage/c3",
+            "decision_status": "met",
+            "ledger_row": 2,
+            "line": 22
+          },
+          {
+            "decision": "llvm-workload-coverage/c3",
+            "decision_status": "met",
+            "ledger_row": 3,
+            "line": 23
+          },
+          {
+            "decision": "llvm-workload-coverage/c3",
+            "decision_status": "met",
+            "ledger_row": 4,
+            "line": 92
+          },
+          {
+            "decision": "llvm-workload-coverage/c3",
+            "decision_status": "met",
+            "ledger_row": 5,
+            "line": 97
+          },
+          {
+            "decision": "llvm-workload-coverage/c3",
+            "decision_status": "met",
+            "ledger_row": 6,
+            "line": 107
+          }
+        ],
+        "receipt_sha256": "0a035f1e05cbded20ac9a1514641bc80b5a221e5475266b79e3569d443064d86",
+        "report_blob": "4479cfeeae9616e4bf761bf06ed05b59cf34bc0a",
+        "warnings": []
+      }
+    },
+    "structural_checker_sha256": "0b43d1a147912aa99347922c1c7ce9abbca2b9b1425c3c856a96f5caba129429"
+  }
+}

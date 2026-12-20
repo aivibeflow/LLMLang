@@ -1,0 +1,1668 @@
+{
+  "baseline": "173e7ecd67c28ca9717d7d94750e199bdf6d7bc9",
+  "host": "Linux x86_64",
+  "order_seed": 402,
+  "pairs": [
+    {
+      "candidate": {
+        "baseline_prime": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "3bd392fff5724b2ede4303bc6ab96978bddeb73bb56d52c689939e9b334078c4",
+            "consumer_snapshot": "730b217cb925f5c50278a44c8853c425655f9893e3f212c1926cb752052dca43",
+            "dependency": {
+              "snapshot": "30ada2220da299fe6a2a87c49996deb540bcb278244743c79ca582658dda9cf2",
+              "version": "1"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "5efbe76680ab9788813dd6f7e28cd3697ad6d89f4116cf5578741cd772cdead7",
+              "required_contract_hash": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "e229718223249cefd99d690f204616c26ec7838dc474a3e26c36b6bc92210d3d",
+          "compiler": [
+            {
+              "arguments": [
+                "--edition=2021",
+                "--target",
+                "x86_64-unknown-linux-gnu",
+                "--crate-name",
+                "llmlang_native",
+                "--crate-type",
+                "cdylib",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                "target-cpu=x86-64",
+                "-C",
+                "panic=abort",
+                "-C",
+                "relocation-model=pic",
+                "-C",
+                "opt-level=3",
+                "-o",
+                "$OUTPUT/program",
+                "$SOURCE/package.rs"
+              ],
+              "source": "package.rs",
+              "source_bytes": 26282,
+              "source_sha256": "d5eab289308c3c068a7d33ae9ed1d164ea3d77f100effd3b89d9a59a859db283"
+            }
+          ],
+          "decision": "empty",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 319124127,
+            "total": 1676367039,
+            "verification": 1357242912
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 4,
+              "misses": 4
+            },
+            "verdicts": {
+              "hits": 0,
+              "misses": 3
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "baseline_repeat": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "3bd392fff5724b2ede4303bc6ab96978bddeb73bb56d52c689939e9b334078c4",
+            "consumer_snapshot": "730b217cb925f5c50278a44c8853c425655f9893e3f212c1926cb752052dca43",
+            "dependency": {
+              "snapshot": "30ada2220da299fe6a2a87c49996deb540bcb278244743c79ca582658dda9cf2",
+              "version": "1"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "5efbe76680ab9788813dd6f7e28cd3697ad6d89f4116cf5578741cd772cdead7",
+              "required_contract_hash": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "e229718223249cefd99d690f204616c26ec7838dc474a3e26c36b6bc92210d3d",
+          "compiler": [],
+          "decision": "exact-hit",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 4014191,
+            "total": 205118354,
+            "verification": 201104163
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 3,
+              "misses": 0
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "changed_premise": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+            "consumer_snapshot": "3d2f8b714d0224daf9a9b36bc653d192d66e8ff0bd25d3bcc0d4f09d8403fba2",
+            "dependency": {
+              "snapshot": "f0f26ac84316036ccdf1a98ef1458a1db44ee12f8020d663615388fcd150bb3a",
+              "version": "2"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+              "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "8bb05958400681129c5ac70fefb05d6e2be66d363fd380667c453ec51fc61ea6",
+          "compiler": [
+            {
+              "arguments": [
+                "--edition=2021",
+                "--target",
+                "x86_64-unknown-linux-gnu",
+                "--crate-name",
+                "llmlang_native",
+                "--crate-type",
+                "cdylib",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                "target-cpu=x86-64",
+                "-C",
+                "panic=abort",
+                "-C",
+                "relocation-model=pic",
+                "-C",
+                "opt-level=3",
+                "-o",
+                "$OUTPUT/program",
+                "$SOURCE/package.rs"
+              ],
+              "source": "package.rs",
+              "source_bytes": 26282,
+              "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+            }
+          ],
+          "decision": "different-premise",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 422809799,
+            "total": 1360938807,
+            "verification": 938129008
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 3
+            },
+            "verdicts": {
+              "hits": 1,
+              "misses": 2
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "edited_repeat": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+            "consumer_snapshot": "3d2f8b714d0224daf9a9b36bc653d192d66e8ff0bd25d3bcc0d4f09d8403fba2",
+            "dependency": {
+              "snapshot": "f0f26ac84316036ccdf1a98ef1458a1db44ee12f8020d663615388fcd150bb3a",
+              "version": "2"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+              "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "8bb05958400681129c5ac70fefb05d6e2be66d363fd380667c453ec51fc61ea6",
+          "compiler": [],
+          "decision": "exact-hit",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 3111257,
+            "total": 215890702,
+            "verification": 212779445
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 3,
+              "misses": 0
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "incomplete_header": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+            "consumer_snapshot": "3d2f8b714d0224daf9a9b36bc653d192d66e8ff0bd25d3bcc0d4f09d8403fba2",
+            "dependency": {
+              "snapshot": "f0f26ac84316036ccdf1a98ef1458a1db44ee12f8020d663615388fcd150bb3a",
+              "version": "2"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+              "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "8bb05958400681129c5ac70fefb05d6e2be66d363fd380667c453ec51fc61ea6",
+          "compiler": [
+            {
+              "arguments": [
+                "--edition=2021",
+                "--target",
+                "x86_64-unknown-linux-gnu",
+                "--crate-name",
+                "llmlang_native",
+                "--crate-type",
+                "cdylib",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                "target-cpu=x86-64",
+                "-C",
+                "panic=abort",
+                "-C",
+                "relocation-model=pic",
+                "-C",
+                "opt-level=3",
+                "-o",
+                "$OUTPUT/program",
+                "$SOURCE/package.rs"
+              ],
+              "source": "package.rs",
+              "source_bytes": 26282,
+              "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+            }
+          ],
+          "decision": "incomplete-output",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 261326609,
+            "total": 481747921,
+            "verification": 220421312
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 3,
+              "misses": 0
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        }
+      },
+      "cold": {
+        "action": {
+          "artifact_kind": "c_shared",
+          "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+          "consumer_snapshot": "3d2f8b714d0224daf9a9b36bc653d192d66e8ff0bd25d3bcc0d4f09d8403fba2",
+          "dependency": {
+            "snapshot": "f0f26ac84316036ccdf1a98ef1458a1db44ee12f8020d663615388fcd150bb3a",
+            "version": "2"
+          },
+          "exact_call_edge": {
+            "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+            "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+            "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+          },
+          "optimize": true,
+          "runtime_profile": "auto",
+          "target": "linux-x86_64",
+          "toolchain": {
+            "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+          }
+        },
+        "action_key": "8bb05958400681129c5ac70fefb05d6e2be66d363fd380667c453ec51fc61ea6",
+        "compiler": [
+          {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "cdylib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "panic=abort",
+              "-C",
+              "relocation-model=pic",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 26282,
+            "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+          }
+        ],
+        "decision": "independent-clean",
+        "full_artifacts": {
+          "artifact": {
+            "bytes": 3550272,
+            "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+          },
+          "header": {
+            "bytes": 162,
+            "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+          }
+        },
+        "normal_verification_status": "VERIFIED",
+        "observed_c_result": 41,
+        "timing_ns": {
+          "lookup_or_build": 278032521,
+          "total": 1485461945,
+          "verification": 1207429424
+        },
+        "verification_counters": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 0,
+          "generation": {
+            "hits": 4,
+            "misses": 4
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 3
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        }
+      },
+      "pair": 1,
+      "route_order": [
+        "cold",
+        "candidate"
+      ],
+      "weak_normal_publication": "VerificationFailed",
+      "weak_normal_verification": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "baseline_prime": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "3bd392fff5724b2ede4303bc6ab96978bddeb73bb56d52c689939e9b334078c4",
+            "consumer_snapshot": "579cf7f41a286e175b4e022f2c5bc99d1aca2b6a4725962bb16040b5cb1e0d9f",
+            "dependency": {
+              "snapshot": "e0b3dd3ab9d7200cb0839e58572f7d5126d7e2592b72f643843de2bf07d36e46",
+              "version": "1"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "5efbe76680ab9788813dd6f7e28cd3697ad6d89f4116cf5578741cd772cdead7",
+              "required_contract_hash": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "3c3e3f8407c6231d0c970235e4133b76fad15caab6b4bca9ffb0acfaac0e68f7",
+          "compiler": [
+            {
+              "arguments": [
+                "--edition=2021",
+                "--target",
+                "x86_64-unknown-linux-gnu",
+                "--crate-name",
+                "llmlang_native",
+                "--crate-type",
+                "cdylib",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                "target-cpu=x86-64",
+                "-C",
+                "panic=abort",
+                "-C",
+                "relocation-model=pic",
+                "-C",
+                "opt-level=3",
+                "-o",
+                "$OUTPUT/program",
+                "$SOURCE/package.rs"
+              ],
+              "source": "package.rs",
+              "source_bytes": 26282,
+              "source_sha256": "d5eab289308c3c068a7d33ae9ed1d164ea3d77f100effd3b89d9a59a859db283"
+            }
+          ],
+          "decision": "empty",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 333111916,
+            "total": 1539901247,
+            "verification": 1206789331
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 4,
+              "misses": 4
+            },
+            "verdicts": {
+              "hits": 0,
+              "misses": 3
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "baseline_repeat": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "3bd392fff5724b2ede4303bc6ab96978bddeb73bb56d52c689939e9b334078c4",
+            "consumer_snapshot": "579cf7f41a286e175b4e022f2c5bc99d1aca2b6a4725962bb16040b5cb1e0d9f",
+            "dependency": {
+              "snapshot": "e0b3dd3ab9d7200cb0839e58572f7d5126d7e2592b72f643843de2bf07d36e46",
+              "version": "1"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "5efbe76680ab9788813dd6f7e28cd3697ad6d89f4116cf5578741cd772cdead7",
+              "required_contract_hash": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "3c3e3f8407c6231d0c970235e4133b76fad15caab6b4bca9ffb0acfaac0e68f7",
+          "compiler": [],
+          "decision": "exact-hit",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 4010692,
+            "total": 280974907,
+            "verification": 276964215
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 3,
+              "misses": 0
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "changed_premise": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+            "consumer_snapshot": "89702bc86e3008a2141bf5d5e5358f472bb7c9246dc265f59f7216e9fc9aca15",
+            "dependency": {
+              "snapshot": "4513000d8d46a79decfd5c62abf0c4a7d083d826925ddf5abdb18d2d9ea5ea48",
+              "version": "2"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+              "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "6f1b13fa7fc92a6ecd392a45eed58505e99996f3c59abca9b317097afc7d7a2e",
+          "compiler": [
+            {
+              "arguments": [
+                "--edition=2021",
+                "--target",
+                "x86_64-unknown-linux-gnu",
+                "--crate-name",
+                "llmlang_native",
+                "--crate-type",
+                "cdylib",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                "target-cpu=x86-64",
+                "-C",
+                "panic=abort",
+                "-C",
+                "relocation-model=pic",
+                "-C",
+                "opt-level=3",
+                "-o",
+                "$OUTPUT/program",
+                "$SOURCE/package.rs"
+              ],
+              "source": "package.rs",
+              "source_bytes": 26282,
+              "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+            }
+          ],
+          "decision": "different-premise",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 343041720,
+            "total": 1315718565,
+            "verification": 972676845
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 3
+            },
+            "verdicts": {
+              "hits": 1,
+              "misses": 2
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "edited_repeat": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+            "consumer_snapshot": "89702bc86e3008a2141bf5d5e5358f472bb7c9246dc265f59f7216e9fc9aca15",
+            "dependency": {
+              "snapshot": "4513000d8d46a79decfd5c62abf0c4a7d083d826925ddf5abdb18d2d9ea5ea48",
+              "version": "2"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+              "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "6f1b13fa7fc92a6ecd392a45eed58505e99996f3c59abca9b317097afc7d7a2e",
+          "compiler": [],
+          "decision": "exact-hit",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 2886610,
+            "total": 204256860,
+            "verification": 201370250
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 3,
+              "misses": 0
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "incomplete_header": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+            "consumer_snapshot": "89702bc86e3008a2141bf5d5e5358f472bb7c9246dc265f59f7216e9fc9aca15",
+            "dependency": {
+              "snapshot": "4513000d8d46a79decfd5c62abf0c4a7d083d826925ddf5abdb18d2d9ea5ea48",
+              "version": "2"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+              "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "6f1b13fa7fc92a6ecd392a45eed58505e99996f3c59abca9b317097afc7d7a2e",
+          "compiler": [
+            {
+              "arguments": [
+                "--edition=2021",
+                "--target",
+                "x86_64-unknown-linux-gnu",
+                "--crate-name",
+                "llmlang_native",
+                "--crate-type",
+                "cdylib",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                "target-cpu=x86-64",
+                "-C",
+                "panic=abort",
+                "-C",
+                "relocation-model=pic",
+                "-C",
+                "opt-level=3",
+                "-o",
+                "$OUTPUT/program",
+                "$SOURCE/package.rs"
+              ],
+              "source": "package.rs",
+              "source_bytes": 26282,
+              "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+            }
+          ],
+          "decision": "incomplete-output",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 274836011,
+            "total": 611367730,
+            "verification": 336531719
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 3,
+              "misses": 0
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        }
+      },
+      "cold": {
+        "action": {
+          "artifact_kind": "c_shared",
+          "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+          "consumer_snapshot": "89702bc86e3008a2141bf5d5e5358f472bb7c9246dc265f59f7216e9fc9aca15",
+          "dependency": {
+            "snapshot": "4513000d8d46a79decfd5c62abf0c4a7d083d826925ddf5abdb18d2d9ea5ea48",
+            "version": "2"
+          },
+          "exact_call_edge": {
+            "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+            "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+            "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+          },
+          "optimize": true,
+          "runtime_profile": "auto",
+          "target": "linux-x86_64",
+          "toolchain": {
+            "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+          }
+        },
+        "action_key": "6f1b13fa7fc92a6ecd392a45eed58505e99996f3c59abca9b317097afc7d7a2e",
+        "compiler": [
+          {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "cdylib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "panic=abort",
+              "-C",
+              "relocation-model=pic",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 26282,
+            "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+          }
+        ],
+        "decision": "independent-clean",
+        "full_artifacts": {
+          "artifact": {
+            "bytes": 3550272,
+            "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+          },
+          "header": {
+            "bytes": 162,
+            "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+          }
+        },
+        "normal_verification_status": "VERIFIED",
+        "observed_c_result": 41,
+        "timing_ns": {
+          "lookup_or_build": 301742645,
+          "total": 1521625768,
+          "verification": 1219883123
+        },
+        "verification_counters": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 0,
+          "generation": {
+            "hits": 4,
+            "misses": 4
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 3
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        }
+      },
+      "pair": 2,
+      "route_order": [
+        "cold",
+        "candidate"
+      ],
+      "weak_normal_publication": "VerificationFailed",
+      "weak_normal_verification": "UNKNOWN"
+    },
+    {
+      "candidate": {
+        "baseline_prime": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "3bd392fff5724b2ede4303bc6ab96978bddeb73bb56d52c689939e9b334078c4",
+            "consumer_snapshot": "3501b51587582c127f4868143bd86a904bec1167c2dec04e6cc1834f9914485f",
+            "dependency": {
+              "snapshot": "1312150e687c54f494cab9c5d09bbea4c197e3926754092f70636fc230686569",
+              "version": "1"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "5efbe76680ab9788813dd6f7e28cd3697ad6d89f4116cf5578741cd772cdead7",
+              "required_contract_hash": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "58b0a3c4c358f25644bcee0f73c89341c48d3b8af84b881c8d6806d850cd2389",
+          "compiler": [
+            {
+              "arguments": [
+                "--edition=2021",
+                "--target",
+                "x86_64-unknown-linux-gnu",
+                "--crate-name",
+                "llmlang_native",
+                "--crate-type",
+                "cdylib",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                "target-cpu=x86-64",
+                "-C",
+                "panic=abort",
+                "-C",
+                "relocation-model=pic",
+                "-C",
+                "opt-level=3",
+                "-o",
+                "$OUTPUT/program",
+                "$SOURCE/package.rs"
+              ],
+              "source": "package.rs",
+              "source_bytes": 26282,
+              "source_sha256": "d5eab289308c3c068a7d33ae9ed1d164ea3d77f100effd3b89d9a59a859db283"
+            }
+          ],
+          "decision": "empty",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 268274961,
+            "total": 1404844383,
+            "verification": 1136569422
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 4,
+              "misses": 4
+            },
+            "verdicts": {
+              "hits": 0,
+              "misses": 3
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "baseline_repeat": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "3bd392fff5724b2ede4303bc6ab96978bddeb73bb56d52c689939e9b334078c4",
+            "consumer_snapshot": "3501b51587582c127f4868143bd86a904bec1167c2dec04e6cc1834f9914485f",
+            "dependency": {
+              "snapshot": "1312150e687c54f494cab9c5d09bbea4c197e3926754092f70636fc230686569",
+              "version": "1"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "5efbe76680ab9788813dd6f7e28cd3697ad6d89f4116cf5578741cd772cdead7",
+              "required_contract_hash": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "58b0a3c4c358f25644bcee0f73c89341c48d3b8af84b881c8d6806d850cd2389",
+          "compiler": [],
+          "decision": "exact-hit",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 3152440,
+            "total": 209545190,
+            "verification": 206392750
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 3,
+              "misses": 0
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "changed_premise": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+            "consumer_snapshot": "ba970d2a7290449abaac95057257fd282c771a8551e160b022fb54732b8cc623",
+            "dependency": {
+              "snapshot": "5c7d41496b794b9df4b0ecfe51a0725c2c9bfec91c2d9dabacbfb624b4029fca",
+              "version": "2"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+              "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "388a5b60a51d980cbb6398ea3ffbea336bc4931580eb9fb26e024610e111e418",
+          "compiler": [
+            {
+              "arguments": [
+                "--edition=2021",
+                "--target",
+                "x86_64-unknown-linux-gnu",
+                "--crate-name",
+                "llmlang_native",
+                "--crate-type",
+                "cdylib",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                "target-cpu=x86-64",
+                "-C",
+                "panic=abort",
+                "-C",
+                "relocation-model=pic",
+                "-C",
+                "opt-level=3",
+                "-o",
+                "$OUTPUT/program",
+                "$SOURCE/package.rs"
+              ],
+              "source": "package.rs",
+              "source_bytes": 26282,
+              "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+            }
+          ],
+          "decision": "different-premise",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 299559467,
+            "total": 1184612582,
+            "verification": 885053115
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 3
+            },
+            "verdicts": {
+              "hits": 1,
+              "misses": 2
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "edited_repeat": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+            "consumer_snapshot": "ba970d2a7290449abaac95057257fd282c771a8551e160b022fb54732b8cc623",
+            "dependency": {
+              "snapshot": "5c7d41496b794b9df4b0ecfe51a0725c2c9bfec91c2d9dabacbfb624b4029fca",
+              "version": "2"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+              "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "388a5b60a51d980cbb6398ea3ffbea336bc4931580eb9fb26e024610e111e418",
+          "compiler": [],
+          "decision": "exact-hit",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 3609591,
+            "total": 202297554,
+            "verification": 198687963
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 3,
+              "misses": 0
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        },
+        "incomplete_header": {
+          "action": {
+            "artifact_kind": "c_shared",
+            "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+            "consumer_snapshot": "ba970d2a7290449abaac95057257fd282c771a8551e160b022fb54732b8cc623",
+            "dependency": {
+              "snapshot": "5c7d41496b794b9df4b0ecfe51a0725c2c9bfec91c2d9dabacbfb624b4029fca",
+              "version": "2"
+            },
+            "exact_call_edge": {
+              "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+              "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+              "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+            },
+            "optimize": true,
+            "runtime_profile": "auto",
+            "target": "linux-x86_64",
+            "toolchain": {
+              "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+              "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+              "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+              "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+            }
+          },
+          "action_key": "388a5b60a51d980cbb6398ea3ffbea336bc4931580eb9fb26e024610e111e418",
+          "compiler": [
+            {
+              "arguments": [
+                "--edition=2021",
+                "--target",
+                "x86_64-unknown-linux-gnu",
+                "--crate-name",
+                "llmlang_native",
+                "--crate-type",
+                "cdylib",
+                "-C",
+                "overflow-checks=yes",
+                "-C",
+                "target-cpu=x86-64",
+                "-C",
+                "panic=abort",
+                "-C",
+                "relocation-model=pic",
+                "-C",
+                "opt-level=3",
+                "-o",
+                "$OUTPUT/program",
+                "$SOURCE/package.rs"
+              ],
+              "source": "package.rs",
+              "source_bytes": 26282,
+              "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+            }
+          ],
+          "decision": "incomplete-output",
+          "full_artifacts": {
+            "artifact": {
+              "bytes": 3550272,
+              "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+            },
+            "header": {
+              "bytes": 162,
+              "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+            }
+          },
+          "normal_verification_status": "VERIFIED",
+          "observed_c_result": 41,
+          "timing_ns": {
+            "lookup_or_build": 264814746,
+            "total": 478513254,
+            "verification": 213698508
+          },
+          "verification_counters": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+              "hits": 5,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 3,
+              "misses": 0
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          }
+        }
+      },
+      "cold": {
+        "action": {
+          "artifact_kind": "c_shared",
+          "checked_query": "8c4a4a0633545eb161a0aa9a8ffc8450d9d5ca8839f7323ec26d9ccfda3d3bf8",
+          "consumer_snapshot": "ba970d2a7290449abaac95057257fd282c771a8551e160b022fb54732b8cc623",
+          "dependency": {
+            "snapshot": "5c7d41496b794b9df4b0ecfe51a0725c2c9bfec91c2d9dabacbfb624b4029fca",
+            "version": "2"
+          },
+          "exact_call_edge": {
+            "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+            "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+            "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+          },
+          "optimize": true,
+          "runtime_profile": "auto",
+          "target": "linux-x86_64",
+          "toolchain": {
+            "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+          }
+        },
+        "action_key": "388a5b60a51d980cbb6398ea3ffbea336bc4931580eb9fb26e024610e111e418",
+        "compiler": [
+          {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "cdylib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "panic=abort",
+              "-C",
+              "relocation-model=pic",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 26282,
+            "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+          }
+        ],
+        "decision": "independent-clean",
+        "full_artifacts": {
+          "artifact": {
+            "bytes": 3550272,
+            "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+          },
+          "header": {
+            "bytes": 162,
+            "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+          }
+        },
+        "normal_verification_status": "VERIFIED",
+        "observed_c_result": 41,
+        "timing_ns": {
+          "lookup_or_build": 293323640,
+          "total": 1686718640,
+          "verification": 1393395000
+        },
+        "verification_counters": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 0,
+          "generation": {
+            "hits": 4,
+            "misses": 4
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 3
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        }
+      },
+      "pair": 3,
+      "route_order": [
+        "candidate",
+        "cold"
+      ],
+      "weak_normal_publication": "VerificationFailed",
+      "weak_normal_verification": "UNKNOWN"
+    }
+  ],
+  "python": "3.12.14",
+  "scope": "local-generated-deliverables",
+  "source_git_ids": {
+    "draft/build/server/Cargo.lock": "afa57b127593dbc905698fa6986099fac0578f43",
+    "draft/src/library": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
+    "draft/src/server": "13334cefbc0292e144faf2ac0044bab31259426c"
+  },
+  "timing_unit": "ns",
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

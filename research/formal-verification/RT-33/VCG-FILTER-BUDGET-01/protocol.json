@@ -1,0 +1,57 @@
+{
+  "id": "VCG-FILTER-BUDGET-01",
+  "study": "vcg-04-modular-generation/c3,c4",
+  "baseline": "61966419d6d19a4ebca4a84beba93a5bbebcffd9",
+  "serverSource": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "What can the ordinary native sequence VCG establish about one iteration of a lazy filter, and can its per-path callback translation cap be distinguished from functional countermodels and finite driver termination?",
+  "scope": "Maintained generic filter with a stateful Boolean callback, matched one/eight/nine nested checks on one loop item, and a separate exact finite U8 consumer. No production change, no trust-policy change, no infinite native execution.",
+  "arms": {
+    "reference": {
+      "depth": 1,
+      "canonicalBody": "{\n    let mut value = value;\n    let mut predicate = predicate;\n    iterator::from_fn(move || {\n        for item in &mut value {\n            if predicate(&item) { return Some(item); }\n        }\n        None\n    })\n}",
+      "solver": "unsat",
+      "role": "VERIFIED",
+      "publish": true
+    },
+    "at_cap": {
+      "depth": 8,
+      "canonicalBody": "{\n    let mut value = value;\n    let mut predicate = predicate;\n    iterator::from_fn(move || {\n        for item in &mut value {\n            if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { return Some(item); } } } } } } } }\n        }\n        None\n    })\n}",
+      "solver": "sat",
+      "role": "UNKNOWN",
+      "publish": false
+    },
+    "above_cap": {
+      "depth": 9,
+      "canonicalBody": "{\n    let mut value = value;\n    let mut predicate = predicate;\n    iterator::from_fn(move || {\n        for item in &mut value {\n            if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { return Some(item); } } } } } } } } }\n        }\n        None\n    })\n}",
+      "solver": null,
+      "role": "UNSUPPORTED",
+      "publish": false
+    }
+  },
+  "finiteConsumer": {
+    "signature": "(mask: U8) -> I64",
+    "canonicalBody": "{\n    let mut index: U8 = 0;\n    let values = iterator::from_fn(move || {\n        index += 1;\n        if index <= 3 { Some(index) } else { None }\n    });\n    let mut calls: U8 = 0;\n    let mut code: U8 = 0;\n    {\n        let mut selected = stdlib::filter(values, |item| {\n            calls += 1;\n            (mask & (1u8 << (*item - 1u8))) != 0u8\n        });\n        for item in &mut selected {\n            code = (code * 4u8) + item;\n        }\n    }\n    (code as I64) * 10i64 + (calls as I64)\n}",
+    "masks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "criteria": [
+    "Read exact stored filter body and typed rule, independently derive ordered callback outcomes and supported Boolean counterexample wire, check body and public roles and stock publication disposition.",
+    "At depth eight the modeled path exceeds one callback and has a functional counterexample. At nine the exact supported shape crosses the translation observation cap, emits no filter query, remains unresolved and is refused. Distinguish both from runtime timeout or logical termination proof.",
+    "Independently interpret finite supplier items 1, 2, 3 and enumerate all eight acceptance masks. A returning provider callback and source pull consumes one item per loop step. Explicit finite-driver rank falls from three to zero; a detached non-consuming miss lacks that fall. If an ordinary separate termination role is absent, leave it open.",
+    "Build and sample the pinned reference finite consumer in its ordinary package scope where the maintained native compiler supports the exact body. Match output to the independent model and disclose any native refusal. Do not execute nonterminating variants."
+  ],
+  "falsifier": "Any disagreement in ordinary exact source, guard path, filter wire, evidence role, budget boundary, refusal, finite source rank or native result removes the corresponding scoped claim.",
+  "toolsSha256": {
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+  }
+}

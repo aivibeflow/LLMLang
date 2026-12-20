@@ -1,0 +1,465 @@
+{
+  "python": "3.12.14",
+  "git": "git version 2.56.1",
+  "script_sha256": "aacb4953afa2eaf8442f53bee3f24607c7fe69a0647431d610043814d6d0f81f",
+  "histories": {
+    "presentation_rename": {
+      "before": {
+        "commit": "c36226c20766b66c0f5a47da5288bbabb03f599f",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3"
+      },
+      "after": {
+        "commit": "1bd0b71e8373354fad0d2c9fceaace2c0b7ce66b",
+        "tree": "193580f3807360efaa37d85f49d19db09a7b200c",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3"
+      },
+      "user_lineage": [
+        [
+          0,
+          0
+        ]
+      ],
+      "matches": [
+        {
+          "stable_entity": [
+            0
+          ],
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [
+            0
+          ],
+          "value_only": [
+            0
+          ]
+        }
+      ],
+      "value_count_after": 1
+    },
+    "independent_duplicate": {
+      "before": {
+        "commit": "4acc4914723618c60f75e951dc481ae52f22aa20",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3"
+      },
+      "after": {
+        "commit": "82b262021b817598b2531ed02174e0e5c0c19a55",
+        "tree": "471cdc636a137e61a87a1cdd2d2fc7ddd92e415c",
+        "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32"
+      },
+      "user_lineage": [
+        [
+          0,
+          0
+        ]
+      ],
+      "matches": [
+        {
+          "stable_entity": [
+            0
+          ],
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [
+            0
+          ],
+          "value_only": [
+            0,
+            1
+          ]
+        }
+      ],
+      "value_count_after": 1
+    },
+    "body_edit": {
+      "before": {
+        "commit": "c851569a8f4c2a17f302ddb6d5d9e20c42613585",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3"
+      },
+      "after": {
+        "commit": "dc0ceb4f27d584b838ec1da501d87f38af04c0aa",
+        "tree": "417612c91aa22ddd17661a387637e1ffd517d6e4",
+        "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a"
+      },
+      "user_lineage": [
+        [
+          0,
+          0
+        ]
+      ],
+      "matches": [
+        {
+          "stable_entity": [
+            0
+          ],
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [
+            0
+          ],
+          "value_only": []
+        }
+      ],
+      "value_count_after": 1
+    },
+    "split": {
+      "before": {
+        "commit": "be2f036da4da9f0762d100fb97126da5316566c9",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3"
+      },
+      "after": {
+        "commit": "1c578fecb88c45ebf5a87ff9cf0e411e2f54c3ab",
+        "tree": "945a40c72e722f8c6ace49d47ad3976b7c29ff1b",
+        "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1"
+      },
+      "user_lineage": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "matches": [
+        {
+          "stable_entity": [],
+          "explicit_lineage": [
+            0,
+            1
+          ],
+          "scoped_slot": [],
+          "value_only": []
+        }
+      ],
+      "value_count_after": 2
+    },
+    "merge": {
+      "before": {
+        "commit": "e6e727a72d0ce2ef973df02b7ba92b8c9676ef1b",
+        "tree": "1bcb5608476c6766afdc6cff45ee2b34ee016bcb",
+        "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1"
+      },
+      "after": {
+        "commit": "bb11698c00141e196e13203a709151a0f4d95de8",
+        "tree": "8e94fa8f142caab2c3fbc1bfb2985c7b192eb046",
+        "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f"
+      },
+      "user_lineage": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "matches": [
+        {
+          "stable_entity": [],
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [],
+          "value_only": []
+        },
+        {
+          "stable_entity": [],
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [],
+          "value_only": []
+        }
+      ],
+      "value_count_after": 1
+    },
+    "same_value_recreation_in_slot": {
+      "before": {
+        "commit": "b8203eb6f7dccfd119d1800079260383b45323b7",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3"
+      },
+      "after": {
+        "commit": "2f28928b48a5b238ba4f77b633528f5f5b29cbf0",
+        "tree": "283bf43457e036f4588bbca48819804975e0b971",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3"
+      },
+      "user_lineage": [],
+      "matches": [
+        {
+          "stable_entity": [],
+          "explicit_lineage": [],
+          "scoped_slot": [
+            0
+          ],
+          "value_only": [
+            0
+          ]
+        }
+      ],
+      "value_count_after": 1
+    },
+    "scoped_move": {
+      "before": {
+        "commit": "6154af9b2ca4a3de2b14f1a37d27197d925fa8b9",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3"
+      },
+      "after": {
+        "commit": "0ed5d4c065f90ebe6fdcf2f1bcf5a466d20ce9b7",
+        "tree": "15cc3ae303fcbabd2ab99ce991cc2424a4061f2e",
+        "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3"
+      },
+      "user_lineage": [
+        [
+          0,
+          0
+        ]
+      ],
+      "matches": [
+        {
+          "stable_entity": [
+            0
+          ],
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [],
+          "value_only": [
+            0
+          ]
+        }
+      ],
+      "value_count_after": 1
+    },
+    "divergent_edits": {
+      "base": {
+        "commit": "1ebea61448a9a3e74e4ec062f13c7ee6a3c8fa69",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3"
+      },
+      "left": {
+        "commit": "434cc886e4e63f049b983e1063f7877ed52f7670",
+        "tree": "417612c91aa22ddd17661a387637e1ffd517d6e4",
+        "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a"
+      },
+      "right": {
+        "commit": "7de4dc1a0d2b18f3aac422a2b596db13b60ab0f0",
+        "tree": "f6dfd872daacbddc562e36c942cf5cfddc72530b",
+        "snapshot": "dca214a06a895379747f79d5517e7a29d81e4275ba73a7c11752ed846c8d1c0a"
+      },
+      "stable_entity": "conflict",
+      "explicit_lineage": "conflict",
+      "scoped_slot": "conflict",
+      "value_only": "continuity-unknown",
+      "native_git": "catalog-conflict"
+    }
+  },
+  "semantic_field_changes": [
+    {
+      "profile": "C1-pure",
+      "changed": "signature",
+      "exact_original": "a2184421cec8c4aa10009b068dc3314f8c9276510002d938e1867b76060dd553",
+      "exact_new": "72e4cb0d97ac95113ca765de3cf7d13d63ee46ab9f1851b493d61da37990cb1d",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C1-pure",
+      "changed": "body",
+      "exact_original": "a2184421cec8c4aa10009b068dc3314f8c9276510002d938e1867b76060dd553",
+      "exact_new": "1557a966178507f76303981211082c81d5716d508d21419373d05d02ed4976d6",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C1-pure",
+      "changed": "effect_order",
+      "exact_original": "a2184421cec8c4aa10009b068dc3314f8c9276510002d938e1867b76060dd553",
+      "exact_new": "7968f042717f0e600c4b534cc7912dfce585193189c66696dcdf72b35192543d",
+      "scalar_key_equal": true
+    },
+    {
+      "profile": "C1-pure",
+      "changed": "ownership",
+      "exact_original": "a2184421cec8c4aa10009b068dc3314f8c9276510002d938e1867b76060dd553",
+      "exact_new": "62095aca07e3c2c9158d59bb10400908ff99b8be754a7cb81eec0a9849486ae9",
+      "scalar_key_equal": true
+    },
+    {
+      "profile": "C1-pure",
+      "changed": "public_contract",
+      "exact_original": "a2184421cec8c4aa10009b068dc3314f8c9276510002d938e1867b76060dd553",
+      "exact_new": "44c8d2dda5df353ce18adc6afb0e48cc21d495fb9b95fd9d02901c03ed6fa9f7",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C1-pure",
+      "changed": "required_contract",
+      "exact_original": "a2184421cec8c4aa10009b068dc3314f8c9276510002d938e1867b76060dd553",
+      "exact_new": "8a46a96a4d43dd17e880d91a8def5750b391e2735473fe5b1c6f2f1815617cc6",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C1-pure",
+      "changed": "repr",
+      "exact_original": "a2184421cec8c4aa10009b068dc3314f8c9276510002d938e1867b76060dd553",
+      "exact_new": "edf1cb0c096ba05be4f5143d63531038693a19f7c6b380fd47230afdcbdb8dc5",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C2-mutable",
+      "changed": "signature",
+      "exact_original": "5c1f996e048aff8ab2ccfceac1cee39ace0fc4e06d82718e2e33826f3400739d",
+      "exact_new": "2dd26c19393fe2d4248cb0da742fdc8e96919a1c70dc6b299800233b785a12e2",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C2-mutable",
+      "changed": "body",
+      "exact_original": "5c1f996e048aff8ab2ccfceac1cee39ace0fc4e06d82718e2e33826f3400739d",
+      "exact_new": "27bead92baedc38a86068e68975fdfce531c45942e3cb66feba55e0a62f41e27",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C2-mutable",
+      "changed": "effect_order",
+      "exact_original": "5c1f996e048aff8ab2ccfceac1cee39ace0fc4e06d82718e2e33826f3400739d",
+      "exact_new": "fb908a73ad17edae15f562f51a04cd3d9620cec24fc803be9c2f8b8f3fd5f62f",
+      "scalar_key_equal": true
+    },
+    {
+      "profile": "C2-mutable",
+      "changed": "ownership",
+      "exact_original": "5c1f996e048aff8ab2ccfceac1cee39ace0fc4e06d82718e2e33826f3400739d",
+      "exact_new": "4a975a9045ac220a95c93d8c5a8bb68455d22d74eee1823930b0daa33ce53d44",
+      "scalar_key_equal": true
+    },
+    {
+      "profile": "C2-mutable",
+      "changed": "public_contract",
+      "exact_original": "5c1f996e048aff8ab2ccfceac1cee39ace0fc4e06d82718e2e33826f3400739d",
+      "exact_new": "32d139fccc7be144bc366cf9fab33bf70db0bd42acb239377456961885e460c1",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C2-mutable",
+      "changed": "required_contract",
+      "exact_original": "5c1f996e048aff8ab2ccfceac1cee39ace0fc4e06d82718e2e33826f3400739d",
+      "exact_new": "0a52cf1ffb61f281622fc0ac51361b85914846dfa2ecbd7169092dc6e3535ead",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C2-mutable",
+      "changed": "repr",
+      "exact_original": "5c1f996e048aff8ab2ccfceac1cee39ace0fc4e06d82718e2e33826f3400739d",
+      "exact_new": "e3106a6f58b69f3e48a9c21a75e03d7c73d4d5eee04a031544042eddf99abdbe",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C3-actor",
+      "changed": "signature",
+      "exact_original": "759854c8ab09f6422376abb59471d862ac2387edf80856aa31696face9411855",
+      "exact_new": "ec53994f8bdb6c76b997576731b11e1d36c02c7af34f8e67d17f26a19381ad7a",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C3-actor",
+      "changed": "body",
+      "exact_original": "759854c8ab09f6422376abb59471d862ac2387edf80856aa31696face9411855",
+      "exact_new": "e0340496337253e38eae2da496f797fb27a0790df67ff7027214dd3ef1369e2f",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C3-actor",
+      "changed": "effect_order",
+      "exact_original": "759854c8ab09f6422376abb59471d862ac2387edf80856aa31696face9411855",
+      "exact_new": "8585f546a5bceac72784af59be7f1daa3a5e1c0a1618b53264a624e8897376c0",
+      "scalar_key_equal": true
+    },
+    {
+      "profile": "C3-actor",
+      "changed": "ownership",
+      "exact_original": "759854c8ab09f6422376abb59471d862ac2387edf80856aa31696face9411855",
+      "exact_new": "26edd4e7d307df95dab3fb30552c27a3475252fec46d062755d86950f8e3e6ab",
+      "scalar_key_equal": true
+    },
+    {
+      "profile": "C3-actor",
+      "changed": "public_contract",
+      "exact_original": "759854c8ab09f6422376abb59471d862ac2387edf80856aa31696face9411855",
+      "exact_new": "f88d3ec814e93dd5bdf249374d8002985d760b19c3a837c31a38621eaf8de494",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C3-actor",
+      "changed": "required_contract",
+      "exact_original": "759854c8ab09f6422376abb59471d862ac2387edf80856aa31696face9411855",
+      "exact_new": "1ac61ab6294038cef6a8b4db629966f208122213c79a6c8cbcadf8583833ab18",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C3-actor",
+      "changed": "repr",
+      "exact_original": "759854c8ab09f6422376abb59471d862ac2387edf80856aa31696face9411855",
+      "exact_new": "ea16735fbde0a5233b2332cf5d9ab1575f4edbde28b78980d4855a434ebde1e8",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C4-handler",
+      "changed": "signature",
+      "exact_original": "eb1e933c6c6c756557bd2d91f14fc481ae7dfecf473d7764defd516e280a1ad7",
+      "exact_new": "f1f150297b88ffe6c9cfb0268bed89bf96e6302c0ef3b941d5ee28a3174e0e00",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C4-handler",
+      "changed": "body",
+      "exact_original": "eb1e933c6c6c756557bd2d91f14fc481ae7dfecf473d7764defd516e280a1ad7",
+      "exact_new": "782b8d75ed61244fc651d3f2adb0730819bda737852d5dddb6e195d0a58b47a0",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C4-handler",
+      "changed": "effect_order",
+      "exact_original": "eb1e933c6c6c756557bd2d91f14fc481ae7dfecf473d7764defd516e280a1ad7",
+      "exact_new": "012d76e478ee333024a1072f93029361e47c5ed2a91bdde6deef45cb363b5450",
+      "scalar_key_equal": true
+    },
+    {
+      "profile": "C4-handler",
+      "changed": "ownership",
+      "exact_original": "eb1e933c6c6c756557bd2d91f14fc481ae7dfecf473d7764defd516e280a1ad7",
+      "exact_new": "f07ed0f7b526c0420f1424a0366d00710ba6f6acf3834d5e77fc025c7a1741f5",
+      "scalar_key_equal": true
+    },
+    {
+      "profile": "C4-handler",
+      "changed": "public_contract",
+      "exact_original": "eb1e933c6c6c756557bd2d91f14fc481ae7dfecf473d7764defd516e280a1ad7",
+      "exact_new": "991717360222cc70c721b5667435570f3c28728b233f9675c1401ab440c24a9c",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C4-handler",
+      "changed": "required_contract",
+      "exact_original": "eb1e933c6c6c756557bd2d91f14fc481ae7dfecf473d7764defd516e280a1ad7",
+      "exact_new": "58e41a2be6815bce3a98a0f044239b07a859c3e1e6f06abc029a7f6e4563ba10",
+      "scalar_key_equal": false
+    },
+    {
+      "profile": "C4-handler",
+      "changed": "repr",
+      "exact_original": "eb1e933c6c6c756557bd2d91f14fc481ae7dfecf473d7764defd516e280a1ad7",
+      "exact_new": "c92b6b031088180eaa1d42904b0a1006600f3f1174837493592269bb263c598d",
+      "scalar_key_equal": false
+    }
+  ]
+}

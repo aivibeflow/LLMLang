@@ -4,7 +4,7 @@
 **Date:** 2026-11-23  
 **Current-main baseline:** `8c114817028f98d74c65bfeb723d5d386d1b17d0`  
 **Status:** Bounded contract comparison and implementation probe; no production backend selected  
-**Question:** Given the Git-authoritative, reconstructible-store boundary proposed by ADR-014/015, what next persistence experiment can safely connect immutable objects to atomic workspace Change Set acceptance?
+**Question:** Given the Git-authoritative, reconstructible-store boundary proposed at the experiment baseline, what next persistence experiment can safely connect immutable objects to atomic workspace Change Set acceptance?
 
 ## Current implementation contracts
 
@@ -25,7 +25,7 @@ One local schema probe inserted an immutable object, then attempted to write a `
 
 ## Constraint from repository decisions
 
-ADR-014 and Proposed ADR-015 state that Git-visible repository input remains sufficient to reconstruct accepted program meaning; local stores, indexes, and caches are derived/reconstructible. Therefore an external database as the only authority is not a candidate for this comparison. The unresolved choice is the **transaction coordinator and journal** used by a local Toolchain while preserving Git as the reconstruction authority.
+At the experiment baseline, [ADR-014](https://github.com/aivibeflow/LLMLang/blob/8c114817028f98d74c65bfeb723d5d386d1b17d0/docs/adr/014-git-semantic-merge.md) and [ADR-015](https://github.com/aivibeflow/LLMLang/blob/8c114817028f98d74c65bfeb723d5d386d1b17d0/docs/adr/015-toolchain-server-semantic-api.md) proposed that Git-visible repository inputs remain sufficient to reconstruct accepted program meaning, with local stores, indexes, and caches derived from those inputs. The current [ADR-014](../../../draft/adr/014-git-semantic-merge.md) and [ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md) adopt that boundary. The comparison evaluates the **transaction coordinator and journal** under Git reconstruction authority.
 
 ## Candidate transaction boundaries
 

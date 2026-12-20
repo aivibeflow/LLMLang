@@ -1,0 +1,23 @@
+{
+  "experiment": "POB039-FINITE-JOINT-DISTRIBUTION-01",
+  "study": "vcg-08-paired-benchmark",
+  "criterion": "c3",
+  "baseline": "4e70cf996ef4598521c62f59b98af55f22967a6c",
+  "selection": "POB-020 already has exact six-schedule paired C11 native coverage in RT-07, so test POB-039 revision 1 instead.",
+  "scope": "Four declared equiprobable classes, each mapped deterministically to a pair of Boolean observations by an ordinary Toolchain I64 function. No sampling, entropy, generator or external-service claims. O1 is equal-marginal counts; O2 is at-least-one expected successes out of four equal weights under the exact product law.",
+  "cases": {
+    "product_reference": {"pair_map": "independent", "decision": "reference", "uniform_marginals": true, "product_law": true, "successes": 3},
+    "product_alternative": {"pair_map": "independent", "decision": "alternative", "uniform_marginals": true, "product_law": true, "successes": 3},
+    "product_ignores_second": {"pair_map": "independent", "decision": "first_only", "uniform_marginals": true, "product_law": true, "successes": 2},
+    "correlated_reference": {"pair_map": "correlated", "decision": "reference", "uniform_marginals": true, "product_law": false, "successes": 2}
+  },
+  "ordinary_controls": {
+    "correlation_under_identity": "Identical correlated body reoffered under exact independent encoding; expect body conformance rejected and confirmed source witness at index 1 or 2. No package publication.",
+    "first_only_under_or": "Identical first-only body reoffered under exact OR output; expect body conformance rejected and confirmed source witness at pair 01. No package publication."
+  },
+  "falsifiers": [
+    "Ordinary stored bodies, subject contracts and generated Boogie procedures must be exact. Reference and truthful alternate definitions publish and output exactly the expected finite tables under native O3.",
+    "Independent Lean and Python table evaluation must agree over all cases. Marginal uniformity alone cannot admit correlated input. Failure to preserve the out-of-assumption classification or the in-assumption failed algorithm falsifies the scoped comparison.",
+    "The normal gates must refuse both reoffered strong claims. Pointwise verified scalar bodies do not furnish a probability assumption receipt or real randomness."
+  ]
+}

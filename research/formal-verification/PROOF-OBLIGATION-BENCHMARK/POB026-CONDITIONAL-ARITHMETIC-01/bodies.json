@@ -1,0 +1,5 @@
+{
+  "reference": "{\n    let sum = a + b;\n    if sum > 3i64 { return sum - 4i64; }\n    return sum;\n}",
+  "alternative": "{\n    if b == 0i64 { return a; }\n    let next_1 = a + 1i64;\n    let first = next_1 - (next_1 / 4i64) * 4i64;\n    if b == 1i64 { return first; }\n    let next_2 = first + 1i64;\n    let second = next_2 - (next_2 / 4i64) * 4i64;\n    if b == 2i64 { return second; }\n    let next_3 = second + 1i64;\n    return next_3 - (next_3 / 4i64) * 4i64;\n}",
+  "drop_operand": "{ return a; }"
+}

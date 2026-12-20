@@ -1,0 +1,325 @@
+{
+  "checks": {
+    "bochs_endpoints": {
+      "in_memory_projection_controls_refused": [
+        "pcide-cleared",
+        "foreign-marker",
+        "different-physical-frame"
+      ],
+      "probe": {
+        "alignment": 4096,
+        "code_hex": "49bf393943504c4d4c4cf390ebfc",
+        "compact_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0",
+        "entry": 4194304,
+        "marker": 5497854235271969081,
+        "padded_bytes": 12582912,
+        "padded_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "pause_address": 4194314
+      },
+      "samples": {
+        "seed_37/fastpath-disabled": {
+          "page_walk": {
+            "leaf_pte": 10620967,
+            "linear_page": 4194304,
+            "null_page_unmapped": true,
+            "physical_page": 10620928
+          },
+          "pcid": 1,
+          "probe_physical_address": 10620938,
+          "registers": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rip": 4194314
+          },
+          "ring": 3
+        },
+        "seed_37/upstream-default": {
+          "page_walk": {
+            "leaf_pte": 10620967,
+            "linear_page": 4194304,
+            "null_page_unmapped": true,
+            "physical_page": 10620928
+          },
+          "pcid": 1,
+          "probe_physical_address": 10620938,
+          "registers": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rip": 4194314
+          },
+          "ring": 3
+        },
+        "seed_91/fastpath-disabled": {
+          "page_walk": {
+            "leaf_pte": 10620967,
+            "linear_page": 4194304,
+            "null_page_unmapped": true,
+            "physical_page": 10620928
+          },
+          "pcid": 1,
+          "probe_physical_address": 10620938,
+          "registers": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rip": 4194314
+          },
+          "ring": 3
+        },
+        "seed_91/upstream-default": {
+          "page_walk": {
+            "leaf_pte": 10620967,
+            "linear_page": 4194304,
+            "null_page_unmapped": true,
+            "physical_page": 10620928
+          },
+          "pcid": 1,
+          "probe_physical_address": 10620938,
+          "registers": {
+            "cr0": 3758161971,
+            "cr3": 251662337,
+            "cr4": 1507872,
+            "cs": 43,
+            "cs_access": 11533056,
+            "efer": 1281,
+            "r15": 5497854235271969081,
+            "rip": 4194314
+          },
+          "ring": 3
+        }
+      }
+    },
+    "dimacs_lrat": {
+      "finite_rows": {
+        "1": {
+          "accepted": 3,
+          "refused": 76
+        },
+        "2": {
+          "accepted": 9,
+          "refused": 70
+        },
+        "3": {
+          "accepted": 27,
+          "refused": 52
+        }
+      },
+      "ordered_certificates": {
+        "deleted_hint": false,
+        "extra_step_after_close": false,
+        "four": true,
+        "implication": true,
+        "malformed_terminator": false,
+        "missing_empty_ending": false,
+        "nonsequential_addition": false,
+        "order_only": false,
+        "out_of_scope_hint": false,
+        "oversize_text": false,
+        "swapped_formula": false,
+        "unit": true,
+        "wrong_hints": false
+      },
+      "reported_syntax_refusals": [
+        "crlf",
+        "declared-count-too-large",
+        "declared-count-too-small",
+        "double-separator",
+        "duplicated-literal",
+        "empty-line",
+        "leading-comment",
+        "leading-zero",
+        "missing-final-lf",
+        "non-ascii",
+        "noncanonical-literal",
+        "opposite-literals",
+        "oversize",
+        "row-permutation",
+        "row-without-terminator",
+        "space-before-lf",
+        "too-many-clauses",
+        "trailing-comment",
+        "wrong-width",
+        "zero-inside-row",
+        "zero-width"
+      ],
+      "truth_table_models": {
+        "four": [],
+        "implication": [],
+        "sat": [
+          [
+            true,
+            true
+          ]
+        ],
+        "swapped": [
+          [
+            true
+          ]
+        ],
+        "unit": []
+      }
+    },
+    "scalar_cache": {
+      "exact_hits": {
+        "generation_hit": 6,
+        "proof_hit": 3
+      },
+      "request_order": [
+        "first",
+        "exact-repeat",
+        "real-wider-contract",
+        "real-body-edit",
+        "restored-exact",
+        "alternate-renderer",
+        "alternate-checker",
+        "alternate-policy",
+        "real-other-source",
+        "restore-wider"
+      ],
+      "rows": {
+        "alternate-checker": {
+          "generation_hit": true,
+          "overflow_interval": null,
+          "proof_hit": false,
+          "witness": null
+        },
+        "alternate-policy": {
+          "generation_hit": true,
+          "overflow_interval": null,
+          "proof_hit": false,
+          "witness": null
+        },
+        "alternate-renderer": {
+          "generation_hit": true,
+          "overflow_interval": null,
+          "proof_hit": false,
+          "witness": null
+        },
+        "exact-repeat": {
+          "generation_hit": true,
+          "overflow_interval": null,
+          "proof_hit": true,
+          "witness": null
+        },
+        "first": {
+          "generation_hit": false,
+          "overflow_interval": null,
+          "proof_hit": false,
+          "witness": null
+        },
+        "real-body-edit": {
+          "generation_hit": false,
+          "overflow_interval": [
+            9223372036854775806,
+            9223372036854775806
+          ],
+          "proof_hit": false,
+          "witness": 9223372036854775806
+        },
+        "real-other-source": {
+          "generation_hit": false,
+          "overflow_interval": null,
+          "proof_hit": false,
+          "witness": null
+        },
+        "real-wider-contract": {
+          "generation_hit": false,
+          "overflow_interval": [
+            9223372036854775807,
+            9223372036854775807
+          ],
+          "proof_hit": false,
+          "witness": 9223372036854775807
+        },
+        "restore-wider": {
+          "generation_hit": true,
+          "overflow_interval": [
+            9223372036854775807,
+            9223372036854775807
+          ],
+          "proof_hit": true,
+          "witness": 9223372036854775807
+        },
+        "restored-exact": {
+          "generation_hit": true,
+          "overflow_interval": null,
+          "proof_hit": true,
+          "witness": null
+        }
+      },
+      "same_formula_changed_domain_false_hit": true
+    }
+  },
+  "decision_status": {
+    "082": "Accepted",
+    "083": "Accepted",
+    "084": "Proposed"
+  },
+  "input_sha256": {
+    "0a025ddfab7f58bf9b57ec02647e3119d642b0e5:research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "0a025ddfab7f58bf9b57ec02647e3119d642b0e5:research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "0a025ddfab7f58bf9b57ec02647e3119d642b0e5:research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/evidence.json": "83a3748eccf0c960eabfdc6f808c88cdfb162e4f7ea4f108c24f14d4a137dd65",
+    "0a025ddfab7f58bf9b57ec02647e3119d642b0e5:research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "0a025ddfab7f58bf9b57ec02647e3119d642b0e5:research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "0a025ddfab7f58bf9b57ec02647e3119d642b0e5:research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "0a025ddfab7f58bf9b57ec02647e3119d642b0e5:research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:draft/adr/082-native-verification-ir-and-vcg.md": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md": "d3430837cbadc66bd769796ccc016f53fe965cce5a58137093e2ede24b2e0173",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:draft/adr/084-sel4-x64-end-to-end-verification.md": "9147da14a8eeeee04a836d6f4320dcd1793c888f9d7beb9f84185f6e8b8bf871",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/formal-verification/RT-33/LLMLANG-LRAT-DIMACS-01/Dimacs.lean": "a0788ee2e4f6f2b020cd66594fd5134a17a1f9d82e43f21ae82ed6c865eec818",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/formal-verification/RT-33/LLMLANG-LRAT-DIMACS-01/check.py": "e6f453d75f0f4012dc8b75bb3e54f2765f61139d632c23998d96c8f5e1415d03",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/formal-verification/RT-33/LLMLANG-LRAT-DIMACS-01/evidence.json": "69264d3da1d0af817ed16ee559130787ad8560d3529f5e97f0e15c15110d96ac",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/formal-verification/RT-33/LRAT-CHECKER-BASELINE-01/evidence.json": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/evidence.json": "ee0507eaaa74bd5dd2a636c18bedeb58fae82f9c28cc8de8e4cbf5d1e34c38a4",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md": "c41acbc89b3be3e87aba4a3675cf8bcfba5e3b0784386c8d5eee26ef18cfe7d2",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/formal-verification/RT-33/RT-33-VCG-REGENERATION-CACHE.md": "ad76b0212e8cc787ef246862e8ef2054634ce6cfbea5658d00ed2fb00c61cd81",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/formal-verification/RT-33/VCG-REGENERATION-CACHE-01/check.py": "ee4fa0c0ce72e4648793c417935d40d0a0632b55d0f3a9fe7c00b62451ebbf58",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/formal-verification/RT-33/VCG-REGENERATION-CACHE-01/evidence.json": "d286a0a80f2502419d7b2fdac9c9a3db60cf6abaeb2b152bf5fbb89f26f608ea",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md": "69c787ea9a5920330ac9147edf2fe9f08009f6775fe2d75f8a87d1b347480df2",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/raw-observation.json": "e91d7d5e1f50944c596e6825411abd81483e892e5af3dea6f9d595d869ae69d2",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34:research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "9deb9f2dd51fc9dda63c299161dbda56015cb6ba:research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01/Ordered.lean": "10b1b33e318a11c27b2bb7486f78cdf7ef6e8e49f8320782869bdc00317eb80c",
+    "9deb9f2dd51fc9dda63c299161dbda56015cb6ba:research/formal-verification/RT-33/LLMLANG-LRAT-TRACE-01/Trace.lean": "1698e9e9432a9dfbce46860fbcf645f241fda267debe9b789ee116a9aee5d018",
+    "9deb9f2dd51fc9dda63c299161dbda56015cb6ba:research/formal-verification/RT-33/LLMLANG-LRAT-TRACE-01/Wire.lean": "7a0e0aef04d9c651946e911648e3451e414452efe2b4712bad46cbda71301c1d",
+    "9deb9f2dd51fc9dda63c299161dbda56015cb6ba:research/formal-verification/RT-33/LLMLANG-LRAT-TRACE-01/evidence.json": "8975bbc8bcbf13f8155ad1a55d557683c4a2eaf482f5f819e0210ea01baf4bc0",
+    "9deb9f2dd51fc9dda63c299161dbda56015cb6ba:research/formal-verification/RT-33/LRAT-CHECKER-BASELINE-01/Strict.lean": "c7d47258b4918e04b2979c805efba81b993552ab09b1b98fd17b10498e041b12",
+    "9deb9f2dd51fc9dda63c299161dbda56015cb6ba:research/formal-verification/RT-33/LRAT-CHECKER-BASELINE-01/check.py": "60c63b63a3ec3f69a69882f64110c2822c738f0fec2f5a25ad015e7c0deb8f2b",
+    "9deb9f2dd51fc9dda63c299161dbda56015cb6ba:research/formal-verification/RT-33/LRAT-CHECKER-BASELINE-01/evidence.json": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/formal_core.py": "cbe12536449b82249b1fd675680248f2513199560ddcdbd5632d063108697f5e",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_ir.py": "54f71963d3bcfd5bf6a9549001ad4febeb96b8e6c11a9ce5febf2ae569fb3f01",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VCG-DIRECT-SMT-01/check.py": "ac87f9ee08eb9dbdbab4e18973be3247512525e19720f18d2fb40208c7994ebe",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VCG-INDEPENDENT-01/check.py": "7e4b670612fdf95efa56e405bd9f0239f14d669d9e931ff567a0b8cdd91429b8",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/evidence.json": "ee0507eaaa74bd5dd2a636c18bedeb58fae82f9c28cc8de8e4cbf5d1e34c38a4",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VCG-PATHS-01/Paths.lean": "bec26903a7a8e14c66e2360dbee37fe768c5823d616541b778e73a609f4f93ce",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VCG-REUSE-01/check.py": "fa7ef46261c35e6bfb3b6f439f7e9b5b888a40876e8bbd32c020756b8b48bc1b",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/Emit.lean": "97214f30b58b7f0345e51e1d8938ca57252740647fe56aa2c9a768b6f0393ac1",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/Symbolic.lean": "7ab1e2ec660efa51d5f9c4a8ed43b4a52ba75f33a083ada4790e3a42f5c7bd96",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/check.py": "f352a07513623cd0fec7a7fb2807a28c356d2554d5d856c4679409250916b27a",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-SMT-01/check.py": "d4bb9eb79d44f4a3bd4d86a1eb717e36bffdcbbc888571d95e5468a40afb39da",
+    "f6dabf6839f72244d7ce09399fa4e6919a17e073:research/formal-verification/RT-33/NATIVE-VIR-LEAN-DECODER-01/Decoder.lean": "cf42a37278001a3d113204eb21c95d25c06282942a2e207d23ac69eeb7875eba"
+  },
+  "pin": "8e56c4b1868c2d12cc3ea59edb40cf824d22fb34",
+  "python": "3.12.14",
+  "tool_versions": {
+    "as": "GNU assembler (GNU Binutils for Debian) 2.44",
+    "git": "git version 2.56.1",
+    "ld": "GNU ld (GNU Binutils for Debian) 2.44"
+  }
+}

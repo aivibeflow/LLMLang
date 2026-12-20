@@ -1,0 +1,2 @@
+'CheckedAddProjection.earlyStore_preserves_previousProjection' does not depend on any axioms
+'CheckedAddProjection.earlyStore_changes_callback_visibility' depends on axioms: [propext]

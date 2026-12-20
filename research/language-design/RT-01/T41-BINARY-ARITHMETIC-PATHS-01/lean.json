@@ -1,0 +1,54 @@
+{
+  "axioms": {
+    "BinaryFlags": [
+      "'T41Binary.residueComparison' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'T41Binary.lessFlags_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'T41Binary.sub_overflow_mask' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'T41Binary.add_overflow_mask' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'T41Binary.greaterFlags_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'T41Binary.guard_flags' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'T41Binary.linked_normalized_guard' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "Captured": [
+      "'captured_exact' does not depend on any axioms",
+      "'set_bytes_exact' does not depend on any axioms",
+      "'changed_set_not_admitted' does not depend on any axioms"
+    ],
+    "Composition": [
+      "'OrderedSum.decoded_guard' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.decoded_run' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.ordered_loaded_model' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.decoded_completion' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.decoded_next_cursor' depends on axioms: [propext, Quot.sound]"
+    ],
+    "Guards": [
+      "'OrderedSum.lower_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.upper_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.lower_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.upper_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.add_flag' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.successful_add' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'OrderedSum.initial_safe' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "Prefix": [
+      "'CheckedArray.guard_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CheckedArray.guard_subtractions' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CheckedArray.cursor_progress' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CheckedArray.view_frame' does not depend on any axioms",
+      "'CheckedArray.ordered_view' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CheckedArray.examples' does not depend on any axioms",
+      "'CheckedArray.final_only_misses_first_failure' does not depend on any axioms"
+    ]
+  },
+  "capture_sha256": "f61d54427ba018889ddbeda469f2822fa993de50109f20612a4f0f7a2a942faa",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "runner_sha256": "4049146b46f7996753c23ddfedadf8b8fa0e0c9c6ea077793fe0d92b6459140d",
+  "source_sha256": {
+    "BinaryFlags": "ff178c843dacee9e0424af293185da00f2e99ece99d26189faf0854c9154afd5",
+    "Captured": "31f0b738d17b38e7c547d264c7aeb0e4aa5d82ce2ffbd6999f8afeb51f5e2968",
+    "Composition": "9261ae16f61e60f7ea7554a134c00709d267305c1b0602111b51afa1add7edcc",
+    "Guards": "ff08d3e2003309c685a751de138b1579eaff1f47eff2aaff2dc1f04117379622",
+    "Prefix": "d42de6d1e8fd73a4b84fa49246d07014b08bd3ab9f7d249d20a291f8b5656a6f"
+  }
+}

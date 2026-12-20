@@ -1,0 +1,395 @@
+{
+  "baseline": "f25984aa44fd6294f31c4b1700fb23e963d99f24",
+  "host": {
+    "machine": "x86_64",
+    "node": "9e063501aec6",
+    "processor": "",
+    "release": "6.18.64",
+    "system": "Linux",
+    "version": "#1 SMP Fri Nov 20 00:21:14 UTC 2026"
+  },
+  "initial": {
+    "build": {
+      "optimize": true,
+      "snapshot_id": "3bfdfbe0794e9489d021ff0b61ce3b6872ef24f9b577f81a7a1329a212207d7c",
+      "target": "linux-x86_64"
+    },
+    "native_bytes": 478000,
+    "native_sha256": "c2e3ce29a87fb658d29cce85bfa51f6126fd8014956fffb16235baefdcaa69a2",
+    "observations": {
+      "0": {
+        "events": [
+          10,
+          20,
+          109,
+          209,
+          1001,
+          101,
+          201,
+          40
+        ],
+        "returncode": 0,
+        "status": "exited"
+      },
+      "1": {
+        "events": [
+          10,
+          20,
+          109,
+          209,
+          1002,
+          70,
+          71,
+          102,
+          202,
+          72
+        ],
+        "returncode": 0,
+        "status": "exited"
+      },
+      "2": {
+        "events": [
+          10,
+          20,
+          109,
+          209,
+          1001,
+          81,
+          81,
+          82,
+          101,
+          201,
+          40
+        ],
+        "returncode": 20,
+        "status": "budget_unknown"
+      },
+      "3": {
+        "events": [
+          10,
+          20,
+          109,
+          209,
+          1004,
+          104
+        ],
+        "returncode": null,
+        "status": "timeout_unknown"
+      },
+      "4": {
+        "events": [
+          10,
+          20,
+          60
+        ],
+        "returncode": -6,
+        "status": "aborted"
+      },
+      "5": {
+        "events": [
+          10,
+          20,
+          50,
+          105,
+          205,
+          109,
+          209,
+          40
+        ],
+        "returncode": 0,
+        "status": "exited"
+      },
+      "6": {
+        "diagnostic": "attempt to add with overflow",
+        "events": [
+          10,
+          20,
+          61,
+          101,
+          201,
+          109,
+          209
+        ],
+        "returncode": 101,
+        "status": "panic_unwind"
+      },
+      "7": {
+        "diagnostic": "attempt to add with overflow",
+        "events": [
+          10,
+          20,
+          109,
+          209,
+          1002,
+          70,
+          71,
+          102,
+          202,
+          72,
+          10,
+          20,
+          109,
+          209,
+          1001,
+          81,
+          81,
+          82,
+          101,
+          201,
+          91,
+          10,
+          20,
+          61,
+          101,
+          201,
+          109,
+          209
+        ],
+        "returncode": 101,
+        "status": "panic_unwind"
+      }
+    },
+    "reimport": "unchecked",
+    "reimport_snapshot": "3bfdfbe0794e9489d021ff0b61ce3b6872ef24f9b577f81a7a1329a212207d7c",
+    "snapshot": "3bfdfbe0794e9489d021ff0b61ce3b6872ef24f9b577f81a7a1329a212207d7c",
+    "verify_workspace": "ASSUMPTIONS_RECORDED"
+  },
+  "maintained_sources_sha256": {
+    "draft/adr/052-ownership-and-memory-model.md": "63faa948ea80a078b2b04f5ae7fc8d25f637273f575fe10fffcde3fcf63d9ebd",
+    "draft/adr/063-structure-cleanup.md": "1324fb2fcb200833c20580c8409b2f795251e34cab6bfbf567457b6f890cf224",
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/builtin.rs": "eaa1a293ce11368c89a8a81bccd8a63343dffcdd64c98f1930f3d32ee033d00a",
+    "draft/src/server/native.rs": "7d242999092766c1c88e2270b6b981685ff9b477a619a246473491263c4de579",
+    "draft/src/server/native_local_tasks.rs": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac"
+  },
+  "observer_archive_sha256": "27142d36e2d12d6e1bd072ac99f27c89741b25fb3203e5e5f5f2f8451285cb7f",
+  "observer_source_sha256": "5fbe960d1b31f36e3ca264132710ebcacdd7c5c7a7b80029ef48475ea3f6c98e",
+  "prepared_server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "probes": {
+    "cross_call_unwind_macro": {
+      "code": "InvalidArguments",
+      "message": "macros are unsupported in LLMLang source",
+      "stage": "apply_change_set"
+    },
+    "nested_owner_return": {
+      "code": "ValidationFailed",
+      "message": "use Structure<package.Name> or Enum<package.Name> as a complete type descriptor",
+      "stage": "apply_change_set"
+    },
+    "reuse_after_move": {
+      "code": "BuildFailed",
+      "message": "error[E0382]: use of moved value: `owner`",
+      "stage": "build_package"
+    },
+    "source_trap": {
+      "code": "InvalidArguments",
+      "message": "call is outside the native profile or has no interface: builtin::trap",
+      "stage": "apply_change_set"
+    }
+  },
+  "python": "3.12.14",
+  "python_hash_seed": "91",
+  "revised": {
+    "build": {
+      "optimize": true,
+      "snapshot_id": "17a337868050822c7a9693310edd0e00955a8f4440b71a8f6817f4b5415d2efe",
+      "target": "linux-x86_64"
+    },
+    "native_bytes": 478000,
+    "native_sha256": "6deefb3ff4277a9be74eea911c5e3182d3c4d22bd83e9363cf328578995e2394",
+    "observations": {
+      "0": {
+        "events": [
+          10,
+          20,
+          109,
+          209,
+          1001,
+          101,
+          201,
+          40
+        ],
+        "returncode": 0,
+        "status": "exited"
+      },
+      "1": {
+        "events": [
+          10,
+          20,
+          109,
+          209,
+          1002,
+          70,
+          71,
+          102,
+          202,
+          72
+        ],
+        "returncode": 0,
+        "status": "exited"
+      },
+      "2": {
+        "events": [
+          10,
+          20,
+          109,
+          209,
+          1001,
+          81,
+          81,
+          81,
+          83,
+          101,
+          201,
+          40
+        ],
+        "returncode": 0,
+        "status": "exited"
+      },
+      "5": {
+        "events": [
+          10,
+          20,
+          50,
+          105,
+          205,
+          109,
+          209,
+          40
+        ],
+        "returncode": 0,
+        "status": "exited"
+      },
+      "6": {
+        "diagnostic": "attempt to add with overflow",
+        "events": [
+          10,
+          20,
+          61,
+          101,
+          201,
+          109,
+          209
+        ],
+        "returncode": 101,
+        "status": "panic_unwind"
+      },
+      "7": {
+        "diagnostic": "attempt to add with overflow",
+        "events": [
+          10,
+          20,
+          109,
+          209,
+          1002,
+          70,
+          71,
+          102,
+          202,
+          72,
+          10,
+          20,
+          109,
+          209,
+          1001,
+          81,
+          81,
+          81,
+          83,
+          101,
+          201,
+          90,
+          10,
+          20,
+          61,
+          101,
+          201,
+          109,
+          209
+        ],
+        "returncode": 101,
+        "status": "panic_unwind"
+      }
+    },
+    "reimport": "unchecked",
+    "reimport_snapshot": "17a337868050822c7a9693310edd0e00955a8f4440b71a8f6817f4b5415d2efe",
+    "snapshot": "17a337868050822c7a9693310edd0e00955a8f4440b71a8f6817f4b5415d2efe",
+    "verify_workspace": "ASSUMPTIONS_RECORDED"
+  },
+  "revised_budget": {
+    "canonical_body": "{\n    let mut fuel = 3i32;\n    let mut todo = 3i32;\n    while todo > 0i32 {\n        if fuel == 0i32 {\n            owned_paths::event(82i32);\n            return false;\n        }\n        fuel = fuel - 1i32;\n        todo = todo - 1i32;\n        owned_paths::event(81i32);\n    }\n    owned_paths::event(83i32);\n    true\n}",
+    "implementation": "62810e20b0b115417aeb09c380b5419cd76d67a2cc6fd35850711e1bf6cb9a34"
+  },
+  "sampled_scratch_bytes": 16912892,
+  "stored_bodies": {
+    "budget": {
+      "implementation": "fdc19c5b03d40e7f9e353fc127f3a919d282473728f47b1f0a239e7ba3227704",
+      "stored_body_sha256": "7f29ef9bfed151e623c1c193ae4607ce92b49fcdd1afb219ddc9fa8cfda9e9cb",
+      "template_sha256": "7f29ef9bfed151e623c1c193ae4607ce92b49fcdd1afb219ddc9fa8cfda9e9cb"
+    },
+    "cancel": {
+      "implementation": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+      "stored_body_sha256": "40b2666f68ae3d89f173be189073ef022fb4da10edff3c6fa8ccb2ebb50e3e77",
+      "template_sha256": "40b2666f68ae3d89f173be189073ef022fb4da10edff3c6fa8ccb2ebb50e3e77"
+    },
+    "dispose": {
+      "implementation": "671f7fd6575102052e672f57551896b4ea05d178465f7efe20ce4f039004b630",
+      "stored_body_sha256": "36f80f451696ac39b0c91ea9bb3106a436f2b1595cb50fec9aa3510fec7587d3",
+      "template_sha256": "36f80f451696ac39b0c91ea9bb3106a436f2b1595cb50fec9aa3510fec7587d3"
+    },
+    "event": {
+      "implementation": "c084ba1c823152cc73e024b63aa31dd669ce91effe8ae9e53260a13157512876",
+      "stored_body_sha256": "f65ae2bb07a12ab0a28f4218caf53466209cbaacda1012480592010c86a89655",
+      "template_sha256": "f65ae2bb07a12ab0a28f4218caf53466209cbaacda1012480592010c86a89655"
+    },
+    "inner": {
+      "implementation": "b5618daaacdacab2747e90592fc28d286e43902a24b1064a5a50c59d85556130",
+      "stored_body_sha256": "19f19084a881401b181ef47f8a61133002f4869139d8b02bce70e8c546a90b6d",
+      "template_sha256": "19f19084a881401b181ef47f8a61133002f4869139d8b02bce70e8c546a90b6d"
+    },
+    "inner_error": {
+      "implementation": "8f4e9358db7a20e8788b62b5d0d52bb8323d16aababbf7026d7535ab001bd6da",
+      "stored_body_sha256": "ca1360616506600db6cc3bb81eb7a89991e446acbdab923f12dafda58935c9f8",
+      "template_sha256": "ca1360616506600db6cc3bb81eb7a89991e446acbdab923f12dafda58935c9f8"
+    },
+    "main": {
+      "implementation": "e6b1bd3598702d2326cfa088ed58768b337ace06da95bd79d5ed301e8b95f42f",
+      "stored_body_sha256": "e766438caabf08f6d26f362d6bb2646b0f01615c7aaadc7b531d6ee54e329e09",
+      "template_sha256": "e766438caabf08f6d26f362d6bb2646b0f01615c7aaadc7b531d6ee54e329e09"
+    },
+    "outer": {
+      "implementation": "8034b5d9c3cc24e07599a7a825c268a1c9932368728c41c89c6e4b805b6075bb",
+      "stored_body_sha256": "4d42714ef56063310e1ba6948809e1b936abd103d7a9e496326075af8921dbc1",
+      "template_sha256": "73b0f869e6d3ccc50795e17d11502d5b426976c858768617a0cef98c5b100be0"
+    },
+    "outer_error": {
+      "implementation": "0c153e32c77d2264b90cd765cc90f7fa474178ae0f1d92b422df9c784cd4371d",
+      "stored_body_sha256": "533a571cd4c58a3e4da9c713fa4bbe80a4641e2db87210b615b6c6792189f102",
+      "template_sha256": "ad030ab0bd9f79a8c7e9e194ed4cf919a635d4e38c9cc846cb90d2a0f8d9684c"
+    },
+    "run_case": {
+      "implementation": "c5d0f30a18eddf2a4185bc5032571ed771bd66fb10197ac690c0ecaf396c766e",
+      "stored_body_sha256": "fb75bb5378e64512c0e9d94e76e775318e3c1c331509159289e5a030cc9075da",
+      "template_sha256": "e4ae467c891677f8b17d7568c3a61dd0328441087ecb3259b13865b0b10d1cea"
+    },
+    "worker": {
+      "implementation": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+      "stored_body_sha256": "2a134d1c5b719aa8d9ba67e128a2771b60e4ee2cd5edf8de3f1e9a24ae8ec1d0",
+      "template_sha256": "fb2ccbe965db465f6d3a7d5bfe4ea18ef64275b70358455e2c64b5052b7f638c"
+    }
+  },
+  "tool_sha256": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

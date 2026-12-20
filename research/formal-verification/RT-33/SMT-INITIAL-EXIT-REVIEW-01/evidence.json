@@ -1,0 +1,47 @@
+{
+  "additional_public_logical_queries": 3,
+  "additional_public_processes": 6,
+  "conditional_CPC_native_axioms": 2118,
+  "division_results": {
+    "divisionByZero": 16,
+    "overflow": 1,
+    "representable": 239
+  },
+  "euclidean_truncation_differences_on_representable_pairs": 81,
+  "external_kernel_selected_dispositions": [
+    0,
+    0,
+    1
+  ],
+  "independently_solved_DIMACS": {
+    "four": "unsat",
+    "implication": "unsat",
+    "sat": "sat",
+    "swapped": "sat",
+    "unit": "unsat"
+  },
+  "planned_frozen_logical_queries": 296,
+  "planned_frozen_processes": 78,
+  "profile_labels": {
+    "DIMACS": {
+      "sat": 2,
+      "unsat": 3
+    },
+    "QF_AX": {
+      "sat": 3,
+      "unsat": 5
+    },
+    "QF_BV": {
+      "sat": 256
+    },
+    "QF_LIA": {
+      "sat": 11,
+      "unsat": 12
+    },
+    "QF_LRA": {
+      "sat": 3,
+      "unsat": 2
+    }
+  },
+  "recovered_finite_add_shift_results": 1024
+}

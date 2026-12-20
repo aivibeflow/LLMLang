@@ -1,0 +1,42 @@
+{
+  "study_id": "source-paths-and-cleanup",
+  "criterion": "c3",
+  "experiment_id": "PARSED-OWNERSHIP-CLEANUP-01",
+  "baseline": "f25984aa44fd6294f31c4b1700fb23e963d99f24",
+  "scope": "An ordinary published native Linux x86-64 Toolchain package, eight numeric fixture cases, two snapshots changing the parsed source step budget from two to three, a synchronous private trace import, and a named authored unwind probe.",
+  "criteria": {
+    "A": "A noncopyable owner traverses two authored synchronous by-value calls and returns; there is one destructor at the final owner. Reuse after move is refused. Earlier, missing or repeated destructor evidence falsifies the finite observation.",
+    "B": "A movable async worker owns the same record after two authored calls and drops it on a confirmed cooperative cancellation. The parent observes terminal cancellation after the witnessed cleanup.",
+    "C": "A monitored destructor enters a source loop but supplies no completion by the deadline. Preserve a separate timeout with no inference of reachability or universal divergence from elapsed time. Process abort inside the nested call is classified separately if supported.",
+    "D": "A user-authored step counter below the three requested steps produces explicit unresolved and reaches owner cleanup; three steps complete in the revised source. Keep modelled step exhaustion separate from an analyzer fuel budget.",
+    "E": "Full c3 requires an actual authored cross-call unwind and analyzer termination budget in the combined workload. Prefer a named Toolchain refusal and keep the row open when the scoped route cannot run them."
+  },
+  "expected_budget": [
+    2,
+    3
+  ],
+  "requested_steps": 3,
+  "deadline_seconds": 2,
+  "cases": {
+    "0": "returned owner",
+    "1": "cancelled movable owner after cross-call return",
+    "2": "exhausted or sufficient user step budget",
+    "3": "deadline while destructor executes",
+    "4": "process abort inside nested owned call through the fixture C observer",
+    "5": "typed early error return through nested owner",
+    "6": "checked primitive overflow inside nested native owned call",
+    "7": "one process composes cancellation cleanup, returned ownership with user budget, and cross-call panic unwinding"
+  },
+  "compatibility_amendment": {
+    "recorded_after": "First package authoring attempt was refused: use Structure<package.Name> or Enum<package.Name> as a complete type descriptor.",
+    "before": "First supported package compilation or executable observations.",
+    "change": "Use direct by-value record return and a separate scalar error route in the same package. Probe the nested owner descriptor separately. Add an independently predicted checked overflow arm.",
+    "checked_overflow_prediction": "Native Rust uses overflow-checks=yes and ordinary hosted executable has no explicit panic=abort. Dynamic add of I32 maximum and one should terminate with panic after inner and outer owner cleanups, preserving order and distinguishing abort. Reject or any other outcome remain visible.",
+    "second_authoring_refusal": "After direct owner signatures, builtin::trap was refused with InvalidArguments: call is outside the native profile or has no interface: builtin::trap. Preserve it as a separate probe, and use process abort in the existing private C observer for the abort control before the first supported build."
+  },
+  "composition_amendment": {
+    "recorded_after": "Successful exploratory replay of separately selected cases 0 through 6 on the supported package.",
+    "before": "Any run of the composed workload.",
+    "prediction": "In one process, case 7 emits the complete cancellation trace, the exact budget trace through caller cleanup, then an explicit unresolved/sufficient marker, followed by the predicted two-frame panic cleanup. Replacing the budget changes only its steps and markers. A deadline case runs in a separate process."
+  }
+}

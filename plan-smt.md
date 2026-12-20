@@ -1,6 +1,6 @@
 # Implementation plan for a self-hosted SAT/SMT solver
 
-**Status:** Planned; architecture accepted in [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
+**Status:** The initial research criteria are complete for the declared profiles. Architecture is accepted in [ADR-083](draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md). The subsequent implementation, integration and qualification work remains open.
 **Dependencies:** [native VCG](PLAN.md#27-native-verification-ir-and-certified-vcg),
 [Lean](plan-lean.md), [bootstrap](plan-bootstrap.md), [trusted Toolchain](plan-trusted-toolchain.md),
 RT-07/32/33/36. See the [research and benchmark protocol](research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md).
@@ -8,14 +8,16 @@ The plan is not a claim of existing solver, supported SMT-LIB logics, proof or b
 
 ## A. Research and formalization
 
-| ID | Open task and exit evidence |
+The [independent exit review](research/formal-verification/RT-33/RT-33-SMT-INITIAL-EXIT-REVIEW.md) confirms all six written criteria for the declared initial research profiles. The benchmark protocol is specified; measurement, production admission and bootstrap execution have their own later criteria.
+
+| ID | Task and exit evidence |
 | --- | --- |
 | SMT-01 | Inventory Z3/cvc5/veriT and verified SAT/SMT research, pin versions, licenses, algorithm and proof boundaries; document reuse versus independent implementation. |
-| SMT-02 | Formalize Boolean, numeric, bit-vector and initial theory semantics, sorted terms, total/partial operations and mathematical versus machine arithmetic; audit unsupported cases. |
-| SMT-03 | Specify typed query interfaces from canonical VCs, formula polarity, declaration and context identity; reuse the relational query IR instead of introducing an unrelated canonical model. |
+| SMT-02 | Formalize Boolean, numeric, bit-vector and initial theory semantics, sorted terms, total/partial operations and mathematical versus machine arithmetic; audit unsupported cases. [Checked four-bit semantics](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md). |
+| SMT-03 | Specify typed query interfaces from canonical VCs, formula polarity, declaration and context identity; reuse the relational query IR instead of introducing an unrelated canonical model. [Frozen evidence cohort](research/formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md). |
 | SMT-04 | Compare LRAT, DRAT, CPC, Alethe, LFSC and internal proof rules for supported scope, parser requirements, elaboration, trust steps and replay; select a narrow initial format. |
-| SMT-05 | Map the TCB, checkers, parsers, axioms, compiler/runtime, external solvers, and exact artifact dependencies; identify independent root and open assumptions. |
-| SMT-06 | Freeze independently labelled SAT/UNSAT and adversarial fixtures, SMT-LIB profiles and native VCG obligations with limits, oracle methods, reproducibility and measurement protocol. |
+| SMT-05 | Map the TCB, checkers, parsers, axioms, compiler/runtime, external solvers, and exact artifact dependencies; identify independent root and open assumptions. [Frozen evidence cohort](research/formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md). |
+| SMT-06 | Freeze independently labelled SAT/UNSAT and adversarial fixtures, SMT-LIB profiles and native VCG obligations with limits, oracle methods, reproducibility and measurement protocol. [Frozen evidence cohort](research/formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md). |
 
 ## B. Independently certified checker
 
@@ -23,10 +25,10 @@ The plan is not a claim of existing solver, supported SMT-LIB logics, proof or b
 | --- | --- |
 | SMT-07 | Implement a small LLMLang SAT certificate checker (candidate LRAT); reject invalid references, malformed clauses and empty/missing proof endings. |
 | SMT-08 | Machine-check checker soundness in Lean and bind the actual implementation to its formal definition; audit every axiom and proof dependency. |
-| SMT-09 | Extend the checker to initial SMT theory certificates, explicit rule/premise validation and supported external format adapters. Reject unjustified steps in strict mode. |
-| SMT-10 | Prove or independently validate parsing, decoding and resource-safe rejection of malformed/adversarial certificates against exact input semantics. |
-| SMT-11 | Bind certificates/models to canonical query, polarity, declarations, assumptions, scope and source VC correspondence; test swapped formula and stale context. |
-| SMT-12 | Integrate the checker with supported external solver certificate/model routes; exercise verified versus solver-only and conditional evidence policy. |
+| SMT-09 | Extend the checker to initial SMT theory certificates, explicit rule/premise validation and supported external format adapters. Reject unjustified steps in strict mode. [Bound rational combination evidence](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md). |
+| SMT-10 | Prove or independently validate parsing, decoding and resource-safe rejection of malformed/adversarial certificates against exact input semantics. [Bounded DIMACS text evidence](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md). |
+| SMT-11 | Bind certificates/models to canonical query, polarity, declarations, assumptions, scope and source VC correspondence; test swapped formula and stale context. [Bounded DIMACS text evidence](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md). |
+| SMT-12 | Integrate the checker with supported external solver certificate/model routes; exercise verified versus solver-only and conditional evidence policy. [Bound rational combination evidence](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md). |
 
 ## C. SAT core
 
@@ -51,9 +53,9 @@ claims of exhaustive support or mutually exclusive profiles.
 | ID | Open task / candidate profile |
 | --- | --- |
 | SMT-20 | Propositional Boolean reasoning and CNF correspondence (core Boolean fragment, DIMACS and SMT-LIB Boolean formulas). |
-| SMT-21 | Fixed-width bit vectors (QF_BV): bit blasting, signed/unsigned, shifts, overflow encodings, model reconstruction. |
+| SMT-21 | Fixed-width bit vectors (QF_BV): bit blasting, signed/unsigned, shifts, overflow encodings, model reconstruction. [Checked four-bit semantics](research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md). |
 | SMT-22 | Equality and uninterpreted functions (QF_UF): congruence closure, explanations, model congruence. |
-| SMT-23 | Linear real/rational arithmetic (QF_LRA): exact arithmetic and validated simplex or Farkas certificates. |
+| SMT-23 | Linear real/rational arithmetic (QF_LRA): exact arithmetic and validated simplex or Farkas certificates. [Bound rational combination evidence](research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md). |
 | SMT-24 | Linear integer arithmetic (QF_LIA): integrality, branching/cuts, proof/model validity rather than rational relaxation alone. |
 | SMT-25 | Extensional arrays (QF_AX, then supported combined logics): select/store, extensional witnesses, index/value sorts. |
 | SMT-26 | Floating point (QF_FP and supported combinations): rounding, NaN, infinities, signed zero, subnormals and exact lowering. |

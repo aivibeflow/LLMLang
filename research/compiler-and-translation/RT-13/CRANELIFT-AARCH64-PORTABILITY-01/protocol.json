@@ -1,0 +1,14 @@
+{
+  "experiment": "RT13-CRANELIFT-AARCH64-PORTABILITY-01",
+  "study": "backend-mode-alternatives",
+  "criterion": "c3",
+  "baseline": "3db116db5686e213c15240465a4b10269ee97a28",
+  "question": "Can the archived Cranelift 0.116.1 checked-add lowering replay the same AArch64 guest corpus through the shared driver used for LLVM AOT and ORC?",
+  "scope": "Use normal cross-compilation of the existing benign checked-add fixture. Match the cached Rust 1.85.1 release, its documented aarch64-unknown-linux-gnu target component and archived Cargo lock. Use an isolated sysroot and the same pinned Debian guest modules and QEMU 10.0.13. No host installation or project policy changes.",
+  "checks": [
+    {"observable": "Verify the exact standard library archive and record the guest runtime closure; reproduce all 4,596 reference cases and reject the reversed callback control.",
+     "falsifier": "A mismatched Rust toolchain, Cranelift guest materialization failure, oracle discrepancy or accepted negative."},
+    {"observable": "Reuse the shared timing driver and separate guest materialization, warm call timings and exact executable identity.",
+     "falsifier": "Hidden per-call I/O or interpreting emulated durations as physical throughput."}
+  ]
+}

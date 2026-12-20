@@ -1,0 +1,75 @@
+{
+  "allocator_source_pins": {
+    "CMakeLists.txt": "dc132f4576058efe67b4d02db6af5321c95383f9c582fe01d871d4d263a4d167",
+    "include/mimalloc.h": "ec00733fcd0d64b8328a173900213f4a26a0e324300c091949cf1e548f42a936",
+    "src/static.c": "bda0d6d050bb6d47a1f999fb39f7c23fec9797ceef0be6cb507242e36a659446"
+  },
+  "legacy_2_0_9": {
+    "archive_sha256": "39f49e3a65c4368580dc07a08fe1d95b87c060b1ad8a937f8d1ad25105ce8ff7",
+    "outcome": "component alignment guard refused before access",
+    "requested_alignment": 256,
+    "source_header_sha256": "9676399b876d7a3b9b8fd79c538af4421790973f7e215ba36c3025e49ee60e85",
+    "tested_size": 1024
+  },
+  "profiles": {
+    "named_rust_global": {
+      "c_memory_mimalloc_region": false,
+      "checked_layouts": 36,
+      "dynamic_libraries": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "elf_sha256": "147d44e79df8f7dac1d1f3cde4417bc32cb79342de773c18f253bf8effdd5cf0",
+      "exact_archive_sha256": "05a004805c488a08bd53249d2aa8ed75e9289e30afd32a75a5190c7f5c5cf047",
+      "ordered_output_sha256": "0c6a8d418f7411c80119d696996f849cedd938de5b7b778c573d72c9a49fe419",
+      "public_malloc_owned_by_executable": false,
+      "rust_memory_mimalloc_region": true,
+      "wrong_component_releases_refused": 36
+    },
+    "system_with_named_component": {
+      "c_memory_mimalloc_region": false,
+      "checked_layouts": 36,
+      "dynamic_libraries": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "elf_sha256": "713553a51f6be985f55b3a137448fc6507752d7677df70bee62801a1cbe601c3",
+      "exact_archive_sha256": "05a004805c488a08bd53249d2aa8ed75e9289e30afd32a75a5190c7f5c5cf047",
+      "ordered_output_sha256": "7ef708e4d2055e88dcf6349e8138bfcb2075f100efcee47d9716762fdefc4c00",
+      "public_malloc_owned_by_executable": false,
+      "rust_memory_mimalloc_region": false,
+      "wrong_component_releases_refused": 36
+    },
+    "whole_process_override": {
+      "c_memory_mimalloc_region": true,
+      "checked_layouts": 36,
+      "dynamic_libraries": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "elf_sha256": "3613effce2d2d3330cd255b0e74807700290f1dc4b55c4fdb7b4700886108030",
+      "exact_archive_sha256": "2e18ee5e40779e30fb627ea99158ae8d56747ba4edb3eec697bd091ad90e3165",
+      "ordered_output_sha256": "f86cc6a3b65592097da69487c7978563610442ab8a774063d0971c7b90a5f0eb",
+      "public_malloc_owned_by_executable": true,
+      "rust_memory_mimalloc_region": true,
+      "wrong_component_releases_refused": 36
+    }
+  },
+  "providers": {
+    "interposed": "2e18ee5e40779e30fb627ea99158ae8d56747ba4edb3eec697bd091ad90e3165",
+    "non_interposed": "05a004805c488a08bd53249d2aa8ed75e9289e30afd32a75a5190c7f5c5cf047"
+  },
+  "sources": {
+    "bridge.c": "28e5bb49e05f7c032fce5b628918e1b88633c9e02f01cfd85f04c47c9d49c186",
+    "probe.rs": "b0f65708d4a1f99752c7680a1d7e4641fd59c08e4d320041c91e24f362e948e3",
+    "run.py": "eea3e48c13a89a3c738602ab57ace4f1ed2a1c7b1b8fc3d23a824d493a05dd83"
+  },
+  "toolchain": {
+    "cc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "cmake": "cmake version 3.31.6",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+  }
+}

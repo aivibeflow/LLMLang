@@ -1,0 +1,764 @@
+{
+  "anchors": {
+    "annotations.md#pre-defined-annotation-keys": {
+      "kind": "heading",
+      "line": 18,
+      "source": "## Pre-Defined Annotation Keys",
+      "target_blob": "96f5abfd87a63dde371a6fc1a528cea53c54e805"
+    },
+    "annotations.md#rules": {
+      "kind": "heading",
+      "line": 7,
+      "source": "## Rules",
+      "target_blob": "96f5abfd87a63dde371a6fc1a528cea53c54e805"
+    },
+    "config.md#imageid": {
+      "kind": "heading",
+      "line": 85,
+      "source": "### ImageID",
+      "target_blob": "4d1c26124c1bb29225afd9948233342830e932fc"
+    },
+    "considerations.md#canonicalization": {
+      "kind": "heading",
+      "line": 17,
+      "source": "## Canonicalization",
+      "target_blob": "1e069ba0649b6bd3d0e7a7610eb0ce798e69f05f"
+    },
+    "considerations.md#ebnf": {
+      "kind": "heading",
+      "line": 38,
+      "source": "## EBNF",
+      "target_blob": "1e069ba0649b6bd3d0e7a7610eb0ce798e69f05f"
+    },
+    "image-index.md#image-index-property-descriptions": {
+      "kind": "heading",
+      "line": 10,
+      "source": "## _Image Index_ Property Descriptions",
+      "target_blob": "7cd44ea2e3665482a20fe7e416e10d794f2f3412"
+    },
+    "layer.md#applying-changesets": {
+      "kind": "heading",
+      "line": 228,
+      "source": "## Applying Changesets",
+      "target_blob": "ce7bd560cd05d76a704818d3fd8f0335f184c313"
+    },
+    "layer.md#file-attributes": {
+      "kind": "heading",
+      "line": 48,
+      "source": "### File Attributes",
+      "target_blob": "ce7bd560cd05d76a704818d3fd8f0335f184c313"
+    },
+    "layer.md#gzip-media-types": {
+      "kind": "heading",
+      "line": 9,
+      "source": "## `+gzip` Media Types",
+      "target_blob": "ce7bd560cd05d76a704818d3fd8f0335f184c313"
+    },
+    "layer.md#non-distributable-layers": {
+      "kind": "heading",
+      "line": 349,
+      "source": "## Non-Distributable Layers",
+      "target_blob": "ce7bd560cd05d76a704818d3fd8f0335f184c313"
+    },
+    "layer.md#zstd-media-types": {
+      "kind": "heading",
+      "line": 14,
+      "source": "## `+zstd` Media Types",
+      "target_blob": "ce7bd560cd05d76a704818d3fd8f0335f184c313"
+    },
+    "media-types.md#compatibility-matrix": {
+      "kind": "heading",
+      "line": 35,
+      "source": "## Compatibility Matrix",
+      "target_blob": "25a26fa2217c3451c8f57bfb8f8515c3605e72ac"
+    }
+  },
+  "baseline": "43719a62c5b5cff242d2fcdf4b929611cf0b4f87",
+  "build_boundary": {
+    "prior_build_instructions_sha256": "05d47bc010c264d267d6b6e2c672a300e7770455915b02465015e88be645e514",
+    "prior_build_reexecuted_here": false,
+    "prior_build_revision": "84041960f183aec74d740ff881c95a4ce5234d3d",
+    "reference_revision": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+    "source_comparison": {
+      "CMakeLists.txt": {
+        "actual_build_revision_blob": "fa14353b847fd4f78d12e7a4fe070e5d74e6205a",
+        "local_snapshot_contains": false,
+        "reference_revision_blob": "64a341d8a9bb9d28bb808c658230df4af023f7b4"
+      },
+      "README.md": {
+        "actual_build_revision_blob": "101902f9d1228aa216f10eac37688dcd2a317525",
+        "local_snapshot_contains": true,
+        "reference_revision_blob": "372a07fc19b0967be02217c01302a59820a7b7d6"
+      },
+      "tools/alive-tv.cpp": {
+        "actual_build_revision_blob": "23e0e6cb44600c6f22e6d81f702123a8abfd7d6d",
+        "local_snapshot_contains": false,
+        "reference_revision_blob": "31e64387c1ee8c50dbbfb8511603847a0648e604"
+      }
+    }
+  },
+  "history_sha256": "d7a10517d828933403589e8bc3dc0bf63b8a6c1c2418891c14b387b430dc7536",
+  "manifest_sha256": "f8e776bdb896f7063bac26635a86c1cd2ca7eac0283cd49559aa9a94ca7f1d24",
+  "matched_copies": [
+    {
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "path": "research/references/snapshots/OCI/LICENSE-APACHE-2.0.txt",
+      "upstream_path": "LICENSE"
+    },
+    {
+      "blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "path": "research/references/snapshots/OCI/descriptor.md",
+      "upstream_path": "descriptor.md"
+    },
+    {
+      "blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "path": "research/references/snapshots/OCI/manifest.md",
+      "upstream_path": "manifest.md"
+    },
+    {
+      "blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "path": "research/references/snapshots/OCI/image-layout.md",
+      "upstream_path": "image-layout.md"
+    },
+    {
+      "blob": "82e50dda93fcfb77e6ba072106019c323d015681",
+      "path": "research/references/snapshots/Alive2/LICENSE-MIT.txt",
+      "upstream_path": "LICENSE"
+    },
+    {
+      "blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "path": "research/references/snapshots/Alive2/README.md",
+      "upstream_path": "README.md"
+    }
+  ],
+  "occurrences": [
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 12,
+      "local_path": "research/references/snapshots/OCI/media-types.md",
+      "raw": "media-types.md",
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "media-types.md",
+        "sha": "25a26fa2217c3451c8f57bfb8f8515c3605e72ac",
+        "size": 5435
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 25,
+      "local_path": "research/references/snapshots/OCI/media-types.md",
+      "raw": "media-types.md",
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "media-types.md",
+        "sha": "25a26fa2217c3451c8f57bfb8f8515c3605e72ac",
+        "size": 5435
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "rules",
+      "line": 48,
+      "local_path": "research/references/snapshots/OCI/annotations.md",
+      "raw": "annotations.md#rules",
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "annotations.md",
+        "sha": "96f5abfd87a63dde371a6fc1a528cea53c54e805",
+        "size": 6032
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "image-index-property-descriptions",
+      "line": 63,
+      "local_path": "research/references/snapshots/OCI/image-index.md",
+      "raw": "image-index.md#image-index-property-descriptions",
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "image-index.md",
+        "sha": "7cd44ea2e3665482a20fe7e416e10d794f2f3412",
+        "size": 8287
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "ebnf",
+      "line": 78,
+      "local_path": "research/references/snapshots/OCI/considerations.md",
+      "raw": "considerations.md#ebnf",
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "considerations.md",
+        "sha": "1e069ba0649b6bd3d0e7a7610eb0ce798e69f05f",
+        "size": 6288
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "canonicalization",
+      "line": 112,
+      "local_path": "research/references/snapshots/OCI/considerations.md",
+      "raw": "considerations.md#canonicalization",
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "considerations.md",
+        "sha": "1e069ba0649b6bd3d0e7a7610eb0ce798e69f05f",
+        "size": 6288
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 6,
+      "local_path": "research/references/snapshots/OCI/image-index.md",
+      "raw": "image-index.md",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "image-index.md",
+        "sha": "7cd44ea2e3665482a20fe7e416e10d794f2f3412",
+        "size": 8287
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 7,
+      "local_path": "research/references/snapshots/OCI/conversion.md",
+      "raw": "conversion.md",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "conversion.md",
+        "sha": "3c707c8948560f284b6ad84dfd72a6880554bfcf",
+        "size": 9623
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 9,
+      "local_path": "research/references/snapshots/OCI/media-types.md",
+      "raw": "media-types.md",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "media-types.md",
+        "sha": "25a26fa2217c3451c8f57bfb8f8515c3605e72ac",
+        "size": 5435
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "compatibility-matrix",
+      "line": 10,
+      "local_path": "research/references/snapshots/OCI/media-types.md",
+      "raw": "media-types.md#compatibility-matrix",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "media-types.md",
+        "sha": "25a26fa2217c3451c8f57bfb8f8515c3605e72ac",
+        "size": 5435
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 14,
+      "local_path": "research/references/snapshots/OCI/image-index.md",
+      "raw": "image-index.md",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "image-index.md",
+        "sha": "7cd44ea2e3665482a20fe7e416e10d794f2f3412",
+        "size": 8287
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "compatibility-matrix",
+      "line": 25,
+      "local_path": "research/references/snapshots/OCI/media-types.md",
+      "raw": "media-types.md#compatibility-matrix",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "media-types.md",
+        "sha": "25a26fa2217c3451c8f57bfb8f8515c3605e72ac",
+        "size": 5435
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 51,
+      "local_path": "research/references/snapshots/OCI/config.md",
+      "raw": "config.md",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "config.md",
+        "sha": "4d1c26124c1bb29225afd9948233342830e932fc",
+        "size": 15582
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "imageid",
+      "line": 60,
+      "local_path": "research/references/snapshots/OCI/config.md",
+      "raw": "config.md#imageid",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "config.md",
+        "sha": "4d1c26124c1bb29225afd9948233342830e932fc",
+        "size": 15582
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "applying-changesets",
+      "line": 72,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "layer.md#applying-changesets",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "file-attributes",
+      "line": 73,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "layer.md#file-attributes",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 82,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "layer.md",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "gzip-media-types",
+      "line": 83,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "layer.md#gzip-media-types",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "non-distributable-layers",
+      "line": 84,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "layer.md#non-distributable-layers",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "non-distributable-layers",
+      "line": 84,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "./layer.md#non-distributable-layers",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "gzip-media-types",
+      "line": 85,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "layer.md#gzip-media-types",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "non-distributable-layers",
+      "line": 85,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "./layer.md#non-distributable-layers",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "zstd-media-types",
+      "line": 92,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "layer.md#zstd-media-types",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "rules",
+      "line": 108,
+      "local_path": "research/references/snapshots/OCI/annotations.md",
+      "raw": "annotations.md#rules",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "annotations.md",
+        "sha": "96f5abfd87a63dde371a6fc1a528cea53c54e805",
+        "size": 6032
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "pre-defined-annotation-keys",
+      "line": 110,
+      "local_path": "research/references/snapshots/OCI/annotations.md",
+      "raw": "annotations.md#pre-defined-annotation-keys",
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "annotations.md",
+        "sha": "96f5abfd87a63dde371a6fc1a528cea53c54e805",
+        "size": 6032
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 8,
+      "local_path": "research/references/snapshots/OCI/image-index.md",
+      "raw": "image-index.md",
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "image-index.md",
+        "sha": "7cd44ea2e3665482a20fe7e416e10d794f2f3412",
+        "size": 8287
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "applying-changesets",
+      "line": 9,
+      "local_path": "research/references/snapshots/OCI/layer.md",
+      "raw": "layer.md#applying-changesets",
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "layer.md",
+        "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+        "size": 15348
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 10,
+      "local_path": "research/references/snapshots/OCI/config.md",
+      "raw": "config.md",
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "config.md",
+        "sha": "4d1c26124c1bb29225afd9948233342830e932fc",
+        "size": 15582
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 29,
+      "local_path": "research/references/snapshots/OCI/image-index.md",
+      "raw": "image-index.md",
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "image-index.md",
+        "sha": "7cd44ea2e3665482a20fe7e416e10d794f2f3412",
+        "size": 8287
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 135,
+      "local_path": "research/references/snapshots/OCI/media-types.md",
+      "raw": "media-types.md",
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "media-types.md",
+        "sha": "25a26fa2217c3451c8f57bfb8f8515c3605e72ac",
+        "size": 5435
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 148,
+      "local_path": "research/references/snapshots/OCI/image-index.md",
+      "raw": "image-index.md",
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "image-index.md",
+        "sha": "7cd44ea2e3665482a20fe7e416e10d794f2f3412",
+        "size": 8287
+      }
+    },
+    {
+      "family": "OCI",
+      "fragment": "",
+      "line": 209,
+      "local_path": "research/references/snapshots/OCI/annotations.md",
+      "raw": "annotations.md",
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "upstream_revision": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "annotations.md",
+        "sha": "96f5abfd87a63dde371a6fc1a528cea53c54e805",
+        "size": 6032
+      }
+    },
+    {
+      "family": "Alive2",
+      "fragment": "",
+      "line": 4,
+      "local_path": "research/references/snapshots/Alive2/imgs/alive2.png",
+      "raw": "imgs/alive2.png",
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "upstream_revision": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "imgs/alive2.png",
+        "sha": "24299c2fb0cdaaf41801be16cb057e43a2b9a2e8",
+        "size": 107520
+      }
+    },
+    {
+      "family": "Alive2",
+      "fragment": "",
+      "line": 37,
+      "local_path": "research/references/snapshots/Alive2/imgs/google.svg",
+      "raw": "imgs/google.svg",
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "upstream_revision": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "imgs/google.svg",
+        "sha": "32272e148bff1eadae21d99f6e7d1bba48c10ddc",
+        "size": 1653
+      }
+    },
+    {
+      "family": "Alive2",
+      "fragment": "",
+      "line": 39,
+      "local_path": "research/references/snapshots/Alive2/imgs/nlnet.svg",
+      "raw": "imgs/nlnet.svg",
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "upstream_revision": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "imgs/nlnet.svg",
+        "sha": "58cbb0f19c87ada45c64ae91b347a73a78a44530",
+        "size": 27931
+      }
+    },
+    {
+      "family": "Alive2",
+      "fragment": "",
+      "line": 41,
+      "local_path": "research/references/snapshots/Alive2/imgs/woven.svg",
+      "raw": "imgs/woven.svg",
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "upstream_revision": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "imgs/woven.svg",
+        "sha": "4af22917c19496276e5056559e5c348e3fce84f1",
+        "size": 4541
+      }
+    },
+    {
+      "family": "Alive2",
+      "fragment": "",
+      "line": 43,
+      "local_path": "research/references/snapshots/Alive2/imgs/matterlabs.svg",
+      "raw": "imgs/matterlabs.svg",
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "upstream_revision": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "imgs/matterlabs.svg",
+        "sha": "9733ab62de782e4f5cf0daa185a4df1086ca37ea",
+        "size": 10237
+      }
+    },
+    {
+      "family": "Alive2",
+      "fragment": "",
+      "line": 410,
+      "local_path": "research/references/snapshots/Alive2/BugList.md",
+      "raw": "BugList.md",
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "upstream_revision": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "upstream_target": {
+        "mode": "100644",
+        "path": "BugList.md",
+        "sha": "9d0c618e1212c2af284c8610870735de3275c1e6",
+        "size": 11169
+      }
+    }
+  ],
+  "python": "3.12.14",
+  "renderer": {
+    "driver": "lychee 0.24.2",
+    "driver_sha256": "87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d",
+    "missing_anchor": {
+      "errors": 1,
+      "excluded": 0,
+      "exit": 2,
+      "successes": 0,
+      "total": 1
+    },
+    "positive": {
+      "errors": 0,
+      "excluded": 0,
+      "exit": 0,
+      "successes": 12,
+      "total": 12
+    }
+  },
+  "upstream_record_sha256": "1a3f6c9de36d7bb3e8b234421a0217b840893d19c147f59f008ed3efec9f944d"
+}

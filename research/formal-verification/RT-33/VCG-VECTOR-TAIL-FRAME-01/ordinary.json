@@ -1,0 +1,242 @@
+{
+  "baseline": "49759f5d61aa5b67f3c2facf296bab3777e38148",
+  "bodies_sha256": "ea5458817737da364a3cb1dc89a21c0bf7cd8ea9edfe97b1b5674250a5f408ed",
+  "builtin_tree": "90e8bac063793549390f11992d52f824e9c7506d",
+  "caller": {
+    "exact_call_edge": {
+      "callee": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+      "caller": "c77bbe40159622a35fdc276c1e76e23e8552774cf64eaefadf8fed635e6d682f",
+      "required_contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37"
+    },
+    "flattened_obligations": [
+      {
+        "certificate": null,
+        "obligation": {
+          "callee_impl_hash": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+          "caller_impl_hash": "c77bbe40159622a35fdc276c1e76e23e8552774cf64eaefadf8fed635e6d682f",
+          "caller_required_contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+          "kind": "call_compatibility",
+          "obligation_hash": "6d698ff5468c0f65bb5d3263f50e8d7fcaa6bad5629011ad88e8d490243ecaff",
+          "verification_context_hash": "0d6fd5a033dbcd5b2d421d7e0c6f0cf0ee6f44a46d75b42802924603c0cbcd0c"
+        },
+        "status": "VERIFIED"
+      }
+    ],
+    "implementation": "c77bbe40159622a35fdc276c1e76e23e8552774cf64eaefadf8fed635e6d682f",
+    "publication": "published",
+    "selected_roles": [
+      {
+        "contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+        "history_query_digest": "b096200c690a5cab1b39a7269c9b830eba53572787211bf9fedd36891c7b87d2",
+        "implementation_hash": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+        "kind": "body_conformance",
+        "predicate": "moves_to_vector_tail(output, value)",
+        "rule_hash": "ef8537ab18d9f0c0282808fe590d87ff00b84f81b79486193e2df867e9496a26",
+        "solver_check": false,
+        "status": "VERIFIED"
+      },
+      {
+        "caller_impl_hash": "c77bbe40159622a35fdc276c1e76e23e8552774cf64eaefadf8fed635e6d682f",
+        "contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+        "implementation_hash": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+        "kind": "call_refinement",
+        "predicate": "moves_to_vector_tail(output, value)",
+        "rule_hash": "ef8537ab18d9f0c0282808fe590d87ff00b84f81b79486193e2df867e9496a26",
+        "solver_check": false,
+        "status": "VERIFIED"
+      }
+    ],
+    "sent_mixed_wires": [],
+    "source": "{ stdlib::push_value(output, value); }",
+    "status": "VERIFIED"
+  },
+  "generic_caller": {
+    "authoring": "ValidationFailed",
+    "reason": "generic functions are currently limited to builtin and stdlib",
+    "signature": "<T>(output: MutVector<T>, value: T) -> Unit"
+  },
+  "ordinary": {
+    "append": {
+      "assertions": "(declare-sort Element 0)\n         (declare-const initial Int)\n         (declare-const probe Int)\n         (declare-const value Element)\n         (declare-fun before (Int) Element)\n         (define-fun after ((i Int)) Element (ite (= i initial) value (before i)))\n         (assert (and (<= 0 initial) (< initial 18446744073709551615)))\n         (assert (not (and (= (+ initial 1) (+ initial 1))\n                           (= (after initial) value)\n                           (=> (and (<= 0 probe) (< probe initial)) (= (after probe) (before probe))))))",
+      "contract": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+      "flattened_obligations": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+            "kind": "body_conformance",
+            "obligation_hash": "9a52f7595e28554d752c330b17e6159ecc7d3a09a041bf2dc53a69e0b54acf97",
+            "verification_context_hash": "0a1081eb356696ca85b9a3883dc0854542d3f098e36e8231339e696b1391722d"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+            "kind": "body_conformance",
+            "obligation_hash": "f83d0c0298760bcad4d26ec58ab0aaab3322d8a100d5d4729dc466b1a75d5532",
+            "verification_context_hash": "a2753dfbf89297a140a0b4636b8781af560f28f3734818477d368e1f4aa01435"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+            "kind": "public_refinement",
+            "obligation_hash": "facbfcc63f837746db96de7682df6c193250eb54f0ae638b138dbd05f06c2653",
+            "public_contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+            "verification_context_hash": "2007db59daa5642669cdcfe964ea5d791948e2ea5f8d008e618d18c05545078a"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "implementation": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+      "interface": "5b1700b04b2d346eb054088558750dfae2d266a2fe2178129f5dfa68f5af2c8b",
+      "proof_roles": [
+        {
+          "contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+          "history_query_digest": "b096200c690a5cab1b39a7269c9b830eba53572787211bf9fedd36891c7b87d2",
+          "implementation_hash": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+          "kind": "body_conformance",
+          "predicate": "moves_to_vector_tail(output, value)",
+          "rule_hash": "ef8537ab18d9f0c0282808fe590d87ff00b84f81b79486193e2df867e9496a26",
+          "solver_check": true,
+          "status": "VERIFIED"
+        },
+        {
+          "contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+          "implementation_hash": "9ec49a7e4d5c1fc2c79604042ec41ba723a9532a66b01eb0d360fc1accaa23b5",
+          "interface_hash": "5b1700b04b2d346eb054088558750dfae2d266a2fe2178129f5dfa68f5af2c8b",
+          "kind": "public_refinement",
+          "predicate": "moves_to_vector_tail(output, value)",
+          "rule_hash": "ef8537ab18d9f0c0282808fe590d87ff00b84f81b79486193e2df867e9496a26",
+          "solver_check": false,
+          "status": "VERIFIED"
+        }
+      ],
+      "publication": "published",
+      "source": "{\n    vector::reserve(output, 1);\n    vector::push(output, value);\n}",
+      "status": "VERIFIED",
+      "unsupported": []
+    },
+    "different_reserve_spelling": {
+      "assertions": null,
+      "contract": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+      "flattened_obligations": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "a0cdfd1724680f0e7144a831125713b2075859556913401df2fb1e9e5c63e8ea",
+            "kind": "public_refinement",
+            "obligation_hash": "837c74028b0bfea991dda30f0369bf3e856071da76471aac9d25b9d675f8669b",
+            "public_contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+            "verification_context_hash": "eb9cac75203c06d30bf91337472cb022a8f710c531f6a1f6f9b35d58504454ea"
+          },
+          "status": "UNSUPPORTED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "a0cdfd1724680f0e7144a831125713b2075859556913401df2fb1e9e5c63e8ea",
+            "kind": "body_conformance",
+            "obligation_hash": "adcf20f040efad5075a5daf454414c39529ae5e511fb71ea98fc174562d95f2f",
+            "verification_context_hash": "6423ffd564c030a347f1ee64b157d6a9c9945634d3b83304d23abfffe1e94cea"
+          },
+          "status": "UNSUPPORTED"
+        }
+      ],
+      "implementation": "a0cdfd1724680f0e7144a831125713b2075859556913401df2fb1e9e5c63e8ea",
+      "interface": "5b1700b04b2d346eb054088558750dfae2d266a2fe2178129f5dfa68f5af2c8b",
+      "proof_roles": [],
+      "publication": "VerificationFailed",
+      "source": "{\n    vector::reserve(output, 1 + 0);\n    vector::push(output, value);\n}",
+      "status": "UNSUPPORTED",
+      "unsupported": [
+        {
+          "contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+          "implementation_hash": "a0cdfd1724680f0e7144a831125713b2075859556913401df2fb1e9e5c63e8ea",
+          "kind": "body_conformance",
+          "reason": "the verifier has no model for this callable signature and body"
+        },
+        {
+          "contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+          "implementation_hash": "a0cdfd1724680f0e7144a831125713b2075859556913401df2fb1e9e5c63e8ea",
+          "interface_hash": "5b1700b04b2d346eb054088558750dfae2d266a2fe2178129f5dfa68f5af2c8b",
+          "kind": "public_refinement",
+          "reason": "the verifier has no model for this callable signature and body"
+        }
+      ]
+    },
+    "overwrite": {
+      "assertions": "(declare-sort Element 0)\n         (declare-const initial Int)\n         (declare-const probe Int)\n         (declare-const value Element)\n         (declare-fun before (Int) Element)\n         (define-fun after ((i Int)) Element (ite (= i 0) value (before i)))\n         (assert (and (<= 0 initial) (< initial 18446744073709551615)))\n         (assert (not (and (= initial (+ initial 1))\n                           (= (after initial) value)\n                           (=> (and (<= 0 probe) (< probe initial)) (= (after probe) (before probe))))))",
+      "contract": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+      "flattened_obligations": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "a9ba205d3d62a4f6d87772445e4b7b3be9c06ac4bf2410f371304f9251d7a337",
+            "kind": "body_conformance",
+            "obligation_hash": "189ac15b4773fe66cadec2a9b99b9a26adedc2859fea1bd95dbd99fc3292b87b",
+            "verification_context_hash": "e98d4493de6830847e10aec332d9354c220e1ff09ecba5e73f9e0b6feb0e7aa7"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "a9ba205d3d62a4f6d87772445e4b7b3be9c06ac4bf2410f371304f9251d7a337",
+            "kind": "public_refinement",
+            "obligation_hash": "d5cc0998e209906d4ebbb1aec5fadfe1d1f7a0867cede77f8b20598e3d08160d",
+            "public_contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+            "verification_context_hash": "b42ad8e1a65682bd8eb89368ed7214e46e69385a2b535ea6a186402bae2109cc"
+          },
+          "status": "UNKNOWN"
+        }
+      ],
+      "implementation": "a9ba205d3d62a4f6d87772445e4b7b3be9c06ac4bf2410f371304f9251d7a337",
+      "interface": "5b1700b04b2d346eb054088558750dfae2d266a2fe2178129f5dfa68f5af2c8b",
+      "proof_roles": [
+        {
+          "contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+          "history_query_digest": "f2a4f5ed810928abf11875c99cb0a4d10f5967472670d588bfa44992f195a7fe",
+          "implementation_hash": "a9ba205d3d62a4f6d87772445e4b7b3be9c06ac4bf2410f371304f9251d7a337",
+          "kind": "body_conformance",
+          "predicate": "moves_to_vector_tail(output, value)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "ef8537ab18d9f0c0282808fe590d87ff00b84f81b79486193e2df867e9496a26",
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+          "implementation_hash": "a9ba205d3d62a4f6d87772445e4b7b3be9c06ac4bf2410f371304f9251d7a337",
+          "interface_hash": "5b1700b04b2d346eb054088558750dfae2d266a2fe2178129f5dfa68f5af2c8b",
+          "kind": "public_refinement",
+          "predicate": "moves_to_vector_tail(output, value)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "ef8537ab18d9f0c0282808fe590d87ff00b84f81b79486193e2df867e9496a26",
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "publication": "VerificationFailed",
+      "source": "{\n    vector::reserve(output, 1);\n    output[0] = value;\n}",
+      "status": "UNKNOWN",
+      "unsupported": []
+    }
+  },
+  "protocol_sha256": "f883bb98a020c69e188cdba72bbfb6e2b3678bf5d174c0d59ec8b0de119ca4ca",
+  "python": "3.12.14",
+  "runner_sha256": "d22465832330c5d3dc1d1b824bafa0c864c4889bfd47391c414e57d12b4a99e3",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": {
+    "draft/build/server/stdlib_io_packages.py": "50cb96eaba2a2d05913b348b347ce3df9a0671ece180cf3b76888014f410fd3f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/package_certificates_target.py": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+    "draft/build/server/tests/to_vec_target.py": "837577de961d74882e651796f74bf6d0c6255b9a9fa3d57712029c4d7efcb247",
+    "draft/src/server/sequence_proof.rs": "634cbf034277d20bcf876dec9a1782157585583d64673cfa3191101038487439"
+  },
+  "z3_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+}

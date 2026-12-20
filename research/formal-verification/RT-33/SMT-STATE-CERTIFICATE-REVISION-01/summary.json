@@ -1,0 +1,229 @@
+{
+  "cost_counts": {
+    "A": {
+      "actual_checker_calls": 1,
+      "certificate_history_rechecks": 0,
+      "direct_checks": 3,
+      "package_status": "VERIFIED",
+      "query": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+      "selected_status": "VERIFIED"
+    },
+    "A_after_exact_removal": {
+      "actual_checker_calls": 1,
+      "certificate_history_rechecks": 0,
+      "direct_checks": 0,
+      "package_status": "VERIFIED",
+      "query": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+      "selected_status": "VERIFIED"
+    },
+    "A_commit_with_retained_B": {
+      "actual_checker_calls": 1,
+      "certificate_history_rechecks": 1,
+      "direct_checks": 1,
+      "package_status": "REJECTED",
+      "query": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+      "selected_status": "VERIFIED"
+    },
+    "A_fresh_peer": {
+      "actual_checker_calls": 1,
+      "certificate_history_rechecks": 0,
+      "direct_checks": 3,
+      "package_status": "VERIFIED",
+      "query": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+      "selected_status": "VERIFIED"
+    },
+    "A_restored": {
+      "actual_checker_calls": 1,
+      "certificate_history_rechecks": 0,
+      "direct_checks": 1,
+      "package_status": "REJECTED",
+      "query": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+      "selected_status": "VERIFIED"
+    },
+    "A_warm": {
+      "actual_checker_calls": 1,
+      "certificate_history_rechecks": 1,
+      "direct_checks": 0,
+      "package_status": "VERIFIED",
+      "query": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+      "selected_status": "VERIFIED"
+    },
+    "B": {
+      "actual_checker_calls": 1,
+      "certificate_history_rechecks": 0,
+      "direct_checks": 1,
+      "package_status": "REJECTED",
+      "query": "a74c6d2ca1aad6db744cb71f8eb18a6359bbf13d78ef5938a2d27e45c44022ae",
+      "selected_status": "REJECTED"
+    },
+    "B_commit": {
+      "actual_checker_calls": 1,
+      "certificate_history_rechecks": 1,
+      "direct_checks": 1,
+      "package_status": "REJECTED",
+      "query": "a74c6d2ca1aad6db744cb71f8eb18a6359bbf13d78ef5938a2d27e45c44022ae",
+      "selected_status": "REJECTED"
+    },
+    "B_fresh": {
+      "actual_checker_calls": 0,
+      "certificate_history_rechecks": 0,
+      "direct_checks": 3,
+      "package_status": "REJECTED",
+      "query": "a74c6d2ca1aad6db744cb71f8eb18a6359bbf13d78ef5938a2d27e45c44022ae",
+      "selected_status": "REJECTED"
+    },
+    "B_fresh_roster": {
+      "actual_checker_calls": 1,
+      "certificate_history_rechecks": 0,
+      "direct_checks": 4,
+      "package_status": "REJECTED",
+      "query": "a74c6d2ca1aad6db744cb71f8eb18a6359bbf13d78ef5938a2d27e45c44022ae",
+      "selected_status": "REJECTED"
+    }
+  },
+  "exact_checker_replay": {
+    "A": {
+      "certificate_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+      "exit": 0,
+      "verdict": "valid"
+    },
+    "foreign_query_B": {
+      "certificate_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+      "exit": 1,
+      "verdict": "invalid"
+    }
+  },
+  "publication_at_revision": 4,
+  "roles": {
+    "A": [
+      {
+        "obligation": {
+          "caller_impl_hash": "c36e4246ef5d40777f5be272baf73ce8b7c5ce7956fbc952059e908568a10562",
+          "kind": "structure_contract_check",
+          "obligation_hash": "1d696a8ea7051844d338b87de1f91088cc56278e2ef60f16d45c2549354e211e",
+          "struct_impl_hash": "da6f08f48d080845e2f93065fd6d3ad9410087b4a6e3dd8f19fc5854ce5ea6d9",
+          "verification_context_hash": "a047d2b9f9c2da43e4faaf40909c1f74cb2ba4a6ab9048db58a60822a0db24eb"
+        },
+        "status": "VERIFIED"
+      }
+    ],
+    "A_after_exact_removal": [
+      {
+        "obligation": {
+          "caller_impl_hash": "c36e4246ef5d40777f5be272baf73ce8b7c5ce7956fbc952059e908568a10562",
+          "kind": "structure_contract_check",
+          "obligation_hash": "e7e619f18db5d849ed91dd2b5f57b85c0958361e2c1307866ac7dbf927c47763",
+          "struct_impl_hash": "da6f08f48d080845e2f93065fd6d3ad9410087b4a6e3dd8f19fc5854ce5ea6d9",
+          "verification_context_hash": "8a8fc685ecb22b3ab46988f96c0fa809113f38939c2550604f5d045e7344346a"
+        },
+        "status": "VERIFIED"
+      }
+    ],
+    "A_restored": [
+      {
+        "obligation": {
+          "caller_impl_hash": "c36e4246ef5d40777f5be272baf73ce8b7c5ce7956fbc952059e908568a10562",
+          "kind": "structure_contract_check",
+          "obligation_hash": "bf01c7f684c0811be20dbe7220a240ae4da2ea6489437075291ac43b823dfea7",
+          "struct_impl_hash": "da6f08f48d080845e2f93065fd6d3ad9410087b4a6e3dd8f19fc5854ce5ea6d9",
+          "verification_context_hash": "a6a9387effecc5f40b31de0cb3796f57036d553f494aebd9288cbc592b540f6b"
+        },
+        "status": "VERIFIED"
+      }
+    ],
+    "B": [
+      {
+        "obligation": {
+          "caller_impl_hash": "c15440bce54886f2cfbc02ea3770a2d027ef16352604f5568c0e7c18ce29a961",
+          "kind": "structure_contract_check",
+          "obligation_hash": "c7a7dcbed078e75ba20de1c846a94377dcda124aa992f8d67fa4ee1af0dc8794",
+          "struct_impl_hash": "6fd5d79caa443f5900e8df295ea692530b5817efd4b31edc46daa8c273b41f1d",
+          "verification_context_hash": "059736c3d3a511a5d7c37afbc8398299e8f1419d8b57c474336350d8ca0a338b"
+        },
+        "status": "REJECTED"
+      }
+    ],
+    "B_fresh": [
+      {
+        "obligation": {
+          "caller_impl_hash": "c15440bce54886f2cfbc02ea3770a2d027ef16352604f5568c0e7c18ce29a961",
+          "kind": "structure_contract_check",
+          "obligation_hash": "9f3c289954c677be5e8e0cfdbe616e3f9c665450bd9eca320d6294cdbc7b1fe7",
+          "struct_impl_hash": "6fd5d79caa443f5900e8df295ea692530b5817efd4b31edc46daa8c273b41f1d",
+          "verification_context_hash": "c1c4c3a4ac5b6e688e735a48308ef8e0f4116a4995b34ac5e89835d9d0c5bb06"
+        },
+        "status": "REJECTED"
+      }
+    ],
+    "B_fresh_roster": [
+      {
+        "obligation": {
+          "caller_impl_hash": "c15440bce54886f2cfbc02ea3770a2d027ef16352604f5568c0e7c18ce29a961",
+          "kind": "structure_contract_check",
+          "obligation_hash": "c7a7dcbed078e75ba20de1c846a94377dcda124aa992f8d67fa4ee1af0dc8794",
+          "struct_impl_hash": "6fd5d79caa443f5900e8df295ea692530b5817efd4b31edc46daa8c273b41f1d",
+          "verification_context_hash": "059736c3d3a511a5d7c37afbc8398299e8f1419d8b57c474336350d8ca0a338b"
+        },
+        "status": "REJECTED"
+      }
+    ]
+  },
+  "signed_positive_diagnostics": {
+    "literal_checker": {
+      "certificate_sha256": "4d2988dd823f3e5927c987cd118aad2f2b57804ba5549e2f531e09b650b24581",
+      "exit": 0,
+      "verdict": "holey",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 9223372036854775808)))\n(assert (<= arg_0 9223372036854775807))\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+    },
+    "literal_direct_solver_status": "VERIFIED",
+    "signed_min_checker": {
+      "certificate_sha256": "d4b2dff8ac4c143c38bda9d63bc59020d1add54676f9d24b43d43062ceb61374",
+      "exit": 0,
+      "verdict": "holey"
+    },
+    "signed_min_wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 9223372036854775808)))\n(assert (<= arg_0 9223372036854775807))\n(assert (not (>= arg_0 (- 9223372036854775808))))\n(check-sat)\n(exit)\n"
+  },
+  "solver_model": {
+    "A": {
+      "verdict": "unsat"
+    },
+    "B": {
+      "negative_amount": -9223372036854775808,
+      "verdict": "sat"
+    }
+  },
+  "source": {
+    "A": {
+      "function": {
+        "arch": "",
+        "canonical_body": "{ Record_da6f08f48d080845e2f93065fd6d3ad9410087b4a6e3dd8f19fc5854ce5ea6d9 { balance : amount } }",
+        "function_signature_hash": "ab6bb639085e2828890cc49c24636cdbca18a197d4b505e6423351822b65a38c",
+        "impl_hash": "c36e4246ef5d40777f5be272baf73ce8b7c5ce7956fbc952059e908568a10562",
+        "os": "",
+        "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "signature": {
+        "function_signature_content": "(amount: U64) -> {\"struct_impl_hash\":\"da6f08f48d080845e2f93065fd6d3ad9410087b4a6e3dd8f19fc5854ce5ea6d9\"}",
+        "function_signature_hash": "ab6bb639085e2828890cc49c24636cdbca18a197d4b505e6423351822b65a38c"
+      }
+    },
+    "B": {
+      "function": {
+        "arch": "",
+        "canonical_body": "{ Record_6fd5d79caa443f5900e8df295ea692530b5817efd4b31edc46daa8c273b41f1d { balance : amount } }",
+        "function_signature_hash": "1d9878ef4fda376172796af12200227aa898061d520c4bfed6508006c3d65a3c",
+        "impl_hash": "c15440bce54886f2cfbc02ea3770a2d027ef16352604f5568c0e7c18ce29a961",
+        "os": "",
+        "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "signature": {
+        "function_signature_content": "(amount: I64) -> {\"struct_impl_hash\":\"6fd5d79caa443f5900e8df295ea692530b5817efd4b31edc46daa8c273b41f1d\"}",
+        "function_signature_hash": "1d9878ef4fda376172796af12200227aa898061d520c4bfed6508006c3d65a3c"
+      }
+    }
+  },
+  "stale_after_rebind": {
+    "commit_workspace": "StaleRevision",
+    "verify_workspace": "StaleRevision"
+  }
+}

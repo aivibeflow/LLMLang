@@ -1,0 +1,8 @@
+{
+  "t01":{"kind":"line","fee":0},
+  "t02":{"kind":"discount","from":1000,"rebate":100},
+  "handling":{"kind":"line","fee":25},
+  "packaging":{"kind":"line","fee":8},
+  "summer":{"kind":"discount","from":825,"rebate":75},
+  "weekend":{"kind":"discount","from":631,"rebate":45}
+}

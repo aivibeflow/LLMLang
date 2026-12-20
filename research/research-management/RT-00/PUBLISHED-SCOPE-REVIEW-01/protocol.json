@@ -1,0 +1,18 @@
+{
+  "id": "RT00-PUBLISHED-SCOPE-REVIEW-01",
+  "study": "corpus-claim-evidence",
+  "criteria": ["c3", "c4"],
+  "baseline": "a8a5e16bb199a7408dc5252f22c5bfe46f695157",
+  "question": "Do the decisive claims in three newly published scoped studies follow from the exact raw receipts at the same case and evidence boundary?",
+  "subjects": [
+    {"id": "t03", "artifact": "research/language-design/RT-01/T03-DEVELOPMENT-STARTER-01/evidence.json",
+     "check": "Reconstruct quote reachability, direct-rule distinctions, run denominators and exact call control counts without importing the original checker."},
+    {"id": "certificate", "artifact": "research/formal-verification/RT-33/VCG-CERTIFICATE-PHASE-01/raw.json",
+     "check": "Independently regroup phase and cache observations by subject and scope; separate actual checked certificate from incomplete full query and proof-size or timing projections."},
+    {"id": "nominal", "artifact": "research/language-design/RT-04/NOMINAL-MANAGED-HANDOFF-01/evidence-37.json",
+     "check": "Decode all ABI words and compare exact branch outcomes with the independently computed balance and transfer rules; identify the two structural refusals and separate managed admission from atomic typestate."
+    }
+  ],
+  "falsifier": "Any claimed cardinality, polarity or case classification not recoverable from comparable raw rows; a proof or publication claim applied beyond the exact observed subject; or closure based on finite results while a written criterion still requires wider coverage.",
+  "limits": "Finite evidence review, no new participants or benchmark timings, no independent human-review claim, no operational decisions."
+}

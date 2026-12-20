@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    let mut owner = record::migrating_cleanup::Lease { live: true };\n    migrating_cleanup::event(1i32);\n    migrating_cleanup::event(2i32);\n    if !builtin::task_switch_worker().await { return -1i64; }\n    if migrating_cleanup::event(3i32) != 1i32 { return -2i64; }\n    while migrating_cleanup::event(0i32) != 2i32 {}\n    let cancelled = builtin::task_current_cancel_requested();\n    if cancelled == Some(false) {\n        migrating_cleanup::event(6i32);\n    } else if cancelled != Some(true) {\n        return -3i64;\n    }\n    owner.live = false;\n    if migrating_cleanup::event(7i32) != -7i32 { return -4i64; }\n    if cancelled == Some(true) {\n        builtin::task_cancel_checkpoint().await;\n        return -5i64;\n    }\n    7i64\n}"
+}

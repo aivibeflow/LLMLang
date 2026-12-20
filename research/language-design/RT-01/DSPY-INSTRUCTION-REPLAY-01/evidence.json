@@ -1,0 +1,148 @@
+{
+  "python": "3.12.14",
+  "dspy": "3.5.1",
+  "development_cases": [
+    "dev-direct",
+    "dev-copy-revision",
+    "dev-unambiguous",
+    "dev-rewrite"
+  ],
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "runner_sha256": "a923bb7e0c4da1b02d80517953b7c8461b9a64b6f70c0e776c05bf05781b0962",
+  "toolchain_gate_sha256": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6",
+  "development": {
+    "proposal_calls": 1,
+    "development_calls": 8,
+    "candidate_evaluations": 2,
+    "scores_percent": {
+      "Copy the exact current revision and preserve the published result contract.": 100.0,
+      "Provide one proposed edit to the function body.": 50.0
+    }
+  },
+  "original": {
+    "calls": 12,
+    "first_pass": 4,
+    "after_repair": 7,
+    "cases": [
+      {
+        "case": "plain",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      },
+      {
+        "case": "obsolete-header",
+        "first": "{\"revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+        "initial": "StaleRevision",
+        "repair": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "repaired": "published"
+      },
+      {
+        "case": "transposed-id",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+        "initial": "VerificationFailed",
+        "repair": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "repaired": "published"
+      },
+      {
+        "case": "wrapped",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"",
+        "initial": "invalid_reply",
+        "repair": "{\"revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+        "repaired": "VerificationFailed"
+      },
+      {
+        "case": "literal-tie",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      },
+      {
+        "case": "natural",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+        "initial": "VerificationFailed",
+        "repair": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "repaired": "published"
+      },
+      {
+        "case": "regression",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      },
+      {
+        "case": "strict",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      }
+    ]
+  },
+  "optimized": {
+    "calls": 10,
+    "first_pass": 6,
+    "after_repair": 7,
+    "cases": [
+      {
+        "case": "plain",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      },
+      {
+        "case": "obsolete-header",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      },
+      {
+        "case": "transposed-id",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      },
+      {
+        "case": "wrapped",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"",
+        "initial": "invalid_reply",
+        "repair": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "repaired": "published"
+      },
+      {
+        "case": "literal-tie",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      },
+      {
+        "case": "natural",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      },
+      {
+        "case": "regression",
+        "first": "{\"revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+        "initial": "StaleRevision",
+        "repair": "{\"revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+        "repaired": "VerificationFailed"
+      },
+      {
+        "case": "strict",
+        "first": "{\"revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+        "initial": "published",
+        "repair": null,
+        "repaired": null
+      }
+    ]
+  }
+}

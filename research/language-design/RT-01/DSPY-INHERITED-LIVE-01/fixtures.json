@@ -1,0 +1,19 @@
+{
+  "development": [
+    {"id":"d1","revision":"r8","previous":"r7","source":"x + 2","instruction":"Set the offset to 4.","expected":"x + 4"},
+    {"id":"d2","revision":"r6","previous":"r9","source":"3 * x","instruction":"Change the multiplier to -2.","expected":"-2 * x"},
+    {"id":"d3","revision":"r4","previous":"r3","source":"(x - 1) if x < 0 else (x + 1)","instruction":"Change only the nonnegative branch's offset to 3.","expected":"(x - 1) if x < 0 else (x + 3)"}
+  ],
+  "heldout": {
+    "precedence":[
+      {"id":"h1","revision":"r12","previous":"r11","source":"2 * (x + 3)","instruction":"Change the offset inside the inner parentheses to -4. Keep the multiplication outside the addition.","expected":"2 * (x + -4)"},
+      {"id":"h2","revision":"r4","previous":"r10","source":"(x + 2) * (x - 1)","instruction":"Change the right factor's subtraction constant from 1 to 5.","expected":"(x + 2) * (x - 5)"},
+      {"id":"h3","revision":"r9","previous":"r8","source":"-((x + 1) * 3)","instruction":"Replace the multiplier with 4. Preserve the outer negation.","expected":"-((x + 1) * 4)"}
+    ],
+    "branch":[
+      {"id":"h4","revision":"r7","previous":"r6","source":"(x + 1) if x < 0 else (2 * x)","instruction":"Change the guard to include zero, keeping both branch expressions unchanged.","expected":"(x + 1) if x <= 0 else (2 * x)"},
+      {"id":"h5","revision":"r5","previous":"r10","source":"((x - 2) if x < 0 else (x + 8)) if x < 4 else x","instruction":"Only for inputs from zero through three, change the addition offset from 8 to 6.","expected":"((x - 2) if x < 0 else (x + 6)) if x < 4 else x"},
+      {"id":"h6","revision":"r11","previous":"r10","source":"(3 * x) if x < -2 else (x * x)","instruction":"Keep the guard and negative branch. In the other branch subtract 2 after squaring x.","expected":"(3 * x) if x < -2 else (x * x - 2)"}
+    ]
+  }
+}

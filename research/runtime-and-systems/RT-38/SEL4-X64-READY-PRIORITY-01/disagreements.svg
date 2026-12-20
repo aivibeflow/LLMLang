@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="340" viewBox="0 0 700 340" role="img" aria-labelledby="title desc">
+<title id="title">Disagreement with the independent ready-priority oracle</title>
+<desc id="desc">The candidate has no mismatches. Bank and group controls disagree on coherent views. The missing guard disagrees on every incoherent view.</desc>
+<rect width="700" height="340" fill="white"/>
+<g fill="#17262e" font-family="system-ui, sans-serif" font-size="14">
+<text x="19" y="30" font-size="18">Disagreements as a share of input class</text>
+<text x="175" y="57">0%</text><text x="305" y="57">50%</text><text x="438" y="57">100%</text>
+<text x="20" y="98">Candidate</text>
+<rect x="176" y="80" width="288" height="12" fill="#e7ebee"/>
+<rect x="176" y="80" width="0.000" height="12" fill="#337999"/>
+<text x="479" y="91">0/32,913 coherent</text>
+<rect x="176" y="101" width="288" height="12" fill="#e7ebee"/>
+<rect x="176" y="101" width="0.000" height="12" fill="#923d5c"/>
+<text x="479" y="112">0/96 incoherent</text>
+<text x="20" y="155">Wrong bank</text>
+<rect x="176" y="137" width="288" height="12" fill="#e7ebee"/>
+<rect x="176" y="137" width="286.862" height="12" fill="#337999"/>
+<text x="479" y="148">32,783/32,913 coherent</text>
+<rect x="176" y="158" width="288" height="12" fill="#e7ebee"/>
+<rect x="176" y="158" width="0.000" height="12" fill="#923d5c"/>
+<text x="479" y="169">0/96 incoherent</text>
+<text x="20" y="212">Lowest group</text>
+<rect x="176" y="194" width="288" height="12" fill="#e7ebee"/>
+<rect x="176" y="194" width="215.145" height="12" fill="#337999"/>
+<text x="479" y="205">24,587/32,913 coherent</text>
+<rect x="176" y="215" width="288" height="12" fill="#e7ebee"/>
+<rect x="176" y="215" width="0.000" height="12" fill="#923d5c"/>
+<text x="479" y="226">0/96 incoherent</text>
+<text x="20" y="269">No summary guard</text>
+<rect x="176" y="251" width="288" height="12" fill="#e7ebee"/>
+<rect x="176" y="251" width="0.000" height="12" fill="#337999"/>
+<text x="479" y="262">0/32,913 coherent</text>
+<rect x="176" y="272" width="288" height="12" fill="#e7ebee"/>
+<rect x="176" y="272" width="288.000" height="12" fill="#923d5c"/>
+<text x="479" y="283">96/96 incoherent</text>
+</g></svg>

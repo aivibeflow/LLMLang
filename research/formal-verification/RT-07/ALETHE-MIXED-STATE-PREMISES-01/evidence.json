@@ -1,0 +1,787 @@
+{
+  "automatic": {
+    "checks": [
+      {
+        "certificate_query_digest": "08a0d2bd036b48188833620f3caa8b6d089f157346b35bd68a2ea520b2711eba",
+        "check_boundary": "operation_exit",
+        "contract_hash": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+        "implementation_hash": "44ac4fe334ddd0b42b1b2e1730b01e64154deb25b395de8b7067758747ba1c00",
+        "kind": "structure_construction",
+        "rule_hash": "05ad0919d8c08b928b9e929a80ce6af971a6137c4837069cf2962076e655b5d0",
+        "solver_check": true,
+        "status": "VERIFIED",
+        "struct_impl_hash": "dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce"
+      }
+    ],
+    "gate": "published",
+    "report": "VERIFIED",
+    "solver_assertions": [
+      "(declare-const field_0 Bool)\n(declare-const field_1 Bool)\n(declare-const field_2 Int)\n(assert (>= field_2 0))\n(assert (<= field_2 255))\n(assert (! (and (= field_0 field_1) (>= field_2 0)) :named rule_0))\n",
+      "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n"
+    ],
+    "subject": {
+      "bindings": {
+        "amount": "amount",
+        "armed": "flag",
+        "confirmed": "flag"
+      },
+      "ids": {
+        "entry": "dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce",
+        "entry_rules": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+        "make": "44ac4fe334ddd0b42b1b2e1730b01e64154deb25b395de8b7067758747ba1c00",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "parameters": {
+        "amount": "U8",
+        "flag": "Bool",
+        "spare": "Bool"
+      },
+      "profile": [
+        "2.5.8.1.1",
+        "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+      ],
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n",
+      "rule": {
+        "checkBoundary": "operation_exit",
+        "contractHash": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+        "kind": "invariant",
+        "predicate": {
+          "state": {
+            "binary": {
+              "left": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "armed"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "eq",
+                  "right": {
+                    "field": {
+                      "path": [
+                        "confirmed"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  }
+                }
+              },
+              "operator": "and",
+              "right": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "ge",
+                  "right": {
+                    "integer": "0"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ruleHash": "05ad0919d8c08b928b9e929a80ce6af971a6137c4837069cf2962076e655b5d0"
+      },
+      "signature": "(amount: U8, flag: Bool, spare: Bool) -> {\"struct_impl_hash\":\"dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce\"}",
+      "source": "{ Record_dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce { amount : amount , armed : flag , confirmed : flag } }",
+      "typed_view": {
+        "name": "self",
+        "shape": {
+          "view": {
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "U8"
+                },
+                "path": [
+                  "amount"
+                ]
+              },
+              {
+                "kind": {
+                  "scalar": "Bool"
+                },
+                "path": [
+                  "armed"
+                ]
+              },
+              {
+                "kind": {
+                  "scalar": "Bool"
+                },
+                "path": [
+                  "confirmed"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "baseline": "4c68f734ce46ed8c4e7f8761e33cede5190d83d8",
+  "bodies_sha256": "d3bde09139945f8a079fd227c57bb1ed2b846fead57e803e1b04a94c69a2a60c",
+  "checker_calls": {
+    "automatic": [
+      {
+        "exit": 0,
+        "proof_base64": "KGFzc3VtZSBhMCAoISAoPj0gYXJnXzAgMCkgOm5hbWVkIEBwXzEpKQooYXNzdW1lIGExICg8PSBhcmdfMCAyNTUpKQooYXNzdW1lIGEyICghIChub3QgKCEgKGFuZCAoISAoPSBhcmdfMSBhcmdfMSkgOm5hbWVkIEBwXzIpIEBwXzEpIDpuYW1lZCBAcF8zKSkgOm5hbWVkIEBwXzQpKQooc3RlcCB0MCAoY2wgKG5vdCAoISAoPSBAcF80ICghIChub3QgQHBfMSkgOm5hbWVkIEBwXzUpKSA6bmFtZWQgQHBfNikpIChub3QgQHBfNCkgQHBfNSkgOnJ1bGUgZXF1aXZfcG9zMikKKHN0ZXAgdDEgKGNsICg9IEBwXzIgdHJ1ZSkpIDpydWxlIGhvbGUgOmFyZ3MgKCJ1bnRyYW5zbGF0ZWQgcmV3cml0ZSIpKQooc3RlcCB0MiAoY2wgKD0gQHBfMSBAcF8xKSkgOnJ1bGUgcmVmbCkKKHN0ZXAgdDMgKGNsICg9IEBwXzMgKCEgKGFuZCB0cnVlIEBwXzEpIDpuYW1lZCBAcF83KSkpIDpydWxlIGNvbmcgOnByZW1pc2VzICh0MSB0MikpCihzdGVwIHQ0IChjbCAoPSBAcF83IEBwXzEpKSA6cnVsZSBob2xlIDphcmdzICgidW50cmFuc2xhdGVkIHJld3JpdGUiKSkKKHN0ZXAgdDUgKGNsICg9IEBwXzMgQHBfMSkpIDpydWxlIHRyYW5zIDpwcmVtaXNlcyAodDMgdDQpKQooc3RlcCB0NiAoY2wgQHBfNikgOnJ1bGUgY29uZyA6cHJlbWlzZXMgKHQ1KSkKKHN0ZXAgdDcgKGNsIEBwXzUpIDpydWxlIHJlc29sdXRpb24gOnByZW1pc2VzICh0MCB0NiBhMikgOmFyZ3MgKEBwXzYgZmFsc2UgQHBfNCBmYWxzZSkpCihzdGVwIHQ4IChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGEwIHQ3KSA6YXJncyAoQHBfMSB0cnVlKSkK",
+        "proof_sha256": "87afe57c14926d0a556dd6ac29233017cf6a0618cfdd5918c555261e5516d628",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "proof_base64": "KGFzc3VtZSBhMCAoISAoPj0gYXJnXzAgMCkgOm5hbWVkIEBwXzEpKQooYXNzdW1lIGExICg8PSBhcmdfMCAyNTUpKQooYXNzdW1lIGEyICghIChub3QgKCEgKGFuZCAoISAoPSBhcmdfMSBhcmdfMSkgOm5hbWVkIEBwXzIpIEBwXzEpIDpuYW1lZCBAcF8zKSkgOm5hbWVkIEBwXzQpKQooc3RlcCB0MCAoY2wgKG5vdCAoISAoPSBAcF80ICghIChub3QgQHBfMSkgOm5hbWVkIEBwXzUpKSA6bmFtZWQgQHBfNikpIChub3QgQHBfNCkgQHBfNSkgOnJ1bGUgZXF1aXZfcG9zMikKKHN0ZXAgdDEgKGNsICg9IEBwXzIgdHJ1ZSkpIDpydWxlIGhvbGUgOmFyZ3MgKCJ1bnRyYW5zbGF0ZWQgcmV3cml0ZSIpKQooc3RlcCB0MiAoY2wgKD0gQHBfMSBAcF8xKSkgOnJ1bGUgcmVmbCkKKHN0ZXAgdDMgKGNsICg9IEBwXzMgKCEgKGFuZCB0cnVlIEBwXzEpIDpuYW1lZCBAcF83KSkpIDpydWxlIGNvbmcgOnByZW1pc2VzICh0MSB0MikpCihzdGVwIHQ0IChjbCAoPSBAcF83IEBwXzEpKSA6cnVsZSBob2xlIDphcmdzICgidW50cmFuc2xhdGVkIHJld3JpdGUiKSkKKHN0ZXAgdDUgKGNsICg9IEBwXzMgQHBfMSkpIDpydWxlIHRyYW5zIDpwcmVtaXNlcyAodDMgdDQpKQooc3RlcCB0NiAoY2wgQHBfNikgOnJ1bGUgY29uZyA6cHJlbWlzZXMgKHQ1KSkKKHN0ZXAgdDcgKGNsIEBwXzUpIDpydWxlIHJlc29sdXRpb24gOnByZW1pc2VzICh0MCB0NiBhMikgOmFyZ3MgKEBwXzYgZmFsc2UgQHBfNCBmYWxzZSkpCihzdGVwIHQ4IChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGEwIHQ3KSA6YXJncyAoQHBfMSB0cnVlKSkK",
+        "proof_sha256": "87afe57c14926d0a556dd6ac29233017cf6a0618cfdd5918c555261e5516d628",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+      }
+    ],
+    "cold": [
+      {
+        "exit": 0,
+        "proof_base64": "KGFzc3VtZSBsb3dlciAoPj0gYXJnXzAgMCkpCihhc3N1bWUgZmFpbGVkIChub3QgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkpCihzdGVwIHNhbWVCb29sIChjbCAoPSBhcmdfMSBhcmdfMSkpIDpydWxlIHJlZmwpCihzdGVwIGNvbWJpbmUgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPSBhcmdfMSBhcmdfMSkpIChub3QgKD49IGFyZ18wIDApKSkgOnJ1bGUgYW5kX25lZykKKHN0ZXAgd2l0aEJvb2wgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPj0gYXJnXzAgMCkpKSA6cnVsZSByZXNvbHV0aW9uIDpwcmVtaXNlcyAoc2FtZUJvb2wgY29tYmluZSkgOmFyZ3MgKCg9IGFyZ18xIGFyZ18xKSB0cnVlKSkKKHN0ZXAgd2l0aEFtb3VudCAoY2wgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGxvd2VyIHdpdGhCb29sKSA6YXJncyAoKD49IGFyZ18wIDApIHRydWUpKQooc3RlcCBjb250cmFkaWN0aW9uIChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKHdpdGhBbW91bnQgZmFpbGVkKSA6YXJncyAoKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSB0cnVlKSkK",
+        "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+      }
+    ],
+    "supplied": [
+      {
+        "exit": 0,
+        "proof_base64": "KGFzc3VtZSBsb3dlciAoPj0gYXJnXzAgMCkpCihhc3N1bWUgZmFpbGVkIChub3QgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkpCihzdGVwIHNhbWVCb29sIChjbCAoPSBhcmdfMSBhcmdfMSkpIDpydWxlIHJlZmwpCihzdGVwIGNvbWJpbmUgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPSBhcmdfMSBhcmdfMSkpIChub3QgKD49IGFyZ18wIDApKSkgOnJ1bGUgYW5kX25lZykKKHN0ZXAgd2l0aEJvb2wgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPj0gYXJnXzAgMCkpKSA6cnVsZSByZXNvbHV0aW9uIDpwcmVtaXNlcyAoc2FtZUJvb2wgY29tYmluZSkgOmFyZ3MgKCg9IGFyZ18xIGFyZ18xKSB0cnVlKSkKKHN0ZXAgd2l0aEFtb3VudCAoY2wgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGxvd2VyIHdpdGhCb29sKSA6YXJncyAoKD49IGFyZ18wIDApIHRydWUpKQooc3RlcCBjb250cmFkaWN0aW9uIChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKHdpdGhBbW91bnQgZmFpbGVkKSA6YXJncyAoKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSB0cnVlKSkK",
+        "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "proof_base64": "KGFzc3VtZSBsb3dlciAoPj0gYXJnXzAgMCkpCihhc3N1bWUgZmFpbGVkIChub3QgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkpCihzdGVwIHNhbWVCb29sIChjbCAoPSBhcmdfMSBhcmdfMSkpIDpydWxlIHJlZmwpCihzdGVwIGNvbWJpbmUgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPSBhcmdfMSBhcmdfMSkpIChub3QgKD49IGFyZ18wIDApKSkgOnJ1bGUgYW5kX25lZykKKHN0ZXAgd2l0aEJvb2wgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPj0gYXJnXzAgMCkpKSA6cnVsZSByZXNvbHV0aW9uIDpwcmVtaXNlcyAoc2FtZUJvb2wgY29tYmluZSkgOmFyZ3MgKCg9IGFyZ18xIGFyZ18xKSB0cnVlKSkKKHN0ZXAgd2l0aEFtb3VudCAoY2wgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGxvd2VyIHdpdGhCb29sKSA6YXJncyAoKD49IGFyZ18wIDApIHRydWUpKQooc3RlcCBjb250cmFkaWN0aW9uIChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKHdpdGhBbW91bnQgZmFpbGVkKSA6YXJncyAoKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSB0cnVlKSkK",
+        "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+      }
+    ]
+  },
+  "cold": {
+    "certificate": {
+      "format": "alethe/carcara-qf-lia-v1",
+      "payload": "KGFzc3VtZSBsb3dlciAoPj0gYXJnXzAgMCkpCihhc3N1bWUgZmFpbGVkIChub3QgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkpCihzdGVwIHNhbWVCb29sIChjbCAoPSBhcmdfMSBhcmdfMSkpIDpydWxlIHJlZmwpCihzdGVwIGNvbWJpbmUgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPSBhcmdfMSBhcmdfMSkpIChub3QgKD49IGFyZ18wIDApKSkgOnJ1bGUgYW5kX25lZykKKHN0ZXAgd2l0aEJvb2wgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPj0gYXJnXzAgMCkpKSA6cnVsZSByZXNvbHV0aW9uIDpwcmVtaXNlcyAoc2FtZUJvb2wgY29tYmluZSkgOmFyZ3MgKCg9IGFyZ18xIGFyZ18xKSB0cnVlKSkKKHN0ZXAgd2l0aEFtb3VudCAoY2wgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGxvd2VyIHdpdGhCb29sKSA6YXJncyAoKD49IGFyZ18wIDApIHRydWUpKQooc3RlcCBjb250cmFkaWN0aW9uIChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKHdpdGhBbW91bnQgZmFpbGVkKSA6YXJncyAoKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSB0cnVlKSkK"
+    },
+    "certificate_rechecked": true,
+    "query_digest": "08a0d2bd036b48188833620f3caa8b6d089f157346b35bd68a2ea520b2711eba",
+    "scope": {
+      "callerImplHash": "44ac4fe334ddd0b42b1b2e1730b01e64154deb25b395de8b7067758747ba1c00",
+      "kind": "structure_contract_check",
+      "obligationHash": "4a3aa7c03fb9e891d57f32b16b64819c4e735d65932f781b8b1910b9239ff6a8",
+      "structImplHash": "dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce",
+      "verificationContextHash": "4232e432ef9464f126dae8f8d9c722201ca88ab26146c8ae0be653fc4f421ac6"
+    },
+    "solver_assertions": [
+      "(declare-const field_0 Bool)\n(declare-const field_1 Bool)\n(declare-const field_2 Int)\n(assert (>= field_2 0))\n(assert (<= field_2 255))\n(assert (! (and (= field_0 field_1) (>= field_2 0)) :named rule_0))\n"
+    ],
+    "solver_check": false,
+    "source": "package",
+    "status": "VERIFIED"
+  },
+  "host": [
+    "x86_64",
+    "6.18.64"
+  ],
+  "kernel": {
+    "axiom_output": [
+      "'mixed' does not depend on any axioms",
+      "'lowerNeeded' does not depend on any axioms",
+      "'booleanCopyNeeded' does not depend on any axioms"
+    ],
+    "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "source_sha256": "a74a7a3df30074d7f1ede5c4dfaa5f7c99612e03c61db797ff41f2a5610df5e1",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  },
+  "ordinary_controls": {
+    "computed_amount": {
+      "checks": [],
+      "gate": "VerificationFailed",
+      "report": "UNSUPPORTED",
+      "solver_assertions": [],
+      "subject": {
+        "bindings": {
+          "amount": "amount + 0u8",
+          "armed": "flag",
+          "confirmed": "flag"
+        },
+        "ids": {
+          "entry": "dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce",
+          "entry_rules": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+          "make": "b1a44933cb2d2909f7dfb012431029bc2334e054d502ebcd2e8d0cc6fbee30f6",
+          "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "parameters": {
+          "amount": "U8",
+          "flag": "Bool",
+          "spare": "Bool"
+        },
+        "profile": [
+          "2.5.8.1.1",
+          "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+        ],
+        "query": null,
+        "rule": {
+          "checkBoundary": "operation_exit",
+          "contractHash": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+          "kind": "invariant",
+          "predicate": {
+            "state": {
+              "binary": {
+                "left": {
+                  "binary": {
+                    "left": {
+                      "field": {
+                        "path": [
+                          "armed"
+                        ],
+                        "role": "self",
+                        "state": "current"
+                      }
+                    },
+                    "operator": "eq",
+                    "right": {
+                      "field": {
+                        "path": [
+                          "confirmed"
+                        ],
+                        "role": "self",
+                        "state": "current"
+                      }
+                    }
+                  }
+                },
+                "operator": "and",
+                "right": {
+                  "binary": {
+                    "left": {
+                      "field": {
+                        "path": [
+                          "amount"
+                        ],
+                        "role": "self",
+                        "state": "current"
+                      }
+                    },
+                    "operator": "ge",
+                    "right": {
+                      "integer": "0"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "ruleHash": "05ad0919d8c08b928b9e929a80ce6af971a6137c4837069cf2962076e655b5d0"
+        },
+        "signature": "(amount: U8, flag: Bool, spare: Bool) -> {\"struct_impl_hash\":\"dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce\"}",
+        "source": "{ Record_dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce { amount : amount + 0u8 , armed : flag , confirmed : flag } }",
+        "typed_view": {
+          "name": "self",
+          "shape": {
+            "view": {
+              "fields": [
+                {
+                  "kind": {
+                    "scalar": "U8"
+                  },
+                  "path": [
+                    "amount"
+                  ]
+                },
+                {
+                  "kind": {
+                    "scalar": "Bool"
+                  },
+                  "path": [
+                    "armed"
+                  ]
+                },
+                {
+                  "kind": {
+                    "scalar": "Bool"
+                  },
+                  "path": [
+                    "confirmed"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "different_bool": {
+      "checks": [
+        {
+          "arguments": {
+            "amount": 0,
+            "flag": true,
+            "spare": false
+          },
+          "certificate_query_digest": "6cb0dea23970d8d80c3b75c0719b5222c02055d5edbbd8010289458c71992688",
+          "check_boundary": "operation_exit",
+          "contract_hash": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+          "implementation_hash": "3bf30da6ea7234c4378a1c558630eed1c5c4bcd360b4e791ee697c05a053e375",
+          "kind": "structure_construction",
+          "rule_hash": "05ad0919d8c08b928b9e929a80ce6af971a6137c4837069cf2962076e655b5d0",
+          "solver_check": true,
+          "state": {
+            "amount": 0,
+            "armed": true,
+            "confirmed": false
+          },
+          "status": "REJECTED",
+          "struct_impl_hash": "dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce"
+        }
+      ],
+      "gate": "VerificationFailed",
+      "report": "REJECTED",
+      "solver_assertions": [
+        "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_2) (>= arg_0 0))))\n"
+      ],
+      "subject": {
+        "bindings": {
+          "amount": "amount",
+          "armed": "flag",
+          "confirmed": "spare"
+        },
+        "ids": {
+          "entry": "dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce",
+          "entry_rules": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+          "make": "3bf30da6ea7234c4378a1c558630eed1c5c4bcd360b4e791ee697c05a053e375",
+          "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "parameters": {
+          "amount": "U8",
+          "flag": "Bool",
+          "spare": "Bool"
+        },
+        "profile": [
+          "2.5.8.1.1",
+          "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+        ],
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_2) (>= arg_0 0))))\n(check-sat)\n(exit)\n",
+        "rule": {
+          "checkBoundary": "operation_exit",
+          "contractHash": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+          "kind": "invariant",
+          "predicate": {
+            "state": {
+              "binary": {
+                "left": {
+                  "binary": {
+                    "left": {
+                      "field": {
+                        "path": [
+                          "armed"
+                        ],
+                        "role": "self",
+                        "state": "current"
+                      }
+                    },
+                    "operator": "eq",
+                    "right": {
+                      "field": {
+                        "path": [
+                          "confirmed"
+                        ],
+                        "role": "self",
+                        "state": "current"
+                      }
+                    }
+                  }
+                },
+                "operator": "and",
+                "right": {
+                  "binary": {
+                    "left": {
+                      "field": {
+                        "path": [
+                          "amount"
+                        ],
+                        "role": "self",
+                        "state": "current"
+                      }
+                    },
+                    "operator": "ge",
+                    "right": {
+                      "integer": "0"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "ruleHash": "05ad0919d8c08b928b9e929a80ce6af971a6137c4837069cf2962076e655b5d0"
+        },
+        "signature": "(amount: U8, flag: Bool, spare: Bool) -> {\"struct_impl_hash\":\"dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce\"}",
+        "source": "{ Record_dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce { amount : amount , armed : flag , confirmed : spare } }",
+        "typed_view": {
+          "name": "self",
+          "shape": {
+            "view": {
+              "fields": [
+                {
+                  "kind": {
+                    "scalar": "U8"
+                  },
+                  "path": [
+                    "amount"
+                  ]
+                },
+                {
+                  "kind": {
+                    "scalar": "Bool"
+                  },
+                  "path": [
+                    "armed"
+                  ]
+                },
+                {
+                  "kind": {
+                    "scalar": "Bool"
+                  },
+                  "path": [
+                    "confirmed"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "signed_amount": {
+      "checks": [
+        {
+          "arguments": {
+            "amount": -1,
+            "flag": false,
+            "spare": false
+          },
+          "certificate_query_digest": "44c8957089826f7f584f461c13c7ff2c796bdb3fa575b12f0e2964f360bb6010",
+          "check_boundary": "operation_exit",
+          "contract_hash": "53cdd3920e78e0a3fe2a8926fd6d482306a7ae8d536afff74d39b7309ee10496",
+          "implementation_hash": "74022d2ee93044794e03659e3bf65427068bdae7809c85147e782c8f037791ce",
+          "kind": "structure_construction",
+          "rule_hash": "05ad0919d8c08b928b9e929a80ce6af971a6137c4837069cf2962076e655b5d0",
+          "solver_check": true,
+          "state": {
+            "amount": -1,
+            "armed": false,
+            "confirmed": false
+          },
+          "status": "REJECTED",
+          "struct_impl_hash": "62259aee2e2e65cd50d1f1836675e166fba621b434f45dfbadb01e6337a48509"
+        }
+      ],
+      "gate": "VerificationFailed",
+      "report": "REJECTED",
+      "solver_assertions": [
+        "(declare-const field_0 Bool)\n(declare-const field_1 Bool)\n(declare-const field_2 Int)\n(assert (>= field_2 (- 128)))\n(assert (<= field_2 127))\n(assert (! (and (= field_0 field_1) (>= field_2 0)) :named rule_0))\n",
+        "(declare-const arg_0 Int)\n(assert (>= arg_0 (- 128)))\n(assert (<= arg_0 127))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n"
+      ],
+      "subject": {
+        "bindings": {
+          "amount": "amount",
+          "armed": "flag",
+          "confirmed": "flag"
+        },
+        "ids": {
+          "entry": "62259aee2e2e65cd50d1f1836675e166fba621b434f45dfbadb01e6337a48509",
+          "entry_rules": "53cdd3920e78e0a3fe2a8926fd6d482306a7ae8d536afff74d39b7309ee10496",
+          "make": "74022d2ee93044794e03659e3bf65427068bdae7809c85147e782c8f037791ce",
+          "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "parameters": {
+          "amount": "I8",
+          "flag": "Bool",
+          "spare": "Bool"
+        },
+        "profile": [
+          "2.5.8.1.1",
+          "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+        ],
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 128)))\n(assert (<= arg_0 127))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n",
+        "rule": {
+          "checkBoundary": "operation_exit",
+          "contractHash": "53cdd3920e78e0a3fe2a8926fd6d482306a7ae8d536afff74d39b7309ee10496",
+          "kind": "invariant",
+          "predicate": {
+            "state": {
+              "binary": {
+                "left": {
+                  "binary": {
+                    "left": {
+                      "field": {
+                        "path": [
+                          "armed"
+                        ],
+                        "role": "self",
+                        "state": "current"
+                      }
+                    },
+                    "operator": "eq",
+                    "right": {
+                      "field": {
+                        "path": [
+                          "confirmed"
+                        ],
+                        "role": "self",
+                        "state": "current"
+                      }
+                    }
+                  }
+                },
+                "operator": "and",
+                "right": {
+                  "binary": {
+                    "left": {
+                      "field": {
+                        "path": [
+                          "amount"
+                        ],
+                        "role": "self",
+                        "state": "current"
+                      }
+                    },
+                    "operator": "ge",
+                    "right": {
+                      "integer": "0"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "ruleHash": "05ad0919d8c08b928b9e929a80ce6af971a6137c4837069cf2962076e655b5d0"
+        },
+        "signature": "(amount: I8, flag: Bool, spare: Bool) -> {\"struct_impl_hash\":\"62259aee2e2e65cd50d1f1836675e166fba621b434f45dfbadb01e6337a48509\"}",
+        "source": "{ Record_62259aee2e2e65cd50d1f1836675e166fba621b434f45dfbadb01e6337a48509 { amount : amount , armed : flag , confirmed : flag } }",
+        "typed_view": {
+          "name": "self",
+          "shape": {
+            "view": {
+              "fields": [
+                {
+                  "kind": {
+                    "scalar": "I8"
+                  },
+                  "path": [
+                    "amount"
+                  ]
+                },
+                {
+                  "kind": {
+                    "scalar": "Bool"
+                  },
+                  "path": [
+                    "armed"
+                  ]
+                },
+                {
+                  "kind": {
+                    "scalar": "Bool"
+                  },
+                  "path": [
+                    "confirmed"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+  "protocol_sha256": "7b06ac7e786ef2c9bb0b5e65b2804cd09f46fd8288ac759a2647d93574fcdb2c",
+  "python": "3.12.14",
+  "runner_sha256": "2c3aaeea9a0de199122bc97801930baa49bdee9d2af494a84fc49338c04234ee",
+  "sources": {
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/package_certificates_target.py": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+    "draft/src/server/proof_certificates.rs": "37d5c61b72e9fcd75e0ed803f75264fe056024ddedda13c906dc2f411a42b8f5",
+    "draft/src/server/state_solver.rs": "c998118dd449ebef9565496c9b99d2f0d1afc16347acf969008221805d931694",
+    "draft/src/server/state_verification.rs": "b7d4df86735cb199729598140f4bf3cfb2a6f3ea2ae0ebd615353405a1a1ba7c",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/formal-verification/RT-07/ALETHE-CONSTRUCTION-PREMISES-01/checker-proxy.py": "e488ab00f0259ba5e82f9cc792d54dc35e1728a1982976fb3936bc278779370d",
+    "research/formal-verification/RT-33/SMT-EXTERNAL-CERTIFICATE-CACHE-01/evidence.json": "c5c0e3f5150cbe6b8a1a098bf1f486e0e27bc1b8550ccb02725c9f8a881d2aa4",
+    "research/formal-verification/RT-33/SMT-FIRST-BYTE-COMBINATION-01/check.py": "48c20d9a87226ea6f807e8fc56e1dc7829c6047752eb400d0ab8262f7af70fed"
+  },
+  "supplied": {
+    "checks": [
+      {
+        "certificate_evidence": {
+          "query_digest": "08a0d2bd036b48188833620f3caa8b6d089f157346b35bd68a2ea520b2711eba",
+          "source": "replayed",
+          "tools": {
+            "checker_executable": "9819b5d1fdb4c7f2589f197f24aa1f0e090221b48e03c14263426b05e146e1fa",
+            "configured_producer_executable": null,
+            "format": "alethe/carcara-qf-lia-v1"
+          }
+        },
+        "certificate_query_digest": "08a0d2bd036b48188833620f3caa8b6d089f157346b35bd68a2ea520b2711eba",
+        "check_boundary": "operation_exit",
+        "checked_certificate": {
+          "format": "alethe/carcara-qf-lia-v1",
+          "payload": "KGFzc3VtZSBsb3dlciAoPj0gYXJnXzAgMCkpCihhc3N1bWUgZmFpbGVkIChub3QgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkpCihzdGVwIHNhbWVCb29sIChjbCAoPSBhcmdfMSBhcmdfMSkpIDpydWxlIHJlZmwpCihzdGVwIGNvbWJpbmUgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPSBhcmdfMSBhcmdfMSkpIChub3QgKD49IGFyZ18wIDApKSkgOnJ1bGUgYW5kX25lZykKKHN0ZXAgd2l0aEJvb2wgKGNsIChhbmQgKD0gYXJnXzEgYXJnXzEpICg+PSBhcmdfMCAwKSkgKG5vdCAoPj0gYXJnXzAgMCkpKSA6cnVsZSByZXNvbHV0aW9uIDpwcmVtaXNlcyAoc2FtZUJvb2wgY29tYmluZSkgOmFyZ3MgKCg9IGFyZ18xIGFyZ18xKSB0cnVlKSkKKHN0ZXAgd2l0aEFtb3VudCAoY2wgKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGxvd2VyIHdpdGhCb29sKSA6YXJncyAoKD49IGFyZ18wIDApIHRydWUpKQooc3RlcCBjb250cmFkaWN0aW9uIChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKHdpdGhBbW91bnQgZmFpbGVkKSA6YXJncyAoKGFuZCAoPSBhcmdfMSBhcmdfMSkgKD49IGFyZ18wIDApKSB0cnVlKSkK"
+        },
+        "contract_hash": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+        "implementation_hash": "44ac4fe334ddd0b42b1b2e1730b01e64154deb25b395de8b7067758747ba1c00",
+        "kind": "structure_construction",
+        "rule_hash": "05ad0919d8c08b928b9e929a80ce6af971a6137c4837069cf2962076e655b5d0",
+        "solver_check": false,
+        "status": "VERIFIED",
+        "struct_impl_hash": "dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce"
+      }
+    ],
+    "gate": "published",
+    "report": "VERIFIED",
+    "solver_assertions": [
+      "(declare-const field_0 Bool)\n(declare-const field_1 Bool)\n(declare-const field_2 Int)\n(assert (>= field_2 0))\n(assert (<= field_2 255))\n(assert (! (and (= field_0 field_1) (>= field_2 0)) :named rule_0))\n"
+    ],
+    "subject": {
+      "bindings": {
+        "amount": "amount",
+        "armed": "flag",
+        "confirmed": "flag"
+      },
+      "ids": {
+        "entry": "dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce",
+        "entry_rules": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+        "make": "44ac4fe334ddd0b42b1b2e1730b01e64154deb25b395de8b7067758747ba1c00",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "parameters": {
+        "amount": "U8",
+        "flag": "Bool",
+        "spare": "Bool"
+      },
+      "profile": [
+        "2.5.8.1.1",
+        "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+      ],
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n",
+      "rule": {
+        "checkBoundary": "operation_exit",
+        "contractHash": "20886a9976d9de7c1b8c00ee1b583e4228014f7085dd03e51d05ab20fd420fbf",
+        "kind": "invariant",
+        "predicate": {
+          "state": {
+            "binary": {
+              "left": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "armed"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "eq",
+                  "right": {
+                    "field": {
+                      "path": [
+                        "confirmed"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  }
+                }
+              },
+              "operator": "and",
+              "right": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "amount"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "ge",
+                  "right": {
+                    "integer": "0"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ruleHash": "05ad0919d8c08b928b9e929a80ce6af971a6137c4837069cf2962076e655b5d0"
+      },
+      "signature": "(amount: U8, flag: Bool, spare: Bool) -> {\"struct_impl_hash\":\"dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce\"}",
+      "source": "{ Record_dba953a63dd0031a1f48f679c423e9bce1e748ea95e07a9e6bb7d1c525e654ce { amount : amount , armed : flag , confirmed : flag } }",
+      "typed_view": {
+        "name": "self",
+        "shape": {
+          "view": {
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "U8"
+                },
+                "path": [
+                  "amount"
+                ]
+              },
+              {
+                "kind": {
+                  "scalar": "Bool"
+                },
+                "path": [
+                  "armed"
+                ]
+              },
+              {
+                "kind": {
+                  "scalar": "Bool"
+                },
+                "path": [
+                  "confirmed"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "tools": {
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

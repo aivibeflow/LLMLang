@@ -1,0 +1,6 @@
+{
+  "banner": {"1":{"banner":"blue","footer":"small"},"2":{"banner":"red","footer":"small"}},
+  "fruit": {"1":{"fruit":"pear","basket":"brown"},"2":{"fruit":"plum","basket":"brown"}},
+  "bird": {"1":{"bird":"duck","tree":"oak"},"2":{"bird":"robin","tree":"oak"}},
+  "music": {"1":{"music":"folk","room":"quiet"},"2":{"music":"pop","room":"quiet"}}
+}

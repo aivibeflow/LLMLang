@@ -1,0 +1,16 @@
+{
+  "id": "RT30-OWNED-LIFECYCLE-ROUNDTRIP-01",
+  "criterion": "bidirectional-translation/c2",
+  "baseline": "e30753e6d1423cb9598368103632b0d37a4ac687",
+  "question": "Can a deliberately restricted C/Rust source importer and LLMLang-mediated emitter preserve serialized resource lifecycle effects, including cleanup on failure, in two directional loops?",
+  "scope": "Exactly one fixed-width lifecycle entry and one fixed provider import. Accept only the two declared read-mode literals and an ordinary entry identifier. Effects run through the maintained one-slot C provider.",
+  "routes": ["C -> term -> LLMLang -> Rust -> term -> C", "Rust -> term -> LLMLang -> C -> term -> Rust"],
+  "cases": "All owners and same/different recipients, out-of-range owner/peer/payload, normal or wrong-owner read, invalid mode, and a busy slot with distinct preexisting payload.",
+  "timing": {"rounds": 5, "busy_dispatch_calls": 40000, "complete_lifecycles": 4096, "optimization": "O2 C/Rust, O3 ordinary LLMLang"},
+  "checks": [
+    "Freeze source and provider identities. Bidirectionally admit originals, reimport generated target and returned source, and compile all admitted programs including an ordinary MCP LLMLang middle.",
+    "Compare exact return word, ordered provider requests, status and live slot after every call against an independent transition model.",
+    "Refuse malformed or out-of-shape sources, wrong provenance and modified cleanup. Execute a same-result omission demonstrating the resource leak.",
+    "Separate repeated busy-path dispatch from lifecycle timing and preserve samples, clock, denominators, artifacts and limits."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "RT-38-X64-PC99-TIMER-IRQ-01",
+  "registry": "x64-m1-machine-model",
+  "baseline": "913e03e8319d1ef79e4f023215262eeb292a365b",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "question": "Does the ordinary stock PC99 local APIC timer enter the exact linked X64 timer IRQ path from the pinned inert user loop, and does the linked IRETQ restore the interrupted user state?",
+  "scope": "Both exact single-core Bochs images (upstream-default and fastpath-disabled) with the unchanged GRUB media kernels and inert user probe. Read-only debugger breakpoints, bounded stepping and frame/descriptor reads. No injected interrupts, guest writes, changed kernel, hardware or timing claims.",
+  "criteria": {
+    "C1": {
+      "test": "Bind the archived profiles and media, derive the timer vector from pinned upstream sources, verify its linked entry and return bytes with independent ELF load slicing, then match the live IDT gate.",
+      "falsifier": "Any artifact identity mismatch, a different vector target, noninterrupt gate, invalid gate bytes, or disassembly/load-byte mismatch."
+    },
+    "C2": {
+      "test": "Observe ordinary IRQ entry after the inert user marker, the hardware frame and linked C dispatch, a timerTick visit and IRETQ with architectural return to the user loop.",
+      "falsifier": "Missing timer delivery/dispatcher, wrong vector or stack layout, user/kernel context or privilege mismatch, failure to return, or different saved versus resumed RIP, stack or flags."
+    },
+    "C3": {
+      "test": "Observe an initial bounded stepping interval with no timer dispatch, and reject offline mutations of the IDT target, dispatch vector and raw return frame.",
+      "falsifier": "The pre-delivery interval enters ring zero unexpectedly, an altered required observation passes, or the positive readout cannot identify the ordered transition."
+    }
+  },
+  "boundary": "Ordinary externally timed delivery in one pinned emulator and a single inert user thread. No proof of scheduler policy, APIC timing, nested IRQs, all exceptions or physical machine behavior."
+}

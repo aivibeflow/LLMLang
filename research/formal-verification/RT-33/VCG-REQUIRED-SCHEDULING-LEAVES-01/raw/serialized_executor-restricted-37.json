@@ -1,0 +1,177 @@
+{
+  "arm": "restricted",
+  "baseline": "010724e976153ef454fc5ba687a252983eac7222",
+  "case": "serialized_executor",
+  "managed_exec_attempts": {
+    "boogie": 0,
+    "dotnet": 0,
+    "java": 0,
+    "why3": 0
+  },
+  "observed": {
+    "authoring": [
+      {
+        "error": null,
+        "function_operations_sha256": "576a9eded97cd63ff2848bc436a9b0cab55af118ef72f908d1bc5bf6d320d64c",
+        "functions": 142,
+        "label": "1.2"
+      },
+      {
+        "error": null,
+        "function_operations_sha256": "d4980faa79301283587b846cb4451f7cb49297617156ddb5c2d7064e91449eeb",
+        "functions": 7,
+        "label": "serialized-executor"
+      }
+    ],
+    "build_calls": [
+      {
+        "artifact": true,
+        "error": null,
+        "optimize": false,
+        "verification_status": "unchecked"
+      },
+      {
+        "artifact": true,
+        "error": null,
+        "optimize": true,
+        "verification_status": "unchecked"
+      }
+    ],
+    "native_runs": [
+      {
+        "build_call": 0,
+        "exit": 0,
+        "fixture": null
+      },
+      {
+        "build_call": 1,
+        "exit": 0,
+        "fixture": null
+      }
+    ],
+    "proof_calls": [
+      {
+        "direct_z3_checks": 0,
+        "error": null,
+        "failure_kinds": [],
+        "method": "commit_workspace",
+        "primitive_boundaries": [],
+        "published": true,
+        "status": null
+      },
+      {
+        "direct_z3_checks": 0,
+        "error": null,
+        "failure_kinds": [],
+        "method": "verify_workspace",
+        "primitive_boundaries": [
+          [
+            "builtin__atomic_compare_exchange_i64",
+            "ASSUMED",
+            2
+          ],
+          [
+            "builtin__atomic_exchange_i64",
+            "ASSUMED",
+            2
+          ],
+          [
+            "builtin__atomic_load_i64",
+            "ASSUMED",
+            1
+          ],
+          [
+            "builtin__atomic_new_i64",
+            "ASSUMED",
+            1
+          ],
+          [
+            "builtin__syscall",
+            "ASSUMED",
+            1
+          ],
+          [
+            "builtin__task_cancel",
+            "ASSUMED",
+            1
+          ],
+          [
+            "builtin__task_cancel_new",
+            "ASSUMED",
+            1
+          ],
+          [
+            "builtin__task_completion",
+            "ASSUMED",
+            1
+          ],
+          [
+            "builtin__task_completion_is_ready",
+            "ASSUMED",
+            1
+          ],
+          [
+            "builtin__task_completion_wait",
+            "ASSUMED",
+            1
+          ],
+          [
+            "builtin__task_run_cancellable_pair_i64",
+            "ASSUMED",
+            1
+          ],
+          [
+            "builtin__task_sleep_for",
+            "ASSUMED",
+            1
+          ],
+          [
+            "unsafe_source",
+            "ASSUMED",
+            3
+          ]
+        ],
+        "published": false,
+        "status": "ASSUMPTIONS_RECORDED"
+      },
+      {
+        "direct_z3_checks": 0,
+        "error": null,
+        "failure_kinds": [],
+        "method": "commit_workspace",
+        "primitive_boundaries": [],
+        "published": true,
+        "status": null
+      }
+    ],
+    "scenario": {
+      "state": "passed"
+    }
+  },
+  "pins": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "strace": "69f88291a4e47f258b8e32b089c919a247509f063ef3d6afe5389939051102b3",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "required_selector": {
+    "check_blocking_offload": 2623,
+    "check_coroutine_cleanup_blocking": 2622,
+    "check_coroutine_host_blocking": 2621,
+    "check_local_semaphore": 2632,
+    "check_local_tasks": 2629,
+    "check_pinned_fiber": 2638,
+    "check_pinned_heavy_loop": 2641,
+    "check_serialized_executor": 2635,
+    "check_stackless_handoff": 2626
+  },
+  "seen_native_tools": [
+    "cc",
+    "ld",
+    "llmlang-server",
+    "objcopy",
+    "rustc"
+  ]
+}

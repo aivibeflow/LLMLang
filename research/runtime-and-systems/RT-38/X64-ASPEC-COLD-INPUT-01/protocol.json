@@ -1,0 +1,24 @@
+{
+  "study": "x64-m0-upstream-refinement",
+  "criterion": "c3",
+  "experiment": "X64-ASPEC-COLD-INPUT-01",
+  "baseline": "61966419d6d19a4ebca4a84beba93a5bbebcffd9",
+  "sources": {
+    "l4v": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+    "seL4": "62e345c240a15671484530b4e6e069ce266c28d7"
+  },
+  "command": ["make", "-C", "spec", "L4V_ARCH=X64", "ASpec-files", "design-spec"],
+  "question": "Can two entirely fresh exact release sibling checkouts prepare the same named X64 ASpec inputs with only the ordinary upstream targets before any prover runs?",
+  "checks": [
+    "Verify the exact upstream Make prerequisite and perform a guarded dry run of ASpec-files on each new sibling workload. Keep an executable refusal guard for any Isabelle process lookup, and require it was never invoked by any preparation step.",
+    "Compare the complete ExecSpec manifest with both fresh ASpec preparation runs, independently derive and inventory the exact ASpec ROOT document and directly declared theory roster and the transitive TeX gitrev read from pinned source, and check each tracked member against an exact Git object and an independently enumerated checkout.",
+    "Capture raw generated VERSION.tex, git-root.tex and gitrev.tex bytes and explain root-path dependencies. Independently check their exact release-file, path and Git revision provenance. Treat only the prior allowed generated Kernel_Config comment and the identified root locator as path-normalized observations.",
+    "Measure stock local wall/child CPU, peak child RSS and generated input bytes in two sequential fresh checkouts. Preserve separate raw receipts and a repeatable read-only comparator."
+  ],
+  "falsifiers": [
+    "Wrong pinned revision, dirty start, stale input, unexpected Isabelle invocation, target alters tracked files, or exact baseline design digests or configuration differ.",
+    "Any declared ASpec document or direct theory is absent, different from its exact source tree, selects another architecture, or silently loses the indirect revision read.",
+    "A root-sensitive payload is claimed byte-identical across distinct checkout paths or a scope or resource observation is carried over to actual Isabelle proof replay."
+  ],
+  "limits": "Local input generation and lexical/pinned-file qualification only. No Isabelle theorem or PDF document execution, hosted workflow, new packages, C proof, live kernel behavior, or automatic criterion completion."
+}

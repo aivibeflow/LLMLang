@@ -1,0 +1,434 @@
+{
+  "37": {
+    "gate": "VerificationFailed",
+    "proof": {
+      "checks": [
+        {
+          "obligation": {
+            "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+            "kind": "public_refinement",
+            "obligation_hash": "36ac7165eaa13e97b8fe2bb6da750081be389519c2538b487c5e21188d3e57ef",
+            "public_contract_hash": "a49d9904c42c12818f12cf5898b0da1a5d26beb16a4b06e16268950d9b9b1ed6",
+            "verification_context_hash": "78b68dffa510505b08813d6b5849289f0cc6b8e8beb335e4bb187305d4a950d4"
+          },
+          "status": "UNSUPPORTED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+            "kind": "body_conformance",
+            "obligation_hash": "56cc94263902dbb31d27546e1fec0686e2529edf1091d592b962658f4a538b4d",
+            "verification_context_hash": "0d8f87c2f240d35bf7b92ed41dadac2e3a1a27648aa632492d2a181e8f479ab8"
+          },
+          "status": "UNSUPPORTED"
+        }
+      ],
+      "failures": [],
+      "ok": false,
+      "report": {
+        "checks": [],
+        "no_behavioral_obligations": [],
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+                "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "7a589714f45ddbdfcf16f1128f0f227b44808d81bfa529c3452c696cf5c7b113",
+                "verification_context_hash": "6d84fcd7582678d512b4017603f58d50c36c6b9f190c18412887f672c432554d"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__atomic_store_i64",
+            "primitive_contract": {
+              "arithmetic_wraps": false,
+              "failure_orders": null,
+              "modification": "always",
+              "operand_type": "I64",
+              "operation": "store",
+              "orders": [
+                "relaxed",
+                "release",
+                "seq_cst"
+              ],
+              "profile": "llmlang.adr-052.bounded.v1",
+              "result": "unit",
+              "storage": "naturally aligned native cell constructed by LLMLang",
+              "width_bits": 64
+            },
+            "primitive_contract_hash": "sha256:07608600fd82f6650fb9d662f72abadd8791e4f2084d497873b2c592c5adc9bb",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "cb2115045ccd696fc836b4c9c6d703517a943e4bbd6e506ac322a8649f804141",
+                "verification_context_hash": "47f5a8ea5ab8a1f278b207e881e91b5ec2f11beaceb21e9484f89f6e866d564b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__atomic_new_i64",
+            "primitive_contract": {
+              "arithmetic_wraps": false,
+              "failure_orders": null,
+              "modification": "initialize",
+              "operand_type": "I64",
+              "operation": "initialize",
+              "orders": [],
+              "profile": "llmlang.adr-052.bounded.v1",
+              "result": "owned_cell",
+              "storage": "naturally aligned native cell constructed by LLMLang",
+              "width_bits": 64
+            },
+            "primitive_contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "b366c8d12f0ad8a3034ccb36498e7b45e29fd511096e52fac37130527f9f9174",
+                "verification_context_hash": "ca44cb565b30970871d917a4d2e7ee0f471a55507d4f21860fb4fccf22212b07"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__thread_run_scoped_i64",
+            "primitive_contract": {
+              "backend": "Rust standard library and host POSIX runtime",
+              "blocks_current_thread": true,
+              "operation": "publish_borrowed_entry_and_join_before_scope_exit",
+              "profile": "llmlang.hosted-linux-thread/v1"
+            },
+            "primitive_contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "f56308a08d4c0c1620cb59e8ad020d3b935067928e6e58a959484e9adce9f701",
+                "verification_context_hash": "8b3b375888f2ed24ec2d74c015250797760f65c2f6d3f46830564e44dfe66708"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__atomic_load_i64",
+            "primitive_contract": {
+              "arithmetic_wraps": false,
+              "failure_orders": null,
+              "modification": "none",
+              "operand_type": "I64",
+              "operation": "load",
+              "orders": [
+                "relaxed",
+                "acquire",
+                "seq_cst"
+              ],
+              "profile": "llmlang.adr-052.bounded.v1",
+              "result": "observed_value",
+              "storage": "naturally aligned native cell constructed by LLMLang",
+              "width_bits": 64
+            },
+            "primitive_contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "a49d9904c42c12818f12cf5898b0da1a5d26beb16a4b06e16268950d9b9b1ed6",
+            "implementation_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+            "kind": "body_conformance",
+            "primitive_implementation_hashes": [
+              "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+              "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+              "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+              "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df"
+            ],
+            "reason": "the verifier has no applicable model for the reachable native primitives"
+          },
+          {
+            "contract_hash": "a49d9904c42c12818f12cf5898b0da1a5d26beb16a4b06e16268950d9b9b1ed6",
+            "implementation_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+            "interface_hash": "1a56791ef30fc2ad71c2824c0a465919b4d721a2ac64a27f3d0f0816dd8426ff",
+            "kind": "public_refinement",
+            "primitive_implementation_hashes": [
+              "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+              "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+              "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+              "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df"
+            ],
+            "reason": "the verifier has no applicable model for the reachable native primitives"
+          }
+        ]
+      }
+    },
+    "subject": {
+      "canonicalBody": "{\n    let flag = builtin::atomic_new_i64(0i64);\n    let payload = builtin::atomic_new_i64(0i64);\n    let acknowledged = builtin::atomic_new_i64(0i64);\n    match builtin::thread_run_scoped_i64(\n        || {\n            while builtin::atomic_load_i64(&flag, Acquire) == 0i64 {}\n            let seen_flag = 1i64;\n            let value = builtin::atomic_load_i64(&payload, Relaxed);\n            builtin::atomic_store_i64(&acknowledged, 1i64, Release);\n            seen_flag * 2i64 + value\n        },\n        || {\n            builtin::atomic_store_i64(&payload, 1i64, Relaxed);\n            builtin::atomic_store_i64(&flag, 1i64, Release);\n        },\n    ) {\n        Ok(value) => value,\n        Err(_) => -1i64,\n    }\n}",
+      "contract": "a49d9904c42c12818f12cf5898b0da1a5d26beb16a4b06e16268950d9b9b1ed6",
+      "implementation": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+      "interface": "1a56791ef30fc2ad71c2824c0a465919b4d721a2ac64a27f3d0f0816dd8426ff",
+      "rules": [
+        [
+          "ensures",
+          "result == 3"
+        ]
+      ]
+    }
+  },
+  "91": {
+    "gate": "VerificationFailed",
+    "proof": {
+      "checks": [
+        {
+          "obligation": {
+            "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+            "kind": "public_refinement",
+            "obligation_hash": "49fb923b6b1049d36b5da30275c20b6ed13fc5b3f2d0af1bd76823da642a6420",
+            "public_contract_hash": "a49d9904c42c12818f12cf5898b0da1a5d26beb16a4b06e16268950d9b9b1ed6",
+            "verification_context_hash": "ce9fa1a2f07b447bc5728c011bae05d39b051d89b7ee38fc08af130a3c2e2dcc"
+          },
+          "status": "UNSUPPORTED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+            "kind": "body_conformance",
+            "obligation_hash": "8f7f2cd629eeb437ea8c075c73bc1b421684375f36af06345d731045d04eaf81",
+            "verification_context_hash": "102f0542d3a6430770ae171f46500c50768f3fc202cc5f4d0eb1c23872620734"
+          },
+          "status": "UNSUPPORTED"
+        }
+      ],
+      "failures": [],
+      "ok": false,
+      "report": {
+        "checks": [],
+        "no_behavioral_obligations": [],
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+                "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "7a589714f45ddbdfcf16f1128f0f227b44808d81bfa529c3452c696cf5c7b113",
+                "verification_context_hash": "6d84fcd7582678d512b4017603f58d50c36c6b9f190c18412887f672c432554d"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__atomic_store_i64",
+            "primitive_contract": {
+              "arithmetic_wraps": false,
+              "failure_orders": null,
+              "modification": "always",
+              "operand_type": "I64",
+              "operation": "store",
+              "orders": [
+                "relaxed",
+                "release",
+                "seq_cst"
+              ],
+              "profile": "llmlang.adr-052.bounded.v1",
+              "result": "unit",
+              "storage": "naturally aligned native cell constructed by LLMLang",
+              "width_bits": 64
+            },
+            "primitive_contract_hash": "sha256:07608600fd82f6650fb9d662f72abadd8791e4f2084d497873b2c592c5adc9bb",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+                "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "cb2115045ccd696fc836b4c9c6d703517a943e4bbd6e506ac322a8649f804141",
+                "verification_context_hash": "47f5a8ea5ab8a1f278b207e881e91b5ec2f11beaceb21e9484f89f6e866d564b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__atomic_new_i64",
+            "primitive_contract": {
+              "arithmetic_wraps": false,
+              "failure_orders": null,
+              "modification": "initialize",
+              "operand_type": "I64",
+              "operation": "initialize",
+              "orders": [],
+              "profile": "llmlang.adr-052.bounded.v1",
+              "result": "owned_cell",
+              "storage": "naturally aligned native cell constructed by LLMLang",
+              "width_bits": 64
+            },
+            "primitive_contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+                "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "b366c8d12f0ad8a3034ccb36498e7b45e29fd511096e52fac37130527f9f9174",
+                "verification_context_hash": "ca44cb565b30970871d917a4d2e7ee0f471a55507d4f21860fb4fccf22212b07"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__thread_run_scoped_i64",
+            "primitive_contract": {
+              "backend": "Rust standard library and host POSIX runtime",
+              "blocks_current_thread": true,
+              "operation": "publish_borrowed_entry_and_join_before_scope_exit",
+              "profile": "llmlang.hosted-linux-thread/v1"
+            },
+            "primitive_contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+                "caller_impl_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "f56308a08d4c0c1620cb59e8ad020d3b935067928e6e58a959484e9adce9f701",
+                "verification_context_hash": "8b3b375888f2ed24ec2d74c015250797760f65c2f6d3f46830564e44dfe66708"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__atomic_load_i64",
+            "primitive_contract": {
+              "arithmetic_wraps": false,
+              "failure_orders": null,
+              "modification": "none",
+              "operand_type": "I64",
+              "operation": "load",
+              "orders": [
+                "relaxed",
+                "acquire",
+                "seq_cst"
+              ],
+              "profile": "llmlang.adr-052.bounded.v1",
+              "result": "observed_value",
+              "storage": "naturally aligned native cell constructed by LLMLang",
+              "width_bits": 64
+            },
+            "primitive_contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "status": "UNSUPPORTED",
+        "unsupported": [
+          {
+            "contract_hash": "a49d9904c42c12818f12cf5898b0da1a5d26beb16a4b06e16268950d9b9b1ed6",
+            "implementation_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+            "kind": "body_conformance",
+            "primitive_implementation_hashes": [
+              "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+              "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+              "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+              "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df"
+            ],
+            "reason": "the verifier has no applicable model for the reachable native primitives"
+          },
+          {
+            "contract_hash": "a49d9904c42c12818f12cf5898b0da1a5d26beb16a4b06e16268950d9b9b1ed6",
+            "implementation_hash": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+            "interface_hash": "1a56791ef30fc2ad71c2824c0a465919b4d721a2ac64a27f3d0f0816dd8426ff",
+            "kind": "public_refinement",
+            "primitive_implementation_hashes": [
+              "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+              "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+              "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+              "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df"
+            ],
+            "reason": "the verifier has no applicable model for the reachable native primitives"
+          }
+        ]
+      }
+    },
+    "subject": {
+      "canonicalBody": "{\n    let flag = builtin::atomic_new_i64(0i64);\n    let payload = builtin::atomic_new_i64(0i64);\n    let acknowledged = builtin::atomic_new_i64(0i64);\n    match builtin::thread_run_scoped_i64(\n        || {\n            while builtin::atomic_load_i64(&flag, Acquire) == 0i64 {}\n            let seen_flag = 1i64;\n            let value = builtin::atomic_load_i64(&payload, Relaxed);\n            builtin::atomic_store_i64(&acknowledged, 1i64, Release);\n            seen_flag * 2i64 + value\n        },\n        || {\n            builtin::atomic_store_i64(&payload, 1i64, Relaxed);\n            builtin::atomic_store_i64(&flag, 1i64, Release);\n        },\n    ) {\n        Ok(value) => value,\n        Err(_) => -1i64,\n    }\n}",
+      "contract": "a49d9904c42c12818f12cf5898b0da1a5d26beb16a4b06e16268950d9b9b1ed6",
+      "implementation": "7d1a608048539ccac2fbc2885aa3f63d47e70dd60d26b416f2f00c9eba03afc2",
+      "interface": "1a56791ef30fc2ad71c2824c0a465919b4d721a2ac64a27f3d0f0816dd8426ff",
+      "rules": [
+        [
+          "ensures",
+          "result == 3"
+        ]
+      ]
+    }
+  }
+}

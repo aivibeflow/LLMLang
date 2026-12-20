@@ -1,0 +1,44 @@
+{
+  "cases": {
+    "explicit-x64-clean": {
+      "architecture": "X64",
+      "cmake_argument": "",
+      "flagged_group_count": 0,
+      "platform": "pc99"
+    },
+    "host-default": {
+      "architecture": "ARM",
+      "cmake_argument": "",
+      "flagged_group_count": 0,
+      "platform": "imx6"
+    },
+    "x64-empty-direct": {
+      "architecture": "X64",
+      "cmake_argument": "",
+      "flagged_group_count": 0,
+      "platform": "pc99"
+    },
+    "x64-empty-quick": {
+      "architecture": "X64",
+      "cmake_argument": "",
+      "flagged_group_count": 3,
+      "platform": "pc99"
+    },
+    "x64-zero-direct": {
+      "architecture": "X64",
+      "cmake_argument": "-DSORRY_BITFIELD_PROOFS=0",
+      "flagged_group_count": 2,
+      "platform": "pc99"
+    },
+    "x64-zero-quick": {
+      "architecture": "X64",
+      "cmake_argument": "",
+      "flagged_group_count": 3,
+      "platform": "pc99"
+    }
+  },
+  "checked_sessions": 0,
+  "identical_selected_test_names": 16,
+  "source_proof_conditions": 8,
+  "unavailable_preference_queries": 6
+}

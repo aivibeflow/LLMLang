@@ -1,0 +1,69 @@
+import Std
+
+def acqBase := @ACQ@
+def releaseBase := @RELEASE@
+def failedMarker := @FAILED@
+def fineMarker := @FINE@
+def innerMarker := @INNER@
+def outerMarker := @OUTER@
+def referenceIds : List Nat := @REFERENCE_IDS@
+def referenceCutoffs : List (Nat × Nat) := @CUTOFFS@
+def deferredIds : List Nat := @DEFERRED_IDS@
+
+def candidateTrace (deferred : Bool) (count : Fin 4) (failure : Bool) : List Nat :=
+  let transfer := deferred && failure && count.val != 0
+  let cutoff := (referenceCutoffs.find? (fun row => row.1 == count.val)).map Prod.snd
+  let ids := if transfer then deferredIds.take count.val else referenceIds.take (cutoff.getD referenceIds.length)
+  let locals := if transfer then ids.take (count.val - 1) else ids
+  let moved := if transfer then ids.drop (count.val - 1) else []
+  ids.map (acqBase + ·) ++ [if failure then failedMarker else fineMarker] ++
+    locals.reverse.map (releaseBase + ·) ++ [innerMarker] ++ moved.map (releaseBase + ·) ++ [outerMarker]
+
+abbrev State := List Nat × List Nat
+
+def step (state : State) (event : Nat) : Option State :=
+  let (ever, live) := state
+  if acqBase ≤ event && event < acqBase + 3 then
+    let owner := event - acqBase
+    if ever.contains owner then none else some (owner :: ever, owner :: live)
+  else if releaseBase ≤ event && event < releaseBase + 3 then
+    let owner := event - releaseBase
+    if live.contains owner then some (ever, live.filter (· != owner)) else none
+  else some state
+
+def ownsO1 (events : List Nat) : Bool :=
+  match events.foldlM step (([], []) : State) with
+  | none => false
+  | some (_, live) => live.isEmpty
+
+def atInner (deferred : Bool) (count : Fin 4) (failure : Bool) : Bool :=
+  ownsO1 ((candidateTrace deferred count failure).takeWhile (· != innerMarker))
+
+structure Capture where
+  deferred : Bool
+  count : Fin 4
+  failure : Bool
+  events : List Nat
+
+def captures : List Capture := [
+@CAPTURES@
+]
+
+theorem exactArchivedTraces :
+    captures.all (fun row => row.events == candidateTrace row.deferred row.count row.failure) = true := by decide
+
+theorem noReferenceLossAtInner : ∀ (count : Fin 4) (failure : Bool), atInner false count failure = true := by
+  decide
+
+theorem exactDeferredFailures : ∀ (count : Fin 4) (failure : Bool),
+    atInner true count failure = (!(failure && count.val != 0)) := by
+  decide
+
+theorem outerConservation : ∀ (deferred : Bool) (count : Fin 4) (failure : Bool),
+    ownsO1 (candidateTrace deferred count failure) = true := by
+  decide
+
+#print axioms exactArchivedTraces
+#print axioms noReferenceLossAtInner
+#print axioms exactDeferredFailures
+#print axioms outerConservation

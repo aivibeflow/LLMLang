@@ -1,0 +1,127 @@
+{
+  "checked_files": 1010,
+  "classification": "observed issue and retirement, no direct TLB-entry observations",
+  "pin": "e74323c3d7ea385937b599436bc3249ab0d704d5",
+  "predecessors": {
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/evidence.json": "83a3748eccf0c960eabfdc6f808c88cdfb162e4f7ea4f108c24f14d4a137dd65",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b"
+  },
+  "profiles": {
+    "fastpath-disabled": {
+      "map_kernel_window_invpcid": {
+        "after_one_instruction": {
+          "rdx": 2,
+          "rip": 18446744071563166937,
+          "rsp": 18446744071572641352
+        },
+        "before": {
+          "cr0": 3758096401,
+          "cr3": 1077248,
+          "cr4": 196640,
+          "cs": 8,
+          "efer": 1281,
+          "rdx": 2,
+          "rip": 18446744071563166931,
+          "rsp": 18446744071572641352
+        },
+        "descriptor_dwords": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "instruction_bytes": "660f38821424",
+        "record_mutation_controls": {
+          "changed-descriptor-word": "refused",
+          "wrong-invalidation-type": "refused",
+          "wrong-retired-rip": "refused"
+        },
+        "user": {
+          "cr3": 251662337,
+          "cr4": 1507872,
+          "cs": 43,
+          "r15": 5497854235271969081,
+          "rip": 4194314
+        }
+      },
+      "media": {
+        "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      }
+    },
+    "upstream-default": {
+      "map_kernel_window_invpcid": {
+        "after_one_instruction": {
+          "rdx": 2,
+          "rip": 18446744071563166937,
+          "rsp": 18446744071572641352
+        },
+        "before": {
+          "cr0": 3758096401,
+          "cr3": 1077248,
+          "cr4": 196640,
+          "cs": 8,
+          "efer": 1281,
+          "rdx": 2,
+          "rip": 18446744071563166931,
+          "rsp": 18446744071572641352
+        },
+        "descriptor_dwords": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "instruction_bytes": "660f38821424",
+        "record_mutation_controls": {
+          "changed-descriptor-word": "refused",
+          "wrong-invalidation-type": "refused",
+          "wrong-retired-rip": "refused"
+        },
+        "user": {
+          "cr3": 251662337,
+          "cr4": 1507872,
+          "cs": 43,
+          "r15": 5497854235271969081,
+          "rip": 4194314
+        }
+      },
+      "media": {
+        "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "source_binding": {
+    "include/arch/x86/arch/64/mode/machine.h": "76ebbc81f258e6357bb7a31d98a53e9d92fdd5ac991f8e5c02fe2c0068576bd5",
+    "src/arch/x86/64/kernel/vspace.c": "3c0f6841ed5594cbe81a0be5a218ad8115b8f3831534244cc6447b74c9986792"
+  },
+  "tool_sha256": {
+    "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+    "bios": "a40f2454f2a09374425482b09bf01c8e87aeedc48ee443c67e9f89d882201f27",
+    "emulator": "07fc8c4bee6efb24d690302db0f07159ad5a153c88bca64bb9345a4263ceb5aa",
+    "genisoimage": "48dd2cf116561683a4a4a32c51570590fc79bcc6bcce6fc806a3c3ee4f3b8118",
+    "grub-mkimage": "ba597ec7096d34e46ca32b32d0d3d8e5658ea40dd7fd55f4711ff70d822b94db",
+    "isoinfo": "ce35bed9feab3bad259030bea92a2b08c321782452a0a324d795e9ad068e3f99",
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "pty": "f8a06924c5f5ef0047609e0a1b4f69543a96ce03709932f94f65a5debcfa9760",
+    "vga": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+  }
+}

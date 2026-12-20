@@ -1,0 +1,25 @@
+{
+  "actionlint": {
+    "archive_bytes": 2353908,
+    "archive_sha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
+    "linux_amd64_release_asset": 384924896,
+    "version": "1.7.12"
+  },
+  "github_docs": {
+    "files": {
+      "content/actions/how-tos/manage-workflow-runs/manually-run-a-workflow.md": "e1d4787f8deacf9c2d4ede92129b606bb3ef9236",
+      "data/features/actions-paths-filter-limit.yml": "dfdd88066b03ac27435486a375b1802052d8e6fd",
+      "data/reusables/actions/workflows/triggering-a-workflow-paths5.md": "8f5768e75b2591a0f5edee07b07e263999e50f57"
+    },
+    "manual_dispatch_needs_default_branch": true,
+    "public_path_filter_first_files": 3000,
+    "revision": "92b5c4d58ad626ce9babb7aef4e37f687f76f1ca"
+  },
+  "llmlang_pr_1090_before_opt_in": {
+    "base": "6cde2554e638bd9cd9027eb991c2488b218580ee",
+    "changed_files": 4558,
+    "commits": 408,
+    "head": "baec4d49a0e241d896e93f73ed8f31bf38046674",
+    "workflow_present_at_base": false
+  }
+}

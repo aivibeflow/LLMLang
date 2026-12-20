@@ -1,0 +1,1283 @@
+{
+  "applicability_recheck": {
+    "checkpoint": "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e",
+    "unchanged_paths": [
+      "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+      "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+      "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceQueryEnvelope.lean",
+      "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosProgramBridge.lean",
+      "draft/adr/014-git-semantic-merge.md",
+      "draft/adr/017-mcp-agent-object-format.md"
+    ]
+  },
+  "architecture_timeline": {
+    "ADR-014_timeline": [
+      [
+        "f796e3c5e13783924367f4662848ca0a69a36182",
+        "Proposed"
+      ],
+      [
+        "7bfb1d878fafc70600222c45443b1b8ebe990eb0",
+        "Accepted"
+      ],
+      [
+        "a8e39b3b93aea8b4dde7aded2c316946b741ad01",
+        "Accepted"
+      ]
+    ],
+    "ADR-017_scope": "agent-facing MCP SPG-object exchange"
+  },
+  "checkpoint": "a8e39b3b93aea8b4dde7aded2c316946b741ad01",
+  "historical_process_adapter_replay": {
+    "fresh_tests_passed": 15,
+    "historical_source_snapshot": "2c7f3d1035a86fe10d90c038adc71775db5549fa",
+    "original_execution_identity_verified": false,
+    "proof_runtime_executed": false
+  },
+  "inputs": {
+    "2c7f3d1035a86fe10d90c038adc71775db5549fa:research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/logos_runner.py": {
+      "blob": "c51eedb5c09ccea289ceff26e3d5112a9e2907cd",
+      "bytes": 8079,
+      "sha256": "b5abc0103faa71254999b413b8e1e0a7a428a8ddb1224c21c9043390a3bcbc99"
+    },
+    "2c7f3d1035a86fe10d90c038adc71775db5549fa:research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_logos_runner.py": {
+      "blob": "828add8b53b63bb4bd6d5554a7a70bfadc73813a",
+      "bytes": 5405,
+      "sha256": "d3abdaf6db773b29ef46ef62ddd30fb99076e92dc4f3ac60523fecd6ef1f2041"
+    },
+    "7bfb1d878fafc70600222c45443b1b8ebe990eb0:draft/adr/014-git-semantic-merge.md": {
+      "blob": "94b968a104567890b469e0632d3265273c7e1aff",
+      "bytes": 9239,
+      "sha256": "29e2c608eb825be62dbc834fb247a6b422e7a88d6bbec5e4ee29c8457a660334"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:PLAN.md": {
+      "blob": "03b714130155daa89828da844adf3a4768d3d076",
+      "bytes": 279575,
+      "sha256": "ce3f339fdba04ff5f5ab162e1e5fc759e65bccc09ee0380f1dc4b140c7826cb7"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:draft/adr/014-git-semantic-merge.md": {
+      "blob": "bfa39a8be0d5ec7f710c2574a55bfe2a1fed2a9c",
+      "bytes": 9429,
+      "sha256": "4530a402d0f3e2a56d7a634e8e446c64f47976c3b99fbf5c7f5aaf7fe50e3e50"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:draft/adr/017-mcp-agent-object-format.md": {
+      "blob": "dc1babe0ff8445907f840fdac741c3713188a46f",
+      "bytes": 3223,
+      "sha256": "b87189b7bc629bffc0d5d21f816cd85e0ff6ca6d5e5e8539000bed6b5bdc21bd"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/DAFNY-TRANSFER-ANALYSIS.md": {
+      "blob": "7371ea2faddc2a95a4376e5749debd205d1c8565",
+      "bytes": 17892,
+      "sha256": "0b9a0604710066eca60d43f0af9b1c48530833ce5be65c831135faf1c05df548"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosProgramBridge.lean": {
+      "blob": "a7fa8c9da7c32cfb1c7c256fa778fa7d3a8ee7c1",
+      "bytes": 7005,
+      "sha256": "d658e49adcbb91f0d78e581f938a5c3668035af2ab81f886d78d4d5a346f3855"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md": {
+      "blob": "bbbccea7583dd461ef11ab112f6ac13b155d1261",
+      "bytes": 4144,
+      "sha256": "161ecf667cb4658496d09dd6a4b6f705400713e0bd6db5325eb32f45daa6d5d2"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceQueryEnvelope.lean": {
+      "blob": "c28ea87b53e7edcef9d096da425e6b89e1d9df87",
+      "bytes": 11728,
+      "sha256": "d653ca79036f856c75f4e5f58ccfd0780f1962c1dd5c39b2b1519156ff8cd032"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/evidence/logos-program-bridge/axioms.txt": {
+      "blob": "2fe6ef1ab89ea043121a05cd51d90ae6777ffb7e",
+      "bytes": 124,
+      "sha256": "a36488dae2dc99ab6716b8ed6c20c69497c50c7bb868b228e17ce69b09874c1e"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/evidence/typed-json/axioms.txt": {
+      "blob": "6e7553470788f42280582a0ccca7f188fa91fc7b",
+      "bytes": 234,
+      "sha256": "71f35574fb8463cf281f3530fc891ada62fd4da7f55dc15eac6aeb6b88b19145"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/evidence/typed-json/envelopes.jsonl": {
+      "blob": "72c76ddfcc6c75500c9e154e41d4e0ef0d8aacb7",
+      "bytes": 5624,
+      "sha256": "157270e520299085bd47f4bad8237e429a5cb0fd4e11e66cfaaf81d8e1ed1088"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/README.md": {
+      "blob": "9d5ae47cec233105732191da4579280cc50a0cc2",
+      "bytes": 67555,
+      "sha256": "481ef903bda495c0976507f0b025eb9f2815cfab058d4c570d3b53b21624fe3a"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-133-GENERATED-RUST-OWNED-RESULTS.md": {
+      "blob": "88e724c8163377aa39bcb7e92757a1dc90f0d26d",
+      "bytes": 4998,
+      "sha256": "aa9c0335766a4682782bb4f14e2af6bf7e59b6f3a5070299d13b1b97570b90f6"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md": {
+      "blob": "4a018f63a8fa8765dada9bd9679f3e6eb5b7264c",
+      "bytes": 13113,
+      "sha256": "f364ac3a6b611dbef5c10dc29e577c3bf63088a31ec2cc56868d4dca6ea7bd20"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md": {
+      "blob": "1a88bc2b93f0515f79b2eb49ba52107ab4d45f6e",
+      "bytes": 6207,
+      "sha256": "22c643ec382fb8ed28482d20f97f8a71298912e6ca151dd21790a6ada8e75128"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md": {
+      "blob": "580cb2a73939894291557b2597ae5432cdd90541",
+      "bytes": 25554,
+      "sha256": "489ed6ba68d12aae64f8a584bc692e4dbb6b48de9a435c83ab7eaad214524eac"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md": {
+      "blob": "5923fa711b1ecf43491cdd56d71c663796067b5b",
+      "bytes": 15587,
+      "sha256": "daf4332368d6d20b67dfe13487d2eef7abc26a3aa8ed7b86102a0e9f44c53cfb"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md": {
+      "blob": "a1951d9780013863649194768fe878108ab2853e",
+      "bytes": 13329,
+      "sha256": "47a36c38411f65432b83e2aa036d336676f8317ec465f59d1692675578f471f7"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md": {
+      "blob": "b2ddc72dfedb36c2519a0344b0c720b0e3c9feae",
+      "bytes": 13517,
+      "sha256": "e5f430a168b76fad77a314fe53fbfbdc343b5a92a56b5c6ead93cdfe188f7e7d"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md": {
+      "blob": "53f6978365ddbb036e7fc06e1a5b57d86d56f850",
+      "bytes": 10772,
+      "sha256": "ef6885fc00e0f1b9517d228ccf3f5a28f9c9514326072d8106502aa5b004d975"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md": {
+      "blob": "66ef0bace5a82589a67174fa2b4c479c4ceb6b83",
+      "bytes": 38086,
+      "sha256": "1830ec40a8851e40f85573b7c218e5d979452adb6341ffe4b7ad68351735535c"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-07/RT-07-LOGOS-PROGRAM-ASSUMPTIONS-2026-11-24.md": {
+      "blob": "45fc2d054ea75f1c3718444fbf999691b498133b",
+      "bytes": 4534,
+      "sha256": "bf112363bad02744e0cf84a585c4d24b7be9d0dcdfb2e853f14ddd6720ecb36b"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-07/RT-07-TYPED-JSON-CORRESPONDENCE.md": {
+      "blob": "8a6ef1a24a80a01a285813a834cc71cf6bd2e1d9",
+      "bytes": 5290,
+      "sha256": "a5f3b32fb2e645dd9ab508e2197b74c9ec68fe4a0c32092a0d6c9f4e51ad7e1a"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-32/RT-32-LEAN-ARTIFACT-REPLAY-2026-11-25.md": {
+      "blob": "19c79eb24b46d7395137114971b6c0c3be7f9dd5",
+      "bytes": 4305,
+      "sha256": "08bc1bc7e94de1a886b6781261d3b652be5676586c481cb2eafad83c300b3213"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md": {
+      "blob": "88385c93f41c2078a490a5244772e7e5a3549c72",
+      "bytes": 5605,
+      "sha256": "dcc34a1bf49205468862510317386cf72e8bfcef60b2b1d1b8ac9451c901d7a9"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md": {
+      "blob": "230796971d837a27332311a98de08c06fe5f7c76",
+      "bytes": 7633,
+      "sha256": "119c8c9ceda035e938233885dff32525e3d15438066b80416175ae21ae952b97"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-33/RT-33-SMT-ARTIFACT-REPLAY-2026-11-25.md": {
+      "blob": "69527653fb2cb2599d8552419c65b1097fa08169",
+      "bytes": 4638,
+      "sha256": "7a96d2d389de327ee2fc277c82b90153793d62fa40829e5505d87ab0a0b14542"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-33/RT-33-TYPED-PROOF-KEYS-2026-11-25.md": {
+      "blob": "04bbd1a91c84662bc6681f1cadf1e3d281cd6381",
+      "bytes": 4677,
+      "sha256": "4fdc242a19bd94d6d57e2441a0c0053091b0d5bb7c93f512537eb409a00df263"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md": {
+      "blob": "d26af35f97838575d12add57904f4d233f92739d",
+      "bytes": 22871,
+      "sha256": "52b02c7acbde177feb851987789506edc0ad85d99db0ae6460aeeb52d0859f82"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md": {
+      "blob": "22ab8ee41f16d0b996033d0bde140f46910bd3ff",
+      "bytes": 35172,
+      "sha256": "0cee77a7ca3736580d4a92376d59e2a39f55d2e020fbd6d9ced6b357dd8c71c4"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/language-design/RT-03/RESEARCH-SCENARIO-36-RECURSION-TERMINATION-AND-FUEL.md": {
+      "blob": "840f6ba4f8e9df30478cd0575d798e22bb84cfc9",
+      "bytes": 32698,
+      "sha256": "f762c1520105ba01cc9fe62508cc61882a002ad49a533e9cbb94246af1ac965c"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/quality-audit/2026-11-23-publication-provenance.json": {
+      "blob": "233307407808635e8f4e8be8efe2b332316cc72f",
+      "bytes": 8646,
+      "sha256": "647ddbaeabb7c54e75b447aa79448f77b9f4f332c862daed1402ebcb6f6e58e2"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md": {
+      "blob": "f973caa835ef835fbbe47d16f9387af723c60c3a",
+      "bytes": 115794,
+      "sha256": "a2ad2e57e3b7cda21ee6ece9544f5bb06ac1a3f18dabf79bb2b97e5c6ec8644d"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md": {
+      "blob": "cf8805463df3b8ce8eda519b2c40fe20108ce1c5",
+      "bytes": 10757,
+      "sha256": "8cbfcda8b0253b104c4d87ac81c2401551173bb4972af318548c4e3094f87c08"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md": {
+      "blob": "2399d5efc94dadef1c829b9dce99ea80917898e6",
+      "bytes": 8423,
+      "sha256": "c1431910a635bb9dc6c71d70eb8df799ab1f7f7ee28b7de2dcbc11aa3543408c"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md": {
+      "blob": "17bc5e1db448627c28a20db0c182d9dbc2444912",
+      "bytes": 21302,
+      "sha256": "7530881e19ea75a38e30a56c740ece64426d7d368cfb26b47442f8bd4a59666b"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md": {
+      "blob": "5c478f482f0d6f321d3407fddbe6e9ed85542199",
+      "bytes": 71404,
+      "sha256": "694ceafbcf2ee6b45abcddc1bddce33e4a57d99435c8c9b1e6fa04639b7a27c8"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RESEARCH-TAXONOMY.md": {
+      "blob": "64c3d1e96155fc646c29be05009d2ed05ad01142",
+      "bytes": 109656,
+      "sha256": "de3de4e9934acaa29f1bdffce5285bc652a631d818fc1f181e27f29c936def21"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md": {
+      "blob": "7832aadabb8bb1b325a13f5304408029d6a78be3",
+      "bytes": 13598,
+      "sha256": "2af0ede7b39f7c55a5eacd53474bee9549b23d39eb657c46132344ce1383130c"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-B-02B-4-ORPHAN-AND-TRACEABILITY-AUDIT-2026-11-20.md": {
+      "blob": "95192318192dc7050caee3e573b4418a121216c1",
+      "bytes": 9768,
+      "sha256": "4308f3c8fe594aa042d44ccef1a1f92737ce20b5c6b95a0de59d9520190b61a8"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md": {
+      "blob": "3ec7d5b5acf0c2465316f96e210000d62e5bb2b2",
+      "bytes": 9920,
+      "sha256": "e63fc2d7831d2190f153d19ed432998fe7e9deac1213d26915834e2425ada87f"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-B-03-CROSS-CUTTING-SEMANTIC-CONSISTENCY-AUDIT-2026-11-21.md": {
+      "blob": "6e9192fa2db89a8c248f9c18307982b1225d21ec",
+      "bytes": 20115,
+      "sha256": "280e4a4f0985fdb175b55bfabb19caf09392a50bb238a88cd2000a146f572f7e"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md": {
+      "blob": "08fdb4a0835ff31ac4a22f0cf6f45ba14bf4cd2e",
+      "bytes": 15819,
+      "sha256": "04f0965d910b0b53815101630799fb171b295edbbe8e1a961d95ed815259faa1"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md": {
+      "blob": "2d769a82be6450a5f6b2576c848a178007b96dea",
+      "bytes": 20735,
+      "sha256": "521868cb974eb59ee49b34969a1774856e73026224038838ad22638cd54ea8f3"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md": {
+      "blob": "65a2f50c7dcd09e5905e2e7e211729bc0e93e6a1",
+      "bytes": 34232,
+      "sha256": "51ecb9b1577006daefb953fce015965d84ad2f77124c25122b0d05f60c821e5a"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md": {
+      "blob": "559a8d2a70bd56aceb6db4a3e76afa4dc1c650dc",
+      "bytes": 6049,
+      "sha256": "9bbf77caf725909f11d67488a3f302dcd98bd7fa550b7c892b82faa9f7a282c3"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md": {
+      "blob": "4b2c30077313d074a79d059bdf1c9be0a4d4da36",
+      "bytes": 7753,
+      "sha256": "5d500306437a12a81def73caaf92c2c61f7dabc1eb9205c1d5ab974981e5dd14"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md": {
+      "blob": "1fc04745a35cc3ff476742561f07c13686979eb6",
+      "bytes": 8123,
+      "sha256": "fcea1a21d060f72cdcb15c3bc41e470dde8a81b57ee6b5669388a8a9d91c6c25"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md": {
+      "blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+      "bytes": 7512,
+      "sha256": "971edb7faa441980b4edda244987718a76a74e986f8a0aa0a53ab48f8ddfb00b"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md": {
+      "blob": "a5c2a2cfcf83c1c107607224bbdadd5449ed321f",
+      "bytes": 5660,
+      "sha256": "af9b8ad87709864568cba9393a03b24b7cda69153f75b42821913d4608c99cd7"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/semantic-representation/RT-06/RESEARCH-SCENARIO-25-FORMAL-SEMANTIC-DEPENDENCY-ANALYSIS.md": {
+      "blob": "af699b3ffe6c093481ae14c45aa15bf6020377f3",
+      "bytes": 31460,
+      "sha256": "e644a3f7c5b2fde3e230bdc860fe0fcc6a9a1abf825233a543cccb06830d06d1"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md": {
+      "blob": "14ce11aa4a1b1c26c92fbf3ca9bde49e4090c7d4",
+      "bytes": 22573,
+      "sha256": "3f164abcd2e75f04b03d03c8aaa2b31c117f930962730070b520e6920a36f17a"
+    },
+    "a8e39b3b93aea8b4dde7aded2c316946b741ad01:research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md": {
+      "blob": "efedcd00187827fdcb334a53109172b73bb61717",
+      "bytes": 52754,
+      "sha256": "3ab6e48e70f8f8906c5710c427f3bc9d79b15c7e5cfd38e6af3fd59696aac738"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/README.md": {
+      "blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+      "bytes": 67079,
+      "sha256": "0961185006b708a8d9dbdbbb1b653adff1476e6dba85f93ad6ed77cf189945e1"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md": {
+      "blob": "1a88bc2b93f0515f79b2eb49ba52107ab4d45f6e",
+      "bytes": 6207,
+      "sha256": "22c643ec382fb8ed28482d20f97f8a71298912e6ca151dd21790a6ada8e75128"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md": {
+      "blob": "230796971d837a27332311a98de08c06fe5f7c76",
+      "bytes": 7633,
+      "sha256": "119c8c9ceda035e938233885dff32525e3d15438066b80416175ae21ae952b97"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/formal-verification/RT-33/RT-33-TYPED-PROOF-KEYS-2026-11-25.md": {
+      "blob": "04bbd1a91c84662bc6681f1cadf1e3d281cd6381",
+      "bytes": 4677,
+      "sha256": "4fdc242a19bd94d6d57e2441a0c0053091b0d5bb7c93f512537eb409a00df263"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md": {
+      "blob": "f973caa835ef835fbbe47d16f9387af723c60c3a",
+      "bytes": 115794,
+      "sha256": "a2ad2e57e3b7cda21ee6ece9544f5bb06ac1a3f18dabf79bb2b97e5c6ec8644d"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md": {
+      "blob": "cf8805463df3b8ce8eda519b2c40fe20108ce1c5",
+      "bytes": 10757,
+      "sha256": "8cbfcda8b0253b104c4d87ac81c2401551173bb4972af318548c4e3094f87c08"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md": {
+      "blob": "2399d5efc94dadef1c829b9dce99ea80917898e6",
+      "bytes": 8423,
+      "sha256": "c1431910a635bb9dc6c71d70eb8df799ab1f7f7ee28b7de2dcbc11aa3543408c"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md": {
+      "blob": "17bc5e1db448627c28a20db0c182d9dbc2444912",
+      "bytes": 21302,
+      "sha256": "7530881e19ea75a38e30a56c740ece64426d7d368cfb26b47442f8bd4a59666b"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md": {
+      "blob": "5c478f482f0d6f321d3407fddbe6e9ed85542199",
+      "bytes": 71404,
+      "sha256": "694ceafbcf2ee6b45abcddc1bddce33e4a57d99435c8c9b1e6fa04639b7a27c8"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md": {
+      "blob": "7832aadabb8bb1b325a13f5304408029d6a78be3",
+      "bytes": 13598,
+      "sha256": "2af0ede7b39f7c55a5eacd53474bee9549b23d39eb657c46132344ce1383130c"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-B-02B-4-ORPHAN-AND-TRACEABILITY-AUDIT-2026-11-20.md": {
+      "blob": "95192318192dc7050caee3e573b4418a121216c1",
+      "bytes": 9768,
+      "sha256": "4308f3c8fe594aa042d44ccef1a1f92737ce20b5c6b95a0de59d9520190b61a8"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md": {
+      "blob": "3ec7d5b5acf0c2465316f96e210000d62e5bb2b2",
+      "bytes": 9920,
+      "sha256": "e63fc2d7831d2190f153d19ed432998fe7e9deac1213d26915834e2425ada87f"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md": {
+      "blob": "08fdb4a0835ff31ac4a22f0cf6f45ba14bf4cd2e",
+      "bytes": 15819,
+      "sha256": "04f0965d910b0b53815101630799fb171b295edbbe8e1a961d95ed815259faa1"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md": {
+      "blob": "2d769a82be6450a5f6b2576c848a178007b96dea",
+      "bytes": 20735,
+      "sha256": "521868cb974eb59ee49b34969a1774856e73026224038838ad22638cd54ea8f3"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md": {
+      "blob": "65a2f50c7dcd09e5905e2e7e211729bc0e93e6a1",
+      "bytes": 34232,
+      "sha256": "51ecb9b1577006daefb953fce015965d84ad2f77124c25122b0d05f60c821e5a"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md": {
+      "blob": "559a8d2a70bd56aceb6db4a3e76afa4dc1c650dc",
+      "bytes": 6049,
+      "sha256": "9bbf77caf725909f11d67488a3f302dcd98bd7fa550b7c892b82faa9f7a282c3"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md": {
+      "blob": "4b2c30077313d074a79d059bdf1c9be0a4d4da36",
+      "bytes": 7753,
+      "sha256": "5d500306437a12a81def73caaf92c2c61f7dabc1eb9205c1d5ab974981e5dd14"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md": {
+      "blob": "1fc04745a35cc3ff476742561f07c13686979eb6",
+      "bytes": 8123,
+      "sha256": "fcea1a21d060f72cdcb15c3bc41e470dde8a81b57ee6b5669388a8a9d91c6c25"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md": {
+      "blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+      "bytes": 7512,
+      "sha256": "971edb7faa441980b4edda244987718a76a74e986f8a0aa0a53ab48f8ddfb00b"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md": {
+      "blob": "a5c2a2cfcf83c1c107607224bbdadd5449ed321f",
+      "bytes": 5660,
+      "sha256": "af9b8ad87709864568cba9393a03b24b7cda69153f75b42821913d4608c99cd7"
+    },
+    "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e:draft/adr/014-git-semantic-merge.md": {
+      "blob": "bfa39a8be0d5ec7f710c2574a55bfe2a1fed2a9c",
+      "bytes": 9429,
+      "sha256": "4530a402d0f3e2a56d7a634e8e446c64f47976c3b99fbf5c7f5aaf7fe50e3e50"
+    },
+    "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e:draft/adr/017-mcp-agent-object-format.md": {
+      "blob": "dc1babe0ff8445907f840fdac741c3713188a46f",
+      "bytes": 3223,
+      "sha256": "b87189b7bc629bffc0d5d21f816cd85e0ff6ca6d5e5e8539000bed6b5bdc21bd"
+    },
+    "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e:research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LogosProgramBridge.lean": {
+      "blob": "a7fa8c9da7c32cfb1c7c256fa778fa7d3a8ee7c1",
+      "bytes": 7005,
+      "sha256": "d658e49adcbb91f0d78e581f938a5c3668035af2ab81f886d78d4d5a346f3855"
+    },
+    "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e:research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceQueryEnvelope.lean": {
+      "blob": "c28ea87b53e7edcef9d096da425e6b89e1d9df87",
+      "bytes": 11728,
+      "sha256": "d653ca79036f856c75f4e5f58ccfd0780f1962c1dd5c39b2b1519156ff8cd032"
+    },
+    "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e:research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md": {
+      "blob": "b2ddc72dfedb36c2519a0344b0c720b0e3c9feae",
+      "bytes": 13517,
+      "sha256": "e5f430a168b76fad77a314fe53fbfbdc343b5a92a56b5c6ead93cdfe188f7e7d"
+    },
+    "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e:research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md": {
+      "blob": "66ef0bace5a82589a67174fa2b4c479c4ceb6b83",
+      "bytes": 38086,
+      "sha256": "1830ec40a8851e40f85573b7c218e5d979452adb6341ffe4b7ad68351735535c"
+    },
+    "f796e3c5e13783924367f4662848ca0a69a36182:draft/adr/014-git-semantic-merge.md": {
+      "blob": "2260d3be8376ddedf15856f8b13b35a4309af94d",
+      "bytes": 8753,
+      "sha256": "d265bdbce23cf41d1068235702d7d003f6ffe798f9f68b3a8a4a12caac42ca23"
+    }
+  },
+  "python": "3.12.14",
+  "queue": {
+    "first_tranche_sha256": "4198f6b7a7bc4086bb9d1cbe984970acf75803900d2aa4e2a9704e3ea9c6d3f7",
+    "original_queue_sha256": "8bcd5a49177d7bd32b844ac5c617f542dbf914ae833f4fc6bcfc2e6243e89415",
+    "pairs_by_group": {
+      "decision_authority_history": 10,
+      "query_correspondence": 31,
+      "verification_evidence_layers": 10
+    },
+    "remaining_after": 32,
+    "remaining_before": 83,
+    "reviewed": 51,
+    "second_tranche_sha256": "83ec3e2f291f4f03b51d77369fbe9912c08dd870c401111af3078ef8b7bc8fc8",
+    "source_block_ids": {
+      "decision_authority_history": [
+        17,
+        324,
+        336,
+        344,
+        351,
+        416,
+        417,
+        419,
+        559
+      ],
+      "query_correspondence": [
+        322,
+        323,
+        327,
+        338,
+        339,
+        349,
+        350,
+        354,
+        356,
+        396,
+        397,
+        400,
+        405,
+        407,
+        408,
+        409,
+        441,
+        446,
+        464,
+        494,
+        564,
+        565
+      ],
+      "verification_evidence_layers": [
+        48,
+        114,
+        151,
+        423,
+        424,
+        468,
+        469
+      ]
+    },
+    "source_occurrences_sha256": "807fe937839a948d504376fe867b32721ac8a9884ba00e39d54d9dd6968ac38f"
+  },
+  "reviewed": {
+    "decision_authority_history": {
+      "decision_boundary": "Historical text keeps its dated meaning. Live synthesis must cite the current accepted decision scope and may link to the older proposal for contrast.",
+      "finding": "ADR-014 was Proposed before 7bfb1d87 and is Accepted afterwards; reports describing the older current state are dated artifacts. ADR-017 accepts JSON for MCP-facing SPG objects without deciding Git serialization, hash normalization or MCP framing. The earlier Git/KV proposal explicitly routes current guidance to the focused merge report.",
+      "markers": {
+        "draft/adr/014-git-semantic-merge.md": {
+          "excerpt": "**Status:** Accepted",
+          "line": 3
+        },
+        "draft/adr/017-mcp-agent-object-format.md": {
+          "excerpt": "Repository canonicalization and Content Hash remain separate design decisions.",
+          "line": 48
+        },
+        "research/README.md": {
+          "excerpt": "- [Cross-cutting alignment review](research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md) — historical first-pass count reconciliation, candidate/non-normative status, and terminology boundaries; its 24/94 counts are superseded by the current taxonomy and dependency map.",
+          "line": 266
+        },
+        "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md": {
+          "excerpt": "- The embedded ADR-0001 external-KV-authoritative proposal in `GIT-SEMANTIC-REPOSITORY.md` is historical and superseded by Proposed ADR-014 and `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md`; the surrounding research remains background.",
+          "line": 80
+        },
+        "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md": {
+          "excerpt": "RT-24 remains a proposal. The taxonomy and dependency map describe its candidate scope; the plan records the candidate technical contract as non-normative. ADR-014 remains Proposed. The historical embedded ADR-0001 proposal is superseded as a proposal by ADR-014 and the Git representation/semantic merge research, but this does not accept ADR-014 or settle the canonical semantic representation.",
+          "line": 58
+        },
+        "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md": {
+          "excerpt": "No entire scenario or research document is classified as superseded by these cases. Proposed ADR-014 remains proposed; this review does not promote it to an accepted architecture decision.",
+          "line": 62
+        },
+        "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md": {
+          "excerpt": "3. **GIT-SEMANTIC-REPOSITORY:** the embedded ADR-0001 proposal that made external KV the authoritative semantic store is historical and superseded by Proposed ADR-014 plus `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md`. The surrounding research and alternatives remain useful background.",
+          "line": 267
+        },
+        "research/research-management/RT-00/RT-00-B-03-CROSS-CUTTING-SEMANTIC-CONSISTENCY-AUDIT-2026-11-21.md": {
+          "excerpt": "ImpHash / ImplHash remains an active unresolved naming discrepancy",
+          "line": 131
+        },
+        "research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md": {
+          "excerpt": "**Date:** 2026-11-23  \n**Repository:** `aivibeflow/LLMLang`  \n**Current main baseline:** `d63ff8c851c0f3520ebe2bc67c772667b717f757`  \n**Previous B-03 audit baseline:** `bd6daf5fb2ebfdc384eb00c46a81df3b84be11dc`  \n**Previous B-03 report:** [RT-00-B-03-CROSS-CUTTING-SEMANTIC-CONSISTENCY-AUDIT-2026-11-21.md](RT-00-B-03-CROSS-CUTTING-SEMANTIC-CONSISTENCY-AUDIT-2026-11-21.md)  \n**Disposition:** bounded current-main delta review. No new direct semantic contradiction was established. Several status statements require supersession, while the main cross-cutting design boundaries remain unresolved.",
+          "line": 3
+        },
+        "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md": {
+          "excerpt": "| Earlier Git repository report and focused merge report | Both recognized control paths changed from the original pinned control bytes. The historical report still refers readers to the focused report and current ADR for the chosen direction. The focused report correctly stated the accepted architecture near its opening but twice described ADR-014 as proposed in its study guidance. This is a real authority-status inconsistency in one report. The current guidance now cites the accepted direction and leaves the technical studies' candidate status intact. The ledger preserves the conflicting pinned source. [Historical report](../../toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md) · [Focused report](../../toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md) · [ADR-014](../../../draft/adr/014-git-semantic-merge.md) |",
+          "line": 34
+        },
+        "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md": {
+          "excerpt": "adopts Git as authoritative",
+          "line": 9
+        },
+        "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md": {
+          "excerpt": "This earlier research report is historical/background research.",
+          "line": 220
+        }
+      },
+      "pairs": [
+        {
+          "disposition": "dated Proposed status superseded by exact acceptance",
+          "paths": [
+            "draft/adr/014-git-semantic-merge.md",
+            "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            324
+          ]
+        },
+        {
+          "disposition": "dated Proposed status superseded by exact acceptance",
+          "paths": [
+            "draft/adr/014-git-semantic-merge.md",
+            "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md"
+          ],
+          "source_blocks": [
+            336
+          ]
+        },
+        {
+          "disposition": "dated Proposed status superseded by exact acceptance",
+          "paths": [
+            "draft/adr/014-git-semantic-merge.md",
+            "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md"
+          ],
+          "source_blocks": [
+            344
+          ]
+        },
+        {
+          "disposition": "dated Proposed status superseded by exact acceptance",
+          "paths": [
+            "draft/adr/014-git-semantic-merge.md",
+            "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md"
+          ],
+          "source_blocks": [
+            351
+          ]
+        },
+        {
+          "disposition": "dated authority or separate navigation scope",
+          "paths": [
+            "draft/adr/014-git-semantic-merge.md",
+            "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md"
+          ],
+          "source_blocks": [
+            559
+          ]
+        },
+        {
+          "disposition": "compatible MCP boundary, no canonical storage decision",
+          "paths": [
+            "draft/adr/017-mcp-agent-object-format.md",
+            "research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md"
+          ],
+          "source_blocks": [
+            417,
+            419
+          ]
+        },
+        {
+          "disposition": "dated authority or separate navigation scope",
+          "paths": [
+            "research/README.md",
+            "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md"
+          ],
+          "source_blocks": [
+            17
+          ]
+        },
+        {
+          "disposition": "dated authority or separate navigation scope",
+          "paths": [
+            "research/research-management/RT-00/RT-00-B-03-CROSS-CUTTING-SEMANTIC-CONSISTENCY-AUDIT-2026-11-21.md",
+            "research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md"
+          ],
+          "source_blocks": [
+            416
+          ]
+        },
+        {
+          "disposition": "dated authority or separate navigation scope",
+          "paths": [
+            "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+            "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md"
+          ],
+          "source_blocks": [
+            559
+          ]
+        },
+        {
+          "disposition": "dated authority or separate navigation scope",
+          "paths": [
+            "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+            "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md"
+          ],
+          "source_blocks": [
+            559
+          ]
+        }
+      ]
+    },
+    "query_correspondence": {
+      "decision_boundary": "Keep source reconstruction, exact checker assumptions and full verdict soundness distinct. SCW-34 and acceptance SCW-35–41 stay open. Archived synthesis and incidental co-citations do not enlarge the claim or require another experiment.",
+      "finding": "The early process-status fixture, binder design, strict typed fragment, compiled parser-state bridge and admitted source-to-wire theorem supply successive evidence layers. Scenario 31 now distinguishes its initial design from the implemented typed successor. Scenario 32's CI-running header remains a stale current-status description. Scenario 34's header still lists bounded JSON correspondence and CPC assumption binding as open even though SCW-31–33 record checked fragments.",
+      "markers": {
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md": {
+          "excerpt": "Complete (2026-11-20; see completion evidence below).",
+          "line": 3
+        },
+        "research/formal-verification/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md": {
+          "excerpt": "The 15 tests use fake executables.",
+          "line": 403
+        },
+        "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md": {
+          "excerpt": "no Lean wrapper or real proof integration has been built.",
+          "line": 3
+        },
+        "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md": {
+          "excerpt": "records the implemented prototype and its typed query IR successor.",
+          "line": 3
+        },
+        "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md": {
+          "excerpt": "pinned Lean CI is running for the current revision.",
+          "line": 3
+        },
+        "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md": {
+          "excerpt": "strict version-2 canonical JSON decoder compile and pass GitHub Actions CI",
+          "line": 3
+        },
+        "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md": {
+          "excerpt": "JSON correspondence and source-derived CPC binding remain open.",
+          "line": 3
+        },
+        "research/formal-verification/RT-07/RT-07-LOGOS-PROGRAM-ASSUMPTIONS-2026-11-24.md": {
+          "excerpt": "the two received assumptions evaluate in order",
+          "line": 8
+        },
+        "research/formal-verification/RT-07/RT-07-TYPED-JSON-CORRESPONDENCE.md": {
+          "excerpt": "closes the exact acceptance boundary in SCW-31",
+          "line": 34
+        },
+        "research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md": {
+          "excerpt": "Business Intent to Formal",
+          "line": 1
+        },
+        "research/language-design/RT-03/RESEARCH-SCENARIO-36-RECURSION-TERMINATION-AND-FUEL.md": {
+          "excerpt": "Recursion, Termination, and Execution Budgets",
+          "line": 1
+        },
+        "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md": {
+          "excerpt": "- Scenario 31's first text-based query representation is superseded by the typed canonical query IR v2 in Scenario 32; the Scenario 31 profile analysis remains relevant.",
+          "line": 78
+        },
+        "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md": {
+          "excerpt": "The [SCW-05 declaration-context breakdown](../PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md) still says `In progress` and leaves all seven tasks unchecked. This conflicts with Scenario 34 §7, which records SCW-05 as complete, and with the current source:",
+          "line": 50
+        },
+        "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md": {
+          "excerpt": "1. **Scenario 31:** its first text-based query representation is superseded by the typed canonical query IR v2 documented in Scenario 32. Scenario 31's strict QF_LIA profile and prior-art comparison remain relevant.",
+          "line": 265
+        },
+        "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md": {
+          "excerpt": "| 30 | Logos source audit and binding design | Identifies that the checker proves unsatisfiability of parsed CPC assumptions, which must be bound to the intended query | Implementation; its original “no Lean wrapper” status is superseded by Scenario 33 |",
+          "line": 72
+        },
+        "research/research-management/RT-00/RT-00-B-02B-4-ORPHAN-AND-TRACEABILITY-AUDIT-2026-11-20.md": {
+          "excerpt": "6. The B-02b.3 audit distinguishes Scenario 15/17–34 progression, numbering exceptions, and historical/superseded status text.",
+          "line": 62
+        },
+        "research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md": {
+          "excerpt": "- Scenario 30's top status says no Lean wrapper exists, superseded by Scenario 33;",
+          "line": 127
+        },
+        "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md": {
+          "excerpt": "Scenarios 20–24 study discovery, interventions, scheduling and interaction analysis. Scenario 25 describes a formal semantic dependency direction. The experimental studies provide observations and exploration mechanisms; they do not claim to be the final formal semantics. This is a progression, not a contradiction.",
+          "line": 48
+        },
+        "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md": {
+          "excerpt": "| Scenario 31; Scenario 32 | `d9ed864000747071b81390972d4824683184cc63`; `b2ddc72dfedb36c2519a0344b0c720b0e3c9feae` | Section-level supersession: the earlier text-oriented query representation is replaced by canonical typed query IR. Do not mark the whole Scenario 31 report superseded; its profile and prior-art observations remain relevant. Scenario 32's typed IR and limits remain relevant; its parser-state bridge sketch is superseded by the compiled prototype. |",
+          "line": 14
+        },
+        "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md": {
+          "excerpt": "The previously adjudicated [Scenario 31/32 relationship](RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md) supersedes a query mechanism while preserving the historical scope of each report. The translation omission in C-05 changes which candidate mechanism a reader sees. It supplies no conflicting accepted rule. These cases and C-04 explain why lexical similarity and matching blobs alone cannot settle claim-level supersession or contradictions.",
+          "line": 48
+        },
+        "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md": {
+          "excerpt": "| 302 | Scenario 31's text-first route is superseded by Scenario 32's canonical typed query representation. Scenario 31's own introduction also understates its later implementation evidence. The profile restrictions remain relevant. [Scenario 31](../../formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md) · [Scenario 32 §4](../../formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md#4-why-this-is-better-than-a-text-first-representation) |",
+          "line": 23
+        },
+        "research/semantic-representation/RT-06/RESEARCH-SCENARIO-25-FORMAL-SEMANTIC-DEPENDENCY-ANALYSIS.md": {
+          "excerpt": "# Scenario 25 — Formal Semantic Dependency Analysis",
+          "line": 1
+        }
+      },
+      "pairs": [
+        {
+          "disposition": "completed narrow declaration model, wider acceptance open",
+          "paths": [
+            "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md",
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md"
+          ],
+          "source_blocks": [
+            338
+          ]
+        },
+        {
+          "disposition": "chronological extension from process boundary to compiled bridge",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md"
+          ],
+          "source_blocks": [
+            400
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+            "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            400
+          ]
+        },
+        {
+          "disposition": "compatible related design boundaries",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md",
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md"
+          ],
+          "source_blocks": [
+            446
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md",
+            "research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md"
+          ],
+          "source_blocks": [
+            407
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md",
+            "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md"
+          ],
+          "source_blocks": [
+            446
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+            "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            322
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+            "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md"
+          ],
+          "source_blocks": [
+            349,
+            356
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+            "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            397
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+            "research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md"
+          ],
+          "source_blocks": [
+            408
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+            "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md"
+          ],
+          "source_blocks": [
+            446
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+            "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md"
+          ],
+          "source_blocks": [
+            464,
+            494
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+            "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md"
+          ],
+          "source_blocks": [
+            494
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+            "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md"
+          ],
+          "source_blocks": [
+            564
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+            "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            322,
+            323
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+            "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md"
+          ],
+          "source_blocks": [
+            349,
+            350,
+            356
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+            "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            397
+          ]
+        },
+        {
+          "disposition": "stale scheduled-CI wording, archived compiled bridge evidences successor",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+            "research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md"
+          ],
+          "source_blocks": [
+            408,
+            409
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+            "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md"
+          ],
+          "source_blocks": [
+            464
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+            "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md"
+          ],
+          "source_blocks": [
+            564,
+            565
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md",
+            "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            327
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md",
+            "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            396,
+            400
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md",
+            "research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md"
+          ],
+          "source_blocks": [
+            407,
+            409
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md",
+            "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md"
+          ],
+          "source_blocks": [
+            565
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+            "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            327
+          ]
+        },
+        {
+          "disposition": "stale overview wording and historical SCW-05 repair are different scopes",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+            "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md"
+          ],
+          "source_blocks": [
+            338,
+            339
+          ]
+        },
+        {
+          "disposition": "archived structural coverage versus current checked source correspondence",
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+            "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md"
+          ],
+          "source_blocks": [
+            354
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+            "research/research-management/RT-00/RT-00-B-02B-4-ORPHAN-AND-TRACEABILITY-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            405
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/language-design/RT-03/RESEARCH-SCENARIO-36-RECURSION-TERMINATION-AND-FUEL.md",
+            "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+          ],
+          "source_blocks": [
+            327
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md",
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-25-FORMAL-SEMANTIC-DEPENDENCY-ANALYSIS.md"
+          ],
+          "source_blocks": [
+            441
+          ]
+        },
+        {
+          "disposition": "compatible archival scope or contextual co-citation",
+          "paths": [
+            "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+            "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md"
+          ],
+          "source_blocks": [
+            494
+          ]
+        }
+      ]
+    },
+    "verification_evidence_layers": {
+      "decision_boundary": "No linked experiment establishes generic source-to-target correspondence, current authorization of an old proof, full checker admission or portability beyond its named fixture. Near-duplicate review prose preserves the experiment's archived disposition without rerunning it.",
+      "finding": "Dafny, LLVM and owned-result companion documents compare different exact targets, claims or observations. The proof-composition cases retain separate assumptions, closure and policy. Runtime CPC, one independent arithmetic inference, exact Lean module replay, and scoped reuse of solver proof artifacts remain separate assurance classes.",
+      "markers": {
+        "PLAN.md": {
+          "excerpt": "SMT-07–12: implement and independently justify",
+          "line": 344
+        },
+        "research/DAFNY-TRANSFER-ANALYSIS.md": {
+          "excerpt": "Dafny modular proof closure",
+          "line": 77
+        },
+        "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-133-GENERATED-RUST-OWNED-RESULTS.md": {
+          "excerpt": "Generated Rust",
+          "line": 1
+        },
+        "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md": {
+          "excerpt": "LLVM UB",
+          "line": 1
+        },
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md": {
+          "excerpt": "Extend future composition fixtures with explicit scoped premises, residual premises after discharge, authorization/closure separation, hidden axioms, inconsistent premises and stale provider bindings. Preserve historical results. See [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](../RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md). This cross-reference does not change adopted rules or previously reported evidence.",
+          "line": 60
+        },
+        "research/formal-verification/RT-32/RT-32-LEAN-ARTIFACT-REPLAY-2026-11-25.md": {
+          "excerpt": "Lean term, tactic and module replay",
+          "line": 1
+        },
+        "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md": {
+          "excerpt": "All 24 attempts returned the runtime",
+          "line": 30
+        },
+        "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md": {
+          "excerpt": "a single supplied linear-inequality certificate",
+          "line": 5
+        },
+        "research/formal-verification/RT-33/RT-33-SMT-ARTIFACT-REPLAY-2026-11-25.md": {
+          "excerpt": "arbitrary Alethe/CPC support",
+          "line": 34
+        },
+        "research/formal-verification/RT-33/RT-33-TYPED-PROOF-KEYS-2026-11-25.md": {
+          "excerpt": "The scope and independent checker results are fixture-defined for this identity study. No mathematical proof checker was replaced by a signature. Production property-closure extraction, authenticated policy distribution, store lifecycle and cross-version compatibility remain open. [Native Lean replay](../RT-32/RT-32-LEAN-ARTIFACT-REPLAY-2026-11-25.md) · [CPC and Alethe replay](RT-33-SMT-ARTIFACT-REPLAY-2026-11-25.md)",
+          "line": 39
+        },
+        "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md": {
+          "excerpt": "native solver/checker trust boundary",
+          "line": 3
+        },
+        "research/research-management/RESEARCH-TAXONOMY.md": {
+          "excerpt": "# LLMLang Research Taxonomy",
+          "line": 1
+        },
+        "research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md": {
+          "excerpt": "| Scenario 96 → 96A → 96B | Scenario 96 defines LLVM poison/UB hazards and a preservation corpus. 96A executes the integer subset at O0/O3. 96B tests byte-view bounds and origin identity, including verifier-accepted negative controls. | Distinct evidence layers and different semantic discriminators; 96A/96B do not supersede the broader Scenario 96 comparison. |",
+          "line": 55
+        },
+        "research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md": {
+          "excerpt": "Four recent Dafny studies refer to frames, verified contracts, or external assumptions. Should any report be retired as a duplicate or replaced by a newer report? Which findings can LLMLang reuse together when assembling a verification receipt? This review uses the [Dafny transfer analysis](../../DAFNY-TRANSFER-ANALYSIS.md) as a synthesis document and evaluates the four reports it cites as primary evidence.",
+          "line": 9
+        }
+      },
+      "pairs": [
+        {
+          "disposition": "compatible execution, checker and authorization scopes",
+          "paths": [
+            "PLAN.md",
+            "research/research-management/RESEARCH-TAXONOMY.md"
+          ],
+          "source_blocks": [
+            469
+          ]
+        },
+        {
+          "disposition": "compatible execution, checker and authorization scopes",
+          "paths": [
+            "PLAN.md",
+            "research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md"
+          ],
+          "source_blocks": [
+            469
+          ]
+        },
+        {
+          "disposition": "compatible evidence synthesis and archive role",
+          "paths": [
+            "research/DAFNY-TRANSFER-ANALYSIS.md",
+            "research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md"
+          ],
+          "source_blocks": [
+            468
+          ]
+        },
+        {
+          "disposition": "compatible execution, checker and authorization scopes",
+          "paths": [
+            "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-133-GENERATED-RUST-OWNED-RESULTS.md",
+            "research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md"
+          ],
+          "source_blocks": [
+            424
+          ]
+        },
+        {
+          "disposition": "compatible execution, checker and authorization scopes",
+          "paths": [
+            "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md",
+            "research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md"
+          ],
+          "source_blocks": [
+            423
+          ]
+        },
+        {
+          "disposition": "compatible execution, checker and authorization scopes",
+          "paths": [
+            "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md",
+            "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md"
+          ],
+          "source_blocks": [
+            48
+          ]
+        },
+        {
+          "disposition": "compatible execution, checker and authorization scopes",
+          "paths": [
+            "research/formal-verification/RT-32/RT-32-LEAN-ARTIFACT-REPLAY-2026-11-25.md",
+            "research/formal-verification/RT-33/RT-33-TYPED-PROOF-KEYS-2026-11-25.md"
+          ],
+          "source_blocks": [
+            151
+          ]
+        },
+        {
+          "disposition": "compatible runtime checker and independently justified Lean inference",
+          "paths": [
+            "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md",
+            "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md"
+          ],
+          "source_blocks": [
+            114
+          ]
+        },
+        {
+          "disposition": "compatible execution, checker and authorization scopes",
+          "paths": [
+            "research/formal-verification/RT-33/RT-33-SMT-ARTIFACT-REPLAY-2026-11-25.md",
+            "research/formal-verification/RT-33/RT-33-TYPED-PROOF-KEYS-2026-11-25.md"
+          ],
+          "source_blocks": [
+            151
+          ]
+        },
+        {
+          "disposition": "compatible execution, checker and authorization scopes",
+          "paths": [
+            "research/research-management/RESEARCH-TAXONOMY.md",
+            "research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md"
+          ],
+          "source_blocks": [
+            469
+          ]
+        }
+      ]
+    }
+  },
+  "schema": "llmlang.rt00.verification-boundary-relationships.v1",
+  "source_correspondence_boundary": {
+    "archived_factor_sorts": {
+      "f_1": "Int",
+      "f_3": "Bool"
+    },
+    "checked_off": [
+      29,
+      30,
+      31,
+      32,
+      33
+    ],
+    "program_axiom_report": [
+      "'LLMLang.LogosScalarDenotation.acceptedAssumptions_sourcePair' depends on axioms: [propext,",
+      " Classical.choice,",
+      " Quot.sound]"
+    ],
+    "still_open": [
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+    ],
+    "typed_axiom_report": [
+      "'LLMLang.SourceQueryEnvelope.decodeSourceEnvelope_typed' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.SourceQueryEnvelope.decodeSourceEnvelope_matches' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "typed_json_fixture_sha256": "157270e520299085bd47f4bad8237e429a5cb0fd4e11e66cfaaf81d8e1ed1088"
+  }
+}

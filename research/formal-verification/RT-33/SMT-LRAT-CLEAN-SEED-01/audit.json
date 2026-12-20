@@ -1,0 +1,30 @@
+{
+  "archive_member_bytes": 1018209408,
+  "audit_sha256": "de883c5aaa715d0372def2e7727128c780516864589ddc1241e9258d605efff2",
+  "capture_sha256": "a59be8f3b518f7e5dfe3c0d2396bc269229300d59983daa698e9b14bb491065c",
+  "counts": {
+    "archive_members": 8178,
+    "host_libraries": 7,
+    "import_edges": 5326,
+    "project_modules": 6,
+    "release_libraries": 5,
+    "release_modules": 1167
+  },
+  "observations": {
+    "alternate_relabelled_as_retained": false,
+    "clean_retained_repeat": true,
+    "clean_rollback": true,
+    "same_named_alternate_root": false
+  },
+  "rechecked_export_bytes": {
+    "alternate": 12376,
+    "first": 86520,
+    "rollback": 86520
+  },
+  "seed_manifests": {
+    "alternate": "2e949d3db01f3ea61e7c0447b80d4c9acc43e58acf43d5598e72a5655136f18e",
+    "first": "1d302b2aec9fb551de1a94e7c45072b5b5cf6f8b197e6494b991c5eed88cf185",
+    "rollback": "1d302b2aec9fb551de1a94e7c45072b5b5cf6f8b197e6494b991c5eed88cf185",
+    "second": "1d302b2aec9fb551de1a94e7c45072b5b5cf6f8b197e6494b991c5eed88cf185"
+  }
+}

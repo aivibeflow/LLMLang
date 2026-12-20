@@ -47,6 +47,19 @@ classifications, use the full suites. Pushes to `main` and manual runs
 also use the full suites. The classifier is taken from the base branch,
 so a pull request that changes CI rules still runs full CI.
 
+Both modes verify the [research registry](research/research-management/registry/README.md),
+its plan checkboxes and its generated report index. On pull requests the check
+also compares study and criterion IDs with the base commit and checks that
+new research reports belong to a study. Run
+`python3 -B tools/check_research_registry.py --write-index` after editing study
+records or report titles. Review the resulting links and stage new files before
+checking against the base. The
+[verdict instructions](research/research-management/registry/README.md#closing-a-criterion)
+describe evidence for a newly met criterion. Run
+`python3 -B tools/check_research_transitions.py --base "$(git rev-parse origin/main)"`
+with full history. Required CI also checks for dropped obligations on a
+shared PR and exercises offline negative controls in both modes.
+
 ## Optional process-case CI
 
 The independent **LLMLang process cases (optional)** workflow runs

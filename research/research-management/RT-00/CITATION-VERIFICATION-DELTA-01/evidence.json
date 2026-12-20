@@ -1,0 +1,36 @@
+{
+  "added_occurrences": 22,
+  "added_urls": 22,
+  "catalog_sha256": "55380d2c304ff5e916067a1751f1f26fdc0f987f5ff66dd498b307cf33ebf21e",
+  "head": {
+    "affected_occurrences_by_response": {
+      "reachable": 15,
+      "transport_error": 7
+    },
+    "counts": {
+      "reachable": 15,
+      "transport_error": 7
+    },
+    "ledger_sha256": "a575e959db613af965c3aa52fe7e0c8bb3053d785a3d628e8781fcdb02dba158"
+  },
+  "latest": {
+    "documents": 1512,
+    "occurrences": 2535,
+    "revision": "e80332e5c07acb492cf51fe142cb7d6bda26ba95",
+    "unique_request_urls": 1254
+  },
+  "prior": {
+    "documents": 1392,
+    "occurrences": 2503,
+    "revision": "3b05328c8a0157028a78e123fb681674af010fce",
+    "unique_request_urls": 1232
+  },
+  "python": "3.12.14",
+  "removed_urls_and_occurrences": {},
+  "source_observations_sha256": "2a9b914d5708746c3d4bdf76880638084dda7acc168fbd9d798c0524248cd75c",
+  "tool_sha256": {
+    "CITATION-CONTINUATION-01/check.py": "ce1b85d61f41b8b693197c7ae60f45a8d4bd16124c8af46b763753ff69444990",
+    "CORPUS-CITATION-REACHABILITY-01/catalog.py": "38f24081b5e8ea8fabe850ee52a6c05bcaf1c9d69d6e126d6506203c34149e76",
+    "CORPUS-CITATION-REACHABILITY-01/probe.py": "3962a6b79c5c9107fc5a60d85de3e57d59a10abdc7d6a9dd7db9a1e2bd5df864"
+  }
+}

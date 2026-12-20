@@ -1,0 +1,396 @@
+{
+  "absent_name_control": {
+    "counts": [
+      0,
+      0
+    ],
+    "diagnostic": "no selected obligation",
+    "exit": 0
+  },
+  "archived_receipts_sha256": {
+    "paired": "ee0507eaaa74bd5dd2a636c18bedeb58fae82f9c28cc8de8e4cbf5d1e34c38a4",
+    "why3_differential": "23fa460c60ede813bf7ce1866bb1b747ea0dcd89a59e5081a54cb9711e9ed0f9"
+  },
+  "host_architecture": "x86_64",
+  "named_obligations": {
+    "guarded_fault": {
+      "both_routes": {
+        "counts": [
+          0,
+          1
+        ],
+        "diagnostic": "failed-postcondition",
+        "exit": 0
+      },
+      "first_query": "(set-option :print-success false)\n(set-info :smt-lib-version 2.6)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n; done setting options\r\n\n\n(declare-fun tickleBool (Bool) Bool)\n(assert (and (tickleBool true) (tickleBool false)))\n(push 1)\n(declare-fun ControlFlow (Int Int) Int)\n(declare-fun result_value@0 () Int)\n(declare-fun result_error@0 () Int)\n(declare-fun arg_0 () Int)\n(declare-fun tmp_0@0 () Int)\n(set-info :boogie-vc-id body_function_24399946523c61c0978246174b041f3656c7974aa8849b1cd37ce7fea6111b8c)\n(set-option :timeout 5000)\n(set-option :rlimit 0)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n(assert (not\r\n (=> (= (ControlFlow 0 0) 8) (let ((GeneratedUnifiedExit_correct  (and (=> (= (ControlFlow 0 2) (- 0 3)) (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807))) (=> (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807)) (=> (= (ControlFlow 0 2) (- 0 1)) (and (= result_error@0 0) (or (and (< arg_0 0) (= result_value@0 arg_0)) (and (>= arg_0 0) (= result_value@0 (+ arg_0 1))))))))))\r\n(let ((anon8_Else_correct  (=> (and (and (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807)) (= result_value@0 tmp_0@0)) (and (= result_error@0 0) (= (ControlFlow 0 6) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon8_Then_correct  (=> (and (and (not (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807))) (= result_value@0 0)) (and (= result_error@0 1) (= (ControlFlow 0 5) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon7_Else_correct  (=> (and (<= 1 arg_0) (= tmp_0@0 (+ arg_0 1))) (and (=> (= (ControlFlow 0 7) 5) anon8_Then_correct) (=> (= (ControlFlow 0 7) 6) anon8_Else_correct)))))\r\n(let ((anon7_Then_correct  (=> (and (and (< arg_0 1) (= result_value@0 arg_0)) (and (= result_error@0 0) (= (ControlFlow 0 4) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon0_correct  (=> (and (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775806))) (and (=> (= (ControlFlow 0 8) 4) anon7_Then_correct) (=> (= (ControlFlow 0 8) 7) anon7_Else_correct)))))\r\nanon0_correct)))))))\r\n))\n(check-sat)\n",
+      "first_query_sha256": "ac24884a91e3e79f67863e1e624967f8b3a8b933b53e64620ee598b74847fa54",
+      "goal": "body_function_24399946523c61c0978246174b041f3656c7974aa8849b1cd37ce7fea6111b8c",
+      "input_sha256": "4d0a2ccc53d57f96b10b798c3805f5fde9f7181d69ec2a07c600e6ad8ed1fade",
+      "query_replay": {
+        "source_replay": {
+          "n": 0,
+          "source_outcome": 0,
+          "specified_value": 1
+        },
+        "status": "sat"
+      }
+    },
+    "guarded_reference": {
+      "both_routes": {
+        "counts": [
+          1,
+          0
+        ],
+        "diagnostic": "verified",
+        "exit": 0
+      },
+      "first_query": "(set-option :print-success false)\n(set-info :smt-lib-version 2.6)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n; done setting options\r\n\n\n(declare-fun tickleBool (Bool) Bool)\n(assert (and (tickleBool true) (tickleBool false)))\n(push 1)\n(declare-fun ControlFlow (Int Int) Int)\n(declare-fun result_value@0 () Int)\n(declare-fun result_error@0 () Int)\n(declare-fun arg_0 () Int)\n(declare-fun tmp_0@0 () Int)\n(set-info :boogie-vc-id body_function_65df1f67ad50ab0416c6d7c99dd705666990fa34e6fe2fd9bf85db2f087e6fdb)\n(set-option :timeout 5000)\n(set-option :rlimit 0)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n(assert (not\r\n (=> (= (ControlFlow 0 0) 8) (let ((GeneratedUnifiedExit_correct  (and (=> (= (ControlFlow 0 2) (- 0 3)) (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807))) (=> (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807)) (=> (= (ControlFlow 0 2) (- 0 1)) (and (= result_error@0 0) (or (and (< arg_0 0) (= result_value@0 arg_0)) (and (>= arg_0 0) (= result_value@0 (+ arg_0 1))))))))))\r\n(let ((anon8_Else_correct  (=> (and (and (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807)) (= result_value@0 tmp_0@0)) (and (= result_error@0 0) (= (ControlFlow 0 6) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon8_Then_correct  (=> (and (and (not (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807))) (= result_value@0 0)) (and (= result_error@0 1) (= (ControlFlow 0 5) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon7_Else_correct  (=> (and (<= 0 arg_0) (= tmp_0@0 (+ arg_0 1))) (and (=> (= (ControlFlow 0 7) 5) anon8_Then_correct) (=> (= (ControlFlow 0 7) 6) anon8_Else_correct)))))\r\n(let ((anon7_Then_correct  (=> (and (and (< arg_0 0) (= result_value@0 arg_0)) (and (= result_error@0 0) (= (ControlFlow 0 4) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon0_correct  (=> (and (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775806))) (and (=> (= (ControlFlow 0 8) 4) anon7_Then_correct) (=> (= (ControlFlow 0 8) 7) anon7_Else_correct)))))\r\nanon0_correct)))))))\r\n))\n(check-sat)\n",
+      "first_query_sha256": "62169cdcf45c1aea54375cf5a6b84bb676430c6a8262a16a026eb994933aed98",
+      "goal": "body_function_65df1f67ad50ab0416c6d7c99dd705666990fa34e6fe2fd9bf85db2f087e6fdb",
+      "input_sha256": "6629584cc17fca3134ae97125b3564b02858a8bd100463dd08cc4a0058dc5525",
+      "query_replay": {
+        "source_replay": null,
+        "status": "unsat"
+      }
+    },
+    "increment_fault": {
+      "both_routes": {
+        "counts": [
+          0,
+          1
+        ],
+        "diagnostic": "failed-postcondition",
+        "exit": 0
+      },
+      "first_query": "(set-option :print-success false)\n(set-info :smt-lib-version 2.6)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n; done setting options\r\n\n\n(declare-fun tickleBool (Bool) Bool)\n(assert (and (tickleBool true) (tickleBool false)))\n(push 1)\n(declare-fun ControlFlow (Int Int) Int)\n(declare-fun result_value@0 () Int)\n(declare-fun result_error@0 () Int)\n(declare-fun arg_0 () Int)\n(declare-fun tmp_0@0 () Int)\n(set-info :boogie-vc-id body_function_4583fa898c31af490e0449b3d3bd60f8c5d696adde7c169cd05d7fccfbb8021c)\n(set-option :timeout 5000)\n(set-option :rlimit 0)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n(assert (not\r\n (=> (= (ControlFlow 0 0) 7) (let ((GeneratedUnifiedExit_correct  (and (=> (= (ControlFlow 0 2) (- 0 3)) (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807))) (=> (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807)) (=> (= (ControlFlow 0 2) (- 0 1)) (and (= result_error@0 0) (= result_value@0 (+ arg_0 1))))))))\r\n(let ((anon4_Else_correct  (=> (and (and (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807)) (= result_value@0 tmp_0@0)) (and (= result_error@0 0) (= (ControlFlow 0 5) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon4_Then_correct  (=> (and (and (not (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807))) (= result_value@0 0)) (and (= result_error@0 1) (= (ControlFlow 0 4) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon0_correct  (=> (= tmp_0@0 (+ arg_0 2)) (and (=> (= (ControlFlow 0 6) 4) anon4_Then_correct) (=> (= (ControlFlow 0 6) 5) anon4_Else_correct)))))\r\n(let ((PreconditionGeneratedEntry_correct  (=> (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (=> (and (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775806)) (= (ControlFlow 0 7) 6)) anon0_correct))))\r\nPreconditionGeneratedEntry_correct))))))\r\n))\n(check-sat)\n",
+      "first_query_sha256": "5e0c78c594d063557034f4191edc92e5b03e372147bb447dbbc4f143e6f6c272",
+      "goal": "body_function_4583fa898c31af490e0449b3d3bd60f8c5d696adde7c169cd05d7fccfbb8021c",
+      "input_sha256": "3be1d813a94fefb99b3c5de044802735ce35dfb017a01f7dc5bd17630521086b",
+      "query_replay": {
+        "source_replay": {
+          "n": 9223372036854775806,
+          "source_outcome": "ArithmeticOverflow",
+          "specified_value": 9223372036854775807
+        },
+        "status": "sat"
+      }
+    },
+    "increment_reference": {
+      "both_routes": {
+        "counts": [
+          1,
+          0
+        ],
+        "diagnostic": "verified",
+        "exit": 0
+      },
+      "first_query": "(set-option :print-success false)\n(set-info :smt-lib-version 2.6)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n; done setting options\r\n\n\n(declare-fun tickleBool (Bool) Bool)\n(assert (and (tickleBool true) (tickleBool false)))\n(push 1)\n(declare-fun ControlFlow (Int Int) Int)\n(declare-fun result_value@0 () Int)\n(declare-fun result_error@0 () Int)\n(declare-fun arg_0 () Int)\n(declare-fun tmp_0@0 () Int)\n(set-info :boogie-vc-id body_function_97d0b414d4a77b1b579dbfa45bb3dfd2d2fbfc360754746b9a64bb9ad725937a)\n(set-option :timeout 5000)\n(set-option :rlimit 0)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n(assert (not\r\n (=> (= (ControlFlow 0 0) 7) (let ((GeneratedUnifiedExit_correct  (and (=> (= (ControlFlow 0 2) (- 0 3)) (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807))) (=> (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807)) (=> (= (ControlFlow 0 2) (- 0 1)) (and (= result_error@0 0) (= result_value@0 (+ arg_0 1))))))))\r\n(let ((anon4_Else_correct  (=> (and (and (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807)) (= result_value@0 tmp_0@0)) (and (= result_error@0 0) (= (ControlFlow 0 5) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon4_Then_correct  (=> (and (and (not (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807))) (= result_value@0 0)) (and (= result_error@0 1) (= (ControlFlow 0 4) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon0_correct  (=> (= tmp_0@0 (+ arg_0 1)) (and (=> (= (ControlFlow 0 6) 4) anon4_Then_correct) (=> (= (ControlFlow 0 6) 5) anon4_Else_correct)))))\r\n(let ((PreconditionGeneratedEntry_correct  (=> (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (=> (and (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775806)) (= (ControlFlow 0 7) 6)) anon0_correct))))\r\nPreconditionGeneratedEntry_correct))))))\r\n))\n(check-sat)\n",
+      "first_query_sha256": "5644ee7df49ff81c8814fffaf80fa07e5fe600d2c34b80a7beef4d2ce4856839",
+      "goal": "body_function_97d0b414d4a77b1b579dbfa45bb3dfd2d2fbfc360754746b9a64bb9ad725937a",
+      "input_sha256": "bc65b6e90d4f384fb756d693f72291b636d1cc4c01effcfe84a0ce9e12bb7a0d",
+      "query_replay": {
+        "source_replay": null,
+        "status": "unsat"
+      }
+    },
+    "saturating_fault": {
+      "both_routes": {
+        "counts": [
+          0,
+          1
+        ],
+        "diagnostic": "failed-postcondition",
+        "exit": 0
+      },
+      "first_query": "(set-option :print-success false)\n(set-info :smt-lib-version 2.6)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n; done setting options\r\n\n\n(declare-fun tickleBool (Bool) Bool)\n(assert (and (tickleBool true) (tickleBool false)))\n(push 1)\n(declare-fun ControlFlow (Int Int) Int)\n(declare-fun result_value@0 () Int)\n(declare-fun result_error@0 () Int)\n(declare-fun arg_0 () Int)\n(declare-fun tmp_0@0 () Int)\n(set-info :boogie-vc-id body_function_a5d789620523a13d866777e0f1e7049fc2c7036d60b14cfd03f12a4606959f80)\n(set-option :timeout 5000)\n(set-option :rlimit 0)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n(assert (not\r\n (=> (= (ControlFlow 0 0) 7) (let ((GeneratedUnifiedExit_correct  (and (=> (= (ControlFlow 0 2) (- 0 3)) (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807))) (=> (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807)) (=> (= (ControlFlow 0 2) (- 0 1)) (and (= result_error@0 0) (or (and (= arg_0 9223372036854775807) (= result_value@0 arg_0)) (and (< arg_0 9223372036854775807) (= result_value@0 (+ arg_0 1))))))))))\r\n(let ((anon4_Else_correct  (=> (and (and (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807)) (= result_value@0 tmp_0@0)) (and (= result_error@0 0) (= (ControlFlow 0 5) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon4_Then_correct  (=> (and (and (not (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807))) (= result_value@0 0)) (and (= result_error@0 1) (= (ControlFlow 0 4) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon0_correct  (=> (= tmp_0@0 (+ arg_0 1)) (and (=> (= (ControlFlow 0 6) 4) anon4_Then_correct) (=> (= (ControlFlow 0 6) 5) anon4_Else_correct)))))\r\n(let ((PreconditionGeneratedEntry_correct  (=> (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (=> (and (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (= (ControlFlow 0 7) 6)) anon0_correct))))\r\nPreconditionGeneratedEntry_correct))))))\r\n))\n(check-sat)\n",
+      "first_query_sha256": "e5bb2de635ea199dbbd4713caeadbf87fc46e59141ca240dc5b30d09d7bee0c3",
+      "goal": "body_function_a5d789620523a13d866777e0f1e7049fc2c7036d60b14cfd03f12a4606959f80",
+      "input_sha256": "5f18eceb95a1ec9e67e6d208881bf95532a03058cbe8849e51f867f13ab6f815",
+      "query_replay": {
+        "source_replay": {
+          "n": 9223372036854775807,
+          "source_outcome": "ArithmeticOverflow",
+          "specified_value": 9223372036854775807
+        },
+        "status": "sat"
+      }
+    },
+    "saturating_reference": {
+      "both_routes": {
+        "counts": [
+          1,
+          0
+        ],
+        "diagnostic": "verified",
+        "exit": 0
+      },
+      "first_query": "(set-option :print-success false)\n(set-info :smt-lib-version 2.6)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n; done setting options\r\n\n\n(declare-fun tickleBool (Bool) Bool)\n(assert (and (tickleBool true) (tickleBool false)))\n(push 1)\n(declare-fun ControlFlow (Int Int) Int)\n(declare-fun result_value@0 () Int)\n(declare-fun result_error@0 () Int)\n(declare-fun arg_0 () Int)\n(declare-fun tmp_0@0 () Int)\n(set-info :boogie-vc-id body_function_c26adbf4fc5d315e6abf62fe1500ca382cea412eb46b5caac5cb714d5d2c8661)\n(set-option :timeout 5000)\n(set-option :rlimit 0)\n(set-option :smt.mbqi false)\n(set-option :model.compact false)\n(set-option :model.v2 true)\n(set-option :pp.bv_literals false)\n(assert (not\r\n (=> (= (ControlFlow 0 0) 8) (let ((GeneratedUnifiedExit_correct  (and (=> (= (ControlFlow 0 2) (- 0 3)) (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807))) (=> (and (<= (- 0 9223372036854775808) result_value@0) (<= result_value@0 9223372036854775807)) (=> (= (ControlFlow 0 2) (- 0 1)) (and (= result_error@0 0) (or (and (= arg_0 9223372036854775807) (= result_value@0 arg_0)) (and (< arg_0 9223372036854775807) (= result_value@0 (+ arg_0 1))))))))))\r\n(let ((anon8_Else_correct  (=> (and (and (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807)) (= result_value@0 tmp_0@0)) (and (= result_error@0 0) (= (ControlFlow 0 6) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon8_Then_correct  (=> (and (and (not (and (<= (- 0 9223372036854775808) tmp_0@0) (<= tmp_0@0 9223372036854775807))) (= result_value@0 0)) (and (= result_error@0 1) (= (ControlFlow 0 5) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon7_Else_correct  (=> (and (not (= arg_0 9223372036854775807)) (= tmp_0@0 (+ arg_0 1))) (and (=> (= (ControlFlow 0 7) 5) anon8_Then_correct) (=> (= (ControlFlow 0 7) 6) anon8_Else_correct)))))\r\n(let ((anon7_Then_correct  (=> (and (and (= arg_0 9223372036854775807) (= result_value@0 arg_0)) (and (= result_error@0 0) (= (ControlFlow 0 4) 2))) GeneratedUnifiedExit_correct)))\r\n(let ((anon0_correct  (=> (and (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 0 9223372036854775808) arg_0) (<= arg_0 9223372036854775807))) (and (=> (= (ControlFlow 0 8) 4) anon7_Then_correct) (=> (= (ControlFlow 0 8) 7) anon7_Else_correct)))))\r\nanon0_correct)))))))\r\n))\n(check-sat)\n",
+      "first_query_sha256": "bc107a336f482d24bc67714e441c90316d0ba90a4f756272c8b0480c63aa76ff",
+      "goal": "body_function_c26adbf4fc5d315e6abf62fe1500ca382cea412eb46b5caac5cb714d5d2c8661",
+      "input_sha256": "ea4177bef89eeb511e28efb86a4040c109ba6939f1d1351d29f381c3d95f8aee",
+      "query_replay": {
+        "source_replay": null,
+        "status": "unsat"
+      }
+    }
+  },
+  "nuget_content_hash": {
+    "local_sha512_sidecar_base64": "olwGPiHLvXL3faTEAIUPQIjb7xtvrq0KQspXYrDRNisS4JW03UBn+H6Rsc0538+lGrVLdlQVYeRv/JlOWrG2aw==",
+    "matches_local_dot_nupkg_metadata": true,
+    "nuget_packaging_assembly_sha256": "55e3eb3a48893b9b4d986c988ac362597a19a27a71b4ef2915371ecc5431e2e9",
+    "sdk_api": "NuGet.Packaging.PackageArchiveReader.GetContentHash",
+    "sdk_content_hash_base64": "JmyoIXruH0x53bzyvE651v0v0SwrRsgN5HrbGNUxC9ZiznN4yUzto/JGHcZXCnF5kKSOlrZcNQ9cUOCa74uX3g==",
+    "sidecar_matches_raw_archive_sha512": false,
+    "sidecar_matches_sdk_content_hash": false
+  },
+  "package": {
+    "archive_member_count": 54,
+    "declared_tool_command": {
+      "EntryPoint": "BoogieDriver.dll",
+      "Name": "boogie",
+      "Runner": "dotnet"
+    },
+    "embedded_signature_sha256": "f0881db65ad4117d4a4a2e59a5349d35f94b06ebf963298ad9b791d37791dc37",
+    "id": "Boogie",
+    "matching_local_archive_copies": 2,
+    "matching_local_tool_members": {
+      "tools/net8.0/any/Boogie.AbstractInterpretation.dll": {
+        "bytes": 36352,
+        "sha256": "e78fe20a8060b7e2112eea1e29e119be4b5b4f0bd77dddbca41030d7f53e75b3"
+      },
+      "tools/net8.0/any/Boogie.AbstractInterpretation.pdb": {
+        "bytes": 22316,
+        "sha256": "094363428640694149a339f5d1fc1c83992086760180f385b3bf53503bc685bb"
+      },
+      "tools/net8.0/any/Boogie.BaseTypes.dll": {
+        "bytes": 34304,
+        "sha256": "e70be3b6097d638f00b5a5c7d54e0bc385c06eb53bdc43af16d9016bf6d836c7"
+      },
+      "tools/net8.0/any/Boogie.BaseTypes.pdb": {
+        "bytes": 24152,
+        "sha256": "ef2c7feba60af1835712afed7c2fd847dff4432b23f58669d0554c04137b252c"
+      },
+      "tools/net8.0/any/Boogie.CodeContractsExtender.dll": {
+        "bytes": 7680,
+        "sha256": "a87136a0c80c2dbee47e68ef31a51082190a60990dbe8eb6fbc9c8efc0d97d0e"
+      },
+      "tools/net8.0/any/Boogie.CodeContractsExtender.pdb": {
+        "bytes": 12228,
+        "sha256": "eb2dc6ec89817d7346b7011d1e58988f9e4d33ed350f6f8e2bb283604f11380a"
+      },
+      "tools/net8.0/any/Boogie.Concurrency.dll": {
+        "bytes": 193024,
+        "sha256": "b62f7e3b6da673e97cf3b55a910ca075455d9373a00e071f62a4110316800ec0"
+      },
+      "tools/net8.0/any/Boogie.Concurrency.pdb": {
+        "bytes": 72296,
+        "sha256": "590a237c34d93d90a66845fd10af0afc8450386e72416c5fa172f87d105615c3"
+      },
+      "tools/net8.0/any/Boogie.Core.dll": {
+        "bytes": 502784,
+        "sha256": "51b260f8f0b8983d258dbb339eadc367b81014b764f4b52e8c910caecec9239b"
+      },
+      "tools/net8.0/any/Boogie.Core.pdb": {
+        "bytes": 228264,
+        "sha256": "6db6a2b7fe63a10f236c763a2bba5b3f667379c4b1ed4e37bf2adb1b00c1db4b"
+      },
+      "tools/net8.0/any/Boogie.ExecutionEngine.dll": {
+        "bytes": 215552,
+        "sha256": "9a9ad82d4e5a7a1052a11e549a6a721d9e9b7cab683c813650e87e04d8f48ab0"
+      },
+      "tools/net8.0/any/Boogie.ExecutionEngine.pdb": {
+        "bytes": 52600,
+        "sha256": "d00274ed8d240304e6ab2796e4d606765ddc44b40fdaf9a6cfa6e7ae003775e2"
+      },
+      "tools/net8.0/any/Boogie.Graph.dll": {
+        "bytes": 29696,
+        "sha256": "bb0c4d78d8024fe22fc02b0755b5fa41a89ad0ec063d7742c2f433edbe272d80"
+      },
+      "tools/net8.0/any/Boogie.Graph.pdb": {
+        "bytes": 22004,
+        "sha256": "31e391bba3f950f3b7dfb8fda41707553c7291843d8b3d266d2a8003255051c5"
+      },
+      "tools/net8.0/any/Boogie.Houdini.dll": {
+        "bytes": 86528,
+        "sha256": "261788110a32d8b090f16d1904e6317d4d00d1103db90017e1abc70261e1a4a9"
+      },
+      "tools/net8.0/any/Boogie.Houdini.pdb": {
+        "bytes": 38520,
+        "sha256": "a97d69199ee31b2a9ec37cb96d427318cfb9dc8b7fafd001e912f8b73b1c10d7"
+      },
+      "tools/net8.0/any/Boogie.Model.dll": {
+        "bytes": 27136,
+        "sha256": "6d93222f66c6b0112a9a5dcd9302b0e05118c719ef97975edb18dbcbc0b24528"
+      },
+      "tools/net8.0/any/Boogie.Model.pdb": {
+        "bytes": 19096,
+        "sha256": "1800e10cd59c5b22d3141f9016e0dd6c9c02530ec6e0fcf78ad61a57dac80a21"
+      },
+      "tools/net8.0/any/Boogie.Provers.LeanAuto.dll": {
+        "bytes": 36864,
+        "sha256": "c68a73eb261673ab19db10e40bcfa03ba91f5ce2c7222c3a6f1f8b5e768042d2"
+      },
+      "tools/net8.0/any/Boogie.Provers.LeanAuto.pdb": {
+        "bytes": 18672,
+        "sha256": "f137f60241c9e19500109ca59fac20bd99aff2812b21afc748212bde2a0e8017"
+      },
+      "tools/net8.0/any/Boogie.Provers.SMTLib.dll": {
+        "bytes": 131072,
+        "sha256": "20a832feeee8146afe7379b00c64c9e153bd287c175176059d45ce9a28993877"
+      },
+      "tools/net8.0/any/Boogie.Provers.SMTLib.pdb": {
+        "bytes": 48956,
+        "sha256": "78a77d04deb9846bbe8711e1c5fa29799a8b461673b6eb0f2477f561e37a2d62"
+      },
+      "tools/net8.0/any/Boogie.VCExpr.dll": {
+        "bytes": 137728,
+        "sha256": "e77c69b688b346630bd7623b5e49a98a5222691f18fa91f0042bd8a1d1c227b0"
+      },
+      "tools/net8.0/any/Boogie.VCExpr.pdb": {
+        "bytes": 72640,
+        "sha256": "59fed89769a82d630eb1bca51c62a8ba041bf6fcd8024c2ecd8ca0b84b6ae309"
+      },
+      "tools/net8.0/any/Boogie.VCGeneration.dll": {
+        "bytes": 192000,
+        "sha256": "b57b403519b3305b3208d97ea4e267c2f522ef08443895a4115ab0e142df557a"
+      },
+      "tools/net8.0/any/Boogie.VCGeneration.pdb": {
+        "bytes": 82764,
+        "sha256": "d4a4924297e290df3aa97d44825871c43eeaeb13d6eb46c59a14376b6a3792b8"
+      },
+      "tools/net8.0/any/BoogieDriver.deps.json": {
+        "bytes": 20975,
+        "sha256": "93913aceeebcb880e382a4226ec302a6436c991d75ce5c3bfe65b636adf04f14"
+      },
+      "tools/net8.0/any/BoogieDriver.dll": {
+        "bytes": 8704,
+        "sha256": "ebae9bfbac9628329d4a17bb361232b8f12d7da509795fdbec8afcfa0066ab9e"
+      },
+      "tools/net8.0/any/BoogieDriver.pdb": {
+        "bytes": 13140,
+        "sha256": "47eb9bf3f64c4cacf625af8459eabdba02e6987c33c5a3a64aa30ebb3f0bf1b2"
+      },
+      "tools/net8.0/any/BoogieDriver.runtimeconfig.json": {
+        "bytes": 328,
+        "sha256": "97c9700542b659150b230c3578b29530fd76ab01ec66a92cd16945e0245713df"
+      },
+      "tools/net8.0/any/DotnetToolSettings.xml": {
+        "bytes": 189,
+        "sha256": "a9c3c4fbe03d9e9c286dfb0aa4f292db25960240fbf3ba3205eae98d8c4a4886"
+      },
+      "tools/net8.0/any/Microsoft.Bcl.AsyncInterfaces.dll": {
+        "bytes": 16000,
+        "sha256": "5705d245072d3eb78400547b32147dbb6e2c8b02ba8bda76729798f5efdeaecb"
+      },
+      "tools/net8.0/any/Microsoft.Win32.SystemEvents.dll": {
+        "bytes": 26224,
+        "sha256": "ca495bf6c86b7f092d624928101985a941532d149dcd8acfea170f8a53be8850"
+      },
+      "tools/net8.0/any/System.Configuration.ConfigurationManager.dll": {
+        "bytes": 395376,
+        "sha256": "4b265c9faf49bbcd7de9b39677a8db013560ab60760515afcb969d34c4f01941"
+      },
+      "tools/net8.0/any/System.Drawing.Common.dll": {
+        "bytes": 175216,
+        "sha256": "98d07e6b1e7d3641a8608a360b3dc273fe8a0f78926b6e1e5f679a7a074d491f"
+      },
+      "tools/net8.0/any/System.Linq.Async.dll": {
+        "bytes": 1112720,
+        "sha256": "149757a4113ae6102c425f1469a7cc14deb28635e94cbc9e0404f5e4dc518001"
+      },
+      "tools/net8.0/any/System.Reactive.dll": {
+        "bytes": 1256912,
+        "sha256": "19f0112cd1f5172ee2688e96ddd44ada39a4bb1cb2315a154b63e9064f6e3dc0"
+      },
+      "tools/net8.0/any/System.Reactive.xml": {
+        "bytes": 2416513,
+        "sha256": "12b0e1495744541d9ec456ef34dc75e9078212f83396998baeaa1bd8b51c5d7f"
+      },
+      "tools/net8.0/any/System.Runtime.Caching.dll": {
+        "bytes": 89200,
+        "sha256": "77c77ce3b1fc7d098765af31f19195522e2c675f63248b699f64441d299f3ead"
+      },
+      "tools/net8.0/any/System.Security.Cryptography.ProtectedData.dll": {
+        "bytes": 20592,
+        "sha256": "d186453eebba21e19a90e4fea16c11c3df59ed9610201c5a3c6d636b9864d840"
+      },
+      "tools/net8.0/any/System.Security.Permissions.dll": {
+        "bytes": 104048,
+        "sha256": "62068c0f6bffb0eb4ec1c6a45a16784caee7565f6c5404d8342089f4ff4b3712"
+      },
+      "tools/net8.0/any/System.Windows.Extensions.dll": {
+        "bytes": 25712,
+        "sha256": "810e8767d02d70af173bc33cc1048ff31a7df015fd46cf423a309cc89c50dc69"
+      },
+      "tools/net8.0/any/runtimes/unix/lib/net6.0/System.Drawing.Common.dll": {
+        "bytes": 427112,
+        "sha256": "89ea595ccb1fd1384480c1e30bd487c92af5d06d3b06f295323eff601acd9019"
+      },
+      "tools/net8.0/any/runtimes/win/lib/net6.0/Microsoft.Win32.SystemEvents.dll": {
+        "bytes": 53352,
+        "sha256": "142cce4ed8ac9da22d69c38a6f22738abfb22090dc9313e8b58e6f91978e89af"
+      },
+      "tools/net8.0/any/runtimes/win/lib/net6.0/System.Drawing.Common.dll": {
+        "bytes": 454248,
+        "sha256": "4d3001697df50cca54f32ed2dbbd1f3f415b48d5d756b1bf9500a43ae9b68da0"
+      },
+      "tools/net8.0/any/runtimes/win/lib/net6.0/System.Runtime.Caching.dll": {
+        "bytes": 91240,
+        "sha256": "2ca88a05ea536c3b9507f52378aaa69b2e67dd3c4dad2fa36426245818f6cc77"
+      },
+      "tools/net8.0/any/runtimes/win/lib/net6.0/System.Security.Cryptography.ProtectedData.dll": {
+        "bytes": 33904,
+        "sha256": "104cdc6d20406a144abd373ed297ef803217c15012a0f22cacf6c676421d53ee"
+      },
+      "tools/net8.0/any/runtimes/win/lib/net6.0/System.Windows.Extensions.dll": {
+        "bytes": 43112,
+        "sha256": "e72863f75a5adb5697158f16b00369ad3a95710235647626675a5c070f10ecd9"
+      }
+    },
+    "nuget_http_x_ms_meta_sha512": "Sr5EJeFk329tuLTKUpyaJkqL8Sa2ui7goDzSPSvGsWMzC/W2pMa84/vCa6GqoLhXkwmqGjs4NI0eaiWHXNoJ8Q==",
+    "nuspec_repository": {
+      "commit": "d90c6c9ef7e0e244cef55ddd0557e28a1a1301d8",
+      "type": "git",
+      "url": "https://github.com/boogie-org/boogie"
+    },
+    "nuspec_sha256": "719dec96b32bc34440b925d9d718da48148ce47a90e1a949484838a0509f4dcf",
+    "package_type": "DotnetTool",
+    "raw_sha512_base64": "Sr5EJeFk329tuLTKUpyaJkqL8Sa2ui7goDzSPSvGsWMzC/W2pMa84/vCa6GqoLhXkwmqGjs4NI0eaiWHXNoJ8Q==",
+    "requested_runtime": {
+      "name": "Microsoft.NETCore.App",
+      "version": "8.0.0"
+    },
+    "sha256": "f3efd91c962f680a771285860ca7550d6304bf543c31d4eccc353dc45a4a0469",
+    "size_bytes": 2872146,
+    "url": "https://api.nuget.org/v3-flatcontainer/boogie/3.5.5/boogie.3.5.5.nupkg",
+    "version": "3.5.5"
+  },
+  "python": "3.12.14",
+  "runtime": {
+    "boogie_version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.",
+    "runtime_coreclr_sha256": "759101e5b6432eae99d020e2d0fa9acf96e742040bda85332720337d6af75499",
+    "runtime_family": "Microsoft.NETCore.App",
+    "runtime_version": "8.0.25",
+    "sdk_version": "8.0.419",
+    "shim_dispatch_matches_packaged_entrypoint": true
+  },
+  "signature_verification": {
+    "command": "dotnet nuget verify <package> --all",
+    "exit": 0,
+    "revocation_disposition": "unconfirmed",
+    "signer_certificate_sha256": "1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D",
+    "type": "Repository",
+    "warnings": [
+      "warn : NU3018: The repository primary signature found a chain building issue: RevocationStatusUnknown: unable to get certificate CRL",
+      "warn : NU3018: The repository primary signature found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode.",
+      "warn : NU3028: The repository primary signature's timestamp found a chain building issue: RevocationStatusUnknown: unable to get certificate CRL",
+      "warn : NU3028: The repository primary signature's timestamp found a chain building issue: The revocation function was unable to check revocation because the revocation server could not be reached. For more information, visit https://aka.ms/certificateRevocationMode."
+    ]
+  },
+  "source_revision": "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd",
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "dotnet_host": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

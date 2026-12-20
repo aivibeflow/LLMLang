@@ -1,0 +1,23 @@
+{
+  "experiment": "RT13-MODE-AARCH64-PORTABILITY-01",
+  "study": "backend-mode-alternatives",
+  "criterion": "c3",
+  "baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "question": "Can the same checked-add fixture and common ABI driver execute under AArch64 Debug AOT, Release AOT and native-in-guest ORC under Linux-user emulation?",
+  "scope": "AArch64 guest Linux ABI on pinned QEMU user mode with Debian cross headers and runtime. Retain a distinct exact profile per mode and the x86-64 native reference. Preserve original software identities or declare any different version before measuring",
+  "checks": [
+    {
+      "observable": "The existing 4,596-case oracle and same shared callback driver compare return, output and effect order per mode. The reversed-effect control must reject before hot-loop timing.",
+      "falsifier": "An incorrect observable, unsupported profile silently omitted, or an observed route substitutes host generated code for an AArch64 guest."
+    },
+    {
+      "observable": "Bind each compiler, linker, sysroot, executable, guest loader, required libraries and emulator to exact file identities. Use pinned Debian artifact metadata for any new public packages.",
+      "falsifier": "Unresolved library identity, incorrectly assumed guest execution, unavailable package substituted without scope, or a transport/refusal result treated as compiler behavior."
+    },
+    {
+      "observable": "Measure host wall time as emulator-specific, separately from native evidence. If a JIT route is unavailable document the achieved and refused boundaries and retain complete launch inputs for executable modes.",
+      "falsifier": "Pooling emulation and native durations or treating AOT availability as proof of guest ORC availability."
+    }
+  ],
+  "safety": "Use normal compiler and runtime entry points for the existing benign workload, with no host install or production changes. Work in isolated temporary storage."
+}

@@ -1,0 +1,70 @@
+import Std
+
+inductive Kind where
+  | preserving | nodeonly | valuekey
+  deriving DecidableEq
+
+inductive Operation where
+  | reset | read | write | finish
+  deriving DecidableEq
+
+structure Input where
+  kind : Kind
+  before : Nat
+  after : Nat
+  mode : Nat
+  deriving DecidableEq
+
+abbrev Event := Operation × Nat
+
+def expected (input : Input) : List Event :=
+  let writes :=
+    match input.mode with
+    | 0 => []
+    | 1 => [(.write, input.after)]
+    | _ => [(.write, input.after), (.write, input.before)]
+  let again := match input.kind with
+    | .preserving => true
+    | .nodeonly => false
+    | .valuekey => input.mode == 1 && input.before != input.after
+  [(.reset, input.before), (.read, 0)] ++ writes ++
+    (if again then [(.read, 0)] else []) ++ [(.finish, 0)]
+
+def corpus : List Input :=
+  [Kind.preserving, .nodeonly, .valuekey].flatMap fun kind =>
+    (List.range 3).flatMap fun before => (List.range 3).flatMap fun after =>
+      (List.range 3).map fun mode => ⟨kind, before, after, mode⟩
+
+def captures : List (Input × List Event × List Event) := [
+-- EXTRACTED DATA --
+]
+
+set_option maxRecDepth 4096
+set_option maxHeartbeats 2000000
+
+theorem exactCoverage : captures.map Prod.fst = corpus := by decide
+
+theorem eachOptimizedSliceMatches :
+    captures.all (fun (input, llvm, x86) => decide (llvm = expected input) && decide (x86 = expected input)) = true := by
+  decide
+
+def refEvents (row : Input × List Event × List Event) : List Event :=
+  expected { row.1 with kind := .preserving }
+
+theorem preservingRejectsNoControl :
+    ((captures.filter (fun row => decide (row.1.kind = .preserving))).filter
+      (fun row => decide (row.2.2 ≠ refEvents row))).length = 0 := by decide
+
+theorem nodeControlLosesEffects :
+    ((captures.filter (fun row => decide (row.1.kind = .nodeonly))).filter
+      (fun row => decide (row.2.2 ≠ refEvents row))).length = 27 := by decide
+
+theorem valueControlLosesEffects :
+    ((captures.filter (fun row => decide (row.1.kind = .valuekey))).filter
+      (fun row => decide (row.2.2 ≠ refEvents row))).length = 21 := by decide
+
+#print axioms exactCoverage
+#print axioms eachOptimizedSliceMatches
+#print axioms preservingRejectsNoControl
+#print axioms nodeControlLosesEffects
+#print axioms valueControlLosesEffects

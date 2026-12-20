@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "replica-object-recovery",
+      "goal": "Determine which SPG object envelopes support exact reconstruction of a replica from Git.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md",
+        "r2": "research/toolchain-and-collaboration/RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Two local Git repositories exposed process exit, refusal, temporary observation failure and reference divergence during publication.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Rebuild derived stores under each candidate envelope after interrupted writes and communication loss. Compare the recovered object graph and references with the pinned source and list untested power-loss guarantees.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repository-index-round-trip",
+      "goal": "Check that deployed dumps and the proposed index preserve record identity and lineage during reconstruction, export and range reads.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md",
+        "r2": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The study documents the v15–v17 schemas, table layouts, framing and canonical hashes, and distinguishes the deployed JSON indexes from the experimental fixed-width sidecars.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The comparison checks 229 frames, deterministic re-export and independent positional reads. Two encoders agree on the candidate index bytes.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Replay versioned transitions with known predecessor and successor selections through both index routes. Check lineage after reconstruction, export and range reads, including a same-content substitution with incorrect ancestry.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "git-path-identity",
+      "goal": "Determine when a clean Git merge preserves exact paths under a target filesystem's naming rules.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The Linux replay records the Git and kernel versions, filesystems, checkout results and conflicts for sixteen histories on OverlayFS and tmpfs.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "A separate enumeration checks case and Unicode collisions. The portable checkout probe provides a native follow-up for other filesystems and keeps modeled collisions separate from observed results.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity-history-comparison",
+      "goal": "Compare stable entities, explicit lineage and scoped slots as ways to track continuity across edits.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "All three candidates use the same eight Git histories, including rename, duplicate, split, merge and divergent edits.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The comparison identifies ambiguous equal values, changed lifetimes and conflicting continuations while preserving exact implementation pins.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "typed-identity-and-conflicts",
+      "goal": "Trace how type, effect and ownership changes affect graph identity, caller checks and merge conflicts.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md",
+        "r2": "research/toolchain-and-collaboration/RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The study defines candidate value and selection records, caller references and versioned hash inputs for four semantic profiles.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The fixture checks 28 single-field mutations. Omitting effect order and ownership hides eight changes. The study recommends explicit lineage for changes in continuity.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "For each type, effect and ownership mutation, derive the affected caller obligations and expected conflict class. Compare the actual caller and merge decisions with those expectations under each candidate identity model.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "versioned-merge-fixtures",
+      "goal": "Prepare reproducible histories and expected recovery states for the deferred semantic merge benchmarks.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md",
+        "r2": "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The fixture records exact Git and semantic identities, reconstructs seven target snapshots from fresh clones and retains the divergent conflict. The companion rehearsal checks rejection, repair and recovery after publisher exit.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The report records platform, tools and fixture sizes and identifies object count, caller count and history length as benchmark variables while retaining the same before-and-after checks.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snapshot-mapping-recovery",
+      "goal": "Test how each lineage alternative composes with the worktree and synchronized commit contracts.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md",
+        "r2": "research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md",
+        "r3": "research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md",
+        "r4": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md",
+        "r5": "research/toolchain-and-collaboration/RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md",
+        "r6": "research/toolchain-and-collaboration/RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md",
+        "r7": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md",
+        "r8": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md",
+        "r9": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md",
+        "r10": "research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md",
+        "r11": "research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Three identity models covered common Git histories. A separate publication fixture exercised lost replies after a validated tree was published.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Against the same histories check snapshot mapping, required caller changes and recovery after each interrupted update across RT-19, RT-20, RT-22 and RT-23. Preserve unresolved conflicts in synthesis and respect the ADR-014 implementation deferral.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11"
+          ]
+        }
+      ]
+    }
+  ]
+}

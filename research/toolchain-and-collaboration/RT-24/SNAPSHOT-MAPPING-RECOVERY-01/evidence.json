@@ -1,0 +1,2528 @@
+{
+  "archived_historical_evidence_sha256": "70bcd5fee4daeb88b80326b8546f68175f72d9d547297ab863d820fe1b34add7",
+  "archived_history_outcomes": {
+    "body_edit": {
+      "after": {
+        "commit": "dc0ceb4f27d584b838ec1da501d87f38af04c0aa",
+        "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+        "tree": "417612c91aa22ddd17661a387637e1ffd517d6e4"
+      },
+      "before": {
+        "commit": "c851569a8f4c2a17f302ddb6d5d9e20c42613585",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+      },
+      "matches": [
+        {
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [
+            0
+          ],
+          "stable_entity": [
+            0
+          ],
+          "value_only": []
+        }
+      ],
+      "user_lineage": [
+        [
+          0,
+          0
+        ]
+      ],
+      "value_count_after": 1
+    },
+    "divergent_edits": {
+      "base": {
+        "commit": "1ebea61448a9a3e74e4ec062f13c7ee6a3c8fa69",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+      },
+      "explicit_lineage": "conflict",
+      "left": {
+        "commit": "434cc886e4e63f049b983e1063f7877ed52f7670",
+        "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+        "tree": "417612c91aa22ddd17661a387637e1ffd517d6e4"
+      },
+      "native_git": "catalog-conflict",
+      "right": {
+        "commit": "7de4dc1a0d2b18f3aac422a2b596db13b60ab0f0",
+        "snapshot": "dca214a06a895379747f79d5517e7a29d81e4275ba73a7c11752ed846c8d1c0a",
+        "tree": "f6dfd872daacbddc562e36c942cf5cfddc72530b"
+      },
+      "scoped_slot": "conflict",
+      "stable_entity": "conflict",
+      "value_only": "continuity-unknown"
+    },
+    "independent_duplicate": {
+      "after": {
+        "commit": "82b262021b817598b2531ed02174e0e5c0c19a55",
+        "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+        "tree": "471cdc636a137e61a87a1cdd2d2fc7ddd92e415c"
+      },
+      "before": {
+        "commit": "4acc4914723618c60f75e951dc481ae52f22aa20",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+      },
+      "matches": [
+        {
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [
+            0
+          ],
+          "stable_entity": [
+            0
+          ],
+          "value_only": [
+            0,
+            1
+          ]
+        }
+      ],
+      "user_lineage": [
+        [
+          0,
+          0
+        ]
+      ],
+      "value_count_after": 1
+    },
+    "merge": {
+      "after": {
+        "commit": "bb11698c00141e196e13203a709151a0f4d95de8",
+        "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+        "tree": "8e94fa8f142caab2c3fbc1bfb2985c7b192eb046"
+      },
+      "before": {
+        "commit": "e6e727a72d0ce2ef973df02b7ba92b8c9676ef1b",
+        "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+        "tree": "1bcb5608476c6766afdc6cff45ee2b34ee016bcb"
+      },
+      "matches": [
+        {
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [],
+          "stable_entity": [],
+          "value_only": []
+        },
+        {
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [],
+          "stable_entity": [],
+          "value_only": []
+        }
+      ],
+      "user_lineage": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "value_count_after": 1
+    },
+    "presentation_rename": {
+      "after": {
+        "commit": "1bd0b71e8373354fad0d2c9fceaace2c0b7ce66b",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+        "tree": "193580f3807360efaa37d85f49d19db09a7b200c"
+      },
+      "before": {
+        "commit": "c36226c20766b66c0f5a47da5288bbabb03f599f",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+      },
+      "matches": [
+        {
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [
+            0
+          ],
+          "stable_entity": [
+            0
+          ],
+          "value_only": [
+            0
+          ]
+        }
+      ],
+      "user_lineage": [
+        [
+          0,
+          0
+        ]
+      ],
+      "value_count_after": 1
+    },
+    "same_value_recreation_in_slot": {
+      "after": {
+        "commit": "2f28928b48a5b238ba4f77b633528f5f5b29cbf0",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+        "tree": "283bf43457e036f4588bbca48819804975e0b971"
+      },
+      "before": {
+        "commit": "b8203eb6f7dccfd119d1800079260383b45323b7",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+      },
+      "matches": [
+        {
+          "explicit_lineage": [],
+          "scoped_slot": [
+            0
+          ],
+          "stable_entity": [],
+          "value_only": [
+            0
+          ]
+        }
+      ],
+      "user_lineage": [],
+      "value_count_after": 1
+    },
+    "scoped_move": {
+      "after": {
+        "commit": "0ed5d4c065f90ebe6fdcf2f1bcf5a466d20ce9b7",
+        "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+        "tree": "15cc3ae303fcbabd2ab99ce991cc2424a4061f2e"
+      },
+      "before": {
+        "commit": "6154af9b2ca4a3de2b14f1a37d27197d925fa8b9",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+      },
+      "matches": [
+        {
+          "explicit_lineage": [
+            0
+          ],
+          "scoped_slot": [],
+          "stable_entity": [
+            0
+          ],
+          "value_only": [
+            0
+          ]
+        }
+      ],
+      "user_lineage": [
+        [
+          0,
+          0
+        ]
+      ],
+      "value_count_after": 1
+    },
+    "split": {
+      "after": {
+        "commit": "1c578fecb88c45ebf5a87ff9cf0e411e2f54c3ab",
+        "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+        "tree": "945a40c72e722f8c6ace49d47ad3976b7c29ff1b"
+      },
+      "before": {
+        "commit": "be2f036da4da9f0762d100fb97126da5316566c9",
+        "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+        "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+      },
+      "matches": [
+        {
+          "explicit_lineage": [
+            0,
+            1
+          ],
+          "scoped_slot": [],
+          "stable_entity": [],
+          "value_only": []
+        }
+      ],
+      "user_lineage": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "value_count_after": 2
+    }
+  },
+  "baseline": "f65b79c82e9399439205ff004d5fdf6b956442cc",
+  "divergent_control": {
+    "merge_tree_exit": 1,
+    "policies": {
+      "explicit_lineage": "unresolved_conflict_no_publication",
+      "scoped_slot": "unresolved_conflict_no_publication",
+      "stable_entity": "unresolved_conflict_no_publication"
+    }
+  },
+  "git": "git version 2.56.1",
+  "negative_controls": {
+    "foreign_same_tree_commit": "stale",
+    "generation_changed": "stale",
+    "mapping_race_at_transaction": "transaction_refused_no_partial_write",
+    "missing_referenced_object": "missing pinned caller object",
+    "stale_mapping_same_snapshot": "stale",
+    "unapproved_retarget": "unapproved retarget"
+  },
+  "python": "3.12.14",
+  "recovery_cases": {
+    "body_edit": {
+      "explicit_lineage": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "fa48a9bb3314b0a9badaa5a8fb78e41c6b449d67",
+              "mapping_revision": "4f44b43a0658272987cc2afa6b8ac7c3f46a453082df1b5fedf9dbefa2f72652",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "3eb214f4bcfe0fc4ccb30e595b3a5197ee20dbbf"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "fa48a9bb3314b0a9badaa5a8fb78e41c6b449d67",
+              "mapping_revision": "4f44b43a0658272987cc2afa6b8ac7c3f46a453082df1b5fedf9dbefa2f72652",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "3eb214f4bcfe0fc4ccb30e595b3a5197ee20dbbf"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "fa48a9bb3314b0a9badaa5a8fb78e41c6b449d67",
+              "mapping_revision": "4f44b43a0658272987cc2afa6b8ac7c3f46a453082df1b5fedf9dbefa2f72652",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "3eb214f4bcfe0fc4ccb30e595b3a5197ee20dbbf"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "fa48a9bb3314b0a9badaa5a8fb78e41c6b449d67",
+              "mapping_revision": "4f44b43a0658272987cc2afa6b8ac7c3f46a453082df1b5fedf9dbefa2f72652",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "3eb214f4bcfe0fc4ccb30e595b3a5197ee20dbbf"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "c851569a8f4c2a17f302ddb6d5d9e20c42613585",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "compatibility_required",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "dc0ceb4f27d584b838ec1da501d87f38af04c0aa",
+            "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+            "tree": "417612c91aa22ddd17661a387637e1ffd517d6e4"
+          },
+          "history": "body_edit",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "4f44b43a0658272987cc2afa6b8ac7c3f46a453082df1b5fedf9dbefa2f72652",
+          "operation": "preserve:body_edit:explicit_lineage",
+          "policy": "explicit_lineage",
+          "previous_mapping_revision": "d0b731ba14b5399e2ccf8b623df52a8f9a894ece238e8e74666f35df73de216e"
+        }
+      },
+      "scoped_slot": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "10200ba4414076b48aadc40f39ce1d717c6d561e",
+              "mapping_revision": "36777ba797fb2bd9ec92ea9cbee346241f7e9d5e0394c99933e4a0d94d93253c",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "eb2da4e41a0b4c4d66d22df5e696590ffbff3dd8"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "10200ba4414076b48aadc40f39ce1d717c6d561e",
+              "mapping_revision": "36777ba797fb2bd9ec92ea9cbee346241f7e9d5e0394c99933e4a0d94d93253c",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "eb2da4e41a0b4c4d66d22df5e696590ffbff3dd8"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "10200ba4414076b48aadc40f39ce1d717c6d561e",
+              "mapping_revision": "36777ba797fb2bd9ec92ea9cbee346241f7e9d5e0394c99933e4a0d94d93253c",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "eb2da4e41a0b4c4d66d22df5e696590ffbff3dd8"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "10200ba4414076b48aadc40f39ce1d717c6d561e",
+              "mapping_revision": "36777ba797fb2bd9ec92ea9cbee346241f7e9d5e0394c99933e4a0d94d93253c",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "eb2da4e41a0b4c4d66d22df5e696590ffbff3dd8"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "c851569a8f4c2a17f302ddb6d5d9e20c42613585",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "compatibility_required",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "dc0ceb4f27d584b838ec1da501d87f38af04c0aa",
+            "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+            "tree": "417612c91aa22ddd17661a387637e1ffd517d6e4"
+          },
+          "history": "body_edit",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "36777ba797fb2bd9ec92ea9cbee346241f7e9d5e0394c99933e4a0d94d93253c",
+          "operation": "preserve:body_edit:scoped_slot",
+          "policy": "scoped_slot",
+          "previous_mapping_revision": "dcbe85292a6ac17109952793e3da22d2b5eabece49005ca90d6d46f8fa50ac5d"
+        }
+      },
+      "stable_entity": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "a64b3900c0f30b0c7f24e553bf8b81fd8881215f",
+              "mapping_revision": "31a37d0bc59ffe2f760db04a1aa41f0438fa82dee05dab99423894dbbcdea0b5",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "b95eb1935794efdd2e6e1c26566bee4359be2253"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "a64b3900c0f30b0c7f24e553bf8b81fd8881215f",
+              "mapping_revision": "31a37d0bc59ffe2f760db04a1aa41f0438fa82dee05dab99423894dbbcdea0b5",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "b95eb1935794efdd2e6e1c26566bee4359be2253"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "a64b3900c0f30b0c7f24e553bf8b81fd8881215f",
+              "mapping_revision": "31a37d0bc59ffe2f760db04a1aa41f0438fa82dee05dab99423894dbbcdea0b5",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "b95eb1935794efdd2e6e1c26566bee4359be2253"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "a64b3900c0f30b0c7f24e553bf8b81fd8881215f",
+              "mapping_revision": "31a37d0bc59ffe2f760db04a1aa41f0438fa82dee05dab99423894dbbcdea0b5",
+              "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+              "status": "committed",
+              "tree": "b95eb1935794efdd2e6e1c26566bee4359be2253"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "c851569a8f4c2a17f302ddb6d5d9e20c42613585",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "compatibility_required",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "dc0ceb4f27d584b838ec1da501d87f38af04c0aa",
+            "snapshot": "9b38760a2182a2f15fcc547f4eecd85053a539f0145d0d67675d4835ee689c9a",
+            "tree": "417612c91aa22ddd17661a387637e1ffd517d6e4"
+          },
+          "history": "body_edit",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "31a37d0bc59ffe2f760db04a1aa41f0438fa82dee05dab99423894dbbcdea0b5",
+          "operation": "preserve:body_edit:stable_entity",
+          "policy": "stable_entity",
+          "previous_mapping_revision": "16eac538920b0443b326917d0c13313184ccdd1ac0685a42527b1f08f44bee05"
+        }
+      }
+    },
+    "independent_duplicate": {
+      "explicit_lineage": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "09d73aecc5dafef6247b007e24df24439f4ecfb1",
+              "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "8b6b9ee24af55ec33b22ea8cc781af9d95b065dd"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "09d73aecc5dafef6247b007e24df24439f4ecfb1",
+              "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "8b6b9ee24af55ec33b22ea8cc781af9d95b065dd"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "09d73aecc5dafef6247b007e24df24439f4ecfb1",
+              "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "8b6b9ee24af55ec33b22ea8cc781af9d95b065dd"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "09d73aecc5dafef6247b007e24df24439f4ecfb1",
+              "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "8b6b9ee24af55ec33b22ea8cc781af9d95b065dd"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "4acc4914723618c60f75e951dc481ae52f22aa20",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unchanged_pin",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "82b262021b817598b2531ed02174e0e5c0c19a55",
+            "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+            "tree": "471cdc636a137e61a87a1cdd2d2fc7ddd92e415c"
+          },
+          "history": "independent_duplicate",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "01869f768cb33c5033349603187e7c5b38ec6bc16dce2c6f6062eae7400b0738",
+          "operation": "preserve:independent_duplicate:explicit_lineage",
+          "policy": "explicit_lineage",
+          "previous_mapping_revision": "95ac342f05487a7dfa08b91166c3b1c36b64c846b69e72bbbe5f21ddbcd768c2"
+        }
+      },
+      "scoped_slot": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "301434d271eaecfb249ccefa0df77af980182a9a",
+              "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "d177f60e0bcd0566b604a79a4e491ebff4a4a288"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "301434d271eaecfb249ccefa0df77af980182a9a",
+              "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "d177f60e0bcd0566b604a79a4e491ebff4a4a288"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "301434d271eaecfb249ccefa0df77af980182a9a",
+              "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "d177f60e0bcd0566b604a79a4e491ebff4a4a288"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "301434d271eaecfb249ccefa0df77af980182a9a",
+              "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "d177f60e0bcd0566b604a79a4e491ebff4a4a288"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "4acc4914723618c60f75e951dc481ae52f22aa20",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unchanged_pin",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "82b262021b817598b2531ed02174e0e5c0c19a55",
+            "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+            "tree": "471cdc636a137e61a87a1cdd2d2fc7ddd92e415c"
+          },
+          "history": "independent_duplicate",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "e0f87775591fddfc186dab97fe9a1e9a3367ef438c2e03a95e57db33d9fdfd4e",
+          "operation": "preserve:independent_duplicate:scoped_slot",
+          "policy": "scoped_slot",
+          "previous_mapping_revision": "22d498d2ab4eaeb5685a71498024966046f1d25084e78f8c9f7268429551c5d6"
+        }
+      },
+      "stable_entity": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "dbd9c1bd8388d09dea0f03f30b9089fafea5311e",
+              "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "816850242aeb6992ebbf2612d7428ebb119191ca"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "dbd9c1bd8388d09dea0f03f30b9089fafea5311e",
+              "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "816850242aeb6992ebbf2612d7428ebb119191ca"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "dbd9c1bd8388d09dea0f03f30b9089fafea5311e",
+              "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "816850242aeb6992ebbf2612d7428ebb119191ca"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "dbd9c1bd8388d09dea0f03f30b9089fafea5311e",
+              "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+              "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+              "status": "committed",
+              "tree": "816850242aeb6992ebbf2612d7428ebb119191ca"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "4acc4914723618c60f75e951dc481ae52f22aa20",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unchanged_pin",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "82b262021b817598b2531ed02174e0e5c0c19a55",
+            "snapshot": "9455a63f0b0df0e840f47ae43222b85195d98273ded1bf4be1d412231c6ede32",
+            "tree": "471cdc636a137e61a87a1cdd2d2fc7ddd92e415c"
+          },
+          "history": "independent_duplicate",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "5d6c8f3cea1261294e1dcd9fdf12dcc05f0ddf885c6f6185e5a2456282a17aaa",
+          "operation": "preserve:independent_duplicate:stable_entity",
+          "policy": "stable_entity",
+          "previous_mapping_revision": "7297d04fc57d94070affe0b682b31f98c3a39eb7ffc9635421b54571e9baf3c4"
+        }
+      }
+    },
+    "merge": {
+      "explicit_lineage": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "d942415972f73ad82996ffb9b9945bc1bbce5195",
+              "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "8403611bcfcac0b767c5ac86708ae043870c29f1"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "d942415972f73ad82996ffb9b9945bc1bbce5195",
+              "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "8403611bcfcac0b767c5ac86708ae043870c29f1"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "d942415972f73ad82996ffb9b9945bc1bbce5195",
+              "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "8403611bcfcac0b767c5ac86708ae043870c29f1"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "d942415972f73ad82996ffb9b9945bc1bbce5195",
+              "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "8403611bcfcac0b767c5ac86708ae043870c29f1"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "e6e727a72d0ce2ef973df02b7ba92b8c9676ef1b",
+            "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+            "tree": "1bcb5608476c6766afdc6cff45ee2b34ee016bcb"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+              "old_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+              "preserved_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "compatibility_required",
+              "selected_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+              "target": "consumer-0:direct-target"
+            },
+            {
+              "call_site": "consumer-1:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+              "old_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+              "preserved_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "compatibility_required",
+              "selected_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+              "target": "consumer-1:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "bb11698c00141e196e13203a709151a0f4d95de8",
+            "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+            "tree": "8e94fa8f142caab2c3fbc1bfb2985c7b192eb046"
+          },
+          "history": "merge",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "e56406bfba14a42473f109afe4c2c77564ee342569e366759b42df13c8aef770",
+          "operation": "preserve:merge:explicit_lineage",
+          "policy": "explicit_lineage",
+          "previous_mapping_revision": "8e970bf59aeb6d21545452d8f5b08dc7f836a9580aea207ecd729098ce8bd7df"
+        }
+      },
+      "scoped_slot": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "863c216a2b9632862666624f720f8cff360c05e2",
+              "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "83cc197cd20770efe5389c4e56e06cac69147543"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "863c216a2b9632862666624f720f8cff360c05e2",
+              "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "83cc197cd20770efe5389c4e56e06cac69147543"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "863c216a2b9632862666624f720f8cff360c05e2",
+              "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "83cc197cd20770efe5389c4e56e06cac69147543"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "863c216a2b9632862666624f720f8cff360c05e2",
+              "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "83cc197cd20770efe5389c4e56e06cac69147543"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "e6e727a72d0ce2ef973df02b7ba92b8c9676ef1b",
+            "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+            "tree": "1bcb5608476c6766afdc6cff45ee2b34ee016bcb"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [],
+              "old_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+              "old_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+              "preserved_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unresolved",
+              "selected_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+              "target": "consumer-0:direct-target"
+            },
+            {
+              "call_site": "consumer-1:invoke",
+              "continuations": [],
+              "old_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+              "old_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+              "preserved_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unresolved",
+              "selected_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+              "target": "consumer-1:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "bb11698c00141e196e13203a709151a0f4d95de8",
+            "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+            "tree": "8e94fa8f142caab2c3fbc1bfb2985c7b192eb046"
+          },
+          "history": "merge",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "b24f4f782e4383abccdade90e4c92a8424cbd308b412f9423000ba33e1d6e16c",
+          "operation": "preserve:merge:scoped_slot",
+          "policy": "scoped_slot",
+          "previous_mapping_revision": "8ee9f083d23717c86bf0e0fd2606183701612a3d5dcff33aca9c3f852df389c4"
+        }
+      },
+      "stable_entity": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "98ada01f221647bd0f8f39c91b1515aed12c3741",
+              "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "7defa1d10e5efc649038be23e55dff1ef3596577"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "98ada01f221647bd0f8f39c91b1515aed12c3741",
+              "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "7defa1d10e5efc649038be23e55dff1ef3596577"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "98ada01f221647bd0f8f39c91b1515aed12c3741",
+              "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "7defa1d10e5efc649038be23e55dff1ef3596577"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "98ada01f221647bd0f8f39c91b1515aed12c3741",
+              "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+              "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+              "status": "committed",
+              "tree": "7defa1d10e5efc649038be23e55dff1ef3596577"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "e6e727a72d0ce2ef973df02b7ba92b8c9676ef1b",
+            "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+            "tree": "1bcb5608476c6766afdc6cff45ee2b34ee016bcb"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [],
+              "old_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+              "old_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+              "preserved_pin": "72613b5418640ecaf77a1522980ee05824581b9239aedffbbf66591533347602",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unresolved",
+              "selected_caller_hash": "7b1892cf7cc4a1761a0002d5d4f44d53d5b323128ada29bb1de2b5a0c89853c7",
+              "target": "consumer-0:direct-target"
+            },
+            {
+              "call_site": "consumer-1:invoke",
+              "continuations": [],
+              "old_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+              "old_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+              "preserved_pin": "8f2d677c4bcbcadb63df01829644f6f6929c9a868d2424a62d5f9a4c6642c6e0",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unresolved",
+              "selected_caller_hash": "4a8706b4a3c2eeb18ba66998bc101525ff2b54376596e178257a1b1c4cd417ce",
+              "target": "consumer-1:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "bb11698c00141e196e13203a709151a0f4d95de8",
+            "snapshot": "efabd175da1ce00fbcf53d365a369d1f18b7612c001bc1fda044d8737034ef5f",
+            "tree": "8e94fa8f142caab2c3fbc1bfb2985c7b192eb046"
+          },
+          "history": "merge",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "608532abc5f4e615685b2f2238c23cff516b7df2eb12d588ed3b23bc2777599a",
+          "operation": "preserve:merge:stable_entity",
+          "policy": "stable_entity",
+          "previous_mapping_revision": "2e88d8ffd5d92ece1d0a3b1e86daf8efd17ef68fd6ee3fba5c4cb75e79313462"
+        }
+      }
+    },
+    "presentation_rename": {
+      "explicit_lineage": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "a9eb7b0e9210c39e997e6d4bd0d254ac2350781c",
+              "mapping_revision": "976638639d49b09fff9118f564545aaf89f0122e8dd78a855eb1751161df62dc",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "1f76486a615008fd96cbe286abc3bbd5454d7856"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "a9eb7b0e9210c39e997e6d4bd0d254ac2350781c",
+              "mapping_revision": "976638639d49b09fff9118f564545aaf89f0122e8dd78a855eb1751161df62dc",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "1f76486a615008fd96cbe286abc3bbd5454d7856"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "a9eb7b0e9210c39e997e6d4bd0d254ac2350781c",
+              "mapping_revision": "976638639d49b09fff9118f564545aaf89f0122e8dd78a855eb1751161df62dc",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "1f76486a615008fd96cbe286abc3bbd5454d7856"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "a9eb7b0e9210c39e997e6d4bd0d254ac2350781c",
+              "mapping_revision": "976638639d49b09fff9118f564545aaf89f0122e8dd78a855eb1751161df62dc",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "1f76486a615008fd96cbe286abc3bbd5454d7856"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "c36226c20766b66c0f5a47da5288bbabb03f599f",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unchanged_pin",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "1bd0b71e8373354fad0d2c9fceaace2c0b7ce66b",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "193580f3807360efaa37d85f49d19db09a7b200c"
+          },
+          "history": "presentation_rename",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "976638639d49b09fff9118f564545aaf89f0122e8dd78a855eb1751161df62dc",
+          "operation": "preserve:presentation_rename:explicit_lineage",
+          "policy": "explicit_lineage",
+          "previous_mapping_revision": "a4b2e99538fd203f649dce8c2367366c3c0b4e94077ea0cb74a594d06e56a875"
+        }
+      },
+      "scoped_slot": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "26f6f56e4d5f2441758564e7b6fb08571fae5afd",
+              "mapping_revision": "8bfdaf92e0bc72113fbeed5419399c8d3cf90742c6f8b52482621a4594e874e3",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "114ff18d84336d5fabe2f6ed85d122fb2148209a"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "26f6f56e4d5f2441758564e7b6fb08571fae5afd",
+              "mapping_revision": "8bfdaf92e0bc72113fbeed5419399c8d3cf90742c6f8b52482621a4594e874e3",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "114ff18d84336d5fabe2f6ed85d122fb2148209a"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "26f6f56e4d5f2441758564e7b6fb08571fae5afd",
+              "mapping_revision": "8bfdaf92e0bc72113fbeed5419399c8d3cf90742c6f8b52482621a4594e874e3",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "114ff18d84336d5fabe2f6ed85d122fb2148209a"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "26f6f56e4d5f2441758564e7b6fb08571fae5afd",
+              "mapping_revision": "8bfdaf92e0bc72113fbeed5419399c8d3cf90742c6f8b52482621a4594e874e3",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "114ff18d84336d5fabe2f6ed85d122fb2148209a"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "c36226c20766b66c0f5a47da5288bbabb03f599f",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unchanged_pin",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "1bd0b71e8373354fad0d2c9fceaace2c0b7ce66b",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "193580f3807360efaa37d85f49d19db09a7b200c"
+          },
+          "history": "presentation_rename",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "8bfdaf92e0bc72113fbeed5419399c8d3cf90742c6f8b52482621a4594e874e3",
+          "operation": "preserve:presentation_rename:scoped_slot",
+          "policy": "scoped_slot",
+          "previous_mapping_revision": "e90ffcbb31b751c358d2dd0a039a892c732ddef0e7e40a853649eae37b3e90d7"
+        }
+      },
+      "stable_entity": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "f7ebbead37184b4470e0b5f0a7da8a2bc54a706e",
+              "mapping_revision": "38ac44647020a1bdd2385cccf6579110d97f6684e7bfb7727bf87894455774da",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "e5b2c9ccc0b878e8d091f04fada1d26965b2ddfa"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "f7ebbead37184b4470e0b5f0a7da8a2bc54a706e",
+              "mapping_revision": "38ac44647020a1bdd2385cccf6579110d97f6684e7bfb7727bf87894455774da",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "e5b2c9ccc0b878e8d091f04fada1d26965b2ddfa"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "f7ebbead37184b4470e0b5f0a7da8a2bc54a706e",
+              "mapping_revision": "38ac44647020a1bdd2385cccf6579110d97f6684e7bfb7727bf87894455774da",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "e5b2c9ccc0b878e8d091f04fada1d26965b2ddfa"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "f7ebbead37184b4470e0b5f0a7da8a2bc54a706e",
+              "mapping_revision": "38ac44647020a1bdd2385cccf6579110d97f6684e7bfb7727bf87894455774da",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "e5b2c9ccc0b878e8d091f04fada1d26965b2ddfa"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "c36226c20766b66c0f5a47da5288bbabb03f599f",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unchanged_pin",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "1bd0b71e8373354fad0d2c9fceaace2c0b7ce66b",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "193580f3807360efaa37d85f49d19db09a7b200c"
+          },
+          "history": "presentation_rename",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "38ac44647020a1bdd2385cccf6579110d97f6684e7bfb7727bf87894455774da",
+          "operation": "preserve:presentation_rename:stable_entity",
+          "policy": "stable_entity",
+          "previous_mapping_revision": "2a27bb450aeb20001fa84798fca93b04deebed4acfa3b953fdc4dcfa0a37d221"
+        }
+      }
+    },
+    "same_value_recreation_in_slot": {
+      "explicit_lineage": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "5ab2d17f38e8544a359f0799a1db9dc45b6e45f4",
+              "mapping_revision": "59e877d99c999022376eaa0e95a0ed9ce4fea91497aa00a3a7dd24c718f9bbed",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "148621e2d89c972eaf3fd5408b0548992405323b"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "5ab2d17f38e8544a359f0799a1db9dc45b6e45f4",
+              "mapping_revision": "59e877d99c999022376eaa0e95a0ed9ce4fea91497aa00a3a7dd24c718f9bbed",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "148621e2d89c972eaf3fd5408b0548992405323b"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "5ab2d17f38e8544a359f0799a1db9dc45b6e45f4",
+              "mapping_revision": "59e877d99c999022376eaa0e95a0ed9ce4fea91497aa00a3a7dd24c718f9bbed",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "148621e2d89c972eaf3fd5408b0548992405323b"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "5ab2d17f38e8544a359f0799a1db9dc45b6e45f4",
+              "mapping_revision": "59e877d99c999022376eaa0e95a0ed9ce4fea91497aa00a3a7dd24c718f9bbed",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "148621e2d89c972eaf3fd5408b0548992405323b"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "b8203eb6f7dccfd119d1800079260383b45323b7",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unresolved",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "2f28928b48a5b238ba4f77b633528f5f5b29cbf0",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "283bf43457e036f4588bbca48819804975e0b971"
+          },
+          "history": "same_value_recreation_in_slot",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "59e877d99c999022376eaa0e95a0ed9ce4fea91497aa00a3a7dd24c718f9bbed",
+          "operation": "preserve:same_value_recreation_in_slot:explicit_lineage",
+          "policy": "explicit_lineage",
+          "previous_mapping_revision": "08a46ef84884867eb1bb5e0625611d1063dd9898c7cb6a2e651f3752b311e2c4"
+        }
+      },
+      "scoped_slot": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "0cbf2220d9489a88b9ce801af45456deff591a94",
+              "mapping_revision": "e116264d5b8398c9788b215381440723fc311bc32ca613af8fc4cb9d2dd0d0e3",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "dbe31c3fdcd4d8f02c35d6a1786a7f7d73f23540"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "0cbf2220d9489a88b9ce801af45456deff591a94",
+              "mapping_revision": "e116264d5b8398c9788b215381440723fc311bc32ca613af8fc4cb9d2dd0d0e3",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "dbe31c3fdcd4d8f02c35d6a1786a7f7d73f23540"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "0cbf2220d9489a88b9ce801af45456deff591a94",
+              "mapping_revision": "e116264d5b8398c9788b215381440723fc311bc32ca613af8fc4cb9d2dd0d0e3",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "dbe31c3fdcd4d8f02c35d6a1786a7f7d73f23540"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "0cbf2220d9489a88b9ce801af45456deff591a94",
+              "mapping_revision": "e116264d5b8398c9788b215381440723fc311bc32ca613af8fc4cb9d2dd0d0e3",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "dbe31c3fdcd4d8f02c35d6a1786a7f7d73f23540"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "b8203eb6f7dccfd119d1800079260383b45323b7",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "lifetime_changed",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "2f28928b48a5b238ba4f77b633528f5f5b29cbf0",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "283bf43457e036f4588bbca48819804975e0b971"
+          },
+          "history": "same_value_recreation_in_slot",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "e116264d5b8398c9788b215381440723fc311bc32ca613af8fc4cb9d2dd0d0e3",
+          "operation": "preserve:same_value_recreation_in_slot:scoped_slot",
+          "policy": "scoped_slot",
+          "previous_mapping_revision": "3f47a42db606d2a48a2a96830840061266014eeb9c4c90b3b89aec2818f8220e"
+        }
+      },
+      "stable_entity": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "14ca119b254ec7e84bc0b9f1e87ffd741f31f17c",
+              "mapping_revision": "442851f5ec14a4fd965daf66c54a6f1518197d9df7e149b0501cfaa480297916",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "ef71336831a435c605fca079dda32017b60e1afd"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "14ca119b254ec7e84bc0b9f1e87ffd741f31f17c",
+              "mapping_revision": "442851f5ec14a4fd965daf66c54a6f1518197d9df7e149b0501cfaa480297916",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "ef71336831a435c605fca079dda32017b60e1afd"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "14ca119b254ec7e84bc0b9f1e87ffd741f31f17c",
+              "mapping_revision": "442851f5ec14a4fd965daf66c54a6f1518197d9df7e149b0501cfaa480297916",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "ef71336831a435c605fca079dda32017b60e1afd"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "14ca119b254ec7e84bc0b9f1e87ffd741f31f17c",
+              "mapping_revision": "442851f5ec14a4fd965daf66c54a6f1518197d9df7e149b0501cfaa480297916",
+              "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+              "status": "committed",
+              "tree": "ef71336831a435c605fca079dda32017b60e1afd"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "b8203eb6f7dccfd119d1800079260383b45323b7",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unresolved",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "2f28928b48a5b238ba4f77b633528f5f5b29cbf0",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "283bf43457e036f4588bbca48819804975e0b971"
+          },
+          "history": "same_value_recreation_in_slot",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "442851f5ec14a4fd965daf66c54a6f1518197d9df7e149b0501cfaa480297916",
+          "operation": "preserve:same_value_recreation_in_slot:stable_entity",
+          "policy": "stable_entity",
+          "previous_mapping_revision": "e0f3559d7fa8126385e4e6173ea8073898fbc255c5841a76c697035277ad6cff"
+        }
+      }
+    },
+    "scoped_move": {
+      "explicit_lineage": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "89a29ac6a36e1cff36790713f38018a829e47b35",
+              "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "8f777848c2bb6c226ab3a3aa0c3df05a4549d56f"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "89a29ac6a36e1cff36790713f38018a829e47b35",
+              "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "8f777848c2bb6c226ab3a3aa0c3df05a4549d56f"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "89a29ac6a36e1cff36790713f38018a829e47b35",
+              "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "8f777848c2bb6c226ab3a3aa0c3df05a4549d56f"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "89a29ac6a36e1cff36790713f38018a829e47b35",
+              "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "8f777848c2bb6c226ab3a3aa0c3df05a4549d56f"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "6154af9b2ca4a3de2b14f1a37d27197d925fa8b9",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "authority_required",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "0ed5d4c065f90ebe6fdcf2f1bcf5a466d20ce9b7",
+            "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+            "tree": "15cc3ae303fcbabd2ab99ce991cc2424a4061f2e"
+          },
+          "history": "scoped_move",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "14cd63e7be52680e51dc39491c32084ade4397264dc137e9ae5d1e7722fe3da7",
+          "operation": "preserve:scoped_move:explicit_lineage",
+          "policy": "explicit_lineage",
+          "previous_mapping_revision": "346e6dff184d843bb77255c35ae016eeb5ba531e749dd73b70311bcb2d125028"
+        }
+      },
+      "scoped_slot": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "9821c1fac0367e06acb3a824efe4f4b5ce6f6fbf",
+              "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "9c347d69126f0a48b2e2aaf87dbaac9a7b005e62"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "9821c1fac0367e06acb3a824efe4f4b5ce6f6fbf",
+              "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "9c347d69126f0a48b2e2aaf87dbaac9a7b005e62"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "9821c1fac0367e06acb3a824efe4f4b5ce6f6fbf",
+              "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "9c347d69126f0a48b2e2aaf87dbaac9a7b005e62"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "9821c1fac0367e06acb3a824efe4f4b5ce6f6fbf",
+              "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "9c347d69126f0a48b2e2aaf87dbaac9a7b005e62"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "6154af9b2ca4a3de2b14f1a37d27197d925fa8b9",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unresolved",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "0ed5d4c065f90ebe6fdcf2f1bcf5a466d20ce9b7",
+            "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+            "tree": "15cc3ae303fcbabd2ab99ce991cc2424a4061f2e"
+          },
+          "history": "scoped_move",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "1edcb1bccece9c4b4f6d2518e3e3ec5250e9898e007971305c94e4eaaccd578f",
+          "operation": "preserve:scoped_move:scoped_slot",
+          "policy": "scoped_slot",
+          "previous_mapping_revision": "97aa3492e8af348da1efda54a7f566384eeec52eed16094b996565f884a82856"
+        }
+      },
+      "stable_entity": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "c1eca58cb8bfebb9420069f68a1e01025d57ba3d",
+              "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "77b445003e044259ad6499c5f19a4ad981494443"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "c1eca58cb8bfebb9420069f68a1e01025d57ba3d",
+              "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "77b445003e044259ad6499c5f19a4ad981494443"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "c1eca58cb8bfebb9420069f68a1e01025d57ba3d",
+              "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "77b445003e044259ad6499c5f19a4ad981494443"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "c1eca58cb8bfebb9420069f68a1e01025d57ba3d",
+              "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+              "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+              "status": "committed",
+              "tree": "77b445003e044259ad6499c5f19a4ad981494443"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "6154af9b2ca4a3de2b14f1a37d27197d925fa8b9",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "authority_required",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "0ed5d4c065f90ebe6fdcf2f1bcf5a466d20ce9b7",
+            "snapshot": "9de28a2b7d84d95461422ffa349800bd137e250d51eaff5a0b1bade93895a6f3",
+            "tree": "15cc3ae303fcbabd2ab99ce991cc2424a4061f2e"
+          },
+          "history": "scoped_move",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "8805ffe2e58ba3b5e00c91dc04174ae72151c947c9f5e314519570d2cb87e3b6",
+          "operation": "preserve:scoped_move:stable_entity",
+          "policy": "stable_entity",
+          "previous_mapping_revision": "12c99192ed7608a10f158c8c757570cbafdab720d24c537b47f0d1a6c598c468"
+        }
+      }
+    },
+    "split": {
+      "explicit_lineage": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "f86eb75042e66a5d3ba7590e48623647b06ee8ee",
+              "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "89bf5927176324f2da80ddcbb02810e3f5560962"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "f86eb75042e66a5d3ba7590e48623647b06ee8ee",
+              "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "89bf5927176324f2da80ddcbb02810e3f5560962"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "f86eb75042e66a5d3ba7590e48623647b06ee8ee",
+              "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "89bf5927176324f2da80ddcbb02810e3f5560962"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "f86eb75042e66a5d3ba7590e48623647b06ee8ee",
+              "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "89bf5927176324f2da80ddcbb02810e3f5560962"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "be2f036da4da9f0762d100fb97126da5316566c9",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [
+                0,
+                1
+              ],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "multiple_successors",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "1c578fecb88c45ebf5a87ff9cf0e411e2f54c3ab",
+            "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+            "tree": "945a40c72e722f8c6ace49d47ad3976b7c29ff1b"
+          },
+          "history": "split",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "d06e945f1c17879ca44b88db3b19c72f577f40c65cbe9879c1c1796861185400",
+          "operation": "preserve:split:explicit_lineage",
+          "policy": "explicit_lineage",
+          "previous_mapping_revision": "b2a916158c4abae0fb0c4c00b7069eaef4e1720e94f8cafb22a7a0a87bf3475b"
+        }
+      },
+      "scoped_slot": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "96a6914b21391b8fff30b49138f50f74844cfdb0",
+              "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "24a94941804bed9b8ea78e09deaf909fe1b418c0"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "96a6914b21391b8fff30b49138f50f74844cfdb0",
+              "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "24a94941804bed9b8ea78e09deaf909fe1b418c0"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "96a6914b21391b8fff30b49138f50f74844cfdb0",
+              "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "24a94941804bed9b8ea78e09deaf909fe1b418c0"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "96a6914b21391b8fff30b49138f50f74844cfdb0",
+              "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "24a94941804bed9b8ea78e09deaf909fe1b418c0"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "be2f036da4da9f0762d100fb97126da5316566c9",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unresolved",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "1c578fecb88c45ebf5a87ff9cf0e411e2f54c3ab",
+            "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+            "tree": "945a40c72e722f8c6ace49d47ad3976b7c29ff1b"
+          },
+          "history": "split",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "d74c818875b992bca2d86d3f79567a5ef6a130a142f4b482ace59ca78fd6d544",
+          "operation": "preserve:split:scoped_slot",
+          "policy": "scoped_slot",
+          "previous_mapping_revision": "351ec201d8fa6cb4d107dc24dc898b6ae024d959f3fe6766f9a10a966c174729"
+        }
+      },
+      "stable_entity": {
+        "exits": {
+          "finalized": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": true
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "3f466114e6af694554ef7d4054666a0328bd0b0f",
+              "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "0747f720b38c77576492a0e916d47f9be9af08d9"
+            },
+            "repeat_identical": true
+          },
+          "partial_export": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": false,
+              "result_recorded": false
+            },
+            "fresh_clone": true,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "3f466114e6af694554ef7d4054666a0328bd0b0f",
+              "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "0747f720b38c77576492a0e916d47f9be9af08d9"
+            },
+            "repeat_identical": true
+          },
+          "prepared": {
+            "checkpoint": {
+              "git_published": false,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "3f466114e6af694554ef7d4054666a0328bd0b0f",
+              "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "0747f720b38c77576492a0e916d47f9be9af08d9"
+            },
+            "repeat_identical": true
+          },
+          "published": {
+            "checkpoint": {
+              "git_published": true,
+              "prepared": true,
+              "result_recorded": false
+            },
+            "fresh_clone": false,
+            "process_exit": 37,
+            "recovered": {
+              "commit": "3f466114e6af694554ef7d4054666a0328bd0b0f",
+              "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+              "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+              "status": "committed",
+              "tree": "0747f720b38c77576492a0e916d47f9be9af08d9"
+            },
+            "repeat_identical": true
+          }
+        },
+        "mapping": {
+          "before": {
+            "commit": "be2f036da4da9f0762d100fb97126da5316566c9",
+            "snapshot": "89525335db92643ec34a281f51adf979820fd3117c26f888a3c2853646d35ac3",
+            "tree": "22fe123056fda5abce73c3f3326f73f061b15279"
+          },
+          "callers": [
+            {
+              "call_site": "consumer-0:invoke",
+              "continuations": [],
+              "old_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "old_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "preserved_pin": "7067f7f7c8fc5001492930b83e570b012ef28690cb9966667ceebdb4c5bd385c",
+              "required_contract_hash": "a04082214085b5ca194bc68e4826edda8039de6037f201d1a286d053c38b01bc",
+              "retarget_proposal": "unresolved",
+              "selected_caller_hash": "aeed0a15414cbc52e7d2405c94f10de515b0007ffe23a9994f71a82e623a7c4f",
+              "target": "consumer-0:direct-target"
+            }
+          ],
+          "candidate": {
+            "commit": "1c578fecb88c45ebf5a87ff9cf0e411e2f54c3ab",
+            "snapshot": "fbb92e540d46fcd48cbe30c0a8635765ae8c3d96e72cb713e796fd5636efe6f1",
+            "tree": "945a40c72e722f8c6ace49d47ad3976b7c29ff1b"
+          },
+          "history": "split",
+          "intent": "preserve_existing_callers",
+          "mapping_revision": "8be6a620c89e9168506ff169bae20e9c3f6ba07da5fd06656f11ae838534a63a",
+          "operation": "preserve:split:stable_entity",
+          "policy": "stable_entity",
+          "previous_mapping_revision": "e4a3c67673e2cbad04ee41020acdfae915375cd7a6a0f74397cf388c8fc1e1e8"
+        }
+      }
+    }
+  },
+  "scope_sha256": "f5d4d0ddac9bc93518841fc35173ea3b1571bc84c4a54ae38ee7d2990451e991"
+}

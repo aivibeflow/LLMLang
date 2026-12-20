@@ -1,0 +1,282 @@
+{
+  "audit_sha256": "78ee92179b11ece6c6432184bb3830300443587249108ba7ea28ee320f3541fe",
+  "cases": {
+    "lia_only": {
+      "satisfying_candidates": 9,
+      "solvers": {
+        "cvc5": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "p": 0,
+            "q": 1,
+            "x": 0,
+            "y": 0
+          }
+        },
+        "z3": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "p": 0,
+            "q": 1,
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      "tested_candidates": 81
+    },
+    "mixed_conflict": {
+      "satisfying_candidates": 0,
+      "solvers": {
+        "cvc5": {
+          "disposition": "unverified_solver_verdict",
+          "required_research_disposition": "unresolved_missing_independent_proof",
+          "status": "unsat",
+          "verified_projection": null
+        },
+        "z3": {
+          "disposition": "unverified_solver_verdict",
+          "required_research_disposition": "unresolved_missing_independent_proof",
+          "status": "unsat",
+          "verified_projection": null
+        }
+      },
+      "tested_candidates": 2187
+    },
+    "same_reply_distinct_points": {
+      "satisfying_candidates": 27,
+      "solvers": {
+        "cvc5": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read 0)": 0,
+            "(read 1)": 0,
+            "(read 2)": 0,
+            "(read x)": 0,
+            "(read y)": 0,
+            "p": 0,
+            "q": 0,
+            "x": 0,
+            "y": 1
+          }
+        },
+        "z3": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read 0)": 0,
+            "(read 1)": 0,
+            "(read 2)": 0,
+            "(read x)": 0,
+            "(read y)": 0,
+            "p": 0,
+            "q": 0,
+            "x": 0,
+            "y": 1
+          }
+        }
+      },
+      "tested_candidates": 2187
+    },
+    "uf_only": {
+      "satisfying_candidates": 144,
+      "solvers": {
+        "cvc5": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read x)": "@Carrier_2",
+            "(read y)": "@Carrier_3",
+            "p": "@Carrier_2",
+            "q": "@Carrier_3",
+            "x": "@Carrier_0",
+            "y": "@Carrier_1"
+          }
+        },
+        "z3": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read x)": "Carrier!val!1",
+            "(read y)": "Carrier!val!3",
+            "p": "Carrier!val!1",
+            "q": "Carrier!val!3",
+            "x": "Carrier!val!0",
+            "y": "Carrier!val!2"
+          }
+        }
+      },
+      "tested_candidates": 256
+    },
+    "without_reverse_order": {
+      "satisfying_candidates": 27,
+      "solvers": {
+        "cvc5": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read 0)": 0,
+            "(read 1)": 1,
+            "(read 2)": 1,
+            "(read x)": 0,
+            "(read y)": 1,
+            "p": 0,
+            "q": 1,
+            "x": 0,
+            "y": 1
+          }
+        },
+        "z3": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read 0)": 0,
+            "(read 1)": 0,
+            "(read 2)": 1,
+            "(read x)": 0,
+            "(read y)": 1,
+            "p": 0,
+            "q": 1,
+            "x": 0,
+            "y": 2
+          }
+        }
+      },
+      "tested_candidates": 2187
+    },
+    "without_right_bridge": {
+      "satisfying_candidates": 81,
+      "solvers": {
+        "cvc5": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read 0)": 0,
+            "(read 1)": 0,
+            "(read 2)": 0,
+            "(read x)": 0,
+            "(read y)": 0,
+            "p": 0,
+            "q": 1,
+            "x": 0,
+            "y": 0
+          }
+        },
+        "z3": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read 0)": 0,
+            "(read 1)": 0,
+            "(read 2)": 0,
+            "(read x)": 0,
+            "(read y)": 0,
+            "p": 0,
+            "q": 1,
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      "tested_candidates": 2187
+    },
+    "without_strict_increase": {
+      "satisfying_candidates": 81,
+      "solvers": {
+        "cvc5": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read 0)": 0,
+            "(read 1)": 0,
+            "(read 2)": 0,
+            "(read x)": 0,
+            "(read y)": 0,
+            "p": 0,
+            "q": 0,
+            "x": 0,
+            "y": 0
+          }
+        },
+        "z3": {
+          "disposition": "checked_comparison_witness",
+          "required_research_disposition": "counterexample",
+          "status": "sat",
+          "verified_projection": {
+            "(read 0)": 0,
+            "(read 1)": 0,
+            "(read 2)": 0,
+            "(read x)": 0,
+            "(read y)": 0,
+            "p": 0,
+            "q": 0,
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      "tested_candidates": 2187
+    }
+  },
+  "controls": {
+    "cvc5_resource_bound": {
+      "process": "unknown",
+      "reason": "resourceout",
+      "required_research_disposition": "unresolved"
+    },
+    "cvc5_wrong_bool_sort": {
+      "independent": "type_refusal",
+      "process": "process_or_response_error"
+    },
+    "cvc5_wrong_nominal_sort": {
+      "independent": "type_refusal",
+      "process": "process_or_response_error"
+    },
+    "inconsistent_shared_application": false,
+    "loose_model_after_reinstate": false,
+    "partial_projection": false,
+    "relabeled_scope_with_old_identity": false,
+    "renamed_lookup": false,
+    "z3_resource_bound": {
+      "process": "unknown",
+      "reason": "canceled",
+      "required_research_disposition": "unresolved"
+    },
+    "z3_wrong_bool_sort": {
+      "independent": "type_refusal",
+      "process": "unsat"
+    },
+    "z3_wrong_nominal_sort": {
+      "independent": "type_refusal",
+      "process": "process_or_response_error"
+    }
+  },
+  "lean": {
+    "axioms": [
+      "'sharedConflict' depends on axioms: [propext, Quot.sound]",
+      "'removeReverse' does not depend on any axioms",
+      "'removeBridge' does not depend on any axioms",
+      "'noninjective' does not depend on any axioms"
+    ],
+    "module_sha256": "328260cb7ac2863e331259f1a0dd611107f3a445934634b5d2d9f4cea1925d72",
+    "tool_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  },
+  "production_route": "unexercised",
+  "raw_sha256": "d051d310c51c3d2b9b4d9ec849aa4d86a46d988922eee6ebca9a8380dab2c1e7",
+  "required_frozen_profile_disposition": "unsupported"
+}

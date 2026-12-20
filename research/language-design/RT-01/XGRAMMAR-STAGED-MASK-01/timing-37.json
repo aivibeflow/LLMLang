@@ -1,0 +1,206 @@
+{
+  "affinity": [
+    0
+  ],
+  "compiler_threads": 1,
+  "host": "6.18.64",
+  "samples": [
+    {
+      "batch": 0,
+      "compile_ns": 62546544,
+      "elapsed_ns": {
+        "match": 594310,
+        "match_and_mask": 12734984
+      },
+      "mode": "compact",
+      "order": [
+        "match",
+        "match_and_mask"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 0,
+      "compile_ns": 58123431,
+      "elapsed_ns": {
+        "match": 390344,
+        "match_and_mask": 6754498
+      },
+      "mode": "whitespace",
+      "order": [
+        "match_and_mask",
+        "match"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 1,
+      "compile_ns": 45364868,
+      "elapsed_ns": {
+        "match": 329103,
+        "match_and_mask": 7061519
+      },
+      "mode": "whitespace",
+      "order": [
+        "match",
+        "match_and_mask"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 1,
+      "compile_ns": 37684951,
+      "elapsed_ns": {
+        "match": 300670,
+        "match_and_mask": 6913520
+      },
+      "mode": "compact",
+      "order": [
+        "match_and_mask",
+        "match"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 2,
+      "compile_ns": 33967770,
+      "elapsed_ns": {
+        "match": 350030,
+        "match_and_mask": 6698792
+      },
+      "mode": "compact",
+      "order": [
+        "match",
+        "match_and_mask"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 2,
+      "compile_ns": 34832318,
+      "elapsed_ns": {
+        "match": 552130,
+        "match_and_mask": 9424258
+      },
+      "mode": "whitespace",
+      "order": [
+        "match_and_mask",
+        "match"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 3,
+      "compile_ns": 41708954,
+      "elapsed_ns": {
+        "match": 368338,
+        "match_and_mask": 7464885
+      },
+      "mode": "whitespace",
+      "order": [
+        "match",
+        "match_and_mask"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 3,
+      "compile_ns": 34994121,
+      "elapsed_ns": {
+        "match": 530657,
+        "match_and_mask": 11076876
+      },
+      "mode": "compact",
+      "order": [
+        "match_and_mask",
+        "match"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 4,
+      "compile_ns": 35944277,
+      "elapsed_ns": {
+        "match": 414300,
+        "match_and_mask": 6127725
+      },
+      "mode": "compact",
+      "order": [
+        "match",
+        "match_and_mask"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 4,
+      "compile_ns": 38017240,
+      "elapsed_ns": {
+        "match": 610159,
+        "match_and_mask": 9741515
+      },
+      "mode": "whitespace",
+      "order": [
+        "match_and_mask",
+        "match"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 5,
+      "compile_ns": 38265470,
+      "elapsed_ns": {
+        "match": 410575,
+        "match_and_mask": 7609025
+      },
+      "mode": "whitespace",
+      "order": [
+        "match",
+        "match_and_mask"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 5,
+      "compile_ns": 35119345,
+      "elapsed_ns": {
+        "match": 359497,
+        "match_and_mask": 7074264
+      },
+      "mode": "compact",
+      "order": [
+        "match_and_mask",
+        "match"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 6,
+      "compile_ns": 34337947,
+      "elapsed_ns": {
+        "match": 501377,
+        "match_and_mask": 6147439
+      },
+      "mode": "compact",
+      "order": [
+        "match",
+        "match_and_mask"
+      ],
+      "tokens_including_eos": 310
+    },
+    {
+      "batch": 6,
+      "compile_ns": 35437850,
+      "elapsed_ns": {
+        "match": 301542,
+        "match_and_mask": 7004501
+      },
+      "mode": "whitespace",
+      "order": [
+        "match_and_mask",
+        "match"
+      ],
+      "tokens_including_eos": 310
+    }
+  ],
+  "torch_threads": 1
+}

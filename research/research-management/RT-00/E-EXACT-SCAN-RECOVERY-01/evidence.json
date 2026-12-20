@@ -1,0 +1,877 @@
+{
+  "documents": {
+    ".md": 253,
+    ".mdx": 3
+  },
+  "error_coordinates": [
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 4,
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "target": "research/references/snapshots/Alive2/imgs/alive2.png",
+      "target_present": false
+    },
+    {
+      "column": 2,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 37,
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "target": "research/references/snapshots/Alive2/imgs/google.svg",
+      "target_present": false
+    },
+    {
+      "column": 2,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 39,
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "target": "research/references/snapshots/Alive2/imgs/nlnet.svg",
+      "target_present": false
+    },
+    {
+      "column": 2,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 41,
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "target": "research/references/snapshots/Alive2/imgs/woven.svg",
+      "target_present": false
+    },
+    {
+      "column": 2,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 43,
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "target": "research/references/snapshots/Alive2/imgs/matterlabs.svg",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 410,
+      "source": "research/references/snapshots/Alive2/README.md",
+      "source_blob": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "target": "research/references/snapshots/Alive2/BugList.md",
+      "target_present": false
+    },
+    {
+      "column": 39,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 57,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/authorization-server-discovery",
+      "target_present": false
+    },
+    {
+      "column": 61,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "client-id-metadata-documents",
+      "line": 65,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/client-registration",
+      "target_present": false
+    },
+    {
+      "column": 4,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "dynamic-client-registration",
+      "line": 70,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/client-registration",
+      "target_present": false
+    },
+    {
+      "column": 71,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 74,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/authorization-server-discovery",
+      "target_present": false
+    },
+    {
+      "column": 38,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "authorization-server-metadata-discovery",
+      "line": 80,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/authorization-server-discovery",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 88,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/authorization-server-discovery",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 95,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/client-registration",
+      "target_present": false
+    },
+    {
+      "column": 30,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "scope-minimization",
+      "line": 132,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "docs/draft/tutorials/security/security_best_practices",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 139,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/client-registration",
+      "target_present": false
+    },
+    {
+      "column": 156,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "authorization-server-metadata-discovery",
+      "line": 192,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/authorization-server-discovery",
+      "target_present": false
+    },
+    {
+      "column": 17,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 410,
+      "source": "research/references/snapshots/MCP/authorization.mdx",
+      "source_blob": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "target": "specification/2026-07-28/basic/authorization/security-considerations",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "jsonrpcrequest",
+      "line": 33,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/schema",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "jsonrpcresultresponse",
+      "line": 57,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/schema",
+      "target_present": false
+    },
+    {
+      "column": 154,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "inputrequiredresult",
+      "line": 82,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/patterns/mrtr",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "jsonrpcerrorresponse",
+      "line": 89,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/schema",
+      "target_present": false
+    },
+    {
+      "column": 19,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 124,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/schema",
+      "target_present": false
+    },
+    {
+      "column": 14,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "headermismatcherror",
+      "line": 133,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/schema",
+      "target_present": false
+    },
+    {
+      "column": 14,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "missingrequiredclientcapabilityerror",
+      "line": 134,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/schema",
+      "target_present": false
+    },
+    {
+      "column": 14,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "unsupportedprotocolversionerror",
+      "line": 135,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/schema",
+      "target_present": false
+    },
+    {
+      "column": 11,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "error-handling",
+      "line": 141,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/server/resources",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "jsonrpcnotification",
+      "line": 159,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/schema",
+      "target_present": false
+    },
+    {
+      "column": 51,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 176,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/patterns",
+      "target_present": false
+    },
+    {
+      "column": 6,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "request-and-response",
+      "line": 178,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/patterns",
+      "target_present": false
+    },
+    {
+      "column": 6,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "multi-round-trip-requests",
+      "line": 179,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/patterns",
+      "target_present": false
+    },
+    {
+      "column": 6,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "subscribe-and-notify",
+      "line": 180,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/patterns",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 212,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/patterns/subscriptions",
+      "target_present": false
+    },
+    {
+      "column": 17,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 223,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/authorization",
+      "target_present": false
+    },
+    {
+      "column": 112,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 352,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/patterns/progress",
+      "target_present": false
+    },
+    {
+      "column": 112,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 356,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/server/utilities/logging",
+      "target_present": false
+    },
+    {
+      "column": 112,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 357,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/patterns/subscriptions",
+      "target_present": false
+    },
+    {
+      "column": 10,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "extension-negotiation",
+      "line": 360,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/versioning",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 371,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/versioning",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "missingrequiredclientcapabilityerror",
+      "line": 390,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/schema",
+      "target_present": false
+    },
+    {
+      "column": 34,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 412,
+      "source": "research/references/snapshots/MCP/basic-index.mdx",
+      "source_blob": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "target": "specification/2026-07-28/basic/patterns/subscriptions",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 14,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/patterns",
+      "target_present": false
+    },
+    {
+      "column": 4,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 18,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/transports/stdio",
+      "target_present": false
+    },
+    {
+      "column": 4,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 20,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/transports/streamable-http",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 35,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/patterns",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "meta",
+      "line": 42,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/index",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "request-metadata",
+      "line": 47,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/transports/streamable-http",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 58,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/patterns/cancellation",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 69,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/patterns",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 76,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/transports/stdio",
+      "target_present": false
+    },
+    {
+      "column": 1,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "backward-compatibility-with-initialization-based-versions",
+      "line": 87,
+      "source": "research/references/snapshots/MCP/transports.mdx",
+      "source_blob": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "target": "specification/2026-07-28/basic/versioning",
+      "target_present": false
+    },
+    {
+      "column": 67,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 12,
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "target": "research/references/snapshots/OCI/media-types.md",
+      "target_present": false
+    },
+    {
+      "column": 39,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 25,
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "target": "research/references/snapshots/OCI/media-types.md",
+      "target_present": false
+    },
+    {
+      "column": 39,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "rules",
+      "line": 48,
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "target": "research/references/snapshots/OCI/annotations.md",
+      "target_present": false
+    },
+    {
+      "column": 135,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "image-index-property-descriptions",
+      "line": 63,
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "target": "research/references/snapshots/OCI/image-index.md",
+      "target_present": false
+    },
+    {
+      "column": 42,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "ebnf",
+      "line": 78,
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "target": "research/references/snapshots/OCI/considerations.md",
+      "target_present": false
+    },
+    {
+      "column": 28,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "canonicalization",
+      "line": 112,
+      "source": "research/references/snapshots/OCI/descriptor.md",
+      "source_blob": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "target": "research/references/snapshots/OCI/considerations.md",
+      "target_present": false
+    },
+    {
+      "column": 87,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 8,
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "target": "research/references/snapshots/OCI/image-index.md",
+      "target_present": false
+    },
+    {
+      "column": 3,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "applying-changesets",
+      "line": 9,
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 18,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 10,
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "target": "research/references/snapshots/OCI/config.md",
+      "target_present": false
+    },
+    {
+      "column": 19,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 29,
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "target": "research/references/snapshots/OCI/image-index.md",
+      "target_present": false
+    },
+    {
+      "column": 70,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 135,
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "target": "research/references/snapshots/OCI/media-types.md",
+      "target_present": false
+    },
+    {
+      "column": 5,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 148,
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "target": "research/references/snapshots/OCI/image-index.md",
+      "target_present": false
+    },
+    {
+      "column": 15,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 209,
+      "source": "research/references/snapshots/OCI/image-layout.md",
+      "source_blob": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "target": "research/references/snapshots/OCI/annotations.md",
+      "target_present": false
+    },
+    {
+      "column": 32,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 6,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/image-index.md",
+      "target_present": false
+    },
+    {
+      "column": 25,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 7,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/conversion.md",
+      "target_present": false
+    },
+    {
+      "column": 71,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 9,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/media-types.md",
+      "target_present": false
+    },
+    {
+      "column": 60,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "compatibility-matrix",
+      "line": 10,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/media-types.md",
+      "target_present": false
+    },
+    {
+      "column": 12,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 14,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/image-index.md",
+      "target_present": false
+    },
+    {
+      "column": 36,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "compatibility-matrix",
+      "line": 25,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/media-types.md",
+      "target_present": false
+    },
+    {
+      "column": 7,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 51,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/config.md",
+      "target_present": false
+    },
+    {
+      "column": 263,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "imageid",
+      "line": 60,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/config.md",
+      "target_present": false
+    },
+    {
+      "column": 58,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "applying-changesets",
+      "line": 72,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 9,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "file-attributes",
+      "line": 73,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 7,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "",
+      "line": 82,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 7,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "gzip-media-types",
+      "line": 83,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 7,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "non-distributable-layers",
+      "line": 84,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 103,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "non-distributable-layers",
+      "line": 84,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 7,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "gzip-media-types",
+      "line": 85,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 100,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "non-distributable-layers",
+      "line": 85,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 7,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "zstd-media-types",
+      "line": 92,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/layer.md",
+      "target_present": false
+    },
+    {
+      "column": 39,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "rules",
+      "line": 108,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/annotations.md",
+      "target_present": false
+    },
+    {
+      "column": 7,
+      "diagnostic": "File not found. Check if file exists and path is correct",
+      "fragment": "pre-defined-annotation-keys",
+      "line": 110,
+      "source": "research/references/snapshots/OCI/manifest.md",
+      "source_blob": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "target": "research/references/snapshots/OCI/annotations.md",
+      "target_present": false
+    }
+  ],
+  "local_counts": {
+    "accepted": 1641,
+    "errors": 82,
+    "excluded": 1167,
+    "occurrences": 2890,
+    "unique": 1318
+  },
+  "materialized_blobs": 533,
+  "merge": "9b780f67b3e4a33cee32e3e0c0200ea395be1848",
+  "multiset_comparison": {
+    "error": {
+      "archive_only_lines": 0,
+      "archived_lines": 164,
+      "local_lines": 164,
+      "local_only_lines": 0
+    },
+    "excluded": {
+      "archive_only_lines": 0,
+      "archived_lines": 1167,
+      "local_lines": 1167,
+      "local_only_lines": 0
+    }
+  },
+  "original_container": "lycheeverse/lychee@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d",
+  "original_job": 136960803774,
+  "published_archive": {
+    "digest": "sha256:d7ba71ff44531e7fb64acc046d72e19eb662a8cbb086c41bf67f50f78000af1e",
+    "expires_at": "2026-12-21T19:37:45Z",
+    "id": 14722285577,
+    "name": "research-link-anchor-audit-44941928320-1",
+    "size_in_bytes": 20512,
+    "workflow_run": {
+      "head_branch": "rt00/e-global-link-anchor-current-main-2026-11-21",
+      "head_sha": "8ce8653fa159cdb63edf8939589c49c6ed732314",
+      "id": 44941928320
+    }
+  },
+  "recorded_counts": {
+    "accepted": 1641,
+    "errors": 82,
+    "excluded": 1167,
+    "occurrences": 2890,
+    "unique": 1318
+  },
+  "standalone": {
+    "sha256": "87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d",
+    "version": "lychee 0.24.2"
+  },
+  "tree": "7f203c34025675f241d545d5934bde0cf768d688"
+}

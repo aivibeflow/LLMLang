@@ -1,0 +1,59 @@
+{
+  "contradiction_controls_per_run": 3,
+  "optimization_levels_per_replay": 2,
+  "package_identities": {
+    "builtin": {
+      "manifest_sha256": "df12f2913278f955b6ccd9b615cb2d40deb1e70499c1ea58b56dbcf87ed5213a",
+      "snapshot_id": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+      "version": "0.4.32"
+    },
+    "darwin_io": {
+      "manifest_sha256": "367368d3ed8dec49a4c087e6ee102803871515874483605f2f81121ffe61480e",
+      "snapshot_id": "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7",
+      "version": "0.3.0"
+    },
+    "stdlib": {
+      "manifest_sha256": "859b39b6e6eb542477b5f5d98dbba424b514afd87d422a42dbf3dba445bcef36",
+      "snapshot_id": "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f",
+      "version": "0.9.42"
+    },
+    "syscalls": {
+      "manifest_sha256": "54e941f29f4825511dc529e65f1545de2b4fa164062fc5b4fd76008e431ae5e8",
+      "snapshot_id": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
+      "version": "39"
+    }
+  },
+  "per_run": {
+    "movable": {
+      "delivered_bytes": 5,
+      "delivered_operations": 2,
+      "distinct_poll_workers": 2,
+      "held_after_ack": null,
+      "ordinary_offload_refused": false,
+      "provider_returned_bytes": 5,
+      "replayed_invocation_state": "Denied(Capacity)",
+      "three_byte_capacity_denials": 1
+    },
+    "pinned": {
+      "delivered_bytes": 3,
+      "delivered_operations": 1,
+      "distinct_poll_workers": 1,
+      "held_after_ack": 3,
+      "ordinary_offload_refused": false,
+      "provider_returned_bytes": 5,
+      "replayed_invocation_state": "Denied(Capacity)",
+      "three_byte_capacity_denials": 2
+    },
+    "scope": {
+      "delivered_bytes": 0,
+      "delivered_operations": 0,
+      "distinct_poll_workers": 2,
+      "held_after_ack": null,
+      "ordinary_offload_refused": true,
+      "provider_returned_bytes": 0,
+      "replayed_invocation_state": "NeverStarted",
+      "three_byte_capacity_denials": 0
+    }
+  },
+  "replays": 2
+}

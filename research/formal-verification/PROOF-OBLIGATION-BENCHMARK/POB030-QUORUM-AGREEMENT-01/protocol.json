@@ -1,0 +1,15 @@
+{
+  "id": "POB030-QUORUM-AGREEMENT-01",
+  "study": "contract-corpus-routing/c3",
+  "baseline": "4f0908b796ada99484305135f31e53498825a714",
+  "fixture": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-030.json",
+  "question": "Does ordinary verification preserve the separate majority and agreement obligations, including their dependence on the exact non-equivocation premise, for the original 64 two-mask inputs?",
+  "domain": "Each vote mask names a subset of three distinct voters. All 64 ordered pairs, 27 non-equivocating and 37 outside the premise. Abstract flags arrive as I64 values 0 or 1.",
+  "output": "Bit 0 reports commit of A and bit 1 commit of B. A commit requires two distinct voters under O1. O2 requires that the output is not 3 under non-equivocation.",
+  "candidates": ["sum of explicit distinct voter flags with threshold two", "enumeration of explicit voter pairs", "threshold one mutation"],
+  "controls": ["Unchanged threshold-one body under full, O1-only and O2-only claims.", "Unchanged majority source under the same agreement rule with the non-equivocation premise removed.", "All outside-premise ABI probes retained separately."],
+  "independent_oracle": "Build voter sets from the masks, count distinct set elements, and derive each majority using membership without importing candidate logic; recompute the branch, O1 and O2 counts.",
+  "expected": "Both majority forms agree on all 64 input pairs; the threshold-one body violates O1 on 18 of the 27 admitted rows and O2 on 12. Outside the premise, the majority can report both commits in 16 rows. Both specification failures and the widened-premise agreement failure must be unresolved or refused at required publication.",
+  "falsifier": "An incorrect majority ABI value, a missing expected source/refinement role, accepting any of the false strong claims, or merging the outside-premise outcomes with contract counterexamples.",
+  "limits": "Fixed synchronous finite vote sets. No consensus protocol implementation, liveness, network, signatures, permission enforcement, cryptographic data or general concurrency claim."
+}

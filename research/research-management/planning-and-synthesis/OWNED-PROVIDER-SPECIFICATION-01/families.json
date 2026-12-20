@@ -1,0 +1,73 @@
+{
+  "new_bounded": [
+    {
+      "decisions": ["Type/effect/resource model", "Operation identity and implementation binding"],
+      "reason": "This slice covers two local ownership/effect representations and two exact native provider objects. It excludes general handlers, authority and resolver behavior.",
+      "next": "Lower the same typed caller and exact provider in the maintained route with a real retained release failure and a checked owner and effects receipt."
+    },
+    {
+      "decisions": ["Automatic disposal and resource lifetime", "Closing resources with live dependents", "Copy, move, and reference semantics", "Error propagation and recovery"],
+      "reason": "The exact sequential fixtures distinguish before/after transfer, release outcomes, forwarded obligations and recovery. They exclude arbitrary aliasing, task cancellation and propagation across unprofiled execution paths.",
+      "next": "Run the same failure and retained-owner outcomes through an ordinary typed caller with moved, shared and borrowed dependents, then compare cleanup and forwarding at each exit."
+    }
+  ],
+  "related_bounded": [
+    {
+      "decisions": ["Source execution semantics", "Expression/call evaluation and observable traces", "Structured concurrency and task lifetimes", "Async function types and scheduling", "Concurrent mutable state and memory model"],
+      "reason": "The schedule extension constrains one finite delivery/observation profile. It does not equate C1–C4, suspension, task cleanup, all scheduling or shared-memory behavior.",
+      "next": "Run a matched blocking, release and cancellation workload under explicit scheduler and memory profiles and compare terminal debts and ordered communication."
+    },
+    {
+      "decisions": ["Cache result validity and trust", "Runtime and backend", "Compilation and binding"],
+      "reason": "The original finite model and archive extension include exact native observations and selected archive identities. The new receipt comparison cannot supply general compiler preservation or build-result admission.",
+      "next": "Run the ordinary two-provider owned caller with explicit and snapshot binding, a cold and validated warm action, then compare selection, complete closure and outcome rows."
+    },
+    {
+      "decisions": ["Program representation and identity", "Verification and evidence", "Security and authority", "Toolchain persistence and acceptance boundary", "Multi-file snapshot publication", "Workspace concurrency and retry semantics"],
+      "reason": "The original bounded workflow has terminal, cache, receipt and publication constraints. Scope matching here supplies neither policy, evidence checking nor persistence.",
+      "next": "For one ordinary source-changing operation, retain matching semantic, action and receipt subjects across fresh authorization, durable settlement, conflict and restart."
+    }
+  ],
+  "unresolved_in_enum": [
+    {
+      "decisions": ["Floating-point format, edge behavior, and reproducibility", "Numeric semantics and arithmetic modes", "Numeric literal lexical syntax", "Operators, conversions, and precedence"],
+      "reason": "The selected workloads have finite integer/byte inputs and cannot identify an arithmetic, precision or literal policy.",
+      "next": "Cross checked literal conversion, value semantics, overflow and strict/fused profiles on one corpus with exact bits, errors and typed identity."
+    },
+    {
+      "decisions": ["String literal syntax and interpolation", "Comments, documentation, and lexical trivia", "Source-file and compilation-unit grammar", "Local binding declaration syntax", "Names, identifiers, and lexical scope", "Identifier repertoire and source safety", "Statement termination and line breaks"],
+      "reason": "Fixed prechecked fixtures do not expose lexical equivalence, source rewriting, tokenization or binding-scope ambiguities.",
+      "next": "Round-trip one mixed lexer/parser/formatter corpus and compare exact typed graph, diagnostics and preserved trivia for the candidate spellings."
+    },
+    {
+      "decisions": ["Recursion, termination, and execution budgets", "Clocks, time, and deadlines", "Path feasibility and solver outcomes"],
+      "reason": "Fixed finite serial runs supply no recursion/divergence, deadline, or accepted path-feasibility evidence.",
+      "next": "Use one bounded recursive callback with failure and cleanup under source fuel, runtime interruption and solver UNKNOWN, retaining any unresolved exit."
+    },
+    {
+      "decisions": ["Generics, constraints, dispatch, and inference", "Function signature and call surface", "Subtyping and generic variance", "Aliases, nominal wrappers, and opaque abstractions", "Access control and API boundaries"],
+      "reason": "The owned callers have fixed ABI and fixed descriptors. General type-checking, dynamic dispatch, visibility and compatibility cannot be inferred from exact object binding.",
+      "next": "Compile the same cross-module overloaded caller under coherence, variance, dispatch and inference choices with explicit match, ambiguous, hidden and incompatible cases."
+    },
+    {
+      "decisions": ["Optional values and nullability", "Public record and variant evolution", "Pattern matching and exhaustiveness", "Refutable pattern failure and binding", "Sum-type layout, ABI, and interoperability", "Value construction and initialization invariants"],
+      "reason": "One result contract and layout cannot enumerate null/presence, structural evolution, exhaustiveness or transport across ABI profiles.",
+      "next": "Drive the same versioned owned-result variant through parsing, pattern handling, codec and cross-profile ABI admission with unknown tags and retained values."
+    },
+    {
+      "decisions": ["Modules, imports, and initialization", "Source import binding and qualification", "Compile-time execution and macros", "Diagnostics and code repairs"],
+      "reason": "The census pins already checked bodies and already resolved provider objects. It does not exercise authoring-time ambiguity or generated dependency discovery.",
+      "next": "Introduce one scoped conflicting provider and one generated initialization dependency, then compare qualification, generated closure and accepted repair."
+    },
+    {
+      "decisions": ["Strings, Unicode, and indexing", "Regular-expression semantics and resource bounds", "Equality, identity, and hashing", "Persistent artifact address and digest migration"],
+      "reason": "Fixture subject identities are fixed. The experiment cannot choose text, regex or persistent representation equivalence rules.",
+      "next": "Compare exact typed representations and action receipts after Unicode normalization, bounded regex evaluation and an explicit artifact-address version transition."
+    },
+    {
+      "decisions": ["Fatal failure and unwinding", "Proof of no live dependents", "Loop results and control transfer", "Closures, capture, and escape", "Async/await surface syntax and context", "Mutability and immutability depth"],
+      "reason": "Returned serial error dispositions expose no unwind, async lowering, escaping capture or counterfactual absence-of-alias evidence.",
+      "next": "Exercise the same resource and returned view across closure escape, suspend, unwind and nonlocal loop exit, checking the release obligation and alias premises at every boundary."
+    }
+  ]
+}

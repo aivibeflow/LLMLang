@@ -1,0 +1,109 @@
+{
+  "accepted": [
+    {
+      "consumer_snapshot": "4c2242797a61c5ea24dbc688bf6a42652c67d26495edb2be8bcadc7cc52a95eb",
+      "native": {
+        "artifact": {
+          "bytes": 432936,
+          "sha256": "75d6ef3747b58781fe81dc282e4a1ccff703639c080acd1081e100ec162fff77"
+        },
+        "build_verification": "unchecked",
+        "exit_code": 7
+      },
+      "provider": {
+        "callee": "f3b121a223d0d45df4f23207f3f82317b5230af21b43c72b63b7cdb6da7fa649",
+        "interface": "bfa65976c9ad71832fb2c0a67d0d6c2a384a79ee32eb59661915772ad85ec119",
+        "record": "473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512",
+        "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "verification": "NO_OBLIGATIONS"
+      },
+      "provider_snapshot": "2f2048610778247ada79d18fc7fa81d1eb00e667e4a8dd84ff9bf07271c53791",
+      "selected_call": {
+        "bound_body": "{ let entry = Record_473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512 { value : 7i64 } ; let bound = bind_method (& entry , \"read\") ; call_bound (bound) }",
+        "call_run_statuses": [],
+        "exact_caller": "cd3c3006abacf0b91f918a41ae5aea28d9fbcc948b7f9596a6e70d6939637778",
+        "exact_provider_version": "1",
+        "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "resolved_resource_outgoing": [
+          "473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512",
+          "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "e712bdb58817d172c629b1f430c4e0c25966617adf360b899d31e27dea48cfd4",
+          "f3b121a223d0d45df4f23207f3f82317b5230af21b43c72b63b7cdb6da7fa649"
+        ],
+        "selected_obligation": {
+          "calleeImplHash": "f3b121a223d0d45df4f23207f3f82317b5230af21b43c72b63b7cdb6da7fa649",
+          "callerImplHash": "cd3c3006abacf0b91f918a41ae5aea28d9fbcc948b7f9596a6e70d6939637778",
+          "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligationHash": "605474f3325a2dd504a6829c5c5b8ab8b1ab6b89c1e4562899b185a9ac038b80",
+          "verificationContextHash": "3757a00669f5339c38aeb4a65734505c136a7754df68a6d6e1b8827ee25d4c0d"
+        }
+      },
+      "verification_status": "ASSUMPTIONS_RECORDED"
+    },
+    {
+      "consumer_snapshot": "067923453b896c9078d1d0b1127b22efc31af33e2fed39a2ad5fdb37ac0da293",
+      "native": {
+        "artifact": {
+          "bytes": 490288,
+          "sha256": "b370d6ab1d4bf7d7085c032e1f9f31146c36fd1a3a71849a1e45c7f781b30ec4"
+        },
+        "build_verification": "unchecked",
+        "exit_code": 23
+      },
+      "provider": {
+        "callee": "1607be214cab657a31ad61887281adb6d0a04c0083a0d9b0f38a1b0162ed470f",
+        "interface": "bfa65976c9ad71832fb2c0a67d0d6c2a384a79ee32eb59661915772ad85ec119",
+        "record": "473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512",
+        "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "verification": "ASSUMPTIONS_RECORDED"
+      },
+      "provider_snapshot": "efb720a4c3338e97ab91ab9e455e02c1e196d4c24025b7e5633457abd0a8283d",
+      "selected_call": {
+        "bound_body": "{ let entry = Record_473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512 { value : 7i64 } ; let bound = bind_method (& entry , \"read\") ; call_bound (bound) }",
+        "call_run_statuses": [],
+        "exact_caller": "239c9152dca2d4f09c0717d5226e44bbe6ff75c0aa32c5a1debab2f3966ffc9d",
+        "exact_provider_version": "2",
+        "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "resolved_resource_outgoing": [
+          "1607be214cab657a31ad61887281adb6d0a04c0083a0d9b0f38a1b0162ed470f",
+          "473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512",
+          "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199"
+        ],
+        "selected_obligation": {
+          "calleeImplHash": "1607be214cab657a31ad61887281adb6d0a04c0083a0d9b0f38a1b0162ed470f",
+          "callerImplHash": "239c9152dca2d4f09c0717d5226e44bbe6ff75c0aa32c5a1debab2f3966ffc9d",
+          "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligationHash": "d3ebb1438289e8d37b006738ada92ba43b298b38448155dd80bbe5eb15ed3f05",
+          "verificationContextHash": "034cff477bccb10d4ce3be9c2b594e612c750d7605cfc37fdea288b130c96b7d"
+        }
+      },
+      "verification_status": "ASSUMPTIONS_RECORDED"
+    }
+  ],
+  "baseline": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+  "input_sha256": {
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/native_methods.rs": "1b7e9d6c4f6e50300e371f0096db93bf8ddee8b0d2d39a9c2be3c7f274b9d751"
+  },
+  "python": "3.12.14",
+  "refused_dependency_repin": {
+    "closure_change_requested": [
+      "1",
+      "2"
+    ],
+    "code": "ValidationFailed",
+    "detailed_message": "inline coroutine call can block the OS thread (thread_block): rt20_bound_provider::Entry::read -> rt20_bound_provider::join_worker -> builtin::thread_join_i64",
+    "effect_path": "rt20_bound_provider::Entry::read -> rt20_bound_provider::join_worker -> builtin::thread_join_i64",
+    "prior_snapshot_still_exact": true,
+    "revision": 0,
+    "workspace_revision_unchanged": true
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

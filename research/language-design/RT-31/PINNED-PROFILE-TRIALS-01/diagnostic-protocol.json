@@ -1,0 +1,7 @@
+{
+  "experiment": "PINNED-PROFILE-TRIALS-01",
+  "purpose": "Following the first primary run, distinguish a common preference for the allowed refusal string from selection among already supported source options.",
+  "roster": ["bind-pin", "value-false", "trace-reverse"],
+  "selection": "Use the first supported task in each of the three existing family blocks. Keep its exact same prompt, four source alternatives, model, tokenizer, profile, independent oracle and CPU procedure. Remove only the common UNSUPPORTED choice. Run once per profile and task, without repair.",
+  "boundary": "Post hoc diagnostic. Do not replace, pool into or qualify primary first/repair counts with this test. These three cases have independently verified viable primary candidate witnesses."
+}
