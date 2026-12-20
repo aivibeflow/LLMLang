@@ -137,6 +137,29 @@ def prepare_library(capture, work, rustc, level):
     }
 
 
+def observe_library(rustc, library, work, level):
+    """Link the existing probe to the supplied provider artifact without rebuilding it."""
+    executable = work / f"probe-o{level}"
+    command = [
+        str(rustc), "--edition=2021", "--target", RUST_TARGET,
+        "-C", "overflow-checks=yes", "-C", "target-cpu=x86-64", "-C", f"opt-level={level}",
+        "--extern", f"llmlang_native={library}", "-o", str(executable), str(DRIVER),
+    ]
+    run(command)
+    cases = {}
+    for mode, wanted in (
+        ("inactive", (0, "returned: len=35 requests=1 armed=false\n", "")),
+        ("empty", (0, "returned: len=32 requests=0 armed=true\n", "")),
+        ("deny", (-signal.SIGABRT, "", "memory allocation of 64 bytes failed\n")),
+    ):
+        child_command = [str(executable), mode]
+        result = run(child_command, check=False)
+        actual = result.returncode, result.stdout.decode("utf-8"), result.stderr.decode("utf-8")
+        assert actual == wanted, (level, mode, actual, wanted)
+        cases[mode] = dict(command=child_command, returncode=actual[0], stdout=actual[1], stderr=actual[2])
+    return {"compile_driver": command, "executable": describe(executable), "cases": cases}
+
+
 def observe(rustc, receipt_path, capture, work):
     report = read_receipt(receipt_path)
     assert platform.system() == "Linux" and platform.machine() == "x86_64"
@@ -162,27 +185,8 @@ def observe(rustc, receipt_path, capture, work):
     }
     for level in (0, 3):
         library, profile = prepare_library(capture, work, rustc, level)
-        executable = work / f"probe-o{level}"
-        command = [
-            str(rustc), "--edition=2021", "--target", RUST_TARGET,
-            "-C", "overflow-checks=yes", "-C", "target-cpu=x86-64", "-C", f"opt-level={level}",
-            "--extern", f"llmlang_native={library}", "-o", str(executable), str(DRIVER),
-        ]
-        run(command)
-        cases = {}
-        for mode, wanted in (
-            ("inactive", (0, "returned: len=35 requests=1 armed=false\n", "")),
-            ("empty", (0, "returned: len=32 requests=0 armed=true\n", "")),
-            ("deny", (-signal.SIGABRT, "", "memory allocation of 64 bytes failed\n")),
-        ):
-            child_command = [str(executable), mode]
-            result = run(child_command, check=False)
-            actual = result.returncode, result.stdout.decode("utf-8"), result.stderr.decode("utf-8")
-            assert actual == wanted, (level, mode, actual, wanted)
-            cases[mode] = dict(command=child_command, returncode=actual[0],
-                               stdout=actual[1], stderr=actual[2])
         results["profiles"][f"O{level}"] = {
-            **profile, "compile_driver": command, "executable": describe(executable), "cases": cases,
+            **profile, **observe_library(rustc, library, work, level),
         }
     return results
 

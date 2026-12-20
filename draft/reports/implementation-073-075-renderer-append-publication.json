@@ -1,0 +1,136 @@
+{
+  "append_impl_hash": "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc",
+  "body_hash": "c230c71d4fba914975b5acb4bb26846fbc57a3fa3356454c62d49796bf7851fb",
+  "build_inputs": {
+    "0": {
+      "canonical_json_sha256": "49802ce9296f8a5e029ff8e614c59e36c3cbaddb095bca5acfad2f78b2a53fab",
+      "generated_source_sha256": "2db8fbb7d821d8272f8727e21af483ebaed27fec173568721c0fc22a9bf64156",
+      "optimize": false,
+      "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+      "selected_append_binding": {
+        "impl_hash": "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc",
+        "interface_hash": "753a626d778bd2fdd30834e3cd0a5d3fb9764e8ca16c74b49198e0260aa8955e",
+        "package_name": "stdlib"
+      },
+      "target": "linux-x86_64"
+    },
+    "3": {
+      "canonical_json_sha256": "dcc11a4f1d710d769eb65cd6a435fac524dc0f9b7da2c2f6e60ea8bcd1406927",
+      "generated_source_sha256": "2db8fbb7d821d8272f8727e21af483ebaed27fec173568721c0fc22a9bf64156",
+      "optimize": true,
+      "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+      "selected_append_binding": {
+        "impl_hash": "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc",
+        "interface_hash": "753a626d778bd2fdd30834e3cd0a5d3fb9764e8ca16c74b49198e0260aa8955e",
+        "package_name": "stdlib"
+      },
+      "target": "linux-x86_64"
+    }
+  },
+  "canonical_text_sha256": "46817b22905de5c62c33f87014b8d631a03618ddf836d31a54cfb7901e63292b",
+  "functions_dump_sha256": "f4fde9975d15d55b3e5eaf35752e04d04eb93f8d324c9a7f2381c9cfdb55a800",
+  "imports": {
+    "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+    "syscalls:native_package": "5740ad6ac92ab064dd72a45b9bd62bd767c55bd82beedb8b32e9c6b8eb421afe"
+  },
+  "matrix": {
+    "file-O0": {
+      "artifact_sha256": "1b241c9a097247c8f4a0cc2c4f57fc6d2da93bdfc52f83bad466b4ee4d173b7c",
+      "cases": {
+        "deny": {
+          "returncode": -6,
+          "stderr": "memory allocation of 64 bytes failed\n",
+          "stdout": ""
+        },
+        "empty": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "returned: len=32 requests=0 armed=true\n"
+        },
+        "inactive": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "returned: len=35 requests=1 armed=false\n"
+        }
+      }
+    },
+    "file-O3": {
+      "artifact_sha256": "16c1e776508a5cfba99f4d47a773be70b780e98a9243ff796a18b03b102cdef4",
+      "cases": {
+        "deny": {
+          "returncode": -6,
+          "stderr": "memory allocation of 64 bytes failed\n",
+          "stdout": ""
+        },
+        "empty": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "returned: len=32 requests=0 armed=true\n"
+        },
+        "inactive": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "returned: len=35 requests=1 armed=false\n"
+        }
+      }
+    },
+    "sqlite-O0": {
+      "artifact_sha256": "c3d68f8923fd0804df6ab74cd8942abb3bbf37475632abb9293a9bd53dc27bd0",
+      "cases": {
+        "deny": {
+          "returncode": -6,
+          "stderr": "memory allocation of 64 bytes failed\n",
+          "stdout": ""
+        },
+        "empty": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "returned: len=32 requests=0 armed=true\n"
+        },
+        "inactive": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "returned: len=35 requests=1 armed=false\n"
+        }
+      }
+    },
+    "sqlite-O3": {
+      "artifact_sha256": "e79a69028bb8797be19e7609418b1ab7b606381e3a299ea5ee0dca965ef29047",
+      "cases": {
+        "deny": {
+          "returncode": -6,
+          "stderr": "memory allocation of 64 bytes failed\n",
+          "stdout": ""
+        },
+        "empty": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "returned: len=32 requests=0 armed=true\n"
+        },
+        "inactive": {
+          "returncode": 0,
+          "stderr": "",
+          "stdout": "returned: len=35 requests=1 armed=false\n"
+        }
+      }
+    }
+  },
+  "provided_contract_hash": "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c",
+  "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+  "schema": "llmlang-renderer-append-publication/v1",
+  "sequence_checks": [
+    {
+      "kind": "body_conformance",
+      "rule_hash": "e9b347213cca0d1d74141f56efa8cc0fa5b100910a0b8400a094feb1eacef754",
+      "status": "VERIFIED"
+    },
+    {
+      "kind": "public_refinement",
+      "rule_hash": "e9b347213cca0d1d74141f56efa8cc0fa5b100910a0b8400a094feb1eacef754",
+      "status": "VERIFIED"
+    }
+  ],
+  "server_sha256": "0e44c931b367758bf695008af3620c1354fdb2b31c59403b95c4c3260b0b7a72",
+  "server_source_revision": "4a83cbdf58e32f18866615a786c0e012a540cfd4",
+  "stdlib": "036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28"
+}

@@ -49,7 +49,79 @@ does not establish a language guarantee or change publication policy.
 A direct outcome table captures all observed cases without estimating
 performance.
 
-## Reproduce
+## Ordinary append publication and native replay
+
+The [ordinary MCP replay](../build/server/tests/renderer_append_publication_e2e.py)
+starts with the reviewed Linux I/O regeneration and uses
+`apply_change_set`, `verify_workspace` and `commit_workspace` to reproduce
+combined stdlib `03601845…`. It builds the selected library with
+`build_package` and links the same private observer directly to that
+library. A clean Git clone supplies the restored package bytes for each
+empty File and SQLite catalog. The compiler, published append symbol and
+native build inputs are checked at O0 and O3. The observer supplies the
+synthetic allocator in its own child process.
+
+| Case | Observed in all four cold builds |
+| --- | --- |
+| Growth delegated | Returns length 35 with the 32-byte prefix and ordered suffix `00 17 ff`. The observer matches one growth request. |
+| Empty source while armed | Returns length 32 with the original prefix. The observer matches zero growth requests and stays armed. |
+| Growth denied | The child terminates with SIGABRT and emits `memory allocation of 64 bytes failed`. |
+
+The [ordinary observations](implementation-073-075-renderer-append-publication.json)
+record all 12 child outcomes, the library digests, and the ordinary
+proof checks, selected binding and build input digests. The daemon was built from
+`4a83cbdf58e32f18866615a786c0e012a540cfd4` with
+`unified-conformance`. The generated Rust checksum matches
+across the cold builds. Each linked library has its own artifact
+digest. The denied-reservation result agrees with the detached
+provider receipt. The separate whole-renderer receipt still covers
+the 49-to-98-byte growth in its private detached executable.
+
+The independently encoded canonical AST has BodyHash
+`c230c71d4fba914975b5acb4bb26846fbc57a3fa3356454c62d49796bf7851fb`.
+A whitespace-only proposal reuses the committed implementation and
+preserves the FUNCTIONS bytes. Renaming the loop binding conflicts
+with the immutable named row. Changing the reservation count,
+attempting an unchecked fallible reservation or replacing the
+contract is refused without a workspace or table change. Both cold
+catalogs initially refuse a restore with dependencies missing.
+
+The contract `appends_clones_in_order(output, source)` constrains a
+successful return. The
+[sequence check](../src/server/sequence_proof.rs) proves prefix
+preservation and ordered clones after successful reservation. Its loop
+takes zero steps for empty input. The append's proof carries no
+registered allocator failure effect. The renderer comparison separately
+checks the registered `builtin.trap` in the clone provider. That
+registration covers the explicit trap edge and is specific to that
+edge.
+
+The next contract decision is whether the checked Linux x86-64
+renderer may admit an explicit non-returning allocation outcome at the
+exact append reservation edge, or must expose a recoverable outcome or
+establish a checked premise that rules denial out at each call site.
+The decision needs to specify the effect and its contract identity, how
+the renderer and frame caller account for it, and which runtime evidence
+is required. Bounded byte counts alone establish arithmetic bounds.
+They cannot establish that the allocator can satisfy a request. The
+ordinary renderer still needs whole-body verification and admission of
+its durable named text.
+
+### Reproduce the ordinary replay
+
+Build the conformance daemon from the checkout and run the reviewed
+[Linux I/O regeneration](../../tools/bootstrap/regenerate_linux_io.py).
+Use its output directory and the absolute path to the pinned Linux GNU
+Rust 1.85.1 compiler. The replay prints the exact build inputs, proof
+checks and child observations as JSON.
+
+```sh
+python3 -B tools/bootstrap/regenerate_linux_io.py "$daemon" "$linux_io"
+python3 -B draft/build/server/tests/renderer_append_publication_e2e.py \
+  "$daemon" "$linux_io" "$rustc" > ordinary-append.json
+```
+
+## Reproduce the detached provider observation
 
 Use the `cdaa867f…` selected first-block package capture and an existing
 build of the server test binary for the

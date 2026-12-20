@@ -4477,6 +4477,16 @@ at O0 and O3. Both a normal append and an empty append return in each
 profile. The observation covers the direct provider and that allocator.
 The full renderer's failure semantics still require an approved premise.
 
+The [ordinary append publication replay](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-append-publication-and-native-replay)
+checks the same `9293088e…` implementation and its exact contract through
+HTTP MCP in combined stdlib `03601845…`. It adds a cold publication
+and native build control for U126 and a named-text immutability control
+for U150. The U128 next dependency is a decision on the allocation
+outcome at this exact append edge, followed by whole-body renderer
+verification and durable admission. The selected validator, frame and
+launcher still need their own publications before an ordinary Stage 2
+build can run.
+
 The [shared header projection](draft/src/library/canonical_ast/renderer_header.rs)
 now handles the ordered Boolean and arity tuple, using the existing
 expression typer and complete static byte views. On the branch that uses
