@@ -4365,9 +4365,11 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         }
         Expression::CheckedArithmetic { operator, left, right } => {
             if *operator == CheckedArithmetic::Remainder
-                && !matches!(right.as_ref(), Expression::Integer { ty: ScalarType::U64, value } if value != "0")
+                && !matches!(right.as_ref(), Expression::Integer {
+                    ty: ScalarType::U8 | ScalarType::U64 | ScalarType::Usize, value,
+                } if value != "0")
             {
-                return Err(invalid("remainder requires an unsigned U64 literal divisor greater than zero"));
+                return Err(invalid("remainder requires a positive U8, U64 or USize literal divisor"));
             }
             let left = expr_type(left, active, next)?;
             let right = expr_type(right, active, next)?;

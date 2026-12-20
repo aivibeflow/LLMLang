@@ -2854,9 +2854,10 @@ impl Lower<'_> {
                 };
                 Ok((node, BodyType::Scalar(ScalarType::Bool)))
             }
-            BinOp::Rem(_) if self.bootstrap_comparison && left_type == BodyType::Scalar(ScalarType::U64)
+            BinOp::Rem(_) if self.bootstrap_comparison && binary.attrs.is_empty()
+                && matches!(left_type, BodyType::Scalar(ScalarType::U8 | ScalarType::U64 | ScalarType::Usize))
                 && right_type == left_type
-                && matches!(&right, AuthoredExpression::Integer { ty: ScalarType::U64, value } if value != "0") =>
+                && matches!(&right, AuthoredExpression::Integer { value, .. } if value != "0") =>
             {
                 Ok((AuthoredExpression::CheckedArithmetic {
                     operator: canonical::CheckedArithmetic::Remainder,
@@ -4388,6 +4389,61 @@ mod tests {
             assert_ne!(source, wrong);
             assert!(project(&wrong).is_err(), "{wrong}");
         }
+    }
+
+    #[test]
+    fn shipped_renderer_hex_digits_keep_the_typed_unsigned_remainder() {
+        let archive: Vec<Value> = serde_json::from_str(include_str!(
+            "../../packages/bootstrap_rust_compiller/functions.json"
+        )).unwrap();
+        let renderer = archive.iter().find(|row| {
+            row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
+        }).unwrap();
+        let body = renderer["canonicalBody"].as_str().unwrap();
+        let line = |prefix: &str| body.lines().map(str::trim)
+            .find(|line| line.starts_with(prefix)).unwrap();
+        let source = format!("{{ {} {} left[2] }}", line("let hex = "), line("let left = "))
+            .replace("Usize", "USize");
+        let package = fixture().package.as_unified_profile().unwrap();
+        let project = |signature_text: Value, source: &str| project_named_byte_body(
+            &package, signature(&signature_text), &syn::parse_str(source).unwrap(),
+        );
+        let byte_signature = json!({"parameters": [{"name": "first", "type": "U8"}], "result": "U8"});
+        let actual = project(byte_signature.clone(), &source).unwrap();
+        let [_, Statement::Let { initializer: Expression::ArrayLiteral { elements, .. }, .. }, _] =
+            actual.statements.as_slice() else { panic!("expected the renderer's fixed digit array"); };
+        assert!(matches!(&elements[2], Expression::Index { index, .. }
+            if matches!(index.as_ref(), Expression::IntegerConversion {
+                source: ScalarType::U8, target: ScalarType::Usize, operand, ..
+            } if matches!(operand.as_ref(), Expression::CheckedArithmetic {
+                operator: canonical::CheckedArithmetic::Remainder, left, right,
+            } if **left == (Expression::Binding { id: 0 })
+                 && **right == (Expression::Integer { ty: ScalarType::U8, value: "16".into() })))));
+        let oracle = b"0123456789abcdef";
+        for byte in 0..=255_u8 {
+            let low = byte - (byte / 16) * 16;
+            let bindings = BTreeMap::from([(0, json!(byte))]);
+            assert_eq!(crate::scalar_source::canonical_ast_tests::evaluate(&actual.statements, bindings),
+                       Some(json!(oracle[usize::from(low)])));
+        }
+
+        let size_signature = json!({"parameters": [{"name": "first", "type": "USize"}], "result": "USize"});
+        let size = project(size_signature.clone(), "{ first % 16 }").unwrap();
+        let Some(Statement::Return { value: Expression::CheckedArithmetic { right, .. } }) = size.statements.first()
+        else { panic!("expected a USize remainder"); };
+        assert_eq!(**right, Expression::Integer { ty: ScalarType::Usize, value: "16".into() });
+        for value in [0_u64, 15, 16, 17, u64::MAX - 15, u64::MAX] {
+            let bindings = BTreeMap::from([(0, json!(value))]);
+            assert_eq!(crate::scalar_source::canonical_ast_tests::evaluate(&size.statements, bindings),
+                       Some(json!(value - (value / 16) * 16)));
+        }
+        assert_ne!(size.body_hash().unwrap(),
+                   project(size_signature.clone(), "{ first % 15 }").unwrap().body_hash().unwrap());
+        for wrong in ["{ first % 0 }", "{ first % first }", "{ first % 16_u8 }"] {
+            assert!(project(size_signature.clone(), wrong).is_err(), "{wrong}");
+        }
+        let signed = json!({"parameters": [{"name": "first", "type": "I32"}], "result": "I32"});
+        assert!(project(signed, "{ first % 16 }").is_err());
     }
 
     #[test]

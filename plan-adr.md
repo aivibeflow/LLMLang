@@ -2911,10 +2911,24 @@ Changed tuple patterns, added guards and partial or mutable views
 are refused. The header projection remains comparison-only.
 Full renderer admission still needs checked frame bounds, record
 rendering, named replay and a caller contract.
-The inventory now reaches the hexadecimal remainder in `bcf4453a…`
-and the suffix view in framing's `b2879250…`, whose shared literal
-choice also projects. The counts remain 600 matched executable
-bodies out of 684, with 62 missing and 22 historical refusals.
+The inventory also reaches the suffix view in framing's
+`b2879250…`, whose shared literal choice now projects.
+
+The renderer's hexadecimal digit expressions retain remainder in
+the AST with the original `U8` or `USize` width. A positive
+same-width literal divisor keeps this comparison fragment defined.
+For the byte form, widening to the array index type stays after the
+remainder. The fixture checks all 256 byte inputs against the exact
+hexadecimal alphabet and checks six `USize` values including the
+largest Linux x86-64 value. It rejects zero, runtime and wrong-width
+divisors and signed inputs. Changing 16 to 15 changes BodyHash.
+Unified FUNCTIONS refuse the new forms at both staging and
+publication. The existing `U64` decimal emitter retains its
+previous guard and admission.
+The regenerated inventory now reaches the shared `&left` array
+argument to `stdlib.extend_from_slice` in `bcf4453a…`.
+The renderer remains open, with 600 of 684 complete matches,
+62 missing comparisons and 22 historical refusals overall.
 
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \

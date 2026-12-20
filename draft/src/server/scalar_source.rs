@@ -1616,6 +1616,14 @@ pub(crate) mod canonical_ast_tests {
                 assert_eq!(*length, bytes.len() as u64);
                 json!(bytes)
             }
+            Expression::IntegerConversion {
+                source: llmlang_spg::canonical_ast::ScalarType::U8,
+                target: llmlang_spg::canonical_ast::ScalarType::Usize,
+                operand, ..
+            } => {
+                let byte = number_of(&expression(operand, bindings, calls));
+                json!(u8::try_from(byte).expect("fixture byte conversion is lossless"))
+            }
             Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::PackageCall { .. } | Expression::LayoutQuery { .. }
             | Expression::RecordLiteral { .. }
             | Expression::MethodCall { .. }

@@ -693,6 +693,9 @@ fn check_semantic_record(
                     return Err(invalid("scoped ABI publication requires the callable-effects profile on Linux x86-64"));
                 }
                 canonical_ast::fixed_integer_comparison::check_admission(&function.canonical_body)?;
+                if canonical_ast::direct_call::comparison_remainder(&function.canonical_body) {
+                    return Err(invalid("functions: U8 and USize remainders are comparison-only"));
+                }
                 let specialized = canonical_ast::package_call::contains_specialization(&function.canonical_body);
                 let prefix_rewrite = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")

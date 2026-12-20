@@ -449,6 +449,19 @@ pub(crate) fn comparison_only(value: &Value) -> bool {
     }
 }
 
+/// Detect the unsigned remainder forms whose native verification is still open.
+pub(crate) fn comparison_remainder(value: &Value) -> bool {
+    match value {
+        Value::Object(fields) => {
+            (value["kind"] == "checked_arithmetic" && value["operator"] == "remainder"
+                && matches!(value["right"]["ty"].as_str(), Some("u8" | "usize")))
+                || fields.values().any(comparison_remainder)
+        }
+        Value::Array(items) => items.iter().any(comparison_remainder),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -792,6 +805,49 @@ mod tests {
             assert!(body_hash(&changed).is_err());
         }
         check_blocked(body);
+    }
+
+    #[test]
+    fn typed_small_unsigned_remainders_remain_comparison_only() {
+        for ty in ["u8", "usize"] {
+            let body = json!({"encoding_version": 1, "body": {
+                "parameters": [ty], "result": ty, "statements": [{"kind": "return", "value": {
+                    "kind": "checked_arithmetic", "operator": "remainder",
+                    "left": {"kind": "binding", "id": 0},
+                    "right": {"kind": "integer", "ty": ty, "value": "16"},
+                }}],
+            }});
+            assert!(comparison_remainder(&body));
+            let function = SemanticFunction::new(
+                &"ab".repeat(32), body.clone(), &"cd".repeat(32), "", "",
+            ).unwrap();
+            let manifest = crate::Manifest {
+                language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+                language_component_registry_digest: crate::language_component_registry_digest(),
+                dependencies: Default::default(),
+            };
+            for published in [false, true] {
+                let error = crate::check_semantic_record(
+                    crate::WireProfile::Unified, &manifest, "functions", &function.impl_hash,
+                    &serde_json::to_value(&function).unwrap(), published,
+                ).unwrap_err();
+                assert!(error.to_string().contains("U8 and USize remainders are comparison-only"));
+            }
+            for divisor in [
+                json!({"kind": "integer", "ty": ty, "value": "0"}),
+                json!({"kind": "binding", "id": 0}),
+                json!({"kind": "integer", "ty": "i32", "value": "16"}),
+            ] {
+                let mut changed = body.clone();
+                changed["body"]["statements"][0]["value"]["right"] = divisor;
+                assert!(body_hash(&changed).is_err());
+            }
+        }
+        assert!(!comparison_remainder(&json!({
+            "kind": "checked_arithmetic", "operator": "remainder",
+            "left": {"kind": "binding", "id": 0},
+            "right": {"kind": "integer", "ty": "u64", "value": "10"},
+        })));
     }
 
     #[test]
