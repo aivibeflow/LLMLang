@@ -3106,6 +3106,20 @@ incomplete witness are rejected. Termination still depends on the
 helper and checked-operation premises. The certificate does not
 establish opcode semantics or correspondence to native output.
 
+The [prior-kind certificate](draft/src/server/frame_validator/kind_proof.rs)
+checks that all seven guarded lookups use positions strictly before
+the current record whenever evaluated. Each lookup has 32,640 prior
+index pairs and 32,896 non-prior pairs in the model. The mutable lookup
+in the `s` arm additionally short-circuits when the observed kind is
+zero. Query `6c42607c87cf17ad27dd95fcbc04551aad672562711e21a66f8ca2493453c963`
+checks 8,486,912 pointwise slot transitions for retaining an earlier
+kind, clearing an interval and installing the selected current kind.
+It pins the exact selected byte for the five tested lookup arms and
+rejects re-keyed provider or state premises and removed lookup paths.
+The interval model uses the existing count, block-state and helper
+premises. Other opcode behavior, complete state reachability and
+native correspondence still need separate checks.
+
 The unified-conformance server's MCP authoring boundary replays the exact portable
 `(input: ByteSlice, callee_arity: U8) -> Bool` candidate before refusing
 publication for missing whole-body evidence. It reports the canonical

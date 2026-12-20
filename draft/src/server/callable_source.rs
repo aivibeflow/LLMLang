@@ -5269,6 +5269,7 @@ mod tests {
         project_validator(&prefix).unwrap();
         let complete = project_validator(&active).unwrap();
         crate::frame_validator::header_proof::check_controls(&active, &validator, &package).unwrap();
+        crate::frame_validator::kind_proof::check_controls(&active, &validator, &package).unwrap();
         assert_eq!(project_validator(&render_for_text_round_trip(&active)).unwrap(), complete);
         let named_syntax = syn::parse_str(&active).unwrap();
         let render = llmlang_spg::named_function_text::NamedFunctionText::render_frame_validator_candidate;
