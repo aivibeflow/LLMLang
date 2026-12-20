@@ -1,5 +1,7 @@
 # Planning and synthesis
 
+- [Versioned owned wire specification](VERSIONED-OWNED-WIRE-SPECIFICATION.md) executes the same typed client across two fixed SONAME provider versions and observes exact discharge, opaque relay and held resources.
+
 - [Descriptor renumber interactions](DESCRIPTOR-RENUMBER-INTERACTIONS.md) records a cross-target difference for a vacant destination and distinguishes whole traces from matching byte or status projections.
 
 - [End-to-end fixed-order comparison](END-TO-END-FIXED-ORDER-PUBLICATION.md) joins four parsed routes to actual local publication under preregistered weights. No sole leader persists across both replays.

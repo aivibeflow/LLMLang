@@ -1,8 +1,10 @@
 # Language design, requirements and contracts
 
+- [Inherited live DSPy comparison](RT-01/RT-01-DSPY-INHERITED-LIVE.md) freezes instruction selection using development-only outcomes and compares paired held-out edits, scope failures and visible cost including optimization.
+
 - [Staged XGrammar mask replay](RT-01/RT-01-XGRAMMAR-STAGED-MASK.md) measures full-vocabulary mask and matcher behavior with compact and whitespace-tolerant grammars and separates independent semantic admission and live model cost.
 
-- [Independent T41 archived proof replay](RT-01/RT-01-T41-HOSTED-REPLAY.md) reproduces both seeds and rejects changed proof identities locally, with an independent read-only PR workflow awaiting hosted observation.
+- [Independent T41 archived proof replay](RT-01/RT-01-T41-HOSTED-REPLAY.md) reproduces both seeds and rejects changed proof identities locally and through an independent read-only PR workflow with verified archive bytes.
 
 - [Outlines staged tokenizer replay](RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md) compares typed and manual schemas against held-out staged replies with a real tokenizer and an independent parser, binding, scope and ordered-effect oracle. It measures offline work per accepted edit.
 

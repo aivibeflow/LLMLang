@@ -192,7 +192,8 @@
       "goal": "Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.",
       "status": "partial",
       "reports": {
-        "r1": "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md"
+        "r1": "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md",
+        "r2": "research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md"
       },
       "criteria": [
         {
@@ -207,7 +208,9 @@
           "id": "c2",
           "test": "Optimize only on development tasks and compare the frozen selection with the original prompt on held-out live task families. Report first-pass and repaired success, individual regressions, paired uncertainty and costs including optimization.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

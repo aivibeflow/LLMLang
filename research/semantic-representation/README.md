@@ -1,5 +1,7 @@
 # Semantic representation and dependency analysis
 
+- [Provider policy adapter replay](RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md) executes three exact research policies through ordinary explicit binding, comparing stale, tied and incompatible provider histories.
+
 - [RT-05 mixed native archive](RT-05/RT-05-MIXED-NATIVE-ARCHIVE.md) compares SQLite storage for recursive addresses, a C provider and actual checked Lean proof bytes.
 
 - [RT-35 provider revision binding](RT-35/RT-35-PROVIDER-REVISION-BINDING.md) compares normal two-client discovery and binding with exhaustive active target rows, and invokes retained and current snapshots.

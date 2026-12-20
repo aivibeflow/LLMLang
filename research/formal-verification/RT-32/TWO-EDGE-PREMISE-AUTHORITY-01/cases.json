@@ -1,0 +1,14 @@
+{
+  "exact": ["closed", "closed", "published", 1, true],
+  "missing_leaf": ["missing-shared", "missing-shared", "missing-shared", 0, false],
+  "missing_second": ["missing-second", "missing-second", "missing-second", 0, false],
+  "wrong_occurrence": ["stale-second", "stale-second", "stale-second", 0, false],
+  "overlap": ["closed", "closed", "published", 1, true],
+  "rotated_old_only": ["stale-second", "stale-second", "stale-second", 0, false],
+  "rotated_current": ["closed", "closed", "published", 1, true],
+  "revoked_second": ["stale-second", "stale-second", "stale-second", 0, false],
+  "shared_revoked": ["stale-shared", "stale-shared", "stale-shared", 0, false],
+  "disputed_second": ["conflict-second", "conflict-second", "conflict-second", 0, false],
+  "rotate_after_preview": ["closed", "stale-second", "stale-epoch", 0, false],
+  "publish_then_revoke": ["closed", "stale-second", "published", 1, false]
+}

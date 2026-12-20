@@ -3748,6 +3748,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [XGrammar staged edit masks on a production vocabulary](research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md)
 - **dspy-instruction-optimization** (partial) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
   - [RT-01 — DSPy instruction selection and held-out edit verification](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md)
+  - [Development-only instruction selection and live held-out edits](research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md)
 - **vllm-sglang-prefix-reuse** (partial) — Compare vLLM and SGLang request latency, throughput and prefix reuse under matched serving conditions.
   - [RT-01 — Matched SGLang and vLLM prefix-trace protocol](research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md)
   - [RT-01 — Prefix accounting in SGLang and vLLM cache structures](research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md)
@@ -3943,6 +3944,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Proof Obligation Benchmark — revalidation of eight residual obligations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md)
   - [POB-006 symbolic cleanup at the ordinary admission boundary](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md)
   - [POB-025 direct typed records and maintained copy-address proof](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md)
+  - [POB-006 cleanup through emitted Rust control flow](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4024,6 +4026,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 conditional premise discharge, revocation and local publication authority](research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md)
   - [RT-32 — Local caller proof and closure over target-selected providers](research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md)
   - [RT-32 ordinary portable premise lifecycle](research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md)
+  - [RT-32 — Rotating one premise for an exact two-edge caller](research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md)
 - **cx19-independent-labels** (completed) — Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
@@ -4186,6 +4189,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Typed Boolean command negotiation and exact SMT-LIB transport](research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md)
   - [RT-33 parallel reuse of raw SMT models across typed revision changes](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md)
   - [RT-33 typed workspace recovery after a native solver resource limit](research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md)
+  - [RT-33 — Typed verification under an ordinary MCP cancellation notice](research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md)
 - **smt-38-40-bootstrap** (partial) — Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)
@@ -4339,6 +4343,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-35 provider selection under two authoring orders and four target profiles](research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md)
   - [RT-00 — Independent Q3 review of four closure records](research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md)
   - [RT-35 ordinary retained and explicitly authored provider rebinds](research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md)
+  - [RT-35 provider policy replay through ordinary binding](research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md)
 - **rv64-kernel-pilot** (completed) — Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.
   - [Exact archive replay of the RV64 emulator and reuse cohort](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md)
 - **x64-m0-upstream-refinement** (partial) — Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.
@@ -4389,6 +4394,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [PC99 remote resume through the normal reschedule IPI](research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md)
   - [PC99 ordinary remote stall completion](research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md)
   - [Two sequential PC99 blocking stall rounds](research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md)
+  - [RT-38 live PC99 thread-affinity migration](research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md)
 - **x64-m6-virtualization-and-dma** (partial) — Verify CPU virtualization and device address translation under distinct hardware profiles.
   - [RT-38 distinct VT-x and VT-d provider projections on PC99](research/runtime-and-systems/RT-38/RT-38-X64-VIRTUALIZATION-PROJECTION.md)
 - **x64-m7-combined-profile** (partial) — Independently qualify each claimed combination of kernel features and publish the limits of its guarantees.
@@ -4601,6 +4607,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)
   - [Selected archive identity in a finite artifact-reuse specification](research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md)
   - [Owned-provider selection and complete observations in the specification space](research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md)
+  - [Versioned outcome specifications for an outstanding owner](research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md)
 - **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)

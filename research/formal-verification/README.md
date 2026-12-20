@@ -1,5 +1,11 @@
 # Formal verification and evidence
 
+- [POB-006 emitted MIR replay](PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md) derives native cleanup trace expectations from actual emitted MIR and independently distinguishes loss, duplicate and stricter order controls.
+
+- [Typed cancellation notice replay](RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md) holds genuine solver responses in ordinary MCP verification and commit calls and compares target, other-ID and no-notice paths.
+
+- [Two-edge premise authority replay](RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md) checks exact stored caller and edge identities in two Lean builds and separates independent local rotation and withdrawal outcomes by premise.
+
 - [Required F16 square-root leaf](RT-33/RT-33-VCG-REQUIRED-F16-SQRT.md) runs the unchanged mandatory leaf through a native-only execution environment and checks every binary16 result with an independent integer oracle.
 
 - [Mutable cursor certificate boundary](RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md) separates a cold independently checked Boolean certificate from an ordinary integer cursor obligation that requires a fresh solver run, and checks exact native O0 and O3 observers.

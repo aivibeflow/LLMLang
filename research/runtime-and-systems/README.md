@@ -1,5 +1,7 @@
 # Runtime, resources, embedded and operating systems
 
+- [PC99 affinity migration replay](RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md) compares live affinity writes and user context continuity with a same-core control under an explicit observed startup premise.
+
 - [PC99 self-priority replay](RT-38/PC99-SELF-PRIORITY-01/REPORT.md) joins exact source, linked comparisons and stores, and userspace replies on two upstream images for selected normal priority changes and an out-of-range refusal.
 
 - [Managed quota CPU observations](RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md) attributes 36 nonoverlapping thread-clock brackets to separate providers and task observations while retaining the prior settlement trace.

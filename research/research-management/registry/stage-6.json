@@ -231,7 +231,8 @@
         "r3": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md",
         "r4": "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md",
         "r5": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
-        "r6": "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md"
+        "r6": "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md",
+        "r7": "research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md"
       },
       "criteria": [
         {
@@ -251,7 +252,8 @@
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7"
           ]
         }
       ]
@@ -544,7 +546,8 @@
         "r2": "research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md",
         "r3": "research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md",
         "r4": "research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md",
-        "r5": "research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md"
+        "r5": "research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md",
+        "r6": "research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -563,14 +566,17 @@
             "r2",
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6"
           ]
         },
         {
           "id": "c3",
           "test": "Prove refinement, race freedom, revocation and security for that topology and state the progress and deadlock assumptions.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r6"
+          ]
         }
       ]
     },

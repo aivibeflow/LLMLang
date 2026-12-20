@@ -3,7 +3,7 @@
 - **Registry study** `optimization-preservation/c2`
 - **Experiment** `T41-HOSTED-REPLAY-01`
 - **Baseline** `7e6b6ab99bede36c710ffb13c01a624be11db7b1`
-- **Evidence** Local reproduction of an independent research job. Hosted execution pending at protocol publication.
+- **Evidence** Local reproduction and a successful independent hosted research job with checked archive bytes.
 - **Decision status** Exploratory
 
 The [archived native sum replay](RT-01-T41-BINARY-ARITHMETIC-PATHS.md) checks the actual linked O3 bytes against the source-prefix oracle, earlier loaded traces and separate Lean arithmetic and instruction-decoding facts. Running the same checks in an independent checkout tests whether those results depend on unrecorded local preparation. This follow-up makes the bounded reproduction runnable in hosted CI. The [preregistration](T41-HOSTED-REPLAY-01/protocol.json) at `4227f480` fixes its inputs, controls and acceptance criteria.
@@ -22,11 +22,13 @@ flowchart LR
     R --> O
 ~~~
 
-| Check | Local result | Hosted completion condition |
+| Check | Local result | Independently checked hosted result |
 | --- | --- | --- |
-| Exact replay of original bytes and normalized observations | Both Python seeds reproduced the archived receipt and generated proof inputs byte for byte. Each exact retained ELF has 2,586 checked calls and 11,181 observed reads across projections. | The exact PR workflow run reproduces the same receipts. |
-| Lean replay and selected property refusals | Both seeds reproduced the same Lean receipt. The altered generated input and fake checker path failed their expected identity assertions. The three byte-model controls also reproduced from the existing study. | The run retains both the Lean receipts and the two identity-refusal outcomes. |
-| Existing gate scope | Local YAML validation confirms exact action pins, read-only permissions and nonpersistent checkout credentials. | A separate job is listed on the PR while existing required CI retains its criteria. |
+| Exact replay of original bytes and normalized observations | Both Python seeds reproduced the archived receipt and generated proof inputs byte for byte. Each exact retained ELF has 2,586 checked calls and 11,181 observed reads across projections. | Both hosted generated inputs and full replay receipts match the archive. |
+| Lean replay and selected property refusals | Both seeds reproduced the same Lean receipt. The altered generated input and fake checker path failed their expected identity assertions. The three byte-model controls also reproduced from the existing study. | Both proof receipts match. The archive contains the two named input refusals. |
+| Existing gate scope | Local YAML validation confirms exact action pins, read-only permissions and nonpersistent checkout credentials. | The separate job completed successfully on the PR with the existing required gate definition intact. |
+
+[GitHub Actions run 50586057803](https://github.com/aivibeflow/LLMLang/actions/runs/50586057803) records PR head `023b7f5d98db3771dc1b29123c0821b8d3703c42`. The job receipt identifies the actual merge checkout `3cac16d35526678ced6c640d65433a72615360a5`, whose parents are main `6cde2554e638bd9cd9027eb991c2488b218580ee` and that PR head. The [run and artifact metadata](T41-HOSTED-REPLAY-01/hosted.json) identify artifact 17349846694. The ordinary CLI route did not deliver the ZIP. The GitHub connector supplied the [11,264-byte ZIP](T41-HOSTED-REPLAY-01/hosted-artifact.zip). Its SHA-256 agrees with the artifact API. The [independent archive check](T41-HOSTED-REPLAY-01/verify_hosted.py) compares six payloads byte for byte against the archived references and verifies the versions and identity-refusal receipt. [Archive verification record](T41-HOSTED-REPLAY-01/hosted-verification.json)
 
 The job checks archived finite cases and the existing selected proof lemmas. It does not execute the retained binaries or rebuild the original compiler. General source extraction, compiler correspondence, native loaded state and external panic scope remain open. Under [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) the independently checked facts keep their declared premises and subjects.
 
@@ -35,4 +37,6 @@ Run the [same entry](T41-HOSTED-REPLAY-01/replay.sh) from the repository root wi
 ~~~sh
 out=$(mktemp -d)
 bash research/language-design/RT-01/T41-HOSTED-REPLAY-01/replay.sh "$LEAN" "$out"
+python3 -B research/language-design/RT-01/T41-HOSTED-REPLAY-01/verify_hosted.py | \
+  cmp research/language-design/RT-01/T41-HOSTED-REPLAY-01/hosted-verification.json -
 ~~~

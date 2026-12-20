@@ -10,7 +10,8 @@
         "r2": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md",
         "r3": "research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md",
         "r4": "research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md",
-        "r5": "research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md"
+        "r5": "research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md",
+        "r6": "research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md"
       },
       "criteria": [
         {
@@ -29,7 +30,8 @@
           "evidence": [
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6"
           ]
         }
       ]
@@ -1001,7 +1003,8 @@
         "r2": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md",
         "r3": "research/formal-verification/RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md",
         "r4": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md",
-        "r5": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md"
+        "r5": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md",
+        "r6": "research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md"
       },
       "criteria": [
         {
@@ -1028,7 +1031,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r5"
+            "r5",
+            "r6"
           ]
         },
         {
