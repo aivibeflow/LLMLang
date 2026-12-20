@@ -3874,6 +3874,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 claim audit: ordinary values, cleanup and resource accounting](research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md)
   - [RT-00 claim audit: exact workspace recovery and Git identity](research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md)
   - [RT-00 claim audit: observations, composition and stored proof boundaries](research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md)
+  - [RT-00 — Pinned research Markdown coverage and RT-27 storage claim audit](research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -4158,6 +4159,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary VCG obligations for repeated projected observations](research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md)
   - [Ordinary filter iteration and the callback observation cap](research/formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md)
   - [RT-33 — Projected provider replacement, iterator progress, and the recursion boundary](research/formal-verification/RT-33/RT-33-VCG-MODULAR-WAVE.md)
+  - [RT-33 — Countdown termination support and missing obligation history](research/formal-verification/RT-33/RT-33-VCG-TERMINATION-ADMISSION.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4697,6 +4699,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Live authoring across three syntax profiles with a common trace oracle](research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md)
   - [Three syntax profiles under pinned local constrained inference](research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md)
   - [RT-31 — Qualification of a shared label decoder for three syntax profiles](research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md)
+  - [RT-31 — Live, unmasked three-profile development gate (not qualified)](research/language-design/RT-31/RT31-NATIVE-UNMASKED-01/REPORT.md)
 - **mcp-log-retention** (completed) — Test how logging limits and retention affect attribution of MCP session failures.
   - [RT-31 — Capture limits and retention for MCP failure attribution](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md)
 - **scoped-function-retrieval** (completed) — Check whether ranked function suggestions preserve exact selection within authorized local snapshots.

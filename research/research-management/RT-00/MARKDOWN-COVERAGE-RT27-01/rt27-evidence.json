@@ -1,0 +1,319 @@
+{
+  "archive": {
+    "binary": {
+      "observed_archive_entries": 9
+    },
+    "chunks": {
+      "cases": [
+        "aligned-insert",
+        "anchor-free-insert",
+        "early-insert",
+        "middle-delete",
+        "same-rank-replace"
+      ],
+      "layouts_per_case": [
+        [
+          "content-defined",
+          "fixed"
+        ],
+        [
+          "content-defined",
+          "fixed"
+        ],
+        [
+          "content-defined",
+          "fixed"
+        ],
+        [
+          "content-defined",
+          "fixed"
+        ],
+        [
+          "content-defined",
+          "fixed"
+        ]
+      ]
+    },
+    "closed": {
+      "availability_rows": {
+        "closed-offline": 8,
+        "closed-with-kv": 4
+      },
+      "refusals": 10
+    },
+    "controls": {
+      "duplicate_sample": true,
+      "missing_sample": true,
+      "phase_swapped": true,
+      "wrong_claim_blob": true
+    },
+    "divergent": {
+      "observed_archive_entries": 3
+    },
+    "dump_caches": {
+      "100k": {
+        "load_cells": 90,
+        "profiles": [
+          "jsonl",
+          "json-seq",
+          "cbor",
+          "protobuf",
+          "flatbuffers",
+          "cbor-zlib"
+        ],
+        "records": 100000
+      },
+      "20k": {
+        "load_cells": 90,
+        "profiles": [
+          "jsonl",
+          "json-seq",
+          "cbor",
+          "protobuf",
+          "flatbuffers",
+          "cbor-zlib"
+        ],
+        "records": 20000
+      },
+      "lz4-100k": {
+        "load_cells": 105,
+        "profiles": [
+          "jsonl-lz4",
+          "json-seq-lz4",
+          "cbor-lz4",
+          "protobuf-lz4",
+          "flatbuffers-lz4",
+          "cbor",
+          "cbor-zlib"
+        ],
+        "records": 100000
+      },
+      "lz4-20k": {
+        "load_cells": 105,
+        "profiles": [
+          "jsonl-lz4",
+          "json-seq-lz4",
+          "cbor-lz4",
+          "protobuf-lz4",
+          "flatbuffers-lz4",
+          "cbor",
+          "cbor-zlib"
+        ],
+        "records": 20000
+      }
+    },
+    "envelope": {
+      "observed_archive_entries": 4
+    },
+    "git": {
+      "archive_query_slots": 70,
+      "profiles": {
+        "2": {
+          "checkout_bytes": 2883584,
+          "closure_sizes": [
+            65160,
+            48776,
+            32392,
+            16008,
+            3
+          ],
+          "edges": 130944,
+          "median_ms": [
+            66.61,
+            57.72,
+            29.9
+          ],
+          "recorded_pack_bytes": 2673889
+        },
+        "32": {
+          "checkout_bytes": 10747904,
+          "closure_sizes": [
+            65441,
+            49057,
+            32673,
+            16289,
+            33
+          ],
+          "edges": 2095104,
+          "median_ms": [
+            115.16,
+            351.01,
+            161.18
+          ],
+          "recorded_pack_bytes": 3292068
+        }
+      },
+      "timing_cells": 42,
+      "trials": 14
+    },
+    "journal": {
+      "observed_archive_entries": 7
+    },
+    "lineage": {
+      "observed_archive_entries": 3
+    },
+    "metadata": {
+      "observed_archive_entries": 5
+    },
+    "metadata_decodes": {
+      "indexed": [
+        256,
+        128,
+        0
+      ],
+      "scan": [
+        256,
+        256,
+        0
+      ],
+      "zip": [
+        256,
+        128,
+        0
+      ]
+    },
+    "profiled": {
+      "observed_archive_entries": 2
+    },
+    "projection": {
+      "observed_archive_entries": 5
+    },
+    "prototype": {
+      "observed_archive_entries": 15
+    },
+    "range": {
+      "observed_archive_entries": 3
+    },
+    "range_frames": {
+      "v15": 123,
+      "v16": 17,
+      "v17": 89
+    },
+    "segments": {
+      "commits": 21,
+      "compactions": 10,
+      "max_bytes_removed": 70375,
+      "max_ratio": 1.0446
+    },
+    "shards": {
+      "exact_case_keys": 24
+    },
+    "sqlite_archive": {
+      "checked_cells": 360,
+      "databases": 40,
+      "profiles": {
+        "indexed/2048": {
+          "bytes": [
+            667648,
+            344064
+          ],
+          "ms": [
+            0.66,
+            9.01,
+            2.62
+          ]
+        },
+        "indexed/8192": {
+          "bytes": [
+            2592768,
+            1290240
+          ],
+          "ms": [
+            2.73,
+            37.55,
+            10.14
+          ]
+        },
+        "scan/2048": {
+          "bytes": [
+            622592,
+            319488
+          ],
+          "ms": [
+            3.39,
+            177.15,
+            2.66
+          ]
+        },
+        "scan/8192": {
+          "bytes": [
+            2437120,
+            1212416
+          ],
+          "ms": [
+            13.77,
+            2666.57,
+            5.9
+          ]
+        }
+      },
+      "query_slots": 960
+    },
+    "text_gate": {
+      "False|refused": 16,
+      "False|validated": 8
+    }
+  },
+  "fresh_sqlite": {
+    "cases": [
+      {
+        "indexed": false,
+        "missed_by_active_only": 16,
+        "n": 64,
+        "queries": 24,
+        "retained": 32
+      },
+      {
+        "indexed": true,
+        "missed_by_active_only": 16,
+        "n": 64,
+        "queries": 24,
+        "retained": 32
+      },
+      {
+        "indexed": false,
+        "missed_by_active_only": 64,
+        "n": 256,
+        "queries": 24,
+        "retained": 128
+      },
+      {
+        "indexed": true,
+        "missed_by_active_only": 64,
+        "n": 256,
+        "queries": 24,
+        "retained": 128
+      },
+      {
+        "indexed": false,
+        "missed_by_active_only": 512,
+        "n": 2048,
+        "queries": 24,
+        "retained": 1024
+      },
+      {
+        "indexed": true,
+        "missed_by_active_only": 512,
+        "n": 2048,
+        "queries": 24,
+        "retained": 1024
+      },
+      {
+        "indexed": false,
+        "missed_by_active_only": 2048,
+        "n": 8192,
+        "queries": 24,
+        "retained": 4096
+      },
+      {
+        "indexed": true,
+        "missed_by_active_only": 2048,
+        "n": 8192,
+        "queries": 24,
+        "retained": 4096
+      }
+    ],
+    "python": "3.12.16",
+    "sqlite": "3.55.0"
+  }
+}
