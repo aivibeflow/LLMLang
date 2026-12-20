@@ -465,6 +465,7 @@ pub(super) struct CallBindings {
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
+    pub stdin_forwards: BTreeMap<String, super::bootstrap_stdio_forward::Plan>,
     pub layout_sizes: BTreeMap<String, super::layout_size::CheckedSize>,
     #[cfg(test)]
     pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
@@ -3318,6 +3319,7 @@ pub(super) struct Output {
     pub calls: CallsByCaller,
     pub file_closes: BTreeMap<String, Value>,
     pub file_seeks: BTreeMap<String, Value>,
+    pub stdin_forwards: BTreeMap<String, Value>,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
@@ -4770,6 +4772,40 @@ pub(super) fn lower(
             resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
             continue;
         }
+        if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
+            let plan = bindings.stdin_forwards.get(&implementation)
+                .ok_or_else(|| validation("bootstrap stdin has no replayed caller plan"))?;
+            let proof = plan.stdin_proof()?;
+            let forward = llmlang_spg::canonical_ast::bootstrap_stdio_forward::Forward::from_body(&row["canonical_body"])
+                .map_err(validation)?;
+            let provider = &plan.call.callee_impl_hash;
+            let key = (implementation.clone(), forward.call);
+            let acquisition = bindings.file_acquisitions.get(provider)
+                .ok_or_else(|| validation("bootstrap stdin is missing the selected acquisition"))?;
+            let release = bindings.file_cleanups.get(&proof.cleanup)
+                .ok_or_else(|| validation("bootstrap stdin is missing the selected cleanup"))?;
+            if target != LINUX_X86_64 || plan.item().sig.ident != source_symbol(&implementation)
+                || bindings.package_links.get(&key) != Some(provider)
+                || bindings.dependent_bindings.get(&key) != plan.call.binding.as_ref()
+                || acquisition.cleanup != proof.cleanup || release.layout.declaration_hash() != proof.record
+                || proof.evidence["acquisition_ownership_query_hash"] != acquisition.ownership_query_hash
+                || proof.evidence["cleanup"] != acquisition.cleanup_evidence
+                || owners.get(provider) != owners.get(&proof.cleanup)
+                || cleanup_provider(package, bindings, owners, &proof.record, target)? != proof.cleanup
+            {
+                return Err(validation("native bootstrap stdin differs from its selected caller, acquisition or cleanup"));
+            }
+            records.add_signature(&package.function_signature(row).map_err(validation)?.typed);
+            checked_arithmetic = true;
+            requirements.requires_std = true;
+            functions.push(native_record::Function {
+                owner: owners.get(&implementation).cloned().flatten(), name: plan.item().sig.ident.clone(),
+                public: public_sources.contains(&implementation), item: plan.item().clone(),
+            });
+            pending.insert(provider.clone());
+            resolved_calls.insert(implementation, BTreeSet::from([plan.call.clone()]));
+            continue;
+        }
         if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
             let plan = bindings.file_write_loops.get(&implementation)
                 .ok_or_else(|| validation("native File write_all has no replayed evidence"))?;
@@ -5364,13 +5400,15 @@ pub(super) fn lower(
     let mut emitted_seeks = bindings.file_seeks.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut file_seeks = BTreeMap::new();
+    let mut stdin_forwards = BTreeMap::new();
+    let mut emitted_stdin = bindings.stdin_forwards.iter().filter(|(id, _)| emitted.contains(*id)).peekable();
     let mut emitted_transfers = bindings.file_transfers.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_write_loops = bindings.file_write_loops.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let stdio_entry = main.and_then(|implementation| bindings.stdio_entries.get(implementation));
     if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
         || emitted_write_loops.peek().is_some() || emitted_closes.peek().is_some()
-        || emitted_seeks.peek().is_some() || stdio_entry.is_some()
+        || emitted_seeks.peek().is_some() || emitted_stdin.peek().is_some() || stdio_entry.is_some()
     {
         use super::native_resource::affine::checked_release;
 
@@ -5416,6 +5454,15 @@ pub(super) fn lower(
             }
             file_seeks.insert(implementation.clone(), admission.check_assembled(&file)?);
         }
+        for (implementation, plan) in emitted_stdin {
+            let proof = plan.stdin_proof()?;
+            if cleanups.get(&proof.record) != Some(&proof.cleanup) || !emitted.contains(&proof.cleanup) {
+                return Err(validation("assembled bootstrap stdin lost its selected provider-owned cleanup"));
+            }
+            let assembled = plan.check_assembled(&file, &resolved_calls, public_sources.contains(implementation))?;
+            stdin_forwards.insert(implementation.clone(), json!({"status":"CHECKED_CONDITIONAL",
+                "native":assembled, "ownership":proof.evidence}));
+        }
         for (implementation, plan) in emitted_transfers {
             let row = &package.tables["functions"][implementation];
             let operation = llmlang_spg::canonical_ast::file_transfer::FileTransfer::from_body(&row["canonical_body"])
@@ -5448,6 +5495,7 @@ pub(super) fn lower(
         calls: resolved_calls,
         file_closes,
         file_seeks,
+        stdin_forwards,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,

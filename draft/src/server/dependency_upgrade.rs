@@ -774,6 +774,31 @@ impl Gate<'_> {
                             return Err(ServerError::new("UnsupportedProfile",
                                 "the calling convention has no scalar proof of the required precondition"));
                         }
+                        if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
+                            let plan = crate::bootstrap_stdio_forward::Plan::replay_staged(self.server, owner, caller, row)?;
+                            let proof = plan.stdin_proof()?;
+                            let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
+                            if target != native::LINUX_X86_64 || path != crate::bootstrap_stdio_forward::CALL_SITE
+                                || plan.call.callee_impl_hash != implementation
+                                || plan.call.required_contract_hash != call.required_contract_hash
+                                || plan.call.binding.as_ref().is_none_or(|actual| {
+                                    actual.interface != binding.pin || actual.provider_inputs_hash.as_deref() != Some(expected.as_str())
+                                })
+                            {
+                                return Err(validation("bootstrap stdin upgrade differs from its exact selected provider"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({
+                                "backend":"checked_bootstrap_stdin_tail", "status":"CHECKED_CONDITIONAL",
+                                "obligation_hash":plan.obligation(&owner.manifest)?.0,
+                                "ownership_query_hash":proof.evidence["query_hash"],
+                            });
+                            let catalog = proof.evidence["catalog_digest"].as_str()
+                                .ok_or_else(|| validation("missing approved bootstrap stdin catalog"))?;
+                            check["assumptions"] = json!([format!("sha256:{catalog}")]);
+                            return Ok(());
+                        }
                         if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                             let (index, role) = match path.as_str() {
                                 "/canonical_body/body/stdout" => (0, "stdout"),

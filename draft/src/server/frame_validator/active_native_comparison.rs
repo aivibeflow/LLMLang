@@ -2,6 +2,8 @@
 
 #[path = "ordinary_body_comparison.rs"]
 pub(crate) mod ordinary_body_comparison;
+#[path = "provider_native_correspondence.rs"]
+mod provider_native_correspondence;
 
 use super::{resolve_providers, Result};
 use crate::{
@@ -99,7 +101,9 @@ fn lower_providers(package: &Package, providers: &[ResolvedCall; 4]) -> Result<n
         (providers[2].callee_impl_hash.clone(), BTreeSet::new()),
         (providers[3].callee_impl_hash.clone(), BTreeSet::new()),
     ]);
-    if output.calls != expected || output.executable || !output.native_resolutions.is_empty() {
+    if output.calls != expected || output.executable || !output.native_resolutions.is_empty()
+        || !output.imports.is_empty() || output.local_tasks || output.stackful || output.requires_state_verification
+    {
         return Err(validation(
             "selected validator helper obligations or native context changed",
         ));

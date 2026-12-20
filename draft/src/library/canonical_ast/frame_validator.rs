@@ -6,6 +6,7 @@ pub mod dispatch;
 pub mod memory;
 pub mod numeric;
 pub mod layout_facts;
+pub mod layout_totality;
 pub mod path_facts;
 pub mod reader_facts;
 pub mod scalar_facts;

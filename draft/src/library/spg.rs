@@ -728,6 +728,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_collection::KIND {
                     return Err(invalid("functions: archived framing collection is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::framing_structure_shape_archive::KIND {
+                    return Err(invalid("functions: archived structure shape builder is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_hex_key_archive::KIND {
                     return Err(invalid("functions: archived hexadecimal key decoder is available only for comparison"));
                 }
@@ -756,6 +759,17 @@ fn check_semantic_record(
                     return Err(invalid("functions: archived File seek is available only for comparison"));
                 }
                 canonical_ast::file_seek_active::check_admission(manifest, &function)?;
+                if canonical_ast::bootstrap_stdio_forward::is_stdin(&function.canonical_body) {
+                    let forward = canonical_ast::bootstrap_stdio_forward::Forward::from_body(&function.canonical_body)?;
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.named_text.is_none()
+                        || function.provided_contract_hash != canonical_ast::bootstrap_stdio_forward::EMPTY
+                        || function.function_signature_hash != forward.call.function_signature_hash
+                    {
+                        return Err(invalid("functions: ordinary bootstrap stdin requires named Linux source and exact prototype and contract"));
+                    }
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_stdio_forward::KIND {
                     return Err(invalid("functions: active bootstrap stdio forward is available only for comparison"));
                 }
@@ -989,6 +1003,9 @@ fn check_local_rows(package: &Package) -> Result<()> {
         let functions = &package.tables["functions"];
         for (key, row) in functions {
             check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
+            if canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
+                canonical_ast::bootstrap_stdio_forward::Forward::check_stdin_archive(package, key, row)?;
+            }
             if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                 canonical_ast::stdio_entry::StdioEntry::check_archive(package, key, row)?;
             }

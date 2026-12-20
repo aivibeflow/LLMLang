@@ -47,6 +47,7 @@ pub(super) struct Queries<'a> {
     pub block_state: &'a str,
     pub dispatch: &'a str,
     pub numeric: &'a str,
+    pub layout_source_totality: &'a str,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -195,6 +196,7 @@ pub(super) fn check(
         queries.block_state,
         queries.dispatch,
         queries.numeric,
+        queries.layout_source_totality,
     ] {
         llmlang_spg::check_hash(query).map_err(validation)?;
     }
@@ -216,7 +218,7 @@ pub(super) fn check(
         })
         .collect::<Vec<_>>();
     let identity = hash(&(
-        "llmlang-ordinary-validator-conditional-control-coverage/v1",
+        "llmlang-ordinary-validator-conditional-control-coverage/v2",
         native::LINUX_X86_64,
         &package.manifest.language_version,
         &package.manifest.language_component_registry_digest,
@@ -228,7 +230,7 @@ pub(super) fn check(
         dispatch,
         &inventory,
         [
-            "exact providers return according to their independently checked source facts",
+            "exact provider source facts apply to the selected typed bodies and call contracts",
             "indexed and checked arithmetic sites satisfy the separately replayed conditions",
             "candidate returns follow the structural rule table",
         ],

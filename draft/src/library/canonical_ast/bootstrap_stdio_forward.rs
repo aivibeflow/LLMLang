@@ -6,6 +6,21 @@ use serde_json::{json, Value};
 use syn::{parse_quote, Block};
 
 pub(crate) const KIND: &str = "bootstrap_stdio_forward_candidate";
+const STDIN_KIND: &str = "bootstrap_stdin_forward";
+
+/// Recognize the only ordinary forwarding operation currently admitted.
+pub fn is_stdin(ast: &Value) -> bool {
+    ast["body"]["kind"] == STDIN_KIND
+}
+
+pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
+    let forward = Forward::from_body(ast)?;
+    if is_stdin(ast) {
+        forward.stdin_body()
+    } else {
+        forward.canonical_body()
+    }
+}
 pub const IO_ERROR: &str = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7";
 pub const READ_OUTCOME: &str = "6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47";
 pub const EMPTY: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
@@ -184,6 +199,61 @@ impl Forward {
         }}))
     }
 
+    /// Check stdin structural publication; the server separately replays actual owners and native proofs.
+    pub(crate) fn check_stdin_archive(
+        package: &crate::Package,
+        implementation: &str,
+        row: &Value,
+    ) -> Result<()> {
+        let forward = Self::from_body(&row["canonical_body"])?;
+        let pinned = package.tables["imports"].values().any(|import| {
+            import["library"] == "stdlib"
+                && import["type"] == "native_package"
+                && import["version"].is_string()
+        });
+        let entry = package.tables["bindings"].values().any(|binding| {
+            binding["impl_hash"] == implementation
+                && binding["arch"] == "x86_64"
+                && binding["os"] == "linux"
+                && binding["interface_hash"]
+                    .as_str()
+                    .and_then(|id| package.tables["interfaces"].get(id))
+                    .is_some_and(|interface| {
+                        interface["name"] == "bootstrap_scalar_stdio.stdin"
+                            && interface["function_signature_hash"]
+                                == forward.call.function_signature_hash
+                            && interface["public_contract_hash"] == EMPTY
+                    })
+        });
+        let mut edges = package.tables["verification_obligations"]
+            .values()
+            .filter(|edge| {
+                edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == implementation
+            });
+        if !pinned
+            || !entry
+            || !edges
+                .next()
+                .is_some_and(|edge| edge["caller_required_contract_hash"] == EMPTY)
+            || edges.next().is_some()
+        {
+            return Err(invalid("ordinary bootstrap stdin requires its exact export, import and one stored obligation"));
+        }
+        Ok(())
+    }
+
+    /// Encode stdin's owned-result tail with its own ordinary body kind.
+    pub fn stdin_body(&self) -> Result<Value> {
+        if self.operation != Operation::Stdin {
+            return Err(invalid(
+                "ordinary bootstrap stdio forwarding only admits stdin",
+            ));
+        }
+        let mut body = self.canonical_body()?;
+        body["body"]["kind"] = json!(STDIN_KIND);
+        Ok(body)
+    }
+
     pub fn from_body(ast: &Value) -> Result<Self> {
         let body = &ast["body"];
         let call: PackageCall = serde_json::from_value(body["call"]["reference"].clone())?;
@@ -198,7 +268,12 @@ impl Forward {
                 .into(),
             transfer_error: serde_json::from_value(body["transfer_error"].clone())?,
         };
-        if result.canonical_body()? != *ast {
+        let expected = if is_stdin(ast) {
+            result.stdin_body()?
+        } else {
+            result.canonical_body()?
+        };
+        if expected != *ast {
             return Err(invalid("noncanonical bootstrap stdio forwarding envelope"));
         }
         Ok(result)

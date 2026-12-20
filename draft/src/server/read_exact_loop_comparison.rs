@@ -4,6 +4,8 @@
 mod native_comparison;
 #[path = "read_exact_loop_obligations.rs"]
 mod obligation_comparison;
+#[path = "read_exact_return_layout.rs"]
+mod return_layout;
 
 use crate::{
     hash, native, native_record, publication, read_prefix, syscall_contracts::ByteCountResult,
@@ -469,6 +471,10 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
     wrong_errno["outcomes"]["errno"] = json!("unchanged");
     assert!(selected_domain(&wrong_errno, domain).is_err());
     let (archive_hash, source, prototype) = checked_source(owner, &reader)?;
+    let package = owner.package();
+    let layout = return_layout::check(&package, &prototype, row)?;
+    return_layout::check_controls(&package, &prototype, row, &layout)?;
+    println!("Exact ordinary read_exact nominal return layout {}", layout["query_hash"]);
     let controls = check_controls(domain)?;
     let mut stale_reader = reader.clone();
     stale_reader.impl_hash = ARCHIVE_READ.into();

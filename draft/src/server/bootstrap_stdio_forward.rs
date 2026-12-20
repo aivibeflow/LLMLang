@@ -20,12 +20,19 @@ use serde_json::{json, Value};
 use syn::{parse_quote, Expr, ItemFn, Stmt};
 
 pub(super) const OWNER: &str = "bootstrap_scalar_stdio";
-const CALL_SITE: &str = "/canonical_body/body/call";
+pub(super) const CALL_SITE: &str = "/canonical_body/body/call";
 
 pub(super) fn operation(source: &str) -> Option<Operation> {
     let block: syn::Block = syn::parse_str(source).ok()?;
-    let [Stmt::Expr(Expr::Call(call), None)] = block.stmts.as_slice() else {
-        return None;
+    let (call, explicit) = match block.stmts.as_slice() {
+        [Stmt::Expr(Expr::Call(call), None)] => (call, false),
+        [Stmt::Expr(Expr::Return(tail), Some(_))] => {
+            let Expr::Call(call) = tail.expr.as_deref()? else {
+                return None;
+            };
+            (call, true)
+        }
+        _ => return None,
     };
     let Expr::Path(path) = call.func.as_ref() else {
         return None;
@@ -37,7 +44,27 @@ pub(super) fn operation(source: &str) -> Option<Operation> {
         .map(|segment| segment.ident.to_string())
         .collect::<Vec<_>>()
         .join(".");
-    Operation::from_interface(&interface)
+    let operation = Operation::from_interface(&interface)?;
+    (!explicit || operation == Operation::Stdin).then_some(operation)
+}
+
+/// Prepare the one ordinary stdin body. Native and new caller-proof checks run on the candidate graph.
+pub(super) fn stdin_source(
+    package: &Package,
+    signature: &FunctionSignature,
+    source: &str,
+    provided: &str,
+    target: native::Target<'_>,
+) -> Result<(NamedFunctionText, Value)> {
+    if target != native::LINUX_X86_64 || provided != EMPTY {
+        return Err(validation(
+            "ordinary bootstrap stdin requires the Linux target and rule-free contract",
+        ));
+    }
+    changes::check_exact_function_contract(package, provided)?;
+    let call =
+        changes::pinned_package_requirement(package, "stdlib", Operation::Stdin.interface())?;
+    NamedFunctionText::from_bootstrap_stdin(source, signature, call).map_err(validation)
 }
 
 pub(super) fn refusal(
@@ -148,7 +175,8 @@ fn selected_import(caller: &Program) -> Result<Import> {
 pub(super) struct Plan {
     implementation: String,
     provided: String,
-    call: obligations::ResolvedCall,
+    pub(super) call: obligations::ResolvedCall,
+    stdin: Option<crate::native_resource::affine::stdin_forward::StdinReturn>,
     provider_call: obligations::ResolvedCall,
     provider_item: ItemFn,
     item: ItemFn,
@@ -157,7 +185,6 @@ pub(super) struct Plan {
 
 impl Plan {
     /// Derive a candidate's obligation before that caller has a compatibility row.
-    #[allow(dead_code)] // Normal authoring remains closed until linked admission is wired.
     pub(super) fn derive(
         server: &Server,
         caller: &Program,
@@ -174,7 +201,6 @@ impl Plan {
     }
 
     /// Replay the exact owning row only after its one compatibility obligation exists.
-    #[allow(dead_code)] // Normal authoring remains closed until linked admission is wired.
     pub(super) fn replay_staged(
         server: &Server,
         caller: &Program,
@@ -183,6 +209,31 @@ impl Plan {
     ) -> Result<Self> {
         let plan = Self::derive(server, caller, implementation, row)?;
         plan.check_obligations(&caller.manifest, &caller.tables["verification_obligations"])?;
+        if llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(&row["canonical_body"]) {
+            let version = Server::unified_version_hash(caller)?;
+            let mut bindings = caller.tables["bindings"]
+                .values()
+                .filter(|binding| binding["impl_hash"] == implementation);
+            if !bindings.next().is_some_and(|binding| {
+                binding["version_hash"] == version
+                    && binding["arch"] == "x86_64"
+                    && binding["os"] == "linux"
+                    && binding["interface_hash"]
+                        .as_str()
+                        .and_then(|id| caller.tables["interfaces"].get(id))
+                        .is_some_and(|interface| {
+                            interface["name"] == "bootstrap_scalar_stdio.stdin"
+                                && interface["function_signature_hash"]
+                                    == row["function_signature_hash"]
+                                && interface["public_contract_hash"] == EMPTY
+                        })
+            }) || bindings.next().is_some()
+            {
+                return Err(validation(
+                    "ordinary bootstrap stdin requires its one exact Linux public binding",
+                ));
+            }
+        }
         Ok(plan)
     }
 
@@ -226,13 +277,19 @@ impl Plan {
     }
 
     /// The ordinary typed tail is emitted from the selected active provider's exact ABI.
-    #[allow(dead_code)] // Used by the next linked-emitter increment.
     pub(super) fn item(&self) -> &ItemFn {
         &self.item
     }
 
+    pub(super) fn stdin_proof(
+        &self,
+    ) -> Result<&crate::native_resource::affine::stdin_forward::StdinReturn> {
+        self.stdin
+            .as_ref()
+            .ok_or_else(|| validation("missing exact ordinary bootstrap stdin ownership evidence"))
+    }
+
     /// Check both assembled items and their exact immediate linked edges.
-    #[allow(dead_code)] // Used by the next linked-emitter increment.
     pub(super) fn check_assembled(
         &self,
         file: &syn::File,
@@ -275,6 +332,9 @@ impl Plan {
     ) -> Result<Self> {
         let target = native::LINUX_X86_64;
         candidate.validate().map_err(validation)?;
+        let ordinary_stdin = llmlang_spg::canonical_ast::bootstrap_stdio_forward::is_stdin(
+            &candidate.canonical_body,
+        );
         let forward = Forward::from_body(&candidate.canonical_body).map_err(validation)?;
         if caller.name != OWNER
             || !caller.unified
@@ -322,6 +382,7 @@ impl Plan {
         check_retained_nominals(caller, provider, &forward)?;
         let provider_package = provider.package();
         let body = &row["canonical_body"];
+        let mut stdin = None;
         let (proof, provider_item, provider_call) = match forward.operation {
             Operation::Stdin | Operation::Stdout => {
                 let acquisition = FileAcquisition::from_body(body).map_err(validation)?;
@@ -344,6 +405,20 @@ impl Plan {
                     implementation,
                     row,
                 )?;
+                if ordinary_stdin {
+                    let item = compare_native(
+                        &forward,
+                        &candidate.impl_hash,
+                        implementation,
+                        &acquired.item,
+                    )?;
+                    stdin = Some(crate::native_resource::affine::stdin_forward::check(
+                        &item,
+                        implementation,
+                        &forward.file,
+                        &acquired,
+                    )?);
+                }
                 (
                     json!({"owned_file_query_hash":acquired.ownership_query_hash, "fcntl_return_hash":acquired.checked_return_hash,
                 "cleanup":acquired.cleanup, "cleanup_evidence":acquired.cleanup_evidence,
@@ -403,6 +478,9 @@ impl Plan {
         "target":target, "stdlib":inputs, "candidate":candidate, "call_site": CALL_SITE, "call":call,
         "provider_edge":provider_call, "provider_proof":proof, "provider_rust_hash":provider_rust_hash,
         "comparison_rust":item.to_token_stream().to_string()});
+        if let Some(proof) = &stdin {
+            query["stdin_return"] = proof.evidence.clone();
+        }
         query["query_hash"] = json!(hash(&(
             "llmlang-bootstrap-stdio-forward-comparison/v1",
             &query
@@ -411,6 +489,7 @@ impl Plan {
             implementation: candidate.impl_hash,
             provided: candidate.provided_contract_hash,
             call,
+            stdin,
             provider_call,
             provider_item,
             item,
@@ -613,6 +692,7 @@ fn active_stdio_tail_checks_exact_edges_nested_result_and_contextual_row() -> Re
     let plan = Plan {
         implementation: implementation.clone(),
         provided,
+        stdin: None,
         call: call.clone(),
         provider_call: provider_call.clone(),
         provider_item: provider_item.clone(),

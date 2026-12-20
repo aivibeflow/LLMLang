@@ -224,6 +224,10 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
             return Err(validation("duplicate archived framing collection comparison"));
         }
     }
+    let shape = super::framing_structure_shape_archive_comparison::compare(package)?;
+    if pairs.insert(super::framing_structure_shape_archive_comparison::SHAPE.into(), shape).is_some() {
+        return Err(validation("duplicate archived structure shape comparison"));
+    }
     let hex_key = super::framing_hex_key_archive_comparison::compare(package)?;
     if pairs.insert(super::framing_hex_key_archive_comparison::DECODER.into(), hex_key).is_some() {
         return Err(validation("duplicate archived hexadecimal key comparison"));
@@ -293,7 +297,11 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 46);
+    assert_eq!(pairs.len(), 47);
+    assert_eq!(
+        pairs[super::framing_structure_shape_archive_comparison::SHAPE].0,
+        "8c674988bb53b2c25159a03e10f7aae4395e22719bf4dbd83415c72f04cc7510"
+    );
     assert_eq!(
         pairs[super::framing_hex_key_archive_comparison::DECODER].0,
         "04dae832400417491a3f302a3212ceedffaa81f80071a7ba61ed525716f99f89"

@@ -7,6 +7,8 @@ mod ordinary_correspondence;
 mod ordinary_control_coverage;
 #[path = "ordinary_header_access.rs"]
 mod ordinary_header_access;
+#[path = "ordinary_layout_totality.rs"]
+mod ordinary_layout_totality;
 #[path = "ordinary_named_replay.rs"]
 mod ordinary_named_replay;
 #[path = "ordinary_numeric.rs"]
@@ -17,7 +19,7 @@ mod ordinary_prefix_bounds;
 mod ordinary_record_access;
 
 use super::{
-    candidate_item, check_calls, check_calls_with_propagation, check_provider_abi, lower_providers,
+    candidate_item, check_calls, check_calls_with_propagation, lower_providers,
     resolve_providers, source_reference,
 };
 use crate::{
@@ -376,6 +378,7 @@ pub(crate) fn check_controls(
     let prefix = ordinary_prefix_bounds::check_controls(&reauthored, &sites, package)?;
     let record = ordinary_record_access::check_controls(&original, &reauthored, &prefix)?;
     let numeric = ordinary_numeric::check_controls(&original, &reauthored, &header, &prefix)?;
+    let layout_totality = ordinary_layout_totality::check(package, &providers)?;
     ordinary_control_coverage::check(
         &reauthored,
         &prefix,
@@ -387,6 +390,7 @@ pub(crate) fn check_controls(
             block_state: &record.state,
             dispatch: &record.dispatch,
             numeric: &numeric,
+            layout_source_totality: &layout_totality,
         },
         &sites,
         package,
@@ -543,12 +547,12 @@ pub(crate) fn check_controls(
     let wrong_item = candidate_item(&emitted, &emitted_name, &swapped)?;
     assert!(check_calls_with_propagation(&wrong_item, &symbols, [true; 5]).is_err());
     let selected_source = hash(&output.source)?;
-    check_provider_abi(
-        &syn::parse_file(&output.source).map_err(validation)?,
-        &symbols,
+    let provider_rust = super::provider_native_correspondence::check(
+        &output.source, &symbols, package, &providers
     )?;
+    println!("Exact linked validator provider Rust {provider_rust}");
     let query = hash(&(
-        "llmlang-ordinary-validator-source-comparison/v2",
+        "llmlang-ordinary-validator-source-comparison/v3",
         native::LINUX_X86_64,
         original.body_hash().map_err(validation)?,
         &reauthored_hash,
@@ -556,6 +560,7 @@ pub(crate) fn check_controls(
         &guarded_named,
         &sites,
         selected_source,
+        provider_rust,
         reference.to_token_stream().to_string(),
         candidate.to_token_stream().to_string(),
         guarded_candidate.to_token_stream().to_string(),

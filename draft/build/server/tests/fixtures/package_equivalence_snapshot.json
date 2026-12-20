@@ -821,13 +821,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 5, column 5: resolved interface stdlib.push_value is outside the candidate package"
-      },
+      "body_hash": "8c674988bb53b2c25159a03e10f7aae4395e22719bf4dbd83415c72f04cc7510",
       "impl_hash": "3043a4251fe920bc498ddd6bcf26ada5b64ddfbcca30211b767f190477c79d72",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "0511f285d99b02d9be4c985a4982893abdf128f65462f5bfafdcf4164ce17003",

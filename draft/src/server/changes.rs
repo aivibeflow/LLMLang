@@ -1519,6 +1519,10 @@ fn put_unified_function(
     }
     if owner == super::bootstrap_stdio_forward::OWNER {
         if let Some(operation) = super::bootstrap_stdio_forward::operation(source) {
+            if operation == llmlang_spg::canonical_ast::bootstrap_stdio_forward::Operation::Stdin {
+                let (text, body) = super::bootstrap_stdio_forward::stdin_source(package, parsed, source, provided, (arch, os))?;
+                return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+            }
             let import = pinned_native_import(package, "stdlib")?;
             return Err(super::bootstrap_stdio_forward::refusal(package, parsed, source, provided,
                 (arch, os), operation, import)?);
