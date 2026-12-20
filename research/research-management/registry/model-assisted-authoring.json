@@ -111,7 +111,9 @@
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md",
         "r2": "research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md",
-        "r3": "research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md"
+        "r3": "research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md",
+        "r4": "research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/REPORT.md",
+        "r5": "research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/qualification-amendment.md"
       },
       "criteria": [
         {
@@ -128,7 +130,8 @@
           "status": "open",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

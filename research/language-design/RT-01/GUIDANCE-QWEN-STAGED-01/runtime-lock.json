@@ -1,0 +1,26 @@
+{
+  "python": "3.12.16",
+  "system": "Linux x86_64 glibc 2.41 AMD EPYC 9V74",
+  "compiler": "GCC and G++ Debian 14.2.0-19",
+  "llama_cpp_python_sdist": {
+    "version": "0.3.19",
+    "sha256": "6816e4a0a74ae9a356e7a0546e13147543f01f695c86a28d940e4b86519acf13",
+    "build_options": [
+      "-DGGML_NATIVE=OFF",
+      "-DGGML_OPENMP=OFF"
+    ],
+    "build_parallel_jobs": 4
+  },
+  "unusable_cpu_wheel": {
+    "sha256": "ca1b372a3f5b30dcd0a73179a33b0f675adbb805bc64f6f656f208a71ff631d4",
+    "reason": "Linux wheel referenced musl which is absent on this host; source build used instead."
+  },
+  "llguidance_sha256": "fd91b9fae19e50dcb9dcd515dfb7a88e9d1e87eb67ede7bfe901b899217a8028",
+  "library_sha256": {
+    "libggml-base.so": "388d73b69c0ce8584ab2cfd5f71979247916a0c9789bac698d3f2be3b1937cd1",
+    "libggml-cpu.so": "1d981d07d80e5dba948b1b564d712e87c13d107fabcf5a6df9ee751c61399ac1",
+    "libggml.so": "07f39349b285f3036fa252f839b3776b96a6da4ab48053885a79e4b9a56cdb17",
+    "libllama.so": "817ee82e4f34d7b98f86942baa286fda1a3fea543beb4ee2bd306f75e271f888",
+    "libmtmd.so": "77cd3ba9bfe0ca57140debe4b117a88b7016ee918abe1bd8a4c790e912156b2a"
+  }
+}

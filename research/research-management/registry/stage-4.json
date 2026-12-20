@@ -194,7 +194,8 @@
         "r8": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md",
         "r9": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md",
         "r10": "research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md",
-        "r11": "research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md"
+        "r11": "research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md",
+        "r12": "research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/REPORT.md"
       },
       "criteria": [
         {
@@ -219,7 +220,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         }
       ]

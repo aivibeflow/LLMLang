@@ -3743,6 +3743,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
   - [Whole and operation-first prompts for live dependent edits](research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md)
   - [Whole and staged Guidance decoding on a pinned local model](research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md)
+  - [RT-01 — Instruction-tuned Guidance qualification for dependent edits](research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/REPORT.md)
+  - [Guidance qualification telemetry amendment](research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/qualification-amendment.md)
 - **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
   - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
@@ -3967,6 +3969,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-006 cleanup through emitted Rust control flow](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md)
   - [POB-025 source-derived model for direct ByteSlice indexing](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md)
   - [Proof Obligation Benchmark — exact remaining ordinary route blockers](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-ROUTE-BLOCKERS.md)
+  - [Fresh ordinary Toolchain run for the three open c3 obligations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-MAINTAINED-TOOLCHAIN-01/REPORT.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4261,6 +4264,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary Toolchain admission and retained native delivery](research/toolchain-and-collaboration/RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md)
   - [RT-11 — Location-dependent unoptimized C shared ELF](research/toolchain-and-collaboration/RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md)
   - [RT-11 thin archive closure and ordinary native admission](research/toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md)
+  - [RT-11 — Current ordinary native build authority boundary](research/toolchain-and-collaboration/RT-11/RT-11-CURRENT-BUILD-ROUTE-BOUNDARY.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4300,6 +4304,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-24 — Ordinary structural recovery after Git prepare](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md)
   - [Shallow divergent Git history and ordinary package selection](research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md)
   - [Explicit caller revisions on recovered split and merge histories](research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md)
+  - [Git selection after an interrupted Toolchain publication](research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/REPORT.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
