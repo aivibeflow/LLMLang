@@ -3215,6 +3215,14 @@ same-type acquisitions and independently omit error propagation at each
 call. The detached validator and renderer are test callbacks. Ordinary
 frame verification and the launcher's outer-error exit status remain open.
 
+The [bounded detached frame composition](draft/reports/implementation-073-075-renderer-append-reservation.md#bounded-detached-frame-composition)
+preserves that prepared wrapper and uses the existing callbacks to
+connect the exact native validator and renderer comparisons with the
+real selected stdio. In a cold File store, O0 and O3 reproduce four
+byte-exact successful outputs and four rejections with empty stdout
+and no renderer invocation. This comparison observes returning
+allocations and leaves Stage 2 publication and proof open.
+
 The [returning stdio check](draft/build/server/tests/bootstrap_projected_host_returning_io.py)
 matches the selected build's actual Rust source digest
 `b5839f792eb98b0abc75d07e1966813205ead778bc509613f404ab1ccd367914`.

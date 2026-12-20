@@ -148,3 +148,101 @@ python3 -B "$test_dir/renderer_whole_reservation_e2e.py" \
   --capture-dir "$capture" --corpus "$capture/corpus.bin" \
   --work-dir "$capture/whole-renderer" > "$capture/whole-observed.json"
 ```
+
+## Bounded detached frame composition
+
+The [optional frame runner](../build/server/tests/bootstrap_detached_frame_composition_e2e.py)
+checks whether the selected Linux I/O, validator and renderer work
+together on bounded frames. It reconstructs the prepared `run_frame` and
+checks its wrapper bytes against the retained projected-host source.
+The existing test callbacks call the two captured native comparison
+items. The four real I/O operations use the restored
+`bootstrap_scalar_stdio` publication `f70491ea…` against combined stdlib
+`03601845…`. The validator uses the same four portable provider
+implementations as the leaf inventory. The renderer capture restores
+that exact 26-row owner `2abdc811…` and replays the verified vector
+provider requirements.
+
+```mermaid
+flowchart LR
+  I["Frame bytes on real stdin"] --> F["Unchanged prepared frame wrapper"]
+  F --> V["Detached native validator callback"]
+  V --> R["Detached native renderer callback"]
+  F --> O["Real stdout through selected stdio"]
+  R --> F
+  O --> C["Assert whole output, function result and callback order"]
+  E["Independent renderer byte oracle"] --> C
+```
+
+The comparison checks real pipe bytes and preserves the prepared host's
+paired append. The callback result assertions belong to the test harness.
+The process exit verifies those assertions and makes no assignment of
+a language-level exit to outer errors. The successful paths assume
+successful allocation, while the separate denial probes above observe
+specific allocator requests.
+
+| Frame | Function result | Callback order | Output bytes |
+| --- | --- | --- | ---: |
+| Scalar arithmetic | `Ok(0)` | Validate, render | 175 |
+| Guard closes | `Ok(0)` | Validate, render | 232 |
+| Borrowed byte read | `Ok(0)` | Validate, render | 273 |
+| Paired helper and caller | `Ok(0)` | Validate both, render both | 219 |
+| Paired frame with invalid caller | `Ok(1)` | Validate both | 0 |
+| Truncated frame | `Ok(1)` | Validate | 0 |
+| Short paired window | `Ok(1)` | None | 0 |
+| Full receive buffer | `Ok(1)` | None | 0 |
+
+File-backed replay at O0 and O3 produced identical case observations.
+The test roots failed when asked to accept a wrong frame result or
+callback trace. The runner also rejected a stale I/O import and a
+same-signature swap of the two acquisitions. The [compact observations](implementation-073-075-detached-frame-composition.json)
+record each input, output length and digest, harness exit, provider
+identities and the exact captured and linked sources. The table reports
+categorical functional observations. Whole-body proof, ordinary frame
+publication, allocator policy and process exit policy remain open.
+
+### Reproduce the detached composition
+
+Use Rust 1.85.1 and the Linux x86-64 unified-conformance daemon. Use the
+retained combined Linux I/O and vector receipt, four-export stdio
+receipt, [projected-host capture](../build/server/tests/bootstrap_projected_host_stdio_e2e.py)
+and [26-row owner capture](../build/server/tests/bootstrap_first_block_validator_leaves_e2e.py)
+as `linux_io`, `stdio`, `prepared_host`, and `validator_leaves`. Set
+`checkout`, `server_test`, `daemon`, `rustc`, `z3` and those four
+receipt directories to absolute paths. Reuse the existing server
+library test executable to record only the matching native Rust inputs.
+
+```sh
+cd "$checkout"
+probe="$checkout/draft/build/server/tests/bootstrap_detached_frame_composition_e2e.py"
+capture="$(mktemp -d)"
+Z3="$z3" RUSTC="$probe" LLMLANG_DETACHED_FRAME_RUSTC="$rustc" \
+  LLMLANG_DETACHED_FRAME_CAPTURE="$capture" \
+  "$server_test" --exact --nocapture \
+  callable_source::tests::shipped_validator_projects_through_its_exact_active_layout_borrow \
+  > "$capture/validator.log"
+Z3="$z3" RUSTC="$probe" LLMLANG_DETACHED_FRAME_RUSTC="$rustc" \
+  LLMLANG_DETACHED_FRAME_CAPTURE="$capture" \
+  LLMLANG_ACTIVE_RENDERER_PACKAGES="$validator_leaves/packages" \
+  "$server_test" --ignored --exact --nocapture \
+  startup_frame::renderer_identity::active_frame_renderer_vector_links_use_verified_current_publications \
+  > "$capture/renderer.log"
+Z3="$z3" python3 -B "$probe" --daemon "$daemon" --rustc "$rustc" \
+  --server-test "$server_test" --linux-io "$linux_io" --stdio "$stdio" \
+  --prepared-host "$prepared_host" --validator-leaves "$validator_leaves" \
+  --capture "$capture" > "$capture/observed.json"
+```
+
+The replay requires the two exact comparison query identities and
+source digests. The capture command forwards each compiler invocation
+without changing its arguments. The replay checks the captured compiler
+target and flags, then uses the retained sources for the two detached
+translation units at O0 and O3. It opens a fresh File catalog for stdio
+and checks the exact generated source and recorded build inputs before
+linking.
+
+The retained build logs identify the daemon and server test builds, but
+carry no verified checkout revision or working-tree manifest. The
+observation records their exact executable digests with unknown source
+revisions, separately from the exact captured Rust inputs and query
+identities.
