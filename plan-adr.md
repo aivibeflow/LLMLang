@@ -5484,6 +5484,18 @@ The compact codec round-trips this body and rejects changed receivers,
 nominal types, providers, limits and signed return mappings. The
 staging and publication checks retain the explicit caller evidence gate.
 
+The [native File owner comparison](draft/src/server/file_seek_native.rs)
+uses the actual compiler-emitted `File` type, descriptor getter and
+cleanup with the exact active `syscalls.lseek` wrapper. The typed and
+assembled comparison queries are
+`d8e6525c0227764fe68b9953a2705c0c85df939bbfa3f68a28bd63ec418aeb52`
+and `186b9a5aa6527aaae20cdf29fe7d606bfdebb3bc05e048ae19a8bfec758924c5`.
+The real-file O0 and O3 witnesses confirm all three origins, signed
+errors, shared file position, unchanged file size beyond EOF and
+cleanup of the owned descriptor while stdin remains open. The check
+rejects a changed source origin and a substituted emitted receiver.
+The fixture also confirms that the SPG still refuses this caller form.
+
 ```sh
 LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
   cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \

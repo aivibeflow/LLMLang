@@ -40,6 +40,8 @@ mod bootstrap_command_lowering;
 mod launch_arguments;
 mod startup_frame;
 mod file_seek_diagnostic;
+#[cfg(test)]
+mod file_seek_native;
 mod linear_certificate;
 mod frame_layout;
 mod frame_validator;
