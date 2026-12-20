@@ -3931,6 +3931,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-025 — Typed slice guards, selected slots and observed bytes](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES.md)
   - [POB-039 ordinary joint-law gate and complete finite roster](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md)
   - [POB-040 — Count and cost obligations on the executed finite scanner](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-SOURCE-SCANNER.md)
+  - [Proof Obligation Benchmark — revalidation of eight residual obligations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -3982,6 +3983,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Parsed native ownership return, unwind and cleanup](research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md)
   - [Analysis-budget boundary for the parsed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md)
   - [RT-03 ordinary cleanup panic during return and unwind](research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md)
+  - [RT-03 — Ordinary process deadlines on the composed parsed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md)
 - **execution-profile-oracles** (completed) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
@@ -4006,6 +4008,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 — Compositional caller proofs and exact discharge states](research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md)
   - [RT-32 conditional premise discharge, revocation and local publication authority](research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md)
   - [RT-32 — Local caller proof and closure over target-selected providers](research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md)
+  - [RT-32 ordinary portable premise lifecycle](research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md)
 - **cx19-independent-labels** (completed) — Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
@@ -4034,6 +4037,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 contract and termination from an ordinary Toolchain SPG countdown](research/formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md)
   - [RT-32 Stored callee obligation and issuer evidence boundary](research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md)
   - [Contract and termination from a published acyclic scalar SPG](research/formal-verification/RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md)
+  - [RT-32 — An exact stored callee across ordinary checker changes](research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md)
 - **optimization-preservation** (partial) — Determine when an optimization preserves source values, errors and ordered effects.
   - [RT-13 — Prove exact LLVM checked-add predicates without native reflection](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md)
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
@@ -4212,6 +4216,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-24 divergent ordinary package recovery](research/toolchain-and-collaboration/RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md)
   - [RT-24 ordinary structural histories and exact caller preservation](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md)
   - [RT-24 interrupted Git and ordinary Toolchain sequencing](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md)
+  - [RT-24 — Ordinary structural recovery after Git prepare](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
@@ -4329,6 +4334,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 exact two-core PC99 startup, CLH enqueue and scheduler entry](research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md)
   - [PC99 remote resume through the normal reschedule IPI](research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md)
   - [PC99 ordinary remote stall completion](research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md)
+  - [Two sequential PC99 blocking stall rounds](research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md)
 - **x64-m6-virtualization-and-dma** (partial) — Verify CPU virtualization and device address translation under distinct hardware profiles.
   - [RT-38 distinct VT-x and VT-d provider projections on PC99](research/runtime-and-systems/RT-38/RT-38-X64-VIRTUALIZATION-PROJECTION.md)
 - **x64-m7-combined-profile** (partial) — Independently qualify each claimed combination of kernel features and publish the limits of its guarantees.

@@ -1,5 +1,7 @@
 # Toolchain, build, storage and collaboration
 
+- [Ordinary git prepare recovery](RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md) checks four structural transitions prepared without commit and catalog refusal of each divergent sibling in the opposite warm scope.
+
 - [RT-19 persistent MCP workspace recovery](RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md) compares actual interrupted publication across two stores and two clients.
 - [RT-19 persistent edit receipt replay](RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md) checks ordinary process cuts around the durable edit and independent client replay.
 - [RT-19 persistent store benchmark](RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md) records paired local recovery times while checking exact recovered package files.

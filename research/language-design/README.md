@@ -5,6 +5,7 @@
 - [RT-04 managed receiver handoff](RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md) checks invariant-preserving ownership handoff under two layouts and two provider revisions.
 - [RT-04 nominal managed handoff](RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md) compares direct managed return with distinct receiver admission after consuming the original owner.
 - [RT-03 cleanup analysis budget](RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md) separates real scalar resource exhaustion from the unsupported cleanup termination analysis.
+- [RT-03 cleanup process budget](RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md) compares the exact original and revised finite budgets and checks the composed timeout with an independent loaded trace.
 - [RT-03 parsed cleanup panic](RT-03/RT-03-PARSED-CLEANUP-PANIC.md) checks cleanup ordering and retained provider identities in an ordinary hosted process.
 - [T02 public variant calibration](RT-01/RT-01-T02-VARIANT-CALIBRATION.md) compares ten exact native predecessor and amendment variants with an independent interval oracle.
 - [RT-03 native ownership and cleanup](RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md) exercises real unwind, cancellation, ownership movement and bounded observation of divergence.

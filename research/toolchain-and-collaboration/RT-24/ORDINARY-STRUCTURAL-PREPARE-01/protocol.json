@@ -1,0 +1,33 @@
+{
+  "id": "ORDINARY-STRUCTURAL-PREPARE-01",
+  "study": "snapshot-mapping-recovery",
+  "criterion": "c2",
+  "baseline": "f89651be7d9cf602a02099ae6d5d730431e6b691",
+  "question": "What exact Git and ordinary persistent Toolchain states survive from a successful Git prepare with no commit, and from a failed prepare in the archived divergent sibling shape?",
+  "histories": [
+    "independent_duplicate",
+    "split",
+    "merge",
+    "scoped_move",
+    "divergent_edits"
+  ],
+  "inputs": "Use the exact tracked ordinary structural and divergent producer scripts, all existing transition definitions and readonly historical candidate matrices. Use previous archived ledgers as matching lineage and caller projection controls, record that independently authored run-specific physical Git and snapshot addresses differ. Bind exact bytes and addresses throughout each actual trial.",
+  "cuts": {
+    "structural": "Import verified archived predecessor and prepared target exports into one disposable ordinary SQLite catalog. Stage a public Git update-ref compare-and-swap, wait for its prepare acknowledgement, observe the old selected branch and exact catalog identities while Git is prepared, close command input without a commit, and restart the daemon after a deliberate local process kill.",
+    "divergent": "Existing source check_binding_version suggests same-package, same-version distinct snapshots cannot coexist in one catalog. In each of two opposite disposable orientations, import ancestor and the chosen sibling, then attempt valid exact import of the other sibling. Record expected Conflict and MissingReference before and after restart. Preserve Git conflict, current selected ref and both sibling objects. Attempt only a stale expected-ancestor compare-and-swap naming the other valid sibling so ordinary Git prepare fails. Each sibling has its own independently warmed opposite orientation. No divergence resolution."
+  },
+  "recovery": "Recover from exact public branch object bytes after restart even when target is already present. Structural cases separately issue exact compare-and-swap and then recover the target twice, comparing one reflog advance and exact snapshot, mapping, provider and retained caller identity. Preserve existing authorization and retarget refusals.",
+  "falsifiers": [
+    "A prepared or refused Git transaction advances the public ref before commit.",
+    "Restart changes exact observed identities.",
+    "Recovery chooses a warmed target by presence instead of public Git selection.",
+    "Git exact comparison authorizes a diverging sibling or retries add another live update.",
+    "A previously refused retarget or foreign namespace becomes silently published.",
+    "The second same-coordinate sibling silently replaces its predecessor in a persistent catalog, or exact Git selection follows a catalog conflict."
+  ],
+  "limits": "Ordinary Git transaction and catalog interfaces in a disposable local fixture, with explicit selected head. No coordinated Toolchain mapping transaction, remote/cross-package authority, integrated worktree generation, all candidate cutpoints, physical durability or ADR-014 implementation adoption.",
+  "hash_seeds": [
+    37,
+    91
+  ]
+}

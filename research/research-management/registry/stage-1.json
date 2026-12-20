@@ -347,7 +347,8 @@
         "r48": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS.md",
         "r49": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES.md",
         "r50": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md",
-        "r51": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-SOURCE-SCANNER.md"
+        "r51": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-SOURCE-SCANNER.md",
+        "r52": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md"
       },
       "criteria": [
         {
@@ -423,7 +424,8 @@
             "r48",
             "r49",
             "r50",
-            "r51"
+            "r51",
+            "r52"
           ]
         },
         {
@@ -669,7 +671,8 @@
         "r4": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md",
         "r5": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md",
         "r6": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
-        "r7": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md"
+        "r7": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md",
+        "r8": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md"
       },
       "criteria": [
         {
@@ -701,7 +704,8 @@
           "evidence": [
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]

@@ -1,0 +1,70 @@
+{
+  "call_obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+  "native_retirement": "no maintained issuer retirement or Lean evidence admission observed",
+  "original_toolchain": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b",
+  "phases": {
+    "cold_missing": {
+      "action": "ordinary preview",
+      "new_status": "ERROR",
+      "retained_status_counts": {
+        "ERROR": 1,
+        "VERIFIED": 2
+      },
+      "toolchain": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+    },
+    "first_B": {
+      "action": "ordinary preview",
+      "new_status": "VERIFIED",
+      "retained_status_counts": {
+        "ERROR": 1,
+        "VERIFIED": 3
+      },
+      "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+    },
+    "repeat_B": {
+      "action": "ordinary preview",
+      "new_status": "VERIFIED",
+      "retained_status_counts": {
+        "ERROR": 1,
+        "VERIFIED": 4
+      },
+      "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+    },
+    "restored_B": {
+      "action": "ordinary preview",
+      "new_status": "VERIFIED",
+      "retained_status_counts": {
+        "ERROR": 2,
+        "VERIFIED": 5
+      },
+      "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+    },
+    "restored_commit": {
+      "action": "published",
+      "new_status": "VERIFIED",
+      "retained_status_counts": {
+        "ERROR": 1,
+        "VERIFIED": 1
+      },
+      "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+    },
+    "version_missing_commit": {
+      "action": "required commit refused",
+      "new_status": "ERROR",
+      "retained_status_counts": {
+        "ERROR": 1
+      },
+      "toolchain": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+    },
+    "warm_missing": {
+      "action": "ordinary preview",
+      "new_status": "ERROR",
+      "retained_status_counts": {
+        "ERROR": 2,
+        "VERIFIED": 4
+      },
+      "toolchain": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+    }
+  },
+  "query_sha256": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c"
+}

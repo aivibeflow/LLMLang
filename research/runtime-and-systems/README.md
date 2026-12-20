@@ -1,5 +1,7 @@
 # Runtime, resources, embedded and operating systems
 
+- [Pc99 repeated cross-core stall replay](RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md) records two blocking rounds separated by a successful resume on the exact two-core ELF and an omitted-second-call control.
+
 - [RT-26 native delegated metric settlement](RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md) compares exact callback and worker observations with logical, transport and memory measures.
 - [RT-38 X64 ready-priority selector](RT-38/RT-38-SEL4-X64-READY-PRIORITY.md) checks a coherent one-domain scheduler view and preserves queue and model boundaries.
 - [RT-38 X64 ready queue head](RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md) checks a supplied ordered candidate queue separately from concrete kernel effects.

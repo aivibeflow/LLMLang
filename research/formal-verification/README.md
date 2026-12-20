@@ -1,5 +1,9 @@
 # Formal verification and evidence
 
+- [Ordinary provider premise lifecycle](RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md) separates unchanged local verification from fresh proof context admission across provider revisions and checks missing, conflicting and stale inputs.
+
+- [Residual obligation audit](PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md) reclassifies five of eight gaps in the bounded roster and preserves the process-only cleanup and unsupported typed index routes.
+
 - [Lean and SMT verification artifact cache](RT-33/RT-33-LEAN-SMT-ARTIFACT-CACHE.md) compares exact independent checking on cold and retained artifact routes, including stale receipts and a valid proof of a different claim.
 
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
@@ -14,6 +18,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-32 SPG observation replay on macOS](RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md) checks exact bindings and trace correspondence with Lean 4.36.0.
 - [Ordinary Toolchain SPG countdown](RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md) generates Lean contract and termination checks from exact stored rows and records the ordinary publication refusal.
 - [Stored callee issuer boundary](RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md) reads exact ordinary proof obligations and compares two Lean release identities and offline applicability cases.
+- [Stored callee checker replay](RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md) pins one unchanged callee obligation across independently captured checker queries and checks missing-checker refusal with retained historical runs.
 - [Published acyclic SPG rank](RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md) checks a source-derived calling contract and strict rank relation against ordinary native execution.
 - [Proof methods, evidence and trust](proof-methods-and-trust/README.md) · RT-08, RT-33, RT-36
 - [Complexity and resource guarantees](complexity-and-resource-guarantees/README.md) · RT-34

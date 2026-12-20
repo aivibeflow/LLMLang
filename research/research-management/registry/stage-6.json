@@ -528,7 +528,8 @@
         "r1": "research/runtime-and-systems/RT-38/RT-38-X64-TWO-CORE-ACK.md",
         "r2": "research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md",
         "r3": "research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md",
-        "r4": "research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md"
+        "r4": "research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md",
+        "r5": "research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md"
       },
       "criteria": [
         {
@@ -546,7 +547,8 @@
           "evidence": [
             "r2",
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         },
         {
