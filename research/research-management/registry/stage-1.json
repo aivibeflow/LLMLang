@@ -566,7 +566,8 @@
         "r2": "research/language-design/RT-03/RT-03-SOURCE-ROUTE-RESOURCE-GATE-2026-11-25.md",
         "r3": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md",
         "r4": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md",
-        "r5": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md"
+        "r5": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md",
+        "r6": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md"
       },
       "criteria": [
         {
@@ -596,7 +597,8 @@
           "test": "Compose cross-call unwinding, transfer and return of ownership, asynchronous cancellation, divergent cleanup and exhausted termination budgets in one parsed workload. Check revisions and keep timeouts and unknown paths visible.",
           "status": "open",
           "evidence": [
-            "r5"
+            "r5",
+            "r6"
           ]
         }
       ]

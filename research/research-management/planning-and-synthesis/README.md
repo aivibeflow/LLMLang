@@ -9,6 +9,7 @@
 | Which options can be combined into candidate specifications? | [Research option matrix](../RESEARCH-OPTION-MATRIX-01.md) |
 
 | Which integrated bindings can serve a scoped source-to-publication request? | [Integrated candidate enumeration](INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md) |
+| Which declared schedules can share a complete outcome? | [Schedule specification space](SCHEDULE-SPECIFICATION-SPACE.md) |
 | Can the local release gate safely replace the exact provider and roll back? | [Native release admission](EXACT-PROVIDER-RELEASE-2026-11-25.md) |
 | What happens when revocation or a second publication races with admission? | [Concurrent release admission](CONCURRENT-RELEASE-2026-11-25.md) |
 | Can all four source profiles use a common exact publication boundary? | [Four-profile publication compatibility audit](PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md) |

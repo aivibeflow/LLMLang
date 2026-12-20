@@ -59,7 +59,8 @@
       "goal": "Construct complete candidate specifications from compatible vectors.",
       "status": "partial",
       "reports": {
-        "r1": "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md"
+        "r1": "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md",
+        "r2": "research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md"
       },
       "criteria": [
         {
@@ -74,7 +75,9 @@
           "id": "c2",
           "test": "Extend enumeration to the remaining language vectors. Document constraints, sampling or equivalence classes and preserve reasons for excluding each family of combinations.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

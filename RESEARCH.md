@@ -3811,6 +3811,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 independent audit of late verification claims](research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md)
   - [RT-00 independent replay of external verification claims](research/research-management/RT-00/RT-00-LATEST-EXTERNAL-VERIFICATION.md)
   - [RT-00 material claim census for the latest implementation reports](research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md)
+  - [RT-00 — Claim audit of five unflagged compiler reports](research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3916,6 +3917,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Research Scenario 103 — Real Solver Timeout and Worker Isolation](research/semantic-representation/RT-06/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md)
   - [Research Scenario 104 — Mutable Values and Predicate Identity](research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md)
   - [Parsed native ownership return, unwind and cleanup](research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md)
+  - [Analysis-budget boundary for the parsed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md)
 - **execution-profile-oracles** (completed) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
@@ -3961,6 +3963,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
   - [RT-32 — Compositional caller proofs and exact discharge states](research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md)
   - [RT-32 contract and termination from an ordinary Toolchain SPG countdown](research/formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md)
+  - [RT-32 Stored callee obligation and issuer evidence boundary](research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md)
 - **optimization-preservation** (partial) — Determine when an optimization preserves source values, errors and ordered effects.
   - [RT-13 — Prove exact LLVM checked-add predicates without native reflection](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md)
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
@@ -4079,6 +4082,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
+  - [RT-11 — Authorized transport of an exact native build result](research/toolchain-and-collaboration/RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4148,6 +4152,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 real descriptor lifecycle across native Linux and WASI](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md)
   - [RT-13 real descriptor lifecycle on AArch64 and RV64GC Linux](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md)
   - [RT-13 real descriptor lifecycle through raw Linux syscalls](research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md)
+  - [RT-13 real descriptor effects through explicit JavaScript Wasm imports](research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4156,7 +4161,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 matched Debug, Release and JIT checked-add modes](research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md)
 - **backend-fallback-policy** (completed) — Recommend an initial backend configuration and a safe fallback for unsupported combinations.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
-- **provider-selection-races** (completed) — Test whether concurrent provider updates can invalidate an implementation choice before binding.
+- **provider-selection-races** (partial) — Test whether concurrent provider updates can invalidate an implementation choice before binding.
   - [RT-35 hard compatibility and explicit ambiguity](research/semantic-representation/RT-35/RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md)
   - [Persistent discovery index generations in SQLite](research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md)
   - [RT-35 provider selection across contract edits and binding](research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md)
@@ -4370,6 +4375,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Typed caller, verification and publication compatibility across four candidate profiles](research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md)
 - **synthesis-specification-space** (partial) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
+  - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)
 - **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)

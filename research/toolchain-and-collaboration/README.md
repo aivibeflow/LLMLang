@@ -2,6 +2,7 @@
 
 - [RT-19 persistent MCP workspace recovery](RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md) compares actual interrupted publication across two stores and two clients.
 - [RT-11 consumed-contract C shared build](RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md) compares exact native bytes and ordinary compiler actions after a premise edit.
+- [RT-11 authenticated action transport](RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md) reuses exact C shared artifacts through a real HTTP cache under two scoped accounts.
 
 - [RT-20 action review at publication](RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md) checks defensive refusal and ordinary Toolchain integration limits.
 

@@ -176,7 +176,8 @@
         "r1": "research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md",
         "r2": "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
         "r3": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md",
-        "r4": "research/formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md"
+        "r4": "research/formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md",
+        "r5": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md"
       },
       "criteria": [
         {
@@ -201,7 +202,9 @@
           "id": "c3",
           "test": "Replay stale, rotated and revoked issuer evidence against the same caller. Withhold closure while any exact callee obligation lacks compatible evidence.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r5"
+          ]
         }
       ]
     },

@@ -89,7 +89,10 @@ with the exact incompatible provider's output of 41, stale row
 expectation `Conflict`, and exact native observations of 42 and 44.
 This experiment expands the active-revision comparison in two
 orders and does not build or execute non-Linux-x86-64 artifacts.
-Together the reports cover the stated finite selection criterion.
+A real binding or refusal was observed under the current-workspace
+policy. The retained policy has read-only evidence in this experiment,
+and the candidate-only policy is a comparison model. Binding outcomes
+under those comparison policies remain necessary to close c2.
 Distributed indexes, automatic similarity selection, arbitrary
 interleavings and target code portability remain open. A discrepancy
 between exact active rows and any published choice would reverse the
