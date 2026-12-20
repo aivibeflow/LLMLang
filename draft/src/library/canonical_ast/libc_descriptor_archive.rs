@@ -31,6 +31,10 @@ pub const FSYNC_SYSCALL: &str = "8a62873f02b13eded1ae9169c4b36517c0ffbac9d12e5e5
 pub const FTRUNCATE_SYSCALL: &str =
     "35e3f4468573d7b62be01490a005228241898132d303d5644a0217b3e91d8b03";
 pub const LSEEK_SYSCALL: &str = "56adfcfbc610b734123b587eb3fb78282a89952f48e0f524e094be86da5e8263";
+pub const PIPE2: &str = "ea06f093e5d8df501ee056ae6fa954fa63f4239f87791ca0b05bf61fdc1a7396";
+pub const PIPE2_SIGNATURE: &str =
+    "9f61ed7bc9fd71c8f2aa93a7e4fe1f2169b39142767c95ed917add453f1b76a0";
+pub const PIPE2_SYSCALL: &str = "796d4563d4c314bd25e1a6cb9cc61f16bf836836bcd9cc22d69c82ab90b72583";
 
 const EMPTY: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
 const LIBC_VERSION: &str = "7b4bc2ff5e5156f04d685c683fc05856ca7c5f20b052b1c2d8ea6a8a42db20e4";
@@ -46,6 +50,7 @@ pub enum Operation {
     Fsync,
     Ftruncate,
     Lseek,
+    Pipe2,
 }
 
 impl Operation {
@@ -93,8 +98,14 @@ impl Operation {
                 "30ae07189b4a17591e95d85cc25bbbb953a5dbb7745ba9117295e072162e995a",
                 "8e4970d1718fadac3b1a3e37e899e56a226816c1d3aa5d655853e6601ebb275a",
             ),
+            Self::Pipe2 => (
+                "syscalls.pipe2",
+                PIPE2_SYSCALL,
+                "8aed4d6c48b91dbbe8a87bafc018c084c6fec3e3e4f1216796790ac0e946d1f3",
+                "ce3c9b50bd578e34fadd8e01a430ce520387680e3852f9daab7bf849c838ad85",
+            ),
         };
-        let errno = if matches!(self, Self::Fchmod | Self::Fsync) {
+        let errno = if matches!(self, Self::Fchmod | Self::Fsync | Self::Pipe2) {
             Provider {
                 version_hash: LIBC_VERSION.into(),
                 snapshot_id: errno::LIBC_SNAPSHOT.into(),
@@ -193,8 +204,16 @@ impl Operation {
                 "off_t",
                 "raw_i64",
             ),
+            Self::Pipe2 => (
+                "pipe2",
+                293,
+                &["original_mutable_i32_pointer", "flags_as_native_word"],
+                &[("pipefd", "int_ptr"), ("flags", "int")],
+                "int",
+                "raw_as_i32",
+            ),
         };
-        let mut error = if matches!(self, Self::Fchmod | Self::Fsync) {
+        let mut error = if matches!(self, Self::Fchmod | Self::Fsync | Self::Pipe2) {
             json!({"setter": providers[1], "argument": "negated_raw_as_i32", "result": -1})
         } else {
             json!({"location": providers[1], "store": "negated_raw_as_i32", "result": -1})
@@ -202,7 +221,7 @@ impl Operation {
         if matches!(self, Self::Lseek) {
             error["signed_range"] = json!([-4095, -1]);
         }
-        Ok(json!({
+        let mut body = json!({
             "encoding_version": AST_ENCODING_VERSION,
             "body": {
                 "kind": KIND,
@@ -215,7 +234,14 @@ impl Operation {
                 "on_negative": error,
                 "otherwise": {"result":success, "errno_store":false},
             }
-        }))
+        });
+        if matches!(self, Self::Pipe2) {
+            body["body"]["output_region"] = json!({
+                "parameter": 0, "element": "I32", "count": 2,
+                "writes": "delegated_to_archived_provider",
+            });
+        }
+        Ok(body)
     }
 
     /// Compare the complete archived body against the fixed descriptor grammar.
@@ -237,10 +263,11 @@ impl Operation {
                 format_ident!("lseek"),
                 quote::quote!(fd as U32, offset, whence as U32),
             ),
+            Self::Pipe2 => (format_ident!("pipe2"), quote::quote!(pipefd, flags)),
         };
         let success: Expr = match self {
             Self::Close | Self::Fchmod | Self::Ftruncate => parse_quote!(0i32),
-            Self::Dup | Self::Dup3 | Self::Fsync => parse_quote!(raw as I32),
+            Self::Dup | Self::Dup3 | Self::Fsync | Self::Pipe2 => parse_quote!(raw as I32),
             Self::Lseek => parse_quote!(raw),
         };
         let (guard, failure): (Expr, Expr) = if matches!(self, Self::Lseek) {
@@ -251,7 +278,7 @@ impl Operation {
         } else {
             (parse_quote!(raw < 0i64), parse_quote!(-1i32))
         };
-        let errno_store: Expr = if matches!(self, Self::Fchmod | Self::Fsync) {
+        let errno_store: Expr = if matches!(self, Self::Fchmod | Self::Fsync | Self::Pipe2) {
             parse_quote!(libc::errno_set((-raw) as I32))
         } else {
             parse_quote!(*libc::errno_location() = (-raw) as I32)
@@ -285,6 +312,7 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         Some("fsync") => Operation::Fsync,
         Some("ftruncate") => Operation::Ftruncate,
         Some("lseek") => Operation::Lseek,
+        Some("pipe2") => Operation::Pipe2,
         _ => return Err(invalid("unknown archived libc descriptor operation")),
     };
     let expected = operation.comparison_body(&operation.requirements())?;

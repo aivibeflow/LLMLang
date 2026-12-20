@@ -4455,10 +4455,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3203d1d6b91d69e5fd3dea1e1c941df95f207178facbc09bfd6cc51c7ed60c0a",
       "impl_hash": "ea06f093e5d8df501ee056ae6fa954fa63f4239f87791ca0b05bf61fdc1a7396",
       "package": "packages/libc",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "ae2bc5b79cf9a268f08e6928e94cf971bef323f64314ab0acce0e8c3e7d7632b",

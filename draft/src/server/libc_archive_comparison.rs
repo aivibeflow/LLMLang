@@ -15,8 +15,8 @@ use llmlang_spg::{
         libc_descriptor_archive::{
             Operation, CLOSE, CLOSE_SYSCALL, DUP, DUP3, DUP3_SIGNATURE, DUP3_SYSCALL, DUP_SYSCALL,
             FCHMOD, FCHMOD_SIGNATURE, FCHMOD_SYSCALL, FSYNC, FSYNC_SYSCALL, FTRUNCATE,
-            FTRUNCATE_SIGNATURE, FTRUNCATE_SYSCALL, LSEEK, LSEEK_SIGNATURE, LSEEK_SYSCALL,
-            SINGLE_SIGNATURE,
+            FTRUNCATE_SIGNATURE, FTRUNCATE_SYSCALL, LSEEK, LSEEK_SIGNATURE, LSEEK_SYSCALL, PIPE2,
+            PIPE2_SIGNATURE, PIPE2_SYSCALL, SINGLE_SIGNATURE,
         },
         libc_io_archive::{
             Direction, PREAD, PREAD_SIGNATURE, PREAD_SYSCALL, PWRITE, PWRITE_SIGNATURE,
@@ -191,6 +191,18 @@ const SCALAR_DESCRIPTORS: [Archived; 4] = [
     },
 ];
 
+const PIPE_PAIR: [Archived; 1] = [Archived {
+    name: "libc.pipe2",
+    operation: "pipe2",
+    implementation: PIPE2,
+    signature: PIPE2_SIGNATURE,
+    syscall: PIPE2_SYSCALL,
+    number: 293,
+    symbol: "llmlang_c_pipe2",
+    operation_kind: OperationKind::Descriptor(Operation::Pipe2),
+    c_prototype: "int llmlang_c_pipe2(int * pipefd, int flags);",
+}];
+
 impl Archived {
     /// Resolve the operation spelling in the exact syscall publication.
     fn kernel_operation(&self) -> &'static str {
@@ -205,7 +217,7 @@ impl Archived {
     fn errno_provider(&self) -> (&'static str, &'static str) {
         if matches!(
             self.operation_kind,
-            OperationKind::Descriptor(Operation::Fchmod | Operation::Fsync)
+            OperationKind::Descriptor(Operation::Fchmod | Operation::Fsync | Operation::Pipe2)
                 | OperationKind::Transfer(Direction::Pread | Direction::Pwrite)
         ) {
             ("libc.errno_set", SET)
@@ -520,6 +532,11 @@ fn historical_descriptor(
             vec![parse_quote!(I32), parse_quote!(i64)],
             quote!((fd as u32) as usize, (length) as usize),
         ),
+        Operation::Pipe2 => (
+            quote!(pipefd: *mut I32, flags: I32),
+            vec![parse_quote!(*mut I32), parse_quote!(I32)],
+            quote!((pipefd) as *mut _ as *mut u8 as usize, (flags) as usize),
+        ),
         Operation::Lseek => (
             quote!(fd: I32, offset: i64, whence: I32),
             vec![parse_quote!(I32), parse_quote!(i64), parse_quote!(I32)],
@@ -547,7 +564,9 @@ fn historical_descriptor(
     };
     let success = match operation {
         Operation::Close | Operation::Fchmod | Operation::Ftruncate => quote!(0i32),
-        Operation::Dup | Operation::Dup3 | Operation::Fsync => quote!(raw as i32),
+        Operation::Dup | Operation::Dup3 | Operation::Fsync | Operation::Pipe2 => {
+            quote!(raw as i32)
+        }
         Operation::Lseek => quote!(raw),
     };
     let store = native_errno_store(file, archive)?;
@@ -656,6 +675,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         &DESCRIPTORS[..],
         &SCALAR_DESCRIPTORS[..],
         &POSITIONED_TRANSFERS[..],
+        &PIPE_PAIR[..],
     ] {
         for (implementation, hashes) in compare_group(package, archives)? {
             if comparisons.insert(implementation, hashes).is_some() {
@@ -738,6 +758,15 @@ fn compare_group(
                 ),
                 OperationKind::Descriptor(Operation::Ftruncate) => (
                     &[("fd as U32, length", "fd as U32, 0i64"), ("-1i32", "0i32")],
+                    "archived libc descriptor operation is available only for comparison",
+                ),
+                OperationKind::Descriptor(Operation::Pipe2) => (
+                    &[
+                        ("pipefd, flags", "pipefd, 0i32"),
+                        ("pipefd, flags", "flags, pipefd"),
+                        ("errno_set", "errno_location"),
+                        ("-1i32", "0i32"),
+                    ],
                     "archived libc descriptor operation is available only for comparison",
                 ),
                 OperationKind::Descriptor(_) => (
@@ -1129,12 +1158,10 @@ fn archived_libc_c_scalar_descriptors_preserve_widths_status_and_errno() -> Resu
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn archived_libc_c_positioned_transfers_preserve_offsets_and_buffer_bounds() -> Result<()> {
-    use std::{fs, process::Command};
-
     let package = Server::load_snapshot(&Path::new(native_projection::PACKAGES).join(OWNER))?
         .0
         .package();
-    let (mut output, providers) = lower(&package, &POSITIONED_TRANSFERS)?;
+    let (output, providers) = lower(&package, &POSITIONED_TRANSFERS)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
     for (index, archive) in POSITIONED_TRANSFERS.iter().enumerate() {
         let pins = &providers[archive.implementation];
@@ -1156,6 +1183,66 @@ fn archived_libc_c_positioned_transfers_preserve_offsets_and_buffer_bounds() -> 
         item.block = Box::new(syn::parse_str(&mutated).map_err(validation)?);
         assert!(historical(&changed, archive, index, pins).is_err());
     }
+    run_c_fixtures(
+        output,
+        &[
+            (
+                &POSITIONED_TRANSFERS[0],
+                include_str!("../../build/server/tests/fixtures/libc_pread.c"),
+            ),
+            (
+                &POSITIONED_TRANSFERS[1],
+                include_str!("../../build/server/tests/fixtures/libc_pwrite.c"),
+            ),
+        ],
+    )
+}
+
+/// Check the exact pipe pair output and replay the archived C differential.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn archived_libc_c_pipe2_preserves_descriptor_pair_flags_and_error_canaries() -> Result<()> {
+    let package = Server::load_snapshot(&Path::new(native_projection::PACKAGES).join(OWNER))?
+        .0
+        .package();
+    let (output, providers) = lower(&package, &PIPE_PAIR)?;
+    let archive = &PIPE_PAIR[0];
+    let pins = &providers[archive.implementation];
+    let mut file = syn::parse_file(&output.source).map_err(validation)?;
+    let mut body = historical(&file, archive, 0, pins)?;
+    assert_eq!(body["body"]["output_region"]["count"], 2);
+    body["body"]["output_region"]["count"] = json!(3);
+    assert!(body_hash(&body).is_err());
+
+    let name = native::source_symbol(archive.implementation);
+    let caller = file
+        .items
+        .iter_mut()
+        .find_map(|item| match item {
+            syn::Item::Fn(item) if item.sig.ident == name => Some(item),
+            _ => None,
+        })
+        .ok_or_else(|| validation("missing checked pipe2 caller"))?;
+    let source = caller.block.to_token_stream().to_string();
+    let pointer = quote!((pipefd) as *mut _ as *mut u8 as usize).to_string();
+    let changed = source.replace(&pointer, "0usize");
+    assert_ne!(source, changed);
+    caller.block = Box::new(syn::parse_str(&changed).map_err(validation)?);
+    assert!(historical(&file, archive, 0, pins).is_err());
+
+    run_c_fixtures(
+        output,
+        &[(
+            archive,
+            include_str!("../../build/server/tests/fixtures/libc_pipe2.c"),
+        )],
+    )
+}
+
+/// Compile the matched legacy exports and run each independent C fixture at O0 and O3.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+fn run_c_fixtures(mut output: native::Output, fixtures: &[(&Archived, &str)]) -> Result<()> {
+    use std::{fs, process::Command};
 
     // The C fixtures observe the selected errno slot, independently of the host libc slot.
     // The test-only export calls the actual archived selector in the same library.
@@ -1175,12 +1262,9 @@ fn archived_libc_c_positioned_transfers_preserve_offsets_and_buffer_bounds() -> 
     for level in [0, 3] {
         let sandbox = directory.path().join(format!("O{level}"));
         fs::create_dir(&sandbox)?;
-        let artifact = sandbox.join("libpositioned.so");
+        let artifact = sandbox.join("libarchived.so");
         native::compile(&output, &artifact, TARGET, true, level == 3, None)?;
-        for (archive, fixture) in POSITIONED_TRANSFERS.iter().zip([
-            include_str!("../../build/server/tests/fixtures/libc_pread.c"),
-            include_str!("../../build/server/tests/fixtures/libc_pwrite.c"),
-        ]) {
+        for &(archive, fixture) in fixtures {
             let source = sandbox.join(format!("{}.c", archive.operation));
             let binary = sandbox.join(archive.operation);
             fs::write(
@@ -1191,7 +1275,13 @@ fn archived_libc_c_positioned_transfers_preserve_offsets_and_buffer_bounds() -> 
                 ),
             )?;
             let built = Command::new(&cc)
-                .args(["-std=gnu11", "-Wall", "-Werror", &format!("-O{level}")])
+                .args([
+                    "-D_GNU_SOURCE",
+                    "-std=gnu11",
+                    "-Wall",
+                    "-Werror",
+                    &format!("-O{level}"),
+                ])
                 .arg(&source)
                 .arg(&artifact)
                 .arg("-Wl,-rpath,$ORIGIN")
