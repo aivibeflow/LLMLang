@@ -2849,9 +2849,9 @@ pub(super) fn apply_with_provider_check<'a>(
             return Err(invalid("exact layout operations require the exact layouts edition"));
         }
         if !exact && matches!(operation, Operation::BindStructureType { name, .. }
-            if owner != "stdlib" || name != "stdlib.File")
+            if !matches!((owner, name.as_str()), ("stdlib", "stdlib.File") | ("linux_net", "linux_net.SockaddrIn")))
         {
-            return Err(invalid("unified exact structure selection currently supports stdlib.File"));
+            return Err(invalid("unified exact structure selection requires local stdlib.File or linux_net.SockaddrIn"));
         }
         if exact && !layout_operation && !matches!(operation, Operation::PutStructure { .. } | Operation::PutStateContract { .. }
             | Operation::SetVersion { .. } | Operation::PinDependency { .. } | Operation::UnpinDependency { .. }
@@ -3144,7 +3144,7 @@ pub(super) fn apply_with_provider_check<'a>(
             | Operation::PutStructureLayout { .. } | Operation::PutStructureType { .. } => {}
             Operation::BindStructureType { name, target_abi_profile, chosen_type, expected_type } => {
                 let pin = locals.resolve(&chosen_type, Table::StructureTypes)?;
-                stage_unified_file_type(&mut candidate, &name, &target_abi_profile, &pin, expected_type.as_deref())?;
+                stage_unified_structure_type(owner, &mut candidate, &name, &target_abi_profile, &pin, expected_type.as_deref())?;
             }
         }
     }
@@ -3206,24 +3206,54 @@ pub(super) fn apply_with_provider_check<'a>(
     })
 }
 
-/// Stage a local File layout selection for the ordinary unified publication stamp.
-fn stage_unified_file_type(
-    package: &mut Package, name: &str, profile: &TargetAbiProfile, pin: &str, expected: Option<&str>,
+/// Stage an admitted local layout selection for the ordinary unified publication stamp.
+fn stage_unified_structure_type(
+    owner: &str, package: &mut Package, name: &str, profile: &TargetAbiProfile, pin: &str,
+    expected: Option<&str>,
 ) -> Result<()> {
     let selected = row(package, Table::StructureTypes, pin)?;
     let layout = row(package, Table::StructureLayouts, string(selected, "layout_hash")?)?;
-    let declaration = &row(package, Table::Structures, string(layout, "struct_impl_hash")?)?["canonical_declaration"];
+    let record = string(layout, "struct_impl_hash")?;
+    let declaration = &row(package, Table::Structures, record)?["canonical_declaration"];
     let target = serde_json::to_value(profile)?;
-    if profile.abi != llmlang_spg::LINUX_X86_64_C_ABI || profile.version != 1
-        || layout["target_abi_profile"] != target || declaration["name"] != name
-        || declaration["cleanup"] != "dispose" || declaration["resource"]["profile"] != "linux_file_descriptor"
-    {
-        return Err(invalid("File structure selection requires its exact Linux descriptor layout"));
-    }
+    let linux_sysv = profile.abi == llmlang_spg::LINUX_X86_64_C_ABI && profile.version == 1
+        && layout["target_abi_profile"] == target && declaration["name"] == name;
+    let selection = match (owner, name) {
+        ("stdlib", "stdlib.File") => {
+            if !linux_sysv || declaration["cleanup"] != "dispose"
+                || declaration["resource"]["profile"] != "linux_file_descriptor" {
+                return Err(invalid("File structure selection requires its exact Linux descriptor layout"));
+            }
+            "File type selection"
+        }
+        ("linux_net", "linux_net.SockaddrIn") => {
+            let reject = || invalid("SockaddrIn structure selection requires its exact local Linux SysV layout");
+            let record_declaration: llmlang_spg::structure::Declaration = serde_json::from_value(declaration.clone())?;
+            use llmlang_spg::structure::{CopyPolicy, MemberType};
+            let fields = [("family", "U16"), ("port", "U16"), ("address", "U32"),
+                ("padding_first", "U32"), ("padding_second", "U32")];
+            if !linux_sysv || record_declaration.copy_policy != CopyPolicy::Copyable
+                || !record_declaration.parents.is_empty() || record_declaration.variants.is_some()
+                || record_declaration.contract_hash.is_some() || record_declaration.resource.is_some()
+                || record_declaration.cleanup.is_some() || record_declaration.fields.len() != fields.len()
+                || !record_declaration.fields.iter().zip(fields).all(|(field, (name, word))|
+                    field.name == name && matches!(&field.kind, MemberType::Scalar(ty) if ty == word)) {
+                return Err(reject());
+            }
+            let expected_layout = ExactLayout::derive_record(record, &record_declaration,
+                profile.clone(), Default::default(), |_| None).map_err(crate::validation)?;
+            if expected_layout.type_hash().map_err(crate::validation)? != pin
+                || serde_json::to_value(expected_layout)? != *layout {
+                return Err(reject());
+            }
+            "SockaddrIn type selection"
+        }
+        _ => return Err(invalid("unified exact structure selection requires an admitted local record")),
+    };
     let rows = package.tables.get_mut("structure_bindings").expect("structure binding table");
     let current = rows.iter().find(|(_, row)| row["structure_name"] == name && row["target_abi_profile"] == target);
     let current_type = current.map(|(_, row)| string(row, "type_hash")).transpose()?;
-    check_expected(current_type, expected, "File type selection")?;
+    check_expected(current_type, expected, selection)?;
     if let Some(key) = current.map(|(key, _)| key.clone()) {
         rows.remove(&key);
     }

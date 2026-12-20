@@ -4279,6 +4279,33 @@ the hash. Wrong widths, overflow, duplicate fields and the wrong
 record pin are rejected. An MCP native build matched the independent
 16-byte result oracle for all 65,536 ports.
 
+The [active Linux selection witness](draft/build/server/tests/active_linux_net_boundary_e2e.py)
+stages the same five fields through the unified profile and selects the
+local `linux_net.SockaddrIn` layout for Linux x86-64 SysV v1. The derived
+layout has size and stride 16 bytes, alignment 4 and field offsets
+0, 2, 4, 8 and 12. Authoring rederives the default layout and its type
+`d0ac0b047eb59170efe48fc18c089ea4a172cdc18ca91d6b29cb00202e492c9e`.
+Wrong owners, fields, byte-order layouts and ABI versions refuse
+atomically.
+
+```mermaid
+flowchart LR
+    D[Local SockaddrIn declaration] --> L[Recompute selected Linux SysV layout]
+    L --> V[Verify constructor body and public contract]
+    V --> G[Publish and restore from clean Git]
+    G --> R[File and SQLite run the O0 and O3 byte oracle]
+```
+
+The graph covers the constructor-only publication
+`338cbea94723ce4873ce30156e4d32f9a1821276227950baebc3707f649ddd26`.
+Both stores verify the constructor body and its public refinement,
+restore the same VersionHash, reuse exact build inputs and match the
+independent bytes for all 65,536 ports at each optimization level.
+The archived total-form size function and its ordinary `size_of` form
+still meet the profile's authoring or exact-layout query refusal.
+Completing that function and regenerating the complete active package
+remain part of U127.
+
 The [inventory](draft/build/server/tests/fixtures/package_equivalence_snapshot.json)
 now records 522 of 684 executable bodies with full comparisons. The
 remaining 162 include 139 without a comparison and 23 historical
