@@ -1270,10 +1270,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "59f5da838d3e731410b5bee372ec3d575a74963af45e835d47572e02356d1007",
       "impl_hash": "46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: U128 is a word-only bit type; arithmetic over U128 is not admitted",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "e0bc787dfb2bb92125a13f10d2ba1783934df82e439b9274b3d3fbfd18d32aac",
@@ -4422,10 +4423,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "3bc0301206e44c62b0a217933344511e667b139a7dc39b4a822a554b58aaa9c0",
       "impl_hash": "e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26",
       "package": "packages/libm",
-      "reason": "the canonical projection rejects the body: U128 is a word-only bit type; arithmetic over U128 is not admitted",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "2b6fa7c338c51d4ce22255cca7c8c481f109f6e7cee8f6f7238f8ede86160e1e",

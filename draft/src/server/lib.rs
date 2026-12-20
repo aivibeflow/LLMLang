@@ -70,6 +70,8 @@ mod simd_horizontal_comparison;
 #[cfg(test)]
 mod simd_projection;
 #[cfg(test)]
+mod f80_sqrt_archive_comparison;
+#[cfg(test)]
 mod stdlib_projection;
 #[cfg(test)]
 mod c_string_projection;

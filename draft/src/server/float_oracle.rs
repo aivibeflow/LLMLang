@@ -4334,7 +4334,7 @@ mod published_rows_tests {
     ("439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e", "EQUIVALENT", ""),
     ("43fcdefbac4e4f5b1693fa69fa4ce0a630a3707fde526b7b9d3d3ac401c1ffa6", "EQUIVALENT", ""),
     ("45ede43999693e5eaedb4dcd6ff9615dd0ba39fcda04c144a130dc12b617c889", "EQUIVALENT", ""),
-    ("46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de", "NOT_REPRESENTABLE", "the canonical projection rejects the body: U128 is a word-only bit type; arithmetic over U128 is not admitted"),
+    ("46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de", "EQUIVALENT", ""),
     ("488f713798256ad71d9ac7c7b3c7f0010b0b796abea3a0e58e744ae14193b668", "EQUIVALENT", ""),
     ("4a004859c7e05761a297df87e479e8b2eb73d9d3f20ba9e93ccc191a11df575c", "EQUIVALENT", ""),
     ("4edea0972554a6fd32e023458300dbaa1fd3bfacfd3860a24914cb4d8da1ea6b", "EQUIVALENT", ""),
@@ -4406,7 +4406,7 @@ mod published_rows_tests {
     ("e0551e8974a2fed32a1955dab591c269a34ad6eb4f8f3484b24210743a4038e9", "EQUIVALENT", ""),
     (ABS_F80, "EQUIVALENT", ""),
     ("e8f017830ba31cd92a24fa3fae7f66de7b904158809c98757afddaf0f2510b06", "EQUIVALENT", ""),
-    ("e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26", "NOT_REPRESENTABLE", "the canonical projection rejects the body: U128 is a word-only bit type; arithmetic over U128 is not admitted"),
+    ("e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26", "EQUIVALENT", ""),
     ("ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912", "EQUIVALENT", ""),
     ("ec7d43f58a2d09574da087121311f90c623f875bfc4799d72cf3c4df966b0edd", "EQUIVALENT", ""),
     ("f22e0804575ef5580ba2bb28e6e34dfd9dfb14a404dc6d5c47f72c73242e4504", "EQUIVALENT", ""),
@@ -4464,14 +4464,24 @@ mod published_rows_tests {
         ).expect("the libm package loads");
         let mut package_calls = PackageFloatCalls::build(&package);
         assert!(package_calls.admit_abs_edge(&package));
+        let mut archived_sqrt = crate::f80_sqrt_archive_comparison::compare(&package)
+            .expect("archived F80 square-root comparisons");
         let mut statuses = std::collections::BTreeMap::new();
         for row in &float_rows {
             let hash = row["implHash"].as_str().expect("an implementation hash").to_owned();
             let body = row["canonicalBody"].as_str().expect("a canonical body").to_owned();
             let signature = signature_of(row["functionSignatureHash"].as_str().unwrap_or_default());
             let derived = derive_status_with_calls(&body, &signature, Some((&package_calls, &hash)));
+            let derived = match archived_sqrt.remove(&hash) {
+                Some((historical, candidate)) => {
+                    assert_eq!(derived.code(), "NOT_REPRESENTABLE", "ordinary U128 projection changed for {hash}");
+                    classify_hashes(Ok(historical), Ok(candidate))
+                }
+                None => derived,
+            };
             statuses.insert(hash, derived);
         }
+        assert!(archived_sqrt.is_empty(), "missing archived F80 square-root inventory rows");
         for (hash, status, reason) in INVENTORY {
             let derived = statuses
                 .get(*hash)
@@ -4512,6 +4522,8 @@ mod published_rows_tests {
         ).expect("the libm package loads");
         let mut package_calls = PackageFloatCalls::build(&package);
         assert!(package_calls.admit_abs_edge(&package));
+        let mut archived_sqrt = crate::f80_sqrt_archive_comparison::compare(&package)
+            .expect("archived F80 square-root comparisons");
         let mut matched = 0;
         for row in &rows {
             let hash = row["implHash"].as_str().expect("an implementation hash");
@@ -4523,6 +4535,10 @@ mod published_rows_tests {
                 continue;
             }
             matched += 1;
+            if let Some((historical, candidate)) = archived_sqrt.remove(hash) {
+                assert_eq!(historical, candidate, "archived F80 square-root body changed for {hash}");
+                continue;
+            }
             let body = row["canonicalBody"].as_str().expect("a canonical body");
             let signature = signature_text(row["functionSignatureHash"].as_str().expect("a signature hash"));
             let (parameters, result) = parse_signature(&signature)
@@ -4550,6 +4566,7 @@ mod published_rows_tests {
             let derived = derive_status_with_calls(body, &signature, Some((&package_calls, hash)));
             assert_eq!(derived, RowStatus::Equivalent(historical_hash), "row {hash} changed status");
         }
+        assert!(archived_sqrt.is_empty(), "missing archived F80 square-root inventory rows");
         assert_eq!(matched, compared, "every inventory EQUIVALENT row is compared explicitly");
     }
 
@@ -5507,8 +5524,16 @@ mod published_rows_tests {
             let mut native_hashes = match label.as_str() {
                 "packages/syscalls" => crate::syscall_projection::evaluate(&package)
                     .expect("typed comparison against the trusted syscall catalog").hashes,
-                "packages/libm" => crate::simd_projection::compare(&package)
-                    .expect("published SIMD additions and splats"),
+                "packages/libm" => {
+                    let mut comparisons = crate::simd_projection::compare(&package)
+                        .expect("published SIMD additions and splats");
+                    for (id, comparison) in crate::f80_sqrt_archive_comparison::compare(&package)
+                        .expect("archived F80 square-root comparisons")
+                    {
+                        assert!(comparisons.insert(id, comparison).is_none(), "duplicate libm comparison");
+                    }
+                    comparisons
+                }
                 "packages/stdlib" => crate::stdlib_projection::compare(&package)
                     .expect("published stdlib sequence operations"),
                 "packages/libc" => {

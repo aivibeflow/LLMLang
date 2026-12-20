@@ -22,6 +22,7 @@ pub mod darwin_stdio_acquisition;
 pub mod c_string;
 pub mod errno_framing;
 pub mod errno_access_archive;
+pub mod f80_sqrt_archive;
 pub mod borrowed_iterators;
 pub mod framing_index;
 pub mod framing_collection;
@@ -164,6 +165,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         errno_framing::canonical_body(ast)?
     } else if ast["body"]["kind"] == errno_access_archive::KIND {
         errno_access_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == f80_sqrt_archive::KIND {
+        f80_sqrt_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == "borrowed_iterator_comparison" {
         borrowed_iterators::canonical_body(ast)?
     } else if ast["body"]["kind"] == "framing_index_comparison" {

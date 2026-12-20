@@ -677,6 +677,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::errno_access_archive::KIND {
                     return Err(invalid("functions: archived errno access is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::f80_sqrt_archive::KIND {
+                    return Err(invalid("functions: archived F80 square-root helper is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == "borrowed_iterator_comparison" {
                     return Err(invalid("functions: borrowed iterators are available only for comparison"));
                 }
