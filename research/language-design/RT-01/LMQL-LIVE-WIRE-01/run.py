@@ -156,7 +156,7 @@ def toolchain(source, server, attempts, out):
     cases = {c["id"]: c for c in ROSTER["cases"]}
     with TemporaryDirectory(prefix="lmql-live-toolchain-") as data:
         with daemon(str(server), "--state-dir", data, "--state-store", "memory") as endpoint:
-            CURRENT_DAEMON = ("http://" + endpoint[0] + "/mcp", endpoint[1])
+            CURRENT_DAEMON = endpoint
             for row in attempts:
                 case = cases[row["context"]]
                 key = case["id"] + "-" + row["arm"]
