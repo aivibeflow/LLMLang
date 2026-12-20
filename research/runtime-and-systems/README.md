@@ -1,5 +1,7 @@
 # Runtime, resources, embedded and operating systems
 
+- [PC99 M1 transition census](RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md) maps bounded reached and excluded instruction sites on both exact kernels and observes a new initial FPU save and restore.
+
 - [PC99 APIC observer comparison](RT-38/PC99-APIC-OBSERVER-01/REPORT.md) compares passive startup and exact paired stopping controls and identifies changed AP reset ordering on the same loaded image.
 
 - [PC99 combined manifest replay](RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md) rebuilds both pinned configurations and distinguishes detailed- and coarse-observer boot outcomes on the same combined ELF.

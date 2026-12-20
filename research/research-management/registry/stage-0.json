@@ -206,7 +206,8 @@
         "r27": "research/research-management/RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md",
         "r28": "research/research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md",
         "r29": "research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md",
-        "r30": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md"
+        "r30": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md",
+        "r31": "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md"
       },
       "criteria": [
         {
@@ -250,7 +251,8 @@
             "r27",
             "r28",
             "r29",
-            "r30"
+            "r30",
+            "r31"
           ]
         },
         {
@@ -266,7 +268,8 @@
             "r27",
             "r28",
             "r29",
-            "r30"
+            "r30",
+            "r31"
           ]
         }
       ]

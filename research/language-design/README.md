@@ -1,5 +1,13 @@
 # Language design, requirements and contracts
 
+- [T05 sealed native preflight](RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md) checks ten held cross-package cases with exact client bindings and separate stale or missing dependency controls.
+
+- [T04 sealed native preflight](RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md) checks ten held cases and exposes helper-only and amount-preserving omissions in independently reviewed aggregates.
+
+- [T41 binary arithmetic path replay](RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md) independently decodes both exact archived ELF paths and preserves separate arithmetic and ordered-read controls.
+
+- [Live staged BAML comparison](RT-01/RT-01-BAML-INHERITED-LIVE.md) checks six matched live initial replies and three shared retries against the same independent staged oracle.
+
 - [T03 sealed native preflight](RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md) checks ten held cases, exact helper bindings and a call-operand refusal while retaining only public commitments.
 
 - [T02 sealed native preflight](RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md) independently exercises ten temporarily held, development-disjoint cases and catches an ordinary stale public quote binding.

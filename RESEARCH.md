@@ -3733,9 +3733,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Bounded checks of the SGLang comparison](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md)
 - **lmql-operation-constraints** (partial) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
   - [RT-01 — LMQL operation constraints before reply completion](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md)
-- **baml-client-parsing** (partial) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
+- **baml-client-parsing** (completed) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
   - [RT-01 — Generated BAML and strict scalar reply clients](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md)
   - [RT-01 generated BAML parsing of staged edits](research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md)
+  - [RT-01 BAML and strict JSON on live staged replies](research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md)
 - **guidance-dependent-fields** (partial) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
 - **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
@@ -3828,6 +3829,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Independent ESP32 application image claim audit](research/research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md)
   - [Independent static receiver publication and profile audit](research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md)
   - [Independent consumer audit of ordinary split-debug deliveries](research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md)
+  - [Recent kernel, compiler, verification and workspace claims](research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3935,6 +3937,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-040 — Count and cost obligations on the executed finite scanner](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-040-SOURCE-SCANNER.md)
   - [Proof Obligation Benchmark — revalidation of eight residual obligations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md)
   - [POB-006 symbolic cleanup at the ordinary admission boundary](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md)
+  - [POB-025 direct typed records and maintained copy-address proof](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4051,6 +4054,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 production checked-add optimization and visibility of ordered effects](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md)
   - [RT-13 ordinary optimization preserves repeated effectful reads in a bounded fixture](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md)
   - [RT-13 optimized LLVM and ELF read-occurrence slices](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md)
+  - [RT-01 T41 — Byte-decoded arithmetic paths in the archived O3 sum](research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)
@@ -4164,6 +4168,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 exact guard binding for two ordered array writes](research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md)
   - [RT-33 — Ordinary first-byte verification with arrays and bit-vectors](research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md)
   - [RT-33 — Shared lookup equality and integer consistency](research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md)
+  - [RT-33 ordinary shared Boolean and integer state composition](research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md)
 - **smt-32-37-integration** (partial) — Integrate typed and SMT-LIB interfaces with incremental, cached and parallel solving and compare the results independently.
   - [RT-33 incremental SMT contexts for frozen typed scalar obligations](research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md)
   - [RT-33 typed witness binding across parallel SMT jobs](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md)
@@ -4191,6 +4196,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Native build verification after a consumed state-contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md)
   - [Ordinary incremental rustc after a consumed state-contract edit](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md)
   - [Downstream Rust consumers of unequal incremental archives](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md)
+  - [RT-11 rustc metadata views after a consumed contract edit](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4339,6 +4345,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [PC99 task-state segment load and timer stack selection](research/runtime-and-systems/RT-38/PC99-TSS-IST-01/REPORT.md)
   - [PC99 long-mode activation and higher-half entry](research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md)
   - [RT-38 FS base preservation through a stock PC99 timer interrupt](research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md)
+  - [RT-38 exact PC99 instruction census and boot FPU control](research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
@@ -4480,6 +4487,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T01 native development calibration and disjoint organizer preparation](research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md)
   - [T02 sealed native preflight and an omitted starter binding](research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md)
   - [T03 sealed native preflight for exact private helper calls](research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md)
+  - [T04 sealed native preflight for masked discount omissions](research/language-design/RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md)
+  - [T05 sealed native preflight for exact provider changes and two clients](research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
@@ -4518,6 +4527,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Git-tracked package import across a persistent Toolchain restart](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md)
   - [Matched JSON and SQLite timings for tracked package restart](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-STORE-RESTART-COST.md)
   - [Joint benchmark of durable workspaces and tracked Git recovery](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md)
+  - [Ordinary workspace permissions across restart](research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)

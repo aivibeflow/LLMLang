@@ -1,0 +1,141 @@
+{
+  "scope": "structural heuristic only; not claim validation or policy adoption",
+  "reports_checked": 13,
+  "warnings": 72,
+  "reports": [
+    {
+      "path": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md",
+      "warnings": []
+    },
+    {
+      "path": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status"
+      ]
+    },
+    {
+      "path": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md",
+      "warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status"
+      ]
+    },
+    {
+      "path": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md",
+      "warnings": []
+    },
+    {
+      "path": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md",
+      "warnings": []
+    },
+    {
+      "path": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md",
+      "warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status"
+      ]
+    },
+    {
+      "path": "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline"
+      ]
+    },
+    {
+      "path": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md",
+      "warnings": [
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ]
+    },
+    {
+      "path": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md",
+      "warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ]
+    },
+    {
+      "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for draft impact/traceability",
+        "missing metadata: Baseline"
+      ]
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md",
+      "warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ]
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md",
+      "warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline"
+      ]
+    },
+    {
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md",
+      "warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for formal model/assumptions",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability"
+      ]
+    }
+  ]
+}

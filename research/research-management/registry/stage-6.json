@@ -348,7 +348,8 @@
         "r11": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md",
         "r12": "research/runtime-and-systems/RT-38/PC99-TSS-IST-01/REPORT.md",
         "r13": "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md",
-        "r14": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md"
+        "r14": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md",
+        "r15": "research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md"
       },
       "criteria": [
         {
@@ -391,7 +392,8 @@
             "r11",
             "r12",
             "r13",
-            "r14"
+            "r14",
+            "r15"
           ]
         },
         {

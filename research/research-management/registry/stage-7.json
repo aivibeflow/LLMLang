@@ -423,7 +423,9 @@
         "r65": "research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md",
         "r66": "research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md",
         "r67": "research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md",
-        "r68": "research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md"
+        "r68": "research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md",
+        "r69": "research/language-design/RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md",
+        "r70": "research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md"
       },
       "criteria": [
         {
@@ -505,7 +507,9 @@
             "r65",
             "r66",
             "r67",
-            "r68"
+            "r68",
+            "r69",
+            "r70"
           ]
         },
         {
@@ -516,7 +520,9 @@
             "r65",
             "r66",
             "r67",
-            "r68"
+            "r68",
+            "r69",
+            "r70"
           ]
         }
       ]
@@ -679,7 +685,8 @@
         "r11": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-PACKAGE-SYNC-COST.md",
         "r12": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md",
         "r13": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-STORE-RESTART-COST.md",
-        "r14": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md"
+        "r14": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md",
+        "r15": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md"
       },
       "criteria": [
         {
@@ -717,7 +724,8 @@
           "evidence": [
             "r8",
             "r10",
-            "r12"
+            "r12",
+            "r15"
           ]
         },
         {

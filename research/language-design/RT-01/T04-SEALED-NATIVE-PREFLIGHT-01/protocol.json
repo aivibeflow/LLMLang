@@ -1,0 +1,20 @@
+{
+  "study": "sealed-assignment-calibration",
+  "experiment": "T04-SEALED-NATIVE-PREFLIGHT-01",
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "parent": "T04",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "criteria": {"c2": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.", "c3": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants."},
+  "axes": ["divisor", "rounding", "threshold", "cap", "prefer_member"],
+  "profiles": ["reachable", "helper_only"],
+  "scope": "Ten private tagged T04 cells use actual verified T03-shaped starters, five public axes and two reachability classes. The quote unit-price and direct helper gross domains exclude all disclosed T04 coordinates. The tagged observable, adopted from public calibration, is an explicit variant extension rather than a new base-assignment API.",
+  "checks": [
+    "Ordinarily publish and re-open the exact scalar starter, then verify exact tagged helper postconditions characterizing every admitted gross and membership flag in the private window. Characterize the distinct omission contract by the one omitted rule outcome at a single private witness.",
+    "Compile both helpers and both quote routes in an exact production Toolchain package. Keep the helpers private behind one test probe each. Confirm canonical operand source and exact SPG and verifier edges from quote and probes.",
+    "Compare every native reference and omission output against an independent offer-interval table. The helper must expose exactly the designated omitted value; all and only the quotes that reach the witness must expose it. Both tie cells must distinguish the chosen offer tag while the underlying amount remains identical.",
+    "Archive only opaque salted commitments and collective validation. Any unsupported exact route remains a recorded gap, with no result substituted from a weaker profile."
+  ],
+  "falsifier": "A candidate fails to verify or match native independent observations, an omitted policy is indistinguishable under the declared observation, direct and quote reachability disagree, exact helper identities differ, a masked tie alters the amount, or a sealed coordinate overlaps public calibration.",
+  "limits": ["No new public native case replay", "No live participant, durable restricted archive or independent human sign-off", "No exact universal quote postcondition: full quote outcomes independently checked on bounded native domains"]
+}

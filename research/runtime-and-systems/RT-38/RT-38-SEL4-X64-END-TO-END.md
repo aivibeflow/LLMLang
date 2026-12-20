@@ -39,7 +39,7 @@ The [PC99 cross-core reschedule replay](PC99-SMP-RESCHEDULE-01/REPORT.md) observ
 The [PC99 initial application ELF replay](PC99-ROOT-ELF-01/REPORT.md) follows the same exact stock images through root-task staging, relocation and the first user-visible bytes on all five mapped pages.
 
 The [PC99 TSS and interrupt stack replay](PC99-TSS-IST-01/REPORT.md) checks linked task-register setup and independently binds an APIC timer frame to the live IST1 stack on both original kernels.
-The [PC99 IRQ FS context replay](PC99-IRQ-FS-CONTEXT-01/REPORT.md) observes save and restoration of a user FS base at exact linked timer interrupt instructions in two stock images.
+The [PC99 IRQ FS context replay](PC99-IRQ-FS-CONTEXT-01/REPORT.md) observes save and restoration of a user FS base at exact linked timer interrupt instructions in two stock images. The [M1 transition census](PC99-M1-TRANSITION-CENSUS-01/REPORT.md) binds the reached and excluded scope of eleven retained experiments and adds an ordinary initial FPU save and restore.
 
 The [PC99 two-thread FIFO replay](PC99-TWO-READY-QUEUE-01/REPORT.md) observes a handoff between two distinct runnable TCBs on a separately built BootInfo-capacity profile. Both original profiles reached ordinary fixture refusal because their BootInfo descriptors supplied no non-device range. The replay retains the distinct configuration identities.
 

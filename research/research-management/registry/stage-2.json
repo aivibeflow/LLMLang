@@ -239,7 +239,8 @@
         "r2": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
         "r3": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md",
         "r4": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCES.md",
-        "r5": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md"
+        "r5": "research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md",
+        "r6": "research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md"
       },
       "criteria": [
         {
@@ -258,7 +259,8 @@
           "evidence": [
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6"
           ]
         }
       ]
@@ -931,7 +933,8 @@
         "r5": "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md",
         "r6": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md",
         "r7": "research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md",
-        "r8": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md"
+        "r8": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md",
+        "r9": "research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md"
       },
       "criteria": [
         {
@@ -974,7 +977,8 @@
           "status": "open",
           "evidence": [
             "r7",
-            "r8"
+            "r8",
+            "r9"
           ]
         }
       ]
