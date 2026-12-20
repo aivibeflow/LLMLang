@@ -17,7 +17,12 @@ be qualified independently of the expensive release proof sessions.
 
 ~~~mermaid
 flowchart LR
-    Manual["Manual workflow selection"] --> Space["Check actual Docker and receipt filesystems"]
+    Manual["Manual workflow selection"] --> Space
+    PR["Same-repository PR #1090 synchronize"] --> Request["Exact PR head and changed validated marker"]
+    Request -->|Requested| Space
+    Request -->|Absent or unchanged| Stop["Skip provisioning and upload"]
+    Request -->|Invalid| Refuse["Refuse preflight"]
+    Space["Check actual Docker and receipt filesystems"]
     Space --> Pin["Pull pinned Linux amd64 image and compare config identity"]
     Pin --> Offline["Start networkless container with an empty user home"]
     Offline --> Strict["Record strict options reported by Isabelle"]
@@ -32,10 +37,12 @@ to retain whatever evidence reached the output directory.
 ## Candidate and controls
 
 The [workflow](../../../../.github/workflows/rt38-isabelle-hosted-smoke.yml)
-runs only by manual dispatch on the public `ubuntu-24.04` runner. It
-grants `contents: read`, disables persistent checkout credentials,
-uses immutable checkout and upload action references and sets a
-25-minute job budget. It is a separate optional job.
+retains manual dispatch on the public `ubuntu-24.04` runner and has
+a separate explicit request route for PR #1090. It grants
+`contents: read`, disables persistent checkout credentials, uses
+immutable checkout and upload action references and sets a 25-minute
+job budget. The required CI workflow and the provisioning and proof
+scripts are byte-identical to the baseline.
 
 The host script requires an x86-64 Linux Docker daemon with a local
 Unix socket and measures filesystem availability at the reported data
@@ -66,9 +73,38 @@ intended theory, log `Failed to finish proof`, and show the residual
 goal `False`. These conditions distinguish a rejected proof from
 a missing executable, a provisioning failure or an interruption.
 
+## Exact PR request
+
+GitHub requires a workflow on the default branch for manual dispatch.
+The [recorded PR base](pr-source-pins.json) has no copy of this
+workflow. The alternative is a `pull_request` synchronize event
+targeting `main`. The job guard requires the first run attempt for
+PR #1090 in the same `aivibeflow/LLMLang` repository. This uses the
+PR event's exact head SHA and a depth-two sparse checkout of this
+study directory. The GitHub path filter is deliberately absent. The
+PR had 4,558 changed paths at the baseline and the documented public
+path filter checks up to 3,000. [Pinned documentation and PR input](pr-source-pins.json).
+
+For a PR run, the [request guard](require-pr-request.sh) checks that
+the checkout HEAD matches the event SHA, then compares the exact
+head to its one available parent. Only an addition or modification
+of the [request marker](pr-1090.request) can request provisioning.
+The marker must be a regular non-executable Git blob and consist of
+the declared fixed prefix, a three-digit nonzero request number and
+one LF. The guard reads the committed blob and treats it only as data.
+An unchanged or removed marker skips both Docker and artifact upload.
+An invalid marker, path type or commit fails before either step.
+Subsequent unrelated pushes can invoke the cheap guard. They skip the
+workbench pull. A later explicit marker amendment would be a separate
+request. Manual dispatch retains the direct route. The exact PR
+[scope and falsifiers](pr-trigger-protocol.md) were recorded in
+`eea5bf78d95a4bca35e490da5847fa92bba31025`.
+
 ## Validation and next evidence
 
-Locally, Python 3.12 with PyYAML 6.0.3 parsed the manual workflow,
+The original archived local validation is reproduced by loading the
+manual-only workflow from `4139b8bb9990b3cca1e070e4db15549f38045236`.
+Python 3.12 with PyYAML 6.0.3 parsed that historical workflow,
 compared the expected pins and permissions, and checked both fixture
 shapes. Bash parsed each shell script. The proof classifier accepted the
 expected synthetic diagnosis and rejected six synthetic controls
@@ -89,10 +125,29 @@ python3 -B "$study/validate.py" > /tmp/rt38-isabelle-smoke-local.json
 cmp "$study/local-validation.json" /tmp/rt38-isabelle-smoke-local.json
 ~~~
 
-The next independent qualification is one actual manual run after
-the workflow is available for dispatch. Its expected artifact name
-starts with `rt38-isabelle-smoke-` and contains `host.log`,
-`image-inspect.json` and `proof.log` for a provisioned image.
+A separate [PR routing receipt](pr-trigger-validation.json) records
+21 local controls. Five routing cases requested a run, including the
+manual route and the depth-two checkout. Three cases skipped with an
+unchanged, neighboring or removed marker. Thirteen failed closed,
+including wrong head, shallow depth one, merge head, unsafe marker
+types and malformed marker bytes. The test uses actual Git histories
+and invokes the same request-step shell code as the workflow. Seeds
+37 and 91 produced byte-identical receipts. Actionlint 1.7.12 and the
+existing Required CI policy checker passed. The runner jobs and
+resource guards were not executed as part of the PR routing test.
+
+~~~sh
+study=research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01
+python3 -B "$study/validate-pr-trigger.py" | cmp - "$study/pr-trigger-validation.json"
+actionlint .github/workflows/rt38-isabelle-hosted-smoke.yml
+python3 -B tools/check_required_ci.py
+~~~
+
+The next independent qualification is one actual authorized hosted
+run. The expected artifact name starts with `rt38-isabelle-smoke-`
+and contains `host.log`, `image-inspect.json` and `proof.log` for
+a successfully provisioned image. Check the recorded revision
+against the exact triggering PR head.
 A hosted success would qualify only this prover package, runner and
 tiny proof pair. Full c3 still needs the exact release l4v and seL4
 trees, generated X64 inputs, actual session and theorem receipts,

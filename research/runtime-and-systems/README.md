@@ -5,7 +5,7 @@
 - [PC99 boot control registers](RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md) checks CR0.WP and CPUID-gated CR4 updates on exact loaded instructions and positive and absent feature profiles.
 - [X64 proof-admission census](RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md) maps reached release sources and the named initialization axiom chain for an independent theorem-object replay.
 - [TCP cancelled offload](RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md) distinguishes native executor cancellation and transport consumption from the separate study ledger.
-- [Fresh X64 replay feasibility](RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md) pins the exact runner inputs and architecture and independently bounds the workbench archive. The [optional hosted provisioning smoke](RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) supplies a validated manual workflow with strict positive and negative proof controls. Hosted and full fresh prover execution stay open.
+- [Fresh X64 replay feasibility](RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md) pins the exact runner inputs and architecture and independently bounds the workbench archive. The [optional hosted provisioning smoke](RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) supplies strict positive and negative proof controls through manual dispatch and an exact same-repository PR request. Hosted and full fresh prover execution stay open.
 
 - [PC99 passive startup quantum replay](RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md) compares repeated exact passive starts over explicit emulator timing settings and separates AP trampoline acceptance from userspace or physical behavior.
 

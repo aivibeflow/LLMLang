@@ -16,8 +16,10 @@ EXPECTED_ACTIONS = [
 
 
 def workflow():
-    yaml_path = ROOT / ".github/workflows/rt38-isabelle-hosted-smoke.yml"
-    definition = yaml.load(yaml_path.read_text(), Loader=yaml.BaseLoader)
+    revision = "4139b8bb9990b3cca1e070e4db15549f38045236"
+    filename = ".github/workflows/rt38-isabelle-hosted-smoke.yml"
+    original = subprocess.check_output(["git", "-C", ROOT, "show", f"{revision}:{filename}"])
+    definition = yaml.load(original, Loader=yaml.BaseLoader)
     assert set(definition["on"]) == {"workflow_dispatch"}
     assert definition["permissions"] == {"contents": "read"}
     assert set(definition["jobs"]) == {"qualify-isabelle"}
