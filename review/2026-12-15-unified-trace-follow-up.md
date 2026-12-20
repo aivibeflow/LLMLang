@@ -123,3 +123,18 @@ controls reject changed source and stale dependencies. The native
 witness measures descriptor ownership and the shared file offset
 under the reviewed Linux x86-64 premise. Full U141 and U142 remain
 open. [Replay and identifiers](../plan-adr.md#archived-linux-seek-comparison-018)
+
+## Scoped bootstrap dispatcher and File seek replay
+
+An independent source trace at `7d22235d` followed the two paths through
+authoring, saved obligations and native lowering. It reused the recorded
+Linux test results.
+
+| Rule | Implementation path | Evidence and scope |
+| --- | --- | --- |
+| ADR-074 U-FN-1, U-FN-2, U-FN-3 and U-FN-9 and ADR-073 caller-owned pins | File seek reconstructs the named body, record revision and exact caller edge. Staging clears previous verification rows, derives cleanup in a temporary overlay and matches the complete stored call table before verifying or rebuilding. The proof query uses the assembled caller and the exact selected raw `lseek` wrapper, File layout, release path and reviewed kernel rule. [Staging](../draft/src/server/file_seek_native/staged.rs) · [Proof admission](../draft/src/server/file_seek_native/admission.rs) · [Dependency upgrade](../draft/src/server/dependency_upgrade.rs) | The cold witness covers File and SQLite at O0 and O3 and rejects stale selection, changed source and unavailable closure. The compatibility obligation is durable. Detailed proof data for this route are available in the verification report and optional recipe receipt. [Cold witness](../draft/build/server/tests/active_linux_file_seek_e2e.py) · [Verification run assembly](../draft/src/server/verification_runs.rs) |
+| ADR-074 body identity and ADR-073 ordered exact imports | The full and compact command bodies retain separate source identities. The scoped projector checks all eight frame fields, ordered builtin and stdlib bindings, and selected renderer and launcher. It authenticates the body and exact output in the final selected native assembly. Compact mode derives its candidate from the checked full body and preserves the mode-three renderer branch. [Canonical body](../draft/src/library/canonical_ast/scoped_command_projector.rs) · [Frame check](../draft/src/server/bootstrap_row_projector.rs) · [Selected native output](../draft/src/server/bootstrap_scoped_command_projector.rs) | The cold witness checks rejected provider swaps and truncated frames, then compiles the exact emitted compact bytes. It starts with retained dependency packages. The complete no-argument `run_frame` and clean unified Stage 2 are still open. [Cold witness](../draft/build/server/tests/bootstrap_scoped_bounded_dispatch_e2e.py) · [Stage 2 requirements](../plan-adr.md#cold-compiler-frame-requirements-128) |
+
+The trace found no feature-specific cold test that changes a transitive
+selection under the same VersionHash. The general catalog tests cover
+that identity boundary. This trace leaves the final U141 audit open.
