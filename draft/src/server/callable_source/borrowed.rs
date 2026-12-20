@@ -17,6 +17,122 @@ fn complete_static_view(value: &Expr) -> Option<AuthoredExpression> {
 }
 
 impl Lower<'_> {
+    /// Observe both archived capacity calls before testing their joined flags.
+    pub(super) fn checked_capacity_pair(&mut self, branch: &syn::ExprMatch) -> Result<Option<canonical::AuthoredStatement>> {
+        use canonical::{AuthoredValueArm, AuthoredPattern, AuthoredStatement as S, Comparison, ScalarCallSignature};
+        use quote::ToTokens;
+        let Expr::Tuple(tuple) = unparenthesized(&branch.expr) else { return Ok(None); };
+        if !tuple.elems.iter().any(|entry| matches!(unparenthesized(entry), Expr::Call(call)
+            if matches!(call.args.first(), Some(Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(pin), .. }))
+                if matches!(pin.value().as_str(), canonical::ACTIVE_BOOTSTRAP_CAPACITY | canonical::ARCHIVED_BOOTSTRAP_CAPACITY))))
+        {
+            return Ok(None);
+        }
+        let error = || diagnostic(branch.span(), "expected the exact eager pair of checked capacity calls");
+        let [first, second] = tuple.elems.iter().collect::<Vec<_>>().try_into().map_err(|_| error())?;
+        let [accepted, rejected] = branch.arms.as_slice() else { return Err(error()); };
+        let success_pattern: Pat = syn::parse_quote!((Ok(1), Ok(1)));
+        let success_value: Expr = syn::parse_quote!(());
+        let failure_value: Expr = syn::parse_quote!(return false);
+        if !branch.attrs.is_empty() || !tuple.attrs.is_empty()
+            || self.result != BodyType::Scalar(ScalarType::Bool)
+            || branch.arms.iter().any(|arm| arm.guard.is_some() || !arm.attrs.is_empty())
+            || accepted.pat.to_token_stream().to_string() != success_pattern.to_token_stream().to_string()
+            || accepted.body.to_token_stream().to_string() != success_value.to_token_stream().to_string()
+            || !matches!(&rejected.pat, Pat::Wild(wild) if wild.attrs.is_empty())
+            || rejected.body.to_token_stream().to_string() != failure_value.to_token_stream().to_string()
+        {
+            return Err(error());
+        }
+        let parts = |entry: &Expr, first: bool| -> Result<(DirectCall, String)> {
+            let Expr::Call(call) = unparenthesized(entry) else { return Err(error()); };
+            let Expr::Path(callee) = call.func.as_ref() else { return Err(error()); };
+            if !call.attrs.is_empty() || self.binding_path(callee)? != "call" {
+                return Err(error());
+            }
+            let [pin, contract, left, right] = call.args.iter().collect::<Vec<_>>().try_into().map_err(|_| error())?;
+            let pin = super::literal_hash(Some(pin), call.span(), "capacity implementation")?;
+            let contract = super::literal_hash(Some(contract), call.span(), "capacity contract")?;
+            if !matches!(pin.as_str(), canonical::ACTIVE_BOOTSTRAP_CAPACITY | canonical::ARCHIVED_BOOTSTRAP_CAPACITY)
+                || contract != canonical::BOOTSTRAP_LENGTH_CONTRACT
+                || self.package.is_unified_profile() != (pin == canonical::ACTIVE_BOOTSTRAP_CAPACITY)
+            {
+                return Err(error());
+            }
+            let (size, limit, expected) = if first { (right, left, 9) } else { (left, right, 1284) };
+            let Expr::Path(size) = unparenthesized(size) else { return Err(error()); };
+            if !matches!(unparenthesized(limit), Expr::Lit(syn::ExprLit { attrs, lit: syn::Lit::Int(n) })
+                if attrs.is_empty() && n.suffix() == "i32" && n.base10_parse::<i32>().ok() == Some(expected))
+            {
+                return Err(error());
+            }
+            let size = self.binding_path(size)?;
+            if !self.slot(&size).is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(ScalarType::I32)) {
+                return Err(error());
+            }
+            Ok((DirectCall { impl_hash: pin, required_contract_hash: contract }, size))
+        };
+        let (reference, size) = parts(first, true)?;
+        if parts(second, false)? != (reference.clone(), size.clone()) {
+            return Err(error());
+        }
+        let row = self.package.tables["functions"].get(&reference.impl_hash)
+            .ok_or_else(|| validation("missing exact checked capacity provider"))?;
+        let signature = self.package.function_signature(row).map_err(validation)?;
+        native::check_direct_target(row)?;
+        changes::check_exact_function_contract(self.package, &reference.required_contract_hash)?;
+        if row["provided_contract_hash"] != reference.required_contract_hash
+            || llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?
+                != "(length: I32, capacity: I32) -> I32"
+        {
+            return Err(error());
+        }
+        if self.package.is_unified_profile() {
+            llmlang_spg::semantic_identity::SemanticFunction::from_row(&reference.impl_hash, row).map_err(validation)?;
+        } else if changes::function_identity(&signature.typed, &row["canonical_body"], &reference.required_contract_hash, ("", ""))?
+            != reference.impl_hash
+        {
+            return Err(error());
+        }
+        let boolean = BodyType::Scalar(ScalarType::Bool);
+        let name = |value: &str| Box::new(AuthoredExpression::Name(value.into()));
+        let number = |value: &str| AuthoredExpression::Integer { ty: ScalarType::I32, value: value.into() };
+        let observed = |flag: &str, arguments| S::Let {
+            name: flag.into(), ty: boolean.clone(),
+            initializer: AuthoredExpression::ValueMatch {
+                ty: boolean.clone(),
+                scrutinee: Box::new(AuthoredExpression::DirectCall {
+                    reference: reference.clone(), arguments,
+                    signature: DirectCallSignature::Checked {
+                        checked_scalar: ScalarCallSignature { parameters: vec![ScalarType::I32; 2], result: ScalarType::I32 },
+                    },
+                }),
+                arms: vec![
+                    AuthoredValueArm {
+                        pattern: AuthoredPattern::Ok(Box::new(AuthoredPattern::Binding("$capacity_value".into()))),
+                        guard: None, statements: Vec::new(), value: AuthoredExpression::Compare {
+                            operator: Comparison::Equal, left: name("$capacity_value"), right: Box::new(number("1")),
+                        },
+                    },
+                    AuthoredValueArm {
+                        pattern: AuthoredPattern::Err(Box::new(AuthoredPattern::Wildcard)),
+                        guard: None, statements: Vec::new(), value: AuthoredExpression::Bool(false),
+                    },
+                ],
+            },
+        };
+        Ok(Some(S::Block(vec![
+            observed("$capacity_minimum", vec![number("9"), *name(&size)]),
+            observed("$capacity_maximum", vec![*name(&size), number("1284")]),
+            S::If {
+                condition: AuthoredExpression::LogicalNot { operand: Box::new(AuthoredExpression::LogicalAnd {
+                    left: name("$capacity_minimum"), right: name("$capacity_maximum"),
+                }) },
+                then_branch: vec![S::Return(AuthoredExpression::Bool(false))], else_branch: Vec::new(),
+            },
+        ])))
+    }
+
     /// Project ordered static byte views, evaluating a guard only on a matching byte.
     pub(super) fn shared_byte_match(
         &mut self, branch: &syn::ExprMatch,

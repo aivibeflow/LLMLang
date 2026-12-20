@@ -44,6 +44,10 @@ const ACTIVE_BOOTSTRAP_GUARD_OPERANDS: &str =
 
 pub const BOOTSTRAP_LENGTH_CONTRACT: &str =
     "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+pub const ARCHIVED_BOOTSTRAP_CAPACITY: &str =
+    "5209a0ce2db345ef13c44c84f1e1237b682b60036da2162b67f29a4a9338be90";
+pub const ACTIVE_BOOTSTRAP_CAPACITY: &str =
+    "1e7222ad99ceb96ed99a992df63c941a42c8d6f14cd0718c5ee3d677ba17ada7";
 /// The archived private stride and signed byte reader used by the frame layout comparison.
 pub const ARCHIVED_BOOTSTRAP_STRIDE: &str =
     "40241c204762e55e99cf2df233668edabb2bb669f8d7d4f87aa52c7fdc827139";
@@ -470,6 +474,19 @@ pub(crate) fn comparison_positive_stride(value: &Value) -> bool {
                 || fields.values().any(comparison_positive_stride)
         }
         Value::Array(items) => items.iter().any(comparison_positive_stride),
+        _ => false,
+    }
+}
+
+pub(crate) fn comparison_checked_capacity(value: &Value) -> bool {
+    match value {
+        Value::Object(fields) => {
+            (value["kind"] == "direct_call" && value["signature"].get("checked_scalar").is_some()
+                && matches!(value["reference"]["impl_hash"].as_str(),
+                    Some(ACTIVE_BOOTSTRAP_CAPACITY | ARCHIVED_BOOTSTRAP_CAPACITY)))
+                || fields.values().any(comparison_checked_capacity)
+        }
+        Value::Array(items) => items.iter().any(comparison_checked_capacity),
         _ => false,
     }
 }

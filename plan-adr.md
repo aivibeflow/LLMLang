@@ -2829,9 +2829,14 @@ capacity/layout checks, and find counterexamples when the exact
 layout or count guard is omitted.
 
 The complete `(ByteSlice, U8) -> Bool` remains outside unified MCP
-admission. The projector needs to preserve eager left-to-right
-evaluation of both capacity calls and the ordered `(Ok(1), Ok(1))`
-and fallback arms. The [native witness](draft/build/server/tests/unified_launch_arguments_e2e.py)
+admission. The comparison projector now preserves eager left-to-right
+evaluation of both capacity calls. Each checked outcome is observed in
+its own Boolean binding before the conjunction decides the original
+`(Ok(1), Ok(1))` and fallback arms. The isolated typed projection
+replays 112 argument/result traces with an independent scripted
+provider, including an error from the first call followed by success
+from the second. Active pins, payload, rejection and both operand
+positions are checked. The [native witness](draft/build/server/tests/unified_launch_arguments_e2e.py)
 extracts this exact source match, checks both selected calls and
 substitutes the native capacity symbol through a single tracing
 adapter. Each cold File and SQLite build at O0 and O3 tests the

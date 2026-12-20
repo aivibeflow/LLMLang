@@ -19,6 +19,7 @@ pub mod c_string;
 pub mod errno_framing;
 pub mod borrowed_iterators;
 pub mod framing_index;
+mod capacity_pair;
 pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
@@ -41,6 +42,7 @@ pub(crate) mod row_projector;
 pub mod guard_projector;
 pub(crate) mod direct_call;
 pub use direct_call::{
+    ACTIVE_BOOTSTRAP_CAPACITY, ARCHIVED_BOOTSTRAP_CAPACITY,
     BOOTSTRAP_SCALAR_FRAME_RENDERER, BOOTSTRAP_SCALAR_FRAME_VALIDATOR,
     BOOTSTRAP_QUOTED_LENGTH,
     DirectCallSignature, ARCHIVED_BOOTSTRAP_SIGNED_READ, ARCHIVED_BOOTSTRAP_STRIDE, ACTIVE_BOOTSTRAP_BYTE_ORDER, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_BYTE_ORDER, BOOTSTRAP_GUARD_OPERANDS,
@@ -2730,6 +2732,7 @@ struct BindingIds {
     user: u32,
     temporary: u32,
     comparison_strides: bool,
+    checked_capacity_pair: bool,
     // Validation only. IDs are never reused. A vector read also needs
     // the binding to be active and typed as an owned byte vector.
     cloned_vectors: BTreeSet<u32>,
@@ -7082,7 +7085,13 @@ fn validate_block(
                 }
                 check_try_context(initializer, active, next, result)?;
             }
-            Statement::Block { statements } => returned = validate_block(statements, active, next, result, None, loops, in_closure)?,
+            Statement::Block { statements } => {
+                let old = next.checked_capacity_pair;
+                next.checked_capacity_pair = *result == BodyType::boolean() && capacity_pair::check(statements);
+                let outcome = validate_block(statements, active, next, result, None, loops, in_closure);
+                next.checked_capacity_pair = old;
+                returned = outcome?;
+            }
             Statement::If { condition, then_branch, else_branch } => {
                 if expr_type(condition, active, next)? != BodyType::boolean() {
                     return Err(invalid("if condition must be boolean"));
@@ -7134,21 +7143,31 @@ fn validate_block(
                 } = scrutinee {
                     reference.validate()?;
                     let i32_ty = BodyType::Scalar(ScalarType::I32);
-                    let [argument] = arguments.as_slice() else {
-                        return Err(invalid("checked stride requires one I32 operand"));
-                    };
-                    if !matches!(reference.impl_hash.as_str(), ACTIVE_BOOTSTRAP_STRIDE | ARCHIVED_BOOTSTRAP_STRIDE)
-                        || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
-                        || checked_scalar.parameters != [ScalarType::I32]
-                        || checked_scalar.result != ScalarType::I32
-                        || expr_type(argument, active, next)? != i32_ty
-                        || temporary.is_some()
-                        || !matches!(arms.as_slice(), [
-                            MatchArm { pattern: Pattern::Ok { payload: ok }, .. },
-                            MatchArm { pattern: Pattern::Err { payload: err }, .. },
-                        ] if matches!(ok.as_ref(), Pattern::Binding { .. }) && **err == Pattern::Wildcard)
+                    if next.checked_capacity_pair
+                        && matches!(reference.impl_hash.as_str(), ACTIVE_BOOTSTRAP_CAPACITY | ARCHIVED_BOOTSTRAP_CAPACITY)
                     {
-                        return Err(invalid("checked stride must match its exact success and error outcomes in order"));
+                        for argument in arguments {
+                            if expr_type(argument, active, next)? != i32_ty {
+                                return Err(invalid("checked capacity requires I32 operands"));
+                            }
+                        }
+                    } else {
+                        let [argument] = arguments.as_slice() else {
+                            return Err(invalid("checked stride requires one I32 operand"));
+                        };
+                        if !matches!(reference.impl_hash.as_str(), ACTIVE_BOOTSTRAP_STRIDE | ARCHIVED_BOOTSTRAP_STRIDE)
+                            || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
+                            || checked_scalar.parameters != [ScalarType::I32]
+                            || checked_scalar.result != ScalarType::I32
+                            || expr_type(argument, active, next)? != i32_ty
+                            || temporary.is_some()
+                            || !matches!(arms.as_slice(), [
+                                MatchArm { pattern: Pattern::Ok { payload: ok }, .. },
+                                MatchArm { pattern: Pattern::Err { payload: err }, .. },
+                            ] if matches!(ok.as_ref(), Pattern::Binding { .. }) && **err == Pattern::Wildcard)
+                        {
+                            return Err(invalid("checked stride must match its exact success and error outcomes in order"));
+                        }
                     }
                     BodyType::Result(Box::new(i32_ty), Box::new(BodyType::CheckedScalarError))
                 } else {

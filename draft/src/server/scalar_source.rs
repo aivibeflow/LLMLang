@@ -1562,6 +1562,13 @@ pub(crate) mod canonical_ast_tests {
     pub(crate) trait InterfaceCalls {
         fn resolve(&self, implementation: &str) -> Option<(&[Statement], usize)>;
 
+        /// Supply a checked scalar outcome without hiding evaluation order.
+        fn checked_call(
+            &self, _reference: &llmlang_spg::canonical_ast::DirectCall, _arguments: &[Value],
+        ) -> Value {
+            panic!("no checked scalar provider for this fixture")
+        }
+
         /// Execute a resolved package call in a fixture that supplies its provider semantics.
         fn package_call(
             &self, _reference: &llmlang_spg::canonical_ast::PackageCall, _arguments: &mut [Value],
@@ -1646,6 +1653,14 @@ pub(crate) mod canonical_ast_tests {
                     }
                 }
                 result
+            }
+            Expression::DirectCall {
+                reference, signature: llmlang_spg::canonical_ast::DirectCallSignature::Checked { .. },
+                arguments,
+            } => {
+                let values: Vec<_> = arguments.iter()
+                    .map(|argument| expression(argument, bindings, calls)).collect();
+                calls.checked_call(reference, &values)
             }
             Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::LayoutQuery { .. }
             | Expression::RecordLiteral { .. }

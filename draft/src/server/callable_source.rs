@@ -662,6 +662,14 @@ impl Lower<'_> {
                     Expr::Loop(_) => {
                         statements.push(self.loop_statement(expr, returns)?);
                     }
+                    Expr::Match(branch) if self.bootstrap_comparison
+                        && matches!(unparenthesized(&branch.expr), Expr::Tuple(_)) =>
+                    {
+                        let pair = self.checked_capacity_pair(branch)?.ok_or_else(|| diagnostic(
+                            expr.span(), "general match statements are outside this projection",
+                        ))?;
+                        statements.push(pair);
+                    }
                     Expr::Match(branch) if self.bootstrap_comparison && branch.arms.iter().any(|arm| {
                         matches!(arm.pat, Pat::Range(_) | Pat::Or(_) | Pat::Lit(_))
                     }) => {
@@ -4984,6 +4992,100 @@ mod tests {
     }
 
     #[test]
+    fn archived_capacity_pair_checks_both_calls_in_source_order() {
+        use crate::scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls};
+        use std::cell::RefCell;
+        const CAPACITY: &str = "1e7222ad99ceb96ed99a992df63c941a42c8d6f14cd0718c5ee3d677ba17ada7";
+        const CONTRACT: &str = canonical::BOOTSTRAP_LENGTH_CONTRACT;
+        struct Script {
+            outcomes: [Value; 2],
+            calls: RefCell<Vec<(i64, i64)>>,
+        }
+        impl InterfaceCalls for Script {
+            fn resolve(&self, implementation: &str) -> Option<(&[Statement], usize)> {
+                panic!("unexpected ordinary call {implementation}")
+            }
+
+            fn checked_call(&self, reference: &DirectCall, arguments: &[Value]) -> Value {
+                assert_eq!(reference.impl_hash, CAPACITY);
+                assert_eq!(reference.required_contract_hash, CONTRACT);
+                let [left, right] = arguments else { panic!("expected two capacity operands"); };
+                let mut calls = self.calls.borrow_mut();
+                let outcome = self.outcomes[calls.len()].clone();
+                calls.push((left.as_i64().unwrap(), right.as_i64().unwrap()));
+                outcome
+            }
+        }
+        let rows: Vec<Value> = serde_json::from_str(include_str!(
+            "../../packages/bootstrap_rust_compiller/functions.json"
+        )).unwrap();
+        let archived = |prefix: &str| rows.iter().find(|row| {
+            row["implHash"].as_str().unwrap().starts_with(prefix)
+        }).unwrap();
+        let capacity = archived("5209a0ce");
+        let provider = signature(&json!({
+            "parameters": [{"name": "length", "type": "I32"}, {"name": "capacity", "type": "I32"}],
+            "result": "I32",
+        }));
+        let mut package = fixture().package.as_unified_profile().unwrap();
+        package.tables.get_mut("contracts").unwrap().insert(CONTRACT.into(), json!({
+            "contract_hash": CONTRACT, "contract_kind": "function",
+        }));
+        let syntax = syn::parse_str(capacity["canonicalBody"].as_str().unwrap()).unwrap();
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_frame_scalar(
+            quote::ToTokens::to_token_stream(&syntax), &provider,
+        ).unwrap().unwrap();
+        let body = project_named_byte_body(&package, provider.clone(), &syntax).unwrap();
+        let hash = package.stage_function_signature(&provider.typed).unwrap();
+        let mut function = SemanticFunction::new(&hash, serde_json::to_value(canonical::AstEnvelope {
+            encoding_version: 1, body,
+        }).unwrap(), CONTRACT, "", "").unwrap();
+        function.named_text = Some(text);
+        assert_eq!(function.impl_hash, CAPACITY);
+        package.tables.get_mut("functions").unwrap().insert(CAPACITY.into(), function.to_row().unwrap());
+
+        let source = archived("8dc9f7c8")["canonicalBody"].as_str().unwrap();
+        let (_, pair) = source.split_once("    match (").unwrap();
+        let (pair, _) = pair.split_once("    let wide").unwrap();
+        let source = format!("{{ match ({pair} true }}")
+            .replace(capacity["implHash"].as_str().unwrap(), CAPACITY);
+        let declaration = signature(&json!({
+            "parameters": [{"name": "size", "type": "I32"}], "result": "Bool",
+        }));
+        let project = |text: &str| project_named_byte_body(
+            &package, declaration.clone(), &syn::parse_str(text).unwrap(),
+        );
+        let projected = project(&source).unwrap();
+        assert_eq!(project(&render_for_text_round_trip(&source)).unwrap(), projected);
+        let outcomes = [json!({"ok": 1}), json!({"ok": 0}), json!({"ok": -1}), json!({"err": null})];
+        for size in [i32::MIN as i64, 0, 8, 9, 1284, 1285, i32::MAX as i64] {
+            for left in &outcomes {
+                for right in &outcomes {
+                    let fixture = Script {
+                        outcomes: [left.clone(), right.clone()], calls: RefCell::new(Vec::new()),
+                    };
+                    let (value, _) = run_with_calls(
+                        &projected.statements, BTreeMap::from([(0, json!(size))]), &fixture,
+                    );
+                    assert_eq!(value, Some(json!(left["ok"] == 1 && right["ok"] == 1)));
+                    assert_eq!(*fixture.calls.borrow(), [(9, size), (size, 1284)]);
+                }
+            }
+        }
+        for wrong in [
+            source.replace(CAPACITY, capacity["implHash"].as_str().unwrap()),
+            source.replacen(CONTRACT, &"ab".repeat(32), 1),
+            source.replace("9_i32, size", "size, 9_i32"),
+            source.replace("1284_i32", "1285_i32"),
+            source.replace("(Ok(1), Ok(1))", "(Ok(1), Ok(0))"),
+            source.replace("_ => return false", "_ => return true"),
+        ] {
+            assert_ne!(source, wrong);
+            assert!(project(&wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
     fn shipped_validator_projects_its_exact_active_layout_borrow() {
         use llmlang_spg::canonical_ast::{
             ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ, ACTIVE_BOOTSTRAP_STRIDE,
@@ -5069,8 +5171,8 @@ mod tests {
             assert_ne!(prefix, wrong);
             assert!(project_validator(&wrong).is_err(), "{wrong}");
         }
-        assert!(project_validator(&shipped.replace("Usize", "USize")).unwrap_err().message
-            .contains("general match statements are outside"), "the first unsupported statement is the tuple outcome match");
+        assert!(project_validator(&shipped.replace("Usize", "USize")).is_err(),
+                "the exact active capacity provider is required");
         let call = shipped.lines().find(|line| line.contains(historical_layout)).unwrap();
         let guard = format!("{{ {call} return false; }} return true; }}")
             .replace(historical_layout, ACTIVE_BOOTSTRAP_FRAME_LAYOUT);
