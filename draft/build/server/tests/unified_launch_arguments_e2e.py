@@ -1634,6 +1634,8 @@ def exercise(server, work, launcher, frame_control=False):
             print(json.dumps({"conditional_read_window": check_launcher_read_window(full)}, sort_keys=True))
         frame_pin = None
         if frame_control:
+            if not full:
+                source = source.replace("0 => 3", "0 => 0", 1)
             provider = public_function(PACKAGE, "run_frame", "() -> U8", "{ return 42u8; }")
             for operation in provider:
                 if operation["op"] in ("put_function", "bind"):
@@ -1697,7 +1699,7 @@ def exercise(server, work, launcher, frame_control=False):
             assert "let full_lowerer = mode == 11" in original["canonicalBody"]
         else:
             assert not preflight
-        assert selected == (list(range(12)) if full else [3, 255, 9, 12])
+        assert selected == (list(range(12)) if full else [0 if frame_control else 3, 255, 9, 12])
         assert original["bodyHash"] == digest("llmlang-semantic-ast/v1", original["semanticBody"])
         receipts = {level: client.call("build_package", {**native, "optimize": bool(level),
                    "expected_version_hash": package["version_hash"]})["build_inputs"] for level in (0, 3)}

@@ -21,6 +21,48 @@ IO = ["stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stdout", "stdlib.io.write_
 APPEND = "stdlib.extend_from_slice"
 
 
+def check_stock_launcher(client, workspace):
+    """Exercise the selected Linux main, including its no-argument frame edge."""
+    package = DRAFT / "packages" / COMPILER
+    interfaces = json.loads((package / "interfaces.json").read_text())
+    entry, = (row for row in interfaces if row["name"] == f"{COMPILER}.main")
+    bindings = json.loads((package / "bindings.json").read_text())
+    binding, = (row for row in bindings if row["interfaceHash"] == entry["interfaceHash"]
+                and all(row[key] == value for key, value in TARGET.items()))
+    functions = json.loads((package / "functions.json").read_text())
+    launcher, = (row for row in functions if row["implHash"] == binding["implHash"])
+    signatures = json.loads((package / "function_signatures.json").read_text())
+    signature, = (row["functionSignatureContent"] for row in signatures
+                  if row["functionSignatureHash"] == launcher["functionSignatureHash"])
+    assert signature == "(args: LaunchArgs) -> ExitStatus"
+    assert all(launcher[key] == value for key, value in TARGET.items())
+    assert launcher["providedContractHash"] == entry["publicContractHash"] == EMPTY
+    source, count = re.subn(r"(:\s*|\bas\s+)Usize\b", r"\g<1>USize", launcher["canonicalBody"])
+    assert count == 4
+    call = f"{COMPILER}::run_frame()"
+    assert source.count(call) == 1
+    assert re.search(r"\b0\s*=>\s*0\b", source)
+    assert f"if mode == 0 {{ return {call} as I32; }}" in source
+
+    address = {"workspace_id": workspace["workspace_id"]}
+    before = client.call("inspect_workspace", address)
+    raw = {**address, "mode": "raw"}
+    tables = client.call("inspect_spg", raw)["tables"]
+    for name, proposed, message in (
+        ("stock-launcher", source, f"missing exact unified Linux binding for {COMPILER}.run_frame"),
+        ("stock-launcher-archived-frame", source.replace(call, f'call("{RUN_FRAME}", "{EMPTY}")', 1),
+         "expected ordered LaunchArgs count and byte dispatch: expected identifier, found keyword `mut`"),
+    ):
+        error = apply(client, workspace, name, [{
+            "op": "put_function", "id": "main", "signature": signature,
+            "canonical_body": proposed, "provided_contract": EMPTY, **TARGET,
+        }], succeeds=False)
+        assert (error["code"], error["message"]) == ("ValidationFailed", message), (name, error)
+        assert client.call("inspect_workspace", address) == before
+        assert client.call("inspect_spg", raw)["tables"] == tables
+    return binding["implHash"]
+
+
 def archived_source():
     """Recover the entire frame body and update only its admitted size-type spelling."""
     package = DRAFT / "packages" / COMPILER
@@ -319,6 +361,10 @@ def check_backend(server, directory, backend, root, receipt, source):
         workspace, interfaces, records, append = stage_frame_dependencies(
             client, workspace, tables, publication, source,
         )
+        launcher = check_stock_launcher(client, workspace)
+        print(f"{backend}: Linux main {launcher} refused its missing frame binding. "
+              "Explicit archived call was refused at the full launcher continuation.",
+              flush=True)
         query = check_staged_frame(client, workspace, tables, publication, source, interfaces, records, append)
         for name, old, new, message in [
             ("changed-loop", "used == limit", "used < limit",

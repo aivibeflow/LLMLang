@@ -3090,6 +3090,33 @@ compiler sources and reproduce the Stage 2 output under the normal build
 and verification gates. [Selected binding](draft/packages/bootstrap_rust_compiller/bindings.json)
 · [Argument authoring](draft/src/server/launch_arguments.rs)
 
+The [current frame preflight](draft/build/server/tests/bootstrap_current_frame_preflight_e2e.py)
+now loads the actual Linux `main` selected by the checked-in binding,
+`217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac`.
+After restoring regenerated Linux stdlib
+`104fa5d0986ab2da68c9ef3747967657ce9662ca593c9658447d935b7e377551`,
+File and SQLite independently refuse the complete launcher at the missing
+exact `bootstrap_rust_compiller.run_frame` binding. A control that spells
+the archived frame as a direct call instead reaches the ordered LaunchArgs
+reader and is refused at `let mut input`. That refusal precedes direct pin
+validation. Both proposals leave the workspace revision and raw tables
+unchanged. The separately published scalar dispatch control reaches its
+exact `run_frame` over the same no-argument branch, returns 42, and rejects
+an archived pin, a wrong pin and a wrong contract. Its seven process
+cases pass in each cold store at O0 and O3. It supplies no production
+frame binding.
+
+The full `55968948…` frame proposal, checked separately in the same
+preflight, replays the four selected stdlib I/O interfaces and their File
+cleanup evidence. It still refuses ordinary authoring with the exact local
+validator `8dc9f7c8…` and renderer `bcf4453a…` unavailable. Transfer,
+window bounds and lexical release evidence remain conditional. The
+renderer still requires evidence covering append reservation failure,
+and the launcher still needs its checked mutable receive continuation.
+The [historical dispatch rehearsal](draft/build/server/tests/unified_launch_arguments_e2e.py)
+expects the `006411aa…` source when given a rehearsal archive. Use the
+current frame preflight for the shipped package in this checkout.
+
 The [stock frame authoring check](draft/build/server/tests/unified_launch_arguments_e2e.py)
 uses the full shipped `55968948…` source with active `USize` spelling.
 The receive prefix checks the 1,285-byte buffer, exclusive suffix
