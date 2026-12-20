@@ -183,6 +183,11 @@ fn check_prototypes(
     );
     let report = &rejected.verification.expect("frame provider diagnostic")["compiler_frame_io"];
     let dispatch = &report["dispatch"];
+    llmlang_spg::check_hash(dispatch["append_source_hash"].as_str().expect("append site"))
+        .map_err(validation)?;
+    assert_eq!(dispatch["append_provider"]["status"], "REJECTED");
+    assert!(dispatch["append_provider"]["message"].as_str().unwrap()
+        .contains("exact stdlib.extend_from_slice prototype"));
     for (name, pin) in [
         (
             "validator",

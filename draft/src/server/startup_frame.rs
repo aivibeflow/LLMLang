@@ -384,6 +384,11 @@ pub(super) fn with_io_selection(
         Ok(evidence) => evidence,
         Err(error) => json!({"status": "REJECTED", "message": error.message}),
     };
+    let append = dispatch_calls::replay_append(server, owner, &report["dispatch"]["append_source_hash"]);
+    report["dispatch"]["append_provider"] = match append {
+        Ok(evidence) => evidence,
+        Err(error) => json!({"status": "REJECTED", "message": error.message}),
+    };
     error
 }
 

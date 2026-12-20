@@ -3759,6 +3759,16 @@ guard permits a byte overflow. The queries assume validator success
 and do not supply a proof of validator success or a renderer
 publication contract.
 
+The [paired append diagnostic](draft/src/server/startup_frame/dispatch_calls.rs)
+binds the checked source occurrence to the exact retained
+`stdlib.extend_from_slice` requirement and selected Linux publication.
+It requires both ordinary sequence proofs for that implementation and
+includes the selected call binding, proof and assumptions in its query.
+Replay passes with the selected provider in the Linux I/O-backed and
+independent pure stdlib publications. A missing retained prototype and
+an obsolete selection fail. This evidence covers the selected append
+provider. The full caller still needs the ownership and output proof.
+
 The [independent renderer corpus](draft/build/server/tests/bootstrap_renderer_reference.py)
 decodes instruction records and constructs output text from opcode,
 header, helper arity and block state. It supplies 595 observations

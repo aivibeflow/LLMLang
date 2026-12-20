@@ -448,6 +448,16 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
     )?;
     assert_eq!(renderer.body_hash, ARCHIVE_BODY_HASH);
     let links = verified_vector_links(&server, &owner, &renderer)?;
+    let append_site: syn::Stmt = syn::parse_quote!(
+        stdlib::extend_from_slice(module, &caller_output[..]);
+    );
+    let append_hash = json!(crate::hash(&append_site.to_token_stream().to_string())?);
+    let append = super::dispatch_calls::replay_append(&server, owner, &append_hash)?;
+    assert_eq!(append["status"], "CHECKED_CONDITIONAL");
+    assert_eq!(append["source_hash"], append_hash);
+    assert_eq!(append["call"], serde_json::to_value(&links[1].call)?);
+    assert_eq!(append["proof"], links[1].proof);
+    assert!(super::dispatch_calls::replay_append(&server, owner, &Value::Null).is_err());
     for (link, reference) in links.into_iter().zip(&renderer.references) {
         let binding = link.call.binding.expect("exact selected binding");
         assert_eq!(binding.interface.version_hash, version);
@@ -488,5 +498,11 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
         Err(error) => assert_eq!(error.code, "MissingDependency"),
         Ok(_) => panic!("stale selected stdlib must fail closed"),
     }
+    assert_eq!(
+        super::dispatch_calls::replay_append(&server, &stale, &append_hash)
+            .unwrap_err()
+            .code,
+        "MissingDependency"
+    );
     Ok(())
 }

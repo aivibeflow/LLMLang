@@ -1,14 +1,20 @@
 //! Extract the framed validator and renderer calls with their original control flow.
 
 use super::{initializer, local_name, path_is, validation, Package, Result};
-use crate::{changes, native, unified_source};
+use crate::{
+    changes, dependency_upgrade, hash, native, obligations::ResolvedCall, publication,
+    unified_resolution::RequiredPins, unified_source, Program, Server,
+};
 use llmlang_spg::{
-    canonical_ast::{parse_body_type_annotation, DirectCall},
+    canonical_ast::{parse_body_type_annotation, DirectCall, PackageCallSignature},
     semantic_identity::SemanticFunction,
+    unified_imports::{self, ImportType},
 };
 use quote::ToTokens;
 use serde_json::{json, Value};
 use syn::{parse_quote, Block, Expr, ExprCall, Ident, Lit, Stmt};
+
+const APPEND: &str = "stdlib.extend_from_slice";
 
 /// Check both dispatch continuations and report the proposed exact local providers.
 pub(super) fn check(
@@ -18,7 +24,9 @@ pub(super) fn check(
     names: [&Ident; 5],
 ) -> Result<Value> {
     let [caller, helper, whole, arity, fallback] = names;
-    let [Stmt::Expr(Expr::If(validated), _), rendered_module, rendered_caller, ..] = paired else {
+    let [Stmt::Expr(Expr::If(validated), _), rendered_module, rendered_caller, _, append, _] =
+        paired
+    else {
         return Err(validation("frame dispatch must validate before rendering"));
     };
     let Expr::Binary(first_guard) = validated.cond.as_ref() else {
@@ -96,8 +104,70 @@ pub(super) fn check(
     Ok(json!({
         "validator": provider(package, &validator, &["ByteSlice", "U8"], "Bool")?,
         "renderer": provider(package, &renderer, &["ByteSlice", "Bool", "U8"], "ByteVec")?,
-        "append": "stdlib.extend_from_slice",
+        "append": APPEND,
+        "append_source_hash": hash(&append.to_token_stream().to_string())?,
     }))
+}
+
+/// Replay the append provider's implementation and refinement at the paired dispatch site.
+pub(super) fn replay_append(
+    server: &Server,
+    owner: &Program,
+    source_hash: &Value,
+) -> Result<Value> {
+    let source_hash = source_hash
+        .as_str()
+        .ok_or_else(|| validation("missing compiler frame append site"))?;
+    llmlang_spg::check_hash(source_hash).map_err(validation)?;
+    let reference = changes::pinned_package_requirement(&owner.package(), "stdlib", APPEND)?;
+    PackageCallSignature::byte_vector(&reference).map_err(validation)?;
+    let imports =
+        unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+    let import = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
+        .map_err(validation)?;
+    let mut pins = RequiredPins::default();
+    pins.path.push(owner.name.clone());
+    let (_, provider) = pins
+        .select(server, owner, import)?
+        .ok_or_else(|| pins.missing.expect("unresolved frame append stdlib pin"))?;
+    if !provider.unified || provider.name != "stdlib" {
+        return Err(validation(
+            "compiler frame append requires the selected unified stdlib",
+        ));
+    }
+    let target = native::LINUX_X86_64;
+    let selected = publication::select_package_binding(provider, &reference, APPEND, target)?;
+    if selected.interface_hash != reference.required_interface_hash {
+        return Err(validation(
+            "compiler frame append requires the exact selected interface",
+        ));
+    }
+    let mut proof = json!({});
+    dependency_upgrade::prove_bootstrap_vector_provider(
+        server,
+        owner,
+        &reference,
+        provider,
+        selected.implementation_hash,
+        &reference.required_contract_hash,
+        &mut proof,
+    )?;
+    let inputs = provider.publication_inputs()?;
+    let call = ResolvedCall {
+        callee_impl_hash: selected.implementation_hash.into(),
+        required_contract_hash: reference.required_contract_hash.clone(),
+        binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
+    };
+    let mut evidence = json!({
+        "status": "CHECKED_CONDITIONAL",
+        "source_hash": source_hash,
+        "requirement": reference,
+        "target": target,
+        "call": call,
+        "proof": proof,
+    });
+    evidence["query_hash"] = json!(hash(&("llmlang-frame-append-provider/v1", &evidence))?);
+    Ok(evidence)
 }
 
 /// Read the literal implementation and contract of an exact source call.
