@@ -3885,6 +3885,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-017 ordinary retry logic with a durable result fixture](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB017-DURABLE-RETRY.md)
   - [POB-008 sequential FIFO through the ordinary verified scalar route](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB008-SEQUENTIAL-FIFO.md)
   - [Six-transition countdown traces through the ordinary Toolchain](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md)
+  - [Proof Obligation Benchmark — finite case and ordinary route index](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md)
+  - [POB-006 native owned cleanup at the scope boundary](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-NATIVE-OWNERSHIP-CLEANUP.md)
+  - [POB-025 guarded access to a length-indexed slice](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX.md)
+  - [POB-026 — Conditional two-bit arithmetic through the ordinary Toolchain](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB026-CONDITIONAL-ARITHMETIC.md)
+  - [POB-028 managed mutation and frame](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-028-MANAGED-FRAME/README.md)
+  - [POB-033 Undo journal recovery after a process exit](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4037,6 +4043,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Stage-separated scalar verification and exact reuse](research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md)
   - [Paired composition check for the POB-007 transfer](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md)
   - [Six-transition countdown traces through the ordinary Toolchain](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md)
+  - [Exact joint distribution and success mass for POB-039](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
@@ -4176,6 +4183,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 real descriptor effects through explicit JavaScript Wasm imports](research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md)
   - [RT-13 32-bit atomic handoff on native Linux and shared-memory Wasm](research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md)
   - [RT-13 shared-slot atomic handoff on AArch64 Linux](research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md)
+  - [RT-13 shared-slot atomic handoff on RV64GC Linux](research/compiler-and-translation/RT-13/RT-13-RV64GC-SHARED-SLOT.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)

@@ -4,6 +4,10 @@
 
 The [ordinary Toolchain routing replay](TOOLCHAIN-ROUTING.md) matches two exact case routes and tests native source-confirmed witnesses and unsupported admission.
 
+The [frozen case and route index](CASE-ROUTE-INDEX.md) independently audits 13 of the 40 case families. The [POB-039 replay](POB-039-FINITE-JOINT-DISTRIBUTION.md) separates pointwise decisions, joint law and marginal counts.
+
+The [POB-025 index replay](POB025-GUARDED-INDEX.md) checks admitted slice accesses and exact verifier refusals. The [POB-026 arithmetic replay](POB026-CONDITIONAL-ARITHMETIC.md) separates range from exact value. The [POB-028 frame replay](POB-028-MANAGED-FRAME/README.md) checks neighboring state and role separation in the managed region. The [POB-033 journal replay](POB033-JOURNAL-RECOVERY.md) checks persisted state after process exit and recovery.
+
 The [POB-010 arithmetic route](POB010-ARITHMETIC-ROUTING.md) checks the complete bounded reassociation inputs and source-confirmed subtraction refusal.
 
 The [POB-009 bounded progress replay](POB009-BOUNDED-PROGRESS.md) checks both deadline completion and its service event.
@@ -22,7 +26,7 @@ The [POB-017 durable retry replay](POB017-DURABLE-RETRY.md) separates repeat res
 
 The [POB-019 exact mass route](POB019-EXACT-MASS.md) checks four actual caller occurrences and an explicit uniform measure.
 
-The [POB-021 wire default replay](POB021-WIRE-DEFAULT.md) follows real immutable reader revisions. The [POB-007 transfer composition replay](POB-007-TRANSFER-COMPOSITION.md) compares exact rollback and frame checks across three proof routes.
+The [POB-021 wire default replay](POB021-WIRE-DEFAULT.md) follows real immutable reader revisions. The [POB-006 ownership replay](POB006-NATIVE-OWNERSHIP-CLEANUP.md) observes owner release before and after the checked scope. The [POB-007 transfer composition replay](POB-007-TRANSFER-COMPOSITION.md) compares exact rollback and frame checks across three proof routes.
 
 ## Reproduce
 

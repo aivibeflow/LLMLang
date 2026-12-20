@@ -314,7 +314,13 @@
         "r15": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB009-BOUNDED-PROGRESS.md",
         "r16": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB017-DURABLE-RETRY.md",
         "r17": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB008-SEQUENTIAL-FIFO.md",
-        "r18": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md"
+        "r18": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md",
+        "r19": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md",
+        "r20": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-NATIVE-OWNERSHIP-CLEANUP.md",
+        "r21": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX.md",
+        "r22": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB026-CONDITIONAL-ARITHMETIC.md",
+        "r23": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-028-MANAGED-FRAME/README.md",
+        "r24": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md"
       },
       "criteria": [
         {
@@ -357,7 +363,13 @@
             "r15",
             "r16",
             "r17",
-            "r18"
+            "r18",
+            "r19",
+            "r20",
+            "r21",
+            "r22",
+            "r23",
+            "r24"
           ]
         },
         {

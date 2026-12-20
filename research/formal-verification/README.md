@@ -85,6 +85,8 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Exact caller evidence states](RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md) — composing version-bound evidence with pending and unknown dependencies.
 - [Conditional proof publication authority](RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md) separates exact Lean discharge, local policy revocation and durable history.
 - [Ordinary POB routing controls](PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md) check partial evidence and required publication refusal.
+- [Frozen benchmark case and route index](PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md) distinguishes finite coverage from ordinary backend and publication evidence.
+- [POB-039 joint distribution](PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md) checks pointwise source, premise and exact finite success mass.
 - [RT-07 Alethe construction premises](RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md) checks independently required bounds and ordinary publication evidence for a copied-field construction.
 - [RT-33 exact VCG call sites](RT-33/RT-33-VCG-TWO-CALL-SITES.md) distinguishes two consumed premises and compares exact ordinary obligations with a detached Lean model.
 - [RT-33 paired VCG phase benchmark](RT-33/RT-33-VCG-PHASE-BENCHMARK.md) measures exact cold and warm scalar runs with independently checked Lean outcomes and stage-specific RSS.

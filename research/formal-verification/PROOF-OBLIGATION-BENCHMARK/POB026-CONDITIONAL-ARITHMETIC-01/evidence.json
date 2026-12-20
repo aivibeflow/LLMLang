@@ -1,0 +1,750 @@
+{
+  "baseline": "4e70cf996ef4598521c62f59b98af55f22967a6c",
+  "case": {
+    "bytes": 1235,
+    "sha256": "4dcd4b6202a1b3bc01d3b16dfb41db25fcbd6e363ca1bc478af3c5b6dbadf13d"
+  },
+  "inputs": {
+    "bodies.json": {
+      "bytes": 511,
+      "sha256": "bd39b73aae763a2942564f011ae3ed903d688b14b9f2536349b73e7e09979743"
+    },
+    "check.py": {
+      "bytes": 14173,
+      "sha256": "b1ea4f425d3e7d7ba009f63294da6199ba07cdd40f5e1df5d156a29bfda3a89e"
+    },
+    "protocol.json": {
+      "bytes": 2001,
+      "sha256": "92538f75845f4795300c468206ab3cdff333830b6fe8dd58d9574dd6c66bee25"
+    }
+  },
+  "native": {
+    "artifact": {
+      "bytes": 3550496,
+      "sha256": "5af74459379eed80b9b791b9c874de615749d3ba9bf4f645e52606cb26858689"
+    },
+    "compiler": {
+      "args": [
+        "--edition=2021",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--crate-name",
+        "llmlang_native",
+        "--crate-type",
+        "cdylib",
+        "-C",
+        "overflow-checks=yes",
+        "-C",
+        "target-cpu=x86-64",
+        "-C",
+        "panic=abort",
+        "-C",
+        "relocation-model=pic",
+        "-C",
+        "opt-level=3",
+        "-o",
+        "$OUTPUT/program",
+        "$SOURCE/package.rs"
+      ],
+      "bytes": 28203,
+      "sha256": "428c7f2a82c118d0c3580b2cc702a0d72c28e59f416704759b8bfdf314eff838"
+    },
+    "header": {
+      "bytes": 236,
+      "sha256": "c237a1ca60c26dab3b66c22e5ba72d74c10a580500ded0c80ebfcf9f83e9c7dc"
+    },
+    "status": "unchecked",
+    "traces": {
+      "alternative": [
+        {
+          "a": 0,
+          "admitted": true,
+          "b": 0,
+          "expected": 0,
+          "observed": 0,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 0,
+          "admitted": true,
+          "b": 1,
+          "expected": 1,
+          "observed": 1,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 0,
+          "admitted": true,
+          "b": 2,
+          "expected": 2,
+          "observed": 2,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 0,
+          "admitted": true,
+          "b": 3,
+          "expected": 3,
+          "observed": 3,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 1,
+          "admitted": true,
+          "b": 0,
+          "expected": 1,
+          "observed": 1,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 1,
+          "admitted": true,
+          "b": 1,
+          "expected": 2,
+          "observed": 2,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 1,
+          "admitted": true,
+          "b": 2,
+          "expected": 3,
+          "observed": 3,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 1,
+          "admitted": false,
+          "b": 3,
+          "expected": 0,
+          "observed": 0,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 2,
+          "admitted": true,
+          "b": 0,
+          "expected": 2,
+          "observed": 2,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 2,
+          "admitted": true,
+          "b": 1,
+          "expected": 3,
+          "observed": 3,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 2,
+          "admitted": false,
+          "b": 2,
+          "expected": 0,
+          "observed": 0,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 2,
+          "admitted": false,
+          "b": 3,
+          "expected": 1,
+          "observed": 1,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 3,
+          "admitted": true,
+          "b": 0,
+          "expected": 3,
+          "observed": 3,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 3,
+          "admitted": false,
+          "b": 1,
+          "expected": 0,
+          "observed": 0,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 3,
+          "admitted": false,
+          "b": 2,
+          "expected": 1,
+          "observed": 1,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 3,
+          "admitted": false,
+          "b": 3,
+          "expected": 2,
+          "observed": 2,
+          "scope": "outside-assumption-observation"
+        }
+      ],
+      "reference": [
+        {
+          "a": 0,
+          "admitted": true,
+          "b": 0,
+          "expected": 0,
+          "observed": 0,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 0,
+          "admitted": true,
+          "b": 1,
+          "expected": 1,
+          "observed": 1,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 0,
+          "admitted": true,
+          "b": 2,
+          "expected": 2,
+          "observed": 2,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 0,
+          "admitted": true,
+          "b": 3,
+          "expected": 3,
+          "observed": 3,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 1,
+          "admitted": true,
+          "b": 0,
+          "expected": 1,
+          "observed": 1,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 1,
+          "admitted": true,
+          "b": 1,
+          "expected": 2,
+          "observed": 2,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 1,
+          "admitted": true,
+          "b": 2,
+          "expected": 3,
+          "observed": 3,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 1,
+          "admitted": false,
+          "b": 3,
+          "expected": 0,
+          "observed": 0,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 2,
+          "admitted": true,
+          "b": 0,
+          "expected": 2,
+          "observed": 2,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 2,
+          "admitted": true,
+          "b": 1,
+          "expected": 3,
+          "observed": 3,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 2,
+          "admitted": false,
+          "b": 2,
+          "expected": 0,
+          "observed": 0,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 2,
+          "admitted": false,
+          "b": 3,
+          "expected": 1,
+          "observed": 1,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 3,
+          "admitted": true,
+          "b": 0,
+          "expected": 3,
+          "observed": 3,
+          "scope": "conditional-contract"
+        },
+        {
+          "a": 3,
+          "admitted": false,
+          "b": 1,
+          "expected": 0,
+          "observed": 0,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 3,
+          "admitted": false,
+          "b": 2,
+          "expected": 1,
+          "observed": 1,
+          "scope": "outside-assumption-observation"
+        },
+        {
+          "a": 3,
+          "admitted": false,
+          "b": 3,
+          "expected": 2,
+          "observed": 2,
+          "scope": "outside-assumption-observation"
+        }
+      ]
+    }
+  },
+  "oracle_drop_O2": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "routes": {
+    "accepted": {
+      "checks": {
+        "1c53e9fe44e2e0b957106956071b9c1884ef2792dd92c55d5258abe1ecd873f1": {
+          "body": "verified",
+          "body_procedure": "body_function_31c122254aa99e1b7d7a26c10b5acf9a28ff0fb48f1610ee6501ca44979e9eb3",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "function": "function_31c122254aa99e1b7d7a26c10b5acf9a28ff0fb48f1610ee6501ca44979e9eb3",
+          "impl_hash": "sha256:d531cd7f69decd28ead31173ab1c85bf583df8e456baa7caf05a8a1e749e6b29",
+          "provided_contract_hash": "sha256:a4c07c3d68ce980a0e74ed330612d027454e00d0bc87156ac6f5801b945c3a62",
+          "public_contract_hash": "sha256:a4c07c3d68ce980a0e74ed330612d027454e00d0bc87156ac6f5801b945c3a62",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_31c122254aa99e1b7d7a26c10b5acf9a28ff0fb48f1610ee6501ca44979e9eb3"
+        },
+        "1f812094b8bfb2af1845d0433057961665ec3ff799bffb0f190d0b5c5bf89ab6": {
+          "body": "verified",
+          "body_procedure": "body_function_a9bdffd9e101d2b6e5b62ccd89edcba715e42e968ca02777aa6bc061e1d3ad21",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "function": "function_a9bdffd9e101d2b6e5b62ccd89edcba715e42e968ca02777aa6bc061e1d3ad21",
+          "impl_hash": "sha256:6974fc0539f73de20d695d7d777d1aa687a122ac88e7309e2158157654600067",
+          "provided_contract_hash": "sha256:a4c07c3d68ce980a0e74ed330612d027454e00d0bc87156ac6f5801b945c3a62",
+          "public_contract_hash": "sha256:a4c07c3d68ce980a0e74ed330612d027454e00d0bc87156ac6f5801b945c3a62",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_a9bdffd9e101d2b6e5b62ccd89edcba715e42e968ca02777aa6bc061e1d3ad21"
+        }
+      },
+      "ids": {
+        "alternative": "1f812094b8bfb2af1845d0433057961665ec3ff799bffb0f190d0b5c5bf89ab6",
+        "alternative_api": "4ac577d63bed4c169b251a592b8647b679296b1bc7d545a6ac5458f0d3767098",
+        "provided": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768",
+        "reference": "1c53e9fe44e2e0b957106956071b9c1884ef2792dd92c55d5258abe1ecd873f1",
+        "reference_api": "8ce739fb14fd206be8d38bae8f80a11ead6b7c206e072db2a66bafbfe6da35c0"
+      },
+      "other_checks": [],
+      "proof_environment": {
+        "Boogie": {
+          "executable_sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+          "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+        },
+        "Z3": {
+          "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+          "version": "Z3 version 4.13.3 - 64 bit"
+        }
+      },
+      "publication": "accepted",
+      "source_identities": {
+        "function_31c122254aa99e1b7d7a26c10b5acf9a28ff0fb48f1610ee6501ca44979e9eb3": {
+          "implementation_hash": "1c53e9fe44e2e0b957106956071b9c1884ef2792dd92c55d5258abe1ecd873f1",
+          "provided_contract_hash": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768",
+          "required_or_public_contract_hash": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768"
+        },
+        "function_a9bdffd9e101d2b6e5b62ccd89edcba715e42e968ca02777aa6bc061e1d3ad21": {
+          "implementation_hash": "1f812094b8bfb2af1845d0433057961665ec3ff799bffb0f190d0b5c5bf89ab6",
+          "provided_contract_hash": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768",
+          "required_or_public_contract_hash": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768"
+        }
+      },
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 4
+      },
+      "verdict": "VERIFIED",
+      "wire": {
+        "bytes": 7782,
+        "sha256": "ef06c9ff981517c663208f7bb576ab16435b4cdfd7bd017d69f09fe66c9167ec"
+      }
+    },
+    "drop_operand": {
+      "checks": {
+        "06dba1145f25ab6ba25fa36079852036649b78131ab6b37d7e4c5ae91387f7a8": {
+          "body": "error",
+          "body_counterexamples": [
+            {
+              "arguments": {
+                "a": 0,
+                "b": 1
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 0
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "body_procedure": "body_function_e99964649617ae1df2937aaa3cba6f05ce924fa128b30177dc725a33eb5c69ef",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "function": "function_e99964649617ae1df2937aaa3cba6f05ce924fa128b30177dc725a33eb5c69ef",
+          "impl_hash": "sha256:ec1db40452639bd4f0bb12311f9d057052e3e89da57e9ada376f6031cc6411b1",
+          "provided_contract_hash": "sha256:a4c07c3d68ce980a0e74ed330612d027454e00d0bc87156ac6f5801b945c3a62",
+          "public_contract_hash": "sha256:a4c07c3d68ce980a0e74ed330612d027454e00d0bc87156ac6f5801b945c3a62",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_e99964649617ae1df2937aaa3cba6f05ce924fa128b30177dc725a33eb5c69ef"
+        }
+      },
+      "failure": {
+        "arguments": {
+          "a": 0,
+          "b": 1
+        },
+        "kind": "body-postcondition",
+        "observed_outcome": {
+          "error": null,
+          "value": 0
+        },
+        "status": "confirmed-source"
+      },
+      "ids": {
+        "drop_operand": "06dba1145f25ab6ba25fa36079852036649b78131ab6b37d7e4c5ae91387f7a8",
+        "drop_operand_api": "b1c9e49cf9bda17b5f3be6ff6c7b0e44718d424c7973193906ac65ffc1f432a4",
+        "provided": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768"
+      },
+      "other_checks": [],
+      "proof_environment": {
+        "Boogie": {
+          "executable_sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+          "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+        },
+        "Z3": {
+          "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+          "version": "Z3 version 4.13.3 - 64 bit"
+        }
+      },
+      "publication": "VerificationFailed",
+      "source_identities": {
+        "function_e99964649617ae1df2937aaa3cba6f05ce924fa128b30177dc725a33eb5c69ef": {
+          "implementation_hash": "06dba1145f25ab6ba25fa36079852036649b78131ab6b37d7e4c5ae91387f7a8",
+          "provided_contract_hash": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768",
+          "required_or_public_contract_hash": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768"
+        }
+      },
+      "summary": {
+        "errors": 1,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 1
+      },
+      "verdict": "REJECTED",
+      "wire": {
+        "bytes": 2641,
+        "sha256": "4f0b968cf4290dd98ad8d55dc38f394f947bf05594440c59d7606fb2c4409041"
+      },
+      "witness_oracle": {
+        "O1": "satisfied",
+        "O2": "violated",
+        "expected": 1
+      }
+    },
+    "range_only": {
+      "checks": {
+        "a2964ec9d14d063bbc6c148f34276b80176cb82369887f28b0368aae0161b7d0": {
+          "body": "verified",
+          "body_procedure": "body_function_b0bd16d963100431dea89befad30abdf143096d4e5041dfb48f9195a14b0cafd",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "function": "function_b0bd16d963100431dea89befad30abdf143096d4e5041dfb48f9195a14b0cafd",
+          "impl_hash": "sha256:a995d2e6c63efbb0a9ac432e7893803626f00b657680e4920cee549b3f92d6c3",
+          "provided_contract_hash": "sha256:a5b6da0270edf899824cd62cb38817f9262966dbdc93a0f7819435cbb45981c4",
+          "public_contract_hash": "sha256:a5b6da0270edf899824cd62cb38817f9262966dbdc93a0f7819435cbb45981c4",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_b0bd16d963100431dea89befad30abdf143096d4e5041dfb48f9195a14b0cafd"
+        }
+      },
+      "ids": {
+        "drop_operand": "a2964ec9d14d063bbc6c148f34276b80176cb82369887f28b0368aae0161b7d0",
+        "drop_operand_api": "f79e20442f6f357c9ff592358e4d6e5649097f5950d3ad2e5af3f9da8e74388d",
+        "provided": "7fe0318359c15b63367b59c04f2e960a336e1765f1ebeaa0b56cd2c18898d66f"
+      },
+      "other_checks": [],
+      "proof_environment": {
+        "Boogie": {
+          "executable_sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+          "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+        },
+        "Z3": {
+          "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+          "version": "Z3 version 4.13.3 - 64 bit"
+        }
+      },
+      "publication": "accepted",
+      "source_identities": {
+        "function_b0bd16d963100431dea89befad30abdf143096d4e5041dfb48f9195a14b0cafd": {
+          "implementation_hash": "a2964ec9d14d063bbc6c148f34276b80176cb82369887f28b0368aae0161b7d0",
+          "provided_contract_hash": "7fe0318359c15b63367b59c04f2e960a336e1765f1ebeaa0b56cd2c18898d66f",
+          "required_or_public_contract_hash": "7fe0318359c15b63367b59c04f2e960a336e1765f1ebeaa0b56cd2c18898d66f"
+        }
+      },
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      },
+      "verdict": "VERIFIED",
+      "wire": {
+        "bytes": 2493,
+        "sha256": "c625060103e18445d17014a9528528e26a74fe3eb1ac4ffa36cd44760247ae6e"
+      }
+    },
+    "wider_public": {
+      "checks": {
+        "1c53e9fe44e2e0b957106956071b9c1884ef2792dd92c55d5258abe1ecd873f1": {
+          "body": "verified",
+          "body_procedure": "body_function_90e64ef6e7948b40b6b97e62ddaf42e1c8131b54744dcdd1a9987149af86a2d9",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "function": "function_90e64ef6e7948b40b6b97e62ddaf42e1c8131b54744dcdd1a9987149af86a2d9",
+          "impl_hash": "sha256:d531cd7f69decd28ead31173ab1c85bf583df8e456baa7caf05a8a1e749e6b29",
+          "provided_contract_hash": "sha256:a4c07c3d68ce980a0e74ed330612d027454e00d0bc87156ac6f5801b945c3a62",
+          "public_contract_hash": "sha256:d2b9fbf41ac12b80f10618a88e8a36b8f2772e71deee05229b7b148b344f1f62",
+          "refinement": "error",
+          "refinement_counterexamples": [
+            {
+              "arguments": {
+                "a": 1,
+                "b": 3
+              },
+              "kind": "provider-precondition",
+              "status": "confirmed-contract"
+            }
+          ],
+          "refinement_procedure": "refinement_function_90e64ef6e7948b40b6b97e62ddaf42e1c8131b54744dcdd1a9987149af86a2d9"
+        }
+      },
+      "failure": {
+        "arguments": {
+          "a": 1,
+          "b": 3
+        },
+        "kind": "provider-precondition",
+        "status": "confirmed-contract"
+      },
+      "ids": {
+        "provided": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768",
+        "public": "5952dce03d8104d3ec3ed6953cb8203afcb13e2aa9c47f5f5ecaa1836ca7bd84",
+        "reference": "1c53e9fe44e2e0b957106956071b9c1884ef2792dd92c55d5258abe1ecd873f1",
+        "reference_api": "efc41808fa2f6c7ebd76dcbd1c0893cbbde457858815fe26af1468ffcdf5870e"
+      },
+      "other_checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_31c122254aa99e1b7d7a26c10b5acf9a28ff0fb48f1610ee6501ca44979e9eb3",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "function": "function_31c122254aa99e1b7d7a26c10b5acf9a28ff0fb48f1610ee6501ca44979e9eb3",
+          "impl_hash": "sha256:d531cd7f69decd28ead31173ab1c85bf583df8e456baa7caf05a8a1e749e6b29",
+          "provided_contract_hash": "sha256:a4c07c3d68ce980a0e74ed330612d027454e00d0bc87156ac6f5801b945c3a62",
+          "public_contract_hash": "sha256:a4c07c3d68ce980a0e74ed330612d027454e00d0bc87156ac6f5801b945c3a62",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_31c122254aa99e1b7d7a26c10b5acf9a28ff0fb48f1610ee6501ca44979e9eb3"
+        }
+      ],
+      "proof_environment": {
+        "Boogie": {
+          "executable_sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+          "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+        },
+        "Z3": {
+          "executable_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+          "version": "Z3 version 4.13.3 - 64 bit"
+        }
+      },
+      "publication": "VerificationFailed",
+      "source_identities": {
+        "function_31c122254aa99e1b7d7a26c10b5acf9a28ff0fb48f1610ee6501ca44979e9eb3": {
+          "implementation_hash": "1c53e9fe44e2e0b957106956071b9c1884ef2792dd92c55d5258abe1ecd873f1",
+          "provided_contract_hash": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768",
+          "required_or_public_contract_hash": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768"
+        },
+        "function_90e64ef6e7948b40b6b97e62ddaf42e1c8131b54744dcdd1a9987149af86a2d9": {
+          "implementation_hash": "1c53e9fe44e2e0b957106956071b9c1884ef2792dd92c55d5258abe1ecd873f1",
+          "provided_contract_hash": "1dfd4d3a8d2d22ca51639248f3ed6d321fefcca2135c6f579364dd88aa57d768",
+          "required_or_public_contract_hash": "5952dce03d8104d3ec3ed6953cb8203afcb13e2aa9c47f5f5ecaa1836ca7bd84"
+        }
+      },
+      "summary": {
+        "errors": 1,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 3
+      },
+      "verdict": "REJECTED",
+      "wire": {
+        "bytes": 5790,
+        "sha256": "f5fde8b260fcfec005844ed6bb5938f1157632a727d7022afa5013e4e9673a50"
+      },
+      "witness_oracle": {
+        "exact_sum": 4,
+        "provider_admitted": false,
+        "public_admitted": true
+      }
+    }
+  },
+  "tools": {
+    "boogie_capture": {
+      "bytes": 201,
+      "sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+    },
+    "python": "3.12.14",
+    "readelf": "GNU readelf (GNU Binutils for Debian) 2.44",
+    "rustc": [
+      "rustc 1.85.1 (4eb161250 2025-03-15)",
+      "binary: rustc",
+      "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+      "commit-date: 2025-03-15",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.85.1",
+      "LLVM version: 19.1.7"
+    ],
+    "rustc_trace": {
+      "bytes": 1003,
+      "sha256": "3694001a055b0e67c0685e35eabd4cf823ea48aa74f9e5b827125d11b48b7148"
+    },
+    "server": {
+      "bytes": 212418440,
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+      "source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+    }
+  }
+}

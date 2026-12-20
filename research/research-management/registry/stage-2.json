@@ -549,7 +549,8 @@
         "r4": "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md",
         "r5": "research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md",
         "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md",
-        "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md"
+        "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md",
+        "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md"
       },
       "criteria": [
         {
@@ -580,7 +581,8 @@
           "status": "open",
           "evidence": [
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         },
         {
