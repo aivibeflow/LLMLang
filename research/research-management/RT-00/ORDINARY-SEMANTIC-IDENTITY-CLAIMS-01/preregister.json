@@ -25,6 +25,14 @@
         {
           "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/run.py",
           "blob": "b97ef8999991c1c43b5d789c49c70a228fd6db3f"
+        },
+        {
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py",
+          "blob": "a611c5c0ef8f5d435524387e328c928550f5cd9b"
+        },
+        {
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py",
+          "blob": "0e86564830d3668ee888ee7f7f5994be953a2598"
         }
       ],
       "scope": "Whole direct report for material claims about deterministic semantic projection and execution."
