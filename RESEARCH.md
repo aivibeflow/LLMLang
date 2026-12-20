@@ -4437,6 +4437,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **synthesis-specification-space** (partial) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)
+  - [Selected archive identity in a finite artifact-reuse specification](research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md)
 - **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
