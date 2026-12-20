@@ -1,0 +1,356 @@
+{
+  "revision": "b8b6605b72a50525e6290eab9159370586fbb232",
+  "preregister": "b813f0e3262ed8697318b9a7f97aeab83f77f7e1",
+  "claims": [
+    {
+      "id": "STO-01",
+      "path": "research/toolchain-and-collaboration/RT-27/GIT-BINARY-SPG-STORAGE-EFFICIENCY.md",
+      "blob": "e2c06f103fd1d07bbc757a3a499fc437810d8c54",
+      "lines": [
+        145,
+        161
+      ],
+      "coverage": "open-historical",
+      "claim": "Exploratory five-number session has no retained generating observations; retain reported figures only as historical context.",
+      "check": "Existing text explicitly marks the prerequisites and raw evidence missing; do not transfer the later separate reference benchmark.",
+      "falsifier": "An original fixture plus exact Git profile and raw pack observations could change this disposition.",
+      "affected": "No layout selection."
+    },
+    {
+      "id": "STO-02",
+      "path": "research/toolchain-and-collaboration/RT-27/GIT-BINARY-SPG-STORAGE-EFFICIENCY.md",
+      "blob": "e2c06f103fd1d07bbc757a3a499fc437810d8c54",
+      "lines": [
+        163,
+        198
+      ],
+      "coverage": "source-scope",
+      "claim": "Separate five-scenario five-repetition reference report; surviving cited aggregate was outside this preregistered artifact root.",
+      "check": "Separate this result from the exploratory session by cohort, tool and denominators.",
+      "falsifier": "A repeat without exact stable configuration is not the same sample.",
+      "affected": "Layout selection remains open."
+    },
+    {
+      "id": "STO-03",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-CHUNK-BOUNDARIES-2026-11-25.md",
+      "blob": "c4f173346bb336777b53bfadf9f3c57b2e7a65e4",
+      "lines": [
+        27,
+        45
+      ],
+      "coverage": "archive-structure",
+      "claim": "Five edits times two boundary mechanisms; reused chunk, new bytes and pack are separate outcomes.",
+      "check": "Check all ten exact case/layout keys. No new Git measurements.",
+      "falsifier": "Missing paired layout or treating packed bytes as bytes rewritten.",
+      "affected": "Chunking hypothesis remains workload-specific."
+    },
+    {
+      "id": "STO-04",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-DIVERGENT-GIT-HISTORY-2026-11-25.md",
+      "blob": "302ea82e2a018408956d01311441c697fa9f92be",
+      "lines": [
+        5,
+        33
+      ],
+      "coverage": "archive-structure",
+      "claim": "Archive covers three physical layouts for retained branches, shared fixed edits, and a compaction checkpoint.",
+      "check": "Count named layout records; retained pack and timings do not follow active record bytes.",
+      "falsifier": "Different active/archive denominator or lost branch ancestry.",
+      "affected": "No generic compaction result."
+    },
+    {
+      "id": "STO-05",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-DUMP-FORMAT-COMPARISON.md",
+      "blob": "4aaa273805502fae35a1d2657d2ea075141657fd",
+      "lines": [
+        68,
+        103
+      ],
+      "coverage": "archive-recount",
+      "claim": "Base archival profiles: equal cache miss decode counts, zero payload reads at full hit, metadata remains.",
+      "check": "Recompute exact profile/repetition/cache-percentage grid and expected decoding from record count. Codec timing and cold Git output are not replayed.",
+      "falsifier": "Occurrence loss, full-hit data reads, or zeroed index traffic.",
+      "affected": "Separate serialization from cache index and format selection."
+    },
+    {
+      "id": "STO-06",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-DUMP-FORMAT-LZ4.md",
+      "blob": "b10abc95186b8f904e04dd0372d322df200a9e5c",
+      "lines": [
+        78,
+        100
+      ],
+      "coverage": "archive-recount",
+      "claim": "LZ4 and repeated controls preserve exact cache miss decode count on tested corpora; full hit still has metadata.",
+      "check": "Recompute seven profiles per corpus and count four matched datasets with base cohorts. No Git or speed recapture.",
+      "falsifier": "Comparing workload sizes or missing a repeated control.",
+      "affected": "No advisory adoption of LZ4."
+    },
+    {
+      "id": "STO-07",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-GIT-CLOSED-REPRESENTATION-2026-11-25.md",
+      "blob": "22e3f53448cb1e8605ca96b4822b5a744899ff85",
+      "lines": [
+        5,
+        15
+      ],
+      "coverage": "archive-recount",
+      "claim": "Eight Git-only recoveries and four availability-dependent recoveries, ten refusal records.",
+      "check": "Group by precise archived availability value; external exact KV rows never count as offline.",
+      "falsifier": "Any externally dependent record counted as closed offline.",
+      "affected": "Git closure remains required; no per-object-file selection."
+    },
+    {
+      "id": "STO-08",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-GIT-JOURNAL-COMPACTION-2026-11-25.md",
+      "blob": "c920d7d0cca13022b4afc2219e0c4388533bf490",
+      "lines": [
+        16,
+        24
+      ],
+      "coverage": "archive-structure",
+      "claim": "Seven named journal/rebuild/refusal archive states.",
+      "check": "Recount exact named revision keys; no fresh interrupted commit or power-loss observation.",
+      "falsifier": "Different selection or treating reconstructed auxiliary index as canonical content.",
+      "affected": "Journal strategy remains a prototype."
+    },
+    {
+      "id": "STO-09",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-GIT-LOGICAL-PROGRAM-ENVELOPE-2026-11-25.md",
+      "blob": "3af88c6586f1af4b9285b456a2d12ad42a8bb201",
+      "lines": [
+        24,
+        38
+      ],
+      "coverage": "archive-structure",
+      "claim": "Synthesis carries four named study fixture archives, including archived Git-vs-semantic divergence; source references do not mean reviewed outside their actual coordinates.",
+      "check": "Count exact fixture keys, preserve distinct decision scope. The embedded envelope design is candidate scope.",
+      "falsifier": "Promoting pin/content/archive consistency into deployed global repository closure.",
+      "affected": "Global program-envelope implementation remains open."
+    },
+    {
+      "id": "STO-10",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-LARGE-BINARY-CLOSURE-2026-11-25.md",
+      "blob": "78abde172b0f48b2bb1850d194b0a9623118e182",
+      "lines": [
+        5,
+        15
+      ],
+      "coverage": "archive-structure",
+      "claim": "Nine saved validation controls, with distinct whole/chunk/detached layouts and exact external availability.",
+      "check": "Read pinned control array, not native artifact execution.",
+      "falsifier": "Conflating aggregate control records with byte-for-byte native replay.",
+      "affected": "Storage policy only; no binary validation expansion."
+    },
+    {
+      "id": "STO-11",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-LARGE-GIT-GRAPH-BENCHMARK-2026-11-25.md",
+      "blob": "435058dd584a8d099b91ad4963095221780478aa",
+      "lines": [
+        13,
+        28
+      ],
+      "coverage": "archive-recount-plus-independent-finite",
+      "claim": "14 clone observation slots, 70 closure-query slots; 42 phase samples, separate checkout and Git pack.",
+      "check": "Check each unique trial/position, raw SHA, all medians and deciles; recompute two exact five-root closure-size vectors via frontier masks.",
+      "falsifier": "Slot omission, degree/edge inconsistency, mixed phase, changed note about local file transport.",
+      "affected": "Density observation is bounded; no remote fetch or long-history result."
+    },
+    {
+      "id": "STO-12",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-LARGE-GIT-GRAPH-BENCHMARK-2026-11-25.md",
+      "blob": "435058dd584a8d099b91ad4963095221780478aa",
+      "lines": [
+        28,
+        28
+      ],
+      "coverage": "open-external-validity",
+      "claim": "Long histories, remote transport, working-set memory, authenticated storage, cycles, representative development repositories remain unmeasured by this fixture.",
+      "check": "Check exact report leaves scope open. Need separate representative workload design.",
+      "falsifier": "A source claim of a wider guarantee without a matching cohort.",
+      "affected": "Do not set default layout or memory policy."
+    },
+    {
+      "id": "STO-13",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-METADATA-FIRST-CACHE-READS-2026-11-24.md",
+      "blob": "e548087e18773b9b84160019b8b4c325667d7ee9",
+      "lines": [
+        21,
+        35
+      ],
+      "coverage": "archive-recount",
+      "claim": "Nine acquisition rows; at 128 warm records only indexed and ZIP decode 128; at 256 all decode zero.",
+      "check": "Check exact three-by-three grid and nonzero metadata on full hit.",
+      "falsifier": "Confusing payload bytes with metadata, or logical bytes with disk I/O.",
+      "affected": "Metadata-first choice is supported only on this fixture."
+    },
+    {
+      "id": "STO-14",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-PROTOTYPE-SPG-PACKS-2026-11-25.md",
+      "blob": "c993ed27bc065d97dffe92f528cfe54a4b2d23a1",
+      "lines": [
+        5,
+        17
+      ],
+      "coverage": "archive-structure",
+      "claim": "Fifteen typed prototype selections make a different workload from purely synthetic and locality cohorts.",
+      "check": "Count typed revision rows; compiled provider receipt is recorded archive only.",
+      "falsifier": "Treating physical graph byte ratios as an architecture-selection proof.",
+      "affected": "Prototype results not maintained production evidence."
+    },
+    {
+      "id": "STO-15",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md",
+      "blob": "d0378139e3d84f178aa95c8f6a1d44fae964afee",
+      "lines": [
+        28,
+        34
+      ],
+      "coverage": "archive-structure",
+      "claim": "Three normal versions; alternate same-content commit is distinct from the direct-parent check.",
+      "check": "Read pinned versions and archived exact-condition labels. Native deployed range and commit-generation tools are not run here.",
+      "falsifier": "Equating equal tree or equal range data with correct Git ancestry.",
+      "affected": "Do not merge content identity and ancestry."
+    },
+    {
+      "id": "STO-16",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md",
+      "blob": "ce0791ba4a35bdb7ad3e48bc5399f2c1aae62ba5",
+      "lines": [
+        31,
+        41
+      ],
+      "coverage": "archive-recount",
+      "claim": "229 named frame observations split 123/17/89 by profile; sidecar candidate is not deployed.",
+      "check": "Sum exact table counts per deployed v15/v16/v17; preserve distinct full reconstruction and sparse claims.",
+      "falsifier": "Wrong profile/table/manifest, or a sparse probe promoted to full validation.",
+      "affected": "No current-profile or format migration claim."
+    },
+    {
+      "id": "STO-17",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md",
+      "blob": "ce0791ba4a35bdb7ad3e48bc5399f2c1aae62ba5",
+      "lines": [
+        43,
+        49
+      ],
+      "coverage": "source-scope",
+      "claim": "Warm local Python lookup cost compares reparsing and already-materialized JSON against positional ranges.",
+      "check": "Qualify timings by the described phase; raw timing not independently recounted in this tranche.",
+      "falsifier": "Using warm Python figures as deployed Rust performance or Git pack economics.",
+      "affected": "Native index performance remains open."
+    },
+    {
+      "id": "STO-18",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-SEGMENTED-GIT-TRANSPORT-2026-11-25.md",
+      "blob": "a61ab4940b7dcd9cb0857ee801666979103981cd",
+      "lines": [
+        5,
+        11
+      ],
+      "coverage": "archive-recount",
+      "claim": "21 retained publications; 10 compactions; maximum active/live ratio 1.0446 and 70,375 active bytes removed.",
+      "check": "Recompute from exact pin and active/live/previous bytes, distinguish Git history from active payload.",
+      "falsifier": "Dropping the historical tag condition or converting active payload to total Git cost.",
+      "affected": "No broad network/production result."
+    },
+    {
+      "id": "STO-19",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-SHARDED-GIT-HISTORY-2026-11-24.md",
+      "blob": "f7329c19f34d93690371c0599b36231b80c42874",
+      "lines": [
+        28,
+        57
+      ],
+      "coverage": "archive-recount",
+      "claim": "24 layout/edit/locality rows, matched semantic roots and exact unit separation.",
+      "check": "Recount grid and compare each within matching edit and placement, not across unrelated producers.",
+      "falsifier": "Any mismatched semantic roots or unequal workload pair treated as comparing same graph.",
+      "affected": "No universal storage winner."
+    },
+    {
+      "id": "STO-20",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-SPG-PROFILED-RECORDS-2026-11-25.md",
+      "blob": "1d9417d3259d1d4fff0af56bee6790907ab2dab0",
+      "lines": [
+        5,
+        13
+      ],
+      "coverage": "archive-structure",
+      "claim": "Two typed prototype revisions and three conditions: cold, prior-cache, fully warm.",
+      "check": "Check two archived revision entries; precise counts in table remain producer receipts.",
+      "falsifier": "Ignoring cache verification or calling graph restoration tested in production.",
+      "affected": "Do not extend scope past prototype."
+    },
+    {
+      "id": "STO-21",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md",
+      "blob": "1cb89effe35b9f3031694cc3a9a54ff3cf874b79",
+      "lines": [
+        9,
+        18
+      ],
+      "coverage": "source-scope",
+      "claim": "Manuscript explicitly narrows ADR-024/030 selected baseline versus MCP JSON and pending candidate layout evaluation.",
+      "check": "Read the section's stated scope, not a report-specific new ADR review.",
+      "falsifier": "Treating a desired requirement or local benchmark as a new accepted decision.",
+      "affected": "No new normative rule."
+    },
+    {
+      "id": "STO-22",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-SPG-REVIEW-PROJECTION-2026-11-25.md",
+      "blob": "c3c3fe88d3a214ce590737270cea15dc3056ae42",
+      "lines": [
+        5,
+        16
+      ],
+      "coverage": "archive-structure",
+      "claim": "Five archived review/project rows; physical repack can preserve readable review, while exact provider rebind is visible.",
+      "check": "Count pinned rows, not reviewer usability or externally authenticated metadata.",
+      "falsifier": "Using internally matching metadata alone to infer semantic authority.",
+      "affected": "Prototype review not an authority surface."
+    },
+    {
+      "id": "STO-23",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-SQLITE-RETENTION-BENCHMARK-2026-11-25.md",
+      "blob": "84eaac068203bf30dfda5051f5a741ff36249e53",
+      "lines": [
+        15,
+        32
+      ],
+      "coverage": "archive-recount",
+      "claim": "40 distinct databases at two sizes × two index layouts; 960 recorded incoming-query slots; 360 samples used in distributions.",
+      "check": "Independently rederive exact row grid, medians, deciles, stable survivor digests and phase-specific byte totals.",
+      "falsifier": "A mismatching selection, phase confusion, wrong units or file shrink measured before VACUUM.",
+      "affected": "No installed service or concurrent reclamation claim."
+    },
+    {
+      "id": "STO-24",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-SQLITE-RETENTION-BENCHMARK-2026-11-25.md",
+      "blob": "84eaac068203bf30dfda5051f5a741ff36249e53",
+      "lines": [
+        15,
+        17
+      ],
+      "coverage": "fresh-bounded-control",
+      "claim": "All eight new in-memory SQLite cases preserve both roots and discard exactly half; active-only overlooks exactly one quarter.",
+      "check": "Compare recursive SQL output, exact survivors, edges and inbound-query results against separately constructed Python sets.",
+      "falsifier": "Any differing retained ID, payload, edge or active-only difference.",
+      "affected": "Logical behavior only; no file/timing/durability replication."
+    },
+    {
+      "id": "STO-25",
+      "path": "research/toolchain-and-collaboration/RT-27/RT-27-TEXT-MERGE-GATE-2026-11-25.md",
+      "blob": "d1b9c25a9fe3d1378f2838ca900c38eb5fa10dcd",
+      "lines": [
+        7,
+        16
+      ],
+      "coverage": "archive-recount",
+      "claim": "24 clean Git merge outcomes; exactly eight typed validations and 16 typed refusals in archived cohort.",
+      "check": "Group exact archived record by Git conflict and semantic gate decision; no new merge execution.",
+      "falsifier": "Equating textual cleanliness with semantic admission.",
+      "affected": "Keeps typed check distinct; not deployed-completeness proof."
+    }
+  ]
+}
