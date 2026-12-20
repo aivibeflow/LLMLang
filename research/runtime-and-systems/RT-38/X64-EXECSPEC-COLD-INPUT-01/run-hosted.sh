@@ -20,6 +20,17 @@ check_disk() {
     ((available >= disk_budget))
 }
 
+sample_disk() {
+    local available
+    while true; do
+        available=$(df -B1 --output=avail -- "$1" | awk 'NR == 2 { print $1 }')
+        [[ $available =~ ^[0-9]+$ ]]
+        printf '%s	%s
+' "$(date +%s)" "$available"
+        sleep 10
+    done
+}
+
 run() {
     [[ $(git -C "$source_root/l4v" rev-parse HEAD) == 12c300e75bb0ca0c82f76496fafacd7e614c0aba ]]
     [[ $(git -C "$source_root/seL4" rev-parse HEAD) == 62e345c240a15671484530b4e6e069ce266c28d7 ]]
@@ -44,15 +55,34 @@ run() {
     [[ $memory =~ ^[0-9]+$ ]]
     printf 'docker_reported_host_memory_bytes=%s\n' "$memory"
     ((memory >= 12884901888))
+    if [[ ${RT38_EXECSPEC_PROVISION:-0} == 1 ]]; then
+        timeout --kill-after=20s 12m docker pull --platform linux/amd64 "$image"
+        check_disk "$store"
+        if [[ -d /var/lib/containerd ]]; then
+            check_disk /var/lib/containerd
+        fi
+    fi
     docker image inspect "$image" > "$run_receipt/image-inspect.json"
     [[ $(docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$image") == "$config linux/amd64" ]]
 
+    printf 'epoch_seconds	available_bytes
+' > "$run_receipt/proof-disk-samples.tsv"
+    sample_disk "$store" >> "$run_receipt/proof-disk-samples.tsv" &
+    sampler=$!
+    trap 'kill "$sampler" 2>/dev/null || true; wait "$sampler" 2>/dev/null || true' EXIT
+    printf 'proof_started_utc=%s
+' "$(date --utc --iso-8601=seconds)"
+    local status=0
     timeout --kill-after=45s 90m docker run --rm --pull=never --platform linux/amd64 --network none \
         --memory=12g --cpus=2 --cap-drop ALL --security-opt no-new-privileges --user isabelle \
         --mount "type=bind,src=$source_root/l4v,dst=/l4v,readonly" \
         --mount "type=bind,src=$input_receipt/proof-inputs.sha256,dst=/proof-inputs.sha256,readonly" \
         --mount "type=bind,src=$study/session.sh,dst=/execspec-session.sh,readonly" \
-        --entrypoint /bin/bash "$image" /execspec-session.sh 2>&1 | tee "$run_receipt/execspec.log"
+        --entrypoint /bin/bash "$image" /execspec-session.sh 2>&1 | tee "$run_receipt/execspec.log" || status=$?
+    printf 'proof_finished_utc=%s
+selected_container_exit=%s
+' "$(date --utc --iso-8601=seconds)" "$status"
+    return "$status"
 }
 
 run 2>&1 | tee "$run_receipt/host.log"

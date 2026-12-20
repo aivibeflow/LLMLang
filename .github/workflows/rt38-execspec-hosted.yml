@@ -1,0 +1,56 @@
+name: RT-38 optional cold X64 ExecSpec
+
+on:
+  pull_request:
+    branches: [main]
+    types: [synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  cold-execspec:
+    if: >-
+      github.repository == 'aivibeflow/LLMLang' &&
+      github.event.pull_request.number == 1090 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    steps:
+      - name: Check out the exact PR head
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: research/runtime-and-systems/RT-38
+      - name: Check the explicit ExecSpec request
+        id: request
+        env:
+          EXPECTED_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          study=research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01
+          requested=$(python3 -B "$study/require-request.py" "$EXPECTED_PR_HEAD")
+          printf 'requested=%s\n' "$requested" >> "$GITHUB_OUTPUT"
+      - name: Prepare and verify exact upstream X64 inputs
+        if: steps.request.outputs.requested == 'true'
+        run: |
+          study=research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01
+          bash "$study/prepare-hosted.sh" "$RUNNER_TEMP/rt38-execspec"
+      - name: Build the cold upstream ExecSpec session offline
+        if: steps.request.outputs.requested == 'true'
+        env:
+          RT38_EXECSPEC_PROVISION: "1"
+        run: |
+          study=research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01
+          bundle="$RUNNER_TEMP/rt38-execspec"
+          bash "$study/run-hosted.sh" "$bundle/sources" "$bundle/evidence/prepared" "$bundle/evidence/proof"
+      - name: Upload generation, options, build and resource receipts
+        if: always() && steps.request.outputs.requested == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rt38-execspec-hosted-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/rt38-execspec/evidence/
+          if-no-files-found: error
+          retention-days: 14

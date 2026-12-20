@@ -96,6 +96,9 @@ heap growth, peak disk and memory still need measurement.
 
 ## Reproduction and the next bounded execution
 
+The [hosted one-shot](HOSTED.md) specifies the admitted PR request,
+strict proof options, and measured resource receipts for this run.
+
 With the two exact sibling source checkouts and native `make`,
 `cmake`, `ninja`, `gcc`, `cpp`, `rsync`, `git`, and Python
 available, run from the repository root:

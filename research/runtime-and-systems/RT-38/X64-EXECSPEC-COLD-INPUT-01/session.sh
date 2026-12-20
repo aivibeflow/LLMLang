@@ -7,7 +7,19 @@ readonly isabelle=/home/isabelle/Isabelle/bin/isabelle
 export USER_HOME
 USER_HOME=$(mktemp -d /tmp/llmlang-execspec.XXXXXXXX)
 export HOME=$USER_HOME
-trap 'rm -rf -- "$USER_HOME"' EXIT
+finish() {
+    local status=$?
+    for metric in memory.peak memory.events cpu.stat; do
+        if [[ -r /sys/fs/cgroup/$metric ]]; then
+            printf 'cgroup_metric=%s
+' "$metric"
+            cat "/sys/fs/cgroup/$metric"
+        fi
+    done
+    rm -rf -- "$USER_HOME"
+    exit "$status"
+}
+trap finish EXIT
 
 version=$("$isabelle" version)
 printf 'isabelle_version=%s\n' "$version"
