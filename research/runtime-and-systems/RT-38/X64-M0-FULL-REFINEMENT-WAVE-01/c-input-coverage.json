@@ -1,0 +1,17 @@
+{
+  "C_input_normalized_bytes": 800158,
+  "C_input_normalized_sha256": "8eb449515db88dd56fa7cb8b8023c988df227267535777a7173c57040e4562ac",
+  "C_input_raw_bytes": 826461,
+  "C_input_raw_sha256": "c409fbe0afe7f867349b94216f309d01ff3cd023927b1bc84a71e8348b1bea59",
+  "UMM_bytes": 12180,
+  "UMM_sha256": "b6478292c7c3ed6795262c71b2095815925bdd9a50c4170b204276c713ba5250",
+  "config": {
+    "ARCH_X86_64": true,
+    "FASTPATH": true,
+    "NUM_DOMAINS": "16",
+    "PLAT_PC99": true,
+    "VTX": false
+  },
+  "matches_prior_normalization": true,
+  "prior_normalized_sha256": "8eb449515db88dd56fa7cb8b8023c988df227267535777a7173c57040e4562ac"
+}

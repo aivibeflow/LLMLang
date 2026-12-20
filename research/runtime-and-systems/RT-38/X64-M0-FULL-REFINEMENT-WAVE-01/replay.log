@@ -1,0 +1,694 @@
+user_settings=/workspace/scratch/x64-m0-full-refinement-wave/replay-home/.isabelle
+user_heaps=/workspace/scratch/x64-m0-full-refinement-wave/replay-home/.isabelle/heaps
+system_heaps=/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/heaps
+effective_skip_proofs=<false>
+effective_quick_and_dirty=<false>
+effective_document_variants=<>
+effective_threads=<1>
+effective_parallel_proofs=<0>
+effective_system_heaps=<false>
+c2d91d89b375cf69e2be7b17660816cd61f0ab313a0e87a0b312a982baebb962  /workspace/scratch/x64-m0-full-refinement-wave/replay-home/.isabelle/etc/preferences
+effective_ml_options=<--minheap 500 --maxheap 12200>
+remaining_proof_budget_seconds=2596
+Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''
+Running 16 test(s)...
+
+
+    command: isabelle/bin/isabelle build -d . -vb Word_Lib
+Started at Sun Dec 20 14:14:53 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/Word_Lib (lib)
+
+Finished at Sun Dec 20 14:15:03 GMT 2026
+0:00:10 elapsed time
+  Finished isabelle                  passed    (0:00:13 real, 0:00:31 cpu,  1.41GB)
+
+
+    command: ../isabelle/bin/isabelle build -v -d .. Lib [lib]
+Started at Sun Dec 20 14:15:05 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+
+Finished at Sun Dec 20 14:15:15 GMT 2026
+0:00:09 elapsed time
+  Finished Lib                       passed    (0:00:12 real, 0:00:28 cpu,  1.41GB)
+
+
+    command: make c-config [spec]
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Nothing to be done for 'config'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+  Finished kernel-config             passed    (0:00:00 real, 0:00:00 cpu,  0.04GB)
+
+
+    command: make design-spec [spec]
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Nothing to be done for 'config'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Nothing to be done for 'design'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+  Finished haskell-translator        passed    (0:00:01 real, 0:00:00 cpu,  0.05GB)
+
+
+    command: make ASpec-files [spec]
+git rev-parse --short=15 HEAD > abstract/document/gitrev.tex || echo unknown > abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet || echo "*" >> abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.tex
+perl -p -i -e "s/\n//" abstract/document/gitrev.tex
+  Finished ASpec-files               passed    (0:00:00 real, 0:00:00 cpu,  0.04GB)
+
+
+    command: make ASpec [spec]
+git rev-parse --short=15 HEAD > abstract/document/gitrev.tex || echo unknown > abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet || echo "*" >> abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.tex
+perl -p -i -e "s/\n//" abstract/document/gitrev.tex
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Nothing to be done for 'config'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Nothing to be done for 'design'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" ASpec
+Started at Sun Dec 20 14:15:22 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+
+Finished at Sun Dec 20 14:15:33 GMT 2026
+0:00:10 elapsed time
+  Finished ASpec                     passed    (0:00:15 real, 0:00:31 cpu,  1.46GB)
+
+
+    command: make AInvs [proof]
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make design-spec
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[2]: Nothing to be done for 'config'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[2]: Nothing to be done for 'design'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../spec && make ASpec-files
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+git rev-parse --short=15 HEAD > abstract/document/gitrev.tex || echo unknown > abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet || echo "*" >> abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.tex
+perl -p -i -e "s/\n//" abstract/document/gitrev.tex
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" AInvs
+Started at Sun Dec 20 14:15:37 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Session Proofs/AInvs
+
+Finished at Sun Dec 20 14:15:50 GMT 2026
+0:00:12 elapsed time
+  Finished AInvs                     passed    (0:00:17 real, 0:00:33 cpu,  1.47GB)
+
+
+    command: make BaseRefine [proof]
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make design-spec
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[2]: Nothing to be done for 'config'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[2]: Nothing to be done for 'design'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../spec && make ASpec-files
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+git rev-parse --short=15 HEAD > abstract/document/gitrev.tex || echo unknown > abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet || echo "*" >> abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.tex
+perl -p -i -e "s/\n//" abstract/document/gitrev.tex
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" BaseRefine
+Started at Sun Dec 20 14:15:56 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Session Proofs/AInvs
+Session Lib/CorresK
+Session Proofs/BaseRefine
+
+Finished at Sun Dec 20 14:16:08 GMT 2026
+0:00:11 elapsed time
+  Finished BaseRefine                passed    (0:00:18 real, 0:00:34 cpu,  1.24GB)
+
+
+    command: make Refine [proof]
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make design-spec
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[2]: Nothing to be done for 'config'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[2]: Nothing to be done for 'design'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../spec && make ASpec-files
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+git rev-parse --short=15 HEAD > abstract/document/gitrev.tex || echo unknown > abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet || echo "*" >> abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.tex
+perl -p -i -e "s/\n//" abstract/document/gitrev.tex
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" Refine
+Started at Sun Dec 20 14:16:14 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Session Proofs/AInvs
+Session Lib/CorresK
+Session Proofs/BaseRefine
+Session Proofs/Refine
+
+Finished at Sun Dec 20 14:16:28 GMT 2026
+0:00:13 elapsed time
+  Finished Refine                    passed    (0:00:19 real, 0:00:38 cpu,  1.38GB)
+
+
+    command: make ExecSpec [spec]
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Nothing to be done for 'config'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Nothing to be done for 'design'.
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" ExecSpec
+Started at Sun Dec 20 14:16:32 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+
+Finished at Sun Dec 20 14:16:41 GMT 2026
+0:00:09 elapsed time
+  Finished ExecSpec                  passed    (0:00:13 real, 0:00:28 cpu,  1.24GB)
+
+
+    command: make CParser [tools/c-parser]
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser/standalone-parser/../../../isabelle/bin/isabelle build -d ../.. -b -v CParser
+Started at Sun Dec 20 14:16:45 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session HOL/HOL-Statespace
+Session Lib/ML_Utils (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session C-Parser/Simpl-VCG
+Session C-Parser/CParser
+
+Finished at Sun Dec 20 14:16:56 GMT 2026
+0:00:10 elapsed time
+  Finished CParser                   passed    (0:00:14 real, 0:00:28 cpu,  1.51GB)
+
+
+    command: make c-kernel [proof]
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make c-kernel
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../tools/c-parser && make c-parser-deps
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser'
+make[2]: Nothing to be done for 'c-parser-deps'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make cspec
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd build/X64 && ninja kernel_all_pp_wrapper
+[1/23] Generate invocation header gen_headers/arch/api/invocation.h
+[2/23] Generate invocation header gen_headers/api/invocation.h
+[3/23] Generate invocation header gen_headers/arch/api/sel4_invocation.h
+[4/23] Generate syscall invocations
+[5/23] Creating C input file for preprocessor
+[6/23] Creating C input file for preprocessor
+[7/23] Building C object CMakeFiles/kernel_bf_gen_target_1_pbf_temp_lib.dir/kernel_bf_gen_target_1_pbf_temp.c.obj
+[8/23] Generating generated/plat_mode/machine/hardware.bf.pbf
+[9/23] Building C object CMakeFiles/kernel_all_pp_prune_wrapper_temp_lib.dir/kernel_all_pp_prune_wrapper_temp.c.obj
+[10/23] Generating kernel_all_pp_prune.c
+[11/23] Generating from generated/plat_mode/machine/hardware.bf.pbf
+[12/23] Creating C input file for preprocessor
+[13/23] Building C object CMakeFiles/kernel_bf_gen_target_11_pbf_temp_lib.dir/kernel_bf_gen_target_11_pbf_temp.c.obj
+[14/23] Generating generated/arch/object/structures.bf.pbf
+[15/23] Generating from generated/arch/object/structures.bf.pbf
+[16/23] Creating C input file for preprocessor
+[17/23] Building C object CMakeFiles/kernel_bf_gen_target_111_pbf_temp_lib.dir/kernel_bf_gen_target_111_pbf_temp.c.obj
+[18/23] Generating generated/sel4/shared_types.bf.pbf
+[19/23] Generating from generated/sel4/shared_types.bf.pbf
+[20/23] Creating C input file for preprocessor
+[21/23] Building C object CMakeFiles/kernel_i_wrapper_temp_lib.dir/kernel_all_copy.c.obj
+[22/23] Generating kernel_all.i
+[23/23] Generating kernel_all_pp.c
+cp -a build/X64/kernel_all_pp.c build/X64/kernel_all.c_pp
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/mk_umm_types.py --root /workspace/scratch/x64-m0-full-refinement-wave/l4v build/X64/kernel_all.c_pp build/X64/umm_types.txt
+
+Generating umm_types data file...
+
+Started at Sun Dec 20 14:17:00 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session HOL/HOL-Statespace
+Session Lib/ML_Utils (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session C-Parser/Simpl-VCG
+Session C-Parser/CParser
+Session Unsorted/UmmTypes
+Building UmmTypes ...
+UmmTypes: theory UmmTypes.UmmTypesFile
+UmmTypes: theory UmmTypes.UmmTypesFile 100% (4.149s cumulated time)
+Timing UmmTypes (1 threads, 4.259s elapsed time, 4.148s cpu time, 0.282s GC time, factor 0.97)
+Finished UmmTypes (0:00:16 elapsed time, 0:00:15 cpu time, factor 0.98)
+
+Finished at Sun Dec 20 14:17:28 GMT 2026
+0:00:27 elapsed time, 0:00:15 cpu time, factor 0.57
+cd build/X64 && ninja kernel_theories
+[1/6] Generating from generated/sel4/shared_types.bf.pbf
+[2/6] Generating from generated/plat_mode/machine/hardware.bf.pbf
+[3/6] Generating from generated/plat_mode/machine/hardware.bf.pbf
+[4/6] Generating from generated/arch/object/structures.bf.pbf
+[5/6] Generating from generated/sel4/shared_types.bf.pbf
+[6/6] Generating from generated/arch/object/structures.bf.pbf
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+  Finished c-kernel                  passed    (0:00:32 real, 0:00:48 cpu,  2.41GB)
+
+
+    command: make CKernel [proof]
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make c-kernel
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../tools/c-parser && make c-parser-deps
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser'
+make[2]: Nothing to be done for 'c-parser-deps'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make cspec
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd build/X64 && ninja kernel_theories
+ninja: no work to do.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make design-spec
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[2]: Nothing to be done for 'config'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[2]: Nothing to be done for 'design'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" CKernel
+Started at Sun Dec 20 14:17:34 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session HOL/HOL-Statespace
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session C-Parser/Simpl-VCG
+Session C-Parser/CParser
+Session Lib/CLib (lib)
+Session Tools/AsmRefine
+Session Specifications/CKernel
+Building CKernel ...
+CKernel: theory Lib.Find_Names
+CKernel: theory ML_Utils.TermPatternAntiquote
+CKernel: theory Eisbach_Tools.Local_Method
+CKernel: theory Eisbach_Tools.Rule_By_Method
+CKernel: theory Eisbach_Tools.Simp_No_Conditional
+CKernel: theory Eisbach_Tools.Subgoal_Methods
+CKernel: theory ML_Utils.TermPatternAntiquote 100% (0.166s cumulated time)
+CKernel: theory Eisbach_Tools.Simp_No_Conditional 100% (0.086s cumulated time)
+CKernel: theory Eisbach_Tools.Rule_By_Method 100% (0.985s cumulated time)
+CKernel: theory Eisbach_Tools.Local_Method 100% (0.495s cumulated time)
+CKernel: theory Lib.Find_Names 100% (0.145s cumulated time)
+CKernel: theory Eisbach_Tools.Eisbach_Methods
+CKernel: theory Eisbach_Tools.Subgoal_Methods 100% (0.412s cumulated time)
+CKernel: theory HOL-Library.Monad_Syntax
+CKernel: theory Monads.Less_Monad_Syntax
+CKernel: theory Lib.Value_Type
+CKernel: theory Lib.Clear_Named_Theorems
+CKernel: theory Lib.Defs
+CKernel: theory Lib.Eval_Bool
+CKernel: theory Lib.Extract_Conjunct
+CKernel: theory Lib.Insulin
+CKernel: theory HOL-Library.Monad_Syntax 100% (0.179s cumulated time)
+CKernel: theory Monads.Less_Monad_Syntax 100% (0.087s cumulated time)
+CKernel: theory Eisbach_Tools.Eisbach_Methods 100% (2.520s cumulated time)
+CKernel: theory Lib.Extract_Conjunct 100% (0.296s cumulated time)
+CKernel: theory Lib.Eval_Bool 100% (0.233s cumulated time)
+CKernel: theory Lib.Value_Type 100% (0.114s cumulated time)
+CKernel: theory Lib.Clear_Named_Theorems 100% (0.057s cumulated time)
+CKernel: theory Lib.Defs 100% (0.083s cumulated time)
+CKernel: theory Lib.Locale_Abbrev
+CKernel: theory Lib.ML_Goal
+CKernel: theory Lib.Match_Abbreviation
+CKernel: theory Lib.Named_Eta
+CKernel: theory Lib.Qualify
+CKernel: theory Lib.Repeat_Attribute
+CKernel: theory Lib.Requalify
+CKernel: theory ExecSpec.Setup_Locale
+CKernel: theory Lib.ShowTypes
+CKernel: theory Lib.Time_Methods_Cmd
+CKernel: theory Lib.Try_Attribute
+CKernel: theory Lib.Value_Abbreviation
+CKernel: theory Eisbach_Tools.Apply_Trace
+CKernel: theory Eisbach_Tools.Apply_Debug
+CKernel: theory Eisbach_Tools.Apply_Trace 100% (0.128s cumulated time)
+CKernel: theory Lib.Value_Abbreviation 100% (0.484s cumulated time)
+CKernel: theory Lib.Match_Abbreviation 100% (0.177s cumulated time)
+CKernel: theory Lib.ML_Goal 100% (0.061s cumulated time)
+CKernel: theory Lib.Time_Methods_Cmd 100% (0.089s cumulated time)
+CKernel: theory Lib.Try_Attribute 100% (0.092s cumulated time)
+CKernel: theory Lib.Repeat_Attribute 100% (0.070s cumulated time)
+CKernel: theory Lib.Insulin 100% (0.140s cumulated time)
+CKernel: theory Lib.ShowTypes 100% (0.076s cumulated time)
+CKernel: theory Lib.Locale_Abbrev 100% (0.055s cumulated time)
+CKernel: theory Lib.Named_Eta 100% (0.065s cumulated time)
+CKernel: theory Lib.Qualify 100% (0.131s cumulated time)
+CKernel: theory Lib.Requalify 100% (0.093s cumulated time)
+CKernel: theory ExecSpec.Setup_Locale 100% (0.062s cumulated time)
+CKernel: theory Eisbach_Tools.Apply_Trace_Cmd
+CKernel: theory Eisbach_Tools.Trace_Schematic_Insts
+CKernel: theory Lib.NICTATools
+CKernel: theory Eisbach_Tools.Trace_Schematic_Insts 100% (0.460s cumulated time)
+CKernel: theory Eisbach_Tools.Apply_Debug 100% (0.558s cumulated time)
+CKernel: theory Eisbach_Tools.Apply_Trace_Cmd 100% (0.396s cumulated time)
+CKernel: theory Monads.Datatype_Schematic
+CKernel: theory Lib.NICTATools 100% (2.134s cumulated time)
+CKernel: theory Monads.Fun_Pred_Syntax
+CKernel: theory Lib.None_Top_Bot
+CKernel: theory Monads.Monad_Lib
+CKernel: theory Monads.Nondet_Monad
+CKernel: theory Monads.Fun_Pred_Syntax 100% (0.242s cumulated time)
+CKernel: theory Monads.Monad_Lib 100% (0.227s cumulated time)
+CKernel: theory Monads.Datatype_Schematic 100% (0.935s cumulated time)
+CKernel: theory Lib.None_Top_Bot 100% (0.520s cumulated time)
+CKernel: theory Monads.Nondet_Lemmas
+CKernel: theory Monads.Nondet_Monad 100% (2.142s cumulated time)
+CKernel: theory Monads.Nondet_In_Monad
+CKernel: theory Monads.Reader_Option_Monad
+CKernel: theory Monads.Nondet_Lemmas 100% (1.584s cumulated time)
+CKernel: theory Monads.Nondet_In_Monad 100% (0.563s cumulated time)
+CKernel: theory Monads.Strengthen
+CKernel: theory Monads.Reader_Option_Monad 100% (2.734s cumulated time)
+CKernel: theory Monads.WPFix
+CKernel: theory Monads.WP_Pre
+CKernel: theory Monads.WP
+CKernel: theory Monads.WP_Pre 100% (0.389s cumulated time)
+CKernel: theory Monads.Strengthen 100% (1.946s cumulated time)
+CKernel: theory Monads.WPFix 100% (1.032s cumulated time)
+CKernel: theory Monads.WPC
+CKernel: theory Monads.WPSimp
+CKernel: theory Monads.WP 100% (0.471s cumulated time)
+CKernel: theory Monads.WPC 100% (0.406s cumulated time)
+CKernel: theory Monads.Nondet_Empty_Fail
+CKernel: theory Monads.Nondet_VCG
+CKernel: theory Monads.WPSimp 100% (1.542s cumulated time)
+CKernel: theory Monads.Nondet_Empty_Fail 100% (1.167s cumulated time)
+CKernel: theory Monads.Nondet_No_Fail
+CKernel: theory Monads.Nondet_VCG 100% (10.420s cumulated time)
+CKernel: theory Monads.Reader_Option_VCG
+CKernel: theory Monads.Nondet_No_Fail 100% (0.763s cumulated time)
+CKernel: theory Monads.Nondet_Reader_Option
+CKernel: theory CLib.CTranslationNICTA
+CKernel: theory Monads.Reader_Option_VCG 100% (1.951s cumulated time)
+CKernel: theory Monads.Nondet_Reader_Option 100% (0.999s cumulated time)
+CKernel: theory AsmRefine.ArchSetup
+CKernel: theory ExecSpec.Kernel_Config
+CKernel: theory Lib.More_Numeral_Type
+CKernel: theory ExecSpec.Kernel_Config 100% (0.370s cumulated time)
+CKernel: theory CLib.CTranslationNICTA 100% (0.501s cumulated time)
+CKernel: theory AsmRefine.ArchSetup 100% (0.080s cumulated time)
+CKernel: theory Lib.Sorted_Addrs
+CKernel: theory Lib.More_Numeral_Type 100% (2.777s cumulated time)
+CKernel: theory Lib.Lib
+CKernel: theory Lib.Sorted_Addrs 100% (2.328s cumulated time)
+CKernel: theory AsmRefine.GlobalsSwap
+CKernel: theory Lib.Lib 100% (15.465s cumulated time)
+CKernel: theory AsmRefine.CommonOps
+CKernel: theory ExecSpec.Platform
+CKernel: theory AsmRefine.GlobalsSwap 100% (14.823s cumulated time)
+CKernel: theory AsmRefine.CommonOps 100% (0.907s cumulated time)
+CKernel: theory Lib.HaskellLib_H
+CKernel: theory ExecSpec.Platform 100% (2.137s cumulated time)
+CKernel: theory ExecSpec.MachineTypes
+CKernel: theory Lib.HaskellLib_H 100% (4.399s cumulated time)
+CKernel: theory CKernel.Kernel_C
+*** Consumer thread failure: "Isabelle.Session.manager"
+*** Missing session sources entry "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c/build/$L4V_ARCH/kernel_all.c_pp"
+CKernel: theory ExecSpec.MachineTypes 100% (33.559s cumulated time)
+make: *** wait: No child processes.  Stop.
+make: *** Waiting for unfinished jobs....
+make: *** wait: No child processes.  Stop.

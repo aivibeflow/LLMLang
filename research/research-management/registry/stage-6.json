@@ -313,7 +313,11 @@
         "r16": "research/runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md",
         "r17": "research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md",
         "r18": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED.md",
-        "r19": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/DEPENDENCY-METHOD.md"
+        "r19": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/DEPENDENCY-METHOD.md",
+        "r20": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPORT.md",
+        "r21": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md",
+        "r22": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPRODUCE.md",
+        "r23": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REFINE-RESOURCE-RETRY.md"
       },
       "criteria": [
         {
@@ -359,7 +363,11 @@
             "r16",
             "r17",
             "r18",
-            "r19"
+            "r19",
+            "r20",
+            "r21",
+            "r22",
+            "r23"
           ]
         }
       ]

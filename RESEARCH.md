@@ -4453,6 +4453,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 optional cold X64 ASpec one-shot](research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md)
   - [RT-38 optional cold X64 ExecSpec one-shot](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED.md)
   - [X64 ExecSpec build graph and a separate theorem inspection](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/DEPENDENCY-METHOD.md)
+  - [RT-38 strict seL4 17.0.0 X64 PC99 refinement replay](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPORT.md)
+  - [RT-38 complete PC99 refinement replay protocol](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md)
+  - [Reproduce the RT-38 PC99 refinement attempt](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPRODUCE.md)
+  - [Refine resource retry](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REFINE-RESOURCE-RETRY.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)

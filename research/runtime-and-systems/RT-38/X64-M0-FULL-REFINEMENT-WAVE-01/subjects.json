@@ -1,0 +1,11 @@
+{
+  "study": "x64-m0-upstream-refinement/c3",
+  "protocol_commit": "1413dd321938d2116d93df7d56411e91563ae61e",
+  "llmlang_base": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "architecture": "X64/PC99",
+  "pins": {
+    "l4v": {"commit": "12c300e75bb0ca0c82f76496fafacd7e614c0aba", "tree": "c45e96ec979320e2f7d4cfed72d06ce54f23c2c8"},
+    "seL4": {"commit": "62e345c240a15671484530b4e6e069ce266c28d7", "tree": "310d2be4b0a46ce5d6ba2fa4cc130ba8643f2241"},
+    "Isabelle": {"commit": "e64f55a6b7d0e803f73f13e346e7630f3f021dc8", "version": "Isabelle2025-2", "image_manifest": "sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc"}
+  }
+}

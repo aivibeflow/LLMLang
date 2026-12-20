@@ -1,0 +1,45 @@
+Started at Sun Dec 20 14:59:04 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Session Proofs/AInvs
+Session Lib/CorresK
+Session Proofs/BaseRefine
+Session Proofs/Refine
+Session Unsorted/RT38_Design_Witness
+Running RT38_Design_Witness ...
+RT38_Design_Witness: theory RT38_Design_Witness.RT38_Design_Witness
+RT38_Design_Witness FAILED (see also "isabelle build_log -H Error RT38_Design_Witness")
+*** Unexpected proof oracle: Refine.refinement
+*** 
+*** At command "ML" (line 5 of "/workspace/scratch/x64-m0-full-refinement-wave/design-witness/RT38_Design_Witness.thy")
+Unfinished session(s): RT38_Design_Witness
+
+Finished at Sun Dec 20 14:59:30 GMT 2026
+0:00:25 elapsed time, 0:00:12 cpu time, factor 0.48

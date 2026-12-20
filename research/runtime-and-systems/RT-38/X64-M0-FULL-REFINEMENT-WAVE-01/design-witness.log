@@ -1,0 +1,43 @@
+Started at Sun Dec 20 15:00:44 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Session Proofs/AInvs
+Session Lib/CorresK
+Session Proofs/BaseRefine
+Session Proofs/Refine
+Session Unsorted/RT38_Design_Witness
+Running RT38_Design_Witness ...
+RT38_Design_Witness: theory RT38_Design_Witness.RT38_Design_Witness
+RT38_Design_Witness: theory RT38_Design_Witness.RT38_Design_Witness 100% (4.755s cumulated time)
+Timing RT38_Design_Witness (1 threads, 5.008s elapsed time, 4.989s cpu time, 0.189s GC time, factor 1.00)
+Finished RT38_Design_Witness (0:00:10 elapsed time, 0:00:10 cpu time, factor 0.96)
+
+Finished at Sun Dec 20 15:01:08 GMT 2026
+0:00:23 elapsed time, 0:00:10 cpu time, factor 0.43
