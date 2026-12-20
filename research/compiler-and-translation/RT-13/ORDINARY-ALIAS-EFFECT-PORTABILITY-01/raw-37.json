@@ -1,0 +1,2348 @@
+{
+  "authoring": {
+    "invalid_overlap": {
+      "implementations": {
+        "aliased": "222a4c01f25f7755fa39b86d67d2f320b0d2a36117eb37b6b01eef2025929720",
+        "direct": "3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2",
+        "make": "dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4"
+      },
+      "record_implementation": "6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde",
+      "snapshot": "98983d6c15d374d8bb18102a481c07427b7722d795018650fff35cec4f53b7a7",
+      "source_roles": {
+        "aliased": "invalid_overlap",
+        "direct": "direct",
+        "make": "make"
+      },
+      "stage": "published",
+      "stored_bodies": {
+        "aliased": "{\n    self.first = self.cell;\n    let first = &mut self.cell;\n    let second = &mut self.cell;\n    *second = replacement;\n    *first = replacement;\n    self.middle = self.cell;\n    self.last = self.cell;\n    self.cell\n}",
+        "direct": "{\n    self.first = self.cell;\n    if mode != 0i64 { self.cell = replacement; }\n    self.middle = self.cell;\n    if mode == 2i64 { self.cell = self.first; }\n    self.last = self.cell;\n    self.cell\n}",
+        "make": "{ Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { cell : initial , first : 9i64 , middle : 9i64 , last : 9i64 } }"
+      },
+      "verification_ok": true,
+      "verification_status": "NO_OBLIGATIONS",
+      "verify_rpc_ok": true,
+      "version": "invalid_overlap"
+    },
+    "invalid_shared": {
+      "implementations": {
+        "aliased": "511e1606c7072bb1197b24e1d7cc55233ad5cc401fd4b06dc59cf10743b20918",
+        "direct": "3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2",
+        "make": "dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4"
+      },
+      "record_implementation": "6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde",
+      "snapshot": "5cf6f07c03f0e08ea4eb7bcf29d7835f42efd2173ae6c7ae7893b8ac372ed21f",
+      "source_roles": {
+        "aliased": "invalid_shared",
+        "direct": "direct",
+        "make": "make"
+      },
+      "stage": "published",
+      "stored_bodies": {
+        "aliased": "{\n    self.first = self.cell;\n    let view = &self.cell;\n    *view = replacement;\n    self.middle = self.cell;\n    self.last = self.cell;\n    self.cell\n}",
+        "direct": "{\n    self.first = self.cell;\n    if mode != 0i64 { self.cell = replacement; }\n    self.middle = self.cell;\n    if mode == 2i64 { self.cell = self.first; }\n    self.last = self.cell;\n    self.cell\n}",
+        "make": "{ Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { cell : initial , first : 9i64 , middle : 9i64 , last : 9i64 } }"
+      },
+      "verification_ok": true,
+      "verification_status": "NO_OBLIGATIONS",
+      "verify_rpc_ok": true,
+      "version": "invalid_shared"
+    },
+    "positive": {
+      "implementations": {
+        "aliased": "8b92c05893805c68be2913c10382831b1011f154a5658c4dd0b9fff45b2f39bc",
+        "direct": "3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2",
+        "make": "dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4"
+      },
+      "record_implementation": "6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde",
+      "snapshot": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+      "source_roles": {
+        "aliased": "aliased",
+        "direct": "direct",
+        "make": "make"
+      },
+      "stage": "published",
+      "stored_bodies": {
+        "aliased": "{\n    self.first = self.cell;\n    if mode != 0i64 {\n        let slot = &mut self.cell;\n        *slot = replacement;\n    }\n    self.middle = self.cell;\n    if mode == 2i64 {\n        let slot = &mut self.cell;\n        *slot = self.first;\n    }\n    self.last = self.cell;\n    self.cell\n}",
+        "direct": "{\n    self.first = self.cell;\n    if mode != 0i64 { self.cell = replacement; }\n    self.middle = self.cell;\n    if mode == 2i64 { self.cell = self.first; }\n    self.last = self.cell;\n    self.cell\n}",
+        "make": "{ Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { cell : initial , first : 9i64 , middle : 9i64 , last : 9i64 } }"
+      },
+      "verification_ok": true,
+      "verification_status": "NO_OBLIGATIONS",
+      "verify_rpc_ok": true,
+      "version": "positive"
+    }
+  },
+  "baseline": "6de89b69ef3b4bad73126441299ebdd29230b9ef",
+  "experiment": "ORDINARY-ALIAS-EFFECT-PORTABILITY-01",
+  "host": [
+    "Linux",
+    "x86_64"
+  ],
+  "matrix": [
+    {
+      "artifact": {
+        "bytes": 581442,
+        "members": [
+          "lib.rmeta",
+          "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o"
+        ],
+        "objects": [
+          {
+            "bytes": 170608,
+            "header": "7f454c4602010100000000000000000001003e00",
+            "name": "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o",
+            "type": "ELF64-X86_64"
+          }
+        ],
+        "sha256": "d48c4095fc578c4019f48d87173c103e44f83bc40d05b8112b3d959f41131b67"
+      },
+      "consumer_bytes": 3981936,
+      "consumer_sha256": "9e756e12420075e0664623d71f1e33645829011cba3f8e94cf17de3586224558",
+      "consumer_source_sha256": "5f6edde1ebd3b2b70364d5e932a4a4c1b2c65bf146382f5e7bc1989301ba32db",
+      "exports": {
+        "rt13_alias_portability.aliased": "llmlang_source_8b92c05893805c68be2913c10382831b1011f154a5658c4dd0b9fff45b2f39bc",
+        "rt13_alias_portability.direct": "llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2",
+        "rt13_alias_portability.make": "llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4"
+      },
+      "optimization": 0,
+      "route": "native-executed",
+      "rows": [
+        {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            0,
+            1
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            0,
+            2
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            1,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            1,
+            1
+          ],
+          "observations": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            1,
+            2
+          ],
+          "observations": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            2,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            2,
+            1
+          ],
+          "observations": [
+            0,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            2,
+            2
+          ],
+          "observations": [
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            0,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            0,
+            1
+          ],
+          "observations": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            0,
+            2
+          ],
+          "observations": [
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            1,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            1,
+            1
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            1,
+            2
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            2,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            2,
+            1
+          ],
+          "observations": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            2,
+            2
+          ],
+          "observations": [
+            1,
+            2,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            0,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            0,
+            1
+          ],
+          "observations": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            0,
+            2
+          ],
+          "observations": [
+            2,
+            0,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            1,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            1,
+            1
+          ],
+          "observations": [
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            1,
+            2
+          ],
+          "observations": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            2,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            2,
+            1
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            2,
+            2
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            0,
+            1
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            0,
+            2
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            1,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            1,
+            1
+          ],
+          "observations": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            1,
+            2
+          ],
+          "observations": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            2,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            2,
+            1
+          ],
+          "observations": [
+            0,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            2,
+            2
+          ],
+          "observations": [
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            0,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            0,
+            1
+          ],
+          "observations": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            0,
+            2
+          ],
+          "observations": [
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            1,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            1,
+            1
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            1,
+            2
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            2,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            2,
+            1
+          ],
+          "observations": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            2,
+            2
+          ],
+          "observations": [
+            1,
+            2,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            0,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            0,
+            1
+          ],
+          "observations": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            0,
+            2
+          ],
+          "observations": [
+            2,
+            0,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            1,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            1,
+            1
+          ],
+          "observations": [
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            1,
+            2
+          ],
+          "observations": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            2,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            2,
+            1
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            2,
+            2
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        }
+      ],
+      "stage": "consumer",
+      "status": "native-executed",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "linux-x86_64"
+      },
+      "target": "linux-x86_64",
+      "variant": "positive",
+      "verification_status": "unchecked"
+    },
+    {
+      "code": "BuildFailed",
+      "message": "/workspace/.llmlang-tools/cargo/bin/rustc: warning: unused imports: `llmlang_allocate_bytes`, `llmlang_allocate_values_or_abort`, `llmlang_allocate_values`, `llmlang_allocation_bytes_mut`, `llmlang_allocation_capacity`, `llmlang_allocation_into_utf8`, `llmlang_allocation_len`, `llmlang_allocation_pop`, `llmlang_allocation_prefix`, `llmlang_allocation_push`, `llmlang_allocation_reserve`, `llmlang_text_bytes`, `llmlang_text_encode_scalar`, and `llmlang_text_take_bytes`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:724:5\n    |\n724 |     llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocate_values_or_abort,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n725 |     llmlang_allocation_bytes_mut,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n726 |     llmlang_allocation_capacity, llmlang_allocation_into_utf8, llmlang_allocation_into_values,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n727 |     llmlang_allocation_len, llmlang_allocation_pop,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n728 |     llmlang_allocation_prefix, llmlang_allocation_push, llmlang_allocation_reserve,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n729 |     llmlang_text_bytes, llmlang_text_encode_scalar, llmlang_text_take_bytes,\n    |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(unused_imports)]` on by default\n\nwarning: unused import: `super :: *`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:490\n    |\n745 | ...2aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25c...\n    |                                                                  ^^^^^^^^^^\n\nwarning: unused variable: `mode`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:2181\n    |\n745 | ...13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let view = & __llmlang_self . cel...\n    |                                   ^^^^ help: if this is intentional, prefix it with an underscore: `_mode`\n    |\n    = note: `#[warn(unused_variables)]` on by default\n\nerror[E0594]: cannot assign to `*view`, which is behind a `&` reference\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:2288\n    |\n745 | ...llmlang_self . cell ; * view = replacement ; __llmlang_self . middle = __llmlang_self . cell ; __llmlang_self . last = __llmlang_self ...\n    |                          ^^^^^^^^^^^^^^^^^^^^ `view` is a `&` reference, so the data it refers to cannot be written\n    |\nhelp: consider changing this to be a mutable reference\n    |\n745 | pub use llmlang_record_owner_0 :: Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde ; pub use llmlang_record_owner_0 :: llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2 ; pub use llmlang_record_owner_0 :: llmlang_source_511e1606c7072bb1197b24e1d7cc55233ad5cc401fd4b06dc59cf10743b20918 ; pub use llmlang_record_owner_0 :: llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { pub cell : i64 , pub first : i64 , pub middle : i64 , pub last : i64 , } const _ : () = { assert ! (core :: mem :: size_of :: < Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde > () == 32) ; assert ! (core :: mem :: align_of :: < Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde > () == 8) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , cell) == 0) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , first) == 8) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , middle) == 16) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , last) == 24) ; } ; pub fn llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2 (__llmlang_self : & mut Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; if mode != 0i64 { __llmlang_self . cell = replacement ; } __llmlang_self . middle = __llmlang_self . cell ; if mode == 2i64 { __llmlang_self . cell = __llmlang_self . first ; } __llmlang_self . last = __llmlang_self . cell ; __llmlang_self . cell } pub fn llmlang_source_511e1606c7072bb1197b24e1d7cc55233ad5cc401fd4b06dc59cf10743b20918 (__llmlang_self : & mut Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let view = &mut  __llmlang_self . cell ; * view = replacement ; __llmlang_self . middle = __llmlang_self . cell ; __llmlang_self . last = __llmlang_self . cell ; __llmlang_self . cell } pub fn llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4 (initial : i64) -> Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { cell : initial , first : 9i64 , middle : 9i64 , last : 9i64 } } }\n    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       +++\n\nerror: aborting due to 1 previous error; 3 warnings emitted\n\nFor more information about this error, try `rustc --explain E0594`.",
+      "optimization": 0,
+      "route": "native-executed",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "5cf6f07c03f0e08ea4eb7bcf29d7835f42efd2173ae6c7ae7893b8ac372ed21f",
+        "target": "linux-x86_64"
+      },
+      "target": "linux-x86_64",
+      "variant": "invalid_shared"
+    },
+    {
+      "code": "BuildFailed",
+      "message": "/workspace/.llmlang-tools/cargo/bin/rustc: warning: unused imports: `llmlang_allocate_bytes`, `llmlang_allocate_values_or_abort`, `llmlang_allocate_values`, `llmlang_allocation_bytes_mut`, `llmlang_allocation_capacity`, `llmlang_allocation_into_utf8`, `llmlang_allocation_len`, `llmlang_allocation_pop`, `llmlang_allocation_prefix`, `llmlang_allocation_push`, `llmlang_allocation_reserve`, `llmlang_text_bytes`, `llmlang_text_encode_scalar`, and `llmlang_text_take_bytes`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:724:5\n    |\n724 |     llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocate_values_or_abort,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n725 |     llmlang_allocation_bytes_mut,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n726 |     llmlang_allocation_capacity, llmlang_allocation_into_utf8, llmlang_allocation_into_values,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n727 |     llmlang_allocation_len, llmlang_allocation_pop,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n728 |     llmlang_allocation_prefix, llmlang_allocation_push, llmlang_allocation_reserve,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n729 |     llmlang_text_bytes, llmlang_text_encode_scalar, llmlang_text_take_bytes,\n    |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(unused_imports)]` on by default\n\nwarning: unused import: `super :: *`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:490\n    |\n745 | ...2aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25c...\n    |                                                                  ^^^^^^^^^^\n\nwarning: unused variable: `mode`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:1657\n    |\n745 | ...13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let first = & mut __llmlang_self ...\n    |                                   ^^^^ help: if this is intentional, prefix it with an underscore: `_mode`\n    |\n    = note: `#[warn(unused_variables)]` on by default\n\nerror[E0499]: cannot borrow `__llmlang_self.cell` as mutable more than once at a time\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:1782\n    |\n745 | ...st = & mut __llmlang_self . cell ; let second = & mut __llmlang_self . cell ; * second = replacement ; * first = replacement ; __llmla...\n    |         ---------------------------                ^^^^^^^^^^^^^^^^^^^^^^^^^^^                            --------------------- first borrow later used here\n    |         |                                          |\n    |         |                                          second mutable borrow occurs here\n    |         first mutable borrow occurs here\n\nerror: aborting due to 1 previous error; 3 warnings emitted\n\nFor more information about this error, try `rustc --explain E0499`.",
+      "optimization": 0,
+      "route": "native-executed",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "98983d6c15d374d8bb18102a481c07427b7722d795018650fff35cec4f53b7a7",
+        "target": "linux-x86_64"
+      },
+      "target": "linux-x86_64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "artifact": {
+        "bytes": 476002,
+        "members": [
+          "lib.rmeta",
+          "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o"
+        ],
+        "objects": [
+          {
+            "bytes": 64032,
+            "header": "7f454c4602010100000000000000000001003e00",
+            "name": "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o",
+            "type": "ELF64-X86_64"
+          }
+        ],
+        "sha256": "9f01ccb9378d897570612f8897e5f635f5ba72e760a14a674738239bc4810971"
+      },
+      "consumer_bytes": 3981856,
+      "consumer_sha256": "52c228906c775623621f1a6dbbc4c96a8577fe683b187188453ee0ed20c1dab0",
+      "consumer_source_sha256": "5f6edde1ebd3b2b70364d5e932a4a4c1b2c65bf146382f5e7bc1989301ba32db",
+      "exports": {
+        "rt13_alias_portability.aliased": "llmlang_source_8b92c05893805c68be2913c10382831b1011f154a5658c4dd0b9fff45b2f39bc",
+        "rt13_alias_portability.direct": "llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2",
+        "rt13_alias_portability.make": "llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4"
+      },
+      "optimization": 3,
+      "route": "native-executed",
+      "rows": [
+        {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            0,
+            1
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            0,
+            2
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            1,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            1,
+            1
+          ],
+          "observations": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            1,
+            2
+          ],
+          "observations": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            2,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            2,
+            1
+          ],
+          "observations": [
+            0,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            2,
+            2
+          ],
+          "observations": [
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            0,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            0,
+            1
+          ],
+          "observations": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            0,
+            2
+          ],
+          "observations": [
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            1,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            1,
+            1
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            1,
+            2
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            2,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            2,
+            1
+          ],
+          "observations": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            1,
+            2,
+            2
+          ],
+          "observations": [
+            1,
+            2,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            0,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            0,
+            1
+          ],
+          "observations": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            0,
+            2
+          ],
+          "observations": [
+            2,
+            0,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            1,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            1,
+            1
+          ],
+          "observations": [
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            1,
+            2
+          ],
+          "observations": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            2,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            2,
+            1
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            2,
+            2,
+            2
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "direct"
+        },
+        {
+          "input": [
+            0,
+            0,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            0,
+            1
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            0,
+            2
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            1,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            1,
+            1
+          ],
+          "observations": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            1,
+            2
+          ],
+          "observations": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            2,
+            0
+          ],
+          "observations": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            2,
+            1
+          ],
+          "observations": [
+            0,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            0,
+            2,
+            2
+          ],
+          "observations": [
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            0,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            0,
+            1
+          ],
+          "observations": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            0,
+            2
+          ],
+          "observations": [
+            1,
+            0,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            1,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            1,
+            1
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            1,
+            2
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            2,
+            0
+          ],
+          "observations": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            2,
+            1
+          ],
+          "observations": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            1,
+            2,
+            2
+          ],
+          "observations": [
+            1,
+            2,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            0,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            0,
+            1
+          ],
+          "observations": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            0,
+            2
+          ],
+          "observations": [
+            2,
+            0,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            1,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            1,
+            1
+          ],
+          "observations": [
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            1,
+            2
+          ],
+          "observations": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            2,
+            0
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            2,
+            1
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        },
+        {
+          "input": [
+            2,
+            2,
+            2
+          ],
+          "observations": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "route": "aliased"
+        }
+      ],
+      "stage": "consumer",
+      "status": "native-executed",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "linux-x86_64"
+      },
+      "target": "linux-x86_64",
+      "variant": "positive",
+      "verification_status": "unchecked"
+    },
+    {
+      "code": "BuildFailed",
+      "message": "/workspace/.llmlang-tools/cargo/bin/rustc: warning: unused imports: `llmlang_allocate_bytes`, `llmlang_allocate_values_or_abort`, `llmlang_allocate_values`, `llmlang_allocation_bytes_mut`, `llmlang_allocation_capacity`, `llmlang_allocation_into_utf8`, `llmlang_allocation_len`, `llmlang_allocation_pop`, `llmlang_allocation_prefix`, `llmlang_allocation_push`, `llmlang_allocation_reserve`, `llmlang_text_bytes`, `llmlang_text_encode_scalar`, and `llmlang_text_take_bytes`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:724:5\n    |\n724 |     llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocate_values_or_abort,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n725 |     llmlang_allocation_bytes_mut,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n726 |     llmlang_allocation_capacity, llmlang_allocation_into_utf8, llmlang_allocation_into_values,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n727 |     llmlang_allocation_len, llmlang_allocation_pop,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n728 |     llmlang_allocation_prefix, llmlang_allocation_push, llmlang_allocation_reserve,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n729 |     llmlang_text_bytes, llmlang_text_encode_scalar, llmlang_text_take_bytes,\n    |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(unused_imports)]` on by default\n\nwarning: unused import: `super :: *`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:490\n    |\n745 | ...2aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25c...\n    |                                                                  ^^^^^^^^^^\n\nwarning: unused variable: `mode`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:2181\n    |\n745 | ...13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let view = & __llmlang_self . cel...\n    |                                   ^^^^ help: if this is intentional, prefix it with an underscore: `_mode`\n    |\n    = note: `#[warn(unused_variables)]` on by default\n\nerror[E0594]: cannot assign to `*view`, which is behind a `&` reference\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:2288\n    |\n745 | ...llmlang_self . cell ; * view = replacement ; __llmlang_self . middle = __llmlang_self . cell ; __llmlang_self . last = __llmlang_self ...\n    |                          ^^^^^^^^^^^^^^^^^^^^ `view` is a `&` reference, so the data it refers to cannot be written\n    |\nhelp: consider changing this to be a mutable reference\n    |\n745 | pub use llmlang_record_owner_0 :: Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde ; pub use llmlang_record_owner_0 :: llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2 ; pub use llmlang_record_owner_0 :: llmlang_source_511e1606c7072bb1197b24e1d7cc55233ad5cc401fd4b06dc59cf10743b20918 ; pub use llmlang_record_owner_0 :: llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { pub cell : i64 , pub first : i64 , pub middle : i64 , pub last : i64 , } const _ : () = { assert ! (core :: mem :: size_of :: < Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde > () == 32) ; assert ! (core :: mem :: align_of :: < Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde > () == 8) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , cell) == 0) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , first) == 8) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , middle) == 16) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , last) == 24) ; } ; pub fn llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2 (__llmlang_self : & mut Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; if mode != 0i64 { __llmlang_self . cell = replacement ; } __llmlang_self . middle = __llmlang_self . cell ; if mode == 2i64 { __llmlang_self . cell = __llmlang_self . first ; } __llmlang_self . last = __llmlang_self . cell ; __llmlang_self . cell } pub fn llmlang_source_511e1606c7072bb1197b24e1d7cc55233ad5cc401fd4b06dc59cf10743b20918 (__llmlang_self : & mut Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let view = &mut  __llmlang_self . cell ; * view = replacement ; __llmlang_self . middle = __llmlang_self . cell ; __llmlang_self . last = __llmlang_self . cell ; __llmlang_self . cell } pub fn llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4 (initial : i64) -> Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { cell : initial , first : 9i64 , middle : 9i64 , last : 9i64 } } }\n    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       +++\n\nerror: aborting due to 1 previous error; 3 warnings emitted\n\nFor more information about this error, try `rustc --explain E0594`.",
+      "optimization": 3,
+      "route": "native-executed",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "5cf6f07c03f0e08ea4eb7bcf29d7835f42efd2173ae6c7ae7893b8ac372ed21f",
+        "target": "linux-x86_64"
+      },
+      "target": "linux-x86_64",
+      "variant": "invalid_shared"
+    },
+    {
+      "code": "BuildFailed",
+      "message": "/workspace/.llmlang-tools/cargo/bin/rustc: warning: unused imports: `llmlang_allocate_bytes`, `llmlang_allocate_values_or_abort`, `llmlang_allocate_values`, `llmlang_allocation_bytes_mut`, `llmlang_allocation_capacity`, `llmlang_allocation_into_utf8`, `llmlang_allocation_len`, `llmlang_allocation_pop`, `llmlang_allocation_prefix`, `llmlang_allocation_push`, `llmlang_allocation_reserve`, `llmlang_text_bytes`, `llmlang_text_encode_scalar`, and `llmlang_text_take_bytes`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:724:5\n    |\n724 |     llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocate_values_or_abort,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n725 |     llmlang_allocation_bytes_mut,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n726 |     llmlang_allocation_capacity, llmlang_allocation_into_utf8, llmlang_allocation_into_values,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n727 |     llmlang_allocation_len, llmlang_allocation_pop,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n728 |     llmlang_allocation_prefix, llmlang_allocation_push, llmlang_allocation_reserve,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n729 |     llmlang_text_bytes, llmlang_text_encode_scalar, llmlang_text_take_bytes,\n    |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(unused_imports)]` on by default\n\nwarning: unused import: `super :: *`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:490\n    |\n745 | ...2aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25c...\n    |                                                                  ^^^^^^^^^^\n\nwarning: unused variable: `mode`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:1657\n    |\n745 | ...13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let first = & mut __llmlang_self ...\n    |                                   ^^^^ help: if this is intentional, prefix it with an underscore: `_mode`\n    |\n    = note: `#[warn(unused_variables)]` on by default\n\nerror[E0499]: cannot borrow `__llmlang_self.cell` as mutable more than once at a time\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:745:1782\n    |\n745 | ...st = & mut __llmlang_self . cell ; let second = & mut __llmlang_self . cell ; * second = replacement ; * first = replacement ; __llmla...\n    |         ---------------------------                ^^^^^^^^^^^^^^^^^^^^^^^^^^^                            --------------------- first borrow later used here\n    |         |                                          |\n    |         |                                          second mutable borrow occurs here\n    |         first mutable borrow occurs here\n\nerror: aborting due to 1 previous error; 3 warnings emitted\n\nFor more information about this error, try `rustc --explain E0499`.",
+      "optimization": 3,
+      "route": "native-executed",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "98983d6c15d374d8bb18102a481c07427b7722d795018650fff35cec4f53b7a7",
+        "target": "linux-x86_64"
+      },
+      "target": "linux-x86_64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "artifact": {
+        "bytes": 189496,
+        "members": [
+          "__.SYMDEF",
+          "lib.rmeta",
+          "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o"
+        ],
+        "objects": [
+          {
+            "bytes": 106672,
+            "header": "cffaedfe0c000001000000000100000004000000",
+            "name": "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o",
+            "type": "Mach-O64-ARM64"
+          }
+        ],
+        "sha256": "e3f6a8ead930faaf755c54483f673f06d14280c5a3f07d1e32b06fc71151468e"
+      },
+      "exports": {
+        "rt13_alias_portability.aliased": "llmlang_source_8b92c05893805c68be2913c10382831b1011f154a5658c4dd0b9fff45b2f39bc",
+        "rt13_alias_portability.direct": "llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2",
+        "rt13_alias_portability.make": "llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4"
+      },
+      "optimization": 0,
+      "route": "emit-only",
+      "stage": "artifact",
+      "status": "emit-only",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "macos-aarch64"
+      },
+      "target": "macos-aarch64",
+      "variant": "positive",
+      "verification_status": "unchecked"
+    },
+    {
+      "code": "BuildFailed",
+      "message": "/workspace/.llmlang-tools/cargo/bin/rustc: warning: unused imports: `llmlang_allocate_bytes`, `llmlang_allocate_values_or_abort`, `llmlang_allocate_values`, `llmlang_allocation_bytes_mut`, `llmlang_allocation_capacity`, `llmlang_allocation_into_utf8`, `llmlang_allocation_len`, `llmlang_allocation_pop`, `llmlang_allocation_prefix`, `llmlang_allocation_push`, `llmlang_allocation_reserve`, `llmlang_text_bytes`, `llmlang_text_encode_scalar`, and `llmlang_text_take_bytes`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:445:5\n    |\n445 |     llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocate_values_or_abort,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n446 |     llmlang_allocation_bytes_mut,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n447 |     llmlang_allocation_capacity, llmlang_allocation_into_utf8, llmlang_allocation_into_values,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n448 |     llmlang_allocation_len, llmlang_allocation_pop,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n449 |     llmlang_allocation_prefix, llmlang_allocation_push, llmlang_allocation_reserve,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n450 |     llmlang_text_bytes, llmlang_text_encode_scalar, llmlang_text_take_bytes,\n    |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(unused_imports)]` on by default\n\nwarning: unused import: `super :: *`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:490\n    |\n466 | ...2aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25c...\n    |                                                                  ^^^^^^^^^^\n\nwarning: unused variable: `mode`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:2181\n    |\n466 | ...13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let view = & __llmlang_self . cel...\n    |                                   ^^^^ help: if this is intentional, prefix it with an underscore: `_mode`\n    |\n    = note: `#[warn(unused_variables)]` on by default\n\nerror[E0594]: cannot assign to `*view`, which is behind a `&` reference\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:2288\n    |\n466 | ...llmlang_self . cell ; * view = replacement ; __llmlang_self . middle = __llmlang_self . cell ; __llmlang_self . last = __llmlang_self ...\n    |                          ^^^^^^^^^^^^^^^^^^^^ `view` is a `&` reference, so the data it refers to cannot be written\n    |\nhelp: consider changing this to be a mutable reference\n    |\n466 | pub use llmlang_record_owner_0 :: Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde ; pub use llmlang_record_owner_0 :: llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2 ; pub use llmlang_record_owner_0 :: llmlang_source_511e1606c7072bb1197b24e1d7cc55233ad5cc401fd4b06dc59cf10743b20918 ; pub use llmlang_record_owner_0 :: llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { pub cell : i64 , pub first : i64 , pub middle : i64 , pub last : i64 , } const _ : () = { assert ! (core :: mem :: size_of :: < Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde > () == 32) ; assert ! (core :: mem :: align_of :: < Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde > () == 8) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , cell) == 0) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , first) == 8) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , middle) == 16) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , last) == 24) ; } ; pub fn llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2 (__llmlang_self : & mut Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; if mode != 0i64 { __llmlang_self . cell = replacement ; } __llmlang_self . middle = __llmlang_self . cell ; if mode == 2i64 { __llmlang_self . cell = __llmlang_self . first ; } __llmlang_self . last = __llmlang_self . cell ; __llmlang_self . cell } pub fn llmlang_source_511e1606c7072bb1197b24e1d7cc55233ad5cc401fd4b06dc59cf10743b20918 (__llmlang_self : & mut Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let view = &mut  __llmlang_self . cell ; * view = replacement ; __llmlang_self . middle = __llmlang_self . cell ; __llmlang_self . last = __llmlang_self . cell ; __llmlang_self . cell } pub fn llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4 (initial : i64) -> Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { cell : initial , first : 9i64 , middle : 9i64 , last : 9i64 } } }\n    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       +++\n\nerror: aborting due to 1 previous error; 3 warnings emitted\n\nFor more information about this error, try `rustc --explain E0594`.",
+      "optimization": 0,
+      "route": "emit-only",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "5cf6f07c03f0e08ea4eb7bcf29d7835f42efd2173ae6c7ae7893b8ac372ed21f",
+        "target": "macos-aarch64"
+      },
+      "target": "macos-aarch64",
+      "variant": "invalid_shared"
+    },
+    {
+      "code": "BuildFailed",
+      "message": "/workspace/.llmlang-tools/cargo/bin/rustc: warning: unused imports: `llmlang_allocate_bytes`, `llmlang_allocate_values_or_abort`, `llmlang_allocate_values`, `llmlang_allocation_bytes_mut`, `llmlang_allocation_capacity`, `llmlang_allocation_into_utf8`, `llmlang_allocation_len`, `llmlang_allocation_pop`, `llmlang_allocation_prefix`, `llmlang_allocation_push`, `llmlang_allocation_reserve`, `llmlang_text_bytes`, `llmlang_text_encode_scalar`, and `llmlang_text_take_bytes`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:445:5\n    |\n445 |     llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocate_values_or_abort,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n446 |     llmlang_allocation_bytes_mut,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n447 |     llmlang_allocation_capacity, llmlang_allocation_into_utf8, llmlang_allocation_into_values,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n448 |     llmlang_allocation_len, llmlang_allocation_pop,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n449 |     llmlang_allocation_prefix, llmlang_allocation_push, llmlang_allocation_reserve,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n450 |     llmlang_text_bytes, llmlang_text_encode_scalar, llmlang_text_take_bytes,\n    |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(unused_imports)]` on by default\n\nwarning: unused import: `super :: *`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:490\n    |\n466 | ...2aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25c...\n    |                                                                  ^^^^^^^^^^\n\nwarning: unused variable: `mode`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:1657\n    |\n466 | ...13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let first = & mut __llmlang_self ...\n    |                                   ^^^^ help: if this is intentional, prefix it with an underscore: `_mode`\n    |\n    = note: `#[warn(unused_variables)]` on by default\n\nerror[E0499]: cannot borrow `__llmlang_self.cell` as mutable more than once at a time\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:1782\n    |\n466 | ...st = & mut __llmlang_self . cell ; let second = & mut __llmlang_self . cell ; * second = replacement ; * first = replacement ; __llmla...\n    |         ---------------------------                ^^^^^^^^^^^^^^^^^^^^^^^^^^^                            --------------------- first borrow later used here\n    |         |                                          |\n    |         |                                          second mutable borrow occurs here\n    |         first mutable borrow occurs here\n\nerror: aborting due to 1 previous error; 3 warnings emitted\n\nFor more information about this error, try `rustc --explain E0499`.",
+      "optimization": 0,
+      "route": "emit-only",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "98983d6c15d374d8bb18102a481c07427b7722d795018650fff35cec4f53b7a7",
+        "target": "macos-aarch64"
+      },
+      "target": "macos-aarch64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "artifact": {
+        "bytes": 137696,
+        "members": [
+          "__.SYMDEF",
+          "lib.rmeta",
+          "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o"
+        ],
+        "objects": [
+          {
+            "bytes": 52024,
+            "header": "cffaedfe0c000001000000000100000005000000",
+            "name": "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o",
+            "type": "Mach-O64-ARM64"
+          }
+        ],
+        "sha256": "edaa04bbf4e02235583af42d05b67fe543e5f17e704ca4e881f55e5ecdea2830"
+      },
+      "exports": {
+        "rt13_alias_portability.aliased": "llmlang_source_8b92c05893805c68be2913c10382831b1011f154a5658c4dd0b9fff45b2f39bc",
+        "rt13_alias_portability.direct": "llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2",
+        "rt13_alias_portability.make": "llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4"
+      },
+      "optimization": 3,
+      "route": "emit-only",
+      "stage": "artifact",
+      "status": "emit-only",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "macos-aarch64"
+      },
+      "target": "macos-aarch64",
+      "variant": "positive",
+      "verification_status": "unchecked"
+    },
+    {
+      "code": "BuildFailed",
+      "message": "/workspace/.llmlang-tools/cargo/bin/rustc: warning: unused imports: `llmlang_allocate_bytes`, `llmlang_allocate_values_or_abort`, `llmlang_allocate_values`, `llmlang_allocation_bytes_mut`, `llmlang_allocation_capacity`, `llmlang_allocation_into_utf8`, `llmlang_allocation_len`, `llmlang_allocation_pop`, `llmlang_allocation_prefix`, `llmlang_allocation_push`, `llmlang_allocation_reserve`, `llmlang_text_bytes`, `llmlang_text_encode_scalar`, and `llmlang_text_take_bytes`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:445:5\n    |\n445 |     llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocate_values_or_abort,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n446 |     llmlang_allocation_bytes_mut,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n447 |     llmlang_allocation_capacity, llmlang_allocation_into_utf8, llmlang_allocation_into_values,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n448 |     llmlang_allocation_len, llmlang_allocation_pop,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n449 |     llmlang_allocation_prefix, llmlang_allocation_push, llmlang_allocation_reserve,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n450 |     llmlang_text_bytes, llmlang_text_encode_scalar, llmlang_text_take_bytes,\n    |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(unused_imports)]` on by default\n\nwarning: unused import: `super :: *`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:490\n    |\n466 | ...2aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25c...\n    |                                                                  ^^^^^^^^^^\n\nwarning: unused variable: `mode`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:2181\n    |\n466 | ...13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let view = & __llmlang_self . cel...\n    |                                   ^^^^ help: if this is intentional, prefix it with an underscore: `_mode`\n    |\n    = note: `#[warn(unused_variables)]` on by default\n\nerror[E0594]: cannot assign to `*view`, which is behind a `&` reference\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:2288\n    |\n466 | ...llmlang_self . cell ; * view = replacement ; __llmlang_self . middle = __llmlang_self . cell ; __llmlang_self . last = __llmlang_self ...\n    |                          ^^^^^^^^^^^^^^^^^^^^ `view` is a `&` reference, so the data it refers to cannot be written\n    |\nhelp: consider changing this to be a mutable reference\n    |\n466 | pub use llmlang_record_owner_0 :: Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde ; pub use llmlang_record_owner_0 :: llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2 ; pub use llmlang_record_owner_0 :: llmlang_source_511e1606c7072bb1197b24e1d7cc55233ad5cc401fd4b06dc59cf10743b20918 ; pub use llmlang_record_owner_0 :: llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { pub cell : i64 , pub first : i64 , pub middle : i64 , pub last : i64 , } const _ : () = { assert ! (core :: mem :: size_of :: < Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde > () == 32) ; assert ! (core :: mem :: align_of :: < Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde > () == 8) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , cell) == 0) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , first) == 8) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , middle) == 16) ; assert ! (core :: mem :: offset_of ! (Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , last) == 24) ; } ; pub fn llmlang_source_3344c29d5a59ca2905fa64279a6e83303862c6641c1ec242ff4f74cd052708c2 (__llmlang_self : & mut Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; if mode != 0i64 { __llmlang_self . cell = replacement ; } __llmlang_self . middle = __llmlang_self . cell ; if mode == 2i64 { __llmlang_self . cell = __llmlang_self . first ; } __llmlang_self . last = __llmlang_self . cell ; __llmlang_self . cell } pub fn llmlang_source_511e1606c7072bb1197b24e1d7cc55233ad5cc401fd4b06dc59cf10743b20918 (__llmlang_self : & mut Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let view = &mut  __llmlang_self . cell ; * view = replacement ; __llmlang_self . middle = __llmlang_self . cell ; __llmlang_self . last = __llmlang_self . cell ; __llmlang_self . cell } pub fn llmlang_source_dcf725853b8867d1fab82188ac6dd9ac4814a42aa3810aa97d927fbede024fe4 (initial : i64) -> Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { Record_6219f91f7f38488df41b9362d25cb5f2651e59011a7c593cd05bd17c13990cde { cell : initial , first : 9i64 , middle : 9i64 , last : 9i64 } } }\n    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       +++\n\nerror: aborting due to 1 previous error; 3 warnings emitted\n\nFor more information about this error, try `rustc --explain E0594`.",
+      "optimization": 3,
+      "route": "emit-only",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "5cf6f07c03f0e08ea4eb7bcf29d7835f42efd2173ae6c7ae7893b8ac372ed21f",
+        "target": "macos-aarch64"
+      },
+      "target": "macos-aarch64",
+      "variant": "invalid_shared"
+    },
+    {
+      "code": "BuildFailed",
+      "message": "/workspace/.llmlang-tools/cargo/bin/rustc: warning: unused imports: `llmlang_allocate_bytes`, `llmlang_allocate_values_or_abort`, `llmlang_allocate_values`, `llmlang_allocation_bytes_mut`, `llmlang_allocation_capacity`, `llmlang_allocation_into_utf8`, `llmlang_allocation_len`, `llmlang_allocation_pop`, `llmlang_allocation_prefix`, `llmlang_allocation_push`, `llmlang_allocation_reserve`, `llmlang_text_bytes`, `llmlang_text_encode_scalar`, and `llmlang_text_take_bytes`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:445:5\n    |\n445 |     llmlang_allocate_bytes, llmlang_allocate_values, llmlang_allocate_values_or_abort,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n446 |     llmlang_allocation_bytes_mut,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n447 |     llmlang_allocation_capacity, llmlang_allocation_into_utf8, llmlang_allocation_into_values,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n448 |     llmlang_allocation_len, llmlang_allocation_pop,\n    |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^\n449 |     llmlang_allocation_prefix, llmlang_allocation_push, llmlang_allocation_reserve,\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^\n450 |     llmlang_text_bytes, llmlang_text_encode_scalar, llmlang_text_take_bytes,\n    |     ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^\n    |\n    = note: `#[warn(unused_imports)]` on by default\n\nwarning: unused import: `super :: *`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:490\n    |\n466 | ...2aa3810aa97d927fbede024fe4 ; mod llmlang_record_owner_0 { use super :: * ; # [repr (C)] pub struct Record_6219f91f7f38488df41b9362d25c...\n    |                                                                  ^^^^^^^^^^\n\nwarning: unused variable: `mode`\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:1657\n    |\n466 | ...13990cde , replacement : i64 , mode : i64) -> i64 { __llmlang_self . first = __llmlang_self . cell ; let first = & mut __llmlang_self ...\n    |                                   ^^^^ help: if this is intentional, prefix it with an underscore: `_mode`\n    |\n    = note: `#[warn(unused_variables)]` on by default\n\nerror[E0499]: cannot borrow `__llmlang_self.cell` as mutable more than once at a time\n   --> /workspace/scratch/rt13-alias-exp.5VbB61/<emission>/package.rs:466:1782\n    |\n466 | ...st = & mut __llmlang_self . cell ; let second = & mut __llmlang_self . cell ; * second = replacement ; * first = replacement ; __llmla...\n    |         ---------------------------                ^^^^^^^^^^^^^^^^^^^^^^^^^^^                            --------------------- first borrow later used here\n    |         |                                          |\n    |         |                                          second mutable borrow occurs here\n    |         first mutable borrow occurs here\n\nerror: aborting due to 1 previous error; 3 warnings emitted\n\nFor more information about this error, try `rustc --explain E0499`.",
+      "optimization": 3,
+      "route": "emit-only",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "98983d6c15d374d8bb18102a481c07427b7722d795018650fff35cec4f53b7a7",
+        "target": "macos-aarch64"
+      },
+      "target": "macos-aarch64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "linux-aarch64"
+      },
+      "target": "linux-aarch64",
+      "variant": "positive"
+    },
+    {
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "target": "linux-aarch64"
+      },
+      "target": "linux-aarch64",
+      "variant": "invalid_shared"
+    },
+    {
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "target": "linux-aarch64"
+      },
+      "target": "linux-aarch64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "linux-aarch64"
+      },
+      "target": "linux-aarch64",
+      "variant": "positive"
+    },
+    {
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "target": "linux-aarch64"
+      },
+      "target": "linux-aarch64",
+      "variant": "invalid_shared"
+    },
+    {
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "target": "linux-aarch64"
+      },
+      "target": "linux-aarch64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "linux-riscv64"
+      },
+      "target": "linux-riscv64",
+      "variant": "positive"
+    },
+    {
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "target": "linux-riscv64"
+      },
+      "target": "linux-riscv64",
+      "variant": "invalid_shared"
+    },
+    {
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "target": "linux-riscv64"
+      },
+      "target": "linux-riscv64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "linux-riscv64"
+      },
+      "target": "linux-riscv64",
+      "variant": "positive"
+    },
+    {
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "target": "linux-riscv64"
+      },
+      "target": "linux-riscv64",
+      "variant": "invalid_shared"
+    },
+    {
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "target": "linux-riscv64"
+      },
+      "target": "linux-riscv64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "wasm32-wasi"
+      },
+      "target": "wasm32-wasi",
+      "variant": "positive"
+    },
+    {
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "target": "wasm32-wasi"
+      },
+      "target": "wasm32-wasi",
+      "variant": "invalid_shared"
+    },
+    {
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "target": "wasm32-wasi"
+      },
+      "target": "wasm32-wasi",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "wasm32-wasi"
+      },
+      "target": "wasm32-wasi",
+      "variant": "positive"
+    },
+    {
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "target": "wasm32-wasi"
+      },
+      "target": "wasm32-wasi",
+      "variant": "invalid_shared"
+    },
+    {
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "target": "wasm32-wasi"
+      },
+      "target": "wasm32-wasi",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "windows-x86_64"
+      },
+      "target": "windows-x86_64",
+      "variant": "positive"
+    },
+    {
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "target": "windows-x86_64"
+      },
+      "target": "windows-x86_64",
+      "variant": "invalid_shared"
+    },
+    {
+      "optimization": 0,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "target": "windows-x86_64"
+      },
+      "target": "windows-x86_64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "build",
+      "status": "build-refused",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "38143ee20155eb2f3c03ac1ac9642268522443ad01cd867e14a8e50a96b49cf6",
+        "target": "windows-x86_64"
+      },
+      "target": "windows-x86_64",
+      "variant": "positive"
+    },
+    {
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "target": "windows-x86_64"
+      },
+      "target": "windows-x86_64",
+      "variant": "invalid_shared"
+    },
+    {
+      "optimization": 3,
+      "route": "unsupported-target",
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "stock_request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "target": "windows-x86_64"
+      },
+      "target": "windows-x86_64",
+      "variant": "invalid_overlap"
+    }
+  ],
+  "rust_target_libcores": {
+    "aarch64-apple-darwin": [
+      {
+        "name": "libcore-9ba39e499d30418c.rlib",
+        "sha256": "a7752f6b49bde002314dbfb3fc9814fcca8367642545b789d2ce8e54c3bf0635"
+      }
+    ],
+    "x86_64-unknown-linux-gnu": [
+      {
+        "name": "libcore-919178916a309d3e.rlib",
+        "sha256": "3917ae1f0e97125cbc0a0091a19a2ee3a5f3cdd9c056b74367e39f90b7e76cf3"
+      }
+    ]
+  },
+  "rustc": [
+    "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "binary: rustc",
+    "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+    "commit-date: 2025-03-15",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.85.1",
+    "LLVM version: 19.1.7"
+  ],
+  "server_sha256": "13ffbd39304fa75ae7149660ab92d8e2f3e6a4f74c6c5055ed41d16a43363ef0"
+}

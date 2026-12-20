@@ -41,7 +41,15 @@ def validate_pins():
     baseline = PROTOCOL["baseline"]
     for name, oid in PROTOCOL["pins"].items():
         assert quote_git("rev-parse", f"{baseline}:{name}") == oid, name
-        assert not quote_git("diff", "--name-only", baseline, "--", name), name
+        report = "research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md"
+        if name == report:
+            archived = command(["git", "-C", str(ROOT), "show", f"{baseline}:{name}"])
+            current = (ROOT / name).read_bytes()
+            assert current == archived or current.startswith(
+                archived + b"\n## Stock alias and ordered-effect portability slice\n"
+            ), name
+        else:
+            assert not quote_git("diff", "--name-only", baseline, "--", name), name
 
 
 def invoke(client, name, request):

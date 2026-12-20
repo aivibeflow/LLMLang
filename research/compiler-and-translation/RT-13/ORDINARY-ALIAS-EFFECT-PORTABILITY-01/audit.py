@@ -96,7 +96,7 @@ def classify(data):
         need(row["stock_request"] == request, "wrong stock build request")
         if status in {"native-executed", "emit-only", "invalid-source-emitted"}:
             objects = row["artifact"]["objects"]
-            need(objects and variant == "positive" or bool(objects) and status == "invalid-source-emitted",
+            need(bool(objects) and (variant == "positive" or status == "invalid-source-emitted"),
                  "improper artifact scope")
             need(row["verification_status"] == "unchecked", "unexpected native verification label")
             for member in objects:
@@ -113,6 +113,13 @@ def classify(data):
         if status == "build-refused":
             need(bool(row["message"]), "missing refusal diagnostic")
             outcome["code"] = row["code"]
+            if profile["expected"] == "unsupported-target":
+                need(row["code"] == "UnsupportedProfile", "wrong selector refusal")
+            if profile["expected"] != "unsupported-target" and variant != "positive":
+                expected_error = {"invalid_shared": "E0594", "invalid_overlap": "E0499"}[variant]
+                errors = re.findall(r"^error\[(E[0-9]+)\]:", row["message"], re.MULTILINE)
+                need(row["code"] == "BuildFailed" and errors == [expected_error], "wrong borrow refusal")
+                outcome["rustc_error"] = expected_error
         if status == "selector-control-uses-positive":
             need(variant != "positive" and profile["expected"] == "unsupported-target", "bad selector control scope")
         counts[status] += 1
@@ -145,6 +152,8 @@ def main():
     args = parser.parse_args()
     first, second = (json.loads(path.read_bytes()) for path in (args.seed37, args.seed91))
     result = classify(first)
+    for key in ("experiment", "host", "server_sha256", "rustc", "rust_target_libcores", "authoring"):
+        need(first[key] == second[key], f"seed source or environment divergence: {key}")
     need(result == classify(second), "seed outcome divergence")
     for left, right in zip(first["matrix"], second["matrix"], strict=True):
         need(left.get("rows") == right.get("rows") and left.get("message") == right.get("message"),
