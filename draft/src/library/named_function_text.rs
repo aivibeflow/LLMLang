@@ -44,6 +44,7 @@ mod source_rewrite;
 mod link_join;
 mod link_validator;
 mod row_projector;
+mod scoped_command_projector;
 mod guard_projector;
 mod framing_decimal;
 mod literal_choice;
@@ -154,6 +155,7 @@ enum Form {
     CommandLeaf,
     CommandFull,
     CommandCombined,
+    CommandScopedProjector,
     GuardDispatch,
     BoundedLiteral,
     VectorExtend,
@@ -232,6 +234,7 @@ impl Form {
             Self::CommandLeaf => command_rewrite::LEAF,
             Self::CommandFull => command_dispatch::FULL,
             Self::CommandCombined => command_dispatch::COMBINED,
+            Self::CommandScopedProjector => scoped_command_projector::SOURCE,
             Self::GuardRewrite => guard_projector::REWRITE,
             Self::GuardDispatch => guard_projector::DISPATCH,
             Self::PrefixRewrite => r#"{
@@ -335,7 +338,7 @@ impl Form {
             let literal = &names["__bounded_literal"];
             return format!("{{\n    if {start} > {end} || {end} > slice::len({input}) || &{input}[{start}..{end}] != {literal} {{\n        return false;\n    }}\n    true\n}}");
         }
-        if matches!(self, Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined) {
+        if matches!(self, Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector) {
             return render_bindings(self.source().parse().expect("fixed bootstrap byte grammar"), names).to_string();
         }
         if matches!(self, Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan) {
@@ -345,7 +348,7 @@ impl Form {
         let index = &names["__index"];
         match self {
             Self::LiteralChoice => unreachable!("rendered above"),
-            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined => unreachable!("rendered above"),
+            Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("rendered above"),
             Self::Search | Self::Update => unreachable!("compound renderer"),
             Self::SignedRead => {
                 let offset = &names["__offset"];
@@ -383,7 +386,7 @@ impl Form {
                 ("__input", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice"),
                 ("__signature", "ByteSlice"), ("__links", "ByteSlice"),
             ], "ByteVec"),
-            Self::CommandCombined => (&[
+            Self::CommandCombined | Self::CommandScopedProjector => (&[
                 ("__input", "ByteSlice"), ("__implementation", "ByteSlice"), ("__contract", "ByteSlice"),
                 ("__signature", "ByteSlice"), ("__links", "ByteSlice"), ("__full", "Bool"),
             ], "ByteVec"),
@@ -437,7 +440,7 @@ impl Form {
     fn body(self, names: &BTreeMap<String, String>) -> ScalarBody {
         match self {
             Self::LiteralChoice => unreachable!("package reference projection checked separately"),
-            Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined => unreachable!("package reference projection checked separately"),
+            Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("package reference projection checked separately"),
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
             Self::SignedRead => signed_read_body(),
@@ -470,7 +473,9 @@ fn byte_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
         "b\"__true_bytes\"" => Some("__true_bytes"),
         "b\"__false_bytes\"" => Some("__false_bytes"),
         "b\"__row_projector_renderer_links\"" => Some("__row_projector_renderer_links"),
-        _ => source_rewrite::literal_marker(literal),
+        other => other.strip_prefix("b\"").and_then(|value| value.strip_suffix('"'))
+            .and_then(|value| scoped_command_projector::BYTE_MARKERS.iter().copied().find(|marker| *marker == value))
+            .or_else(|| source_rewrite::literal_marker(literal)),
     }
 }
 
@@ -1393,7 +1398,7 @@ impl NamedFunctionText {
         if self.scalar_signature.is_some() && !self.package_references.is_empty() {
             return self.vector_concat().is_ok_and(|body| body.is_some());
         }
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined | Form::LiteralChoice))
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined | Form::CommandScopedProjector | Form::LiteralChoice))
     }
 
     pub fn from_bootstrap_dispatch(
@@ -1401,7 +1406,9 @@ impl NamedFunctionText {
     ) -> Result<(Self, AstEnvelope)> {
         let mut text = Self::from_source_tokens(tokens)?;
         text.check_signature(signature)?;
-        if text.guard_dispatch_calls()?.is_none() && text.command_dispatch_calls()?.is_none() {
+        if text.guard_dispatch_calls()?.is_none() && text.command_dispatch_calls()?.is_none()
+            && text.scoped_command_projector()?.is_none()
+        {
             return Err(invalid("expected an exact checked bootstrap dispatcher"));
         }
         text.package_references = vec![clone];
@@ -1485,6 +1492,18 @@ impl NamedFunctionText {
         Ok(Some(fields.iter().map(|field| crate::canonical_ast::DirectCall {
             impl_hash: names[*field].clone(), required_contract_hash: names["__scan_contract"].clone(),
         }).collect()))
+    }
+
+    /// Recover the complete scoped source-projection input from the exact named form.
+    pub fn scoped_command_projector(&self) -> Result<Option<crate::canonical_ast::scoped_command_projector::ScopedProjector>> {
+        if self.scalar_signature.is_some() {
+            return Ok(None);
+        }
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::CommandScopedProjector) {
+            return Ok(None);
+        }
+        scoped_command_projector::read(&names).map(Some)
     }
 
     /// Return publication-bound links retained by a command or current renderer guard.
@@ -1575,7 +1594,7 @@ impl NamedFunctionText {
             Form::CommandMulti => crate::canonical_ast::command_rewrite::MULTI_SIGNATURE,
             Form::CommandLeaf => crate::canonical_ast::command_rewrite::LEAF_SIGNATURE,
             Form::CommandFull => crate::canonical_ast::guard_projector::DISPATCH_SIGNATURE,
-            Form::CommandCombined => crate::canonical_ast::command_dispatch::SIGNATURE,
+            Form::CommandCombined | Form::CommandScopedProjector => crate::canonical_ast::command_dispatch::SIGNATURE,
             Form::GuardDispatch => crate::canonical_ast::guard_projector::DISPATCH_SIGNATURE,
             _ => OFFSET_EMITTER_SIGNATURE,
         }.into())
@@ -1666,6 +1685,17 @@ impl NamedFunctionText {
             let envelope = AstEnvelope {
                 encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
                 body: crate::canonical_ast::guard_projector::dispatch(&calls, clone)?,
+            };
+            envelope.validate()?;
+            return Ok(envelope);
+        }
+        if matches!(form, Form::CommandScopedProjector) {
+            let [clone] = self.package_references.as_slice() else {
+                return Err(invalid("scoped command dispatcher requires exactly one vector reference"));
+            };
+            let envelope = AstEnvelope {
+                encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+                body: crate::canonical_ast::scoped_command_projector::project(&scoped_command_projector::read(&names)?, clone)?,
             };
             envelope.validate()?;
             return Ok(envelope);
@@ -1786,7 +1816,7 @@ impl NamedFunctionText {
             .map_err(|_| invalid("invalid named function text"))?;
         let (form, names) = Self::parse_tokens(tokens)?;
         let limit = match form {
-            Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined => crate::MAX_RECORD,
+            Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined | Form::CommandScopedProjector => crate::MAX_RECORD,
             Form::CallOperands | Form::OffsetEmitter | Form::ReadEmitter => 8192,
             _ => 4096,
         };
@@ -1810,7 +1840,7 @@ impl NamedFunctionText {
         if match_tokens(form.source().parse().expect("fixed literal choice syntax"), tokens.clone(), &mut names) {
             return Ok((form, names));
         }
-        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
+        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
                 form.source().parse().expect("fixed byte sequence grammar"),
@@ -2141,7 +2171,7 @@ impl NamedFunctionText {
         if matches!(form, Form::VectorClone) {
             return Err(invalid("missing exact vector clone trap requirement"));
         }
-        if matches!(form, Form::PrefixRewrite | Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined | Form::LiteralChoice) {
+        if matches!(form, Form::PrefixRewrite | Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined | Form::CommandScopedProjector | Form::LiteralChoice) {
             return Err(invalid("missing named bootstrap vector requirements"));
         }
         Ok(serde_json::to_value(AstEnvelope {

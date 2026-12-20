@@ -49,6 +49,7 @@ pub mod framing_decimal;
 pub mod framing_utf8;
 pub mod command_rewrite;
 pub mod command_dispatch;
+pub mod scoped_command_projector;
 pub(crate) mod call_projector;
 mod command_dispatch_rows;
 pub(crate) mod link_join;

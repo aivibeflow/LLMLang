@@ -25,6 +25,10 @@ pub(super) enum Emitter {
     FramingJson { text: String, direct: [ResolvedCall; 1] },
     CommandRewrite(String),
     CommandDispatch { text: String, direct: Vec<ResolvedCall> },
+    ScopedCommandProjector {
+        source: llmlang_spg::canonical_ast::scoped_command_projector::ScopedProjector,
+        direct: [ResolvedCall; 2],
+    },
     Concat(Vec<VectorConcatInput>),
     RowProjector { direct: Vec<ResolvedCall>, renderer_links: Vec<u8> },
     CallProjector { text: String, direct: [ResolvedCall; 3] },
@@ -46,6 +50,7 @@ impl Emitter {
             | Self::LinkValidator { direct, .. } | Self::GuardDispatch(direct) => direct,
             Self::FramingJson { direct, .. } => direct,
             Self::CallProjector { direct, .. } => direct,
+            Self::ScopedCommandProjector { direct, .. } => direct,
             Self::Rewrite(_) | Self::AuthenticatedRewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) | Self::FramingDecimal | Self::LiteralChoice(_) | Self::CommandRewrite(_) => &[],
             Self::RowProjector { direct, .. } | Self::CommandDispatch { direct, .. } => direct,
         }
@@ -110,6 +115,14 @@ pub(super) fn check(
         }
         let direct = super::bootstrap_command_lowering::resolve(package, provided, refs)?;
         return Ok(Calls { emitter: Emitter::CommandDispatch { text: text.text.clone(), direct }, vectors });
+    }
+    if let Some(source) = text.scoped_command_projector().map_err(validation)? {
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        if vectors.len() != 1 {
+            return Err(validation("scoped command dispatcher requires exactly one vector clone"));
+        }
+        let direct = super::bootstrap_scoped_command_projector::resolve(package, provided, &source)?;
+        return Ok(Calls { emitter: Emitter::ScopedCommandProjector { source, direct }, vectors });
     }
     if let Some(scan) = text.framing_json_call().map_err(validation)? {
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
@@ -286,6 +299,10 @@ pub(super) fn lower(
     if let Emitter::CommandDispatch { text, direct } = emitter {
         let [clone] = vectors else { return Err(validation("missing command dispatcher vector clone")); };
         return super::bootstrap_command_lowering::lower_dispatch(text, direct, clone);
+    }
+    if let Emitter::ScopedCommandProjector { source, direct } = emitter {
+        let [clone] = vectors else { return Err(validation("missing scoped command dispatcher vector clone")); };
+        return Ok(super::bootstrap_scoped_command_projector::lower(source, direct, clone));
     }
     if let Emitter::FramingJson { text, direct: [scan] } = emitter {
         let [clone, append, push] = vectors else { return Err(validation("missing JSON vector providers")); };

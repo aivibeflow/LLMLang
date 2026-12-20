@@ -37,6 +37,7 @@ mod bootstrap_byte_emitter;
 mod bootstrap_row_projector;
 mod bootstrap_guard_projector;
 mod bootstrap_command_lowering;
+mod bootstrap_scoped_command_projector;
 mod launch_arguments;
 mod startup_frame;
 mod file_seek_diagnostic;
@@ -1735,6 +1736,7 @@ impl Server {
             #[cfg(test)]
             pinned_probe,
         )?;
+        bootstrap_scoped_command_projector::check_output(package, &output)?;
         if let Some(expected) = expected_native {
             if !program.unified {
                 return Err(invalid("expected_native_resolutions only applies to unified builds"));
@@ -1968,6 +1970,7 @@ impl Server {
                 *references = decimal_write::select_bindings(package, catalog, decimal)?.into_iter().collect();
             } else if bootstrap_row_projector::is_row_projector(&program.tables["functions"][caller])?
                 || bootstrap_guard_projector::is_dispatch(&program.tables["functions"][caller])?
+                || bootstrap_scoped_command_projector::is_dispatch(&program.tables["functions"][caller])?
             {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing exact row-projector binding catalog"))?;
@@ -2028,16 +2031,20 @@ impl Server {
                 let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
                     .map_err(validation)?;
                 let prototype = llmlang_spg::function_signature_text(&signature.typed).ok();
-                let row_projector = prototype.as_deref() == Some(llmlang_spg::named_function_text::ROW_PROJECTOR_SIGNATURE);
-                if row_projector || prototype.is_some_and(|prototype| {
+                if prototype.as_deref() == Some(llmlang_spg::canonical_ast::command_dispatch::SIGNATURE) {
+                    if let Some(text) = &function.named_text {
+                        if let Some(source) = text.scoped_command_projector().map_err(validation)? {
+                            bootstrap_scoped_command_projector::check(self, program, package, row, &source)?;
+                        }
+                    }
+                }
+                if prototype.is_some_and(|prototype| {
                     prototype == llmlang_spg::canonical_ast::guard_projector::DISPATCH_SIGNATURE
                         || prototype == llmlang_spg::canonical_ast::command_rewrite::MULTI_SIGNATURE
+                        || prototype == llmlang_spg::named_function_text::ROW_PROJECTOR_SIGNATURE
                 }) {
                     if let Some(text) = &function.named_text {
                         if let Some(links) = text.command_links().map_err(validation)? {
-                            if row_projector && (function.arch.as_str(), function.os.as_str()) != native::LINUX_X86_64 {
-                                return Err(validation("current row-projector renderer links require Linux x86-64 scope"));
-                            }
                             bootstrap_command_lowering::check_links(
                                 &self.dependency_packages(program)?, &links,
                             )?;

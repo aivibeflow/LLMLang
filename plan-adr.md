@@ -364,6 +364,12 @@ O0 and O3 retain the approved stdio exports and bindings, reproduce the
 2,334-byte guarded projection and twelve refusals, and run the standalone
 UTF-8 transfer checks.
 
+Repeating the assembled replay with the seven-entry syscalls publication
+`5740ad6ac92ab064dd72a45b9bd62bd767c55bd82beedb8b32e9c6b8eb421afe`
+retains the same stdlib and compiler VersionHashes. Each cold build
+authenticates the updated syscalls import and repeats the same File
+and SQLite O0/O3 observations and exact current command link checks.
+
 ```sh
 python3 -B draft/build/server/tests/unified_first_block_e2e.py \
   /path/to/llmlang-server /path/to/llmlang-stage0 \
@@ -463,10 +469,29 @@ The complete vector replay also restores and exercises the active renderer
 in File and SQLite at both levels, under compiler VersionHash
 `43b5ab5e186a226b0dbc8f42521eb2cc6e222f2fb0fbd44e57e0c0a01b95df7e`.
 The scope regression submits the exact current pair with a portable
-caller scope and observes a refusal. The publication graph also requires
-Linux x86-64 scope for the current renderer guard.
-Admission of the active projector row through the command dispatcher
-remains a separate step.
+caller scope and observes a refusal. SPG admission also reserves the
+named specialized emitter form for Linux x86-64 scope.
+
+The [full-output command replay](draft/build/server/tests/bootstrap_scoped_command_projector_e2e.py)
+publishes `command_dispatch_current` at compiler VersionHash
+`b1951e79690584012d1cd914eb5d6c386b85309789a53300bc5feffea9b75f81`.
+It authenticates the current Linux projector's complete eight-field
+source frame and the exact resolved builtin and stdlib receipt pair.
+Admission derives the Rust item through ordinary lowering and native
+assembly checks that the selected item still matches. The ordinary
+compiler supplies an independent capture of all 5,597 bytes. At O0
+and O3, the command returns those bytes, keeps the archived fallback,
+and refuses compact mode, malformed frames, portable target fields,
+changed source and stale links. Recompiling the emitted item in the
+original provider context executes the current mode-three renderer.
+Restoring builtin, syscalls, stdlib and the compiler from clean Git
+archives into empty File and SQLite catalogs reproduces the exact O0
+and O3 build receipts with 27 bindings and generated source digest
+`ab80be0a8ac1476de46a9dfd1d4c54174c9f6291a8ddb3a2460881b45ad82fe9`.
+Both stores return the same emitted output and execute the relinked
+projector in both builds.
+The bounded projection of the current row and the complete unified
+Stage 2 bootstrap remain separate requirements.
 
 The complete assembled replay at `724165f9` runs the stock vector,
 value, framing and compiler oracles in cold File and SQLite stores at
