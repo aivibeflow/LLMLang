@@ -26,7 +26,7 @@ The five surfaces split by crate boundary:
 | Package snapshots | `llmlang_spg::save` / `llmlang_spg::load` plus `unified_snapshot_id` re-derivation | library |
 | Migration | the production offline migrator `llmlang_server::Server::migrate_unified_copy` over a published legacy package with N functions | server (e2e) |
 
-The migration lives in the server crate, so its measurement is an end-to-end run: author a legacy-profile package with N functions through the public workspace API, publish it with a binding version (the verification stage runs the real Boogie/Z3 toolchain), then run the production migrator offline.
+The migration lives in the server crate. It authors a legacy-profile package with N functions through the public workspace API, calls workspace verification with the configured verifier toolchain, publishes the binding version, then runs the production migrator offline.
 
 The fixture generator is deterministic by construction: bodies, contracts, interfaces and pins derive from the index and the seed through exact integer formatting; no random source participates. Two calls with one `(N, seed)` pair author the same package bit for bit (`fixture_generation_is_deterministic_per_seed`). The unified fixture is one call chain: the selected entry direct-calls its successor through the exact reference with the callee's provided contract as the required contract, the last function returns a seeded literal, and the package carries one interface, one exact structure revision, one static variable over it and one native-package import slot. The closure from the single entry root must therefore reach all N implementations and all N contracts — completeness is the assert, not an assumption.
 
@@ -46,7 +46,7 @@ flowchart LR
         S --> LD["Snapshot load + identity"]
     end
     subgraph server["Migration suite (large_spg_migration.rs, e2e)"]
-        L --> W["verify_workspace (Boogie/Z3)"]
+        L --> W["verify_workspace"]
         W --> C["commit_workspace"]
         C --> M["Server::migrate_unified_copy"]
         M --> ML["Migrated package load + identity"]
@@ -196,6 +196,21 @@ processes and attributed zero readings to Boogie or Z3. The controls
 exercise the discovery mechanism. The workload outcome describes the
 observed subset and leaves the underlying invocation census unresolved.
 
+An independent source trace at the exact implementation revision explains
+the expected workload route. The migration fixture authors literal I64
+returns under one empty contract, with zero call obligations and no other
+verification jobs. Its entry point bypasses the portable provider fast
+path. The ordinary planner sees no ruled contract, refinement, dependency,
+legacy total scalar wrapper, unified package call or proof narrowing that
+would create a solver job. It returns `NO_OBLIGATIONS` before invoking a
+solver backend, and `commit_workspace` repeats that verification path.
+The saved package audits also record zero contract rules, obligations and
+verification runs. The campaign probes tool identities before measurement.
+The source trace explains the expected lack of solver calls independently of
+the sampled process observations. [Fixture](https://github.com/aivibeflow/LLMLang/blob/a5f281104e367bb13d2d644b0a1e0d1b3d683dce/draft/build/server/tests/large_spg_migration.rs#L84-L128)
+· [Job planning](https://github.com/aivibeflow/LLMLang/blob/a5f281104e367bb13d2d644b0a1e0d1b3d683dce/draft/src/server/lib.rs#L3038-L3119)
+· [Early return](https://github.com/aivibeflow/LLMLang/blob/a5f281104e367bb13d2d644b0a1e0d1b3d683dce/draft/src/server/lib.rs#L3330-L3367)
+
 | Generated functions | Checked pairs | Sweeps | Sweeps limited | Missed helper deadlines | Missed test-PID deadlines |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 100 | 3 | 99 | 0 | 0 | 116 |
@@ -214,7 +229,8 @@ with the same checker used above. In the aggregation step supply
 `--output "$work/parent-rss.json" --helpers "$work/helper-rss.json"`
 to regenerate both committed JSON files. The archive includes the control
 record and the serialized matched attempts. Study criterion `c1` remains
-open for helper RSS and the original uncovered parent stages.
+open for helper RSS in a fixture that generates solver jobs and for the
+original uncovered parent stages.
 
 ## Historical whole-process measurements
 

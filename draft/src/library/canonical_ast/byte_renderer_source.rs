@@ -71,7 +71,9 @@ pub fn project(
     };
     let statements = reader.statements(&syntax.stmts, true)?;
     if reader.used_requirements.len() != reader.requirements.len() {
-        return Err(invalid("renderer text does not use both vector requirements"));
+        return Err(invalid(
+            "renderer text does not use both vector requirements",
+        ));
     }
     Ok(AstEnvelope {
         encoding_version: AST_ENCODING_VERSION,
@@ -670,6 +672,54 @@ mod tests {
     }
 
     #[test]
+    fn renderer_wire_identity_replays_without_package_admission() -> Result<()> {
+        use crate::named_function_text::NamedFunctionText;
+        use crate::semantic_identity::SemanticFunction;
+        let signature = signature();
+        let (named, body) =
+            NamedFunctionText::from_counted_renderer(SOURCE, &signature, requirements())?;
+        let mut package = crate::Package::empty(crate::canonical_ast::file_acquisition::manifest())
+            .as_unified_profile()?;
+        let signature_hash = package.stage_function_signature(&signature.typed)?;
+        let mut function = SemanticFunction::new(
+            &signature_hash,
+            serde_json::to_value(body)?,
+            super::super::BOOTSTRAP_LENGTH_CONTRACT,
+            "x86_64",
+            "linux",
+        )?;
+        function.named_text = Some(named);
+        let saved = function.to_row()?;
+        // Reconstruct the record through the internal wire codec before exercising admission.
+        let bytes = crate::record::encode_unified_function_row(&function.impl_hash, &saved)?;
+        let (key, row) = crate::record::decode_unified_function_row(&bytes)?;
+        assert_eq!(key, function.impl_hash);
+        assert_eq!(row, saved);
+        assert_eq!(
+            crate::record::encode_unified_function_row(&key, &row)?,
+            bytes
+        );
+        let storage = crate::unified_record_proto_json(&package.manifest, "functions", &key, &row)
+            .map(|_| ());
+        package
+            .tables
+            .get_mut("functions")
+            .unwrap()
+            .insert(key, row);
+        let owner = Some("bootstrap_rust_compiller");
+        for outcome in [
+            storage,
+            crate::Graph::from_named_package(&package, owner).map(|_| ()),
+            crate::Graph::from_linked_package(&package, owner).map(|_| ()),
+        ] {
+            assert!(outcome.is_err_and(|error| error
+                .to_string()
+                .contains("counted renderer is available only for comparison")));
+        }
+        Ok(())
+    }
+
+    #[test]
     fn reconstructs_semantic_identity_from_canonical_named_source() {
         let signature = signature();
         let requirements = requirements();
@@ -748,8 +798,13 @@ mod tests {
         let source = syn::parse_str(SOURCE).unwrap();
         let original = project(&signature, &source, &requirements, SizeSpelling::Active).unwrap();
         let unused = syn::parse_str("{ return stdlib::to_vec(b\"\"); }").unwrap();
-        assert!(project(&signature, &unused, &requirements, SizeSpelling::Active)
-            .is_err_and(|error| error.to_string().contains("does not use both vector requirements")));
+        assert!(
+            project(&signature, &unused, &requirements, SizeSpelling::Active).is_err_and(|error| {
+                error
+                    .to_string()
+                    .contains("does not use both vector requirements")
+            })
+        );
         let mut wrong = requirements.clone();
         wrong.swap(0, 1);
         assert!(project(&signature, &source, &wrong, SizeSpelling::Active).is_err());

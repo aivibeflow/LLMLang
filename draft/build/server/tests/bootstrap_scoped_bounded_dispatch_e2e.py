@@ -86,6 +86,7 @@ def check_changed_context(client, active, receipts, links):
             "expected_version_hash": restored["version_hash"], "expected_build_inputs": receipt,
         }, succeeds=False)
         assert error["code"] == "MissingDependency", error
+        assert error["message"] == "recorded build inputs differ from the resolved build", error
 
     rebuilt = build(client, restored, 0)
     expected_stdlib = active[-2][1]

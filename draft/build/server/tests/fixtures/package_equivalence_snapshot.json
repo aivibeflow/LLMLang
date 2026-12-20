@@ -4773,10 +4773,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "573a2009436770ee4a58ad8293a6439e9da963d3548b29b434d8a35a90a9ad85",
       "impl_hash": "fbb1a22a70c581e9debf8dda57348cc61bbb40b5d216c0fb1b9929ab297c94b0",
       "package": "examples/0006-syscall-pipe-poll",
-      "reason": "the proof fragment does not lower the stored body",
-      "status": "UNSUPPORTED_BY_OLD_FRONTEND"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "f7983595dc7044749173c30e780eae9a6782b2fe2dde5fd11c894fa1cef674f4",

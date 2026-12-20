@@ -1,6 +1,9 @@
 //! Test-only composition of the validator's ordered ordinary call sites.
 //! All native comparisons run on the exact selected checked providers.
 
+#[path = "ordinary_correspondence.rs"]
+mod ordinary_correspondence;
+
 use super::{
     candidate_item, check_calls, check_calls_with_propagation, check_provider_abi, lower_providers,
     resolve_providers, source_reference,
@@ -355,6 +358,7 @@ pub(crate) fn check_controls(
     let guarded_named = NamedFunctionText::render_frame_validator_candidate(&guarded_ordinal)
         .map_err(validation)?;
     let guarded_ordinal = syn::parse_str(&guarded_named).map_err(validation)?;
+    ordinary_correspondence::check_controls(source, &guarded_ordinal, signature, package)?;
     let reauthored = project(&guarded_ordinal)?;
     let reauthored_hash = reauthored.body_hash().map_err(validation)?;
     assert_ne!(reauthored_hash, original.body_hash().map_err(validation)?);
