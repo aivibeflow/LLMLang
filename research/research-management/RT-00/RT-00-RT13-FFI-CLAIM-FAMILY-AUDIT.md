@@ -1,8 +1,11 @@
 # RT-00 — Direct RT-13 FFI family: exact claims and independent archive checks
 
-**Study:** `corpus-claim-evidence/c3,c4` · **Outcome:** bounded corpus advancement; both global criteria remain open  
-**Baseline:** `b31944dfe221f85eefe18a6ce8dd61af2c418c2f` · **Research tree:** `3bb48096f92b959baf0c836b2cec00229b405648`  
-**Prospective registration:** [RT13-FFI-CLAIM-FAMILY-01](RT13-FFI-CLAIM-FAMILY-01/preregister.json) was published and verified at `c389ba0231cbe91fc3f50780e48850d9d2ab7951` before reviewing the claims or outcomes.  
+**Study:** `corpus-claim-evidence/c3,c4` · **Outcome:** bounded corpus advancement; both global criteria remain open
+
+**Baseline:** `b31944dfe221f85eefe18a6ce8dd61af2c418c2f` · **Research tree:** `3bb48096f92b959baf0c836b2cec00229b405648`
+
+**Prospective registration:** [RT13-FFI-CLAIM-FAMILY-01](RT13-FFI-CLAIM-FAMILY-01/preregister.json) was published and verified at `c389ba0231cbe91fc3f50780e48850d9d2ab7951` before reviewing the claims or outcomes.
+
 **Decision:** No ABI policy, production toolchain, research registry or shared PR changed.
 
 ## Population and coverage
@@ -28,7 +31,7 @@ flowchart LR
 
 | Question | Checked in this audit | Boundary retained |
 | --- | --- | --- |
-| Aggregate and variadic calling conventions | Recompute all 24 typed aggregate output vectors from retained inputs, preserve the whole-stream digest for **288** positive original observation slots, and recompute mismatching mixed-pair coordinates on **144** retained negative fields. For default promotions, independently round the input double to binary32 then widen; verify **960 concrete retained binary64 values**, of which 480 are preserving-route values. The bypass differs on nine indices per profile. | Positive aggregate native rows are represented by original stream digests, not a complete second raw stream. The variadic ledger retains the binary64 field and mismatch indices, not every raw native field. Microsoft convention tested on Linux is not Windows execution. |
+| Aggregate and variadic calling conventions | Recompute all 24 typed aggregate output vectors from retained inputs, preserve the whole-stream digest for **288** positive original observation slots, and recompute mismatching mixed-pair coordinates on **144** retained negative mixed-pair rows. For default promotions, independently round the input double to binary32 then widen; verify **960 concrete retained binary64 values**, of which 480 are preserving-route values. The bypass differs on nine indices per profile. | Positive aggregate native rows are represented by original stream digests, not a complete second raw stream. The variadic ledger retains the binary64 field and mismatch indices, not every raw native field. Microsoft convention tested on Linux is not Windows execution. |
 | Callback, interpreter and affine lifetime | Recompute **1,176 concrete returned values** across 294 archived cases from exact payload, offset, thread class and generation. Separate C/CPython/Rust 504 returns from Go/Java 672; each preserves its typed-error boundary. Recount 96 loaded callback cases, including 24 still before invocation; 36 embedded CPython lifecycle events and 48 ordered allocator events retain separate lifecycle labels. | Historical executed outputs, no current native runtime or arbitrary concurrency claim. Callback generation and error containment belong to exact exercised routes. |
 | Header-derived declarations and ordinary loaded-provider receipts | Recompute eight complete Linux mock Win32 outcomes and retain three independent PE import names. Record the ordinary SQLite/POSIX declaration-vs-behavior discrepancy (12 archived differences). Rejoin preserved loader records without running loader fixtures: among 126 later bindings, 70 match observed semantics, 42 match exact artifact identity, and 28 behavior matches use a different recorded identity. | Mock Windows API is not Windows execution; a matching observed result or dependency name is not proof the requested provider ran. No provider mismatch scenario regenerated, no cryptographic computation replay. |
 | Hosted, freestanding, Mach-O/COFF and target package | Recheck all 16 stored object data-model/geometry records, 64 archived C↔LLVM cross-link cells, 96 **historical** native Linux host slots sharing one 24-row expected table, and eight SDK-free BSD/Android link cells. Separate 2 COFF and 3 Mach-O cross-only profiles, 4 emulated freestanding profile ledgers, Xtensa object-only and 4 logical package target records. | Reading stored geometry/metadata is not parsing new object bytes; cross-link/SDK/target and observation remain separate. No emulator or new native launch. |
