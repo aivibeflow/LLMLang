@@ -493,6 +493,16 @@ projector in both builds.
 The bounded projection of the current row and the complete unified
 Stage 2 bootstrap remain separate requirements.
 
+The from-empty authoring run encountered an HTTP 500 during the
+current renderer publication. The daemon exhausted the 32-bit
+`proc_macro2` source-location space on a reused blocking thread. The
+renderer revision remained staged and the previous compiler remained
+active. Both MCP dispatch and the separate SPG inspection route now
+start each blocking request with fresh parser spans. A single-worker
+regression checks that source locations accumulate within a request
+and restart on the next one, while the diagnostic line, column and
+source text remain exact. [HTTP request boundary](draft/src/server/http.rs)
+
 The complete assembled replay at `724165f9` runs the stock vector,
 value, framing and compiler oracles in cold File and SQLite stores at
 O0 and O3. All four builds reproduce the 2,334-byte guarded projection
