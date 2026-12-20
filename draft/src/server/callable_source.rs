@@ -5278,6 +5278,13 @@ mod tests {
         assert_eq!(project_validator(&rendered).unwrap(), complete);
         validator_identity_tests::assert_validator_identity(&complete);
         let cases = projected_frame_cases();
+        crate::frame_validator::active_native_comparison::check_controls(
+            &active,
+            &validator,
+            &package,
+            &validator_native_comparison::emit_validator(&complete).unwrap(),
+            &cases,
+        ).unwrap();
         assert_projected_frame_validation(&complete, &cases);
         validator_native_harness::check_native_validator(&complete, &active, &cases).unwrap();
 

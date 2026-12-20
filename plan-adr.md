@@ -3131,6 +3131,18 @@ The interval model uses the existing count, block-state and helper
 premises. Other opcode behavior, complete state reachability and
 native correspondence still need separate checks.
 
+The [selected-helper native comparison](draft/src/server/frame_validator/active_native_comparison.rs)
+derives the actual Rust and resolved call edges of the four current
+helper providers through ordinary native lowering. Query
+`072784acc59dacd090422f6bef83c85274c7ef5d058fab7e9de60fded585e162`
+binds that output, the complete candidate and separately translated
+source items, and their five ordered checked calls. The fixture verifies
+the exact provider types and propagation paths, and rejects changed
+helper pins, selected output and candidate Rust. At O0 and O3 both
+items agree with the frame corpus while invoking the actual selected
+providers. The fixture does not publish the validator. Extensional
+opcode correctness and ordinary whole-body native admission remain open.
+
 The unified-conformance server's MCP authoring boundary replays the exact portable
 `(input: ByteSlice, callee_arity: U8) -> Bool` candidate before refusing
 publication for missing whole-body evidence. It reports the canonical

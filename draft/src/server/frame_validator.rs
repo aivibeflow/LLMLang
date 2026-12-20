@@ -3,6 +3,8 @@
 mod memory;
 mod numeric;
 #[cfg(test)]
+pub(crate) mod active_native_comparison;
+#[cfg(test)]
 pub(crate) mod header_proof;
 #[cfg(test)]
 pub(crate) mod kind_proof;
