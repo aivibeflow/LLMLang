@@ -44,7 +44,7 @@ def one(exe,root,label):
                     {"kind":"requires","predicate":S["pre"]},
                     {"kind":"ensures","predicate":S["range"]},
                     {"kind":"ensures","predicate":S["post"][name]}]})
-                edits.append(function(name,S["signature"],{"canonicalBody":S["bodies"][key]},local(c)))
+                edits.append(function(name,S["signature"],S["bodies"][key],local(c)))
                 edits.extend(publish_as(name,contract=local(c)))
             req=apply_request(w["workspace_id"],0,label,edits)
             edited=call(cli,"apply_change_set",req)
