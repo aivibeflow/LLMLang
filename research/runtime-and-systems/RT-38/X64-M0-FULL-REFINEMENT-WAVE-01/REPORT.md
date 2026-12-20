@@ -128,17 +128,25 @@ within the original six-hour budget.
 
 ## Active heap-capped checkpoint
 
-At 2026-12-20T11:30:44+00:00, the third launcher is active in `Refine`. The
+At 2026-12-20T12:15:32+00:00, the third launcher is active in `Refine`. The
 strict options and Poly/ML cap were read back before launch.
-`Refine.ArchEmptyFail` completed in this attempt, followed by
-kernel-heap and capability-space theory milestones. There is no
-Refine session finish yet, and cgroup OOM and kill counts remain
-two. Across the first two attempts, actual Isabelle session finishes
-were `Word_Lib`, `Lib`, `ASpec`, `AInvs` and `BaseRefine`.
-The latest attempt reused its digest-checked local heaps. It has
-yet to run the standalone `ExecSpec`, `CParser`, `CKernel`,
-`CSpec`, `CBaseRefine` or `CRefine` sessions. Imported ExecSpec
-theory milestones are recorded as such. No top-level refinement
-theorem verdict is claimed.
-[Third-attempt progress](replay.log) · [Coverage receipt](receipt.json) ·
+`ArchEmptyFail`, `CSpace1_R`, `ArchCSpace1_R`, `CSpace_R`, and
+`ArchCSpace_R` have completed. `TcbAcc_R` is in progress. There is
+no Refine session finish yet, and cgroup OOM events and kills each
+remain at two. Across the first two attempts, actual Isabelle
+session finishes were `Word_Lib`, `Lib`, `ASpec`, `AInvs` and
+`BaseRefine`. The latest attempt reused its digest-checked local
+heaps. It has yet to run the standalone `ExecSpec`, `CParser`,
+`CKernel`, `CSpec`, `CBaseRefine`, or `CRefine` sessions.
+Imported ExecSpec theory milestones are recorded separately.
+[Third-attempt replay log](replay.log) · [Coverage receipt](receipt.json) ·
 [Memory counters](refine-retry-memory-events-checkpoint.txt)
+
+Three snapshots of the existing Poly/ML process's exported counters
+span 90 seconds at the end of `CSpace_R`. User CPU time increased by
+86.366 seconds outside garbage collection and by 3.085
+seconds during garbage collection. The last sample straddles the
+transition into `ArchCSpace_R`. These counters sample one interval
+and give no overall proof or garbage collection time estimate.
+[Raw Poly/ML counters](refine-polyml-counters-with-dir.csv) ·
+[Read-only sampler](sample-polyml-stats.sh)
