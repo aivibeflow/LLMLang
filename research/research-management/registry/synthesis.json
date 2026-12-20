@@ -6,7 +6,8 @@
       "goal": "Establish which aspect results apply to an integrated language candidate.",
       "status": "partial",
       "reports": {
-        "r1": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md"
+        "r1": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
+        "r2": "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md"
       },
       "criteria": [
         {
@@ -21,7 +22,9 @@
           "id": "c2",
           "test": "For each candidate map the semantics, type, ownership, effect and security requirements to the same workload and assumptions. Identify gaps and withhold claims where evidence applies to a different profile.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

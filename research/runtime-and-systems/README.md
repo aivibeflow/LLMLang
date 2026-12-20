@@ -1,6 +1,7 @@
 # Runtime, resources, embedded and operating systems
 
 - [RT-26 native delegated metric settlement](RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md) compares exact callback and worker observations with logical, transport and memory measures.
+- [RT-38 X64 ready-priority selector](RT-38/RT-38-SEL4-X64-READY-PRIORITY.md) checks a coherent one-domain scheduler view and preserves queue and model boundaries.
 
 - [RT-38 exact PC99 timer interrupt and return](RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md) checks the linked interrupt gate and restoration on both archived kernel images.
 

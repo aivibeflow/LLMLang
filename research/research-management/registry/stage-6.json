@@ -371,7 +371,8 @@
       "goal": "Establish source refinement for the admitted kernel components and then for all reachable operations.",
       "status": "partial",
       "reports": {
-        "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md"
+        "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md",
+        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md"
       },
       "criteria": [
         {
@@ -386,13 +387,17 @@
           "id": "c2",
           "test": "Independently prove that the LLMLang source refines the upstream specification for lookup, allocation, mappings, revocation, scheduling and IPC, then cover every remaining reachable operation, error and invariant.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         },
         {
           "id": "c3",
           "test": "Check that the obligations are complete and nonvacuous. Discharge foreign premises or record the exact provider contracts and assumptions.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r2"
+          ]
         }
       ]
     },

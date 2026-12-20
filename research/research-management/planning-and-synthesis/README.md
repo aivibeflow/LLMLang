@@ -15,6 +15,7 @@
 | What happens when revocation or a second publication races with admission? | [Concurrent release admission](CONCURRENT-RELEASE-2026-11-25.md) |
 | Can all four source profiles use a common exact publication boundary? | [Four-profile publication compatibility audit](PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md) |
 | What can a common typed source and publication experiment check across four profiles? | [Parsed profile comparison](PARSED-PROFILE-PUBLICATION-COMPARISON.md) |
+| Does a narrower actor roster preserve ownership and publication scope? | [Two-order actor publication](TWO-ORDER-ACTOR-PUBLICATION.md) |
 | Which plan studies are scoped, open, or externally dependent? | [Plan reconciliation](PLAN-RECONCILIATION.md) |
 | Which conditional recommendations follow from the current audit and accepted decisions? | [Architecture recommendations](ARCHITECTURE-RECOMMENDATIONS.md) |
 | What evidence supports each current registry feature and representative interaction? | [Feature compatibility audit](FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md) |

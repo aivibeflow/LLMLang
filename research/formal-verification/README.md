@@ -87,6 +87,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Ordinary POB routing controls](PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md) check partial evidence and required publication refusal.
 - [RT-07 Alethe construction premises](RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md) checks independently required bounds and ordinary publication evidence for a copied-field construction.
 - [RT-33 exact VCG call sites](RT-33/RT-33-VCG-TWO-CALL-SITES.md) distinguishes two consumed premises and compares exact ordinary obligations with a detached Lean model.
+- [RT-33 paired VCG phase benchmark](RT-33/RT-33-VCG-PHASE-BENCHMARK.md) measures exact cold and warm scalar runs with independently checked Lean outcomes and stage-specific RSS.
 - [Persistent proof cache](RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md) — versioned proof receipts and atomic local closure publication.
 - [RT-07 Lean and Logos proof boundary](RT-07/RT-07-LEAN-LOGOS-PROOF-BOUNDARY-RECHECK-2026-11-25.md) — distinguishes parser verdict conditions, source hypotheses and exact native axiom closure.
 - [RT-07 observation equivalence proof](RT-07/RT-07-STATE-RESULT-OBSERVATIONAL-EQUIVALENCE-2026-11-25.md) — kernel-checked equivalence of full observations and preservation of all postconditions.

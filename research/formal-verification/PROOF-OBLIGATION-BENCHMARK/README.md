@@ -6,6 +6,10 @@ The [ordinary Toolchain routing replay](TOOLCHAIN-ROUTING.md) matches two exact 
 
 The [POB-010 arithmetic route](POB010-ARITHMETIC-ROUTING.md) checks the complete bounded reassociation inputs and source-confirmed subtraction refusal.
 
+The [POB-012 four-bit route](POB012-FOUR-BIT-ROUTING.md) checks the complete finite signed domain and real wrapped-overflow refusal.
+
+The [POB-014 option route](POB014-OPTION-ROUTING.md) compares ordinary typed presence and a scalar verified tag, including the present-zero mutation.
+
 ## Reproduce
 
 From the repository root, Python 3.11+ (standard library only):

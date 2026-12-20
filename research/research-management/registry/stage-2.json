@@ -546,7 +546,8 @@
         "r1": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-PAIRED.md",
         "r2": "research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md",
         "r3": "research/formal-verification/RT-33/RT-33-BOOGIE-355-NUGET-REPLAY.md",
-        "r4": "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md"
+        "r4": "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md",
+        "r5": "research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md"
       },
       "criteria": [
         {
@@ -581,7 +582,9 @@
           "id": "c4",
           "test": "Measure generation, encoding, solving, certificate checking, total elapsed time and peak memory separately. Report obligation sizes, cache behavior and diagnostics under matched cold and warm conditions.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r5"
+          ]
         }
       ]
     },

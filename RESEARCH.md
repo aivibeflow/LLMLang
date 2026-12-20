@@ -3873,6 +3873,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Composing exact backend evidence in RT-33](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md)
   - [Ordinary Toolchain routing for two proof benchmark cases](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md)
   - [POB-010 reassociation through ordinary Toolchain verification and native execution](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB010-ARITHMETIC-ROUTING.md)
+  - [POB-014 explicit option presence through ordinary native and verifier routes](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB014-OPTION-ROUTING.md)
+  - [POB-012 signed four-bit checked addition through the ordinary scalar route](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB012-FOUR-BIT-ROUTING.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4022,6 +4024,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 paired scalar conformance through Boogie, Why3 and direct SMT](research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md)
   - [RT-33 — Boogie 3.5.5 package identity and named verification replay](research/formal-verification/RT-33/RT-33-BOOGIE-355-NUGET-REPLAY.md)
   - [RT-33 — Native Verification IR and certified VCG research](research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md)
+  - [Stage-separated scalar verification and exact reuse](research/formal-verification/RT-33/RT-33-VCG-PHASE-BENCHMARK.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
@@ -4195,6 +4198,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 local APIC timer entry and IRETQ on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
+  - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)
@@ -4377,6 +4381,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Scoped function retrieval across local catalog sizes](research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md)
 - **synthesis-aspect-coverage** (partial) — Establish which aspect results apply to an integrated language candidate.
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
+  - [Exact publication for a two-order actor scope](research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md)
 - **synthesis-vector-compatibility** (partial) — Normalize candidate vectors and assess interactions beyond the first feature audit.
   - [LLMLang feature compatibility and feasibility audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md)
   - [Compatibility audit for exact publication across four source profiles](research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md)

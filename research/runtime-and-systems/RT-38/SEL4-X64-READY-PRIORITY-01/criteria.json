@@ -1,0 +1,16 @@
+{
+  "id": "SEL4-X64-READY-PRIORITY-01",
+  "baseline": "5bafb4212cc153cc0f60515436aa6ee1af673a87",
+  "goal": "Check the projected idle or maximal-ready-priority choice in one supplied PC99 domain before queue-head selection.",
+  "admitted_inputs": "Four 64-bit ready words, in reversed physical group order, and an exact occupancy summary with only low four bits potentially present.",
+  "oracle": "Ascending enumeration of all 256 priority positions; take the last ready priority or idle.",
+  "vectors": "Coherent empty, all singletons and pairs, one dense boundary pattern for each of 16 group occupancy masks, and six single-summary-bit flips for each occupancy mask.",
+  "controls": {
+    "wrong_bank": "Read through the unreversed index; singleton priority zero must disagree.",
+    "lowest_group": "Select the least instead of greatest occupied group; simultaneous priorities zero and 64 must disagree.",
+    "no_summary_guard": "Omit consistency refusal; toggling summary bit 63 of the empty view must disagree with the negative reference."
+  },
+  "model_falsifiers": ["A returned bit is not set or within 0..63", "A higher bit is set in the selected word", "An occupied group above the selected group could admit an equal or higher priority"],
+  "acceptance": ["Verify pinned upstream abstract, design and C input bytes", "Lean checks the isolated maximum selection and composition for the normalized view", "Both ordinary hosted O0 and O3 artifacts match every reference and all controls distinguish as declared", "Inspect exact upstream ELF chooseThread separately from the hosted observations"],
+  "remaining": "Full LLMLang source semantics and VCG, independent upstream replay, correspondence from concrete kernel queues to input words, domain ownership, reachable queue/head/runnable state, kernel effects, and the remainder of X64-M2 c2/c3."
+}

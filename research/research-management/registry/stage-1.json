@@ -302,7 +302,9 @@
         "r3": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md",
         "r4": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md",
         "r5": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md",
-        "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB010-ARITHMETIC-ROUTING.md"
+        "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB010-ARITHMETIC-ROUTING.md",
+        "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB014-OPTION-ROUTING.md",
+        "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB012-FOUR-BIT-ROUTING.md"
       },
       "criteria": [
         {
@@ -333,7 +335,9 @@
           "status": "open",
           "evidence": [
             "r5",
-            "r6"
+            "r6",
+            "r7",
+            "r8"
           ]
         },
         {
