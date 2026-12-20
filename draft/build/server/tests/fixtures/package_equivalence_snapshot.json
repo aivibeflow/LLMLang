@@ -958,10 +958,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "c59f300c99b4d4c614474b947da9692afc500753ca866cf2f0203d690975053a",
       "impl_hash": "3928f62feed57c3a564b3027fbec76c8d0db913ef89dba6f0f380ea1188a710d",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "45aae15c882d0608ff19345363126d8f9dfdfa7f0f2019b116a2b1fdb3ca360d",
@@ -3484,10 +3485,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "f5abf762596a93ed7406fa72955966b2312453a9bb36fc40449dbb56757087e5",
       "impl_hash": "b41c11d049834faa6edd18c2fe1fc5f10e1b798e632a60da72820d85eafb293b",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "impl_hash": "b44a0492d2ac47d3f573fc38ee88ade78f5ffbb8c5c7f9070c11e08c9381e645",
@@ -4815,10 +4817,11 @@
       "status": "EQUIVALENT"
     },
     {
+      "body_hash": "cfa9a962ce8f229c889edabd359b58f1c1bc5b0daf0c46fb413f041377cd24df",
       "impl_hash": "fcee542464d84c5f77c71a6f40c1f30b4bfbcd1c469befbcf50f18b8413fa9f1",
       "package": "packages/stdlib",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "e864d6859a948cae1d2ec6b85d6fa4740a5efb5f48b059654a0b646c513777af",

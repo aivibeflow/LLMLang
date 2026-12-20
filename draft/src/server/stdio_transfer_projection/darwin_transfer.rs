@@ -250,7 +250,7 @@ fn check_wrapper(file: &syn::File, foreign: &Foreign, mode: Mode) -> Result<()> 
             parse_quote!(unsafe { function(arg_0, arg_1.as_ptr(), arg_1.len()) }),
         ),
     };
-    let c_symbol = format!("{} ", foreign.symbol);
+    let c_symbol = format!("{}\0", foreign.symbol);
     let body = emitted.block.to_token_stream().to_string();
     if emitted
         .block

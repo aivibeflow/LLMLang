@@ -20,6 +20,7 @@ mod acquisition;
 #[path = "stdio_transfer_projection/read_exact.rs"]
 mod read_exact;
 mod seek;
+mod darwin_stdio;
 mod darwin_transfer;
 
 const FILE: &str = "b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae";
@@ -187,6 +188,11 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     for (implementation, comparison) in darwin_transfer::compare(package, &server)? {
         if pairs.insert(implementation, comparison).is_some() {
             return Err(validation("duplicate archived Darwin File transfer comparison"));
+        }
+    }
+    for (implementation, comparison) in darwin_stdio::compare(package, &server)? {
+        if pairs.insert(implementation, comparison).is_some() {
+            return Err(validation("duplicate archived Darwin stdio acquisition comparison"));
         }
     }
     Ok(pairs)

@@ -563,7 +563,7 @@ fn check_resource_owner(file: &File, record_pin: &str, dispose_pin: &str) -> Res
 }
 
 /// Match the complete Darwin cleanup and exact signed System close adapter.
-fn check_darwin_owner(file: &File) -> Result<()> {
+pub(super) fn check_darwin_owner(file: &File) -> Result<()> {
     let record_pin = file_release::ARCHIVED_DARWIN_RECORD;
     check_resource_owner(file, record_pin, DARWIN_DISPOSE)?;
     require_item(

@@ -17,6 +17,7 @@ pub mod file_acquisition;
 pub(crate) mod file_close;
 pub mod darwin_file_close;
 pub mod darwin_file_transfer;
+pub mod darwin_stdio_acquisition;
 pub mod c_string;
 pub mod errno_framing;
 pub mod borrowed_iterators;
@@ -136,6 +137,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         darwin_file_close::canonical_body(ast)?
     } else if ast["body"]["kind"] == darwin_file_transfer::KIND {
         darwin_file_transfer::canonical_body(ast)?
+    } else if ast["body"]["kind"] == darwin_stdio_acquisition::KIND {
+        darwin_stdio_acquisition::canonical_body(ast)?
     } else if ast["body"]["kind"] == "owned_c_string" {
         c_string::canonical_body(ast)?
     } else if ast["body"]["kind"] == "errno_framing" {
