@@ -459,6 +459,12 @@ and refuses a stale, swapped or malformed pair. The original projector
 row retains its source bytes and all eight direct call requirements.
 The current renderer witness reproduces the full 10,698-byte output at
 O0 and O3 with ImplHash `ab76e2f4018f85187874c781be904740f79245169c0ed989e44e08cefd888495`.
+The complete vector replay also restores and exercises the active renderer
+in File and SQLite at both levels, under compiler VersionHash
+`43b5ab5e186a226b0dbc8f42521eb2cc6e222f2fb0fbd44e57e0c0a01b95df7e`.
+The scope regression submits the exact current pair with a portable
+caller scope and observes a refusal. The publication graph also requires
+Linux x86-64 scope for the current renderer guard.
 Admission of the active projector row through the command dispatcher
 remains a separate step.
 

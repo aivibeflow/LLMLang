@@ -2023,13 +2023,17 @@ impl Server {
             {
                 let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
                     .map_err(validation)?;
-                if llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|prototype| {
+                let prototype = llmlang_spg::function_signature_text(&signature.typed).ok();
+                let row_projector = prototype.as_deref() == Some(llmlang_spg::named_function_text::ROW_PROJECTOR_SIGNATURE);
+                if row_projector || prototype.is_some_and(|prototype| {
                     prototype == llmlang_spg::canonical_ast::guard_projector::DISPATCH_SIGNATURE
                         || prototype == llmlang_spg::canonical_ast::command_rewrite::MULTI_SIGNATURE
-                        || prototype == llmlang_spg::named_function_text::ROW_PROJECTOR_SIGNATURE
                 }) {
                     if let Some(text) = &function.named_text {
                         if let Some(links) = text.command_links().map_err(validation)? {
+                            if row_projector && (function.arch.as_str(), function.os.as_str()) != native::LINUX_X86_64 {
+                                return Err(validation("current row-projector renderer links require Linux x86-64 scope"));
+                            }
                             bootstrap_command_lowering::check_links(
                                 &self.dependency_packages(program)?, &links,
                             )?;

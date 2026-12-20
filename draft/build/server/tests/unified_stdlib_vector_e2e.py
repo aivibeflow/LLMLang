@@ -486,14 +486,17 @@ def author_current_renderer_guard(client, builtin, stdlib, projector):
     signature = ("(input: ByteSlice, implementation: ByteSlice, contract: ByteSlice, signature: ByteSlice, "
                  "source_mode: U8, links: ByteSlice) -> ByteVec")
 
-    def operations(pair):
+    def operations(pair, *, scoped=True):
         changes = public_function(COMPILER, ACTIVE_RENDERER_PROJECTOR, signature, body.replace(original, pair.decode()))
         for change in changes:
-            if change["op"] in ("put_function", "bind"):
+            if scoped and change["op"] in ("put_function", "bind"):
                 change.update(arch="x86_64", os="linux")
         return [{"op": "put_contract", "id": "plain", "rules": []}, *changes]
 
     workspace = client.call("open_workspace", {"package_name": COMPILER})
+    rejected = apply(client, workspace, "renderer-links-portable", operations(links, scoped=False), succeeds=False)
+    assert rejected["code"] == "InvalidArguments", rejected
+    assert "the exact bootstrap byte emitter requires Linux x86-64 scope" in rejected["message"], rejected
     for label, changed in (("stale", b"0" * 64 + links[64:]), ("swapped", links[64:] + links[:64])):
         assert changed not in (links, ARCHIVED_RENDERER_LINKS)
         rejected = apply(client, workspace, f"renderer-links-{label}", operations(changed), succeeds=False)
