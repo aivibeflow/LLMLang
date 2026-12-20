@@ -345,7 +345,9 @@ mod tests {
             let ambient = [Some(AllocationOrigin(0)), Some(AllocationOrigin(1))];
             let candidate = derive(*site, statements, &adapter, &requirement, Some(&ambient))?;
             if *site == Site::Fstat {
-                fstat_preflight::assert_archive_controls(&candidate, &adapter, &stdlib, &syscalls)?;
+                fstat_preflight::assert_archive_controls(
+                    &candidate, &adapter, &stdlib, &syscalls, source, &calls,
+                )?;
             }
             assert_eq!(candidate.raw_requirement, requirement);
             assert_eq!(

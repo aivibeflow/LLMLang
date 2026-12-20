@@ -2,8 +2,11 @@
 
 use super::super::wire::{Register, TargetAbi};
 use super::{Candidate, SyscallAdapter};
+
+#[path = "mode_guard.rs"]
+mod mode_guard;
 use crate::canonical_ast::syscall_adapter::{Integer, Transfer, Word};
-use crate::canonical_ast::{ArgumentRole, ScalarType};
+use crate::canonical_ast::{ArgumentRole, DirectCall, ScalarType};
 use crate::structure_layout::{admit_unified_structure_rows, fixed_array_layout_tests};
 use crate::{invalid, Package, Result, Tables};
 use serde_json::{json, Value};
@@ -132,6 +135,8 @@ pub(super) fn assert_archive_controls(
     adapter: &SyscallAdapter,
     stdlib: &Package,
     syscalls: &Package,
+    source: &str,
+    calls: &[DirectCall; 4],
 ) -> Result<()> {
     let caller = &stdlib.tables["verification_obligations"][CALLER_EDGE];
     let raw = &syscalls.tables["verification_obligations"][RAW_EDGE];
@@ -140,6 +145,8 @@ pub(super) fn assert_archive_controls(
     let receipts = [caller, raw];
     let report = preflight(candidate, adapter, &layouts, &type_hash, receipts, &address)?;
     assert_eq!(report["status"], "REFUSED_MISSING_ACTIVE_PROVIDER_PREMISE");
+    let exact_layouts = admit_unified_structure_rows(&layouts)?;
+    mode_guard::assert_archive_and_mutations(source, calls, &exact_layouts[STAT_LAYOUT])?;
     assert_eq!(
         report["output"],
         json!({

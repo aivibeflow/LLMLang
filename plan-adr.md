@@ -7743,6 +7743,16 @@ layout pins, count and shifted addresses fail. The complete live-loan
 environment and current provider effects remain conditional or missing.
 The preflight refuses admission at the missing active provider premise.
 
+The [mode-read guard check](draft/src/library/canonical_ast/fixed_abi_loan/mode_guard.rs)
+reuses the complete archived caller comparison. For an unconstrained
+signed `I64` result, the archived `status < 0` guard leaves positive
+values on the path to `metadata[3]`. A detached control changes only
+the guard to `status != 0` and limits that path to zero. It checks word
+3 against the exact stat type and the four-byte field at byte 24.
+Moving the read before the guard, changing its word or status binding,
+or removing the early return fails. Initialization after zero and the
+active provider contract remain separate requirements.
+
 The [fixed-output authoring test](draft/build/server/tests/active_linux_fixed_output_refusal_e2e.py)
 submits a Linux syscall 5 proposal with a U32 descriptor and a fresh
 whole mutable `[U64; 18]` local. The live authoring diagnostic associates
