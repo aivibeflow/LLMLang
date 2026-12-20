@@ -9,6 +9,7 @@ use canonical::DirectCallSignature;
 use syn::{spanned::Spanned, Block, ExprCall, ExprIf, Stmt};
 
 impl Lower<'_> {
+    /// Project a shared view of the selected whole byte literal.
     pub(super) fn borrowed_byte_choice(&mut self, choice: &ExprIf) -> Result<(AuthoredExpression, BodyType)> {
         let unsupported = || diagnostic(choice.span(), "expression outside the callable-source fragment");
         let Some((_, otherwise)) = &choice.else_branch else { return Err(unsupported()) };
@@ -28,13 +29,17 @@ impl Lower<'_> {
         };
         let then_value = literal(&choice.then_branch)?;
         let else_value = literal(&otherwise.block)?;
-        let Expr::Binary(test) = unparenthesized(&choice.cond) else { return Err(unsupported()) };
-        if !test.attrs.is_empty()
-            || !matches!(unparenthesized(&test.left), Expr::Path(_))
-            || !matches!(unparenthesized(&test.right), Expr::Lit(syn::ExprLit {
-                attrs, lit: syn::Lit::Int(number)
-            }) if attrs.is_empty() && matches!(number.suffix(), "" | "usize"))
-        {
+        let supported_condition = match unparenthesized(&choice.cond) {
+            Expr::Path(path) => path.attrs.is_empty() && path.qself.is_none()
+                && path.path.get_ident().is_some(),
+            Expr::Binary(test) => test.attrs.is_empty()
+                && matches!(unparenthesized(&test.left), Expr::Path(_))
+                && matches!(unparenthesized(&test.right), Expr::Lit(syn::ExprLit {
+                    attrs, lit: syn::Lit::Int(number)
+                }) if attrs.is_empty() && matches!(number.suffix(), "" | "usize")),
+            _ => false,
+        };
+        if !supported_condition {
             return Err(unsupported());
         }
         let (condition, test_type) = self.expr(&choice.cond)?;

@@ -2877,6 +2877,34 @@ guard. A 14-byte frame carrying capacity 4096 gives digit index 16
 without that guard. The renderer exposes an empty contract, so that
 caller-side evidence is insufficient for independent admission.
 
+The typed source comparison now preserves the shared literal choices
+for `indentation`, `inner` and `outer` in the exact archived renderer.
+Each branch records its byte contents and length in the same
+temporary, and the condition reads the existing Boolean binding.
+A closed Linux x86-64 witness selects one complete immutable literal
+view, then calls the exact `stdlib.to_vec` requirement once and
+returns the new owned vector. Its named text replays the same
+ordered branches and call reference. This covers the static literal
+selection used in the renderer. The header's mixed Boolean and byte
+tuple match, record rendering and full caller contract remain open.
+
+The [cold replay](draft/build/server/tests/unified_framing_vector_e2e.py)
+published witness VersionHash
+`022779f4ef3103c128f22f4456a6492f589886cdacf97aeeb56c20ab77142535`
+with clone implementation
+`2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628`.
+File and SQLite at O0 and O3 each compare six outcomes across two
+archived choices and a binary/empty choice. Each case also mutates
+the returned vector and checks that a subsequent call still returns
+the original bytes. Missing requirements, wrong scope, mutable or
+partial views, changed conditions and unsupported contracts fail
+closed. The witness adds no equivalent body to U018.
+
+```sh
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_framing_vector_e2e.py \
+  draft/build/server/target/debug/llmlang-server --renderer-choice-only
+```
+
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_launch_arguments_e2e.py \
   draft/build/server/target/debug/llmlang-server \

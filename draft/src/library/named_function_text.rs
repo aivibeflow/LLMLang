@@ -46,6 +46,7 @@ mod link_validator;
 mod row_projector;
 mod guard_projector;
 mod framing_decimal;
+mod literal_choice;
 mod framing_utf8;
 mod framing_scan;
 pub use framing_scan::body as framing_scan_body;
@@ -144,6 +145,7 @@ enum Form {
     RowProjector,
     GuardRewrite,
     FramingDecimal,
+    LiteralChoice,
     FramingUtf8Scan,
     FramingHexScan,
     FramingIdentifierScan,
@@ -221,6 +223,7 @@ impl Form {
             Self::LinkValidator => link_validator::SOURCE,
             Self::RowProjector => row_projector::SOURCE,
             Self::FramingDecimal => framing_decimal::SOURCE,
+            Self::LiteralChoice => literal_choice::SOURCE,
             Self::FramingUtf8Scan => framing_utf8::SCAN,
             Self::FramingHexScan => framing_scan::HEX,
             Self::FramingIdentifierScan => framing_scan::IDENTIFIER,
@@ -286,6 +289,9 @@ impl Form {
     }
 
     fn render_other(self, names: &BTreeMap<String, String>) -> String {
+        if matches!(self, Self::LiteralChoice) {
+            return render_bindings(self.source().parse().expect("fixed literal choice syntax"), names).to_string();
+        }
         if matches!(self, Self::VectorPush) {
             return format!(
                 "{{\n    vector::reserve({output}, 1);\n    vector::push({output}, {value});\n}}",
@@ -338,6 +344,7 @@ impl Form {
         let bytes = &names["__bytes"];
         let index = &names["__index"];
         match self {
+            Self::LiteralChoice => unreachable!("rendered above"),
             Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined => unreachable!("rendered above"),
             Self::Search | Self::Update => unreachable!("compound renderer"),
             Self::SignedRead => {
@@ -389,6 +396,7 @@ impl Form {
             Self::FramingIdentifierScan => (&[("__input", "ByteSlice"), ("__mixed", "Bool")], "Bool"),
             Self::FramingJson => (&[("__input", "ByteSlice"), ("__prefix", "ByteSlice")], "ByteVec"),
             Self::FramingDecimal => (&[("__value", "U64"), ("__signed", "Bool"), ("__prefix", "ByteSlice")], "ByteVec"),
+            Self::LiteralChoice => (&[("__condition", "Bool")], "ByteVec"),
             Self::GuardRewrite => (&[
                 ("__input", "ByteSlice"), ("__source_signature", "ByteSlice"), ("__implementation", "ByteSlice"),
                 ("__signature", "ByteSlice"), ("__links", "ByteSlice"),
@@ -428,6 +436,7 @@ impl Form {
 
     fn body(self, names: &BTreeMap<String, String>) -> ScalarBody {
         match self {
+            Self::LiteralChoice => unreachable!("package reference projection checked separately"),
             Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined => unreachable!("package reference projection checked separately"),
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
@@ -456,6 +465,14 @@ impl Form {
     }
 }
 
+fn byte_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
+    match literal.to_string().as_str() {
+        "b\"__true_bytes\"" => Some("__true_bytes"),
+        "b\"__false_bytes\"" => Some("__false_bytes"),
+        _ => source_rewrite::literal_marker(literal),
+    }
+}
+
 fn render_bindings(tokens: TokenStream, names: &BTreeMap<String, String>) -> TokenStream {
     tokens.into_iter().map(|token| match token {
         TokenTree::Ident(ident) => match names.get(&ident.to_string()) {
@@ -465,15 +482,17 @@ fn render_bindings(tokens: TokenStream, names: &BTreeMap<String, String>) -> Tok
             }),
             None => TokenTree::Ident(ident),
         },
-        TokenTree::Literal(literal) if source_rewrite::literal_marker(&literal).is_some() => {
-            names[source_rewrite::literal_marker(&literal).expect("literal placeholder")]
-                .parse::<TokenStream>().expect("validated literal").into_iter().next().expect("literal token")
+        TokenTree::Literal(literal) => {
+            if let Some(marker) = byte_placeholder(&literal) {
+                names[marker].parse::<TokenStream>().expect("validated literal")
+                    .into_iter().next().expect("literal token")
+            } else {
+                match pin_placeholder(&literal).and_then(|placeholder| names.get(placeholder)) {
+                    Some(pin) => TokenTree::Literal(proc_macro2::Literal::string(pin)),
+                    None => TokenTree::Literal(literal),
+                }
+            }
         }
-        TokenTree::Literal(literal) => match pin_placeholder(&literal)
-            .and_then(|placeholder| names.get(placeholder)) {
-            Some(pin) => TokenTree::Literal(proc_macro2::Literal::string(pin)),
-            None => TokenTree::Literal(literal),
-        },
         TokenTree::Group(group) => {
             let tokens = if let Some(marker) = source_rewrite::group_marker(&group) {
                 names[marker].parse().expect("validated table")
@@ -594,7 +613,7 @@ fn match_tokens(
                 names.insert("__bounded_literal".into(), proc_macro2::Literal::byte_string(&literal.value()).to_string());
             }
             (TokenTree::Literal(a), TokenTree::Literal(b)) => {
-                if let Some(marker) = source_rewrite::literal_marker(&a) {
+                if let Some(marker) = byte_placeholder(&a) {
                     let Ok(bytes) = source_rewrite::bytes(&b.to_string()) else { return false; };
                     let spelling = proc_macro2::Literal::byte_string(&bytes).to_string();
                     if names.entry(marker.into()).or_insert_with(|| spelling.clone()) != &spelling {
@@ -1276,6 +1295,45 @@ impl NamedFunctionText {
             .is_ok_and(|text| vector_concat::parameters(&text).is_some())
     }
 
+    /// Check the parameter and result types of the local static byte choice.
+    pub fn literal_choice_signature(signature: &FunctionSignature) -> bool {
+        let typed = &signature.typed;
+        typed["result"] == "ByteVec"
+            && ["safety", "callable_kind", "type_parameters"].into_iter().all(|field| typed.get(field).is_none())
+            && typed["parameters"].as_array().is_some_and(|parameters| {
+                matches!(parameters.as_slice(), [parameter] if parameter["type"] == "Bool")
+            })
+    }
+
+    /// Reconstruct a lexical choice and its one exact owned vector clone.
+    pub fn from_literal_choice(
+        tokens: TokenStream, signature: &FunctionSignature, clone: PackageCall,
+    ) -> Result<(Self, AstEnvelope)> {
+        let mut text = Self::from_source_tokens(tokens)?;
+        text.check_signature(signature)?;
+        if text.literal_choice()?.is_none() {
+            return Err(invalid("expected a shared byte literal choice and one vector clone"));
+        }
+        text.package_references = vec![clone];
+        let body = text.byte_vector_projection()?;
+        Ok((text, body))
+    }
+
+    /// Read the true and false byte literals in branch order.
+    pub fn literal_choice(&self) -> Result<Option<[Vec<u8>; 2]>> {
+        if self.scalar_signature.is_some() {
+            return Ok(None);
+        }
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::LiteralChoice) {
+            return Ok(None);
+        }
+        Ok(Some([
+            source_rewrite::bytes(&names["__true_bytes"])?,
+            source_rewrite::bytes(&names["__false_bytes"])?,
+        ]))
+    }
+
     pub fn from_vector_concat(
         source: &str, signature: &FunctionSignature, clone: PackageCall, append: PackageCall,
     ) -> Result<(Self, AstEnvelope)> {
@@ -1328,7 +1386,7 @@ impl NamedFunctionText {
         if self.scalar_signature.is_some() && !self.package_references.is_empty() {
             return self.vector_concat().is_ok_and(|body| body.is_some());
         }
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined))
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined | Form::LiteralChoice))
     }
 
     pub fn from_bootstrap_dispatch(
@@ -1483,7 +1541,11 @@ impl NamedFunctionText {
         if let Some(signature) = &self.scalar_signature {
             return Ok(signature.clone());
         }
-        Ok(match self.parse()?.0 {
+        let (form, names) = self.parse()?;
+        if matches!(form, Form::LiteralChoice) {
+            return Ok(format!("({}: Bool) -> ByteVec", names["__condition"]));
+        }
+        Ok(match form {
             Form::LinkJoin | Form::LinkValidator | Form::AuthenticatedRewrite => LINK_JOIN_SIGNATURE,
             Form::RowProjector => ROW_PROJECTOR_SIGNATURE,
             Form::CallProjector => crate::canonical_ast::call_projector::SIGNATURE,
@@ -1565,6 +1627,17 @@ impl NamedFunctionText {
             || self.vector_clone_trap.is_some()
         {
             return Err(invalid("bootstrap vector requirements conflict with the function body metadata"));
+        }
+        if let Some(literals) = self.literal_choice()? {
+            let [clone] = self.package_references.as_slice() else {
+                return Err(invalid("literal choice requires exactly one vector reference"));
+            };
+            let envelope = AstEnvelope {
+                encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
+                body: literal_choice::project(clone, literals)?,
+            };
+            envelope.validate()?;
+            return Ok(envelope);
         }
         if let Some(calls) = self.guard_dispatch_calls()? {
             let [clone] = self.package_references.as_slice() else {
@@ -1707,6 +1780,13 @@ impl NamedFunctionText {
     }
 
     fn parse_tokens(tokens: TokenStream) -> Result<(Form, BTreeMap<String, String>)> {
+        let form = Form::LiteralChoice;
+        let mut names = BTreeMap::new();
+        // The arms may contain equal bytes and the local may shadow the Bool
+        // parameter. The token matcher still checks each use of each name.
+        if match_tokens(form.source().parse().expect("fixed literal choice syntax"), tokens.clone(), &mut names) {
+            return Ok((form, names));
+        }
         for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
             let mut names = BTreeMap::new();
             if match_tokens(
@@ -2038,7 +2118,7 @@ impl NamedFunctionText {
         if matches!(form, Form::VectorClone) {
             return Err(invalid("missing exact vector clone trap requirement"));
         }
-        if matches!(form, Form::PrefixRewrite | Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined) {
+        if matches!(form, Form::PrefixRewrite | Form::OffsetEmitter | Form::ReadEmitter | Form::RewriteValidator | Form::RewriteRenderer | Form::AuthenticatedRewrite | Form::LinkJoin | Form::LinkValidator | Form::RowProjector | Form::CallProjector | Form::GuardRewrite | Form::GuardDispatch | Form::FramingDecimal | Form::FramingJson | Form::CommandMulti | Form::CommandLeaf | Form::CommandFull | Form::CommandCombined | Form::LiteralChoice) {
             return Err(invalid("missing named bootstrap vector requirements"));
         }
         Ok(serde_json::to_value(AstEnvelope {

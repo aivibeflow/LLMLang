@@ -4269,6 +4269,59 @@ mod tests {
     }
 
     #[test]
+    fn shipped_renderer_selects_a_complete_static_view_on_a_bool_binding() {
+        let archive: Vec<Value> = serde_json::from_str(include_str!(
+            "../../packages/bootstrap_rust_compiller/functions.json"
+        )).unwrap();
+        let renderer = archive.iter().find(|row| {
+            row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
+        }).unwrap();
+        let text = renderer["canonicalBody"].as_str().unwrap();
+        let declaration = signature(&json!({
+            "parameters": [{"name": "in_block", "type": "Bool"}], "result": "USize",
+        }));
+        let package = fixture().package.as_unified_profile().unwrap();
+        let project = |declaration, source: &str| {
+            project_named_byte_body(&package, declaration, &syn::parse_str(source).unwrap())
+        };
+        for (local, then_bytes, else_bytes) in [
+            ("indentation", b"        ".as_slice(), b"    ".as_slice()),
+            ("inner", b"            ".as_slice(), b"        ".as_slice()),
+            ("outer", b"        ".as_slice(), b"    ".as_slice()),
+        ] {
+            let initializer = text.lines().map(str::trim)
+                .find(|line| line.starts_with(&format!("let {local} = "))).unwrap();
+            let source = format!("{{ {initializer} slice::len({local}) }}");
+            let actual = project(declaration.clone(), &source).unwrap();
+            let temporary = 1_u32 << 31;
+            let arm = |bytes: &[u8]| json!([{
+                "kind": "temp_let", "id": temporary, "ty": "Sequence<U8>",
+                "initializer": {"kind": "byte_string", "bytes": bytes, "length": bytes.len()},
+            }]);
+            let expected = json!({
+                "kind": "if", "condition": {"kind": "binding", "id": 0},
+                "then_branch": arm(then_bytes), "else_branch": arm(else_bytes),
+            });
+            assert_eq!(serde_json::to_value(&actual.statements[0]).unwrap(), expected);
+            let rendered = render_for_text_round_trip(&source);
+            assert_eq!(project(declaration.clone(), &rendered).unwrap(), actual);
+            for changed in [
+                source.replace("&b\"", "&mut b\""),
+                source.replace("[..]", "[0..1]"),
+                source.replace("if in_block", "if !in_block"),
+            ] {
+                assert_ne!(source, changed);
+                assert!(project(declaration.clone(), &changed).is_err(), "{changed}");
+            }
+        }
+        let integer = signature(&json!({
+            "parameters": [{"name": "in_block", "type": "U8"}], "result": "USize",
+        }));
+        assert!(project(integer, r#"{ let view = if in_block { &b"x"[..] } else { &b""[..] }; slice::len(view) }"#)
+            .unwrap_err().message.contains("requires a boolean condition"));
+    }
+
+    #[test]
     fn shipped_layout_check_projects_its_exact_active_signed_read_borrow() {
         use llmlang_spg::canonical_ast::{ArgumentRole, DirectCallSignature, Comparison};
         use llmlang_spg::canonical_ast::{ACTIVE_BOOTSTRAP_SIGNED_READ, BOOTSTRAP_LENGTH_CONTRACT};

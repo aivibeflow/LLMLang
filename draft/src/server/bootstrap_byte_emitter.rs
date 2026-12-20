@@ -21,6 +21,7 @@ pub(super) enum Emitter {
     GuardRewrite(llmlang_spg::canonical_ast::guard_projector::GuardRewrite),
     GuardDispatch([ResolvedCall; 2]),
     FramingDecimal,
+    LiteralChoice([Vec<u8>; 2]),
     FramingJson { text: String, direct: [ResolvedCall; 1] },
     CommandRewrite(String),
     CommandDispatch { text: String, direct: Vec<ResolvedCall> },
@@ -45,7 +46,7 @@ impl Emitter {
             | Self::LinkValidator { direct, .. } | Self::GuardDispatch(direct) => direct,
             Self::FramingJson { direct, .. } => direct,
             Self::CallProjector { direct, .. } => direct,
-            Self::Rewrite(_) | Self::AuthenticatedRewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) | Self::FramingDecimal | Self::CommandRewrite(_) => &[],
+            Self::Rewrite(_) | Self::AuthenticatedRewrite(_) | Self::Concat(_) | Self::GuardRewrite(_) | Self::FramingDecimal | Self::LiteralChoice(_) | Self::CommandRewrite(_) => &[],
             Self::RowProjector(direct) | Self::CommandDispatch { direct, .. } => direct,
         }
     }
@@ -59,7 +60,9 @@ pub(super) struct Calls {
 pub(super) fn signature(signature: &FunctionSignature) -> bool {
     use llmlang_spg::canonical_ast::framing_decimal::SIGNATURE as DECIMAL_SIGNATURE;
     use llmlang_spg::canonical_ast::command_rewrite::{MULTI_SIGNATURE, LEAF_SIGNATURE};
-    NamedFunctionText::vector_concat_signature(signature) || llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|text| {
+    NamedFunctionText::vector_concat_signature(signature)
+        || NamedFunctionText::literal_choice_signature(signature)
+        || llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|text| {
         matches!(
             text.as_str(),
             OFFSET_EMITTER_SIGNATURE | LINK_JOIN_SIGNATURE | ROW_PROJECTOR_SIGNATURE | DISPATCH_SIGNATURE | REWRITE_SIGNATURE | DECIMAL_SIGNATURE | MULTI_SIGNATURE | LEAF_SIGNATURE | llmlang_spg::canonical_ast::command_dispatch::SIGNATURE
@@ -81,6 +84,16 @@ pub(super) fn check(
         }
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
         return Ok(Calls { emitter: Emitter::Concat(inputs), vectors });
+    }
+    if let Some(literals) = text.literal_choice().map_err(validation)? {
+        let [clone] = vectors.as_slice() else {
+            return Err(validation("literal choice requires exactly one vector reference"));
+        };
+        if clone.package_slot != "stdlib" || clone.qualified_interface != "stdlib.to_vec" {
+            return Err(validation("literal choice requires the exact stdlib.to_vec requirement"));
+        }
+        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        return Ok(Calls { emitter: Emitter::LiteralChoice(literals), vectors });
     }
     if let Some(refs) = text.guard_dispatch_calls().map_err(validation)? {
         super::unified_source::check_prefix_rewrite_contract(package, provided)?;
@@ -275,6 +288,20 @@ pub(super) fn lower(
     if let Emitter::FramingJson { text, direct: [scan] } = emitter {
         let [clone, append, push] = vectors else { return Err(validation("missing JSON vector providers")); };
         return super::bootstrap_command_lowering::lower_json(text, scan, clone, append, push);
+    }
+    if let Emitter::LiteralChoice([when_true, when_false]) = emitter {
+        let [clone] = vectors else { return Err(validation("missing literal choice vector clone")); };
+        let clone = native::source_symbol(&clone.callee_impl_hash);
+        let name = signature.typed["parameters"][0]["name"].as_str()
+            .ok_or_else(|| validation("missing literal choice condition"))?;
+        let condition: syn::Ident = syn::parse_str(name).map_err(validation)?;
+        let span = proc_macro2::Span::call_site();
+        let when_true = syn::LitByteStr::new(when_true, span);
+        let when_false = syn::LitByteStr::new(when_false, span);
+        return Ok(syn::parse_quote!({
+            let selected: &[u8] = if #condition { #when_true } else { #when_false };
+            Ok(#clone::<u8>(selected))
+        }));
     }
     let vectors: &[ResolvedCall; 2] = vectors.try_into()
         .map_err(|_| validation("bootstrap emitter requires two selected vector calls"))?;

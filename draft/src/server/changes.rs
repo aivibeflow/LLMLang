@@ -1919,7 +1919,9 @@ fn put_unified_function(
                     return Err(invalid("the exact bootstrap byte emitter requires Linux x86-64 scope"));
                 }
                 let clone = pinned_package_requirement(package, "stdlib", "stdlib.to_vec")?;
-                let (text, envelope) = if named.framing_json_call().map_err(crate::validation)?.is_some() {
+                let (text, envelope) = if named.literal_choice().map_err(crate::validation)?.is_some() {
+                    NamedFunctionText::from_literal_choice(tokens, parsed, clone)
+                } else if named.framing_json_call().map_err(crate::validation)?.is_some() {
                     let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
                     let push = pinned_package_requirement(package, "stdlib", "stdlib.push_value")?;
                     named.from_framing_json(parsed, [clone, append, push])

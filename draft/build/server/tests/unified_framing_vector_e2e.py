@@ -33,6 +33,7 @@ HEX_DIGEST = "6a0fa31ef87dc43af8c98282f5bf61cbc9839223319c4bca5f3251a914a989b7"
 CHECK_DIGEST = "1d23ce4385dd38b417f0e9eafba160795775a5b08b5d83d806a765d562a63ba7"
 SHA = "b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9"
 TRAP = "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324"
+RENDERER = "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3"
 PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
 
 
@@ -303,6 +304,144 @@ def author_callers(client, provider, specs, pins):
     return published, expected
 
 
+def renderer_choice_ast(reference, then_bytes, else_bytes):
+    """Build an independent AST oracle for the shared conditional and clone."""
+    temporary = 2**31
+    def arm(value):
+        return [{"kind": "temp_let", "id": temporary, "ty": "Sequence<U8>", "initializer": {
+            "kind": "byte_string", "bytes": list(value), "length": len(value),
+        }}]
+    return {"encoding_version": 1, "body": {
+        "parameters": ["bool"], "result": "Vector<U8>", "statements": [
+            {"kind": "if", "condition": binding(0),
+             "then_branch": arm(then_bytes), "else_branch": arm(else_bytes)},
+            {"kind": "let", "id": 1, "ty": "Sequence<U8>", "initializer": binding(temporary)},
+            {"kind": "return", "value": {
+                "kind": "package_call", "reference": reference,
+                "signature": {"type_arguments": ["u8"], "parameters": ["Sequence<U8>"],
+                              "argument_roles": ["shared"], "result": "Vector<U8>"},
+                "arguments": [binding(1)],
+            }},
+        ],
+    }}
+
+
+def exercise_renderer_choice(server, work):
+    """Author and restore renderer byte-view choices with their exact clone."""
+    compiler = "bootstrap_rust_compiller"
+    _, _, body = source(compiler, RENDERER)
+    choices = {}
+    for name, then_bytes, else_bytes in (
+        ("indentation", b"        ", b"    "),
+        ("inner", b"            ", b"        "),
+    ):
+        line, = (line.strip() for line in body.splitlines() if line.strip().startswith(f"let {name} = "))
+        choices[name] = (f"{{ {line} stdlib::to_vec({name}) }}", then_bytes, else_bytes)
+    choices["binary"] = (
+        r'{ let view = if in_block { &b"\x00\xff"[..] } else { &b""[..] }; stdlib::to_vec(view) }',
+        bytes([0, 255]), b"",
+    )
+    signature = "(in_block: Bool) -> ByteVec"
+    target = {**BUILD, "package_name": compiler}
+    def operations_for(name, text):
+        operations = public_function(compiler, name, signature, text)
+        for operation in (operations[0], operations[2]):
+            operation.update(arch="x86_64", os="linux")
+        return operations
+
+    with session(server, work / "author", "file") as client:
+        builtin, provider, specs, pins = author_providers(client)
+        _, _, clone_signature, _, predicate = specs[0]
+        workspace = apply(client, create(client, compiler), "renderer-clone-import", [
+            {"op": "put_import", "library": "stdlib", "type": "native_package", "version": provider["version_hash"]},
+            PLAIN,
+        ])
+        text, _, _ = choices["indentation"]
+        apply(client, workspace, "missing-clone-requirement", [
+            PLAIN, *operations_for("wrong", text),
+        ], succeeds=False)
+        workspace = apply(client, workspace, "renderer-clone-requirement", [
+            {"op": "put_contract", "id": "clone", "rules": [{"kind": "ensures", "predicate": predicate}]},
+            {"op": "put_interface", "id": "clone_required", "name": "stdlib.to_vec",
+             "signature": clone_signature, "public_contract": local("clone")},
+        ])
+        for label, wrong in (
+            ("mutable-view", text.replace('&b"', '&mut b"', 1)),
+            ("partial-view", text.replace("[..]", "[0..1]", 1)),
+            ("changed-condition", text.replace("if in_block", "if !in_block")),
+            ("changed-provider", text.replace("stdlib::to_vec", "stdlib::extend_from_slice")),
+        ):
+            assert text != wrong
+            error = apply(client, workspace, label, [PLAIN, *operations_for("wrong", wrong)], succeeds=False)
+            assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
+        wrong_target, *_ = public_function(compiler, "wrong", signature, text)
+        error = apply(client, workspace, "missing-linux-target", [PLAIN, wrong_target], succeeds=False)
+        assert "Linux x86-64 scope" in error["message"], error
+        unsupported_contract = operations_for("wrong", text)[0]
+        unsupported_contract["provided_contract"] = local("unexpected")
+        apply(client, workspace, "unverified-choice-contract", [
+            {"op": "put_contract", "id": "unexpected", "rules": [{"kind": "ensures", "predicate": False}]},
+            unsupported_contract,
+        ], succeeds=False)
+        staged = apply(client, workspace, "renderer-choices", [
+            PLAIN, *(operation for name, (text, _, _) in choices.items() for operation in operations_for(name, text)),
+        ])
+        identities = {name: staged["identities"][name] for name in choices}
+        checks = verify(client, staged)["dependency_upgrade"]["checks"]
+        relevant = [check for check in checks if check["caller_impl_hash"] in identities.values()]
+        assert {check["caller_impl_hash"] for check in relevant} == set(identities.values()), relevant
+        for check in relevant:
+            assert check["qualified_interface"] == "stdlib.to_vec" and check["impl_hash"] == pins["to_vec"], check
+            assert check["refinement_proof"] == "identical_sequence_contract", check
+            proofs = check["implementation_proof"]["checks"]
+            assert {proof["kind"] for proof in proofs} == {"body_conformance", "public_refinement"}, check
+            assert all(proof["status"] == "VERIFIED" and proof["implementation_hash"] == pins["to_vec"]
+                       for proof in proofs), check
+        published = publish(client, staged)
+        stored = raw(client, compiler)
+        for name, (_, then_bytes, else_bytes) in choices.items():
+            row = stored[identities[name]]
+            reference, = row["packageReferences"]
+            assert reference["qualified_interface"] == "stdlib.to_vec", row
+            assert row["canonicalTextVersion"] == 1 and "if in_block" in row["canonicalBody"], row
+            ast = renderer_choice_ast(reference, then_bytes, else_bytes)
+            assert row["semanticBody"] == ast, row
+            assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", ast), row
+        inputs = {level: client.call("build_package", {**target, "optimize": bool(level),
+                 "expected_version_hash": published["version_hash"]})["build_inputs"] for level in (0, 3)}
+    packages = [(package, clean_git_package(work / package["package_name"], package))
+                for package in (builtin, provider, published)]
+    for backend in ("file", "sqlite"):
+        with session(server, work / f"choice-cold-{backend}", backend) as client:
+            assert client.call("inspect_spg", {})["packages"] == []
+            absent = client.call("import_package", {"path": str(packages[-1][1])}, succeeds=False)
+            assert absent["code"] == "MissingDependency", absent
+            for package, path in packages:
+                restored = client.call("import_package", {"path": str(path)})
+                assert all(restored[key] == package[key] for key in ("version_hash", "imports")), restored
+            assert raw(client, compiler) == stored
+            for level, receipt in inputs.items():
+                built = client.call("build_package", {**target, "optimize": bool(level),
+                                    "expected_build_inputs": receipt})
+                assert built["build_inputs"] == receipt
+                checks = []
+                for name, (_, then_bytes, else_bytes) in choices.items():
+                    symbol = built["exports"][f"{compiler}.{name}"]
+                    for condition, expected in (("true", then_bytes), ("false", else_bytes)):
+                        checks.append(f"""
+    let mut first = llmlang_native::{symbol}({condition}).unwrap();
+    assert_eq!(first.as_slice(), &{list(expected)});
+    first.fill(47);
+    first.push(47);
+    assert_eq!(llmlang_native::{symbol}({condition}).unwrap().as_slice(), &{list(expected)});
+    assert_eq!(first, vec![47; {len(expected) + 1}]);
+""")
+                run_native_witness(work, built, level, f"{backend}_renderer_choices",
+                                   "fn main() {" + "".join(checks) + "}")
+                print(f"{backend} O{level}: 6 renderer choices and 6 independent owned replays", flush=True)
+    print("Renderer choices publication", published["version_hash"], "clone", pins["to_vec"])
+
+
 def historical_sources(stage0, work):
     bundle = work / "bundle"
     index = prepare_bundle(bundle, DRAFT / "packages" / FRAMING)
@@ -395,7 +534,13 @@ fn main() {{
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
-    parser.add_argument("stage0", type=Path)
+    parser.add_argument("stage0", type=Path, nargs="?")
+    parser.add_argument("--renderer-choice-only", action="store_true")
     args = parser.parse_args()
+    if not args.renderer_choice_only and args.stage0 is None:
+        parser.error("stage0 is required for the historical framing replay")
     with TemporaryDirectory(prefix="llmlang-framing-vector-") as directory:
-        exercise(args.server.resolve(strict=True), args.stage0.resolve(strict=True), Path(directory))
+        if args.renderer_choice_only:
+            exercise_renderer_choice(args.server.resolve(strict=True), Path(directory))
+        else:
+            exercise(args.server.resolve(strict=True), args.stage0.resolve(strict=True), Path(directory))
