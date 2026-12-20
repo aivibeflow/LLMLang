@@ -2954,9 +2954,15 @@ value and both sides of the narrow/wide selection. A division
 with zero divisor in the unselected branch checks lazy evaluation.
 The wider arithmetic range still requires the separate validator
 premise before use as a hexadecimal index.
-The inventory now reaches the operator match whose wildcard returns
-an owned empty vector from the function. Full matches remain
-600 out of 684 executable bodies.
+The operator match also preserves the wildcard's early return
+through the exact empty-vector clone requirement. Its literal
+arms stay ordered and the final miss returns before a shared view
+is bound or used. The comparison checks the three operator strings
+and the fallback over all 256 byte values. It checks both clone
+references in the projected body and observes their input bytes
+with the independent interpreter.
+The inventory now reaches the inline three-byte array in the final
+append. The full comparison count remains 600 out of 684 bodies.
 
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \

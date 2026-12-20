@@ -4457,6 +4457,88 @@ mod tests {
     }
 
     #[test]
+    fn renderer_operation_match_preserves_the_early_empty_return() {
+        let archive: Vec<Value> = serde_json::from_str(include_str!(
+            "../../packages/bootstrap_rust_compiller/functions.json"
+        )).unwrap();
+        let renderer = archive.iter().find(|row| {
+            row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
+        }).unwrap();
+        let body = renderer["canonicalBody"].as_str().unwrap();
+        let (_, operation) = body.split_once("let operation = ").unwrap();
+        let (operation, _) = operation.split_once("stdlib::extend_from_slice(output, &left)").unwrap();
+        let source = format!("{{ let operation = {operation} stdlib::to_vec(operation) }}");
+        let signature_pin = "e4cba34dc9aac60b92da6b8798ad5d8a28b66dd19335857acf4d2ed1a7d1147f";
+        let contract = "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f";
+        let clone = canonical::PackageCall {
+            package_slot: "stdlib".into(), qualified_interface: "stdlib.to_vec".into(),
+            required_interface_hash: llmlang_spg::semantic_identity::interface_hash(
+                "stdlib.to_vec", contract, signature_pin,
+            ).unwrap(),
+            required_contract_hash: contract.into(), function_signature_hash: signature_pin.into(),
+        };
+        let mut package = fixture().package.as_unified_profile().unwrap();
+        package.tables.get_mut("interfaces").unwrap()
+            .insert(clone.required_interface_hash.clone(), json!({"name": clone.qualified_interface}));
+        package.tables.get_mut("imports").unwrap().insert("stdlib".into(), json!({
+            "library": "stdlib", "type": "native_package", "version": "22".repeat(32),
+        }));
+        let imports = BTreeMap::from([(clone.qualified_interface.clone(), clone.clone())]);
+        let declaration = signature(&json!({
+            "parameters": [{"name": "opcode", "type": "U8"}], "result": "ByteVec",
+        }));
+        let project = |text: &str| project_prefix_rewrite(&package, declaration.clone(), text, &imports);
+        let actual = project(&source).unwrap();
+        assert_eq!(project(&render_for_text_round_trip(&source)).unwrap(), actual);
+
+        // Observe the bytes passed to the exact clone on each return path.
+        fn observe_clone_arguments(statements: &mut [Statement], clone: &canonical::PackageCall) -> usize {
+            let mut sites = 0;
+            for statement in statements {
+                match statement {
+                    Statement::If { then_branch, else_branch, .. } => {
+                        sites += observe_clone_arguments(then_branch, clone);
+                        sites += observe_clone_arguments(else_branch, clone);
+                    }
+                    Statement::Return { value } => {
+                        let Expression::PackageCall { reference, arguments, .. } = value
+                        else { panic!("the two return paths must clone their bytes"); };
+                        assert_eq!(reference, clone);
+                        let [argument] = arguments.as_slice() else { panic!("expected one clone argument"); };
+                        *value = argument.clone();
+                        sites += 1;
+                    }
+                    Statement::Let { .. } | Statement::TempLet { .. } => {}
+                    _ => panic!("unexpected operation in isolated renderer choice"),
+                }
+            }
+            sites
+        }
+        let mut witness = actual.statements;
+        assert_eq!(observe_clone_arguments(&mut witness, &clone), 2);
+        for opcode in 0..=255_u8 {
+            let expected: &[u8] = match opcode {
+                b'+' => b".checked_add(",
+                b'-' => b".checked_sub(",
+                b'*' => b".checked_mul(",
+                _ => b"",
+            };
+            assert_eq!(crate::scalar_source::canonical_ast_tests::evaluate(
+                &witness, BTreeMap::from([(0, json!(opcode))]),
+            ), Some(json!(expected)));
+        }
+        for wrong in [
+            source.replace("return stdlib::to_vec(b\"\")", "return stdlib::to_vec(b\"x\")"),
+            source.replace("b'+' =>", "b'+' if true =>"),
+            source.replace("_ => return", "_ if true => return"),
+            source.replace("return stdlib::to_vec(b\"\")", "return other::to_vec(b\"\")"),
+        ] {
+            assert_ne!(source, wrong);
+            assert!(project(&wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
     fn renderer_byte_conditions_preserve_operator_and_size_branches() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
             "../../packages/bootstrap_rust_compiller/functions.json"
