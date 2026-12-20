@@ -1,5 +1,7 @@
 //! Native comparison of the typed File.seek caller and its exact Linux resource closure.
 
+#[cfg(test)]
+mod admission;
 mod authoring;
 mod return_proof;
 mod staged;
@@ -658,6 +660,7 @@ mod tests {
             plan.item.clone(),
         )?;
         let evidence = plan.check_assembled(&file)?;
+        admission::check_fixture(&server, &owner, &candidate, &signature, &source, &file)?;
         let proof = return_proof::prove(&plan, &file)?;
         return_proof::check(&plan, &file, &proof)?;
         let mut wrong_origin = proof.clone();

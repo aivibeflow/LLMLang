@@ -5714,11 +5714,27 @@ candidate workspace, so a stale import or an omitted declaration fails
 before deriving caller evidence. It also rejects a changed call, owner,
 target or contract. The O0 and O3 witness runs with those checks.
 
+The [conditional caller check](draft/src/server/file_seek_native/admission.rs)
+replays the same prepared and staged candidates and binds the exact
+compatibility row to the Rust `File` getter, destructor, checked
+release helper and actual `close` return path. It records the scoped
+kernel premise separately from the returning-path check. The two
+replays reproduce query
+`a4932760bdfeb4cc928508e9b7ea4b06a451e518fd3c4165fa609436d5935c83`.
+The witness refuses a substituted provider or call site, a rehashed
+layout mutation and assembled Rust with the destructor removed.
+Ordinary authoring, native assembly and publication still need to
+require this evidence.
+
 ```sh
 LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
   cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \
   --features unified-conformance --lib independently_checks_the_active_file_seek_caller_relocation \
   -- --ignored --nocapture
+LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
+  cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \
+    --lib file_seek_native::tests::checks_typed_seek_in_the_actual_native_file_owner \
+    -- --exact --ignored --nocapture
 ```
 
 #### Archived Darwin seek comparison (018)
