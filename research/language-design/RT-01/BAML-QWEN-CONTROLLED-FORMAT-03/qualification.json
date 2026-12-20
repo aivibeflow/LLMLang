@@ -1,0 +1,98 @@
+[
+  {
+    "id": "pre_marsh",
+    "format": "bare",
+    "family": "device-lease",
+    "brief": "Ticket ID: pre_marsh. Graph before: reel uses sand; rack uses ice. The only editable area is rack. Its requested binding is lime. Stage 1 reserves the requested binding; its named effects, in order, are (1) test, (2) lock. Stage 2 activates the same binding and has effects (1) load, (2) note. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "reel": "sand",
+        "rack": "ice"
+      },
+      "target": "rack",
+      "selected": "lime",
+      "ordered_traces": [
+        [
+          "test",
+          "lock"
+        ],
+        [
+          "load",
+          "note"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "pre_peak",
+    "format": "fenced",
+    "family": "station-lease",
+    "brief": "Ticket ID: pre_peak. Graph before: north uses indigo; south uses umber. The only editable area is north. Its requested binding is purple. Stage 1 reserves the requested binding; its named effects, in order, are (1) scan, (2) hold. Stage 2 activates the same binding and has effects (1) swap, (2) verify. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "north": "indigo",
+        "south": "umber"
+      },
+      "target": "north",
+      "selected": "purple",
+      "ordered_traces": [
+        [
+          "scan",
+          "hold"
+        ],
+        [
+          "swap",
+          "verify"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "pre_creek",
+    "format": "fenced",
+    "family": "signal-route",
+    "brief": "Ticket ID: pre_creek. Graph before: delta uses amber; fork uses gray. The only editable area is fork. Its requested binding is black. Stage 1 reserves the requested binding; its named effects, in order, are (1) mark, (2) claim. Stage 2 activates the same binding and has effects (1) send, (2) list. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "delta": "amber",
+        "fork": "gray"
+      },
+      "target": "fork",
+      "selected": "black",
+      "ordered_traces": [
+        [
+          "mark",
+          "claim"
+        ],
+        [
+          "send",
+          "list"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "pre_oak",
+    "format": "bare",
+    "family": "store-path",
+    "brief": "Ticket ID: pre_oak. Graph before: trunk uses clear; crown uses dark. The only editable area is trunk. Its requested binding is pale. Stage 1 reserves the requested binding; its named effects, in order, are (1) open, (2) stage. Stage 2 activates the same binding and has effects (1) seal, (2) log. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "trunk": "clear",
+        "crown": "dark"
+      },
+      "target": "trunk",
+      "selected": "pale",
+      "ordered_traces": [
+        [
+          "open",
+          "stage"
+        ],
+        [
+          "seal",
+          "log"
+        ]
+      ]
+    }
+  }
+]

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "check_aspen",
+    "format": "bare",
+    "family": "artifact-flip",
+    "brief": "Ticket ID: check_aspen. Graph before: pier uses navy; shelf uses ochre. The only editable area is shelf. Its requested binding is teal. Stage 1 reserves the requested binding; its named effects, in order, are (1) list, (2) claim. Stage 2 activates the same binding and has effects (1) store, (2) confirm. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "pier": "navy",
+        "shelf": "ochre"
+      },
+      "target": "shelf",
+      "selected": "teal",
+      "ordered_traces": [
+        [
+          "list",
+          "claim"
+        ],
+        [
+          "store",
+          "confirm"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "check_reed",
+    "format": "fenced",
+    "family": "port-handoff",
+    "brief": "Ticket ID: check_reed. Graph before: bridge uses pepper; court uses salt. The only editable area is bridge. Its requested binding is cumin. Stage 1 reserves the requested binding; its named effects, in order, are (1) capture, (2) hold. Stage 2 activates the same binding and has effects (1) attach, (2) signal. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "bridge": "pepper",
+        "court": "salt"
+      },
+      "target": "bridge",
+      "selected": "cumin",
+      "ordered_traces": [
+        [
+          "capture",
+          "hold"
+        ],
+        [
+          "attach",
+          "signal"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "check_flint",
+    "format": "fenced",
+    "family": "catalog-handoff",
+    "brief": "Ticket ID: check_flint. Graph before: crest uses alto; slope uses bass. The only editable area is slope. Its requested binding is tenor. Stage 1 reserves the requested binding; its named effects, in order, are (1) note, (2) prepare. Stage 2 activates the same binding and has effects (1) replace, (2) commit. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "crest": "alto",
+        "slope": "bass"
+      },
+      "target": "slope",
+      "selected": "tenor",
+      "ordered_traces": [
+        [
+          "note",
+          "prepare"
+        ],
+        [
+          "replace",
+          "commit"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "check_birch",
+    "format": "bare",
+    "family": "ledger-flip",
+    "brief": "Ticket ID: check_birch. Graph before: depot uses plain; tower uses stripe. The only editable area is depot. Its requested binding is plaid. Stage 1 reserves the requested binding; its named effects, in order, are (1) quote, (2) reserve. Stage 2 activates the same binding and has effects (1) release, (2) record. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "depot": "plain",
+        "tower": "stripe"
+      },
+      "target": "depot",
+      "selected": "plaid",
+      "ordered_traces": [
+        [
+          "quote",
+          "reserve"
+        ],
+        [
+          "release",
+          "record"
+        ]
+      ]
+    }
+  }
+]

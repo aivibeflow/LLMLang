@@ -3735,10 +3735,13 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **lmql-operation-constraints** (partial) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
   - [RT-01 — LMQL operation constraints before reply completion](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md)
   - [LMQL intermediate operation constraints with a pinned model and Toolchain](research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md)
-- **baml-client-parsing** (partial) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
+- **baml-client-parsing** (completed) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
   - [RT-01 — Generated BAML and strict scalar reply clients](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md)
   - [RT-01 generated BAML parsing of staged edits](research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md)
   - [RT-01 BAML and strict JSON on live staged replies](research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md)
+  - [RT-01 — BAML live staged parser development qualification](research/language-design/RT-01/BAML-QWEN-STAGED-LIVE-01/REPORT.md)
+  - [RT-01 — BAML qualification with no concrete example values](research/language-design/RT-01/BAML-QWEN-EXPLICIT-STAGED-LIVE-02/REPORT.md)
+  - [RT-01 — Live BAML and strict JSON on matched staged edits with controlled presentation](research/language-design/RT-01/BAML-QWEN-CONTROLLED-FORMAT-03/REPORT.md)
 - **guidance-dependent-fields** (completed) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
   - [Whole and operation-first prompts for live dependent edits](research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md)
@@ -3863,6 +3866,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 claim audit across the RT-25 allocator research partition](research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md)
   - [RT-00 claim audit for RT-20 caller migration](research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md)
   - [RT-00 claim audit across the RT-28 migration partition](research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md)
+  - [RT-00 claim audit: RT-35 function discovery and binding](research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -4146,6 +4150,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Ordinary lazy split loop and separate rank checks](research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md)
   - [Ordinary VCG obligations for repeated projected observations](research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md)
   - [Ordinary filter iteration and the callback observation cap](research/formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md)
+  - [RT-33 — Projected provider replacement, iterator progress, and the recursion boundary](research/formal-verification/RT-33/RT-33-VCG-MODULAR-WAVE.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)

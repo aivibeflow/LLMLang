@@ -236,7 +236,8 @@
         "r31": "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md",
         "r32": "research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md",
         "r33": "research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md",
-        "r34": "research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md"
+        "r34": "research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md",
+        "r35": "research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md"
       },
       "criteria": [
         {
@@ -284,7 +285,8 @@
             "r31",
             "r32",
             "r33",
-            "r34"
+            "r34",
+            "r35"
           ]
         },
         {
@@ -304,7 +306,8 @@
             "r31",
             "r32",
             "r33",
-            "r34"
+            "r34",
+            "r35"
           ]
         }
       ]

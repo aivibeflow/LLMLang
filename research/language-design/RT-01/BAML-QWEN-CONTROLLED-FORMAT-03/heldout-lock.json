@@ -1,0 +1,25 @@
+{
+  "study": "baml-client-parsing",
+  "criterion": "c2",
+  "experiment": "BAML-QWEN-CONTROLLED-FORMAT-03",
+  "qualification_commit": "e65f57aeadbdd0c15a2b2f971162d295a2b6124d",
+  "qualification_raw_sha256": "a2c6f60f40ef11e67ed383da2aa1c6f69c8650d422610fa56d91b6f4a30da19e",
+  "qualification_gate": "passed real joint bare and BAML-only fenced positives before this roster was created",
+  "roster": "evaluation.json",
+  "size": 8,
+  "case_order": [
+    "hold_lantern",
+    "hold_sparrow",
+    "hold_slate",
+    "hold_ember",
+    "hold_cloud",
+    "hold_stone",
+    "hold_fern",
+    "hold_glass"
+  ],
+  "runner": "runner.py",
+  "protocol": "protocol.json",
+  "initial_protocol": "f71cd48e934e6e1410f5bf4f1b855613544de1ae",
+  "matched_analysis": "Both parser clients get one exact reconstructed producer reply; prefix is an explicitly accounted native input, suffix native emitted. The actual shared pool retries once after either client fails, using the same neutral bare-conditioned retry. Route-specific stop costs are counterfactual from this same pool. Report separate raw client admission, normalized witness checks, and semantic effect/scope/binding. This is controlled presentation, not spontaneous formatting.",
+  "checks": "Read exact immutable qualification raw digest; no reuse of qualification case IDs or bodies. No direct edits/closures to shared registry."
+}

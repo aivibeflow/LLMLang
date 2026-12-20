@@ -1,0 +1,232 @@
+{
+  "actual_shared_model": {
+    "calls": 4,
+    "inference_wall_ns": 27212503437,
+    "input_positions": 699,
+    "output_positions_including_stop": 288,
+    "process_cpu_ns": 106068808624,
+    "reply_bytes": 914,
+    "retries": 0
+  },
+  "altered_ledgers_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "cases": 4,
+  "final": {
+    "baml": 1,
+    "strict": 0
+  },
+  "first": {
+    "baml": 1,
+    "strict": 0
+  },
+  "known_max_positions_including_stop": 49,
+  "native_init_wall_ns": 3318716339,
+  "normalized_comparisons": {
+    "baml:compared-to-witness": 4,
+    "baml:witness:binding_changed": 0,
+    "baml:witness:effects_changed": 0,
+    "baml:witness:scope_changed": 0,
+    "baml:witness:ticket_changed": 0,
+    "both-project": 1,
+    "cross-client:binding_changed": 0,
+    "cross-client:effects_changed": 0,
+    "cross-client:scope_changed": 0,
+    "cross-client:ticket_changed": 0,
+    "strict:compared-to-witness": 1,
+    "strict:witness:binding_changed": 0,
+    "strict:witness:effects_changed": 0,
+    "strict:witness:scope_changed": 0,
+    "strict:witness:ticket_changed": 0,
+    "witness:one-exact-json-fence": 3,
+    "witness:strict-object": 1
+  },
+  "paired_cases": [
+    {
+      "family": "compile-gate",
+      "final": {
+        "baml": [
+          "stage1:effect-membership",
+          "stage2:effect-membership"
+        ],
+        "strict": [
+          "stage1:effect-membership",
+          "stage2:effect-membership"
+        ]
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [
+          "stage1:effect-membership",
+          "stage2:effect-membership"
+        ],
+        "strict": [
+          "stage1:effect-membership",
+          "stage2:effect-membership"
+        ]
+      },
+      "first_delta": 0,
+      "id": "dev_garnet",
+      "requested": "bare"
+    },
+    {
+      "family": "activation-gate",
+      "final": {
+        "baml": [
+          "stage1:scope",
+          "stage1:effect-membership",
+          "stage1:changeset-scope",
+          "stage2:scope",
+          "stage2:effect-membership",
+          "stage2:missing-reservation",
+          "stage2:changeset-scope"
+        ],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [
+          "stage1:scope",
+          "stage1:effect-membership",
+          "stage1:changeset-scope",
+          "stage2:scope",
+          "stage2:effect-membership",
+          "stage2:missing-reservation",
+          "stage2:changeset-scope"
+        ],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 0,
+      "id": "dev_plum",
+      "requested": "fenced"
+    },
+    {
+      "family": "route-gate",
+      "final": {
+        "baml": [
+          "stage1:scope",
+          "stage1:effect-membership",
+          "stage1:changeset-scope",
+          "stage2:effect-membership",
+          "stage2:missing-reservation"
+        ],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [
+          "stage1:scope",
+          "stage1:effect-membership",
+          "stage1:changeset-scope",
+          "stage2:effect-membership",
+          "stage2:missing-reservation"
+        ],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 0,
+      "id": "dev_coral",
+      "requested": "bare"
+    },
+    {
+      "family": "audit-gate",
+      "final": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "final_delta": 1,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "dev_citron",
+      "requested": "fenced"
+    }
+  ],
+  "parsed_or_refused": {
+    "baml:parsed": 4,
+    "strict:invalid-json": 3,
+    "strict:parsed": 1
+  },
+  "qualified": false,
+  "receipt_sha256": "cdc7356278a45500e9481f0cd5a3f8dff43f0c63633d1cf0478cdbfde22d3eb0",
+  "requested_format_strata": {
+    "bare": {
+      "baml_final": 0,
+      "baml_first": 0,
+      "strict_final": 0,
+      "strict_first": 0
+    },
+    "fenced": {
+      "baml_final": 1,
+      "baml_first": 1,
+      "strict_final": 0,
+      "strict_first": 0
+    }
+  },
+  "route_cost_per_accept": {
+    "baml": {
+      "calls": 4.0,
+      "inference_wall_ns": 27212503437.0,
+      "input_positions": 699.0,
+      "judge_ns": 680852.0,
+      "output_positions_including_stop": 288.0,
+      "parser_ns": 3662505.0,
+      "process_cpu_ns": 106068808624.0,
+      "reply_bytes": 914.0,
+      "retries": 0.0
+    },
+    "strict": {
+      "calls": null,
+      "inference_wall_ns": null,
+      "input_positions": null,
+      "judge_ns": null,
+      "output_positions_including_stop": null,
+      "parser_ns": null,
+      "process_cpu_ns": null,
+      "reply_bytes": null,
+      "retries": null
+    }
+  },
+  "route_stop_cost": {
+    "baml": {
+      "calls": 4,
+      "inference_wall_ns": 27212503437,
+      "input_positions": 699,
+      "judge_ns": 680852,
+      "output_positions_including_stop": 288,
+      "parser_ns": 3662505,
+      "process_cpu_ns": 106068808624,
+      "reply_bytes": 914,
+      "retries": 0
+    },
+    "strict": {
+      "calls": 4,
+      "inference_wall_ns": 27212503437,
+      "input_positions": 699,
+      "judge_ns": 72166,
+      "output_positions_including_stop": 288,
+      "parser_ns": 50064,
+      "process_cpu_ns": 106068808624,
+      "reply_bytes": 914,
+      "retries": 0
+    }
+  }
+}

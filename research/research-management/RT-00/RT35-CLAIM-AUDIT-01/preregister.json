@@ -1,0 +1,87 @@
+{
+  "study": "corpus-claim-evidence",
+  "criteria": [
+    "c3",
+    "c4"
+  ],
+  "experiment": "RT35-CLAIM-AUDIT-01",
+  "baseline": "696c0a627d794b880b86c4d693e190baf183d789",
+  "cohort": [
+    {
+      "path": "research/semantic-representation/RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md",
+      "blob": "9ed261918e504e8469b83a1a373080894865013a"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-ANN-CONTRACT-FILTER-2026-11-25.md",
+      "blob": "6f6666e84648f2ea9e036e2bd8b2ffbcb8f3a596"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-BOUND-NATIVE-CALL-2026-11-25.md",
+      "blob": "35548182f91bc2b270655dd822091d43bd5bc848"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-CHANNEL-COST-AND-CORPUS-2026-11-25.md",
+      "blob": "051339f18e3952fe5e474c8902b98039477f48cf"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-CORPUS-LOCAL-RANKING.md",
+      "blob": "a4bdf8047f0b01781c5760c8fabe755387bb070e"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md",
+      "blob": "8aad1c8185561afc3400478feed273d07efbd408"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md",
+      "blob": "acfadc1d5c35d2a7c0f16f6925a5759a5cf30660"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md",
+      "blob": "200e750f973a349a4eaa866455a6a00471f85209"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md",
+      "blob": "cfea0e5a9e12d625b41637bb5c181de92638dcbb"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md",
+      "blob": "cef402a5367943642738234dd6e753cb47b9d957"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md",
+      "blob": "60e75750662e7a0055a8578ed59c109dea16cd73"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md",
+      "blob": "77020699feddec932bca11ee72bc3f25567c4965"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-RESPONSE-AND-RESOLUTION-GATES-2026-11-25.md",
+      "blob": "11e6a4f6005f1d08c03735681ee1b7742975a94d"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md",
+      "blob": "cd13be4389b031fc80d354ecb875331373b501aa"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md",
+      "blob": "100eb4b2191bed97b21be76216b43f72ea8125e1"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-SEMANTIC-DESCRIPTION-AND-QUERY-2026-11-25.md",
+      "blob": "0325c38fa431a88c81355fa2bb74df8aebe33efc"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md",
+      "blob": "adaacb6007a39ea7ac62a31c9a811209077fcee3"
+    }
+  ],
+  "question": "Which decision-relevant function-discovery claims in the pinned RT-35 direct reports are supported by independent finite replays, which are producer observations, and where does the evidence stop?",
+  "scope": "Every direct Markdown report in RT-35 regardless of structural warnings or power of outcomes; archived protocol and receipt children are inputs, not silently counted as standalone direct reports. Reuse and compare exact existing Q3 provider target-order evidence rather than count it as a newly reproduced production integration.",
+  "rule": "Give each material decision-relevant group (same counterexample/evidence) exact report coordinates, evidence category, support/observed status, scope, falsifier and affected criterion/ADR IDs. Preserve independent fresh finite in-memory replay separately from receipt comparison and prose. Explicitly register any unresolved report or claim rather than mark whole criterion met.",
+  "budget": "No external paid API, synthetic hosted/native solver reproduction without matching tools, hidden inputs or remote destination crawl; read only exact Git evidence, independently recompute bounded claims using generic CPython/SQLite where possible. Representative comparative timings, learned-embedding performance and actual production integration need their own experimental evidence.",
+  "checks": [
+    "Exact roster from Git directory vs manifest",
+    "Counterexamples: wrong report coordinate, permission leakage, duplicate aliases, stale evidence substitution, unsupported promotion of finite/archived to maintained native or live timing"
+  ]
+}
