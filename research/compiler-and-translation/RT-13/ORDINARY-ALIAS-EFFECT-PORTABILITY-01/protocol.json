@@ -37,7 +37,8 @@
     "research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md": "fbdaa387c056593557de56f7923e09b3ff8dbb1a",
     "research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md": "d728d19abbf603e373b2990c8ad5b5fa521935ef",
     "research/compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md": "24470fab189cbb6298cb14c5c241535bad889f8a",
-    "research/compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01/REPORT.md": "7d8cf9e181238e0fe47c615596d38f2072100170"
+    "research/compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01/REPORT.md": "7d8cf9e181238e0fe47c615596d38f2072100170",
+    "draft/build/server/tests/mcp_test_daemon.py": "4b68c2161753df86654d1ebef69f3af75edb7511"
   },
   "question": "Do the ordinary stock target profiles preserve the same local scalar-cell mutation and a full ordered in-process log, and refuse invalid borrows through their ordinary admission?",
   "fixture": "One plain Frame of four I64 fields. make initializes the cell and three distinct log slots to sentinel 9. Two source variants differ only by writing directly or by a temporary exclusive alias. One published snapshot has identical universal bindings on both stock target profiles. No foreign provider, allocator, OS resource, thread or cancellation.",
