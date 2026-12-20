@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -228,7 +229,7 @@ fn main() {{
 """)
 
 
-def retain_capture(directory, compiled, projector, baseline, publication, receipts):
+def retain_capture(directory, compiled, projector, baseline, publication, receipts, archives=()):
     """Save ordinary lowering and its receipts for the bounded projection replay."""
     directory.mkdir(parents=True, exist_ok=False)
     (directory / "compiled-source.rs").write_bytes(compiled)
@@ -238,6 +239,8 @@ def retain_capture(directory, compiled, projector, baseline, publication, receip
         ("exact-scoped-receipts.json", receipts),
     ):
         (directory / filename).write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    for archive in archives:
+        shutil.copytree(archive, directory / "packages" / archive.name / "@unified")
 
 
 def verify_scoped_command(client, work, builtin, stdlib, captured, capture_dir=None):
@@ -261,10 +264,10 @@ def verify_scoped_command(client, work, builtin, stdlib, captured, capture_dir=N
         assert command_build_links(built, publication) == links
         assert emitted_item(captured.read_bytes(), symbol) == expected
         receipts[level] = built["build_inputs"]
-    if capture_dir is not None:
-        retain_capture(capture_dir, captured.read_bytes(), projector, baseline, publication, receipts)
     paths = [clean_git_package(work / package["package_name"], package)
              for package in (builtin, stdlib, publication)]
+    if capture_dir is not None:
+        retain_capture(capture_dir, captured.read_bytes(), projector, baseline, publication, receipts, paths)
     return paths, publication, receipts, projector, links, expected, compiled
 
 

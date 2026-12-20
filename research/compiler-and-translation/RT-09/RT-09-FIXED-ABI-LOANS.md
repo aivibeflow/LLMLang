@@ -165,6 +165,28 @@ separate evidence and authorization for the exact Linux call.
 
 ## Bounded check and reproduction
 
+The [typed Rust candidate](../../../draft/src/library/canonical_ast/fixed_abi_loan.rs)
+checks the canonical declaration and array-literal nodes, a
+caller-supplied allocation origin and an exclusive whole-array
+operand at offset zero. The complete list of other live loan origins
+occupies the caller observation box in the diagram above. Freshness,
+the live interval, non-escape and observation completeness still
+need a caller derivation.
+
+The archive test resolves the pinned `syscalls.stat`,
+`syscalls.fstat` and `builtin.syscall` rows, matches their
+original call requirements and parses the fixed syscall tails.
+Both operand 1 checks produce 144 bytes and alignment 8. Additional
+tests normalize the canonical `U64[18]` declaration and reject
+changed geometry, operand provenance, a stale retained requirement,
+and unresolved or overlapping loans. Kernel effects and active
+admission remain outside the checking scope.
+
+```sh
+cargo +1.85.1 test --locked --manifest-path draft/build/library/Cargo.toml \
+  --lib canonical_ast::fixed_abi_loan::tests
+```
+
 The [executable checker](FIXED-ABI-LOANS-01/check.py) uses fixed target
 integer geometry. An independent oracle builds matching C array types with
 Python `ctypes`, tests writable byte-set containment, and enumerates all

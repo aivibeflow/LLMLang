@@ -24,6 +24,8 @@ pub mod errno_framing;
 pub mod errno_access_archive;
 pub mod libc_io_archive;
 pub mod libc_descriptor_archive;
+#[cfg(test)]
+mod fixed_abi_loan;
 pub mod f80_sqrt_archive;
 pub mod borrowed_iterators;
 pub mod framing_index;

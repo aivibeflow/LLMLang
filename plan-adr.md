@@ -532,6 +532,12 @@ and published renderer ImplHash
 `d67c2e4618338e14a8537bb958aa5cfd7eecf0284df9a37e159dd538fb4c8da9`.
 The active compiler VersionHash after publication was
 `552bb13ce13fd56bf34734c074db5bc16a01333494f901d3deaffe4d18f7e228`.
+Reauthoring the renderer and full-output dispatcher from a copy of that
+catalog produced compiler VersionHash
+`39b9e634d92f59b1334e8646c9ce6eff9520e63db49ce7a4e4c354f329312829`.
+Clean Git restores in empty File and SQLite catalogs matched the O0
+and O3 authoring receipts, returned all 5,597 exact Rust bytes and
+executed the relinked projector in all four builds.
 
 A rerun from empty storage reached the scoped command publication with
 the fixed daemon. The test extractor found both the actual projector
@@ -6068,6 +6074,15 @@ call operand. An independent C-array oracle agreed on all 2,520
 bounded geometry cases. The proposal leaves source-to-obligation
 extraction, address-preserving lowering and exact provider premises
 open for production.
+
+The [typed loan candidate](draft/src/library/canonical_ast/fixed_abi_loan.rs)
+checks the existing canonical array declaration and actual archived
+metadata adapters against caller-side loan observations. Its archive
+test selects the exact builtin and syscall rows, checks the original
+call obligations and reconstructs both ABI operand lists from their
+signatures and parsed tails. Both output slots require at least
+144 bytes at natural alignment 8. Freshness, non-escape and completeness
+of the live-loan list still require an active caller derivation.
 
 The [whole-body comparison](draft/src/server/stdio_open_probe/comparison.rs)
 requires the original File, OpenOptions and error types, the four
