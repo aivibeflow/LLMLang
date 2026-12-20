@@ -3996,6 +3996,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 record-result claim identity and ordinary verification reuse](research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md)
   - [RT-33 — F16 widening, signed zero and public claim scope](research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md)
   - [Durable F32 verification across daemon and solver changes](research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md)
+  - [F80 sign-copy source, solver and linked artifact correspondence](research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md)
 - **review-scenarios-provenance** (completed) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
@@ -4080,6 +4081,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 optimized LLVM and ELF read-occurrence slices](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-READ-OCCURRENCE-SLICES.md)
   - [RT-01 T41 — Byte-decoded arithmetic paths in the archived O3 sum](research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md)
   - [RT-01 T41 — Independent hosted replay of archived proof inputs](research/language-design/RT-01/RT-01-T41-HOSTED-REPLAY.md)
+  - [F80 sign-copy source, solver and linked artifact correspondence](research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)
@@ -4278,6 +4280,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-24 interrupted Git and ordinary Toolchain sequencing](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md)
   - [RT-24 — Ordinary structural recovery after Git prepare](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md)
   - [Shallow divergent Git history and ordinary package selection](research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md)
+  - [Explicit caller revisions on recovered split and merge histories](research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
@@ -4376,6 +4379,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 X64 release-pinned Isabelle runner feasibility](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md)
   - [RT-38 optional hosted Isabelle provisioning smoke](research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md)
   - [RT-38 X64 proof-source assumptions and shortcut census](research/runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md)
+  - [RT-38 exact X64 ExecSpec cold-input qualification](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
@@ -4469,6 +4473,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 paired trial accounting and uncertainty replay](research/language-design/RT-01/RT-01-PAIRED-ANALYSIS-REPLAY.md)
   - [RT-01 exact sensitivity of small paired trial designs](research/language-design/RT-01/RT-01-PAIRED-DESIGN-SENSITIVITY.md)
   - [RT-01 archived evaluator provenance across staged releases](research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md)
+  - [RT-01 pinned live pricing edits through the ordinary Toolchain](research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md)
 - **contract-author-and-auditor-trials** (partial) — Evaluate contract authors and auditors separately against frozen implementations.
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)
@@ -4549,6 +4554,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T07 sealed preflight for five stock-ledger changes](research/language-design/RT-01/RT-01-T07-SEALED-STOCK.md)
   - [T08 sealed preflight for five order-lifecycle changes](research/language-design/RT-01/RT-01-T08-SEALED-ORDER.md)
   - [T09 sealed preflight for five journal changes](research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md)
+  - [T10 sealed preflight for five basket changes](research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md)
+  - [T11 sealed preflight for logical expiry changes](research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)

@@ -24,6 +24,7 @@
 
 - [Bazel action-cache consumer replay](RT-11/RT-11-ACTION-BAZEL-CONSUMER.md) checks clean artifacts, changed input and tool identities, and access revocation through an actual loopback action cache.
 
+- [Authored Structural Caller Replay](RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md) checks exact caller pins and cold Git imports across split and joined histories.
 - [Thin archive action study](RT-11/RT-11-THIN-ARCHIVE-ACTION.md) checks selected external-member identity against clean GNU links and ordinary Toolchain format behavior.
 - [Pinned paired context trial](RT-14/RT-14-PINNED-LIVE-CONTEXT.md) compares four matched fact views, actual model cost and automated evaluator effort.
 - [Dirty-view import restart replay](RT-19/RT-19-DIRTY-IMPORT-VIEWS.md) compares staged, committed and physical package sources across both persistent stores and two independent clients.

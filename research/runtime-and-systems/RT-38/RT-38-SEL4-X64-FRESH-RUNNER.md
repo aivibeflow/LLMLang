@@ -77,7 +77,7 @@ shows the distribution tarball and extracted files in separate layers.
 
 | Route | Established resource facts | Qualification |
 | --- | --- | --- |
-| Standard public GitHub `ubuntu-24.04` | 4 CPUs, 16 GB RAM, 14 GB SSD as documented. Hosted jobs have a 6-hour wall limit. | Image metadata and host architecture fit a candidate route. Real free space on a clean runner, full generated inputs, memory and phase time have no fresh measurements. |
+| Standard public GitHub `ubuntu-24.04` | 4 CPUs, 16 GB RAM, 14 GB SSD as documented. Hosted jobs have a 6-hour wall limit. | At the feasibility checkpoint the image metadata and host architecture fit a candidate route. The later hosted smoke observes setup on one actual runner. Full generated-input and refinement-session resource evidence remains open. |
 | Local executor | Linux x86_64, cgroup limit 16 GiB, 363,200,512 available workspace bytes in the snapshot, no Isabelle on PATH, and an empty managed Docker image catalog. | No qualified local prover entry point. The compressed image size is seven times available workspace bytes. The separate managed Docker data root's free space was unmeasured. Shared memory uses the same memory budget and does not relocate that root. |
 | Self-hosted GitHub or separately provisioned local x64 | Self-hosted Actions allows five days per job. | A route with independently confirmed disk and memory headroom, a pinned tool environment, and per-phase measurement still needs a run. |
 
@@ -89,9 +89,11 @@ unmeasured. Splitting work across hosted jobs would add publication
 and verification of the intermediate heaps. Preparing the exact
 Isabelle release bundle directly could avoid keeping duplicate
 representations in immutable image layers. That route requires its
-own bundle and HOL heap identities and disk accounting. The GitHub
-workflow candidate remains unqualified until setup and peak resources
-can be demonstrated.
+own bundle and HOL heap identities and disk accounting. The later [hosted provisioning smoke](X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md)
+qualifies setup and two strict control proofs on one runner. Docker
+root free bytes changed from 94,523,523,072 to 90,650,238,976 across
+that setup. These are before-and-after observations. Peak resources
+for pulling the image and running release sessions remain unmeasured.
 
 ## Reproduction and remaining evidence
 
@@ -111,9 +113,9 @@ stays separate from the resources a new run actually receives.
 
 LLMLang now has an exact candidate package, source recipe, and a
 resource comparison for choosing a runner that can attempt c3.
-The next test is an X64 host preflight that records space before
-and after setup, effective proof options and dependency identities,
-then runs the release sessions with peak memory, disk and wall
+The smoke now supplies actual host setup observations and effective
+proof options. The next test binds exact generated release inputs and
+runs selected upstream sessions with peak memory, disk and wall
 measurements. Retain full session results and theorem coverage,
 including which dependencies were checked and which heaps were
 consumed. Criterion c3 remains open. This study contributes zero

@@ -1,0 +1,12 @@
+{
+  "experiment": "PINNED-TOOLCHAIN-WORKFLOW-01",
+  "phase": "Post-acquisition reachability control, frozen before execution",
+  "question": "Does the frozen candidate domain contain an admitted correct edit in both ordinary Toolchain body forms for every held-out task despite live failures?",
+  "fixtures": {
+    "handling": {"operator":"*","fee":"25"},
+    "packaging": {"operator":"*","fee":"8"},
+    "summer": {"comparator":">=","cutoff":"825","rebate":"75"},
+    "weekend": {"comparator":">","cutoff":"630","rebate":"45"}
+  },
+  "acceptance": "Each known body is admitted, builds a real native artifact and matches all 40,020 inputs per body form. A missing candidate, proof refusal, build refusal or output mismatch invalidates the corresponding feasibility control. These authored outcomes are not live model successes."
+}

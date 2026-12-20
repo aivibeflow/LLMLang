@@ -1,6 +1,9 @@
 # Language design, requirements and contracts
 
 - [Owned provider rebinding](RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact receiver invariants, retained call pins and new provider-induced ordered state changes.
+- [Pinned Toolchain Agent Workflow](RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md) checks actual structured and text submissions with generic and witness-guided repair on a bounded T01/T02 cohort.
+- [T11 Sealed Expiry Preflight](RT-01/RT-01-T11-SEALED-EXPIRY.md) checks ten private policy changes covering exact expiry, order and timing boundary observations.
+- [T10 sealed basket preflight](RT-01/RT-01-T10-SEALED-BASKET.md) exercises ten ordered-basket changes against independently specified pricing, stock and replay behavior.
 - [T09 sealed journal preflight](RT-01/RT-01-T09-SEALED-JOURNAL.md) checks ten retry and rollover variants against an independent journal and an exact historical pricing and stock route.
 - [T08 sealed order preflight](RT-01/RT-01-T08-SEALED-ORDER.md) checks ten changed lifecycle policies over fresh and mixed terminal histories against an independent stock and exact quote model.
 - [T07 sealed policy preflight](RT-01/RT-01-T07-SEALED-STOCK.md) checks ten exact stock cases over five changed command policies and two initial lifecycle histories, with separate organizer custody and proof gaps.

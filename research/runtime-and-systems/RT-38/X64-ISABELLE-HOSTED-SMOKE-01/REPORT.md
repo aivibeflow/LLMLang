@@ -1,6 +1,6 @@
 # RT-38 optional hosted Isabelle provisioning smoke
 
-**Study** `X64-ISABELLE-HOSTED-SMOKE-01` · implementation and local validation
+**Study** `X64-ISABELLE-HOSTED-SMOKE-01` · hosted smoke independently checked
 **Criterion** [`x64-m0-upstream-refinement/c3`](../RT-38-SEL4-X64-END-TO-END.md) · open
 **Protocol** [scope and falsifiers](protocol.md) at `f08ffbf8a0f25cd5a42cc6050168ca157196793e`
 **Evidence** [local validation](local-validation.json) · [local host refusal](local-host-refusal.log) · [public source pins](source-pins.json)
@@ -143,13 +143,87 @@ actionlint .github/workflows/rt38-isabelle-hosted-smoke.yml
 python3 -B tools/check_required_ci.py
 ~~~
 
-The next independent qualification is one actual authorized hosted
-run. The expected artifact name starts with `rt38-isabelle-smoke-`
-and contains `host.log`, `image-inspect.json` and `proof.log` for
-a successfully provisioned image. Check the recorded revision
-against the exact triggering PR head.
-A hosted success would qualify only this prover package, runner and
-tiny proof pair. Full c3 still needs the exact release l4v and seL4
-trees, generated X64 inputs, actual session and theorem receipts,
-peak resource observations, and independent assessment of all proof
-paths used by the release refinement sessions.
+## Hosted observation on the exact request
+
+The GitHub-hosted `ubuntu-24.04` job in run `50592483586`, attempt 1,
+completed on exact PR head `3d06989f8f86a5c6d9a2451547894b5357827a27`.
+The API names job `156109240359` and reports successful checkout,
+request, qualification and artifact upload steps. The verifier checks
+the marker addition against parent `c16e99a3ee56942bc41c84a97d1584f3ba864fbd`
+and independently reads all ten pinned Git objects. The host log
+reports the same checkout and Linux/X64. [Public Actions run](https://github.com/aivibeflow/LLMLang/actions/runs/50592483586).
+
+~~~mermaid
+flowchart LR
+    Run["Actions run, job and artifact metadata"] --> Bind["Exact PR head, trigger and archive digest"]
+    Git["Pinned Git objects and marker change"] --> Bind
+    Zip["Three exact ZIP members"] --> Bind
+    Bind --> Host["Read host disk, manifest and inspection records"]
+    Host --> Proof["Check matching transcript, strict settings and two proofs"]
+    Proof --> Outcome["Bounded prover provisioning qualification"]
+~~~
+
+The public API projection ties the run and job to an immutable head
+and the artifact to the same run and head. The API's embedded PR
+head is mutable and is excluded from the recorded projection. The
+3,612-byte [archive](HOSTED-RECEIPT-01/hosted-artifact.zip) matches
+artifact `17352118361` and its recorded SHA-256
+`4c84f5b9ead0a7eaad74334aee2a0e9cbf818d7dbcfaa87df7caf7bf6346f301`.
+It contains exactly `host.log`, `image-inspect.json` and `proof.log`.
+The standalone proof log is an exact terminal byte sequence of the
+host log. The Docker pull and inspection independently report the
+selected manifest and inspected configuration.
+
+| Observation on this job | Exact result |
+| --- | --- |
+| Docker data root and containerd free bytes sampled before pull | 94,523,523,072 for each, against an 8,589,934,592-byte minimum |
+| Same paths sampled after pull | 90,650,238,976 for each, against a 268,435,456-byte minimum |
+| Receipt filesystem minimum | 268,435,456 bytes, met before and after |
+| Docker root available-space difference | 3,873,284,096 bytes between the two observations |
+| Inspected image | Pinned Linux amd64 manifest and config, configured user `isabelle` |
+| Prover and options | Isabelle2025-2, both `skip_proofs` and `quick_and_dirty` report `false` |
+| Positive fixture | `LLMLang_Smoke_Valid` completes with exit 0 |
+| Negative fixture | Exit 1 with an unfinished proof, residual goal `False` and the exact intended theory file in the same diagnostic block |
+| Actions time | 59 seconds from job start to completion, 50 seconds in the qualification step |
+
+The free-space difference describes two observed endpoints. Peak
+pull demand remains unmeasured. Docker, containerd and receipt
+paths can share one free-space pool. The table preserves these
+one-run measurements without interpolation. The runner prints the
+disposable user and system heap paths. The pinned proof script checks
+user heap emptiness before it enters either build. Both builds print
+empty `ISABELLE_BUILD_OPTIONS`, and no known l4v shortcut variable
+is present in the image configuration. The system HOL heap remains
+an explicit dependency.
+
+Run the [independent verifier](HOSTED-RECEIPT-01/verify.py) against the
+[normalized API provenance](HOSTED-RECEIPT-01/provenance.json) and
+exact archive. The [normalizer](HOSTED-RECEIPT-01/normalize.py) records
+the relevant fields of the separately retrieved public run, attempt
+jobs and artifact API responses. It omits account and session fields.
+The archive verifier tests association and bytes against this recorded
+GitHub evidence. Public GitHub API trust is a premise. Independent
+runner attestation remains outside the tested scope.
+[Verification output](HOSTED-RECEIPT-01/verified.json) ·
+[Archive-check preregistration](HOSTED-RECEIPT-01/protocol.json) at
+`52ac2f4a017bf845ae45c8a075a06eaa6e26f822`.
+
+~~~sh
+receipt=research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/HOSTED-RECEIPT-01
+python3 -B "$receipt/verify.py" --provenance "$receipt/provenance.json" \
+  --archive "$receipt/hosted-artifact.zip" | cmp - "$receipt/verified.json"
+python3 -B "$receipt/check_controls.py" | cmp - "$receipt/controls.json"
+~~~
+
+The [offline controls](HOSTED-RECEIPT-01/controls.json) alter copies of
+the inputs for the verifier and produce no additional hosted runs.
+They cover wrong associations or digest, missing archive bytes,
+unexpected members, image and proof inconsistencies, and a retained
+partial low-disk result.
+
+The result qualifies this workbench image and small proof pair on one
+hosted runner. Full c3 still needs the exact release l4v and seL4 trees,
+generated X64 inputs, actual session and theorem receipts, peak
+resource observations and independent assessment of the proof paths
+used by the release refinement sessions. The proof images and hosts
+from the official build are separate observations. [Release-pinned runner feasibility](../RT-38-SEL4-X64-FRESH-RUNNER.md).

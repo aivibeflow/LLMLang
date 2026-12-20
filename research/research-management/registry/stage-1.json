@@ -560,7 +560,8 @@
         "r30": "research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md",
         "r31": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md",
         "r32": "research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md",
-        "r33": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md"
+        "r33": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md",
+        "r34": "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md"
       },
       "criteria": [
         {
@@ -593,7 +594,8 @@
           "evidence": [
             "r29",
             "r30",
-            "r32"
+            "r32",
+            "r34"
           ]
         },
         {

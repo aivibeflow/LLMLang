@@ -292,7 +292,8 @@
         "r3": "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md",
         "r4": "research/language-design/RT-01/RT-01-PAIRED-ANALYSIS-REPLAY.md",
         "r5": "research/language-design/RT-01/RT-01-PAIRED-DESIGN-SENSITIVITY.md",
-        "r6": "research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md"
+        "r6": "research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md",
+        "r7": "research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md"
       },
       "criteria": [
         {
@@ -312,13 +313,17 @@
           "id": "c2",
           "test": "Freeze model and reasoning settings, instructions, tools, baselines, budgets, checks and splits. Run matched agent trials with an isolated evaluator.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r7"
+          ]
         },
         {
           "id": "c3",
           "test": "Record sanitized traces, failures, paired uncertainty and cost per accepted edit. Retest one intervention on held-out variants before recommending it.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "r7"
+          ]
         }
       ]
     },
@@ -431,7 +436,9 @@
         "r71": "research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md",
         "r72": "research/language-design/RT-01/RT-01-T07-SEALED-STOCK.md",
         "r73": "research/language-design/RT-01/RT-01-T08-SEALED-ORDER.md",
-        "r74": "research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md"
+        "r74": "research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md",
+        "r75": "research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md",
+        "r76": "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md"
       },
       "criteria": [
         {
@@ -519,7 +526,9 @@
             "r71",
             "r72",
             "r73",
-            "r74"
+            "r74",
+            "r75",
+            "r76"
           ]
         },
         {
@@ -536,7 +545,9 @@
             "r71",
             "r72",
             "r73",
-            "r74"
+            "r74",
+            "r75",
+            "r76"
           ]
         }
       ]

@@ -1,0 +1,576 @@
+[
+  {
+    "case": "handling",
+    "fields": {
+      "fee": "25",
+      "operator": "*"
+    },
+    "outcome": {
+      "canonicalBody": [
+        [
+          "return",
+          [
+            "bin",
+            "+",
+            [
+              "bin",
+              "*",
+              [
+                "var",
+                "u"
+              ],
+              [
+                "var",
+                "q"
+              ]
+            ],
+            [
+              "i64",
+              25
+            ]
+          ]
+        ]
+      ],
+      "implementation": "809972f368cdba39f8e3b97eb5a95ab08658b9ecd8e5f88d8a924a6a3fb24f5c",
+      "independent": {
+        "calls": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "native_artifact_sha256": "4ad1a7a04ba2e0f6fd120bcb25f88e1be5b0691a392ce688b9936681b7955738",
+      "operations": [
+        {
+          "operation": "create_package",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "verify_workspace",
+          "refused": false
+        },
+        {
+          "operation": "commit_workspace",
+          "refused": false
+        },
+        {
+          "operation": "build_package",
+          "refused": false
+        }
+      ],
+      "proof": {
+        "source_witnesses": [],
+        "status": "VERIFIED",
+        "verified": true
+      },
+      "snapshot": "bbc8c0baa121e8fd20f97fa135f98b8874e89f406d312e62b009d322c2c55c83",
+      "status": "accepted"
+    },
+    "route": "semantic"
+  },
+  {
+    "case": "handling",
+    "fields": {
+      "fee": "25",
+      "operator": "*"
+    },
+    "outcome": {
+      "canonicalBody": "{ return (u * q) + 25; }",
+      "implementation": "3f1a10812c3662e8ec24365e319565c937a410e57b2fe368d722499c5cfcf359",
+      "independent": {
+        "calls": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "native_artifact_sha256": "fd63e2b7f06ab94fb907377b1d7c6f8c118c92f33a600f570e8459419b497911",
+      "operations": [
+        {
+          "operation": "create_package",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "verify_workspace",
+          "refused": false
+        },
+        {
+          "operation": "commit_workspace",
+          "refused": false
+        },
+        {
+          "operation": "build_package",
+          "refused": false
+        }
+      ],
+      "proof": {
+        "source_witnesses": [],
+        "status": "VERIFIED",
+        "verified": true
+      },
+      "snapshot": "cce1e34f3c3e6c8276358f790b09199bf927a365380c4a04fe9a4343cda24dcc",
+      "status": "accepted"
+    },
+    "route": "text"
+  },
+  {
+    "case": "packaging",
+    "fields": {
+      "fee": "8",
+      "operator": "*"
+    },
+    "outcome": {
+      "canonicalBody": [
+        [
+          "return",
+          [
+            "bin",
+            "+",
+            [
+              "bin",
+              "*",
+              [
+                "var",
+                "u"
+              ],
+              [
+                "var",
+                "q"
+              ]
+            ],
+            [
+              "i64",
+              8
+            ]
+          ]
+        ]
+      ],
+      "implementation": "491e250f93366e00f12e3ae874de96382bfde35327e5bb48fb46de2c2d6d08f7",
+      "independent": {
+        "calls": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "native_artifact_sha256": "c56c4fb0c1389b6f4f7ded85ccd5cad39e3ecde6a8625effaeaf9bce5db8c296",
+      "operations": [
+        {
+          "operation": "create_package",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "verify_workspace",
+          "refused": false
+        },
+        {
+          "operation": "commit_workspace",
+          "refused": false
+        },
+        {
+          "operation": "build_package",
+          "refused": false
+        }
+      ],
+      "proof": {
+        "source_witnesses": [],
+        "status": "VERIFIED",
+        "verified": true
+      },
+      "snapshot": "198530efec9fc9d266ac2c48ee07cb1de79f3005b6e33adde351d8f56733f932",
+      "status": "accepted"
+    },
+    "route": "semantic"
+  },
+  {
+    "case": "packaging",
+    "fields": {
+      "fee": "8",
+      "operator": "*"
+    },
+    "outcome": {
+      "canonicalBody": "{ return (u * q) + 8; }",
+      "implementation": "81ea6c67d7a71a30e2f5cb368e52b5c3c24d0d78b1a1b8d65893a7aab837a7cd",
+      "independent": {
+        "calls": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "native_artifact_sha256": "565a38818929f63f77c7359929420f9df043d4e1a9d2665e7d50f460d67309b1",
+      "operations": [
+        {
+          "operation": "create_package",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "verify_workspace",
+          "refused": false
+        },
+        {
+          "operation": "commit_workspace",
+          "refused": false
+        },
+        {
+          "operation": "build_package",
+          "refused": false
+        }
+      ],
+      "proof": {
+        "source_witnesses": [],
+        "status": "VERIFIED",
+        "verified": true
+      },
+      "snapshot": "85293b72538782ef9870ee41db53f66f29f22442b9379a11e734310b3cbed8ab",
+      "status": "accepted"
+    },
+    "route": "text"
+  },
+  {
+    "case": "summer",
+    "fields": {
+      "comparator": ">=",
+      "cutoff": "825",
+      "rebate": "75"
+    },
+    "outcome": {
+      "canonicalBody": [
+        [
+          "let",
+          "g",
+          [
+            "bin",
+            "*",
+            [
+              "var",
+              "u"
+            ],
+            [
+              "var",
+              "q"
+            ]
+          ]
+        ],
+        [
+          "if",
+          [
+            "bin",
+            ">=",
+            [
+              "var",
+              "g"
+            ],
+            [
+              "i64",
+              825
+            ]
+          ],
+          [
+            [
+              "return",
+              [
+                "bin",
+                "-",
+                [
+                  "var",
+                  "g"
+                ],
+                [
+                  "i64",
+                  75
+                ]
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          "return",
+          [
+            "var",
+            "g"
+          ]
+        ]
+      ],
+      "implementation": "b8f7f95816e5b6c10a7532db3466092b2319ff3784367e32bf8c7bef03c987eb",
+      "independent": {
+        "calls": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "native_artifact_sha256": "94e926846b60c48a83961a486a5d83632e28023283a43f5ad1655ca37fb4acc2",
+      "operations": [
+        {
+          "operation": "create_package",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "verify_workspace",
+          "refused": false
+        },
+        {
+          "operation": "commit_workspace",
+          "refused": false
+        },
+        {
+          "operation": "build_package",
+          "refused": false
+        }
+      ],
+      "proof": {
+        "source_witnesses": [],
+        "status": "VERIFIED",
+        "verified": true
+      },
+      "snapshot": "225cf74df7baa8e5c5418439a0067f48f86395f896a88a4daf8cf3de4a652aae",
+      "status": "accepted"
+    },
+    "route": "semantic"
+  },
+  {
+    "case": "summer",
+    "fields": {
+      "comparator": ">=",
+      "cutoff": "825",
+      "rebate": "75"
+    },
+    "outcome": {
+      "canonicalBody": "{ let g = u * q; if g >= 825 { return g - 75; } return g; }",
+      "implementation": "fecb9a3723274fa1f9b0795cdedd2a39f104dd559aea94aca3864f411d809ff7",
+      "independent": {
+        "calls": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "native_artifact_sha256": "d89b452089a3f2ee86ace3c2d939f8982e81c18ea612da6dc6a1ec9743d443f6",
+      "operations": [
+        {
+          "operation": "create_package",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "verify_workspace",
+          "refused": false
+        },
+        {
+          "operation": "commit_workspace",
+          "refused": false
+        },
+        {
+          "operation": "build_package",
+          "refused": false
+        }
+      ],
+      "proof": {
+        "source_witnesses": [],
+        "status": "VERIFIED",
+        "verified": true
+      },
+      "snapshot": "51d3b3ca45a818a578334ae70b7d3a82189300d54497b8e1f684ec96af1c2880",
+      "status": "accepted"
+    },
+    "route": "text"
+  },
+  {
+    "case": "weekend",
+    "fields": {
+      "comparator": ">",
+      "cutoff": "630",
+      "rebate": "45"
+    },
+    "outcome": {
+      "canonicalBody": [
+        [
+          "let",
+          "g",
+          [
+            "bin",
+            "*",
+            [
+              "var",
+              "u"
+            ],
+            [
+              "var",
+              "q"
+            ]
+          ]
+        ],
+        [
+          "if",
+          [
+            "bin",
+            ">",
+            [
+              "var",
+              "g"
+            ],
+            [
+              "i64",
+              630
+            ]
+          ],
+          [
+            [
+              "return",
+              [
+                "bin",
+                "-",
+                [
+                  "var",
+                  "g"
+                ],
+                [
+                  "i64",
+                  45
+                ]
+              ]
+            ]
+          ],
+          []
+        ],
+        [
+          "return",
+          [
+            "var",
+            "g"
+          ]
+        ]
+      ],
+      "implementation": "bcac23ce507ecc0afad7f4ecdd652470bc0c4ad57eec563ddc76d7c858c0ecd0",
+      "independent": {
+        "calls": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "native_artifact_sha256": "35d07b5974bb3753cccc09dfa50d3e3a9f4a9f086a4b7afa3c622176cb92ad26",
+      "operations": [
+        {
+          "operation": "create_package",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "verify_workspace",
+          "refused": false
+        },
+        {
+          "operation": "commit_workspace",
+          "refused": false
+        },
+        {
+          "operation": "build_package",
+          "refused": false
+        }
+      ],
+      "proof": {
+        "source_witnesses": [],
+        "status": "VERIFIED",
+        "verified": true
+      },
+      "snapshot": "99390e7cb1535ed29495a46a8ab933029c3220c6f8a5193eb9618fd7430ffb7d",
+      "status": "accepted"
+    },
+    "route": "semantic"
+  },
+  {
+    "case": "weekend",
+    "fields": {
+      "comparator": ">",
+      "cutoff": "630",
+      "rebate": "45"
+    },
+    "outcome": {
+      "canonicalBody": "{ let g = u * q; if g > 630 { return g - 45; } return g; }",
+      "implementation": "f911e09176b13962898f1d22c3c696bd9784e743f6007b5786338cb165327d87",
+      "independent": {
+        "calls": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "native_artifact_sha256": "56b1975019af20d543a1caca10228a12c8aa3069886842a94a8d90b1338ea9e4",
+      "operations": [
+        {
+          "operation": "create_package",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "apply_change_set",
+          "refused": false
+        },
+        {
+          "operation": "verify_workspace",
+          "refused": false
+        },
+        {
+          "operation": "commit_workspace",
+          "refused": false
+        },
+        {
+          "operation": "build_package",
+          "refused": false
+        }
+      ],
+      "proof": {
+        "source_witnesses": [],
+        "status": "VERIFIED",
+        "verified": true
+      },
+      "snapshot": "2d642d0e0b863649bcae8a2b5f2ef1c1e2797559ba9dd62fa9dd8c3670049e1b",
+      "status": "accepted"
+    },
+    "route": "text"
+  }
+]

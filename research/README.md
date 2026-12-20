@@ -46,7 +46,7 @@ The [pinned Guidance inference comparison](language-design/RT-01/RT-01-GUIDANCE-
 
 The [F32 verifier catalog restart study](formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares stored evidence across two actual same-version binaries and fresh JSON and SQLite daemons.
 
-The [hosted Isabelle provisioning smoke](runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) prepares an optional runner check and records local readiness evidence for the open X64-M0 prover requirement.
+The [hosted Isabelle provisioning smoke](runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) preserves the exact Actions archive for a successful workbench qualification with strict positive and negative proof controls.
 
 The [RT-28 migration claim audit](research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md) joins twenty claims to exact source evidence and independently checks native ABI observations.
 
@@ -81,6 +81,18 @@ The [owned provider rebinding replay](language-design/RT-04/RT-04-OWNED-PROVIDER
 The [thin archive action study](toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md) checks action keys, selected external-member discovery and ordinary archive admission.
 
 The [PC99 PAT initialization study](runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) observes and independently checks the pinned upstream source-to-linked register transformation.
+
+The [T10 sealed basket preflight](language-design/RT-01/RT-01-T10-SEALED-BASKET.md) checks ten held development cases and records the temporary custody and participant-review boundary.
+
+The [F80 copysign study](formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md) links ordinary proof roles, bounded native observations and an independently checked O3 word model.
+
+The [pinned Toolchain agent workflow](language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md) checks actual structured and text submissions with generic and witness-guided repair on a bounded T01/T02 cohort.
+
+The [T11 sealed expiry preflight](language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md) checks ten private policy changes covering exact expiry, order and timing boundary observations.
+
+The [authored structural caller replay](toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md) checks exact caller pins and cold Git imports across split and joined histories.
+
+The [X64 ExecSpec cold-input preflight](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md) reproduces exact generated release inputs and records the selected cold-session boundary.
 
 ## Research directory layout
 

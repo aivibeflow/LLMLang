@@ -1,5 +1,7 @@
 # Formal verification and evidence
 
+- [F80 copysign correspondence](RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md) checks exact ordinary proof roles, paired native artifact outputs, and the word effects of one linked O3 symbol.
+
 - [Durable F32 verifier restart replay](RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares retained exact verified roles with fresh runs when restarting JSON and SQLite catalogs with the same or a different verifier artifact.
 
 - [POB-006 emitted MIR replay](PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md) derives native cleanup trace expectations from actual emitted MIR and independently distinguishes loss, duplicate and stricter order controls.
