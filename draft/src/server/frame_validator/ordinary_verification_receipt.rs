@@ -18,9 +18,7 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
-const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v6";
-const PROJECTION_GAP: &str =
-    "the unified AST lowering does not support the slice_len node in this increment";
+const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v7";
 
 pub(super) struct CheckedStage(Value);
 
@@ -67,12 +65,22 @@ pub(super) fn check_staged(
         }
         Err(error) => error,
     };
-    if projection.code != "ValidationFailed" || projection.message != PROJECTION_GAP {
+    if projection.code != "ValidationFailed" || projection.message != frame_validator::ordinary_vir::PROOF_GAP {
         return Err(validation(format!(
             "unexpected ordinary validator proof projection outcome: {}",
             projection.message
         )));
     }
+    let vir = &projection.verification.as_deref()
+        .ok_or_else(|| validation("ordinary validator proof refusal lacks its whole-body VIR"))?
+        ["projection"];
+    if vir["status"] != "PROJECTED" || vir["obligation_sites"]["provider_conformance_and_return"] != 5
+        || vir["obligation_sites"]["loop_decrease"] != 2 || vir["obligation_sites"]["boolean_outcome"] != 14
+        || vir["entry"]["value"]["loan"]["shared_argument"] != 0
+    {
+        return Err(validation("ordinary validator whole-body VIR lost its entry, calls, loops or returns"));
+    }
+    llmlang_spg::check_hash(vir["digest"].as_str().unwrap_or_default()).map_err(validation)?;
     let authoring = frame_validator::require_source_verification(
         OWNER,
         package,
@@ -120,11 +128,11 @@ pub(super) fn check_staged(
             != json!(ordinary_vir_preflight::provider_diagnostics(
                 package, providers
             ))
-        || authoring_subject["whole_body_boundary"]["projection"] != json!({
+        || &authoring_subject["whole_body_boundary"]["projection"] != vir
+        || authoring_subject["whole_body_boundary"]["proof"] != json!({
             "status": "REFUSED",
             "code": projection.code,
             "message": projection.message,
-            "source": llmlang_spg::canonical_ast::verification_ir::ENTRY_LENGTH_SOURCE,
         })
         || authoring_subject["whole_body_boundary"]["storage"]["status"] != "REFUSED"
         || authoring_subject["vir_prefix"]["status"] != "STRUCTURAL_PROJECTION"
@@ -151,10 +159,10 @@ pub(super) fn check_staged(
         "production_policy": {
             "authoring": authoring.message,
             "proof_status": "MISSING_WHOLE_BODY_PROOF",
-            "first_unsupported_path": "/body/statements/0/initializer",
+            "verification_ir": vir["digest"],
             "diagnostic_first_unprojected_path":
                 authoring_subject["vir_prefix"]["first_unprojected_statement"],
-            "proof_projection": projection.message,
+            "proof_gap": projection.message,
         },
     })))
 }
@@ -229,6 +237,7 @@ pub(super) fn check(
         ("/stage/diagnostic_record", "another diagnostic wire record"),
         ("/stage/checked_extent_obligation", "another typed extent obligation"),
         ("/stage/production_policy/proof_status", "VERIFIED"),
+        ("/stage/production_policy/verification_ir", "stale VIR digest"),
         (
             "/conditional_source/layout_normal_return_query",
             "stale layout proof",

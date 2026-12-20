@@ -17,11 +17,10 @@ from unified_size_spelling_e2e import apply, digest, public_function
 
 ORDINARY_BODY = "8ebbc4d8c335ad8faf328f61436dca7c9d82c61b9781c724b5cee4140f768e65"
 RECORD = "e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f"
-PROJECTION = {
+PROOF_GAP = {
     "status": "REFUSED",
     "code": "ValidationFailed",
-    "message": "the unified AST lowering does not support the slice_len node in this increment",
-    "source": "/body/statements/0/initializer",
+    "message": "the frame validator requires whole-body state and provider verification conditions",
 }
 
 
@@ -121,11 +120,39 @@ def exercise(client, catalog, receipt, owner):
         results[label] = {"body_hash": body_hash, "message": error["message"], "target": result["target"]}
         if label == "linux-ordinary":
             boundary = result["whole_body_boundary"]
-            assert boundary["projection"] == PROJECTION
+            projection = boundary["projection"]
+            assert projection["status"] == "PROJECTED" and projection["schema_version"] == 1
+            assert len(projection["digest"]) == 64 and int(projection["digest"], 16)
+            assert projection["entry"]["source"] == "/body/statements/0"
+            assert projection["entry"]["value"]["op"] == "entry_length"
+            loan = projection["entry"]["value"]["loan"]
+            assert loan["shared_argument"] == 0 and loan["usize_bits"] == 64
+            assert loan["element"] == "u8" and loan["borrow"] == "shared"
+            assert loan["binding"] == projection["entry"]["id"]
+            narrowing = projection["entry_narrowing"]
+            assert narrowing["source"] == "/body/statements/2/initializer"
+            assert narrowing["obligation"]["length"] == loan
+            assert narrowing["obligation"]["fallthrough"]["guard_result"] is False
+            assert narrowing["interval"] == {"minimum": 0, "maximum": 2147483647}
+            assert [loop["statement"] for loop in projection["loops"]] == [
+                "/body/statements/23", "/body/statements/23/body/24/then_branch/0",
+            ]
+            assert all(loop["guard"] == "less" and loop["checked_increment"] == 1
+                       for loop in projection["loops"])
+            assert len(projection["dispatch"]["arms"]) == 25
+            assert projection["dispatch"]["final_return"] == "/body/statements/24"
+            counts = projection["obligation_sites"]
+            assert counts["provider_conformance_and_return"] == 5
+            assert counts["read_bounds"] + counts["write_bounds"] == 26
+            assert counts["checked_arithmetic"] == 17 and counts["conversion_range"] == 9
+            assert counts["boolean_outcome"] == 14
+            assert all(counts[f"loop_{kind}"] == 2
+                       for kind in ("initialization", "preservation", "exit", "decrease"))
+            assert boundary["proof"] == PROOF_GAP
             assert boundary["storage"]["status"] == "REFUSED" and "comparison-only" in boundary["storage"]["message"]
             assert result["canonical_record_digest"] == RECORD
             residual = result["vir_prefix"]["first_unprojected_statement"]
-            assert residual == "/body/statements/16" and residual != boundary["projection"]["source"]
+            assert residual == "/body/statements/16"
             assert result["implementation_hash"] == digest("llmlang-implementation/v2", {
                 "function_signature_hash": result["function_signature_hash"], "body_hash": ORDINARY_BODY,
                 "provided_contract_hash": EMPTY_CONTRACT, **TARGET,

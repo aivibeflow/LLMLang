@@ -3,7 +3,10 @@
 mod memory;
 mod numeric;
 mod ordinary_call_inventory;
+mod ordinary_vir;
 mod ordinary_vir_preflight;
+
+pub(super) use ordinary_vir::require_checked as require_ordinary_vir_proof;
 
 pub(super) use ordinary_vir_preflight::require_source_verification;
 #[cfg(test)]

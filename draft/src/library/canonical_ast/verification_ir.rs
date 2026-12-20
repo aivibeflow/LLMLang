@@ -6,6 +6,8 @@ use super::{
 };
 use crate::{function_signature_text, invalid, CallableKind, FunctionSignature, Result};
 use serde::Serialize;
+/// Verification operations and obligation inputs for the exact Linux validator.
+pub mod frame_validator;
 
 pub const ENTRY_LENGTH_SOURCE: &str = "/body/statements/0/initializer";
 

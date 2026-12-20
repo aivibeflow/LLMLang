@@ -3812,22 +3812,47 @@ correspondence over the remaining transitions.
 
 The [ordinary MCP boundary replay](draft/build/server/tests/bootstrap_ordinary_validator_boundary_e2e.py)
 reopens the exact Linux named candidate and probes the ordinary
-reference lowering and publication record codec. Full-body projection
-refuses `slice_len(input)` at `/body/statements/0/initializer`. The
+verification path and publication record codec. At `ef95251a…` the
+legacy scalar converter refused `slice_len(input)` at
+`/body/statements/0/initializer`. The
 publication codec separately classifies borrowed direct calls and byte
 sequence comparisons as comparison-only. The local entry-length term
 and header obligations still apply to their own claims. Whole-body
 projection and storage admission require separate evidence.
 
-The next verification obligation is to carry the original shared U8
-parameter and its `USize` length into the whole-body VIR and connect
-that term to all subsequent control edges. Closure requires ordered
-short-circuit reads, the exact borrowed layout and reader calls,
-initialization and mutation of both fixed arrays, preservation and
-decrease for both loops, ordered dispatch including declined guards,
-and the final Boolean outcome. Use the existing named correspondence,
-control, and native receipts on the same body and provider selection.
-Publication requires the complete chain of obligations and correspondence.
+The ordinary verification route now derives a [whole-body typed VIR](draft/src/library/canonical_ast/verification_ir/frame_validator.rs)
+from the exact Linux named record. The original shared U8 entry
+parameter supplies the 64-bit length term. The false edge of the length
+guard justifies the initial I32 conversion under the existing
+well-formed slice premise. Short-circuit operations lower to lazy
+selection, including dispatch guards and their ordered reads. All five
+calls retain their exact signatures and contracts. The verifier checks
+the provider rows before binding them into the VIR identity.
+The cold File and SQLite replays agree on VIR digest
+`f87bfe8141026a8cc994269227328651f88c7ce78800eb8a733c733cad1c13b8`.
+
+The same projection carries both fixed arrays, local and element
+updates, the two strict loop guards and their bound-minus-counter
+ranks. It reuses the conditional bounded-state checker and the
+independent 25-arm dispatch correspondence. It enumerates the
+obligation sites for 23 reads, three writes, 17 checked arithmetic
+operations, nine conversions, five calls, four conditions for each
+loop, and 14 Boolean exits. This inventory provides inputs for VC
+generation. The initial conversion check and the bounded-state result
+retain their own premise scopes.
+
+The next unresolved obligation is to instantiate the first exact
+capacity call at `/body/statements/3/initializer` in the whole-body
+verification state with arguments `(9_i32, narrowed_length)` and retain
+its 0-or-1 result relation to the original slice length. Generation then
+needs to carry this state through the second
+capacity call and the short-circuit reads, preserve provider-return
+facts across the borrowed layout and reader calls, and prove local
+array transfer and preservation on both backedges before checking all
+Boolean exits. The [ordinary verification route](draft/src/server/frame_validator/ordinary_vir.rs)
+refuses while those conditions remain outstanding. The separate
+named-record storage gate continues to require the full proof and
+publication correspondence.
 
 The portable re-pinned body `5fea4848…` still returns the whole-body
 verification refusal. The named Linux candidate has ImplHash
@@ -3836,8 +3861,12 @@ BodyHash `8ebbc4d8…`, and the same diagnostic named-record digest
 `e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f`.
 The [whole-body comparison test](draft/src/server/callable_source.rs)
 replayed seven accepted and eleven rejected frames at O0 and O3 under
-the exact four providers. It retained blocked receipt
-`9d3b9e60bf5ea0201065c537b85f38a2c499c95f28032e086b7a38bf3bca7a07`.
+the exact four providers. The current blocked receipt
+`a56743da99f0e94e9379e34618781cd4d728dba50c65262db68768dcc735f4af`
+binds the whole-body VIR digest to the same named record and native
+assembly subject. The earlier blocked receipt
+`9d3b9e60bf5ea0201065c537b85f38a2c499c95f28032e086b7a38bf3bca7a07`
+records the legacy converter boundary.
 
 Cold File and SQLite restored the exact 26-row owner `2abdc811…` and
 agreed on all five proposals. The checked portable source and the Linux

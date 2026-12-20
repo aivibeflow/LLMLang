@@ -165,19 +165,14 @@ fn whole_body_boundary(
     function: &llmlang_spg::semantic_identity::SemanticFunction,
 ) -> Result<Value> {
     let row = function.to_row().map_err(validation)?;
-    let projection = match crate::unified_source::reference_ir(fixture, &row) {
-        Err(error) => {
-            let source = (error.code == "ValidationFailed"
-                && error.message == "the unified AST lowering does not support the slice_len node in this increment")
-                .then_some(llmlang_spg::canonical_ast::verification_ir::ENTRY_LENGTH_SOURCE);
-            json!({
-                "status": "REFUSED",
-                "code": error.code,
-                "message": error.message,
-                "source": source,
-            })
-        }
-        Ok(_) => json!({"status": "PROJECTED"}),
+    let (projection, proof) = match crate::unified_source::reference_ir(fixture, &row) {
+        Err(error) => (
+            error.verification.as_deref()
+                .and_then(|details| details.get("projection")).cloned()
+                .unwrap_or_else(|| json!({"status": "REFUSED"})),
+            json!({"status": "REFUSED", "code": error.code, "message": error.message}),
+        ),
+        Ok(_) => (json!({"status": "PROJECTED"}), json!({"status": "REQUIRED"})),
     };
     let storage = match llmlang_spg::unified_record_proto_json(
         &fixture.manifest, "functions", &function.impl_hash, &row,
@@ -185,7 +180,7 @@ fn whole_body_boundary(
         Err(error) => json!({"status": "REFUSED", "message": error.to_string()}),
         Ok(_) => json!({"status": "ENCODED"}),
     };
-    Ok(json!({"projection": projection, "storage": storage}))
+    Ok(json!({"projection": projection, "proof": proof, "storage": storage}))
 }
 
 /// Identify the canonical named record used for the structural diagnostic.
