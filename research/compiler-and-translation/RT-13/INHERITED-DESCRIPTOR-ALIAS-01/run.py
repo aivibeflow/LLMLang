@@ -88,7 +88,7 @@ def main(protocol, node):
             try:
                 assert os.write(a, data) == len(data)
                 os.lseek(a, 0, os.SEEK_SET)
-                b = os.dup(a) if case == "duplicate" else os.open(f"/proc/self/fd/{a}", os.O_RDONLY)
+                b = os.dup(a) if case == "duplicate" else os.open(f"/proc/self/fd/{a}", os.O_RDWR)
                 try:
                     assert os.fstat(a).st_ino == os.fstat(b).st_ino
                     assert all(os.lseek(fd, 0, os.SEEK_CUR) == 0 for fd in (a,b))
