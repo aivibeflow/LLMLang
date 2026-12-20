@@ -17,6 +17,99 @@ fn complete_static_view(value: &Expr) -> Option<AuthoredExpression> {
 }
 
 impl Lower<'_> {
+    /// Preserve both rejection paths of the exact checked record stride.
+    pub(super) fn checked_frame_offset(&self, branch: &syn::ExprMatch) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        use canonical::{AuthoredPattern as P, AuthoredStatement as S, AuthoredValueArm, Comparison, ConversionMode, ScalarCallSignature};
+        use quote::ToTokens;
+        use ScalarType::{Bool, I32, Usize};
+
+        let Expr::Call(call) = unparenthesized(&branch.expr) else { return Ok(None); };
+        let Some(Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(pin), .. })) = call.args.first() else { return Ok(None); };
+        if !matches!(pin.value().as_str(), canonical::ACTIVE_BOOTSTRAP_STRIDE | canonical::ARCHIVED_BOOTSTRAP_STRIDE) {
+            return Ok(None);
+        }
+        let error = || diagnostic(branch.span(), "expected the exact checked frame offset with both rejection paths");
+        let Expr::Path(callee) = call.func.as_ref() else { return Err(error()); };
+        let [implementation, contract, argument] = call.args.iter().collect::<Vec<_>>().try_into().map_err(|_| error())?;
+        let implementation = super::literal_hash(Some(implementation), call.span(), "stride implementation")?;
+        let contract = super::literal_hash(Some(contract), call.span(), "stride contract")?;
+        let source = format!("match () {{ Ok(value) if value >= 0 => value as {}, _ => return false }}", self.size_cast);
+        let expected: syn::ExprMatch = syn::parse_str(&source).map_err(validation)?;
+        if !branch.attrs.is_empty() || !call.attrs.is_empty() || self.binding_path(callee)? != "call"
+            || self.result != BodyType::Scalar(Bool) || contract != canonical::BOOTSTRAP_LENGTH_CONTRACT
+            || self.package.is_unified_profile() != (implementation == canonical::ACTIVE_BOOTSTRAP_STRIDE)
+            || branch.arms.len() != expected.arms.len()
+            || branch.arms.iter().zip(&expected.arms).any(|(actual, exact)| {
+                !actual.attrs.is_empty()
+                    || actual.pat.to_token_stream().to_string() != exact.pat.to_token_stream().to_string()
+                    || actual.guard.as_ref().map(|(_, expr)| expr.to_token_stream().to_string())
+                        != exact.guard.as_ref().map(|(_, expr)| expr.to_token_stream().to_string())
+                    || actual.body.to_token_stream().to_string() != exact.body.to_token_stream().to_string()
+            })
+        {
+            return Err(error());
+        }
+        let Expr::Cast(cast) = unparenthesized(argument) else { return Err(error()); };
+        let (Expr::Path(index), syn::Type::Path(target)) = (unparenthesized(&cast.expr), cast.ty.as_ref())
+        else { return Err(error()); };
+        if !cast.attrs.is_empty() || !index.attrs.is_empty() || target.qself.is_some() || !target.path.is_ident("I32") {
+            return Err(error());
+        }
+        let index = self.binding_path(index)?;
+        if !self.slot(&index).is_some_and(|slot| slot.ty == BodyType::Scalar(Usize)) {
+            return Err(error());
+        }
+        let row = self.package.tables["functions"].get(&implementation)
+            .ok_or_else(|| validation("missing exact checked stride provider"))?;
+        let signature = self.package.function_signature(row).map_err(validation)?;
+        native::check_direct_target(row)?;
+        changes::check_exact_function_contract(self.package, &contract)?;
+        if row["provided_contract_hash"] != contract
+            || llmlang_spg::function_signature_text(&signature.typed).map_err(validation)? != "(index: I32) -> I32"
+        {
+            return Err(error());
+        }
+        if self.package.is_unified_profile() {
+            llmlang_spg::semantic_identity::SemanticFunction::from_row(&implementation, row).map_err(validation)?;
+        } else if changes::function_identity(&signature.typed, &row["canonical_body"], &contract, ("", ""))? != implementation {
+            return Err(error());
+        }
+
+        let convert = |source, target, name| AuthoredExpression::IntegerConversion {
+            source, target, mode: ConversionMode::Proof, operand: Box::new(AuthoredExpression::Name(name)),
+        };
+        let ty = BodyType::Scalar(Usize);
+        let reject = S::Return(AuthoredExpression::Bool(false));
+        Ok(Some((AuthoredExpression::ValueMatch {
+            ty: ty.clone(),
+            scrutinee: Box::new(AuthoredExpression::DirectCall {
+                reference: DirectCall { impl_hash: implementation, required_contract_hash: contract },
+                signature: DirectCallSignature::Checked {
+                    checked_scalar: ScalarCallSignature { parameters: vec![I32], result: I32 },
+                },
+                arguments: vec![convert(Usize, I32, index)],
+            }),
+            arms: vec![
+                AuthoredValueArm {
+                    pattern: P::Ok(Box::new(P::Binding("value".into()))), guard: None,
+                    statements: vec![S::If {
+                        condition: AuthoredExpression::Compare {
+                            operator: Comparison::Less,
+                            left: Box::new(AuthoredExpression::Name("value".into())),
+                            right: Box::new(AuthoredExpression::Integer { ty: I32, value: "0".into() }),
+                        },
+                        then_branch: vec![reject.clone()], else_branch: Vec::new(),
+                    }],
+                    value: convert(I32, Usize, "value".into()),
+                },
+                AuthoredValueArm {
+                    pattern: P::Err(Box::new(P::Wildcard)), guard: None,
+                    statements: vec![reject], value: AuthoredExpression::Bool(false),
+                },
+            ],
+        }, ty)))
+    }
+
     /// Observe both archived capacity calls before testing their joined flags.
     pub(super) fn checked_capacity_pair(&mut self, branch: &syn::ExprMatch) -> Result<Option<canonical::AuthoredStatement>> {
         use canonical::{AuthoredValueArm, AuthoredPattern, AuthoredStatement as S, Comparison, ScalarCallSignature};

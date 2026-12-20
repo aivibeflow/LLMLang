@@ -805,12 +805,13 @@ def check_stock_layout_projection(server, work, launcher):
                     leaves["stride"]: (artifact["exports"][f"{name}.stride"], True),
                     leaves["read"]: (artifact["exports"][f"{name}.read"], False),
                     pin: (symbol, False),
-                }, opcode_cases)
+                }, opcode_cases, stride_pin=leaves["stride"], reader_pin=leaves["read"])
                 run_native_witness(work, artifact, level, f"{backend}_checked_frame_layout",
                                    capacity_match + validator_state + f"""
 fn main() {{
     check_stock_capacity();
     check_stock_validator_state();
+    check_stock_validator_record_calls();
     let bytes: Vec<u8> = (0..1285).map(|i| (i * 17) as u8).collect();
     for count in 1..=256 {{
         let end = 4 + 5 * count as usize;
@@ -825,7 +826,7 @@ fn main() {{
 """)
     print(f"Published exact layout {pins['layout']} as {pin}, BodyHash {expected}, "
           f"VersionHash {package['version_hash']}, 1029 layout, 1289 capacity, "
-          f"112 scripted order and {521 + len(opcode_cases)} validator state cases per build")
+          f"112 scripted order, {521 + len(opcode_cases)} validator state and 4 record-call cases per build")
 
 
 def validator_opcode_cases():
@@ -850,19 +851,29 @@ def validator_opcode_cases():
     }
 
 
-def validator_state_witness(source, links, opcode_cases):
+def validator_state_witness(source, links, opcode_cases, *, stride_pin, reader_pin):
     """Run exact archived control flow with the restored native helpers in a Rust adapter."""
+    stride = links[stride_pin][0]
+    reader = links[reader_pin][0]
+
     def link(call):
         implementation, arguments = call.groups()
         symbol, checked = links[implementation]
         seen.append(implementation)
+        if implementation == stride_pin:
+            assert checked
+            return f"read_stride({arguments})"
+        if implementation == reader_pin:
+            assert not checked
+            return f"read_signed_byte({arguments})"
         invocation = f"llmlang_native::{symbol}({arguments})"
         return invocation if checked else f"validator_value({invocation})"
 
     seen = []
     body = re.sub(rf'\bcall\("([0-9a-f]{{64}})",\s*"{EMPTY_CONTRACT}",\s*([^()]*)\)', link, source)
     assert len(seen) == 5 and set(seen) == links.keys()
-    assert body.count("validator_value(") == 2
+    assert seen.count(stride_pin) == seen.count(reader_pin) == 1
+    assert body.count("validator_value(") == 1
     assert "call(" not in body
     opcode_checks = "".join(
         f"    assert_eq!(stock_validator(&{list(frame)}, {arity}), "
@@ -878,7 +889,52 @@ fn validator_value<T, E>(value: Result<T, E>) -> T {{
     value.ok().expect("unchecked helper must succeed inside the validated frame")
 }}
 
-fn stock_validator(input: &[u8], callee_arity: u8) -> bool {body.replace("slice::len(input)", "input.len()")}
+fn stock_validator_with_readers<E>(
+    input: &[u8],
+    callee_arity: u8,
+    mut read_stride: impl FnMut(i32) -> Result<i32, E>,
+    mut read_signed_byte: impl FnMut(&[u8], i32) -> i32,
+) -> bool {body.replace("slice::len(input)", "input.len()")}
+
+fn stock_validator(input: &[u8], callee_arity: u8) -> bool {{
+    stock_validator_with_readers(input, callee_arity, llmlang_native::{stride},
+        |bytes, offset| validator_value(llmlang_native::{reader}(bytes, offset)))
+}}
+
+fn check_stock_validator_record_calls() {{
+    #[derive(Debug, PartialEq)]
+    enum Outcome {{ Success, StrideError, NegativeOffset, NegativeByte }}
+
+    let frame = b"LS1\\0c\\0\\0\\0\\0c\\0\\0\\0\\0c\\0\\0\\0\\0";
+    let complete = [('s', 0), ('r', 4), ('s', 1), ('r', 9), ('s', 2), ('r', 14)];
+    for (outcome, accepted, invocations) in [
+        (Outcome::Success, true, 6),
+        (Outcome::StrideError, false, 3),
+        (Outcome::NegativeOffset, false, 3),
+        (Outcome::NegativeByte, false, 4),
+    ] {{
+        let trace = std::cell::RefCell::new(Vec::new());
+        let result = stock_validator_with_readers(frame, 0,
+            |index| {{
+                trace.borrow_mut().push(('s', index));
+                let actual = llmlang_native::{stride}(index).map_err(|_| ());
+                if index != 1 {{ return actual; }}
+                match outcome {{
+                    Outcome::StrideError => Err(()),
+                    Outcome::NegativeOffset => Ok(-1),
+                    _ => actual,
+                }}
+            }},
+            |bytes, offset| {{
+                trace.borrow_mut().push(('r', offset));
+                let actual = validator_value(llmlang_native::{reader}(bytes, offset));
+                if outcome == Outcome::NegativeByte && offset == 9 {{ -1 }} else {{ actual }}
+            }},
+        );
+        assert_eq!(result, accepted, "{{outcome:?}}");
+        assert_eq!(trace.into_inner(), complete[..invocations], "{{outcome:?}}");
+    }}
+}}
 """ + """
 fn check_stock_validator_state() {
     OPCODE_CHECKS

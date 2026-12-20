@@ -590,7 +590,9 @@ impl Lower<'_> {
                             }
                         }
                         Expr::Match(branch) if self.bootstrap_comparison => {
-                            if let Some(choice) = self.shared_byte_match(branch)? {
+                            if let Some(offset) = self.checked_frame_offset(branch)? {
+                                Ok(offset)
+                            } else if let Some(choice) = self.shared_byte_match(branch)? {
                                 Ok(choice)
                             } else {
                                 self.byte_boolean_match(branch)
@@ -5199,10 +5201,61 @@ mod tests {
             Statement::Return { value: Expression::Bool { value: true } },
         ] if matches!(left.as_ref(), Expression::DirectCall { reference, .. }
             if reference.impl_hash == ACTIVE_BOOTSTRAP_FRAME_LAYOUT && reference.required_contract_hash == plain)));
-        let stride_line = active.lines().position(|line| line.contains("let offset = match call("))
+        let read_line = active.lines().position(|line| line.contains("let selected = call("))
             .unwrap() + 1;
         let refusal = project_validator(&active).unwrap_err();
-        assert!(refusal.message.starts_with(&format!("callable body line {stride_line},")), "{refusal:?}");
+        assert!(refusal.message.starts_with(&format!("callable body line {read_line},")), "{refusal:?}");
+
+        use crate::scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls};
+        use std::cell::Cell;
+        struct StrideResult { outcome: Value, calls: Cell<usize> }
+        impl InterfaceCalls for StrideResult {
+            fn resolve(&self, implementation: &str) -> Option<(&[Statement], usize)> {
+                panic!("unexpected ordinary call {implementation}")
+            }
+
+            fn checked_call(&self, reference: &DirectCall, arguments: &[Value]) -> Value {
+                assert_eq!(reference.impl_hash, ACTIVE_BOOTSTRAP_STRIDE);
+                assert_eq!(reference.required_contract_hash, BOOTSTRAP_LENGTH_CONTRACT);
+                assert_eq!(arguments, &[json!(1)]);
+                self.calls.set(self.calls.get() + 1);
+                self.outcome.clone()
+            }
+        }
+        let (_, offset) = active.split_once("        let offset = ").unwrap();
+        let (offset, _) = offset.split_once("        let selected = ").unwrap();
+        let offset = format!("{{ let offset = {offset} offset == expected }}");
+        let stride_context = signature(&json!({
+            "parameters": [{"name": "index", "type": "USize"}, {"name": "expected", "type": "USize"}],
+            "result": "Bool",
+        }));
+        let project_offset = |source: &str| project_named_byte_body(
+            &package, stride_context.clone(), &syn::parse_str(source).unwrap(),
+        );
+        let projected = project_offset(&offset).unwrap();
+        assert_eq!(project_offset(&render_for_text_round_trip(&offset)).unwrap(), projected);
+        for (outcome, expected, accepted) in [
+            (json!({"err": null}), 0, false), (json!({"ok": -1}), 0, false),
+            (json!({"ok": 0}), 0, true), (json!({"ok": 9}), 9, true), (json!({"ok": 9}), 10, false),
+            (json!({"ok": i32::MAX}), i32::MAX, true),
+        ] {
+            let fixture = StrideResult { outcome, calls: Cell::new(0) };
+            let (value, _) = run_with_calls(
+                &projected.statements, BTreeMap::from([(0, json!(1)), (1, json!(expected))]), &fixture,
+            );
+            assert_eq!(value, Some(json!(accepted)));
+            assert_eq!(fixture.calls.get(), 1);
+        }
+        for wrong in [
+            offset.replace(ACTIVE_BOOTSTRAP_STRIDE, ARCHIVED_BOOTSTRAP_STRIDE),
+            offset.replace(plain, &"ab".repeat(32)),
+            offset.replace("value >= 0", "value > 0"),
+            offset.replace("value as USize", "index as USize"),
+            offset.replace("return false", "return true"),
+        ] {
+            assert_ne!(offset, wrong);
+            assert!(project_offset(&wrong).is_err(), "{wrong}");
+        }
         let call = shipped.lines().find(|line| line.contains(historical_layout)).unwrap();
         let guard = format!("{{ {call} return false; }} return true; }}")
             .replace(historical_layout, ACTIVE_BOOTSTRAP_FRAME_LAYOUT);

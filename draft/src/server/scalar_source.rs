@@ -1623,6 +1623,7 @@ pub(crate) mod canonical_ast_tests {
         bindings: &mut BTreeMap<u32, Value>,
         calls: &dyn InterfaceCalls,
     ) -> Value {
+        use llmlang_spg::canonical_ast::{ConversionMode::Proof, ScalarType::{I32, Usize}};
         match expr {
             Expression::Bool { value } => json!(value),
             Expression::I64 { value } => json!(value),
@@ -1637,6 +1638,15 @@ pub(crate) mod canonical_ast_tests {
             } => {
                 let byte = number_of(&expression(operand, bindings, calls));
                 json!(u8::try_from(byte).expect("fixture byte conversion is lossless"))
+            }
+            Expression::IntegerConversion { source: Usize, target: I32, mode: Proof, operand } => {
+                let value = number_of(&expression(operand, bindings, calls));
+                json!(i32::try_from(value).expect("fixture index fits I32"))
+            }
+            Expression::IntegerConversion { source: I32, target: Usize, mode: Proof, operand } => {
+                let value = number_of(&expression(operand, bindings, calls));
+                let value = i32::try_from(value).expect("fixture stride payload fits I32");
+                json!(u64::try_from(value).expect("fixture stride payload is nonnegative"))
             }
             Expression::PackageCall { reference, signature, arguments } => {
                 let llmlang_spg::canonical_ast::PackageCallSignature::Specialized {

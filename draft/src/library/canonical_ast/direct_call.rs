@@ -491,6 +491,26 @@ pub(crate) fn comparison_checked_capacity(value: &Value) -> bool {
     }
 }
 
+/// Detect the archived guarded USize join of a checked stride call.
+pub(crate) fn comparison_checked_stride_join(value: &Value) -> bool {
+    match value {
+        Value::Object(fields) => {
+            let scrutinee = &value["scrutinee"];
+            (value["kind"] == "match" && scrutinee["kind"] == "direct_call"
+                && scrutinee["signature"].get("checked_scalar").is_some()
+                && matches!(scrutinee["reference"]["impl_hash"].as_str(),
+                    Some(ACTIVE_BOOTSTRAP_STRIDE | ARCHIVED_BOOTSTRAP_STRIDE))
+                && value["arms"].as_array().is_some_and(|arms| arms.iter().any(|arm| {
+                    arm["statements"].as_array().and_then(|statements| statements.last())
+                        .is_some_and(|statement| statement["kind"] == "temp_let" && statement["ty"] == "usize")
+                })))
+                || fields.values().any(comparison_checked_stride_join)
+        }
+        Value::Array(items) => items.iter().any(comparison_checked_stride_join),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -834,6 +854,53 @@ mod tests {
             assert!(body_hash(&changed).is_err());
         }
         check_blocked(body);
+    }
+
+    #[test]
+    fn checked_stride_widening_requires_both_rejections_and_stays_comparison_only() {
+        let binding = |id| json!({"kind": "binding", "id": id});
+        let reject = json!({"kind": "return", "value": {"kind": "bool", "value": false}});
+        let temporary = super::super::TEMPORARY_ID_BASE;
+        let ast = json!({"encoding_version": 1, "body": {
+            "parameters": ["usize"], "result": "bool", "statements": [
+                {"kind": "match", "scrutinee": {"kind": "direct_call",
+                    "reference": {"impl_hash": ACTIVE_BOOTSTRAP_STRIDE, "required_contract_hash": BOOTSTRAP_LENGTH_CONTRACT},
+                    "signature": {"checked_scalar": {"parameters": ["i32"], "result": "i32"}},
+                    "arguments": [{"kind": "integer_conversion", "source": "usize", "target": "i32",
+                        "mode": "proof", "operand": binding(0)}]},
+                 "arms": [
+                    {"pattern": {"kind": "ok", "payload": binding(1)}, "statements": [
+                        {"kind": "if", "condition": {"kind": "compare", "operator": "less",
+                          "left": binding(1), "right": {"kind": "integer", "ty": "i32", "value": "0"}},
+                         "then_branch": [reject.clone()], "else_branch": []},
+                        {"kind": "temp_let", "id": temporary, "ty": "usize", "initializer": {
+                            "kind": "integer_conversion", "source": "i32", "target": "usize",
+                            "mode": "proof", "operand": binding(1)}}]},
+                    {"pattern": {"kind": "err", "payload": {"kind": "wildcard"}}, "statements": [reject]},
+                 ]},
+                {"kind": "return", "value": {"kind": "compare", "operator": "equal", "left": binding(temporary),
+                    "right": {"kind": "integer", "ty": "usize", "value": "0"}}},
+            ],
+        }});
+        let function = SemanticFunction::new(&"ab".repeat(32), ast.clone(), &"cd".repeat(32), "", "").unwrap();
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        for published in [false, true] {
+            let error = crate::check_semantic_record(
+                crate::WireProfile::Unified, &manifest, "functions", &function.impl_hash,
+                &serde_json::to_value(&function).unwrap(), published,
+            ).unwrap_err();
+            assert!(error.to_string().contains("checked stride USize joins are comparison-only"), "{error}");
+        }
+        let mut missing_guard = ast.clone();
+        missing_guard["body"]["statements"][0]["arms"][0]["statements"].as_array_mut().unwrap().remove(0);
+        assert!(body_hash(&missing_guard).is_err());
+        let mut accepted_error = ast;
+        accepted_error["body"]["statements"][0]["arms"][1]["statements"][0]["value"]["value"] = json!(true);
+        assert!(body_hash(&accepted_error).is_err());
     }
 
     #[test]

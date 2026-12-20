@@ -20,6 +20,7 @@ pub mod errno_framing;
 pub mod borrowed_iterators;
 pub mod framing_index;
 mod capacity_pair;
+mod stride_outcome;
 pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
@@ -3181,9 +3182,17 @@ fn normalize_expr(
                 for item in &arm.statements {
                     normalize_statement(item, scopes, next, &mut statements)?;
                 }
-                let initializer = normalize_expr(&arm.value, scopes, next, &mut statements)?;
+                let rejecting_stride_arm = temporary.is_none()
+                    && *ty == BodyType::Scalar(ScalarType::Usize)
+                    && stride_outcome::comparison_call(&scrutinee)
+                    && matches!(&pattern, Pattern::Err { payload } if **payload == Pattern::Wildcard)
+                    && stride_outcome::false_return(&statements)
+                    && matches!(&arm.value, AuthoredExpression::Bool(false));
+                if !rejecting_stride_arm {
+                    let initializer = normalize_expr(&arm.value, scopes, next, &mut statements)?;
+                    statements.push(Statement::TempLet { id, ty: ty.clone(), initializer });
+                }
                 scopes.pop();
-                statements.push(Statement::TempLet { id, ty: ty.clone(), initializer });
                 normalized.push((pattern, guard, statements));
             }
             hoisted.push(Statement::Match {
@@ -7167,6 +7176,12 @@ fn validate_block(
                             ] if matches!(ok.as_ref(), Pattern::Binding { .. }) && **err == Pattern::Wildcard)
                         {
                             return Err(invalid("checked stride must match its exact success and error outcomes in order"));
+                        }
+                        if stride_outcome::has_size_join(arms)
+                            && (*result != BodyType::boolean() || !stride_outcome::comparison_call(scrutinee)
+                                || !stride_outcome::comparison_arms(arms))
+                        {
+                            return Err(invalid("checked stride comparison requires its guarded USize join and false exits"));
                         }
                     }
                     BodyType::Result(Box::new(i32_ty), Box::new(BodyType::CheckedScalarError))

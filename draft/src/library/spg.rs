@@ -702,6 +702,9 @@ fn check_semantic_record(
                 if canonical_ast::direct_call::comparison_checked_capacity(&function.canonical_body) {
                     return Err(invalid("functions: checked capacity pairs are comparison-only"));
                 }
+                if canonical_ast::direct_call::comparison_checked_stride_join(&function.canonical_body) {
+                    return Err(invalid("functions: checked stride USize joins are comparison-only"));
+                }
                 let specialized = canonical_ast::package_call::contains_specialization(&function.canonical_body);
                 let prefix_rewrite = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")

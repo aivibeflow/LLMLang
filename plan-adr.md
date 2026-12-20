@@ -2820,9 +2820,14 @@ Its isolated branch projection has BodyHash
 under the independently assembled AST witness.
 With all four active provider pins substituted in the archived source,
 the comparison projector accepts the complete prefix through the
-header and layout rejection checks. The first failure on that path is
-now the checked record offset in the outer loop. The inventory still
-classifies the original archived body with its original pins.
+header and layout rejection checks. The outer loop now projects the
+checked record offset. Its successful arm rejects a negative payload
+before widening that same `I32` to `USize`, and its error arm exits
+without producing an offset. The narrowing of the record index to
+`I32` relies on the successful layout and loop bounds. This guarded
+join is comparison-only. The next projection failure is the signed
+reader's offset argument. The inventory still classifies the original
+archived body with its original pins.
 
 Cold File and SQLite O0/O3 verify the exact capacity and layout
 providers in VersionHash
@@ -2880,7 +2885,11 @@ and the [C11 comparison](draft/build/server/tests/bootstrap_c11_validator_scope_
 for arithmetic, mutation, storage, borrowed reads and local calls with
 zero, one or two arguments. The cases also reject
 incorrect header arity, unsupported callee arity and a third operand
-that refers to the current record. The arithmetic model and Rust
+that refers to the current record. Four further traces per build
+record one stride call followed by one signed read per successful
+record. The Rust adapter injects a second-record error, a negative
+offset, or a negative signed byte before comparing the call prefix on
+rejection. The arithmetic model and Rust
 witness are independent of the unified projector and its admission
 path. Whole-body proof, named-text replay and native lowering from
 the unified AST remain open. This witness adds no equivalent body to
