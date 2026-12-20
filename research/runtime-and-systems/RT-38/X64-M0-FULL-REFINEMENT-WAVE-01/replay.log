@@ -362,3 +362,396 @@ AInvs: theory AInvs.ArchVSpace_AI 100% (273.897s cumulated time)
 AInvs: theory AInvs.VSpace_AI 100% (0.098s cumulated time)
 AInvs: theory AInvs.ArchRetype_AI
 AInvs: theory AInvs.Retype_AI 100% (22.305s cumulated time)
+AInvs: theory AInvs.Detype_AI
+AInvs: theory AInvs.ArchRetype_AI 100% (129.889s cumulated time)
+AInvs: theory AInvs.ArchDetype_AI
+AInvs: theory AInvs.Detype_AI 100% (20.560s cumulated time)
+AInvs: theory AInvs.Untyped_AI
+AInvs: theory AInvs.ArchDetype_AI 100% (39.323s cumulated time)
+AInvs: command "apply" running for 20.715s (line 3834 of theory "AInvs.Untyped_AI")
+AInvs: command "apply" running for 22.723s (line 3834 of theory "AInvs.Untyped_AI")
+AInvs: theory AInvs.ArchUntyped_AI
+AInvs: theory AInvs.Untyped_AI 100% (160.796s cumulated time)
+AInvs: theory AInvs.Schedule_AI
+AInvs: theory AInvs.ArchUntyped_AI 100% (80.152s cumulated time)
+AInvs: theory AInvs.ArchSchedule_AI
+AInvs: theory AInvs.Schedule_AI 100% (3.172s cumulated time)
+AInvs: theory AInvs.IpcCancel_AI
+AInvs: theory AInvs.ArchSchedule_AI 100% (24.681s cumulated time)
+AInvs: command "by" running for 20.559s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 22.565s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 24.567s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 26.570s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 28.572s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 30.574s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 32.576s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 34.577s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 36.579s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 38.583s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 40.587s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 42.589s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 44.591s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 46.613s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 48.628s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 50.630s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 52.633s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 54.635s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 56.637s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 58.639s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 60.641s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 62.642s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 64.645s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 66.658s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 68.681s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 70.713s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 72.727s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 74.729s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 76.730s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 78.731s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 80.733s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 82.735s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 84.736s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 86.737s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 88.738s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 90.739s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 92.740s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 94.741s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 96.743s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 98.744s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 100.745s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 102.746s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 104.749s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 106.751s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 108.752s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 110.754s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 112.757s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 114.758s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 116.760s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 118.761s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 120.762s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 122.784s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 124.799s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 126.801s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 128.803s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 130.805s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 132.808s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 134.809s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 136.812s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 138.813s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 140.815s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 142.816s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 144.817s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 146.818s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 148.820s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 150.822s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 152.823s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: command "by" running for 154.828s (line 368 of theory "AInvs.IpcCancel_AI")
+AInvs: theory AInvs.ArchIpcCancel_AI
+AInvs: theory AInvs.IpcCancel_AI 100% (216.510s cumulated time)
+AInvs: theory AInvs.Finalise_AI
+AInvs: theory AInvs.ArchIpcCancel_AI 100% (5.964s cumulated time)
+AInvs: theory AInvs.ArchFinalise_AI
+AInvs: theory AInvs.Finalise_AI 100% (31.921s cumulated time)
+AInvs: command "apply" running for 21.665s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 23.670s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 25.671s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 27.676s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 29.679s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 31.682s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 33.685s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 35.689s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 37.691s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 39.694s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 41.697s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 43.698s (line 426 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 21.212s (line 1338 of theory "AInvs.ArchFinalise_AI")
+AInvs: command "apply" running for 23.215s (line 1338 of theory "AInvs.ArchFinalise_AI")
+AInvs: theory AInvs.Arch_AI
+AInvs: theory AInvs.ArchFinalise_AI 100% (202.555s cumulated time)
+AInvs: theory AInvs.ArchArch_AI
+AInvs: theory AInvs.Arch_AI 100% (2.347s cumulated time)
+AInvs: theory AInvs.Ipc_AI
+AInvs: theory AInvs.ArchArch_AI 100% (177.982s cumulated time)
+AInvs: command "apply" running for 21.487s (line 2748 of theory "AInvs.Ipc_AI")
+AInvs: command "apply" running for 23.490s (line 2748 of theory "AInvs.Ipc_AI")
+AInvs: command "apply" running for 21.715s (line 3056 of theory "AInvs.Ipc_AI")
+AInvs: command "apply" running for 23.719s (line 3056 of theory "AInvs.Ipc_AI")
+AInvs: command "apply" running for 25.720s (line 3056 of theory "AInvs.Ipc_AI")
+AInvs: command "apply" running for 27.723s (line 3056 of theory "AInvs.Ipc_AI")
+AInvs: command "apply" running for 29.724s (line 3056 of theory "AInvs.Ipc_AI")
+AInvs: command "apply" running for 31.727s (line 3056 of theory "AInvs.Ipc_AI")
+AInvs: command "apply" running for 33.728s (line 3056 of theory "AInvs.Ipc_AI")
+AInvs: command "apply" running for 35.756s (line 3056 of theory "AInvs.Ipc_AI")
+AInvs: theory AInvs.ArchIpc_AI
+AInvs: theory AInvs.Ipc_AI 100% (245.664s cumulated time)
+AInvs: command "by" running for 20.423s (line 291 of theory "AInvs.ArchIpc_AI")
+AInvs: command "by" running for 22.425s (line 291 of theory "AInvs.ArchIpc_AI")
+AInvs: theory AInvs.CNodeInv_AI
+AInvs: theory AInvs.ArchIpc_AI 100% (79.138s cumulated time)
+AInvs: theory AInvs.ArchCNodeInv_AI
+AInvs: theory AInvs.CNodeInv_AI 100% (128.183s cumulated time)
+AInvs: command "by" running for 21.488s (line 446 of theory "AInvs.ArchCNodeInv_AI")
+AInvs: command "by" running for 23.490s (line 446 of theory "AInvs.ArchCNodeInv_AI")
+AInvs: command "apply" running for 21.599s (line 1028 of theory "AInvs.ArchCNodeInv_AI")
+AInvs: theory AInvs.Tcb_AI
+AInvs: theory AInvs.ArchCNodeInv_AI 100% (160.279s cumulated time)
+AInvs: theory AInvs.ArchKernelInit_AI
+AInvs: theory AInvs.Tcb_AI 100% (48.580s cumulated time)
+AInvs: command "apply" running for 21.832s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 23.833s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 25.834s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 27.836s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 29.837s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 31.838s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 33.839s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 35.840s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 37.841s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 39.843s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 41.844s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 43.846s (line 171 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 21.110s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 23.121s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 25.129s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 27.130s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 29.131s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 31.132s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 33.133s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 35.134s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 37.135s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 39.136s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: command "apply" running for 41.137s (line 173 of theory "AInvs.ArchKernelInit_AI")
+AInvs: theory AInvs.KernelInit_AI
+AInvs: theory AInvs.ArchTcb_AI
+AInvs: theory AInvs.ArchKernelInit_AI 100% (182.584s cumulated time)
+AInvs: theory AInvs.KernelInit_AI 100% (0.197s cumulated time)
+AInvs: command "apply" running for 20.704s (line 127 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 20.163s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 22.165s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 24.167s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 26.169s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 28.184s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 30.194s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 32.196s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 34.228s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 36.287s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 38.367s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 40.479s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 42.526s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 44.546s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 46.566s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 48.574s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 50.579s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 52.582s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 54.584s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: command "apply" running for 56.585s (line 212 of theory "AInvs.ArchTcb_AI")
+AInvs: theory AInvs.EmptyFail_AI
+AInvs: theory AInvs.ArchTcb_AI 100% (153.784s cumulated time)
+AInvs: theory AInvs.ArchEmptyFail_AI
+AInvs: theory AInvs.EmptyFail_AI 100% (6.874s cumulated time)
+AInvs: command "by" running for 20.354s (line 111 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 22.356s (line 111 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 24.357s (line 111 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 26.359s (line 111 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 28.361s (line 111 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 21.075s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 23.107s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 25.155s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 27.193s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 29.230s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 31.268s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 33.305s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 35.339s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 37.377s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 39.414s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 41.450s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 43.487s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 45.520s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 47.552s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 49.571s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: command "by" running for 51.583s (line 127 of theory "AInvs.ArchEmptyFail_AI")
+AInvs: theory AInvs.BCorres2_AI
+AInvs: theory AInvs.ArchEmptyFail_AI 100% (132.820s cumulated time)
+AInvs: theory AInvs.ArchBCorres2_AI
+AInvs: theory AInvs.BCorres2_AI 100% (14.024s cumulated time)
+AInvs: theory AInvs.Interrupt_AI
+AInvs: theory AInvs.ArchBCorres2_AI 100% (53.894s cumulated time)
+AInvs: theory AInvs.ArchInterrupt_AI
+AInvs: theory AInvs.Interrupt_AI 100% (3.143s cumulated time)
+AInvs: theory AInvs.Syscall_AI
+AInvs: theory AInvs.ArchInterrupt_AI 100% (26.995s cumulated time)
+AInvs: command "by" running for 21.252s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 23.267s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 25.277s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 27.279s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 29.280s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 31.282s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 33.284s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 35.285s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 37.286s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 39.288s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 41.289s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 43.290s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 45.291s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 47.293s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 49.294s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 51.295s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 53.296s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 55.298s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: command "by" running for 57.299s (line 623 of theory "AInvs.Syscall_AI")
+AInvs: theory AInvs.ArchSyscall_AI
+AInvs: theory AInvs.Syscall_AI 100% (102.203s cumulated time)
+AInvs: theory AInvs.VSpaceEntries_AI
+AInvs: theory AInvs.ArchSyscall_AI 100% (6.587s cumulated time)
+AInvs: theory AInvs.ArchVSpaceEntries_AI
+AInvs: theory AInvs.VSpaceEntries_AI 100% (3.937s cumulated time)
+AInvs: command "context" running for 21.783s (line 11 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "context" running for 23.784s (line 11 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "context" running for 25.785s (line 11 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "context" running for 27.786s (line 11 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "context" running for 29.794s (line 11 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "apply" running for 20.085s (line 709 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "apply" running for 22.088s (line 709 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "apply" running for 24.090s (line 709 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "apply" running for 26.091s (line 709 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "apply" running for 28.092s (line 709 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: command "apply" running for 30.093s (line 709 of theory "AInvs.ArchVSpaceEntries_AI")
+AInvs: theory AInvs.AInvsPre
+AInvs: theory AInvs.ArchVSpaceEntries_AI 100% (116.916s cumulated time)
+AInvs: theory AInvs.ArchAInvsPre
+AInvs: theory AInvs.AInvsPre 100% (1.392s cumulated time)
+AInvs: theory AInvs.AInvs
+AInvs: theory AInvs.ArchAInvsPre 100% (29.062s cumulated time)
+AInvs: theory AInvs.Deterministic_AI
+AInvs: theory AInvs.AInvs 100% (17.398s cumulated time)
+AInvs: command "by" running for 21.404s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 23.406s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 25.407s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 27.409s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 29.410s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 31.411s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 33.413s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 35.414s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 37.415s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 39.417s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 41.418s (line 3383 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 21.028s (line 3466 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 23.029s (line 3466 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 25.031s (line 3466 of theory "AInvs.Deterministic_AI")
+AInvs: command "by" running for 27.033s (line 3466 of theory "AInvs.Deterministic_AI")
+AInvs: theory AInvs.ArchDeterministic_AI
+AInvs: theory AInvs.Deterministic_AI 100% (333.977s cumulated time)
+AInvs: command "context" running for 20.406s (line 38 of theory "AInvs.ArchDeterministic_AI")
+AInvs: command "context" running for 22.410s (line 38 of theory "AInvs.ArchDeterministic_AI")
+AInvs: command "context" running for 24.411s (line 38 of theory "AInvs.ArchDeterministic_AI")
+AInvs: command "context" running for 26.413s (line 38 of theory "AInvs.ArchDeterministic_AI")
+AInvs: command "context" running for 28.428s (line 38 of theory "AInvs.ArchDeterministic_AI")
+AInvs: command "context" running for 30.454s (line 38 of theory "AInvs.ArchDeterministic_AI")
+AInvs: command "context" running for 32.489s (line 38 of theory "AInvs.ArchDeterministic_AI")
+AInvs: theory AInvs.DetSchedInvs_AI
+AInvs: theory AInvs.ArchDeterministic_AI 100% (74.529s cumulated time)
+AInvs: theory AInvs.DetSchedAux_AI
+AInvs: theory AInvs.DetSchedInvs_AI 100% (2.646s cumulated time)
+AInvs: theory AInvs.ArchDetSchedAux_AI
+AInvs: theory AInvs.DetSchedAux_AI 100% (14.550s cumulated time)
+AInvs: theory AInvs.DetSchedDomainTime_AI
+AInvs: theory AInvs.ArchDetSchedAux_AI 100% (8.300s cumulated time)
+AInvs: theory AInvs.ArchDetSchedDomainTime_AI
+AInvs: theory AInvs.DetSchedDomainTime_AI 100% (45.217s cumulated time)
+AInvs: command "crunch" running for 21.038s (line 21 of theory "AInvs.ArchDetSchedDomainTime_AI")
+AInvs: command "crunch" running for 23.040s (line 21 of theory "AInvs.ArchDetSchedDomainTime_AI")
+AInvs: command "crunch" running for 25.042s (line 21 of theory "AInvs.ArchDetSchedDomainTime_AI")
+AInvs: command "crunch" running for 27.044s (line 21 of theory "AInvs.ArchDetSchedDomainTime_AI")
+AInvs: command "crunch" running for 29.045s (line 21 of theory "AInvs.ArchDetSchedDomainTime_AI")
+AInvs: command "crunch" running for 31.057s (line 21 of theory "AInvs.ArchDetSchedDomainTime_AI")
+AInvs: command "crunch" running for 21.621s (line 49 of theory "AInvs.ArchDetSchedDomainTime_AI")
+AInvs: command "crunch" running for 23.623s (line 49 of theory "AInvs.ArchDetSchedDomainTime_AI")
+AInvs: theory AInvs.DetSchedSchedule_AI
+AInvs: theory AInvs.ArchDetSchedDomainTime_AI 100% (76.594s cumulated time)
+AInvs: theory AInvs.ArchDetSchedSchedule_AI
+AInvs: theory AInvs.DetSchedSchedule_AI 100% (166.418s cumulated time)
+AInvs: theory AInvs.ArchFPU_AI
+AInvs: theory AInvs.ArchDetSchedSchedule_AI 100% (87.191s cumulated time)
+AInvs: theory AInvs.ArchAInvsToplevel_AI
+AInvs: theory AInvs.AInvsToplevel_AI
+AInvs: theory AInvs.ArchFPU_AI 100% (75.208s cumulated time)
+AInvs: theory AInvs.ArchAInvsToplevel_AI 100% (0.078s cumulated time)
+AInvs: theory AInvs.AInvsToplevel_AI 100% (1.442s cumulated time)
+Skipping theories "AInvsToplevel_AI" (undefined SKIP_AINVS_PROOFS)
+Skipping theories "AInvsToplevel_AI" (undefined AINVS_QUICK_AND_DIRTY)
+Timing AInvs (1 threads, 4949.500s elapsed time, 4958.522s cpu time, 328.392s GC time, factor 1.00)
+Finished AInvs (1:23:30 elapsed time, 1:23:38 cpu time, factor 1.00)
+
+Finished at Sun Dec 20 10:44:14 GMT 2026
+1:23:52 elapsed time, 1:23:38 cpu time, factor 1.00
+  Finished AInvs                     passed    (1:23:55 real, 1:30:42 cpu, 15.36GB)
+
+
+    command: make BaseRefine [proof]
+cd ../spec && /workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle env make design-spec
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd cspec/c && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v L4V_ARCH=X64 make config
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+make[2]: Nothing to be done for 'config'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c'
+cd design/ && L4V_REPO_PATH=/workspace/scratch/x64-m0-full-refinement-wave/l4v make design
+make[2]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[2]: Nothing to be done for 'design'.
+make[2]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/design'
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+cd ../spec && make ASpec-files
+make[1]: Entering directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+git rev-parse --short=15 HEAD > abstract/document/gitrev.tex || echo unknown > abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet || echo "*" >> abstract/document/gitrev.tex
+git diff --no-ext-diff --quiet --cached || echo "+" >> abstract/document/gitrev.tex
+perl -p -i -e "s/\n//" abstract/document/gitrev.tex
+make[1]: Leaving directory '/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec'
+/workspace/scratch/x64-m0-full-refinement-wave/l4v/isabelle/bin/isabelle build -b -v  -d /workspace/scratch/x64-m0-full-refinement-wave/l4v"" BaseRefine
+Started at Sun Dec 20 10:44:21 GMT 2026 (polyml-5.9.2_x86_64_32-linux on 3d368eb8e334)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Session Proofs/AInvs
+Session Lib/CorresK
+Session Proofs/BaseRefine
+Building BaseRefine ...
+BaseRefine: theory Lib.DataMap
+BaseRefine: theory ExecSpec.RegisterSet_H
+BaseRefine: theory Lib.DataMap 100% (0.584s cumulated time)
+BaseRefine: theory ExecSpec.State_H
+BaseRefine: theory ExecSpec.RegisterSet_H 100% (1.647s cumulated time)
+BaseRefine: theory ExecSpec.Hardware_H
+BaseRefine: theory ExecSpec.State_H 100% (1.849s cumulated time)
+BaseRefine: theory ExecSpec.ArchTypes_H
+BaseRefine: theory ExecSpec.Hardware_H 100% (14.951s cumulated time)
+BaseRefine: theory ExecSpec.Types_H
+BaseRefine: theory ExecSpec.ArchTypes_H 100% (14.889s cumulated time)
+BaseRefine: theory ExecSpec.ArchFault_H
+BaseRefine: theory ExecSpec.Types_H 100% (16.432s cumulated time)
+BaseRefine: theory ExecSpec.Fault_H
+BaseRefine: theory ExecSpec.ArchFault_H 100% (4.183s cumulated time)

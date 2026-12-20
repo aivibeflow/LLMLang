@@ -1,7 +1,7 @@
 # RT-38 strict release-pinned PC99 replay checkpoint
 
 **Criterion** `x64-m0-upstream-refinement/c3` remains open. The complete
-upstream launcher is still running at this checkpoint. [Protocol at
+upstream launcher retry has completed AInvs and started BaseRefine. [Protocol at
 1413dd321938d2116d93df7d56411e91563ae61e](https://github.com/aivibeflow/LLMLang/blob/1413dd321938d2116d93df7d56411e91563ae61e/research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md)
 
 The exact seL4 17.0.0 l4v and kernel trees were used on a disposable
@@ -15,13 +15,13 @@ diagnostic recognition was corrected.
 [Workbench receipt](workbench.log) · [Heap digests](system-heaps.sha256) ·
 [Control results](controls-summary.log) · [First control trace](first-control-guard/)
 
-The launcher's first six regression steps passed. Isabelle completed
+The first attempt completed six regression steps before the AInvs resource failure. Isabelle completed
 `Word_Lib` in 149 seconds and `Lib` in 242 seconds. The kernel
 configuration, design generation and ASpec metadata preparation also
 passed. `ASpec` finished in 233 seconds, including
 `ASpec.Syscall_A`, with a fresh heap. `AInvs` had started.
 `ExecSpec` theory names in the ASpec transcript identify imports.
-The separate ExecSpec, Refine and CRefine sessions had yet to start.
+The separate ExecSpec, Refine and CRefine sessions remain pending in the retry.
 [Checkpoint heap digests](replay-heaps-checkpoint.sha256)
 [Raw progress](replay.log) · [Session and regression receipt](receipt.json)
 
@@ -41,7 +41,7 @@ flowchart LR
     W --> L["Lib finished"]
     P["Exact PC99 input generation passed"] --> A["ASpec finished"]
     L --> A
-    A --> R["AInvs in progress, later refinement and theorem inspection pending"]
+    A --> R["AInvs finished, BaseRefine in progress"]
 ```
 
 The graph depicts the checkpoint. The raw progress log and receipt
@@ -74,21 +74,27 @@ produced. [First attempt receipt](attempt-01/receipt.json) ·
 [Raw proof log](attempt-01/replay.log) · [JUnit](attempt-01/junit.xml) ·
 [Memory events](attempt-01/memory-events-after.txt)
 
-A retry is running under the same overall wall-time budget and on
+The retry uses the same overall wall-time budget and on
 the same pinned sources and strict proof options. It uses one
 Isabelle thread, serial proof scheduling, and a 2 GiB Java heap.
-Only the Word_Lib and ASpec heaps built in the first attempt are
-available for reuse. Both match the recorded digests.
+At retry start, Word_Lib and ASpec were the only target heaps available for reuse. Both matched the recorded digests.
 [Retry settings](retry-effective-options.log) ·
 [Heap readback](retry-inherited-heaps.log) · [Retry launcher](run-retry.sh)
 
 
-The retry snapshot at 2026-12-20T09:45:53+00:00 has 38 distinct completed
-`AInvs` namespace theory markers, including `ArchVSpace_AI` and
-`Retype_AI`. Peak sampled current cgroup memory through the snapshot
-was 10,862,604,288 bytes (10.12 GiB). The lifetime peak
-retains the first attempt. No additional cgroup OOM event was recorded.
-The retry still has no AInvs session finish or theorem-object verdict.
+At the 2026-12-20T10:45:42+00:00 snapshot, `AInvs` has completed in 5,010 seconds
+of Isabelle elapsed time with 84 completed AInvs namespace
+theories, including the unconditional `AInvsToplevel_AI` entry.
+The fresh AInvs heap is recorded in the [heap digest receipt](replay-heaps-checkpoint.sha256).
+The first attempt's skipped-alternative diagnostics correspond to
+undefined permissive ROOT conditions. The retry processed and
+completed the ordinary top-level theory.
+
+Peak sampled current cgroup memory through the retry snapshot was
+16,731,066,368 bytes (15.58 GiB). The lifetime peak also
+covers the first attempt. No additional cgroup OOM event was
+recorded. `BaseRefine` is building. The top-level refinement
+theorems remain uninspected.
 [Retry raw trace](replay.log) · [Retry memory events](retry-memory-events-checkpoint.txt) ·
 [First-attempt resource plot](attempt-01/resources.svg) ·
 [Dependency tool versions](dependency-tool-versions.log)
