@@ -1,0 +1,249 @@
+{
+  "study": "RT-35-CORPUS-LOCAL-RANKING-01",
+  "registration": "88a7ecfac897d52c557baa1eb096260fbda69ae1",
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "sqlite_source_id": "2026-12-07 14:18:39 c63252be05c68d554991a6c822b67595ea358916c16f2c27d1c611000e56a985",
+  "attempts": [
+    {
+      "case": "baseline",
+      "route": "shared",
+      "reverse": false,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    },
+    {
+      "case": "baseline",
+      "route": "shared",
+      "reverse": true,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    },
+    {
+      "case": "baseline",
+      "route": "dedicated",
+      "reverse": false,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    },
+    {
+      "case": "baseline",
+      "route": "dedicated",
+      "reverse": true,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    },
+    {
+      "case": "parse-oriented-archive",
+      "route": "shared",
+      "reverse": false,
+      "rows": [
+        [
+          "B-format",
+          -1.466337068793427
+        ],
+        [
+          "A-parse",
+          -1e-06
+        ]
+      ]
+    },
+    {
+      "case": "parse-oriented-archive",
+      "route": "shared",
+      "reverse": true,
+      "rows": [
+        [
+          "B-format",
+          -1.466337068793427
+        ],
+        [
+          "A-parse",
+          -1e-06
+        ]
+      ]
+    },
+    {
+      "case": "parse-oriented-archive",
+      "route": "dedicated",
+      "reverse": false,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    },
+    {
+      "case": "parse-oriented-archive",
+      "route": "dedicated",
+      "reverse": true,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    },
+    {
+      "case": "format-oriented-archive",
+      "route": "shared",
+      "reverse": false,
+      "rows": [
+        [
+          "A-parse",
+          -1.466337068793427
+        ],
+        [
+          "B-format",
+          -1e-06
+        ]
+      ]
+    },
+    {
+      "case": "format-oriented-archive",
+      "route": "shared",
+      "reverse": true,
+      "rows": [
+        [
+          "A-parse",
+          -1.466337068793427
+        ],
+        [
+          "B-format",
+          -1e-06
+        ]
+      ]
+    },
+    {
+      "case": "format-oriented-archive",
+      "route": "dedicated",
+      "reverse": false,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    },
+    {
+      "case": "format-oriented-archive",
+      "route": "dedicated",
+      "reverse": true,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    },
+    {
+      "case": "balanced-archive",
+      "route": "shared",
+      "reverse": false,
+      "rows": [
+        [
+          "A-parse",
+          -0.7884573603642703
+        ],
+        [
+          "B-format",
+          -0.7884573603642703
+        ]
+      ]
+    },
+    {
+      "case": "balanced-archive",
+      "route": "shared",
+      "reverse": true,
+      "rows": [
+        [
+          "A-parse",
+          -0.7884573603642703
+        ],
+        [
+          "B-format",
+          -0.7884573603642703
+        ]
+      ]
+    },
+    {
+      "case": "balanced-archive",
+      "route": "dedicated",
+      "reverse": false,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    },
+    {
+      "case": "balanced-archive",
+      "route": "dedicated",
+      "reverse": true,
+      "rows": [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    }
+  ]
+}
