@@ -4,7 +4,7 @@
   "experiment": "RT03-TYPED-SETTLEMENT-STOCK-01",
   "baseline": "0bbc76a77fbe5ed0aae50bbfc78520784130edfa",
   "question": "Can the stock ordinary Toolchain publish and execute a compact typed owner and distinct borrowed input across release, retention and task cancellation?",
-  "fixture": "One nominal noncopy Owner carries a real local pipe read descriptor. One disjoint scalar loan carries 7. C is an instrumented release and descriptor observer. The LLMLang body controls the owner and the task. The synthetic status -7 is identical in consuming and retaining arms; pipe close and presence are actual host observations.",
+  "fixture": "One nominal noncopy Owner carries a real local pipe read descriptor. One loan of the disjoint exact Buffer record carries I64 payload 7. C is an instrumented release and descriptor observer. The LLMLang body controls the owner and the task. The synthetic status -7 is identical in consuming and retaining arms; pipe close and presence are actual host observations.",
   "roster": {
     "consume": {
       "events": [
@@ -90,5 +90,10 @@
     "prior_freeze": "c86db6a39d4c8b331a9624898d583bcb78f25f38",
     "observed_blocker": "The ordinary authoring batch rejected the textual Option<Structure<...>> descriptor before any arm ran.",
     "change": "Use the supported authored Result<I32,Structure<...>> spelling. The consumed case returns the scalar status; the retained case returns the exact owner on Err. The actual provider status is identical in both cases. Update result tests without changing traces, release, lifetime, cancellation or budgets."
+  },
+  "second_amendment": {
+    "prior_freeze": "c0ba10cb",
+    "observed_blocker": "The scalar borrow form published but native lowering reported record borrow requires an exact record type. The cancellation arm hit authoring resolution of is_ok as an associated operation.",
+    "change": "Keep the scalar payload 7 in a distinct exact copyable Buffer record and use the stock shared-record descriptor. Replace result convenience methods with equivalent explicit matches. Retain the same owner, release provider, task schedule, timeout and expected trace."
   }
 }

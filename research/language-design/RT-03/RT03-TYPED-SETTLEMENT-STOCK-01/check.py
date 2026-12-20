@@ -20,8 +20,9 @@ from mcp_e2e import RpcError, apply_request, local, scope, server, shutdown_suit
 from atomic_builtins import publish
 
 OWNER = "Structure<settlement.Owner>"
-LOAN = "let separate = 7i64; let loan = &separate;"
-REPLACEMENTS = {"OWNER": OWNER, "SHARED": borrow("I64", "shared"),
+BUFFER = "record::settlement::Buffer { payload: 7i64 }"
+LOAN = f"let separate = {BUFFER}; let loan = &separate;"
+REPLACEMENTS = {"OWNER": OWNER, "SHARED": borrow("Structure<settlement.Buffer>", "shared"),
                 "EXCLUSIVE": borrow(OWNER, "exclusive")}
 
 
@@ -77,6 +78,10 @@ def setup(client, row, builtin, archive):
          "fields": [{"name": "fd", "type": "I32"}], "copy_policy": "forbidden", "cleanup": "dispose"},
         {"op": "bind_structure", "name": "settlement.Owner", "structure": local("owner"),
          "expected_structure": None},
+        {"op": "put_structure", "id": "buffer", "name": "settlement.Buffer", "parents": [],
+         "fields": [{"name": "payload", "type": "I64"}], "copy_policy": "copyable"},
+        {"op": "bind_structure", "name": "settlement.Buffer", "structure": local("buffer"),
+         "expected_structure": None},
         put("dispose"), *publish_as("dispose", "settlement.Owner.dispose"),
         put("release"), *publish_as("release")]
     authored = edit(client, row, workspace, "base", changes)
@@ -92,7 +97,7 @@ def arm(label, contract):
         return [put("worker", contract), *publish_as("worker", contract=contract),
                 put("peer", contract), *publish_as("peer", contract=contract),
                 put("cancel_main", contract, name="main"), *publish_as("main", contract=contract)]
-    loan = "let loan; { let separate = 7i64; loan = &separate; }" if label == "expired" else LOAN
+    loan = f"let loan; {{ let separate = {BUFFER}; loan = &separate; }}" if label == "expired" else LOAN
     after = "let _second = settlement::release(owner, loan, 0i32);" if label == "moved" else ""
     return [put("consume", contract, name="main", LOAN=loan, AFTER=after,
                 RETAIN=str(int(label == "retain"))), *publish_as("main", contract=contract)]
