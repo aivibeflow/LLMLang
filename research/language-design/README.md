@@ -1,5 +1,6 @@
 # Language design, requirements and contracts
 
+- [T08 sealed order preflight](RT-01/RT-01-T08-SEALED-ORDER.md) checks ten changed lifecycle policies over fresh and mixed terminal histories against an independent stock and exact quote model.
 - [T07 sealed policy preflight](RT-01/RT-01-T07-SEALED-STOCK.md) checks ten exact stock cases over five changed command policies and two initial lifecycle histories, with separate organizer custody and proof gaps.
 
 - [Pinned LMQL roster comparison](RT-01/RT-01-LMQL-PINNED-ROSTER.md) runs actual constrained model choices through the ordinary Toolchain and measures legal exclusions and matched costs.

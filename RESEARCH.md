@@ -3841,6 +3841,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Recent kernel, compiler, verification and workspace claims](research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md)
   - [RT-00 claim audit across the RT-25 allocator research partition](research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md)
   - [RT-00 claim audit for RT-20 caller migration](research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md)
+  - [RT-00 claim audit across the RT-28 migration partition](research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -4534,6 +4535,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T05 sealed native preflight for exact provider changes and two clients](research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md)
   - [T06 sealed provider replacement with frozen callers](research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md)
   - [T07 sealed preflight for five stock-ledger changes](research/language-design/RT-01/RT-01-T07-SEALED-STOCK.md)
+  - [T08 sealed preflight for five order-lifecycle changes](research/language-design/RT-01/RT-01-T08-SEALED-ORDER.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)

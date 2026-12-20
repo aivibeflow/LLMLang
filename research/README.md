@@ -48,6 +48,10 @@ The [F32 verifier catalog restart study](formal-verification/RT-33/RT-33-F32-VER
 
 The [hosted Isabelle provisioning smoke](runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) prepares an optional runner check and records local readiness evidence for the open X64-M0 prover requirement.
 
+The [RT-28 migration claim audit](research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md) joins twenty claims to exact source evidence and independently checks native ABI observations.
+
+The [T08 sealed order preflight](language-design/RT-01/RT-01-T08-SEALED-ORDER.md) checks prepared held development cases and records the custody and review limits.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

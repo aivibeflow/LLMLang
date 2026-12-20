@@ -1,5 +1,6 @@
 # Research management and audits
 
+- [RT-28 migration claim audit](RT-00/RT-00-RT28-CLAIM-AUDIT.md) reviews twenty claims in six reports and replays native observations with an independent C caller.
 - [RT-20 migration claim audit](RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md) joins 23 source-bound claim units in six reports with exact maintained inputs and independently rederived call, state and commit observations.
 
 - [RT-25 claim inventory](RT-00/RT-00-RT25-CLAIM-AUDIT.md) links 44 claims in 15 exact documents to source evidence, including unflagged reports, and separately rederives 25 claims.
