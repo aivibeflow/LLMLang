@@ -3,8 +3,10 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
@@ -35,6 +37,8 @@ HISTORY_FILES = {"verification_runs.dump", "verification_runs.index.pb"}
 STDLIB_ARCHIVE = ROOT / "draft/packages/stdlib"
 STDLIB_SOURCES = {
     **LINUX_IO,
+    "stderr": "82b274493d26bc975456543af8c457404b456a1e6054abe95207c58a263c9e65",
+    "close": "8508c0c6631f9b02a4a33a85454599b44b3a0a0ba69659b1b937af95b7609dc8",
     "dispose": "c5a8150dd3cedc57b118bd05ccf800ddfbe32a73f5aff0b76f18ae68eb35d7ac",
     "write": "76aa5e88d18e07ff8ca9c2171c27413f339ed6b9533191f5e12bf5d8e8e35b34",
 }
@@ -196,7 +200,8 @@ def author_stdio(client, syscalls, review):
         *function("dispose"),
     ])
     staged = apply(client, staged, "stdio-transfer-bindings", [
-        operation for name in ("stdin", "stdout", "read", "write") for operation in function(name)
+        operation for name in ("stdin", "stdout", "stderr", "read", "write", "close")
+        for operation in function(name)
     ])
     staged = apply(client, staged, "stdio-write-all", [*record_layout(error), *function("write_all")])
     report = client.call("verify_workspace", scope(staged))["report"]
@@ -206,7 +211,8 @@ def author_stdio(client, syscalls, review):
         "file_read_native_source": "CHECKED_CONDITIONAL",
         "file_write_native_source": "CHECKED_CONDITIONAL",
         "file_write_all_native_source": "CHECKED_CONDITIONAL",
-    }.items()), f"stdio requires all five native checks: {report}")
+        "file_close_native_source": "CHECKED_CONDITIONAL",
+    }.items()), f"stdio requires acquisition, transfer and cleanup checks: {report}")
     return publish(client, staged)
 
 
@@ -233,6 +239,65 @@ def check_stdio_exports(exports):
     """Require the staged Linux stream and transfer exports with private cleanup."""
     expected = {f"stdlib.io.{name}" for name in STDLIB_SOURCES if name != "dispose"}
     require(set(exports) == expected, "regenerated Linux stdio exports differ")
+
+
+def observe_stderr(work, built, level):
+    """Exercise stderr acquisition and consuming close in the restored library."""
+    exports = built["exports"]
+    stderr, write_all, close = (exports[f"stdlib.io.{name}"] for name in ("stderr", "write_all", "close"))
+    message = "restored Linux stderr\n"
+    source = work / f"stderr-{level}.rs"
+    executable = source.with_suffix("")
+    library = work / f"librestored_{level}.rlib"
+    shutil.copyfile(built["artifact"], library)
+    source.write_text(f"""
+use restored::{{{stderr} as stderr, {write_all} as write_all, {close} as close}};
+extern "C" {{ fn fcntl(fd: i32, command: i32, ...) -> i32; }}
+
+fn descriptor_flags(fd: i32) -> i32 {{
+    const F_GETFD: i32 = 1;
+    unsafe {{ fcntl(fd, F_GETFD) }}
+}}
+
+fn main() {{
+    const STDERR: i32 = 2;
+    const FD_CLOEXEC: i32 = 1;
+    const EBADF: i32 = 9;
+    let original_flags = descriptor_flags(STDERR);
+    assert!(original_flags >= 0);
+    if std::env::args().nth(1).as_deref() == Some("read-only") {{
+        assert!(stderr().unwrap().is_err());
+    }} else {{
+        let mut output = stderr().unwrap().unwrap();
+        let fd = output.__llmlang_resource_get() as i32;
+        assert!(fd > STDERR);
+        assert_eq!(descriptor_flags(fd), FD_CLOEXEC);
+        assert!(write_all(&mut output, b{json.dumps(message)}).unwrap().is_ok());
+        close(output).unwrap().unwrap();
+        assert_eq!(descriptor_flags(fd), -1);
+        assert_eq!(std::io::Error::last_os_error().raw_os_error(), Some(EBADF));
+    }}
+    assert_eq!(descriptor_flags(STDERR), original_flags);
+}}
+""", encoding="utf-8")
+    compiled = subprocess.run([
+        os.environ.get("RUSTC", "rustc"), "--edition=2021", "--target", "x86_64-unknown-linux-gnu",
+        "-C", f"opt-level={level[1:]}", str(source), "--extern", f"restored={library}",
+        "-o", str(executable),
+    ], capture_output=True, timeout=60)
+    require(compiled.returncode == 0, f"{level}: stderr witness compilation failed: {compiled.stderr!r}")
+    written = subprocess.run([executable], capture_output=True, timeout=15)
+    require((written.returncode, written.stdout, written.stderr) == (0, b"", message.encode()),
+            f"{level}: restored stderr capture differs: {written}")
+    with open(os.devnull, "rb") as read_only:
+        refused = subprocess.run([executable, "read-only"], stdout=subprocess.PIPE, stderr=read_only, timeout=15)
+    require((refused.returncode, refused.stdout) == (0, b""),
+            f"{level}: restored stderr accepted a read-only descriptor: {refused}")
+    return {
+        "captured_stderr": {"status": written.returncode, "bytes_hex": written.stderr.hex()},
+        "read_only_stderr": {"status": refused.returncode, "acquisition_refused": True},
+        "owned_close": {"duplicate_closed": True, "original_stderr_open": True},
+    }
 
 
 def author(server, state, store, archives, review):
@@ -264,6 +329,9 @@ def author(server, state, store, archives, review):
 
 def replay(server, state, store, paths, receipt):
     """Import the generated bytes into an empty catalog and replay every native receipt."""
+    observations = {}
+    witness = state.parent / f"{store}-stdio-witness"
+    witness.mkdir()
     with session(server, state, store) as client:
         require(client.call("inspect_spg", {})["packages"] == [], "cold catalog already contains a publication")
         for name in ("syscalls", "stdlib"):
@@ -278,6 +346,9 @@ def replay(server, state, store, paths, receipt):
                 built = build(client, publication, level == "O3", recorded)
                 require(built["build_inputs"] == recorded, f"{name}: cold {level} receipt changed")
                 require(built["exports"] == publication["exports"], f"{name}: cold {level} exports changed")
+                if name == "stdlib":
+                    observations[level] = observe_stderr(witness, built, level)
+    return observations
 
 
 def regenerate(server, output):
@@ -298,8 +369,10 @@ def regenerate(server, output):
                 "package_name": name, "package_path": archive,
             })
             require(archive_files(restored[name]) == archive_files(archive), f"{name}: Git changed package bytes")
-        for store in ("file", "sqlite"):
-            replay(server, work / f"{store}-cold", store, restored, first)
+        native = {store: replay(server, work / f"{store}-cold", store, restored, first)
+                  for store in ("file", "sqlite")}
+        require(native["file"]["O0"] == native["file"]["O3"] == native["sqlite"]["O0"] == native["sqlite"]["O3"],
+                "cold stderr observations differ by backend or optimization")
         first["schema"] = "llmlang-linux-io-regeneration/v2"
         first["target"] = TARGET
         first["review_sha256"] = hashlib.sha256(REVIEW.read_bytes()).hexdigest()
@@ -310,6 +383,7 @@ def regenerate(server, output):
         first["recipe_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         first["server_sha256"] = hashlib.sha256(server.read_bytes()).hexdigest()
         first["archive_authoring_history"] = {"file": file_history, "sqlite": sqlite_history}
+        first["runtime_observations"] = native
         (generated / "replay.json").write_text(json.dumps(first, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         generated.rename(output)
     for name, publication in first["publications"].items():

@@ -4364,7 +4364,9 @@ The same recipe builds the Linux `stdlib` subset used by the compiler's
 standard-stream path. It recreates the File and TransferError
 declarations, restamps the selected archived stdio bodies and binds
 them to the exact regenerated syscall publication. Publication requires
-the cleanup, ownership, read, write and write-all checks. The shipped
+the cleanup, ownership, read, write, write-all and consuming-close
+checks. The Linux scope includes `stdin`, `stdout`, `stderr`, `read`,
+`write`, `write_all` and explicit owned `close`. The shipped
 catalogs and their consumers retain their historical bindings until the
 full active dependency closure has been regenerated.
 
@@ -4393,6 +4395,17 @@ Linux x86-64.
 | `builtin` | `6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc` |
 | `syscalls` | `553f96e3ced20967ef556d81894cfa6b1dfe87ca5e172135ee2ae553d1ce28db` |
 | `stdlib` standard streams with shared archived types | `4b69a914afbdd62999f4b282607c4a3f8d673a04ddd8aa97b27522deb4439659` |
+
+Extending this publication with `stderr` and owned `close` yields stdlib
+VersionHash `104fa5d0986ab2da68c9ef3747967657ce9662ca593c9658447d935b7e377551`.
+File and SQLite cold builds at O0 and O3 replay identical receipts and
+check a child process with inherited descriptor 2. The child observes a
+separate close-on-exec duplicate, writes the exact message to captured
+stderr, consumes the duplicate through `stdlib.io.close` and observes
+`EBADF` when querying it afterward. Descriptor 2 remains open with its
+original flags. Substituting a read-only descriptor 2 makes acquisition
+return an error. The recipe records these observations in `replay.json`
+along with the rebuilt package identities and build inputs.
 
 Build the current `llmlang-server` with the `unified-conformance`
 feature and use an output directory whose parent already exists.
