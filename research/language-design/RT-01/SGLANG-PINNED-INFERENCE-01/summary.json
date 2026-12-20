@@ -1,0 +1,202 @@
+{
+  "common_setup_ns": {
+    "37": 736708776,
+    "91": 2529451394
+  },
+  "cost_per_replay": {
+    "37": {
+      "fork/free": {
+        "accepted_attempts": 0,
+        "mask_build_apply_ns": 0,
+        "median_case_ns": 13939429980,
+        "model_forward_ns": 42074438014,
+        "model_request_ns": 42510806858,
+        "ns_per_accepted_attempt": null,
+        "oracle_ns": 530999,
+        "route_ns": 42533797824,
+        "total_ns": 42534328823
+      },
+      "fork/schema": {
+        "accepted_attempts": 0,
+        "mask_build_apply_ns": 395769104,
+        "median_case_ns": 16577460405,
+        "model_forward_ns": 49283172569,
+        "model_request_ns": 50242760725,
+        "ns_per_accepted_attempt": null,
+        "oracle_ns": 649295,
+        "route_ns": 50273983931,
+        "total_ns": 50274633226
+      },
+      "independent/free": {
+        "accepted_attempts": 0,
+        "mask_build_apply_ns": 0,
+        "median_case_ns": 15213960376,
+        "model_forward_ns": 52938280855,
+        "model_request_ns": 53670254603,
+        "ns_per_accepted_attempt": null,
+        "oracle_ns": 1043575,
+        "route_ns": 53782937587,
+        "total_ns": 53783981162
+      },
+      "independent/schema": {
+        "accepted_attempts": 0,
+        "mask_build_apply_ns": 601183460,
+        "median_case_ns": 16664801049,
+        "model_forward_ns": 70236373560,
+        "model_request_ns": 71641726083,
+        "ns_per_accepted_attempt": null,
+        "oracle_ns": 373027,
+        "route_ns": 71689315210,
+        "total_ns": 71689688237
+      }
+    },
+    "91": {
+      "fork/free": {
+        "accepted_attempts": 0,
+        "mask_build_apply_ns": 0,
+        "median_case_ns": 21631704734,
+        "model_forward_ns": 76631814024,
+        "model_request_ns": 77548507838,
+        "ns_per_accepted_attempt": null,
+        "oracle_ns": 664428,
+        "route_ns": 77690470928,
+        "total_ns": 77691135356
+      },
+      "fork/schema": {
+        "accepted_attempts": 0,
+        "mask_build_apply_ns": 999633950,
+        "median_case_ns": 41559305930,
+        "model_forward_ns": 104560400524,
+        "model_request_ns": 107087922066,
+        "ns_per_accepted_attempt": null,
+        "oracle_ns": 1338833,
+        "route_ns": 107141870275,
+        "total_ns": 107143209108
+      },
+      "independent/free": {
+        "accepted_attempts": 0,
+        "mask_build_apply_ns": 0,
+        "median_case_ns": 34273623310,
+        "model_forward_ns": 82837899437,
+        "model_request_ns": 83868943981,
+        "ns_per_accepted_attempt": null,
+        "oracle_ns": 401311,
+        "route_ns": 83932903717,
+        "total_ns": 83933305028
+      },
+      "independent/schema": {
+        "accepted_attempts": 0,
+        "mask_build_apply_ns": 916517541,
+        "median_case_ns": 28846658796,
+        "model_forward_ns": 90606577237,
+        "model_request_ns": 92796384293,
+        "ns_per_accepted_attempt": null,
+        "oracle_ns": 843817,
+        "route_ns": 92865879577,
+        "total_ns": 92866723394
+      }
+    }
+  },
+  "counts": {
+    "fork/free": {
+      "accepted_cases": 0,
+      "attempts": 9,
+      "distinct_replies": 8,
+      "inferred_forward_positions": 2013,
+      "preloads": 3,
+      "prompt_ids": 1248,
+      "sampled_positions": 774,
+      "stops": {
+        "budget": 2,
+        "eos": 7
+      },
+      "verdicts": {
+        "strict-shape-refused": 9
+      },
+      "whitespace_stall_count": 0
+    },
+    "fork/schema": {
+      "accepted_cases": 0,
+      "attempts": 9,
+      "distinct_replies": 8,
+      "inferred_forward_positions": 2304,
+      "preloads": 3,
+      "prompt_ids": 1248,
+      "sampled_positions": 1065,
+      "stops": {
+        "budget": 9
+      },
+      "verdicts": {
+        "strict-shape-refused": 9
+      },
+      "whitespace_stall_count": 9
+    },
+    "independent/free": {
+      "accepted_cases": 0,
+      "attempts": 9,
+      "distinct_replies": 8,
+      "inferred_forward_positions": 2013,
+      "preloads": 0,
+      "prompt_ids": 1248,
+      "sampled_positions": 774,
+      "stops": {
+        "budget": 2,
+        "eos": 7
+      },
+      "verdicts": {
+        "strict-shape-refused": 9
+      },
+      "whitespace_stall_count": 0
+    },
+    "independent/schema": {
+      "accepted_cases": 0,
+      "attempts": 9,
+      "distinct_replies": 8,
+      "inferred_forward_positions": 2304,
+      "preloads": 0,
+      "prompt_ids": 1248,
+      "sampled_positions": 1065,
+      "stops": {
+        "budget": 9
+      },
+      "verdicts": {
+        "strict-shape-refused": 9
+      },
+      "whitespace_stall_count": 9
+    }
+  },
+  "paired": {
+    "fork/free \u2192 fork/schema": {
+      "equal_return_bytes": 0,
+      "equal_token_sequences": 0,
+      "paired_verdicts": {
+        "strict-shape-refused \u2192 strict-shape-refused": 9
+      },
+      "pairs": 9
+    },
+    "independent/free \u2192 fork/free": {
+      "equal_return_bytes": 9,
+      "equal_token_sequences": 9,
+      "paired_verdicts": {
+        "strict-shape-refused \u2192 strict-shape-refused": 9
+      },
+      "pairs": 9
+    },
+    "independent/free \u2192 independent/schema": {
+      "equal_return_bytes": 0,
+      "equal_token_sequences": 0,
+      "paired_verdicts": {
+        "strict-shape-refused \u2192 strict-shape-refused": 9
+      },
+      "pairs": 9
+    },
+    "independent/schema \u2192 fork/schema": {
+      "equal_return_bytes": 9,
+      "equal_token_sequences": 9,
+      "paired_verdicts": {
+        "strict-shape-refused \u2192 strict-shape-refused": 9
+      },
+      "pairs": 9
+    }
+  }
+}
