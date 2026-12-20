@@ -1,8 +1,8 @@
 # RT-38 strict release-pinned PC99 replay checkpoint
 
 **Criterion** `x64-m0-upstream-refinement/c3` remains open. The complete
-strict replay has completed AInvs and BaseRefine. The second attempt
-stopped during Refine. The bounded Poly/ML recovery is running. [Protocol at
+strict replay has completed AInvs, BaseRefine, and Refine.
+The bounded Poly/ML recovery finished Refine and continued to ExecSpec. [Protocol at
 1413dd321938d2116d93df7d56411e91563ae61e](https://github.com/aivibeflow/LLMLang/blob/1413dd321938d2116d93df7d56411e91563ae61e/research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md)
 
 The exact seL4 17.0.0 l4v and kernel trees were used on a disposable
@@ -126,22 +126,25 @@ within the original six-hour budget.
 [Bounded launcher](run-refine-retry.sh)
 
 
-## Active heap-capped checkpoint
+## Heap-capped Refine completion
 
-At 2026-12-20T13:22:06+00:00, the third launcher is active in `Refine`. The
-strict options and Poly/ML cap were read back before launch.
-`ArchEmptyFail`, the capability-space theories, `ArchVSpace_R`,
-`ArchSchedule_R`, `ArchFinalise_R`, `ArchIpc_R`,
-`ArchCNodeInv_R`, and `Tcb_R` have completed. `ArchTcb_R` is in
-progress. There is
-no Refine session finish yet, and cgroup OOM events and kills each
-remain at two. Across the first two attempts, actual Isabelle
-session finishes were `Word_Lib`, `Lib`, `ASpec`, `AInvs` and
-`BaseRefine`. The latest attempt reused its digest-checked local
-heaps. It has yet to run the standalone `ExecSpec`, `CParser`,
-`CKernel`, `CSpec`, `CBaseRefine`, or `CRefine` sessions.
-Imported ExecSpec theory milestones are recorded separately.
-[Third-attempt replay log](replay.log) · [Coverage receipt](receipt.json) ·
+At 2026-12-20T13:55:23+00:00, Isabelle had completed `Refine` in 2 hours 46
+minutes 24 seconds of Isabelle elapsed time. The regression
+launcher reported Refine passed. The log contains 73 completed
+Refine namespace theories, including `Refine.Refine` and the
+unconditional `RefineToplevel_R`. Isabelle saved a new Refine heap.
+No additional cgroup OOM event was recorded in this attempt through
+the checkpoint.
+
+Across the wave, the sessions with actual Isabelle finish markers
+are `Word_Lib`, `Lib`, `ASpec`, `AInvs`, `BaseRefine`, and
+`Refine`. The launcher is now building standalone `ExecSpec`.
+The C-side sessions and theorem-object dependency inspection remain
+pending. The completed source-level theory containing the
+abstract-to-design theorem is evidence of theory processing.
+The captured heap is the input to the separate theorem-object check.
+[Live progress snapshot](replay.log) · [Coverage receipt](receipt.json) ·
+[Heap digests](replay-heaps-checkpoint.sha256) ·
 [Memory counters](refine-retry-memory-events-checkpoint.txt)
 
 Three snapshots of the existing Poly/ML process's exported counters

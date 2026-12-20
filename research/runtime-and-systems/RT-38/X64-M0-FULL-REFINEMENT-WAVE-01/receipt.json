@@ -32,7 +32,7 @@
   ],
   "launcher_exit": null,
   "raw_sha256": {
-    "replay.log": "6bb3e37ddc9005e592f6ab1a1704926bb36c1e55f9a22db6783d597514efc409",
+    "replay.log": "aa7912fe7532986fe7cad963d5de834f90f513b2705762fc7f1e6442513dcac4",
     "selector-missing-cparser.log": "f0073d60f1bd934b0126a448f277e1bc70f5200ea9123dc91fa1cce93da96db2",
     "selector.log": "ddc5ca784de692bcac890743c3e0a3148d126dc099c1036cd29841d8c9e82690",
     "source-roster.json": "9c62aaf005179a58a1c0c101874d3c6f44c94a9822d371c6f42d7ede03df2a4b",
@@ -82,7 +82,8 @@
     },
     "ExecSpec": {
       "junit": null,
-      "live": null
+      "live": null,
+      "started": true
     },
     "Lib": {
       "junit": null,
@@ -91,7 +92,7 @@
     },
     "Refine": {
       "junit": null,
-      "live": null,
+      "live": "passed",
       "started": true
     },
     "c-kernel": {
@@ -275,7 +276,8 @@
     "ASpec-files",
     "ASpec",
     "AInvs",
-    "BaseRefine"
+    "BaseRefine",
+    "Refine"
   ],
   "regression_execution_order": [
     "isabelle",
@@ -286,7 +288,8 @@
     "ASpec",
     "AInvs",
     "BaseRefine",
-    "Refine"
+    "Refine",
+    "ExecSpec"
   ],
   "selector_order": [
     "isabelle",
@@ -403,15 +406,29 @@
     "Eisbach_Tools": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "completed_theories": [
+        "Eisbach_Tools.Apply_Debug",
+        "Eisbach_Tools.Apply_Trace",
+        "Eisbach_Tools.Apply_Trace_Cmd",
+        "Eisbach_Tools.Eisbach_Methods",
+        "Eisbach_Tools.Local_Method",
+        "Eisbach_Tools.Rule_By_Method",
+        "Eisbach_Tools.Simp_No_Conditional",
+        "Eisbach_Tools.Subgoal_Methods",
+        "Eisbach_Tools.Trace_Schematic_Insts"
+      ],
+      "disposition": "theories processed through another session",
       "failure_markers": []
     },
     "ExecSpec": {
       "build_finishes": [],
-      "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "build_starts": [
+        1194
+      ],
+      "completed_theories": [
+        "ExecSpec.Setup_Locale"
+      ],
+      "disposition": "started without observed finish",
       "failure_markers": []
     },
     "HOL": {
@@ -431,8 +448,10 @@
     "HOL-Library": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "completed_theories": [
+        "HOL-Library.Monad_Syntax"
+      ],
+      "disposition": "theories processed through another session",
       "failure_markers": []
     },
     "HOL-Statespace": {
@@ -447,9 +466,36 @@
       "build_starts": [],
       "completed_theories": [
         "Lib.AddUpdSimps",
+        "Lib.Clear_Named_Theorems",
         "Lib.CorresK_Method",
         "Lib.Corres_Cases",
-        "Lib.Corres_Method"
+        "Lib.Corres_Method",
+        "Lib.CutMon",
+        "Lib.DataMap",
+        "Lib.Defs",
+        "Lib.Eval_Bool",
+        "Lib.Extract_Conjunct",
+        "Lib.Find_Names",
+        "Lib.Injection_Handler",
+        "Lib.Insulin",
+        "Lib.List_Lib",
+        "Lib.Locale_Abbrev",
+        "Lib.ML_Goal",
+        "Lib.Match_Abbreviation",
+        "Lib.Monad_Commute",
+        "Lib.Monad_Lists",
+        "Lib.NICTATools",
+        "Lib.Named_Eta",
+        "Lib.None_Top_Bot",
+        "Lib.Oblivious",
+        "Lib.Qualify",
+        "Lib.Repeat_Attribute",
+        "Lib.Requalify",
+        "Lib.ShowTypes",
+        "Lib.Time_Methods_Cmd",
+        "Lib.Try_Attribute",
+        "Lib.Value_Abbreviation",
+        "Lib.Value_Type"
       ],
       "disposition": "theories processed through another session",
       "failure_markers": []
@@ -457,25 +503,61 @@
     "ML_Utils": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "completed_theories": [
+        "ML_Utils.TermPatternAntiquote"
+      ],
+      "disposition": "theories processed through another session",
       "failure_markers": []
     },
     "Monads": {
       "build_finishes": [],
       "build_starts": [],
-      "completed_theories": [],
-      "disposition": "no execution observed",
+      "completed_theories": [
+        "Monads.Datatype_Schematic",
+        "Monads.Fun_Pred_Syntax",
+        "Monads.Less_Monad_Syntax",
+        "Monads.Monad_Lib",
+        "Monads.Nondet_Det",
+        "Monads.Nondet_Empty_Fail",
+        "Monads.Nondet_In_Monad",
+        "Monads.Nondet_Lemmas",
+        "Monads.Nondet_Monad",
+        "Monads.Nondet_MonadEq",
+        "Monads.Nondet_MonadEq_Lemmas",
+        "Monads.Nondet_Monad_Equations",
+        "Monads.Nondet_More_VCG",
+        "Monads.Nondet_No_Fail",
+        "Monads.Nondet_No_Throw",
+        "Monads.Nondet_Sat",
+        "Monads.Nondet_Total",
+        "Monads.Nondet_VCG",
+        "Monads.Nondet_While_Loop_Rules",
+        "Monads.Nondet_While_Loop_Rules_Completeness",
+        "Monads.Reader_Option_Monad",
+        "Monads.Strengthen",
+        "Monads.WP",
+        "Monads.WPC",
+        "Monads.WPEx",
+        "Monads.WPFix",
+        "Monads.WPSimp",
+        "Monads.WP_Pre"
+      ],
+      "disposition": "theories processed through another session",
       "failure_markers": []
     },
     "Refine": {
-      "build_finishes": [],
+      "build_finishes": [
+        1148
+      ],
       "build_starts": [
         330
       ],
       "completed_theories": [
+        "Refine.ADT_H",
+        "Refine.ArchADT_H",
         "Refine.ArchAcc_R",
         "Refine.ArchArchAcc_R",
+        "Refine.ArchArch_R",
         "Refine.ArchBits_R",
         "Refine.ArchCNodeInv_R",
         "Refine.ArchCSpace1_R",
@@ -483,8 +565,10 @@
         "Refine.ArchCSpace_R",
         "Refine.ArchDetype_R",
         "Refine.ArchEmptyFail",
+        "Refine.ArchEmptyFail_H",
         "Refine.ArchFinalise_R",
         "Refine.ArchInit_R",
+        "Refine.ArchInterrupt_R",
         "Refine.ArchInvariantUpdates_H",
         "Refine.ArchInvsDefs_H",
         "Refine.ArchInvsLemmas_H",
@@ -493,12 +577,17 @@
         "Refine.ArchKHeap_R",
         "Refine.ArchMachine_R",
         "Refine.ArchMove_R",
+        "Refine.ArchRefine",
         "Refine.ArchRetype_R",
         "Refine.ArchSchedule_R",
         "Refine.ArchStateRelation",
         "Refine.ArchStateRelationLemmas",
+        "Refine.ArchSyscall_R",
         "Refine.ArchTcbAcc_R",
+        "Refine.ArchTcb_R",
+        "Refine.ArchUntyped_R",
         "Refine.ArchVSpace_R",
+        "Refine.Arch_R",
         "Refine.Bits_R",
         "Refine.CNodeInv_R",
         "Refine.CSpace1_R",
@@ -507,9 +596,12 @@
         "Refine.Corres",
         "Refine.Detype_R",
         "Refine.EmptyFail",
+        "Refine.EmptyFail_H",
         "Refine.Finalise_R",
+        "Refine.IncKernelInit",
         "Refine.Init_R",
         "Refine.InterruptAcc_R",
+        "Refine.Interrupt_R",
         "Refine.InvariantUpdates_H",
         "Refine.InvariantsPre_H",
         "Refine.Invariants_H",
@@ -517,19 +609,25 @@
         "Refine.IpcCancel_R",
         "Refine.Ipc_R",
         "Refine.KHeap_R",
+        "Refine.KernelInit_R",
         "Refine.LevityCatch",
         "Refine.Machine_R",
         "Refine.Move_R",
+        "Refine.RAB_FN",
+        "Refine.Refine",
+        "Refine.RefineToplevel_R",
         "Refine.Retype_R",
         "Refine.Schedule_R",
         "Refine.StateRelation",
         "Refine.StateRelationPre",
         "Refine.SubMonad_R",
+        "Refine.Syscall_R",
         "Refine.TcbAcc_R",
         "Refine.Tcb_R",
+        "Refine.Untyped_R",
         "Refine.VSpace_R"
       ],
-      "disposition": "started without observed finish",
+      "disposition": "finished session marker",
       "failure_markers": []
     },
     "Simpl-VCG": {
