@@ -1,0 +1,36 @@
+extern "C" int bench(Entry, const char *);
+
+int main(int argc, char **argv) {
+    if (argc != 3)
+        return 1;
+    std::ifstream input(argv[1]);
+    if (!input)
+        return 1;
+    const std::string ir{std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
+    if (llvm::InitializeNativeTarget() || llvm::InitializeNativeTargetAsmPrinter())
+        return 1;
+    llvm::ExitOnError checked;
+    const auto start = std::chrono::steady_clock::now();
+    llvm::orc::JITTargetMachineBuilder target(llvm::Triple("x86_64-unknown-linux-gnu"));
+    target.setCPU("x86-64");
+    target.setCodeGenOptLevel(llvm::CodeGenOptLevel::Aggressive);
+    auto jit = checked(llvm::orc::LLJITBuilder().setJITTargetMachineBuilder(std::move(target)).create());
+    auto context = std::make_unique<llvm::LLVMContext>();
+    llvm::SMDiagnostic diagnostic;
+    auto module = llvm::parseAssembly(llvm::MemoryBufferRef(ir, "fixture"), diagnostic, *context);
+    if (!module) {
+        diagnostic.print(argv[0], llvm::errs());
+        return 1;
+    }
+    module->setDataLayout(jit->getDataLayout());
+    verify(*module);
+    optimize(*module, llvm::OptimizationLevel::O3);
+    verify(*module);
+    checked(jit->addIRModule(llvm::orc::ThreadSafeModule(std::move(module), std::move(context))));
+    auto entry = checked(jit->lookup("probe_0")).toPtr<Entry>();
+    const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now() - start).count();
+    int result = bench(entry, argv[2]);
+    std::cout << "materialization " << ns << '\n';
+    return result;
+}
