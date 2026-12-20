@@ -774,6 +774,9 @@ Start with an explicit reference semantics for the subset shared by the backends
 - [ ] Derive and replay a complete fixed output loan in the current typed caller and selected native output. The [fixed ABI loan report](research/compiler-and-translation/RT-09/RT-09-FIXED-ABI-LOANS.md) records the bounded geometry comparison and historical Linux wrapper observations.
   [Study `fixed-abi-loan-evidence`](research/research-management/registry/stage-6.json)
 
+- [ ] Check that ordinary target-word lowering preserves explicit integer conversions and their evidence when the selected ABI changes. The [detached i686 replay](research/compiler-and-translation/RT-09/WORD-LOCAL-I686-01/REPORT.md) records the cross-build, host launch and emulated observations under their separate scopes.
+  [Study `target-word-abi-replay`](research/research-management/registry/stage-6.json)
+
 Recommend an IR boundary and document the preservation argument, assumptions and unresolved cases for each route. [ADR-076](draft/adr/076-target-profile-capability-bitset.md) accepts textual feature sets, `only_features` over the exact reachable closure, and the composite C11/Rust bootstrap profile. Track implementation of the adopting rule and metadata encodings, target-aware analysis, profile admission and backend conformance separately. Accepted selectors do not imply target support.
 
 <a name="required-bidirectional-translation-study-rt-30"></a>

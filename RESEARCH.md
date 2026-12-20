@@ -4331,6 +4331,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-37 DMA replay cases for three MCU boards](research/runtime-and-systems/RT-37/RT-37-MCU-DMA-REPLAY.md)
   - [RT-37 calibration applicability for the exact STM32 DMA images in Renode](research/runtime-and-systems/RT-37/RT-37-DMA-SAME-ELF-CALIBRATION.md)
   - [Exact ESP32 SDK link and DMA buffer placement](research/runtime-and-systems/RT-37/RT-37-ESP32-DMA-SDK-LINK.md)
+- **target-word-abi-replay** (partial) — Check source and evidence preservation for explicit target-word conversions across selected ABI profiles.
+  - [RT-09 — Detached i686 word-local replay](research/compiler-and-translation/RT-09/WORD-LOCAL-I686-01/REPORT.md)
 - **fixed-abi-loan-evidence** (partial) — Check when a fixed exclusive local loan supplies the geometry and lifetime required by a returning foreign ABI call.
   - [Fixed-extent exclusive ABI loans](research/compiler-and-translation/RT-09/RT-09-FIXED-ABI-LOANS.md)
 - **direct-and-normalized-lowering** (completed) — Compare direct SPG lowering with a normalized ordered IR on the same typed inputs.

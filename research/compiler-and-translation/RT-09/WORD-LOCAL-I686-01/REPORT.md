@@ -1,5 +1,8 @@
 # RT-09 — Detached i686 word-local replay
 
+**Study:** `target-word-abi-replay`
+**Criterion:** `c1`
+
 [ADR-080](../../../../draft/adr/080-target-abi-word-integers.md) requires
 `IWord` and `UWord` widths to come from the selected ABI. A previous
 development comparison compiled the explicit Rust `i32` and `u32`
