@@ -1,0 +1,108 @@
+{
+  "id": "PREMISE-IMPACT-01",
+  "study": "conditional-proof-authority",
+  "criterion": "c2",
+  "revision": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "historicalFixture": "research/formal-verification/RT-32/TWO-EDGE-PREMISE-AUTHORITY-01/evidence.json",
+  "historicalRoles": {
+    "first": "066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f",
+    "second": "f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20",
+    "shared": "6e856f82a99728e71e3c078ddeca3ce0bd8646460a67e3322d105587727386d0"
+  },
+  "question": "Can reverse-dependency invalidation retain exactly scoped admission results across consumers that share evidence, rather than invalidate every caller of one provider or reuse a stale dependent result?",
+  "topology": {
+    "roles": [
+      "first",
+      "second",
+      "shared",
+      "independent_edge",
+      "independent_leaf"
+    ],
+    "requires": {
+      "first": [
+        "shared"
+      ],
+      "second": [
+        "shared"
+      ],
+      "shared": [],
+      "independent_edge": [
+        "independent_leaf"
+      ],
+      "independent_leaf": []
+    },
+    "subjects": {
+      "twice": [
+        "first",
+        "second"
+      ],
+      "first_only": [
+        "first"
+      ],
+      "independent": [
+        "independent_edge"
+      ]
+    }
+  },
+  "states": [
+    "current",
+    "missing",
+    "stale",
+    "disputed",
+    "withdrawn"
+  ],
+  "execution": {
+    "initialStates": 3125,
+    "mutationsPerState": 25,
+    "changedTransitions": 62500,
+    "unchangedTransitions": 15625,
+    "logicalBudget": "Exactly 78,125 measured one-step transitions; terminate after one candidate and one independent check per transition. No external tooling, retries, or randomized sampling.",
+    "displayPolicies": [
+      "closed-only",
+      "conditional-draft"
+    ],
+    "rawEvidence": "One row per initial state containing all 25 warm candidate cells, in role-major then replacement-state order. Each cell contains exact published, displayed, mathematical and withdrawal masks, plus recomputed subject mask. Independent audit checks every cell."
+  },
+  "decision": "Require exact equality of masks to the independent set-based oracle for all transitions and exact agreement of the reverse impact mask with which consumers require the changed role. Changing the value to itself touches none. A missing/stale/disputed receipt is a mathematical blocker; withdrawal represents current policy authorization only. Under closed-only a blocked theorem is hidden; under conditional-draft a fixed local theorem may remain visible. Both require closure and authority for publication.",
+  "falsifiers": [
+    "Any fresh/warm mismatch, false admission, or recomputation of an unaffected consumer.",
+    "A revoked shared leaf leaves an affected consumer publishable.",
+    "Distinct first/second scope becomes interchangeable because provider identity agrees.",
+    "Historical archived source is misrepresented as a checked second production consumer."
+  ],
+  "negativeControls": [
+    {
+      "id": "missing-shared-reverse-edge",
+      "state": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "change": [
+        2,
+        4
+      ],
+      "expectedCandidatePublication": 6,
+      "expectedCorrectPublication": 4
+    },
+    {
+      "id": "collapse-exact-scopes",
+      "state": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "change": [
+        1,
+        2
+      ],
+      "expectedCandidatePublication": 7,
+      "expectedCorrectPublication": 6
+    }
+  ],
+  "boundary": "The first three identities come from archived ordinary Toolchain observations, without rerunning Toolchain or Lean. Additional consumers, edges and authority states are synthetic. All local theorems are fixed and taken as checked for the model. This finite experiment neither establishes deployed issuer authority, authenticated withdrawal, strict production admission, nor suffices to close c2."
+}
