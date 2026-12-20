@@ -243,7 +243,71 @@ pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, St
     pairs.insert(super::bootstrap_lengths::LENGTH_FIELD.into(), field);
     pairs.extend(super::bootstrap_rewrite_equivalence::compare(package, &bootstrap, &file)?);
     pairs.extend(super::bootstrap_projector_equivalence::compare(package, &bootstrap, &file)?);
+    pairs.insert(RENDERER.into(), compare_renderer(package, &bootstrap, &file)?);
     Ok(pairs)
+}
+
+
+const RENDERER: &str = llmlang_spg::canonical_ast::BOOTSTRAP_SCALAR_FRAME_RENDERER;
+
+/// Bind the archived renderer's stored source to the exact emitted body and call graph.
+fn check_archived_renderer(package: &Package, bootstrap: &Bootstrap, file: &syn::File) -> Result<()> {
+    use super::{bootstrap_prefix::PINNED_RENDERER, bootstrap_projector_equivalence::historical_body};
+    const RUN_FRAME: &str = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45";
+    let owner = bootstrap_tokens::OWNER;
+    let symbol = native::source_symbol(RENDERER);
+    let expected: syn::Signature =
+        syn::parse_quote!(fn #symbol(input: &[u8], helper: bool, callee_arity: u8) -> Vec<u8>);
+    let stored: syn::Block = syn::parse_str(
+        package.tables["functions"][RENDERER]["canonical_body"]
+            .as_str()
+            .ok_or_else(|| validation("missing archived scalar renderer source"))?,
+    ).map_err(validation)?;
+    check_private(
+        package, bootstrap, owner, RENDERER,
+        "(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec", 2, 2,
+    )?;
+    if !direct(bootstrap, RUN_FRAME, RENDERER)
+        || !direct(bootstrap, PINNED_RENDERER, RENDERER)
+        || !reachable(bootstrap, RENDERER)
+        || !bootstrap.bindings.interfaces.get(RENDERER).is_some_and(|interfaces| {
+            native::slice_len_is_intrinsic(&package.manifest.language_version, interfaces)
+        })
+    {
+        return Err(validation("changed archived scalar renderer call graph"));
+    }
+    byte_vectors(bootstrap, RENDERER)?;
+    let item = framing_projection::emitted(file, symbol)?;
+    if !item.attrs.is_empty()
+        || !matches!(item.vis, syn::Visibility::Inherited)
+        || item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string()
+    {
+        return Err(validation("changed archived scalar renderer signature"));
+    }
+    let restored = historical_body(item, &[])?;
+    if restored.to_token_stream().to_string() != stored.to_token_stream().to_string() {
+        return Err(validation("archived scalar renderer emission differs from stored source"));
+    }
+    Ok(())
+}
+
+/// Match the independently assembled renderer against the typed source projection.
+fn compare_renderer(package: &Package, bootstrap: &Bootstrap, file: &syn::File) -> Result<(String, String)> {
+    check_archived_renderer(package, bootstrap, file)?;
+    let row = &package.tables["functions"][RENDERER];
+    let imports = bootstrap_calls::byte_vectors(package)?;
+    let reference = super::bootstrap_renderer_reference::body(
+        imports["stdlib.to_vec"].clone(), imports["stdlib.extend_from_slice"].clone(),
+    )?;
+    let projected = callable_source::project_with_imports(
+        package, package.function_signature(row).map_err(validation)?,
+        row["canonical_body"].as_str().ok_or_else(|| validation("missing archived scalar renderer source"))?,
+        &imports,
+    )?;
+    let old = reference.body_hash().map_err(validation)?;
+    let new = projected.body_hash().map_err(validation)?;
+    assert_eq!(old, new, "independent complete renderer BodyHash");
+    Ok((old, new))
 }
 
 /// Check archived native correspondence for the complete scalar renderer.
@@ -251,16 +315,14 @@ pub(super) fn compiler(package: &Package) -> Result<BTreeMap<String, (String, St
 fn archived_scalar_renderer_preserves_body_and_exact_calls() -> Result<()> {
     use super::{
         bootstrap_prefix::PINNED_RENDERER,
-        bootstrap_projector_equivalence::{historical_body, DETACHED_REWRITE, DETACHED_REWRITE_PROBE},
+        bootstrap_projector_equivalence::{DETACHED_REWRITE, DETACHED_REWRITE_PROBE},
         native_projection::PACKAGES,
         Server,
     };
     use quote::quote;
     use std::path::Path;
-    use syn::{parse_quote, File, Item};
+    use syn::{File, Item};
 
-    const RENDERER: &str = "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3";
-    const RUN_FRAME: &str = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45";
     let owner = bootstrap_tokens::OWNER;
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(owner))?
         .0
@@ -272,49 +334,9 @@ fn archived_scalar_renderer_preserves_body_and_exact_calls() -> Result<()> {
     )?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let symbol = native::source_symbol(RENDERER);
-    let expected: syn::Signature =
-        parse_quote!(fn #symbol(input: &[u8], helper: bool, callee_arity: u8) -> Vec<u8>);
-    let stored: syn::Block = syn::parse_str(
-        package.tables["functions"][RENDERER]["canonical_body"]
-            .as_str()
-            .ok_or_else(|| validation("missing archived scalar renderer source"))?,
-    )
-    .map_err(validation)?;
-    let check = |bootstrap: &Bootstrap, file: &File| -> Result<()> {
-        check_private(
-            &package,
-            bootstrap,
-            owner,
-            RENDERER,
-            "(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec",
-            2,
-            2,
-        )?;
-        if !direct(bootstrap, RUN_FRAME, RENDERER)
-            || !direct(bootstrap, PINNED_RENDERER, RENDERER)
-            || !reachable(bootstrap, RENDERER)
-            || !native::slice_len_is_intrinsic(
-                &package.manifest.language_version,
-                &bootstrap.bindings.interfaces[RENDERER],
-            )
-        {
-            return Err(validation("changed archived scalar renderer call graph"));
-        }
-        byte_vectors(bootstrap, RENDERER)?;
-        let item = framing_projection::emitted(file, symbol.clone())?;
-        if !item.attrs.is_empty()
-            || !matches!(item.vis, syn::Visibility::Inherited)
-            || item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string()
-        {
-            return Err(validation("changed archived scalar renderer signature"));
-        }
-        let restored = historical_body(item, &[])?;
-        if restored.to_token_stream().to_string() != stored.to_token_stream().to_string() {
-            return Err(validation("archived scalar renderer emission differs from stored source"));
-        }
-        Ok(())
-    };
+    let check = |bootstrap: &Bootstrap, file: &File| check_archived_renderer(&package, bootstrap, file);
     check(&bootstrap, &file)?;
+    compare_renderer(&package, &bootstrap, &file)?;
 
     let work = tempfile::tempdir().map_err(validation)?;
     let emitted = work.path().join("archived_renderer.rs");

@@ -3626,13 +3626,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "body_hash": "719388ae866ca3ad6b6f1762fa4d3eb865b6c4d0b87b4a3bbeac0b1bc9d77953"
-      },
+      "body_hash": "719388ae866ca3ad6b6f1762fa4d3eb865b6c4d0b87b4a3bbeac0b1bc9d77953",
       "impl_hash": "bcf4453a3eca6a08e1cc5c336988377bc51d65a74c604afac9c72e1bb15a6ae3",
       "package": "packages/bootstrap_rust_compiller",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "178fe20db732ab26b3e4454b895d35f2c3b702ee78eea1705c02feb53100bb63",
