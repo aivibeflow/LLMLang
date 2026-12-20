@@ -1,0 +1,23 @@
+{
+  "study": "outlines-typed-schemas",
+  "criterion": "c2",
+  "experiment": "OUTLINES-QWEN-LIVE-EDGEID-02",
+  "preregistration": "cbe46258c4208d005e57ed67d89a6398902459ac",
+  "qualification_commit": "074e65df7eceabe50237fb46903cf3e050945897",
+  "qualification_raw_sha256": "17d15c0cc1924c2157e49f2519da39b210a474224a9599e83be0d48628b498c5",
+  "qualification": "4 of 4 paired independently accepted before these held-out prompts were authored",
+  "roster": "evaluation.json",
+  "cases": [
+    "test_brook",
+    "test_apple",
+    "test_nimbus",
+    "test_canyon",
+    "test_haze",
+    "test_knoll",
+    "test_silk",
+    "test_spark"
+  ],
+  "arms": "Pydantic typed and handwritten Outlines schema; same pinned native model and actual Outlines core masking by allowed-token selection, alternating arm order",
+  "budget": "Two calls per case, no retries, 144 generated positions including stop per arm, own EOS and no output changes",
+  "inferential_scope": "Four named fixed application strata share staged graph operation; separate grammar, independent reader, semantic scope/binding/effects, token trace/elapsed and costs. No population precision claim."
+}
