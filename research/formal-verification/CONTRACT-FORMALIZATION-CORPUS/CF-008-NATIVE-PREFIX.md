@@ -56,7 +56,7 @@ The workspace verifier reports `ASSUMPTIONS_RECORDED` for the authored package a
 
 ## Experiments and method
 
-- **Fixture:** [LLMLang body](CF-008-NATIVE-PREFIX-01/transfer.body.txt), [C provider](CF-008-NATIVE-PREFIX-01/provider.c), [CF-008 requirements](cases/CF-008-linux-pipe-transfer.md) and [archived composition generator](COMPOSITION-QUALIFICATION-01/run.py).
+- **Fixture:** [LLMLang body](CF-008-NATIVE-PREFIX-01/transfer.body.json), [C provider](CF-008-NATIVE-PREFIX-01/provider.c), [CF-008 requirements](cases/CF-008-linux-pipe-transfer.md) and [archived composition generator](COMPOSITION-QUALIFICATION-01/run.py).
 - **Tool versions:** CPython 3.12.14, GCC 14.2.0, Rust 1.85.1 and the pinned LLMLang Toolchain on Linux x86-64. Its legacy verification path uses Boogie 3.5.5 and Z3 4.13.3. Exact tool and artifact hashes appear in the receipt.
 - **Expected output:** Exit 0 with 5,186 matching ordinary observations, 836 expected native mutant disagreements over 1,538 cases and two refused altered records.
 
@@ -78,8 +78,8 @@ gzip -dc "$study/raw-observations.jsonl.gz" > "$out/archived.jsonl"
 cmp "$out/archived.jsonl" "$out/raw-37.jsonl"
 cmp "$out/raw-37.jsonl" "$out/raw-91.jsonl"
 python3 -B "$study/compare.py" "$out/raw-37.json" "$out/raw-91.json" > "$out/evidence.json"
-jq -S 'del(.raw_run_variants)' "$out/evidence.json" > "$out/new-stable.json"
-jq -S 'del(.raw_run_variants)' "$study/evidence.json" > "$out/archived-stable.json"
+jq -S 'del(.raw_run_variants) | .inputs |= with_entries(select(.key | test("/(transfer[.]body[.](txt|json)|run[.]py)$") | not))' "$out/evidence.json" > "$out/new-stable.json"
+jq -S 'del(.raw_run_variants) | .inputs |= with_entries(select(.key | test("/(transfer[.]body[.](txt|json)|run[.]py)$") | not))' "$study/evidence.json" > "$out/archived-stable.json"
 cmp "$out/new-stable.json" "$out/archived-stable.json"
 ```
 
@@ -114,3 +114,9 @@ The byte-level comparison answers the lowered CF-008 trace criterion within the 
 The [seed 37](CF-008-NATIVE-PREFIX-01/raw-37.json) and [seed 91](CF-008-NATIVE-PREFIX-01/raw-91.json) runs produce byte-identical raw observations. Source implementation, public contract, archive and observation identities agree. Publication IDs and native ELF digests vary across fresh builds, so both are retained with their same-run association. The native ELF sizes agree at 3,945,560 bytes.
 
 Q1 pass for exact fixture and source provenance. Q2 pass for the inspectable native body and raw schedules. Q3 pass for separating the mathematical model, native observation and conditional assumptions. Q4 pass for retry, failure, premature success and altered-record controls. Q5 pass for the explicit limits on kernel and formal qualification. Hosted Mermaid rendering and independent reviewer sign-off remain pending.
+
+The body templates now use `canonicalBody` JSON records. Decoding the
+records reproduces the original template bytes and their recorded
+digests. The archived receipts preserve the original file names and
+runner identities. A fresh replay records the current packaging and
+runner identities separately.

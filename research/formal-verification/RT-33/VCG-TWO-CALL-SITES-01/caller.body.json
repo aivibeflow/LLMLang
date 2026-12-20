@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{ let a = call(\"{{first_provider}}\", \"{{first_required}}\", n); return call(\"{{second_provider}}\", \"{{second_required}}\", a); }"
+}

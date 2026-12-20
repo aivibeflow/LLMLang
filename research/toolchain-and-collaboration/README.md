@@ -1,10 +1,12 @@
 # Toolchain, build, storage and collaboration
 
 - [RT-19 persistent MCP workspace recovery](RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md) compares actual interrupted publication across two stores and two clients.
+- [RT-11 consumed-contract C shared build](RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md) compares exact native bytes and ordinary compiler actions after a premise edit.
 
 - [RT-20 action review at publication](RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md) checks defensive refusal and ordinary Toolchain integration limits.
 
 - [RT-24 typed caller and merge decisions](RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md) compares exact pin retention and branch conflicts across three identity candidates.
+- [RT-24 ordinary worktree mapping boundary](RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md) distinguishes exact package reimport from reauthoring and external Git alias edits.
 
 - [RT-15 recursive identity transfer](RT-15/RT-15-RECURSIVE-IDENTITY-TRANSFER.md) compares archived observations and exact callers across recursive candidate encodings.
 - [RT-19 replica envelope recovery](RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md) checks three object layouts under interrupted writes and communication loss.

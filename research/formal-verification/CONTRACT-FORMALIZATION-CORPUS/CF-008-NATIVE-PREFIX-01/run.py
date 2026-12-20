@@ -164,7 +164,7 @@ def build(client, directory):
     archive = make_archive(directory, "cf008_tape", (HERE / "provider.c").read_text(), "-O2")
     client.install_archives(archive)
     workspace = client.call("create_package", {"name": "cf008_native", "language_version": "2.5.8.1.1"})
-    source = (HERE / "transfer.body.txt").read_text()
+    source = json.loads((HERE / "transfer.body.json").read_text())["canonicalBody"]
     good = "        sent = sent + accepted;\n"
     assert source.count(good) == 1
     mutant = source.replace(good, "        return (sent + remaining) * 16i64;\n")
@@ -335,7 +335,7 @@ def main():
                       "native_tools": {name: sha(Path(which(name))) for name in ("cc", "ar", "rustc")},
                       "verification_tools": {name: sha(Path(os.environ[name])) for name in ("BOOGIE", "Z3")},
                       "inputs": {str(path.relative_to(ROOT)): sha(path) for path in (*inputs, HERE / "protocol.json",
-                                 HERE / "provider.c", HERE / "transfer.body.txt", Path(__file__))},
+                                 HERE / "provider.c", HERE / "transfer.body.json", Path(__file__))},
                       "raw_sha256": sha(args.raw), "build": built, **result}, sort_keys=True, indent=2))
 
 

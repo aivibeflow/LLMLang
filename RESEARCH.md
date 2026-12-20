@@ -3782,6 +3782,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 final adjudication of the frozen strong-cue queue](research/research-management/RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md)
   - [RT-00 numbered Scenario relations in the adjacency queue](research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md)
   - [RT-00 exact endpoint recovery from unbound cue blocks](research/research-management/RT-00/RT-00-UNBOUND-CUE-RECOVERY.md)
+  - [RT-00 exact Toolchain relationships in the residual adjacency queue](research/research-management/RT-00/RT-00-TOOLCHAIN-ADJACENCY.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3963,6 +3964,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **optimization-preservation** (partial) — Determine when an optimization preserves source values, errors and ordered effects.
   - [RT-13 — Prove exact LLVM checked-add predicates without native reflection](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md)
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
+  - [RT-13 production checked-add optimization and visibility of ordered effects](research/compiler-and-translation/RT-13/RT-13-PRODUCTION-CHECKED-ADD.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)
@@ -3996,6 +3998,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 occurrence-level recursion obligations for the flat-arena fixture](research/formal-verification/RT-33/RT-33-NATIVE-VCG-RECURSION.md)
   - [RT-33 ordered effects of a pinned projected call](research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md)
   - [RT-33 — Separating the proof roles in the mandatory scalar authoring fixture](research/formal-verification/RT-33/RT-33-VCG-MANDATORY-SCALAR-CALL.md)
+  - [Typed modular obligations for two dependent pinned calls](research/formal-verification/RT-33/RT-33-VCG-TWO-CALL-SITES.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4072,6 +4075,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Real Toolchain proof invalidation after provider and unrelated edits](research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
+  - [RT-11 — Byte-identical ordinary C shared-library rebuilds after a contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4106,6 +4110,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-24 — Common histories for semantic value, lineage and occurrence identity](research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md)
   - [RT-23 — Recovery after publishing a validated Git tree](research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md)
   - [RT-24 — Snapshot mapping recovery across common lineage histories](research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md)
+  - [RT-24 Ordinary Toolchain and Git snapshot-mapping boundary](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
@@ -4121,6 +4126,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-26 Task-switch accounting and charge boundaries](research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md)
   - [RT-26 resource authority across language, runtime and deployment](research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md)
   - [Five-byte shared read budget on the native task executor](research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md)
+  - [RT-26 native task migration and delegated metric settlement](research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.

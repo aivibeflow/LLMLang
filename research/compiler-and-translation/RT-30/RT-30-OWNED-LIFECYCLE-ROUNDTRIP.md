@@ -115,3 +115,9 @@ python3 -B "$fixture/compare.py" --chart > /tmp/rt30-timing.svg
 ```
 
 The comparison checks the fresh receipts. The final command recreates the supplied chart from the archived comparison. Q1–Q5 were self-reviewed for provenance, method, result scope, negative cases and decision boundary. Semantic checks use the independent provider and transaction model, with a separate state observation in the linked provider. Separate researcher review remains pending.
+
+The body templates now use `canonicalBody` JSON records. Decoding the
+records reproduces the original template bytes and their recorded
+digests. The archived receipts preserve the original file names and
+runner identities. A fresh replay records the current packaging and
+runner identities separately.

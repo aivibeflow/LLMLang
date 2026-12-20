@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
+import json
 import re
 
 HERE = Path(__file__).resolve().parent
@@ -23,7 +24,9 @@ class Lifecycle:
 def emit(language, name, term):
     """Produce target source for a closed admitted term."""
     assert term.former_owner_mode in (1, 2)
-    return ((HERE / f"lease.{language}.in").read_text().replace("@ENTRY@", name)
+    template = (json.loads((HERE / "lease.body.json").read_text())["canonicalBody"]
+                if language == "body" else (HERE / f"lease.{language}.in").read_text())
+    return (template.replace("@ENTRY@", name)
             .replace("@MODE@", str(term.former_owner_mode)).replace("@PACKAGE@", name))
 
 

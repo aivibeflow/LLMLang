@@ -83,6 +83,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Exact caller evidence states](RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md) — composing version-bound evidence with pending and unknown dependencies.
 - [Conditional proof publication authority](RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md) separates exact Lean discharge, local policy revocation and durable history.
 - [Ordinary POB routing controls](PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md) check partial evidence and required publication refusal.
+- [RT-33 exact VCG call sites](RT-33/RT-33-VCG-TWO-CALL-SITES.md) distinguishes two consumed premises and compares exact ordinary obligations with a detached Lean model.
 - [Persistent proof cache](RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md) — versioned proof receipts and atomic local closure publication.
 - [RT-07 Lean and Logos proof boundary](RT-07/RT-07-LEAN-LOGOS-PROOF-BOUNDARY-RECHECK-2026-11-25.md) — distinguishes parser verdict conditions, source hypotheses and exact native axiom closure.
 - [RT-07 observation equivalence proof](RT-07/RT-07-STATE-RESULT-OBSERVATIONAL-EQUIVALENCE-2026-11-25.md) — kernel-checked equivalence of full observations and preservation of all postconditions.

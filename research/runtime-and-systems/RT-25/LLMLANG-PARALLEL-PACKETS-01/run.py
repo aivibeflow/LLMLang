@@ -22,7 +22,7 @@ SYMBOLS = {"malloc", "calloc", "realloc", "free", "posix_memalign"}
 SOURCE_TABLES = ("manifest.json", "package.json", "bindings.json", "exports.json", "interfaces.json",
                  "function_signatures.json", "functions.json", "contracts.json", "contract_rules.json",
                  "verification_obligations.json", "verification_runs.json", "versions.json")
-SOURCE_FILES = ("prepare.body", "consume.body", "run.body", "driver.rs.in", "criteria.json", "run.py")
+SOURCE_FILES = ("prepare.body.json", "consume.body.json", "run.body.json", "driver.rs.in", "criteria.json", "run.py")
 
 sys.path.insert(0, str(ROOT / "draft/build/server/tests"))
 sys.path.insert(0, str(ROOT / "draft/build/server"))
@@ -61,7 +61,7 @@ def author(client, builtin):
         interface = f"{name}_api"
         ops.extend([
             {"op": "put_function", "id": name, "signature": signature,
-             "canonical_body": (HERE / f"{name}.body").read_text(), "provided_contract": plain},
+             "canonical_body": json.loads((HERE / f"{name}.body.json").read_text())["canonicalBody"], "provided_contract": plain},
             {"op": "put_interface", "id": interface, "name": f"packets.{name}", "public_contract": plain},
             {"op": "bind", "interface": local(interface), "implementation": local(name),
              "expected_implementation": None},

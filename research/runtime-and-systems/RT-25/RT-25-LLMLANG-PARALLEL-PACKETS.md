@@ -58,7 +58,7 @@ The Rust driver observes allocations for the two packet layouts and delegates th
 
 ## Experiments and method
 
-**Fixture:** [Preparation](LLMLANG-PARALLEL-PACKETS-01/prepare.body), [worker transformation](LLMLANG-PARALLEL-PACKETS-01/consume.body), [spawn-and-join body](LLMLANG-PARALLEL-PACKETS-01/run.body), and [driver observer](LLMLANG-PARALLEL-PACKETS-01/driver.rs.in). The [raw case ledger](LLMLANG-PARALLEL-PACKETS-01/evidence.json) contains source, SPG table, compiler, runtime library and artifact identities, plus observed event order. The [replication ledger](LLMLANG-PARALLEL-PACKETS-01/replay.json) keeps the second run.
+**Fixture:** [Preparation](LLMLANG-PARALLEL-PACKETS-01/prepare.body.json), [worker transformation](LLMLANG-PARALLEL-PACKETS-01/consume.body.json), [spawn-and-join body](LLMLANG-PARALLEL-PACKETS-01/run.body.json), and [driver observer](LLMLANG-PARALLEL-PACKETS-01/driver.rs.in). The [raw case ledger](LLMLANG-PARALLEL-PACKETS-01/evidence.json) contains source, SPG table, compiler, runtime library and artifact identities, plus observed event order. The [replication ledger](LLMLANG-PARALLEL-PACKETS-01/replay.json) keeps the second run.
 
 **Tool versions:** LLMLang language profile `2.5.8.1.1`, server build source `a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1`, Rust 1.85.1 with LLVM 19.1.7, Python 3.12.14 and host Linux 6.18.64. The environment allowed five logical CPUs. Provider release identities are glibc 2.41, jemalloc 5.3.0, mimalloc 2.0.9, gperftools TCMalloc Minimal 2.16 and Google TCMalloc at revision `afcf25e3c76f099ca410b994c3621312d438ed10`.
 
@@ -110,3 +110,9 @@ python3 -B "$fixture/compare.py" /tmp/rt25-parallel-packets-1.json \
 ```
 
 Q1 traceability, Q2 method, Q3 claim scope, Q4 controls and Q5 decision boundary were self-reviewed. The independent arithmetic and event checker exercise each measured case. Separate researcher review remains pending.
+
+The body templates now use `canonicalBody` JSON records. Decoding the
+records reproduces the original template bytes and their recorded
+digests. The archived receipts preserve the original file names and
+runner identities. A fresh replay records the current packaging and
+runner identities separately.

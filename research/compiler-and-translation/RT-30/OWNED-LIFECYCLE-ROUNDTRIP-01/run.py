@@ -28,7 +28,7 @@ PROVIDER_PINS = {"runtime.c": "3bc1c41f90f36b904040fb97022b9afcdb94917765da24430
                  "runtime.h": "ec2079c3224cab5ab03da8c27f8362824f6570de42b17332a091738c76a0adca"}
 ABI = "linux-x86_64-sysv"
 CTYPE = ctypes.c_uint32
-FILES = ("criteria.json", "translate.py", "run.py", "lease.c.in", "lease.rs.in", "lease.body.in",
+FILES = ("criteria.json", "translate.py", "run.py", "lease.c.in", "lease.rs.in", "lease.body.json",
          "original.c", "original.rs", "observer.c", "bridge.c", "measure.c")
 
 sys.path.insert(0, str(ROOT / "draft/build/server/tests"))

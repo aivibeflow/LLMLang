@@ -1,5 +1,7 @@
 # Runtime, resources, embedded and operating systems
 
+- [RT-26 native delegated metric settlement](RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md) compares exact callback and worker observations with logical, transport and memory measures.
+
 - [RT-38 exact PC99 timer interrupt and return](RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md) checks the linked interrupt gate and restoration on both archived kernel images.
 
 - [RT-25 parallel LLMLang packet allocation](RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md) observes file-pinned allocator selection and same-address frees across worker transfers.
