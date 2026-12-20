@@ -93,6 +93,7 @@ The [self-hosted solver research protocol](RT-33/SELF-HOSTED-SMT-RESEARCH.md) fo
 - [Typed SMT command profile](RT-33/RT-33-SMT-TYPED-COMMAND-PROFILE.md) matches two scoped command round trips with pinned solvers and an independent finite oracle.
 - [Compiled affine checker](RT-33/RT-33-SMT-AFFINE-NATIVE.md) checks the exact typed fixture against native and kernel execution.
 - [Zip Boolean certificate](RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md) checks the exact ordinary source, valuation evidence and cold import recheck.
+- [Alethe writer limit](RT-33/RT-33-ALETHE-WRITER-LIMIT.md) checks exact certificate sizes, portable evidence and cold solver fallback.
 - [Affine checker clean rollback](RT-33/RT-33-SMT-AFFINE-ROLLBACK.md) checks selected build inputs, incompatible module refusal and exact independent proof replay.
 - [Ordinary POB routing controls](PROOF-OBLIGATION-BENCHMARK/TOOLCHAIN-ROUTING.md) check partial evidence and required publication refusal.
 - [Frozen benchmark case and route index](PROOF-OBLIGATION-BENCHMARK/CASE-ROUTE-INDEX.md) distinguishes finite coverage from ordinary backend and publication evidence.

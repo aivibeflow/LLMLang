@@ -322,7 +322,8 @@
         "r23": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-028-MANAGED-FRAME/README.md",
         "r24": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md",
         "r25": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-036-STRICT-F64.md",
-        "r26": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md"
+        "r26": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md",
+        "r27": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER.md"
       },
       "criteria": [
         {
@@ -373,7 +374,8 @@
             "r23",
             "r24",
             "r25",
-            "r26"
+            "r26",
+            "r27"
           ]
         },
         {

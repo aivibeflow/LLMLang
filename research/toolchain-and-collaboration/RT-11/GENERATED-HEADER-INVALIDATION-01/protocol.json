@@ -1,0 +1,25 @@
+{
+  "id": "GENERATED-HEADER-INVALIDATION-01",
+  "study": "compiler-invalidation",
+  "criterion": "c2",
+  "baseline": "cb892961ffb18600f0ce3cfc7f08d733d96b3e1b",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Does an unchanged downstream C translation unit invalidate only where the generated C interface or its materialized timestamp changes, and does every resulting artifact agree with a fresh build?",
+  "profile": "Ordinary verified LLMLang C shared artifact, optimized Linux x86-64-SysV, same exact canonical body in all three providers, stable C symbol.",
+  "variants": [
+    {"name": "original", "version": "1", "type": "I32", "maximum": 10, "width": 4},
+    {"name": "changed_provided_contract", "version": "2", "type": "I32", "maximum": 20, "width": 4},
+    {"name": "changed_generated_abi", "version": "3", "type": "I64", "maximum": 20, "width": 8}
+  ],
+  "compilation_policy": "The ordinary Toolchain does its own native build. Separately an ordinary GNU Make target uses compiler-generated -MMD/-MP prerequisites. The study stages the exact emitted header without changing the file on byte equality, except for one deliberate identical-byte rewrite control.",
+  "checks": [
+    "Warm ordinary build for each variant and repeated original request. Observe actual rustc calls and source, ELF and header digests.",
+    "Prime the unchanged downstream C unit on the original build; observe actual GCC calls on repeat and contract-only version. Expect identical generated header and no new GCC object action under content-preserving staging.",
+    "Observe ordinary emitted header change on ABI width edit, and changed C object after Make invalidation. Compare each warm C object to an independent fresh C compile and ABI probe. Reimport the exact I64 snapshot in a fresh ordinary Toolchain catalog and compare exact header and linked output.",
+    "Rewrite the exact same generated header bytes and observe Make's timestamp-based choice, keeping the independent expected emitted ABI and current verified scope fixed."
+  ],
+  "falsifiers": ["Changed header fails to invalidate", "ordinary or external non-invocation claimed without an observer", "same-version fresh build discordance", "any native comparison uses an older header or object against a changed ABI", "proof or build evidence conflated"],
+  "exclusions": ["production cache policy change", "reused proof as machine code authority", "remote action admission", "SDK or native archive edit", "malicious input"],
+  "hash_seeds": [37, 91]
+}

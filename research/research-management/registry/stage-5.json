@@ -82,7 +82,8 @@
         "r3": "research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md",
         "r4": "research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md",
         "r5": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md",
-        "r6": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md"
+        "r6": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md",
+        "r7": "research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md"
       },
       "criteria": [
         {
@@ -101,7 +102,8 @@
           "test": "Run the five-byte shared-budget case through the executor. Refuse the competing three-byte request, retain credit on cancellation acknowledgment and settle the matching two-byte result only once.",
           "status": "open",
           "evidence": [
-            "r5"
+            "r5",
+            "r7"
           ]
         },
         {
@@ -109,7 +111,8 @@
           "test": "Trace worker intervals and delegated effects to stable task identities. Separate logical, resident, virtual and transport measures and record coverage, live authority checks and overshoot bounds for each provider.",
           "status": "open",
           "evidence": [
-            "r6"
+            "r6",
+            "r7"
           ]
         }
       ]

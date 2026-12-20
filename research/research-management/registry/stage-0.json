@@ -190,7 +190,8 @@
         "r23": "research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md",
         "r24": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
         "r25": "research/research-management/RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md",
-        "r26": "research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md"
+        "r26": "research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md",
+        "r27": "research/research-management/RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md"
       },
       "criteria": [
         {
@@ -230,7 +231,8 @@
             "r23",
             "r24",
             "r25",
-            "r26"
+            "r26",
+            "r27"
           ]
         },
         {
@@ -242,7 +244,8 @@
             "r23",
             "r24",
             "r25",
-            "r26"
+            "r26",
+            "r27"
           ]
         }
       ]

@@ -3818,6 +3818,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Independent Q3 review of four closure records](research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md)
   - [Independent scope review of three recent research receipts](research/research-management/RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md)
   - [RT-00 independent review of cleanup, sequence and rollback observations](research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md)
+  - [RT-00 evidence boundaries of three completed Stage 7 criteria](research/research-management/RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3898,6 +3899,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-033 Undo journal recovery after a process exit](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB033-JOURNAL-RECOVERY.md)
   - [POB-036 — Strict binary64 special values through ordinary verification](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-036-STRICT-F64.md)
   - [POB-030 majority and agreement for three exact voters](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB030-QUORUM-AGREEMENT.md)
+  - [POB-037 — Prepared and atomically published state after process exit](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4099,6 +4101,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 a whole bounded typed LRAT trace in LLMLang](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md)
   - [RT-33 exact resource boundaries in the initial DIMACS and LRAT text checker](research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md)
   - [RT-33 necessary guards for admission of an exact DIMACS and LRAT pair](research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md)
+  - [RT-33 — The Alethe certificate writer cutoff in ordinary publication](research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md)
 - **smt-13-19-sat-search** (partial) — Implement and verify propositional search, certificate and model production, and incremental solving.
   - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
 - **smt-20-31-theory-combination** (partial) — Check the admitted mathematical theories and the conditions under which their models and proofs compose.
@@ -4127,6 +4130,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
   - [RT-11 — Byte-identical ordinary C shared-library rebuilds after a contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md)
   - [RT-11 — Exact local reuse after an ordinary consumed-contract check](research/toolchain-and-collaboration/RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md)
+  - [RT-11 — Invalidation of a C consumer of an emitted Toolchain header](research/toolchain-and-collaboration/RT-11/RT-11-GENERATED-HEADER-INVALIDATION.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4184,6 +4188,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-26 resource authority across language, runtime and deployment](research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md)
   - [Five-byte shared read budget on the native task executor](research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md)
   - [RT-26 native task migration and delegated metric settlement](research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md)
+  - [RT-26 cancelled delegated receive and delivery accounting](research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4247,6 +4252,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 boot-time INVPCID on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-INVPCID.md)
   - [RT-38 boot-time XSAVE admission on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md)
   - [RT-38 local APIC timer entry and IRETQ on both pinned PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md)
+  - [RT-38 PC99 SYSCALL and SYSRETQ flags and selectors](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)

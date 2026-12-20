@@ -795,7 +795,8 @@
         "r11": "research/formal-verification/RT-33/RT-33-SMT-EXTERNAL-CERTIFICATE-CACHE.md",
         "r12": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-NATIVE-TRACE.md",
         "r13": "research/formal-verification/RT-33/RT-33-LRAT-RESOURCE-BOUNDARIES.md",
-        "r14": "research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md"
+        "r14": "research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md",
+        "r15": "research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md"
       },
       "criteria": [
         {
@@ -848,7 +849,8 @@
           "test": "Integrate supported proof and model routes with exact source, query, polarity and assumption checks. Reject stale or unsupported evidence under strict policy.",
           "status": "open",
           "evidence": [
-            "r11"
+            "r11",
+            "r15"
           ]
         }
       ]

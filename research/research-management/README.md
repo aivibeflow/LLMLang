@@ -63,6 +63,7 @@ This direction groups related research studies without changing their RT identif
 - [Omitted OCI and Alive2 destinations](RT-00/RT-00-OMITTED-SNAPSHOT-TARGETS.md) resolves exact upstream blob and fragment identities for a finite local omission roster.
 - [Three published evidence scopes](RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md) recomputes the decisive observations from exact T03, certificate and nominal owner receipts.
 - [Recent observation claims](RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md) checks exact cleanup, sequence and rollback evidence.
+- [Stage 7 authoring boundaries](RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md) distinguishes ordinary review from separately scoped deployment and Git operations.
 - [Owned and handled rollback compatibility](planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md) compares complete traces and ownership under controlled effect failures.
 - [Full corpus artifact roster](RT-00/RT-00-FULL-CORPUS-INVENTORY.md) verifies every file identity at a pinned tree and preserves historical manifest applicability. The [verification boundary audit](RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md) adjudicates 51 more pairs, replays the historical process fixture and distinguishes checked source correspondence from checker and acceptance gates.
 - [SMT and X64 claim audit](RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) reconstructs archived scopes and witnesses, confirms X64 status counts, and reconciles two C digests by regenerating the underlying stock artifact.
