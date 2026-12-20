@@ -52,6 +52,12 @@ The [RT-28 migration claim audit](research-management/RT-00/RT-00-RT28-CLAIM-AUD
 
 The [T08 sealed order preflight](language-design/RT-01/RT-01-T08-SEALED-ORDER.md) checks prepared held development cases and records the custody and review limits.
 
+The [X64 proof-admission census](runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md) traces scoped proof commands and initialization assumptions in exact upstream source.
+
+The [T09 sealed journal preflight](language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md) checks ten prepared held development cases and records the available preflight and custody evidence.
+
+The [typed descriptor comparison](research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md) compares exact ordinary source ownership, native descriptor observations and bounded historical WASI overlap.
+
 ## Research directory layout
 
 The [multi-backend integration and verification artifact cache study](formal-verification/RT-33/VERIFICATION-BACKEND-INTEGRATION-AND-ARTIFACT-CACHE.md) connects RT-33 adapters, RT-32 proof reuse, RT-11 semantic caching and RT-36 trust. Its VAC-01–15 tasks are proposed, not new experimental results. See [PLAN §3.5](../PLAN.md#35-verification-artifact-cache-and-incremental-proof-reuse-rt-11323336).

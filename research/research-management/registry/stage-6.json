@@ -298,7 +298,8 @@
         "r7": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md",
         "r8": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md",
         "r9": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md",
-        "r10": "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md"
+        "r10": "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md",
+        "r11": "research/runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md"
       },
       "criteria": [
         {
@@ -335,7 +336,8 @@
             "r7",
             "r8",
             "r9",
-            "r10"
+            "r10",
+            "r11"
           ]
         }
       ]

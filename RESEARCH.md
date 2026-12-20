@@ -4367,6 +4367,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 — Actual inputs in two official X64 proof jobs](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md)
   - [RT-38 X64 release-pinned Isabelle runner feasibility](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md)
   - [RT-38 optional hosted Isabelle provisioning smoke](research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md)
+  - [RT-38 X64 proof-source assumptions and shortcut census](research/runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
@@ -4536,6 +4537,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T06 sealed provider replacement with frozen callers](research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md)
   - [T07 sealed preflight for five stock-ledger changes](research/language-design/RT-01/RT-01-T07-SEALED-STOCK.md)
   - [T08 sealed preflight for five order-lifecycle changes](research/language-design/RT-01/RT-01-T08-SEALED-ORDER.md)
+  - [T09 sealed preflight for five journal changes](research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
@@ -4621,6 +4623,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Owned-state and handled-effect compatibility for checked rollback](research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md)
   - [Compatible evidence joins across matched backend modes](research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md)
   - [Descriptor replacement across ownership and target profiles](research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md)
+  - [Descriptor transfer through an ordinary LLMLang owner](research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md)
 - **synthesis-specification-space** (partial) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)

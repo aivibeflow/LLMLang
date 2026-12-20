@@ -40,7 +40,8 @@
         "r3": "research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md",
         "r4": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md",
         "r5": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md",
-        "r6": "research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md"
+        "r6": "research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md",
+        "r7": "research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md"
       },
       "criteria": [
         {
@@ -60,7 +61,8 @@
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7"
           ]
         }
       ]

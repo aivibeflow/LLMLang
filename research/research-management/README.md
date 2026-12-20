@@ -1,5 +1,6 @@
 # Research management and audits
 
+- [Typed descriptor comparison](planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md) links ordinary source-owner consumption, native table outcomes and cross-profile limitations.
 - [RT-28 migration claim audit](RT-00/RT-00-RT28-CLAIM-AUDIT.md) reviews twenty claims in six reports and replays native observations with an independent C caller.
 - [RT-20 migration claim audit](RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md) joins 23 source-bound claim units in six reports with exact maintained inputs and independently rederived call, state and commit observations.
 

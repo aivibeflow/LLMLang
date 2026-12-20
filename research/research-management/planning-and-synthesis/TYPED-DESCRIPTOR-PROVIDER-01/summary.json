@@ -1,0 +1,206 @@
+{
+  "controls": {
+    "owner_preserved_control_detected_at": [
+      "events",
+      "offsets",
+      "provider_calls"
+    ]
+  },
+  "ordinary_typed_move_refusal": {
+    "authoring_revision": 1,
+    "compiled": "BuildFailed",
+    "executed": false,
+    "native_diagnostic": "moved value"
+  },
+  "results": {
+    "dup2": {
+      "0": {
+        "duplicate": {
+          "counts": {
+            "exact_linux_trace_matches": 15,
+            "oracle_matches": 15,
+            "typed_releases": 0
+          },
+          "current_provider_difference_witnesses": []
+        },
+        "move": {
+          "counts": {
+            "archived_wasi_normalized_differences": 3,
+            "archived_wasi_normalized_matches": 12,
+            "exact_linux_trace_matches": 15,
+            "oracle_matches": 15,
+            "typed_releases": 6
+          },
+          "current_provider_difference_witnesses": []
+        }
+      },
+      "3": {
+        "duplicate": {
+          "counts": {
+            "exact_linux_trace_matches": 15,
+            "oracle_matches": 15,
+            "typed_releases": 0
+          },
+          "current_provider_difference_witnesses": []
+        },
+        "move": {
+          "counts": {
+            "archived_wasi_normalized_differences": 3,
+            "archived_wasi_normalized_matches": 12,
+            "exact_linux_trace_matches": 15,
+            "oracle_matches": 15,
+            "typed_releases": 6
+          },
+          "current_provider_difference_witnesses": []
+        }
+      }
+    },
+    "dup3": {
+      "0": {
+        "duplicate": {
+          "counts": {
+            "exact_linux_trace_differences": 3,
+            "exact_linux_trace_matches": 12,
+            "oracle_matches": 15,
+            "typed_releases": 0
+          },
+          "current_provider_difference_witnesses": [
+            {
+              "payload": "empty",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            },
+            {
+              "payload": "one",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            },
+            {
+              "payload": "four",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            }
+          ]
+        },
+        "move": {
+          "counts": {
+            "archived_wasi_normalized_differences": 6,
+            "archived_wasi_normalized_matches": 9,
+            "exact_linux_trace_differences": 3,
+            "exact_linux_trace_matches": 12,
+            "oracle_matches": 15,
+            "typed_releases": 6
+          },
+          "current_provider_difference_witnesses": [
+            {
+              "payload": "empty",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            },
+            {
+              "payload": "one",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            },
+            {
+              "payload": "four",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            }
+          ]
+        }
+      },
+      "3": {
+        "duplicate": {
+          "counts": {
+            "exact_linux_trace_differences": 3,
+            "exact_linux_trace_matches": 12,
+            "oracle_matches": 15,
+            "typed_releases": 0
+          },
+          "current_provider_difference_witnesses": [
+            {
+              "payload": "empty",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            },
+            {
+              "payload": "one",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            },
+            {
+              "payload": "four",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            }
+          ]
+        },
+        "move": {
+          "counts": {
+            "archived_wasi_normalized_differences": 6,
+            "archived_wasi_normalized_matches": 9,
+            "exact_linux_trace_differences": 3,
+            "exact_linux_trace_matches": 12,
+            "oracle_matches": 15,
+            "typed_releases": 6
+          },
+          "current_provider_difference_witnesses": [
+            {
+              "payload": "empty",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            },
+            {
+              "payload": "one",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            },
+            {
+              "payload": "four",
+              "shape": "self",
+              "transfer_status": [
+                0,
+                22
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "revision": "4139b8bb9990b3cca1e070e4db15549f38045236"
+}
