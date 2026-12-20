@@ -1,0 +1,35 @@
+{
+  "artifact": {
+    "digest": "sha256:d7ba71ff44531e7fb64acc046d72e19eb662a8cbb086c41bf67f50f78000af1e",
+    "expires_at": "2026-12-21T19:37:45Z",
+    "id": 14722285577,
+    "name": "research-link-anchor-audit-44941928320-1",
+    "size_in_bytes": 20512,
+    "workflow_run": {
+      "head_branch": "rt00/e-global-link-anchor-current-main-2026-11-21",
+      "head_sha": "8ce8653fa159cdb63edf8939589c49c6ed732314",
+      "id": 44941928320
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "head_sha": "8ce8653fa159cdb63edf8939589c49c6ed732314",
+    "id": 136960803774,
+    "name": "link-anchor-audit",
+    "run_id": 44941928320,
+    "status": "completed"
+  },
+  "run": {
+    "conclusion": "success",
+    "event": "pull_request",
+    "head_branch": "rt00/e-global-link-anchor-current-main-2026-11-21",
+    "head_sha": "8ce8653fa159cdb63edf8939589c49c6ed732314",
+    "id": 44941928320,
+    "path": ".github/workflows/research-link-anchor-audit.yml",
+    "run_attempt": 1
+  },
+  "standalone": {
+    "sha256": "87e6e75195df5753f08c53b5c0a13694b8328edd8df009914ae9e29b5000162d",
+    "version": "lychee 0.24.2"
+  }
+}

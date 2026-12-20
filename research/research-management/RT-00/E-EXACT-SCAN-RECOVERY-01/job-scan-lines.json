@@ -1,0 +1,12 @@
+{
+  "job": 136960803774,
+  "total_log_lines": 1574,
+  "selected": {
+    "checkout": "2026-11-21T19:37:42.0244790Z repository_commit=9b780f67b3e4a33cee32e3e0c0200ea395be1848",
+    "image": "2026-11-21T19:37:44.6041011Z lycheeverse/lychee@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d",
+    "version": "2026-11-21T19:37:45.1064687Z lychee 0.24.2",
+    "command": "2026-11-21T19:37:45.1617944Z docker run --rm -v \"$GITHUB_WORKSPACE:/input\" -w /input \"$image\" --offline --include-fragments --root-dir /input --no-progress --verbose 'research/**/*.md' 'research/**/*.mdx' > artifacts/research-link-anchor-audit/lychee-report.log 2>&1",
+    "summary": "2026-11-21T19:37:45.4083416Z 🔍 2890 Total (in 31ms) 🔗 1318 Unique ✅ 1641 OK 🚫 82 Errors 👻 1167 Excluded",
+    "status": "2026-11-21T19:37:45.3302320Z lychee_exit_code=2"
+  }
+}
