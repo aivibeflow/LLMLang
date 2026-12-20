@@ -35,6 +35,7 @@ pub mod file_write_all;
 pub mod file_read_exact;
 pub mod file_open;
 pub mod file_seek;
+pub mod file_seek_active;
 pub mod bootstrap_stdio;
 pub mod bootstrap_launcher;
 pub mod bootstrap_run_frame;
@@ -176,6 +177,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_open::canonical_body(ast)?
     } else if ast["body"]["kind"] == file_seek::KIND {
         file_seek::canonical_body(ast)?
+    } else if ast["body"]["kind"] == file_seek_active::KIND {
+        file_seek_active::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_stdio::KIND {
         bootstrap_stdio::canonical_body(ast)?
     } else if ast["body"]["kind"] == "stdio_entry" {

@@ -692,6 +692,7 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::file_seek::KIND {
                     return Err(invalid("functions: archived File seek is available only for comparison"));
                 }
+                canonical_ast::file_seek_active::check_admission(&function.canonical_body)?;
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_stdio::KIND {
                     return Err(invalid("functions: archived bootstrap stdio is available only for comparison"));
                 }

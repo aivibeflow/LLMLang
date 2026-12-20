@@ -5433,6 +5433,15 @@ and an unchanged size after seeking beyond EOF. The comparison query is
 This is a test relocation with an instrumented receiver. Production
 caller verification and admission remain open.
 
+The [typed caller comparison](draft/src/library/canonical_ast/file_seek_active.rs)
+retains the current exclusive File receiver and the exact ordinary
+`syscalls.lseek` package requirement while reproducing the immutable
+archive branches. Its current receiver and signature produce BodyHash
+`cd4d3aee2b94e83cf0b2bf11a659444e4b7d5fd668b82f0884c0ebac1b8fe16b`.
+The compact codec round-trips this body and rejects changed receivers,
+nominal types, providers, limits and signed return mappings. The
+staging and publication checks retain the explicit caller evidence gate.
+
 ```sh
 LLMLANG_ACTIVE_FILE_SEEK_PACKAGES=/path/to/linux-io-output/packages \
   cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml \
