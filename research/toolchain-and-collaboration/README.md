@@ -1,5 +1,9 @@
 # Toolchain, build, storage and collaboration
 
+- [Tracked-import restart replay](RT-19/RT-19-TRACKED-IMPORT-RESTART.md) compares direct HTTP and MCP stdio after a Git checkout switch, with precise immutable SPG and stale revision checks.
+
+- [Ordinary downstream metadata replay](RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md) compares warm and clean Rust archives through direct and mixed downstream linking and preserves the exact metadata discrepancy.
+
 - [Ordinary rustc incremental replay](RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md) observes three of four code generation objects reused after a consumed contract edit and isolates the remaining clean-build mismatch to distribution metadata.
 
 - [Ordinary git prepare recovery](RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md) checks four structural transitions prepared without commit and catalog refusal of each divergent sibling in the opposite warm scope.

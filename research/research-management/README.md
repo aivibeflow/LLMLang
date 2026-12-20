@@ -1,5 +1,7 @@
 # Research management and audits
 
+- [Bilingual execution assurance review](RT-00/RT-00-BILINGUAL-EXECUTION-ASSURANCE.md) checks all eleven section slices in concept §§14–17, including two modality differences and the scope of later verification decisions.
+
 - [Language-design adjacency review](RT-00/RT-00-LANGUAGE-ADJACENCY.md) binds 24 residual references to original and current source and independently recomputes exact T41 read and T51 receipt claims.
 
 - [Typed caller and publication compatibility](planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md) compares exact structural pin retention and supporting evidence across four synthesis profiles.

@@ -1,5 +1,7 @@
 # Language design, requirements and contracts
 
+- [Matched scenario and provenance review](RT-02/RT-02-CONTROLLED-REVIEW-FACTORIAL.md) compares four automated review methods on 33 matched order and withdrawal cases, with independently checked decisions, abstentions and 4,488 wall-clock samples.
+
 - [Exact-layout owned receiver replay](RT-04/RT-04-EXACT-OWNED-RECEIVER.md) checks a private explicit receiver across host and network layouts, native observations and refusal of an invariant loss in an unread field.
 
 - [RT-04 owned receiver and provider composition](RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md) compares normal invariant and native ownership outcomes, including refusals of their combination.

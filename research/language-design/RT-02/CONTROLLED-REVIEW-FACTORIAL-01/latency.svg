@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 850 390">
+<title>Local evaluator elapsed wall time by requirement class and method</title>
+<desc>Horizontal bars mark medians. Vertical markers mark the 95th percentile. Measurements are in milliseconds.</desc>
+<rect width="850" height="390" fill="white"/>
+<g font-family="sans-serif" font-size="13" fill="#222">
+<text x="20" y="28" font-size="18">Automated review elapsed wall time</text>
+<text x="20" y="52">Blue bar: median. Black marker: 95th percentile. Judge-only milliseconds.</text>
+<text x="20" y="88">timed-order / prose</text>
+<rect x="343" y="74" height="17" width="23.49" fill="#2467a9"/>
+<path d="M 399.61,72 v 21" stroke="#111" stroke-width="2"/>
+<text x="404.61" y="88">0.22</text>
+<text x="20" y="123">timed-order / prose+scenarios</text>
+<rect x="343" y="109" height="17" width="25.39" fill="#2467a9"/>
+<path d="M 405.02,107 v 21" stroke="#111" stroke-width="2"/>
+<text x="410.02" y="123">0.24</text>
+<text x="20" y="158">timed-order / prose+provenance</text>
+<rect x="343" y="144" height="17" width="25.54" fill="#2467a9"/>
+<path d="M 400.37,142 v 21" stroke="#111" stroke-width="2"/>
+<text x="405.37" y="158">0.23</text>
+<text x="20" y="193">timed-order / prose+scenarios+provenance</text>
+<rect x="343" y="179" height="17" width="29.64" fill="#2467a9"/>
+<path d="M 409.41,177 v 21" stroke="#111" stroke-width="2"/>
+<text x="414.41" y="193">0.26</text>
+<text x="20" y="228">withdrawal / prose</text>
+<rect x="343" y="214" height="17" width="138.72" fill="#2467a9"/>
+<path d="M 768.26,212 v 21" stroke="#111" stroke-width="2"/>
+<text x="773.26" y="228">1.68</text>
+<text x="20" y="263">withdrawal / prose+scenarios</text>
+<rect x="343" y="249" height="17" width="138.88" fill="#2467a9"/>
+<path d="M 760.83,247 v 21" stroke="#111" stroke-width="2"/>
+<text x="765.83" y="263">1.65</text>
+<text x="20" y="298">withdrawal / prose+provenance</text>
+<rect x="343" y="284" height="17" width="139.26" fill="#2467a9"/>
+<path d="M 758.85,282 v 21" stroke="#111" stroke-width="2"/>
+<text x="763.85" y="298">1.64</text>
+<text x="20" y="333">withdrawal / prose+scenarios+provenance</text>
+<rect x="343" y="319" height="17" width="141.65" fill="#2467a9"/>
+<path d="M 778.00,317 v 21" stroke="#111" stroke-width="2"/>
+<text x="783.00" y="333">1.71</text>
+</g>
+</svg>

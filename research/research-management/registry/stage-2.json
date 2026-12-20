@@ -142,7 +142,8 @@
         "r6": "research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md",
         "r7": "research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md",
         "r8": "research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md",
-        "r9": "research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md"
+        "r9": "research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md",
+        "r10": "research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md"
       },
       "criteria": [
         {
@@ -162,7 +163,8 @@
             "r5",
             "r6",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         },
         {
@@ -574,7 +576,8 @@
         "r6": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-007-TRANSFER-COMPOSITION.md",
         "r7": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md",
         "r8": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md",
-        "r9": "research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md"
+        "r9": "research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md",
+        "r10": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md"
       },
       "criteria": [
         {
@@ -606,7 +609,8 @@
           "evidence": [
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r10"
           ]
         },
         {
@@ -615,7 +619,8 @@
           "status": "open",
           "evidence": [
             "r5",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]

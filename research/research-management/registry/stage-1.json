@@ -593,11 +593,12 @@
     {
       "id": "review-scenarios-provenance",
       "goal": "Measure how scenarios and provenance affect the review of controlled prose.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md",
         "r2": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md",
-        "r3": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md"
+        "r3": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md",
+        "r4": "research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-FACTORIAL.md"
       },
       "criteria": [
         {
@@ -623,14 +624,18 @@
         {
           "id": "c3",
           "test": "Compare controlled prose with and without scenarios and provenance on matched cases.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
         },
         {
           "id": "c4",
           "test": "Report false acceptances, missed defects, abstentions and elapsed time by requirement class and method. Keep automated results separate from human benefit.",
-          "status": "open",
-          "evidence": []
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
         }
       ]
     },

@@ -1,0 +1,79 @@
+{
+  "checks": {
+    "cursor_controls_refused": 16,
+    "guest_syscall_traces": 12,
+    "missing_imports_refused": 2,
+    "ordinary_cases": 56
+  },
+  "eof_count": 0,
+  "lanes": {
+    "linux-aarch64-clang-qemu-O0": {
+      "artifact_sha256": "260f16278dfdf6e36172873e0acee72c2d738509cb366186fdc8da24116a5b34",
+      "closed_descriptor_errno": [
+        9
+      ],
+      "readonly_write_errno": 9,
+      "scope": "qemu-linux-user-to-host-kernel"
+    },
+    "linux-aarch64-clang-qemu-O2": {
+      "artifact_sha256": "f14e1fd547ef20c27d70aacab81c5c95de78a13fb89669dfd60cbae8fe45b7ee",
+      "closed_descriptor_errno": [
+        9
+      ],
+      "readonly_write_errno": 9,
+      "scope": "qemu-linux-user-to-host-kernel"
+    },
+    "linux-rv64gc-clang-qemu-O0": {
+      "artifact_sha256": "ea7cf5d1e0dd149e4c85c961814dc438291b5b85130a09a1e63199fe63e18e38",
+      "closed_descriptor_errno": [
+        9
+      ],
+      "readonly_write_errno": 9,
+      "scope": "qemu-linux-user-to-host-kernel"
+    },
+    "linux-rv64gc-clang-qemu-O2": {
+      "artifact_sha256": "d1c0a6492a9331bd0d6f2a82d344ba3083a0db3f69feca87291c443c9e0b3047",
+      "closed_descriptor_errno": [
+        9
+      ],
+      "readonly_write_errno": 9,
+      "scope": "qemu-linux-user-to-host-kernel"
+    },
+    "linux-x86_64-gcc-O0": {
+      "artifact_sha256": "7c1d1565850e78b822f78c2b66ebd6ed99f739f498d6d8a39e5fe79946475a1d",
+      "closed_descriptor_errno": [
+        9
+      ],
+      "readonly_write_errno": 9,
+      "scope": "host-native-x86_64"
+    },
+    "linux-x86_64-gcc-O2": {
+      "artifact_sha256": "56ce9d13dfbde54957a4f2fef534f030f1b5e3d2d476495c6c3215cce8bda314",
+      "closed_descriptor_errno": [
+        9
+      ],
+      "readonly_write_errno": 9,
+      "scope": "host-native-x86_64"
+    },
+    "wasm32-clang-node-wasi-O0": {
+      "artifact_sha256": "065cd79b808b2bc54170a09e7fe3c4e0ef5bf95cf82f2209885f2b37210af164",
+      "closed_descriptor_errno": [
+        8
+      ],
+      "readonly_write_errno": 76,
+      "scope": "node-hosted-wasi-preview1"
+    },
+    "wasm32-clang-node-wasi-O2": {
+      "artifact_sha256": "4c594218e6ea0c6ae06b43ea68aab79f206fc78b6f718a9f55243de8032947fc",
+      "closed_descriptor_errno": [
+        8
+      ],
+      "readonly_write_errno": 76,
+      "scope": "node-hosted-wasi-preview1"
+    }
+  },
+  "mutation_a_cursor": 5,
+  "normal_a_cursor": 2,
+  "normal_b_cursor": 4,
+  "short_count": 1
+}

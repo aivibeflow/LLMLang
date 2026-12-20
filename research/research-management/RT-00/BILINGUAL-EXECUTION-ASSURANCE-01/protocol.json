@@ -1,0 +1,16 @@
+{
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "experiment": "RT-00-BILINGUAL-EXECUTION-ASSURANCE-01",
+  "baseline": "4c68f734ce46ed8c4e7f8761e33cede5190d83d8",
+  "historicalCompanionBaseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "question": "Do both concept editions preserve the same execution, independent checking, trust assumptions and evidence limits in sections 14 through 17, and which statements remain historical in light of the accepted architecture?",
+  "sections": ["14", "14.1", "14.2", "14.3", "14.4", "15", "15.1", "15.2", "15.3", "16", "17"],
+  "checks": [
+    "Bind both concept trees and each section to the same immutable checkpoint and to the earlier audited version. Reconstruct every section start, level, count and exact content byte digest. Reject a numbering mismatch, a missing section or conflation of an original section with a later note.",
+    "Read both editions for each substantive claim using its modality, subject, premises and evidence consequence. Record backend and target assumptions, decision boundary and any difference that would alter a reader's expectation. A technical property missing in either language invalidates alignment for that claim.",
+    "Compare historical trust and architecture descriptions with the accepted changes in ADR-082 and ADR-083. Distinguish external TCB for the historical example, prospective design and required current legacy gates. Mark unresolved translation or architecture applicability without changing any subject document."
+  ],
+  "falsifier": "Shared headings or unchanged artifact bytes cannot substitute for technical readings. A changed evidence subject, a reversed obligation or an unsupported claim of current executable proof invalidates the corresponding row.",
+  "limits": "Sections 14 through 17, current and historical source reading with exact text checks. No translation edit, architecture adoption, implementation test or independent translator sign-off."
+}

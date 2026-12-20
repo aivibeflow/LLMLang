@@ -38,7 +38,8 @@
         "r1": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
         "r2": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
         "r3": "research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md",
-        "r4": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md"
+        "r4": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md",
+        "r5": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md"
       },
       "criteria": [
         {
@@ -56,7 +57,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]

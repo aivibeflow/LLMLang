@@ -1,5 +1,9 @@
 # Formal verification and evidence
 
+- [Mixed Boolean and numeric Alethe premises](RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md) checks exact ordinary state construction and a cold independent certificate replay, with separate controls for the copied Boolean and unsigned lower bound.
+
+- [Paired invariant composition replay](RT-33/RT-33-VCG-COMPOSITION-PHASE.md) matches four static native and legacy verdicts, records one explicit runtime deferral and separates cache reuse from independently checked contradiction evidence.
+
 - [Ordinary certificate profile inventory and first-event replay](RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md) distinguishes two admitted certificate formats and checks cold replay of the same proof against separate exact first-event obligations.
 
 - [Ordinary boolean boundary replay](RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md) checks 776 finite queries and independent witnesses, existing external solver scopes and ordinary timeout recovery while native conflict-driven search remains open.

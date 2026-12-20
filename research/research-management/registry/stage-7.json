@@ -667,7 +667,8 @@
         "r8": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md",
         "r9": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md",
         "r10": "research/toolchain-and-collaboration/RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md",
-        "r11": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-PACKAGE-SYNC-COST.md"
+        "r11": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-PACKAGE-SYNC-COST.md",
+        "r12": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md"
       },
       "criteria": [
         {
@@ -704,7 +705,8 @@
           "status": "open",
           "evidence": [
             "r8",
-            "r10"
+            "r10",
+            "r12"
           ]
         },
         {

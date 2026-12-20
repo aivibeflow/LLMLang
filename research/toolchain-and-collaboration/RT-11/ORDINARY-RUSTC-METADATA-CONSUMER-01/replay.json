@@ -1,0 +1,341 @@
+{
+  "cases": {
+    "bridge_fresh_edited": {
+      "compiled": {
+        "bytes": 29024,
+        "sha256": "8995463ee5a097d4048d7707c2d2cea0085318ac7a87496a54666ee7c4ef00d8"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 500422,
+        "sha256": "2f0ddd49567b180b4ffa5dc859c93140cc22fcb0b87a52c7816f7caf0426b68f"
+      },
+      "source": "use llmlang_native::{llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc as make, llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767 as update};\n\nfn exercise<T, Make, Update, Observe>(make: Make, update: Update, observe: Observe) -> [i64; 15]\nwhere\n    Make: Fn() -> T,\n    Update: Fn(&mut T),\n    Observe: Fn(&T) -> [i64; 3],\n{\n    let (mut a, mut b) = (make(), make());\n    let a0 = observe(&a);\n    let b0 = observe(&b);\n    update(&mut a);\n    let a1 = observe(&a);\n    let b1 = observe(&b);\n    update(&mut b);\n    let b2 = observe(&b);\n    [a0, b0, a1, b1, b2].concat().try_into().unwrap()\n}\n\npub fn run() -> [i64; 15] {\n    exercise(make, update, |owner| [owner.left.base.lower, owner.left.base.upper, owner.reserve])\n}\n",
+      "source_sha256": "41598cf3953dfff6a09a7f2dbd5777bcd0cc9a22a57019e5384085af84ab008d"
+    },
+    "bridge_warm_edited": {
+      "compiled": {
+        "bytes": 29024,
+        "sha256": "8995463ee5a097d4048d7707c2d2cea0085318ac7a87496a54666ee7c4ef00d8"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 502214,
+        "sha256": "e3b39c72a6b512edc5b37bace488a63abf7aacc732e50045a6bd439d52827051"
+      },
+      "source": "use llmlang_native::{llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc as make, llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767 as update};\n\nfn exercise<T, Make, Update, Observe>(make: Make, update: Update, observe: Observe) -> [i64; 15]\nwhere\n    Make: Fn() -> T,\n    Update: Fn(&mut T),\n    Observe: Fn(&T) -> [i64; 3],\n{\n    let (mut a, mut b) = (make(), make());\n    let a0 = observe(&a);\n    let b0 = observe(&b);\n    update(&mut a);\n    let a1 = observe(&a);\n    let b1 = observe(&b);\n    update(&mut b);\n    let b2 = observe(&b);\n    [a0, b0, a1, b1, b2].concat().try_into().unwrap()\n}\n\npub fn run() -> [i64; 15] {\n    exercise(make, update, |owner| [owner.left.base.lower, owner.left.base.upper, owner.reserve])\n}\n",
+      "source_sha256": "41598cf3953dfff6a09a7f2dbd5777bcd0cc9a22a57019e5384085af84ab008d"
+    },
+    "direct_fresh_edited": {
+      "compiled": {
+        "bytes": 3981064,
+        "sha256": "be94c6520484b2448dae6c292f970ef1a2cbc924610e37ed602983e626eb2c9f"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 500422,
+        "sha256": "2f0ddd49567b180b4ffa5dc859c93140cc22fcb0b87a52c7816f7caf0426b68f"
+      },
+      "source": "use llmlang_native::{llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc as make, llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767 as update};\n\nfn exercise<T, Make, Update, Observe>(make: Make, update: Update, observe: Observe) -> [i64; 15]\nwhere\n    Make: Fn() -> T,\n    Update: Fn(&mut T),\n    Observe: Fn(&T) -> [i64; 3],\n{\n    let (mut a, mut b) = (make(), make());\n    let a0 = observe(&a);\n    let b0 = observe(&b);\n    update(&mut a);\n    let a1 = observe(&a);\n    let b1 = observe(&b);\n    update(&mut b);\n    let b2 = observe(&b);\n    [a0, b0, a1, b1, b2].concat().try_into().unwrap()\n}\n\npub fn run() -> [i64; 15] {\n    exercise(make, update, |owner| [owner.left.base.lower, owner.left.base.upper, owner.reserve])\n}\n\nfn main() {\n    let values = run();\n    println!(\"{}\", values.iter().map(i64::to_string).collect::<Vec<_>>().join(\",\"));\n}\n",
+      "source_sha256": "cc3ac79e96822f1d7029725fd718ad63dddcd13c6b6eb2010641aa1465d32be9",
+      "stdout": "0,0,7,0,0,7,1,2,7,0,0,7,1,2,7\n"
+    },
+    "direct_warm_edited": {
+      "compiled": {
+        "bytes": 3981064,
+        "sha256": "be94c6520484b2448dae6c292f970ef1a2cbc924610e37ed602983e626eb2c9f"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 502214,
+        "sha256": "e3b39c72a6b512edc5b37bace488a63abf7aacc732e50045a6bd439d52827051"
+      },
+      "source": "use llmlang_native::{llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc as make, llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767 as update};\n\nfn exercise<T, Make, Update, Observe>(make: Make, update: Update, observe: Observe) -> [i64; 15]\nwhere\n    Make: Fn() -> T,\n    Update: Fn(&mut T),\n    Observe: Fn(&T) -> [i64; 3],\n{\n    let (mut a, mut b) = (make(), make());\n    let a0 = observe(&a);\n    let b0 = observe(&b);\n    update(&mut a);\n    let a1 = observe(&a);\n    let b1 = observe(&b);\n    update(&mut b);\n    let b2 = observe(&b);\n    [a0, b0, a1, b1, b2].concat().try_into().unwrap()\n}\n\npub fn run() -> [i64; 15] {\n    exercise(make, update, |owner| [owner.left.base.lower, owner.left.base.upper, owner.reserve])\n}\n\nfn main() {\n    let values = run();\n    println!(\"{}\", values.iter().map(i64::to_string).collect::<Vec<_>>().join(\",\"));\n}\n",
+      "source_sha256": "cc3ac79e96822f1d7029725fd718ad63dddcd13c6b6eb2010641aa1465d32be9",
+      "stdout": "0,0,7,0,0,7,1,2,7,0,0,7,1,2,7\n"
+    },
+    "transitive_fresh_edited_with_fresh_edited": {
+      "bridge": {
+        "bytes": 29024,
+        "sha256": "8995463ee5a097d4048d7707c2d2cea0085318ac7a87496a54666ee7c4ef00d8"
+      },
+      "compiled": {
+        "bytes": 3980632,
+        "sha256": "3bd1fd197c9d6282a3e3ab319287b5ddf4cead692516a805909e1490013627f9"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 500422,
+        "sha256": "2f0ddd49567b180b4ffa5dc859c93140cc22fcb0b87a52c7816f7caf0426b68f"
+      },
+      "source": "\nfn main() {\n    let values = bridge::run();\n    println!(\"{}\", values.iter().map(i64::to_string).collect::<Vec<_>>().join(\",\"));\n}\n",
+      "source_sha256": "d4e6ac190443ff6e0157affd7ad8ce8622ec9df9aae6655e448a53733e7d49c1",
+      "stdout": "0,0,7,0,0,7,1,2,7,0,0,7,1,2,7\n"
+    },
+    "transitive_fresh_edited_with_v1": {
+      "bridge": {
+        "bytes": 29024,
+        "sha256": "8995463ee5a097d4048d7707c2d2cea0085318ac7a87496a54666ee7c4ef00d8"
+      },
+      "compiled": null,
+      "errors": [
+        {
+          "code": "E0460",
+          "message": "found possibly newer version of crate `llmlang_native` which `bridge` depends on"
+        },
+        {
+          "code": null,
+          "message": "aborting due to 1 previous error"
+        }
+      ],
+      "exit": 1,
+      "provider": {
+        "bytes": 500422,
+        "sha256": "3fc80c1d4131599b4ffd36f66aa02728b0d4ed7f62d401090b25becd350ae40f"
+      },
+      "source": "\nfn main() {\n    let values = bridge::run();\n    println!(\"{}\", values.iter().map(i64::to_string).collect::<Vec<_>>().join(\",\"));\n}\n",
+      "source_sha256": "d4e6ac190443ff6e0157affd7ad8ce8622ec9df9aae6655e448a53733e7d49c1"
+    },
+    "transitive_fresh_edited_with_warm_edited": {
+      "bridge": {
+        "bytes": 29024,
+        "sha256": "8995463ee5a097d4048d7707c2d2cea0085318ac7a87496a54666ee7c4ef00d8"
+      },
+      "compiled": {
+        "bytes": 3980632,
+        "sha256": "3bd1fd197c9d6282a3e3ab319287b5ddf4cead692516a805909e1490013627f9"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 502214,
+        "sha256": "e3b39c72a6b512edc5b37bace488a63abf7aacc732e50045a6bd439d52827051"
+      },
+      "source": "\nfn main() {\n    let values = bridge::run();\n    println!(\"{}\", values.iter().map(i64::to_string).collect::<Vec<_>>().join(\",\"));\n}\n",
+      "source_sha256": "d4e6ac190443ff6e0157affd7ad8ce8622ec9df9aae6655e448a53733e7d49c1",
+      "stdout": "0,0,7,0,0,7,1,2,7,0,0,7,1,2,7\n"
+    },
+    "transitive_warm_edited_with_fresh_edited": {
+      "bridge": {
+        "bytes": 29024,
+        "sha256": "8995463ee5a097d4048d7707c2d2cea0085318ac7a87496a54666ee7c4ef00d8"
+      },
+      "compiled": {
+        "bytes": 3980632,
+        "sha256": "3bd1fd197c9d6282a3e3ab319287b5ddf4cead692516a805909e1490013627f9"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 500422,
+        "sha256": "2f0ddd49567b180b4ffa5dc859c93140cc22fcb0b87a52c7816f7caf0426b68f"
+      },
+      "source": "\nfn main() {\n    let values = bridge::run();\n    println!(\"{}\", values.iter().map(i64::to_string).collect::<Vec<_>>().join(\",\"));\n}\n",
+      "source_sha256": "d4e6ac190443ff6e0157affd7ad8ce8622ec9df9aae6655e448a53733e7d49c1",
+      "stdout": "0,0,7,0,0,7,1,2,7,0,0,7,1,2,7\n"
+    },
+    "transitive_warm_edited_with_v1": {
+      "bridge": {
+        "bytes": 29024,
+        "sha256": "8995463ee5a097d4048d7707c2d2cea0085318ac7a87496a54666ee7c4ef00d8"
+      },
+      "compiled": null,
+      "errors": [
+        {
+          "code": "E0460",
+          "message": "found possibly newer version of crate `llmlang_native` which `bridge` depends on"
+        },
+        {
+          "code": null,
+          "message": "aborting due to 1 previous error"
+        }
+      ],
+      "exit": 1,
+      "provider": {
+        "bytes": 500422,
+        "sha256": "3fc80c1d4131599b4ffd36f66aa02728b0d4ed7f62d401090b25becd350ae40f"
+      },
+      "source": "\nfn main() {\n    let values = bridge::run();\n    println!(\"{}\", values.iter().map(i64::to_string).collect::<Vec<_>>().join(\",\"));\n}\n",
+      "source_sha256": "d4e6ac190443ff6e0157affd7ad8ce8622ec9df9aae6655e448a53733e7d49c1"
+    },
+    "transitive_warm_edited_with_warm_edited": {
+      "bridge": {
+        "bytes": 29024,
+        "sha256": "8995463ee5a097d4048d7707c2d2cea0085318ac7a87496a54666ee7c4ef00d8"
+      },
+      "compiled": {
+        "bytes": 3980632,
+        "sha256": "3bd1fd197c9d6282a3e3ab319287b5ddf4cead692516a805909e1490013627f9"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 502214,
+        "sha256": "e3b39c72a6b512edc5b37bace488a63abf7aacc732e50045a6bd439d52827051"
+      },
+      "source": "\nfn main() {\n    let values = bridge::run();\n    println!(\"{}\", values.iter().map(i64::to_string).collect::<Vec<_>>().join(\",\"));\n}\n",
+      "source_sha256": "d4e6ac190443ff6e0157affd7ad8ce8622ec9df9aae6655e448a53733e7d49c1",
+      "stdout": "0,0,7,0,0,7,1,2,7,0,0,7,1,2,7\n"
+    },
+    "type_fresh_edited": {
+      "compiled": {
+        "bytes": 4145,
+        "sha256": "3480b279e73ac324afbe28de6dc10b16f214d6a00fe40ddfd1cce7e5ad9ef9cc"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 500422,
+        "sha256": "2f0ddd49567b180b4ffa5dc859c93140cc22fcb0b87a52c7816f7caf0426b68f"
+      },
+      "source": "use llmlang_native::{llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc as make, llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767 as update};\n\nfn exercise<T, Make, Update, Observe>(make: Make, update: Update, observe: Observe) -> [i64; 15]\nwhere\n    Make: Fn() -> T,\n    Update: Fn(&mut T),\n    Observe: Fn(&T) -> [i64; 3],\n{\n    let (mut a, mut b) = (make(), make());\n    let a0 = observe(&a);\n    let b0 = observe(&b);\n    update(&mut a);\n    let a1 = observe(&a);\n    let b1 = observe(&b);\n    update(&mut b);\n    let b2 = observe(&b);\n    [a0, b0, a1, b1, b2].concat().try_into().unwrap()\n}\n\npub fn run() -> [i64; 15] {\n    exercise(make, update, |owner| [owner.left.base.lower, owner.left.base.upper, owner.reserve])\n}\n",
+      "source_sha256": "41598cf3953dfff6a09a7f2dbd5777bcd0cc9a22a57019e5384085af84ab008d"
+    },
+    "type_v1_symbols_v1_archive": {
+      "compiled": {
+        "bytes": 4144,
+        "sha256": "10d4450c2e365568e9238f1dc718bf24aeee0aa38cac38349e54db425769ef70"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 500422,
+        "sha256": "3fc80c1d4131599b4ffd36f66aa02728b0d4ed7f62d401090b25becd350ae40f"
+      },
+      "source": "use llmlang_native::{llmlang_source_d81b2ab273dc6f95f8b1e4f1f1d570ccba8f877bbcafbcc8ce4f6a200f961f65 as make, llmlang_source_4b2dee6b7c6374ed8bcb85258e6a0adccd59fe7c861d03f26503a9903258baac as update};\n\nfn exercise<T, Make, Update, Observe>(make: Make, update: Update, observe: Observe) -> [i64; 15]\nwhere\n    Make: Fn() -> T,\n    Update: Fn(&mut T),\n    Observe: Fn(&T) -> [i64; 3],\n{\n    let (mut a, mut b) = (make(), make());\n    let a0 = observe(&a);\n    let b0 = observe(&b);\n    update(&mut a);\n    let a1 = observe(&a);\n    let b1 = observe(&b);\n    update(&mut b);\n    let b2 = observe(&b);\n    [a0, b0, a1, b1, b2].concat().try_into().unwrap()\n}\n\npub fn run() -> [i64; 15] {\n    exercise(make, update, |owner| [owner.left.base.lower, owner.left.base.upper, owner.reserve])\n}\n",
+      "source_sha256": "f1bff59267b982c29f849a607b847351feb4a3520f08a9b418b205b09f4d14bd"
+    },
+    "type_v2_symbols_v1_archive": {
+      "compiled": null,
+      "errors": [
+        {
+          "code": "E0432",
+          "message": "unresolved imports `llmlang_native::llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc`, `llmlang_native::llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767`"
+        },
+        {
+          "code": null,
+          "message": "aborting due to 1 previous error"
+        }
+      ],
+      "exit": 1,
+      "provider": {
+        "bytes": 500422,
+        "sha256": "3fc80c1d4131599b4ffd36f66aa02728b0d4ed7f62d401090b25becd350ae40f"
+      },
+      "source": "use llmlang_native::{llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc as make, llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767 as update};\n\nfn exercise<T, Make, Update, Observe>(make: Make, update: Update, observe: Observe) -> [i64; 15]\nwhere\n    Make: Fn() -> T,\n    Update: Fn(&mut T),\n    Observe: Fn(&T) -> [i64; 3],\n{\n    let (mut a, mut b) = (make(), make());\n    let a0 = observe(&a);\n    let b0 = observe(&b);\n    update(&mut a);\n    let a1 = observe(&a);\n    let b1 = observe(&b);\n    update(&mut b);\n    let b2 = observe(&b);\n    [a0, b0, a1, b1, b2].concat().try_into().unwrap()\n}\n\npub fn run() -> [i64; 15] {\n    exercise(make, update, |owner| [owner.left.base.lower, owner.left.base.upper, owner.reserve])\n}\n",
+      "source_sha256": "41598cf3953dfff6a09a7f2dbd5777bcd0cc9a22a57019e5384085af84ab008d"
+    },
+    "type_warm_edited": {
+      "compiled": {
+        "bytes": 4145,
+        "sha256": "3480b279e73ac324afbe28de6dc10b16f214d6a00fe40ddfd1cce7e5ad9ef9cc"
+      },
+      "errors": [],
+      "exit": 0,
+      "provider": {
+        "bytes": 502214,
+        "sha256": "e3b39c72a6b512edc5b37bace488a63abf7aacc732e50045a6bd439d52827051"
+      },
+      "source": "use llmlang_native::{llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc as make, llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767 as update};\n\nfn exercise<T, Make, Update, Observe>(make: Make, update: Update, observe: Observe) -> [i64; 15]\nwhere\n    Make: Fn() -> T,\n    Update: Fn(&mut T),\n    Observe: Fn(&T) -> [i64; 3],\n{\n    let (mut a, mut b) = (make(), make());\n    let a0 = observe(&a);\n    let b0 = observe(&b);\n    update(&mut a);\n    let a1 = observe(&a);\n    let b1 = observe(&b);\n    update(&mut b);\n    let b2 = observe(&b);\n    [a0, b0, a1, b1, b2].concat().try_into().unwrap()\n}\n\npub fn run() -> [i64; 15] {\n    exercise(make, update, |owner| [owner.left.base.lower, owner.left.base.upper, owner.reserve])\n}\n",
+      "source_sha256": "41598cf3953dfff6a09a7f2dbd5777bcd0cc9a22a57019e5384085af84ab008d"
+    }
+  },
+  "compiler": {
+    "bytes": 643384,
+    "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "version": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7\n"
+  },
+  "experiment": "ORDINARY-RUSTC-METADATA-CONSUMER-01",
+  "exports": {
+    "fresh_edited": {
+      "state_migrate_consumer.make": "llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc",
+      "state_migrate_consumer.update": "llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767"
+    },
+    "warm_base": {
+      "state_migrate_consumer.make": "llmlang_source_d81b2ab273dc6f95f8b1e4f1f1d570ccba8f877bbcafbcc8ce4f6a200f961f65",
+      "state_migrate_consumer.update": "llmlang_source_4b2dee6b7c6374ed8bcb85258e6a0adccd59fe7c861d03f26503a9903258baac"
+    },
+    "warm_edited": {
+      "state_migrate_consumer.make": "llmlang_source_ac3b9d0dfcea2360671571ed253fb6b7d780a29d959c6fd32dcecf7dff7ededc",
+      "state_migrate_consumer.update": "llmlang_source_c2e734f025ca56522bad41b7ea1d38a6f819226e4d5ddbe2e615a6fc77bad767"
+    }
+  },
+  "headers": {
+    "fresh_edited": {
+      "bytes": 407599,
+      "crate": "llmlang_native",
+      "crate_hash": "dce8720a984d12fdebb2ac0faa908989",
+      "format": 9,
+      "root_fields_uninterpreted": true,
+      "root_offset": 407146,
+      "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+      "sha256": "24bf7e091c0f3dc6e848ed722248e6a954822fce39107f4fe587e645b079d92e",
+      "tuple": "x86_64-unknown-linux-gnu"
+    },
+    "warm_base": {
+      "bytes": 407597,
+      "crate": "llmlang_native",
+      "crate_hash": "4365dd2b7c31b7e79b155d8bf389816e",
+      "format": 9,
+      "root_fields_uninterpreted": true,
+      "root_offset": 407144,
+      "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+      "sha256": "2e6f3adecf91e832233524cae9ffdb4a8251105eb16b361ba3504efc23b4d9b0",
+      "tuple": "x86_64-unknown-linux-gnu"
+    },
+    "warm_edited": {
+      "bytes": 409391,
+      "crate": "llmlang_native",
+      "crate_hash": "dce8720a984d12fdebb2ac0faa908989",
+      "format": 9,
+      "root_fields_uninterpreted": true,
+      "root_offset": 408937,
+      "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+      "sha256": "2fb94372115578e4f28804406086bcbedaaf90add6eb395d5e62d42a4dee4b61",
+      "tuple": "x86_64-unknown-linux-gnu"
+    }
+  },
+  "prior_ledger_sha256": "89ca4327f60477934bc48980287cd4414bfa64f9c2ede333ab3e30eda0dd5a6d",
+  "routes": {
+    "fresh_edited": {
+      "bytes": 500422,
+      "sha256": "2f0ddd49567b180b4ffa5dc859c93140cc22fcb0b87a52c7816f7caf0426b68f"
+    },
+    "warm_base": {
+      "bytes": 500422,
+      "sha256": "3fc80c1d4131599b4ffd36f66aa02728b0d4ed7f62d401090b25becd350ae40f"
+    },
+    "warm_edited": {
+      "bytes": 502214,
+      "sha256": "e3b39c72a6b512edc5b37bace488a63abf7aacc732e50045a6bd439d52827051"
+    }
+  },
+  "snapshots": {
+    "1": {
+      "consumer_snapshot": {
+        "prior": "79ab362962fb49c52110720dc4d9c0995f7b4c62b8f84327f25a2d00774561e8",
+        "replay": "0b3eae420c1471070990ad6a68feb3e141ae4c84a2d3c714aa7b65dad081d634"
+      },
+      "provider_snapshot": {
+        "prior": "d4c68e5a2b55ca5ccf9af4e609ddef409c6fd35cb8c7b025282fc1226737401f",
+        "replay": "55bee30ab40633dc9394bfbe453f7f80bfa22425cece3928156d2a11f1789991"
+      }
+    },
+    "2": {
+      "consumer_snapshot": {
+        "prior": "b6d98f83ad533f6492776893e70ca58b992d3d9cb1ea040718b67e19da51b901",
+        "replay": "4622fa3db06bbaefc52517e8d23952801356f49861d73bc240c56b8e92c86aac"
+      },
+      "provider_snapshot": {
+        "prior": "21c6fa9866b2df5b1d535aebf1dad0e078a1736aa92aede0b9bae6d51769498e",
+        "replay": "36754494b049f880988700fffb039008235a3657cbb65e33014f80a7d05bc2c5"
+      }
+    }
+  },
+  "source_baseline": "489f4f227125481d5ae194185a82c8ef04a6b109"
+}

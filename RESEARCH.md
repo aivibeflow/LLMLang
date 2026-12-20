@@ -3791,6 +3791,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 GitHub Actions artifact citation provenance](research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md)
   - [RT-00 exact bytes of cited GitHub Actions archives](research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md)
   - [RT-00 language-design evidence in the residual adjacency queue](research/research-management/RT-00/RT-00-LANGUAGE-ADJACENCY.md)
+  - [RT-00 execution and assurance scope in the bilingual concept](research/research-management/RT-00/RT-00-BILINGUAL-EXECUTION-ASSURANCE.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3970,10 +3971,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [F32 verification reuse across two real same-version solver artifacts](research/formal-verification/RT-33/RT-33-F32-VERIFIER-ARTIFACT-REUSE.md)
   - [Linked ELF identity of the POB-025 guarded-index library](research/formal-verification/RT-33/RT-33-POB025-CDYLIB-IDENTITY.md)
   - [RT-33 — Ordinary byte-sequence proof reuse under a provider rebind](research/formal-verification/RT-33/RT-33-SEQUENCE-PIN-REUSE.md)
-- **review-scenarios-provenance** (partial) — Measure how scenarios and provenance affect the review of controlled prose.
+- **review-scenarios-provenance** (completed) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
+  - [RT-02 matched review with scenarios and provenance](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-FACTORIAL.md)
 - **parsed-resource-profiles** (completed) — Compare profiles A–D on the same parsed resource program and delivery orders.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
 - **source-paths-and-cleanup** (partial) — Preserve satisfiable, infeasible and unresolved paths across mutation, revision changes and resource exhaustion before extending the expression fragment.
@@ -4032,6 +4034,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-07 — Provenance of the pinned Logos verdict's native axioms](research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md)
   - [Equal proof bytes at distinct nested construction sites](research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md)
   - [RT-07 — Maintained certificate profiles and ordinary first-event evidence](research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md)
+  - [RT-07 mixed Boolean and numeric state premises in Alethe evidence](research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
@@ -4102,6 +4105,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Six-transition countdown traces through the ordinary Toolchain](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-023-BOUNDED-COUNTDOWN-TRACE.md)
   - [Exact joint distribution and success mass for POB-039](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-FINITE-JOINT-DISTRIBUTION.md)
   - [RT-33 — Phase timing with solver-issued certificates](research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md)
+  - [RT-33 paired state composition and verification phases](research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
@@ -4176,6 +4180,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 — Invalidation of a C consumer of an emitted Toolchain header](research/toolchain-and-collaboration/RT-11/RT-11-GENERATED-HEADER-INVALIDATION.md)
   - [RT-11 — Native build verification after a consumed state-contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md)
   - [Ordinary incremental rustc after a consumed state-contract edit](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md)
+  - [Downstream Rust consumers of unequal incremental archives](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4273,6 +4278,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 shared-slot atomic handoff on RV64GC Linux](research/compiler-and-translation/RT-13/RT-13-RV64GC-SHARED-SLOT.md)
   - [RT-13 cooperative cancellation and fallible cleanup on native and hosted Wasm](research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md)
   - [RT-13 — Floating-point environment scope across hosted Linux targets](research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md)
+  - [Positioned I/O across two independent descriptors](research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
@@ -4491,6 +4497,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-19 — Paired native timings for JSON and SQLite workspace recovery](research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md)
   - [RT-19 — Recover an authorized edit after a lost response](research/toolchain-and-collaboration/RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md)
   - [RT-19 tracked package synchronization cost](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-PACKAGE-SYNC-COST.md)
+  - [Git-tracked package import across a persistent Toolchain restart](research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)
@@ -4530,6 +4537,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Compatibility audit for exact publication across four source profiles](research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md)
   - [Typed caller, verification and publication compatibility across four candidate profiles](research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md)
   - [Owned-state and handled-effect compatibility for checked rollback](research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md)
+  - [Compatible evidence joins across matched backend modes](research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md)
 - **synthesis-specification-space** (partial) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)

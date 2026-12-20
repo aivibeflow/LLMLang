@@ -68,7 +68,8 @@
         "r5": "research/toolchain-and-collaboration/RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md",
         "r6": "research/toolchain-and-collaboration/RT-11/RT-11-GENERATED-HEADER-INVALIDATION.md",
         "r7": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md",
-        "r8": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md"
+        "r8": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md",
+        "r9": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md"
       },
       "criteria": [
         {
@@ -90,7 +91,8 @@
             "r5",
             "r6",
             "r7",
-            "r8"
+            "r8",
+            "r9"
           ]
         }
       ]
