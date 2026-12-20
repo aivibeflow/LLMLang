@@ -696,6 +696,9 @@ fn check_semantic_record(
                 if canonical_ast::direct_call::comparison_remainder(&function.canonical_body) {
                     return Err(invalid("functions: U8 and USize remainders are comparison-only"));
                 }
+                if canonical_ast::direct_call::comparison_positive_stride(&function.canonical_body) {
+                    return Err(invalid("functions: positive-stride measures are comparison-only"));
+                }
                 let specialized = canonical_ast::package_call::contains_specialization(&function.canonical_body);
                 let prefix_rewrite = specialized && manifest.language_version == CALLABLE_EFFECTS_LANGUAGE_VERSION
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")

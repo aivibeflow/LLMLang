@@ -462,6 +462,18 @@ pub(crate) fn comparison_remainder(value: &Value) -> bool {
     }
 }
 
+/// Detect archived stride measures, which carry no published proof policy.
+pub(crate) fn comparison_positive_stride(value: &Value) -> bool {
+    match value {
+        Value::Object(fields) => {
+            (value["kind"] == "while" && value["measure"]["direction"] == "comparison_positive_stride")
+                || fields.values().any(comparison_positive_stride)
+        }
+        Value::Array(items) => items.iter().any(comparison_positive_stride),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -805,6 +817,39 @@ mod tests {
             assert!(body_hash(&changed).is_err());
         }
         check_blocked(body);
+    }
+
+    #[test]
+    fn positive_stride_is_valid_for_comparison_only() {
+        let binding = |id| json!({"kind": "binding", "id": id});
+        let literal = |value| json!({"kind": "integer", "ty": "usize", "value": value});
+        let ast = json!({"encoding_version": 1, "body": {
+            "parameters": ["usize"], "result": "usize", "statements": [
+                {"kind": "let", "id": 1, "ty": "usize", "initializer": literal("4")},
+                {"kind": "while", "measure": {"counter": 1, "bound": binding(0),
+                                                "direction": "comparison_positive_stride"},
+                 "condition": {"kind": "compare", "operator": "less", "left": binding(1), "right": binding(0)},
+                 "body": [{"kind": "assign", "place": {"kind": "local", "id": 1},
+                           "value": {"kind": "checked_arithmetic", "operator": "add",
+                                     "left": binding(1), "right": literal("5")}}]},
+                {"kind": "return", "value": binding(1)},
+            ],
+        }});
+        let function = SemanticFunction::new(
+            &"ab".repeat(32), ast, &"cd".repeat(32), "", "",
+        ).unwrap();
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        for published in [false, true] {
+            let error = crate::check_semantic_record(
+                crate::WireProfile::Unified, &manifest, "functions", &function.impl_hash,
+                &serde_json::to_value(&function).unwrap(), published,
+            ).unwrap_err();
+            assert!(error.to_string().contains("positive-stride measures are comparison-only"), "{error}");
+        }
     }
 
     #[test]

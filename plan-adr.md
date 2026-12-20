@@ -2967,9 +2967,24 @@ shared range `0..3` to the existing provider. The fixture compares
 its AST with an explicit local and rejects mutable, non-byte and
 wrong-provider variants. The archived five-byte inline form
 keeps its existing AST.
-The full renderer now reaches counted-loop measure validation.
-Its inventory row remains open, with 600 complete comparisons
-out of 684 executable bodies overall.
+The frame arithmetic independently checks the outer cursor
+invariant `offset = 4 + 5 * index` under a validated record count.
+Initialization, the checked update and the final hexadecimal
+indices are separate Z3 queries. A unit-step mutation produces a
+counterexample to the cursor relation. These are conditional
+arithmetic results and do not admit the renderer under its empty
+contract.
+For comparison, the outer `offset < length` loop derives a separate
+positive-stride measure and retains the checked `offset += 5`
+and `index += 1` assignments. The measure requires a strict
+counter comparison, an invariant bound, exactly one top-level
+positive literal stride, and no continuing path that bypasses
+the update. The inner byte loop retains its unit-step measure.
+Unified publication refuses the comparison stride.
+The complete archived source projection now records candidate
+BodyHash `719388ae866ca3ad6b6f1762fa4d3eb865b6c4d0b87b4a3bbeac0b1bc9d77953`.
+The inventory still requires the independently derived full
+historical comparison, so U018 remains 600 out of 684 matches.
 
 ```sh
 cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib \

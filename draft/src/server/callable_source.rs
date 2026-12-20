@@ -306,6 +306,14 @@ fn project_body_with_syntax(
     if let Some(error) = lower.error {
         return Err(error);
     }
+    if bootstrap_comparison && !package.is_unified_profile()
+        && llmlang_spg::function_signature_text(&signature.typed).is_ok_and(|text| {
+            text == "(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec"
+        })
+    {
+        return canonical::ScalarBody::normalize_with_comparison_strides(&parameters, result, &statements, kind)
+            .map_err(validation);
+    }
     canonical::ScalarBody::normalize_with_callable_kind(&parameters, result, &statements, kind)
         .map_err(validation)
 }
@@ -4473,6 +4481,34 @@ mod tests {
             source.replacen("&b\"", "&mut b\"", 1),
         ] {
             assert_ne!(source, wrong);
+            assert!(project(&wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn archived_renderer_keeps_record_stride_and_inner_unit_measure() {
+        let package = llmlang_spg::load(
+            &std::path::Path::new(crate::native_projection::PACKAGES).join("bootstrap_rust_compiller"),
+            llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
+            llmlang_spg::LoadOptions::default(),
+        ).unwrap();
+        let row = &package.tables["functions"][canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER];
+        let declaration = package.function_signature(row).unwrap();
+        let imports = crate::bootstrap_calls::byte_vectors(&package).unwrap();
+        let source = row["canonical_body"].as_str().unwrap();
+        let project = |text: &str| project_with_imports(&package, declaration.clone(), text, &imports);
+        let projected = project(source).unwrap();
+        let encoded = serde_json::to_string(&projected).unwrap();
+        assert_eq!(encoded.matches("\"direction\":\"comparison_positive_stride\"").count(), 1);
+        assert_eq!(encoded.matches("\"direction\":\"increment_to_bound\"").count(), 1);
+        for wrong in [
+            source.replace("offset += 5", "offset += 0"),
+            source.replace("offset += 5", "offset += index"),
+            source.replace("offset += 5;", "offset += 5; offset += 5;"),
+            source.replace("offset += 5;", "continue; offset += 5;"),
+            source.replace("while offset < length", "while offset <= length"),
+        ] {
+            assert_ne!(wrong, source);
             assert!(project(&wrong).is_err(), "{wrong}");
         }
     }

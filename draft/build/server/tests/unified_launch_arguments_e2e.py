@@ -387,6 +387,8 @@ def check_renderer_call_bounds(rows):
     assert "hex[length/256]" in renderer and "(firstasUsize)*256+(secondasUsize)" in renderer
     assert "input[2]" in renderer and "input[3]" in renderer
     assert "whilebyte_offset<=4{letbyte=input[offset+byte_offset]" in renderer
+    assert "letmutoffset:Usize=4;letmutindex:Usize=0;" in renderer
+    assert "whileoffset<length{" in renderer and "letlast=index-1;" in renderer
     assert "offset+=5;index+=1;" in renderer
     assert rows[RENDERER]["providedContractHash"] == EMPTY_CONTRACT
 
@@ -406,18 +408,31 @@ def check_renderer_call_bounds(rows):
     prelude = """
 (declare-const count Int)
 (declare-const index Int)
+(declare-const cursor Int)
 (declare-const slot Int)
 (declare-const first Int)
 (declare-const second Int)
 (define-fun length () Int (+ 4 (* 5 count)))
 (define-fun offset () Int (+ 4 (* 5 index)))
 (define-fun capacity () Int (+ (* 256 first) second))
+(define-fun invariant () Bool
+  (and (<= 1 count 256) (<= 0 index count) (= cursor offset)))
 """
     cases = (
         ("renderer-header-after-validator", "(<= 1 count 256)", "(< 3 length)", "unsat"),
         ("renderer-record-and-constant-after-validator",
          "(and (<= 1 count 256) (<= 0 index) (< index count) (<= 1 slot 4))",
          "(and (<= 4 offset) (< (+ offset slot) length) (<= (+ offset 5) length))", "unsat"),
+        ("renderer-stride-initializes", "(and (<= 1 count 256) (= index 0) (= cursor 4))",
+         "invariant", "unsat"),
+        ("renderer-stride-preserves-cursor-and-index", "(and invariant (< cursor length))",
+         "(and (= (+ cursor 5) (+ 4 (* 5 (+ index 1)))) (<= 1 (+ index 1) count) "
+         "(< (- length (+ cursor 5)) (- length cursor)) (<= 0 (+ cursor 5) 1284))", "unsat"),
+        ("renderer-final-digits-after-loop", "(and invariant (>= cursor length))",
+         "(and (= index count) (<= 0 (- index 1) 255) (<= 0 (div (- index 1) 16) 15) "
+         "(<= 0 (mod (- index 1) 16) 15))", "unsat"),
+        ("renderer-unit-stride-breaks-correspondence", "(and invariant (< cursor length))",
+         "(= (+ cursor 1) (+ 4 (* 5 (+ index 1))))", "sat"),
         ("renderer-digits-after-wide-capacity-guard", "(<= 1 capacity 1285)",
          "(<= 0 (div capacity 256) 15)", "unsat"),
         ("renderer-digits-without-wide-capacity-guard", "(and (= first 16) (= second 0))",

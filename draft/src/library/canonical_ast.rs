@@ -2194,7 +2194,7 @@ pub struct LoopMeasure {
 /// lower. For the latter, counter and bound identify those two endpoints.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum LoopDirection { IncrementToBound, ShrinkMidpointInterval, ConsumeByteWindow }
+pub enum LoopDirection { IncrementToBound, ShrinkMidpointInterval, ConsumeByteWindow, ComparisonPositiveStride }
 
 /// Inclusive endpoints of one byte interval. The pattern retains its
 /// alternatives in authored order.
@@ -2729,6 +2729,7 @@ pub(crate) const TEMPORARY_ID_BASE: u32 = 1 << 31;
 struct BindingIds {
     user: u32,
     temporary: u32,
+    comparison_strides: bool,
     // Validation only. IDs are never reused. A vector read also needs
     // the binding to be active and typed as an owned byte vector.
     cloned_vectors: BTreeSet<u32>,
@@ -3398,8 +3399,12 @@ fn normalize_statement(
             }
             let condition = normalize_expr(condition, scopes, next, &mut hoisted)?;
             let body = normalize_block(body, scopes, next)?;
+            let measure = loop_measure(&condition, &body).or_else(|error| {
+                next.comparison_strides.then(|| comparison_stride_measure(&condition, &body))
+                    .flatten().ok_or(error)
+            })?;
             Statement::While {
-                measure: loop_measure(&condition, &body)?,
+                measure,
                 condition,
                 body,
             }
@@ -3578,6 +3583,29 @@ fn loop_measure(condition: &Expression, body: &[Statement]) -> Result<LoopMeasur
         ));
     }
     Ok(LoopMeasure { counter: *counter, bound: bound.clone(), direction: LoopDirection::IncrementToBound })
+}
+
+/// Check the archived positive-stride shape without changing the unit-step rule.
+fn comparison_stride_measure(condition: &Expression, body: &[Statement]) -> Option<LoopMeasure> {
+    let Expression::Compare { operator: Comparison::Less, left, right } = condition else { return None; };
+    let (Expression::Binding { id: counter }, Expression::Binding { id: bound }) = (left.as_ref(), right.as_ref())
+    else { return None; };
+    if counter == bound || local_assign_count(body, *counter) != 1 || local_assign_count(body, *bound) != 0
+        || loop_body_reaches(body, |statement| matches!(statement, Statement::Continue))
+    {
+        return None;
+    }
+    let advances = body.iter().any(|statement| {
+        let Statement::Assign { place: Place::Local { id }, value: Expression::CheckedArithmetic {
+            operator: CheckedArithmetic::Add, left, right,
+        } } = statement else { return false; };
+        id == counter && matches!(left.as_ref(), Expression::Binding { id } if id == counter)
+            && matches!(right.as_ref(), Expression::Integer { ty: ScalarType::Usize, value }
+                if value.parse::<u64>().is_ok_and(|stride| stride > 1))
+    });
+    advances.then(|| LoopMeasure {
+        counter: *counter, bound: *right.clone(), direction: LoopDirection::ComparisonPositiveStride,
+    })
 }
 
 fn midpoint_interval(condition: &Expression, body: &[Statement]) -> Option<LoopMeasure> {
@@ -7260,7 +7288,11 @@ fn validate_block(
                 // and must match the stored measure exactly: the counter,
                 // the bound and the direction are identity fields the wire
                 // cannot disconnect from the shape they commit to.
-                if !(measure.direction == LoopDirection::ConsumeByteWindow
+                if measure.direction == LoopDirection::ComparisonPositiveStride {
+                    if comparison_stride_measure(condition, body).as_ref() != Some(measure) {
+                        return Err(invalid("comparison stride measure does not match its condition and body"));
+                    }
+                } else if !(measure.direction == LoopDirection::ConsumeByteWindow
                     && (next.checked_source_rewrite || next.checked_link_validator))
                     && &loop_measure(condition, body)? != measure
                 {
@@ -7452,10 +7484,30 @@ impl ScalarBody {
         statements: &[AuthoredStatement],
         callable_kind: ScalarCallableKind,
     ) -> Result<Self> {
+        Self::normalize_with_loop_rules(parameters, result, statements, callable_kind, false)
+    }
+
+    /// Normalize a historical comparison with structurally checked positive strides.
+    pub fn normalize_with_comparison_strides(
+        parameters: &[(String, BodyType)],
+        result: BodyType,
+        statements: &[AuthoredStatement],
+        callable_kind: ScalarCallableKind,
+    ) -> Result<Self> {
+        Self::normalize_with_loop_rules(parameters, result, statements, callable_kind, true)
+    }
+
+    fn normalize_with_loop_rules(
+        parameters: &[(String, BodyType)],
+        result: BodyType,
+        statements: &[AuthoredStatement],
+        callable_kind: ScalarCallableKind,
+        comparison_strides: bool,
+    ) -> Result<Self> {
         // Value-position if and match forms hoist statements; the order
         // rule is checked before any hoisting happens.
         check_value_forms(statements)?;
-        let mut next = BindingIds::default();
+        let mut next = BindingIds { comparison_strides, ..BindingIds::default() };
         let mut names = BTreeMap::new();
         for (name, _) in parameters {
             if name.is_empty() || names.insert(name.clone(), next_id(&mut next)?).is_some() {
