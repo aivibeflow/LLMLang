@@ -598,12 +598,21 @@ impl Lower<'_> {
                                 self.byte_boolean_match(branch)
                             }
                         }
+                        Expr::Call(call) if self.bootstrap_comparison => {
+                            if let Some(read) = self.checked_frame_read(call, statements.last())? {
+                                Ok(read)
+                            } else {
+                                self.expr(&init.expr)
+                            }
+                        }
                         Expr::Cast(cast) if self.bootstrap_comparison => {
                             let previous = position.checked_sub(1).and_then(|index| source_items.get(index));
                             if let Some(length) = self.guarded_frame_length(cast, previous)? {
                                 Ok(length)
                             } else if let Some(offset) = self.bootstrap_guarded_offset(cast, previous)? {
                                 Ok(offset)
+                            } else if let Some(opcode) = self.guarded_frame_opcode(cast, &statements)? {
+                                Ok(opcode)
                             } else {
                                 self.expr(&init.expr)
                             }
@@ -5201,10 +5210,12 @@ mod tests {
             Statement::Return { value: Expression::Bool { value: true } },
         ] if matches!(left.as_ref(), Expression::DirectCall { reference, .. }
             if reference.impl_hash == ACTIVE_BOOTSTRAP_FRAME_LAYOUT && reference.required_contract_hash == plain)));
-        let read_line = active.lines().position(|line| line.contains("let selected = call("))
-            .unwrap() + 1;
         let refusal = project_validator(&active).unwrap_err();
-        assert!(refusal.message.starts_with(&format!("callable body line {read_line},")), "{refusal:?}");
+        let opcode_line = active.lines().position(|line| line.contains("let opcode = selected as U8"))
+            .unwrap() + 1;
+        let refusal_line = refusal.message.strip_prefix("callable body line ")
+            .and_then(|location| location.split_once(',')).and_then(|(line, _)| line.parse::<usize>().ok());
+        assert!(refusal_line.is_some_and(|line| line > opcode_line), "{refusal:?}");
 
         use crate::scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls};
         use std::cell::Cell;
@@ -5255,6 +5266,47 @@ mod tests {
         ] {
             assert_ne!(offset, wrong);
             assert!(project_offset(&wrong).is_err(), "{wrong}");
+        }
+
+        let (_, read) = active.split_once("        let offset = ").unwrap();
+        let (read, _) = read.split_once("        let first = ").unwrap();
+        let read = format!("{{ let offset = {read} opcode == b'c' }}");
+        let read_context = signature(&json!({
+            "parameters": [{"name": "input", "type": "ByteSlice"}, {"name": "index", "type": "USize"}],
+            "result": "Bool",
+        }));
+        let project_read = |source: &str| project_named_byte_body(
+            &package, read_context.clone(), &syn::parse_str(source).unwrap(),
+        );
+        let projected = project_read(&read).unwrap();
+        assert_eq!(project_read(&render_for_text_round_trip(&read)).unwrap(), projected);
+        assert!(matches!(projected.statements.as_slice(), [Statement::Match { .. }, Statement::Let { id: offset, .. },
+            Statement::Let { id: signed, initializer: Expression::DirectCall { reference, arguments, .. }, .. }, Statement::If { .. },
+            Statement::Let { initializer: Expression::IntegerConversion {
+                source: ScalarType::I32, target: ScalarType::U8, mode: canonical::ConversionMode::Proof, operand,
+            }, .. }, Statement::Return { .. },
+        ] if reference.impl_hash == ACTIVE_BOOTSTRAP_SIGNED_READ && reference.required_contract_hash == plain
+            && matches!(arguments.as_slice(), [Expression::Binding { id: 0 }, Expression::IntegerConversion {
+                source: ScalarType::Usize, target: ScalarType::I32, mode: canonical::ConversionMode::Proof, operand: read_offset,
+            }] if **read_offset == Expression::Binding { id: *offset })
+            && **operand == Expression::Binding { id: *signed }));
+        let envelope = serde_json::to_value(canonical::AstEnvelope { encoding_version: 1, body: projected }).unwrap();
+        let mut wrong_offset = envelope.clone();
+        wrong_offset["body"]["statements"][2]["initializer"]["arguments"][1]["operand"]["id"] = json!(1);
+        let mut wrong_guard = envelope;
+        wrong_guard["body"]["statements"][3]["condition"]["operator"] = json!("less_or_equal");
+        for wrong in [wrong_offset, wrong_guard] {
+            let refusal = llmlang_spg::semantic_identity::body_hash(&wrong).unwrap_err();
+            assert!(refusal.to_string().contains("signed byte opcode narrowing"), "{refusal}");
+        }
+        for wrong in [
+            read.replace(ACTIVE_BOOTSTRAP_SIGNED_READ, ARCHIVED_BOOTSTRAP_SIGNED_READ),
+            read.replace("offset as I32", "index as I32"),
+            read.replace("selected < 0", "selected <= 0"),
+            read.replace("if selected < 0 {\n            return false;\n        }", ""),
+        ] {
+            assert_ne!(read, wrong);
+            assert!(project_read(&wrong).is_err(), "{wrong}");
         }
         let call = shipped.lines().find(|line| line.contains(historical_layout)).unwrap();
         let guard = format!("{{ {call} return false; }} return true; }}")

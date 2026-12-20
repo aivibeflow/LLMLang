@@ -110,6 +110,80 @@ impl Lower<'_> {
         }, ty)))
     }
 
+    /// Use the same offset that the preceding checked stride widened from I32.
+    pub(super) fn checked_frame_read(
+        &mut self, call: &ExprCall, previous: Option<&canonical::AuthoredStatement>,
+    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        use canonical::{AuthoredStatement, ConversionMode};
+        let Some(Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(pin), .. })) = call.args.first() else { return Ok(None); };
+        if pin.value() != canonical::ACTIVE_BOOTSTRAP_SIGNED_READ || !self.package.is_unified_profile() {
+            return Ok(None);
+        }
+        let [implementation, contract, input, offset] = call.args.iter().collect::<Vec<_>>().try_into()
+            .map_err(|_| diagnostic(call.span(), "signed byte call requires two arguments"))?;
+        let Expr::Cast(cast) = unparenthesized(offset) else { return Ok(None); };
+        let (Expr::Path(base), syn::Type::Path(target), Expr::Path(callee)) =
+            (unparenthesized(&cast.expr), cast.ty.as_ref(), call.func.as_ref())
+        else { return Ok(None); };
+        if !cast.attrs.is_empty() || !call.attrs.is_empty() || target.qself.is_some() || !target.path.is_ident("I32")
+            || self.binding_path(callee)? != "call" || self.result != BodyType::Scalar(ScalarType::Bool)
+        {
+            return Ok(None);
+        }
+        let name = self.binding_path(base)?;
+        if !matches!(previous, Some(AuthoredStatement::Let { name: offset, initializer: AuthoredExpression::ValueMatch { scrutinee, .. }, .. })
+            if *offset == name && matches!(scrutinee.as_ref(), AuthoredExpression::DirectCall {
+                reference, signature: DirectCallSignature::Checked { .. }, ..
+            } if reference.impl_hash == canonical::ACTIVE_BOOTSTRAP_STRIDE))
+            || !self.slot(&name).is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(ScalarType::Usize))
+        {
+            return Ok(None);
+        }
+        let implementation = super::literal_hash(Some(implementation), call.span(), "byte reader implementation")?;
+        let contract = super::literal_hash(Some(contract), call.span(), "byte reader contract")?;
+        let row = self.package.tables["functions"].get(&implementation)
+            .ok_or_else(|| validation("missing exact signed byte reader"))?;
+        let declaration = self.package.function_signature(row).map_err(validation)?;
+        let narrowed = AuthoredExpression::IntegerConversion {
+            source: ScalarType::Usize, target: ScalarType::I32, mode: ConversionMode::Proof,
+            operand: Box::new(AuthoredExpression::Name(name)),
+        };
+        self.unified_signed_byte_call(call, &implementation, &contract, &[input, offset], row, &declaration, Some(narrowed))
+    }
+
+    /// Narrow the exact reader's result after its negative sentinel exits.
+    pub(super) fn guarded_frame_opcode(
+        &self, cast: &syn::ExprCast, statements: &[canonical::AuthoredStatement],
+    ) -> Result<Option<(AuthoredExpression, BodyType)>> {
+        use canonical::{AuthoredStatement as S, Comparison, ConversionMode};
+        use ScalarType::{I32, U8};
+        let (Expr::Path(source), syn::Type::Path(target)) = (unparenthesized(&cast.expr), cast.ty.as_ref())
+        else { return Ok(None); };
+        if !cast.attrs.is_empty() || target.qself.is_some() || !target.path.is_ident("U8") {
+            return Ok(None);
+        }
+        let [.., S::Let { name: selected, initializer: AuthoredExpression::DirectCall { reference, arguments, .. }, .. },
+            S::If { condition: AuthoredExpression::Compare { operator: Comparison::Less, left, right }, then_branch, else_branch }]
+            = statements else { return Ok(None); };
+        let name = self.binding_path(source)?;
+        if *selected != name || reference.impl_hash != canonical::ACTIVE_BOOTSTRAP_SIGNED_READ
+            || reference.required_contract_hash != canonical::BOOTSTRAP_LENGTH_CONTRACT
+            || !matches!(arguments.as_slice(), [_, AuthoredExpression::IntegerConversion {
+                source: ScalarType::Usize, target: I32, mode: ConversionMode::Proof, ..
+            }])
+            || !matches!(left.as_ref(), AuthoredExpression::Name(tested) if *tested == name)
+            || !matches!(right.as_ref(), AuthoredExpression::Integer { ty: I32, value } if value == "0")
+            || !matches!(then_branch.as_slice(), [S::Return(AuthoredExpression::Bool(false))])
+            || !else_branch.is_empty()
+            || !self.slot(&name).is_some_and(|slot| !slot.mutable && slot.ty == BodyType::Scalar(I32))
+        {
+            return Ok(None);
+        }
+        Ok(Some((AuthoredExpression::IntegerConversion {
+            source: I32, target: U8, mode: ConversionMode::Proof, operand: Box::new(AuthoredExpression::Name(name)),
+        }, BodyType::Scalar(U8))))
+    }
+
     /// Observe both archived capacity calls before testing their joined flags.
     pub(super) fn checked_capacity_pair(&mut self, branch: &syn::ExprMatch) -> Result<Option<canonical::AuthoredStatement>> {
         use canonical::{AuthoredValueArm, AuthoredPattern, AuthoredStatement as S, Comparison, ScalarCallSignature};
@@ -463,7 +537,7 @@ impl Lower<'_> {
             .ok_or_else(|| validation("missing direct callee row"))?;
         let declaration = self.package.function_signature(row).map_err(validation)?;
         if self.package.is_unified_profile() {
-            return self.unified_signed_byte_call(call, implementation, required, operands, row, &declaration);
+            return self.unified_signed_byte_call(call, implementation, required, operands, row, &declaration, None);
         }
         if declaration.callable_kind() != llmlang_spg::CallableKind::Synchronous
             || declaration.typed.get("safety").is_some()
@@ -702,6 +776,7 @@ impl Lower<'_> {
     fn unified_signed_byte_call(
         &mut self, call: &ExprCall, implementation: &str, required: &str, operands: &[&Expr],
         row: &serde_json::Value, declaration: &llmlang_spg::FunctionSignature,
+        narrowed: Option<AuthoredExpression>,
     ) -> Result<Option<(AuthoredExpression, BodyType)>> {
         use crate::unified_source;
         let kinds = &declaration.typed["parameters"];
@@ -745,8 +820,9 @@ impl Lower<'_> {
         let name = self.binding_path(path)?;
         let shared = canonical::parse_body_type_annotation("ByteSlice").map_err(validation)?;
         let signed = BodyType::Scalar(ScalarType::I32);
-        let (offset, offset_type) = match unparenthesized(offset) {
-            Expr::Cast(cast) if cast.attrs.is_empty()
+        let (offset, offset_type) = match (narrowed, unparenthesized(offset)) {
+            (Some(narrowed), _) => (narrowed, signed.clone()),
+            (None, Expr::Cast(cast)) if cast.attrs.is_empty()
                 && implementation == canonical::ACTIVE_BOOTSTRAP_FRAME_LAYOUT
                 && matches!(cast.ty.as_ref(), syn::Type::Path(path)
                     if path.qself.is_none() && path.path.is_ident("I32")) =>
@@ -762,7 +838,7 @@ impl Lower<'_> {
                     operand: Box::new(operand),
                 }, signed.clone())
             }
-            _ => self.expr(offset)?,
+            (None, _) => self.expr(offset)?,
         };
         if !self.slot(&name).is_some_and(|slot| slot.ty == shared) || offset_type != signed {
             return Err(diagnostic(call.span(), "signed byte call requires a shared byte binding and an I32 argument"));

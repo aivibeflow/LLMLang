@@ -812,6 +812,7 @@ fn main() {{
     check_stock_capacity();
     check_stock_validator_state();
     check_stock_validator_record_calls();
+    check_stock_signed_reader();
     let bytes: Vec<u8> = (0..1285).map(|i| (i * 17) as u8).collect();
     for count in 1..=256 {{
         let end = 4 + 5 * count as usize;
@@ -826,7 +827,8 @@ fn main() {{
 """)
     print(f"Published exact layout {pins['layout']} as {pin}, BodyHash {expected}, "
           f"VersionHash {package['version_hash']}, 1029 layout, 1289 capacity, "
-          f"112 scripted order, {521 + len(opcode_cases)} validator state and 4 record-call cases per build")
+          f"112 scripted order, {521 + len(opcode_cases)} validator state, "
+          "4 record-call and 265 signed-reader cases per build")
 
 
 def validator_opcode_cases():
@@ -934,6 +936,32 @@ fn check_stock_validator_record_calls() {{
         assert_eq!(result, accepted, "{{outcome:?}}");
         assert_eq!(trace.into_inner(), complete[..invocations], "{{outcome:?}}");
     }}
+}}
+
+fn check_stock_signed_reader() {{
+    let mut bytes = [0xfe_u8; 1284];
+    for opcode in 0..=u8::MAX {{
+        bytes[4 + 5 * usize::from(opcode)] = opcode;
+    }}
+    for opcode in 0..=u8::MAX {{
+        let index = i32::from(opcode);
+        let offset = llmlang_native::{stride}(index).unwrap();
+        assert_eq!(offset, 4 + 5 * index, "record {{index}}");
+        assert_eq!(validator_value(llmlang_native::{reader}(&bytes, offset)), index,
+            "widened opcode at record {{index}}");
+    }}
+    assert_eq!(validator_value(llmlang_native::{reader}(&bytes, 1283)), 254);
+    for offset in [i32::MIN, -1, 1284, 1285, i32::MAX] {{
+        assert_eq!(validator_value(llmlang_native::{reader}(&bytes, offset)), -1,
+            "out-of-window offset {{offset}}");
+    }}
+    for offset in [-1, 0] {{
+        assert_eq!(validator_value(llmlang_native::{reader}(&[], offset)), -1);
+    }}
+    let last = llmlang_native::{stride}(255).unwrap();
+    assert_eq!(last, 1279);
+    assert_eq!(validator_value(llmlang_native::{reader}(&bytes[..1279], last)), -1,
+        "same stride offset falls outside a shorter borrowed view");
 }}
 """ + """
 fn check_stock_validator_state() {

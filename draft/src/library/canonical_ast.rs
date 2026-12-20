@@ -21,6 +21,7 @@ pub mod borrowed_iterators;
 pub mod framing_index;
 mod capacity_pair;
 mod stride_outcome;
+mod signed_opcode;
 pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
@@ -2739,6 +2740,8 @@ struct BindingIds {
     cloned_vectors: BTreeSet<u32>,
     direct_vectors: BTreeSet<u32>,
     rendered_vectors: BTreeSet<u32>,
+    signed_read_results: BTreeSet<u32>,
+    checked_opcode_narrowing: Option<u32>,
     guard_arrays: BTreeSet<u32>,
     guard_inputs: BTreeSet<u32>,
     exclusive_guard_arrays: BTreeSet<u32>,
@@ -4397,9 +4400,15 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             // operation's declaration are resolver admission obligations.
             Ok(signature.result.clone())
         }
-        Expression::IntegerConversion { source, target, operand, .. } => {
+        Expression::IntegerConversion { source, target, mode, operand } => {
             if expr_type(operand, active, next)?.scalar() != Some(*source) {
                 return Err(invalid("integer conversion source type mismatch"));
+            }
+            if (*source, *target, *mode) == (ScalarType::I32, ScalarType::U8, ConversionMode::Proof)
+                && (signed_opcode::tracked_read(operand) || matches!(operand.as_ref(), Expression::Binding { id }
+                    if next.signed_read_results.contains(id) && next.checked_opcode_narrowing != Some(*id)))
+            {
+                return Err(invalid("signed byte opcode narrowing requires its exact guarded read sequence"));
             }
             scalar(conversion_type(*source, *target)?)
         }
@@ -7026,15 +7035,32 @@ fn validate_block(
                 if *ty == BodyType::Unit {
                     return Err(invalid("the unit surface carries no value and is not admitted as a binding type"));
                 }
+                if let Expression::IntegerConversion {
+                    source: ScalarType::I32, target: ScalarType::U8, mode: ConversionMode::Proof, operand,
+                } = initializer {
+                    if let Expression::Binding { id: signed } = operand.as_ref() {
+                        if next.signed_read_results.contains(signed) && *result == BodyType::boolean()
+                            && index.checked_sub(4).is_some_and(|start| signed_opcode::check_prefix(&items[start..index], *signed))
+                        {
+                            next.checked_opcode_narrowing = Some(*signed);
+                        }
+                    }
+                }
                 let initializer_type = match initializer {
                     Expression::ByteString { length, bytes }
                         if direct_call::shared_bytes(ty) && *length == bytes.len() as u64 => ty.clone(),
                     _ => expr_type_checked(initializer, active, next, ty)?,
                 };
+                next.checked_opcode_narrowing = None;
                 if initializer_type != *ty || *id != next_id(next)? {
                     return Err(invalid("noncanonical or mistyped local binding"));
                 }
                 check_try_context(initializer, active, next, result)?;
+                if signed_opcode::tracked_read(initializer) || matches!(initializer, Expression::Binding { id }
+                    if next.signed_read_results.contains(id))
+                {
+                    next.signed_read_results.insert(*id);
+                }
                 // A validated specialized package call with a non-unit
                 // result is the U8 clone. Keep parameter and allocation
                 // reads outside this comparison.

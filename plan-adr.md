@@ -2825,9 +2825,14 @@ checked record offset. Its successful arm rejects a negative payload
 before widening that same `I32` to `USize`, and its error arm exits
 without producing an offset. The narrowing of the record index to
 `I32` relies on the successful layout and loop bounds. This guarded
-join is comparison-only. The next projection failure is the signed
-reader's offset argument. The inventory still classifies the original
-archived body with its original pins.
+join is comparison-only. The projector now also passes that same
+offset back to the exact signed reader as `I32`, preserving the shared
+byte view. A negative result exits before the opcode binding. The
+reader's successful payload is an unsigned byte widened to `I32`, so
+the following `I32` to `U8` conversion preserves the byte on the
+nonnegative path. Canonical comparison checks the adjacent stride,
+reader and guard and rejects a substituted offset or changed guard.
+The original archived body keeps its inventory classification.
 
 Cold File and SQLite O0/O3 verify the exact capacity and layout
 providers in VersionHash
@@ -2889,7 +2894,10 @@ that refers to the current record. Four further traces per build
 record one stride call followed by one signed read per successful
 record. The Rust adapter injects a second-record error, a negative
 offset, or a negative signed byte before comparing the call prefix on
-rejection. The arithmetic model and Rust
+rejection. Another 265 observations check the restored stride and
+signed reader, including all 256 byte values, the last valid byte,
+negative and out-of-window offsets, empty input, and the same stride
+offset presented to a shorter view. The arithmetic model and Rust
 witness are independent of the unified projector and its admission
 path. Whole-body proof, named-text replay and native lowering from
 the unified AST remain open. This witness adds no equivalent body to
