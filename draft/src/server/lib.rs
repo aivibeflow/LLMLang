@@ -972,7 +972,7 @@ impl Server {
         obligations::replace(&mut candidate, rows);
         program.tables = candidate.tables;
         self.validate(program)?;
-        self.check_ordinary_validator_output(program)?;
+        self.check_linked_publication_outputs(program)?;
         Ok(())
     }
 
@@ -1703,13 +1703,25 @@ impl Server {
         Ok(())
     }
 
-    /// Replay the validator's check on the ordinary selected Linux graph.
     fn check_ordinary_validator_output(&self, program: &Program) -> Result<BTreeMap<String, Value>> {
-        let mut implementations = program.tables["functions"].iter()
-            .filter(|(_, row)| frame_validator::ordinary_covers(row))
-            .map(|(id, _)| id).peekable();
-        if implementations.peek().is_none() {
-            return Ok(BTreeMap::new());
+        Ok(self.check_linked_publication_outputs(program)?.0)
+    }
+
+    fn check_reserved_renderer_output(&self, program: &Program) -> Result<BTreeMap<String, Value>> {
+        Ok(self.check_linked_publication_outputs(program)?.1)
+    }
+
+    /// Replay both publication checks on the same selected Linux Rust unit.
+    fn check_linked_publication_outputs(
+        &self, program: &Program,
+    ) -> Result<(BTreeMap<String, Value>, BTreeMap<String, Value>)> {
+        let functions = &program.tables["functions"];
+        let mut validators = functions.iter()
+            .filter(|(_, row)| frame_validator::ordinary_covers(row)).map(|(id, _)| id).peekable();
+        let mut renderers = functions.iter()
+            .filter(|(_, row)| startup_frame::reserved_output::covers(row)).map(|(id, _)| id).peekable();
+        if validators.peek().is_none() && renderers.peek().is_none() {
+            return Ok((BTreeMap::new(), BTreeMap::new()));
         }
         let target = native::LINUX_X86_64;
         let members = publication::target_members(self, program, target, false)?;
@@ -1719,12 +1731,13 @@ impl Server {
             program, &mut package, target, false, RuntimeProfile::Auto, None,
             Some((&dependencies, members)), None, #[cfg(test)] None,
         )?;
-        for implementation in implementations {
-            if !output.ordinary_validator.subjects.contains_key(implementation) {
-                return Err(validation("ordinary validator requires checked output in the selected Linux closure"));
-            }
+        if validators.any(|id| !output.ordinary_validator.subjects.contains_key(id)) {
+            return Err(validation("ordinary validator requires checked output in the selected Linux closure"));
         }
-        Ok(output.ordinary_validator.subjects)
+        if renderers.any(|id| !output.reserved_renderers.subjects.contains_key(id)) {
+            return Err(validation("reserved renderer requires checked output in the selected Linux closure"));
+        }
+        Ok((output.ordinary_validator.subjects, output.reserved_renderers.subjects))
     }
 
     fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
@@ -1818,6 +1831,12 @@ impl Server {
             }
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 for (implementation, row) in &owner.tables["functions"] {
+                    if startup_frame::reserved_output::covers(row) && members.reaches(implementation) {
+                        let plan = startup_frame::reserved_output::plan(self, owner, implementation, row)?;
+                        if catalog.reserved_renderers.insert(implementation.clone(), plan).is_some() {
+                            return Err(validation("ambiguous reserved renderer owner"));
+                        }
+                    }
                     if llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()
                         && members.reaches(implementation)
                     {
@@ -3717,12 +3736,18 @@ impl Server {
         };
         if report["ok"] == true {
             self.check_layout_size_output(program, &package)?;
-            let checked = self.check_ordinary_validator_output(program)?;
+            let (checked, reserved) = self.check_linked_publication_outputs(program)?;
             if !checked.is_empty() {
                 if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
                     ids.retain(|id| !id.as_str().is_some_and(|id| checked.contains_key(id)));
                 }
                 report["report"]["ordinary_frame_validator"] = json!(checked);
+            }
+            if !reserved.is_empty() {
+                if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
+                    ids.retain(|id| !id.as_str().is_some_and(|id| reserved.contains_key(id)));
+                }
+                report["report"]["ordinary_reserved_renderer"] = json!(reserved);
             }
         }
         // Replay the conditional obligation and require the checked associated output for publication.
@@ -3941,6 +3966,11 @@ impl Server {
                     && report["ordinary_frame_validator"][implementation]["status"] != "CHECKED_LINKED_RUST"
                 {
                     return Err(validation("ordinary validator publication requires replayed linked Rust evidence"));
+                }
+                if startup_frame::reserved_output::covers(row)
+                    && report["ordinary_reserved_renderer"][implementation]["status"] != "CHECKED_LINKED_RUST"
+                {
+                    return Err(validation("reserved renderer publication requires replayed linked Rust evidence"));
                 }
                 if dependent_syscall::scoped_requirement(&row["canonical_body"])?.is_some()
                     && report["ordinary_transfers"][implementation]["status"] != "CONDITIONAL"
@@ -4190,7 +4220,7 @@ impl Server {
         })?;
         self.check_file_resource_output(&program, &package)?;
         self.check_layout_size_output(&program, &package)?;
-        let ordinary_validator = self.check_ordinary_validator_output(&program)?;
+        let (ordinary_validator, reserved_renderers) = self.check_linked_publication_outputs(&program)?;
         if program.unified {
             let previous = self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str());
             if let Some(gate) = dependency_upgrade::check(self, &program, previous)? {
@@ -4220,6 +4250,9 @@ impl Server {
         published.describe_publication(&mut response)?;
         if !ordinary_validator.is_empty() {
             response["ordinary_frame_validator"] = json!(ordinary_validator);
+        }
+        if !reserved_renderers.is_empty() {
+            response["ordinary_reserved_renderer"] = json!(reserved_renderers);
         }
         Ok(response)
     }
@@ -4490,6 +4523,9 @@ impl Server {
         }
         if !output.ordinary_validator.subjects.is_empty() {
             response["ordinary_frame_validator"] = json!(output.ordinary_validator.subjects);
+        }
+        if !output.reserved_renderers.subjects.is_empty() {
+            response["ordinary_reserved_renderer"] = json!(output.reserved_renderers.subjects);
         }
         if !output.imports.is_empty() {
             response["native_imports"] = json!(output.imports);

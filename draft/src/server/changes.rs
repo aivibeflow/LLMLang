@@ -1576,6 +1576,13 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
+    if llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|text|
+        text == llmlang_spg::canonical_ast::byte_renderer_source::reserved::SIGNATURE)
+    {
+        let function = super::startup_frame::author_reserved(owner, package, parsed, source, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, function.canonical_body, provided,
+            (arch, os), function.named_text);
+    }
     super::startup_frame::check_requirements(owner, package, parsed, source, provided, (arch, os))?;
     if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
         let named_text = super::unified_source::named_primitive(source, provided)?;
@@ -2009,16 +2016,23 @@ pub(super) fn put_unified_function(
             provided, (arch, os), Some(text));
     }
     if super::owned_byte_vec::covers(&parsed.typed) {
+        let input = &parsed.typed["parameters"][0]["type"];
+        if input == "Allocation<U8>" && (arch, os) != native::LINUX_X86_64 {
+            return Err(invalid("allocation-to-vector requires Linux x86-64 scope"));
+        }
         let body = super::callable_source::project_byte_collection(package, parsed.clone(), source)?;
         super::owned_byte_vec::checked_lowering(package, provided, &parsed.typed, &body)?;
         let ast = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
-        let text = if parsed.typed["parameters"][0]["type"] == "ByteVec" {
+        let text = if input != "ByteSlice" {
             llmlang_spg::named_function_text::NamedFunctionText::from_typed_compound(source, parsed, &ast)
                 .map_err(crate::validation)?
         } else {
             llmlang_spg::named_function_text::NamedFunctionText::from_checked_byte_copy(source, parsed, &ast)
                 .map_err(crate::validation)?
         };
+        if input == "Allocation<U8>" && text.is_none() {
+            return Err(invalid("allocation-to-vector requires its checked named source"));
+        }
         return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), text);
     }
     if super::bounded_byte_append::covers(&parsed.typed) {
@@ -3663,6 +3677,11 @@ pub(super) fn check_definition_identities(package: &Package) -> Result<()> {
 }
 
 pub(crate) fn check_identities(owner: &str, package: &Package, selection: &Selection) -> Result<()> {
+    if owner != super::startup_frame::reserved_output::OWNER
+        && package.tables["functions"].values().any(super::startup_frame::reserved_output::covers)
+    {
+        return Err(invalid("reserved renderer requires its exact publication owner"));
+    }
     if owner != llmlang_spg::named_function_text::ordinary_validator::OWNER
         && package.tables["functions"].values().any(super::frame_validator::ordinary_covers)
     {

@@ -6,8 +6,7 @@ use quote::ToTokens;
 use syn::{parse_quote, visit_mut::VisitMut, Arm, Block, Expr, ExprIndex, Lit, Pat, Stmt};
 
 #[cfg(all(target_arch = "x86_64", target_os = "linux"))]
-#[path = "renderer_typed_native.rs"]
-mod typed_native;
+use super::super::renderer_typed_native as typed_native;
 
 const COUNTED_BODY: &str = "977b3a5da5d89a6bdca1a5703bde71caa073bea11b4f47a48b3bb907b2e4fb0d";
 const EMPTY: &str = "stdlib::to_vec(b\"\")";

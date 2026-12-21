@@ -54,6 +54,31 @@ pub(crate) fn lower(
     Ok((*item.block, selected.providers.into_iter().collect()))
 }
 
+pub(crate) fn check_error_context(file: &syn::File) -> Result<()> {
+    let mut error_enums = file.items.iter().filter_map(|item| match item {
+        Item::Enum(error) if error.ident == "LlmlangError" => Some(error),
+        _ => None,
+    });
+    let expected_error = quote! {
+        #[derive(Debug, PartialEq, Eq)]
+        pub enum LlmlangError { ArithmeticOverflow, DivisionByZero, InvalidInput }
+    };
+    if !error_enums
+        .next()
+        .is_some_and(|item| item.to_token_stream().to_string() == expected_error.to_string())
+        || error_enums.next().is_some()
+        || file
+            .attrs
+            .iter()
+            .any(|attr| attr.path().is_ident("no_implicit_prelude"))
+    {
+        return Err(validation(
+            "ordinary checked Rust changed its result context",
+        ));
+    }
+    Ok(())
+}
+
 pub(crate) fn check(
     package: &Package,
     source: &str,
@@ -82,27 +107,7 @@ pub(crate) fn check(
         ));
     }
     let file = syn::parse_file(source).map_err(validation)?;
-    let mut error_enums = file.items.iter().filter_map(|item| match item {
-        Item::Enum(error) if error.ident == "LlmlangError" => Some(error),
-        _ => None,
-    });
-    let expected_error = quote! {
-        #[derive(Debug, PartialEq, Eq)]
-        pub enum LlmlangError { ArithmeticOverflow, DivisionByZero, InvalidInput }
-    };
-    if !error_enums
-        .next()
-        .is_some_and(|item| item.to_token_stream().to_string() == expected_error.to_string())
-        || error_enums.next().is_some()
-        || file
-            .attrs
-            .iter()
-            .any(|attr| attr.path().is_ident("no_implicit_prelude"))
-    {
-        return Err(validation(
-            "ordinary validator Rust changed its checked result context",
-        ));
-    }
+    check_error_context(&file)?;
     let source_sha256 = format!("{:x}", Sha256::digest(source.as_bytes()));
     for (implementation, row) in subjects {
         let checked = ordinary_vir::check(package, row)?;

@@ -14,6 +14,7 @@ use syn::{
 };
 
 pub const SIGNATURE: &str = r#"(input: ByteSlice, helper: Bool, callee_arity: U8, output: Allocation<U8>) -> {"result":["Allocation<U8>","U8"]}"#;
+pub const REFERENCE_BODY_HASH: &str = "18400befa664def4887f32158bb9fa020392c85ce1a53b5d4faf75ee945cc291";
 pub const MAX_ADDITIONAL: u64 = 164_931;
 pub const INVALID_FRAME: u8 = 1;
 pub const INSUFFICIENT_CAPACITY: u8 = 2;

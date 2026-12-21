@@ -467,6 +467,7 @@ pub(super) struct CallBindings {
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
     pub stdio_forwards: BTreeMap<String, super::bootstrap_stdio_forward::Plan>,
+    pub reserved_renderers: BTreeMap<String, super::startup_frame::reserved_output::Plan>,
     pub layout_sizes: BTreeMap<String, super::layout_size::CheckedSize>,
     #[cfg(test)]
     pub byte_transfer_comparisons: BTreeMap<String, ResolvedCall>,
@@ -3324,6 +3325,7 @@ pub(super) struct Output {
     pub file_seeks: BTreeMap<String, Value>,
     pub stdio_forwards: BTreeMap<String, Value>,
     pub ordinary_validator: super::frame_validator::ordinary_output::CheckedOutput,
+    pub reserved_renderers: super::frame_validator::ordinary_output::CheckedOutput,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
@@ -3457,6 +3459,11 @@ fn lower_body(
         let (body, calls) = super::frame_validator::ordinary_output::lower(package, row, target)?;
         pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, calls));
+    }
+    if super::startup_frame::reserved_output::covers(row) {
+        let (body, call) = super::startup_frame::reserved_output::lower(package, row, bindings, target)?;
+        pending.insert(call.callee_impl_hash.clone());
+        return Ok((body, BTreeSet::from([call])));
     }
     if let Some(graph) = exact_graph {
         if let Some(body) = super::native_region::lower_exact_static(package, graph, row)? {
@@ -3757,6 +3764,16 @@ fn lower_body(
         }
         if let Some(body) = super::unified_source::checked_owned_byte_vec(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?;
+            if signature.typed["parameters"][0]["type"] == "Allocation<U8>" {
+                let implementation = row["impl_hash"].as_str().expect("admitted implementation");
+                if target != LINUX_X86_64 || row["named_text"].is_null()
+                    || !bindings.interfaces.get(implementation).is_some_and(|catalog| {
+                        collection_operation_is_intrinsic("allocation::into_values", &package.manifest.language_version, catalog)
+                    })
+                {
+                    return Err(validation("allocation-to-vector requires its named Linux source and unshadowed intrinsic"));
+                }
+            }
             if signature.typed["parameters"][0]["type"] == "ByteSlice" {
                 let implementation = row["impl_hash"].as_str().expect("admitted implementation");
                 if !bindings.interfaces.get(implementation).is_some_and(|catalog| {
@@ -5579,6 +5596,9 @@ pub(super) fn lower(
     let ordinary_validator = super::frame_validator::ordinary_output::check(
         package, &translation_unit, &resolved_calls, exports, &symbols, target,
     )?;
+    let reserved_renderers = super::startup_frame::reserved_output::check(
+        package, &translation_unit, &resolved_calls, exports, &symbols, bindings, target,
+    )?;
     Ok(Output {
         source: translation_unit,
         executable: main.is_some(),
@@ -5589,6 +5609,7 @@ pub(super) fn lower(
         file_seeks,
         stdio_forwards,
         ordinary_validator,
+        reserved_renderers,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,
@@ -5739,6 +5760,8 @@ pub(super) fn compile(
     let link_inputs = c_abi::stage_archives(output, state_root, directory.path(), target)?;
     let source = directory.path().join("package.rs");
     output.ordinary_validator.check_input(output.source.as_bytes(), target)?;
+    output.reserved_renderers.check_input(output.source.as_bytes(), target)
+        .map_err(|_| validation("Rust compiler input changed after reserved renderer linkage check"))?;
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let mut compiler = Command::new(&rustc);

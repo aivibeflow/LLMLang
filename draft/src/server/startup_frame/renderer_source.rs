@@ -247,11 +247,6 @@ pub(super) fn check_requirements(
     provided: &str,
     target: native::Target<'_>,
 ) -> Result<()> {
-    if owner == OWNER && llmlang_spg::function_signature_text(&signature.typed)
-        .is_ok_and(|text| text == reserved::SIGNATURE)
-    {
-        return check_reserved_requirements(package, signature, source, provided, target);
-    }
     if owner != OWNER
         || !llmlang_spg::function_signature_text(&signature.typed)
             .is_ok_and(|text| text == SIGNATURE)
@@ -305,10 +300,10 @@ pub(super) fn check_requirements(
     })))
 }
 
-fn check_reserved_requirements(
-    package: &Package, signature: &FunctionSignature, source: &str, provided: &str, target: native::Target<'_>,
-) -> Result<()> {
-    if target != TARGET || provided != BOOTSTRAP_LENGTH_CONTRACT {
+pub(crate) fn author_reserved(
+    owner: &str, package: &Package, signature: &FunctionSignature, source: &str, provided: &str, target: native::Target<'_>,
+) -> Result<SemanticFunction> {
+    if owner != OWNER || target != TARGET || provided != BOOTSTRAP_LENGTH_CONTRACT {
         return Err(invalid("reserved renderer requires explicit Linux x86-64 scope and the exact provided contract"));
     }
     let scope = Scope::read(package)?;
@@ -323,22 +318,10 @@ fn check_reserved_requirements(
     let mut function = SemanticFunction::new(&signature_hash, serde_json::to_value(body)?, provided, target.0, target.1)
         .map_err(validation)?;
     function.named_text = Some(named);
-    let row = function.to_row().map_err(validation)?;
-    match llmlang_spg::unified_record_proto_json(&package.manifest, "functions", &function.impl_hash, &row) {
-        Err(error) if error.to_string() == "functions: reserved renderer requires checked ordinary emission" => {}
-        _ => return Err(validation("the reserved renderer storage gate changed")),
-    }
-    Err(invalid("reserved renderer requires checked ordinary emission").with_verification(json!({
-        "reserved_renderer": {
-            "status": "REQUIRES_ORDINARY_EMISSION",
-            "body_hash": function.body_hash,
-            "implementation_hash": function.impl_hash,
-            "_candidate": row,
-        },
-    })))
+    NamedFunctionText::reopen_reserved_renderer(&package.manifest, &function).map_err(validation)
 }
 
-fn replay_reserved(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<Value> {
+pub(super) fn replay_reserved(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<super::reserved_output::Plan> {
     if owner.name != OWNER { return Err(validation("wrong reserved renderer owner")); }
     let package = owner.package();
     let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
@@ -415,7 +398,15 @@ fn replay_reserved(server: &Server, owner: &Program, implementation: &str, row: 
         "errors": {"invalid_frame": reserved::INVALID_FRAME, "insufficient_capacity": reserved::INSUFFICIENT_CAPACITY},
     });
     evidence["query_hash"] = json!(hash(&("llmlang-reserved-renderer-source-capacity/v1", &evidence))?);
-    Ok(evidence)
+    Ok(super::reserved_output::Plan {
+        requirement: bounded.clone(),
+        call: obligations::ResolvedCall {
+            callee_impl_hash: selected.implementation_hash.into(),
+            required_contract_hash: bounded.required_contract_hash,
+            binding: Some(binding),
+        },
+        proof: evidence,
+    })
 }
 
 fn check_identity(
@@ -452,19 +443,6 @@ fn check_identity(
 }
 
 pub(super) fn with_provider_selection(server: &Server, owner: &Program, error: &mut ServerError) {
-    if let Some(report) = error.verification.as_deref_mut()
-        .and_then(|report| report.get_mut("reserved_renderer")).and_then(Value::as_object_mut)
-    {
-        let result = report.remove("_candidate")
-            .zip(report.get("implementation_hash").and_then(Value::as_str))
-            .ok_or_else(|| validation("missing reserved renderer candidate"))
-            .and_then(|(candidate, identity)| replay_reserved(server, owner, identity, &candidate));
-        report.insert("source_evidence".into(), match result {
-            Ok(value) => value,
-            Err(error) => json!({"status": "REJECTED", "message": error.message}),
-        });
-        return;
-    }
     let Some(report) = error
         .verification
         .as_deref_mut()

@@ -20,7 +20,10 @@ mod dispatch_calls;
 mod receive_proof;
 mod renderer_safety_comparison;
 mod renderer_source;
+pub(super) use renderer_source::author_reserved;
 mod renderer_successful_length;
+mod renderer_typed_native;
+pub(super) mod reserved_output;
 mod window_proof;
 pub(super) mod launcher_receive;
 #[cfg(test)]
@@ -465,6 +468,7 @@ pub(super) fn with_io_selection(
         };
     }
     dispatch_calls::attach_validator_publication(server, owner, &mut report["dispatch"]);
+    reserved_output::attach_publication(server, owner, &mut report["dispatch"]);
     error
 }
 

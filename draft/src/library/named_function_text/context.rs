@@ -5,6 +5,7 @@ use syn::{Block, Ident, Pat};
 
 pub(super) enum Context {
     Move(Ident),
+    MoveAllocation(Ident),
     Utf8Transfer(Ident),
     ByteReservation { capacity: Ident, failure: Ident },
     Append { output: Ident, input: Ident },
@@ -37,6 +38,9 @@ impl Context {
         if result == "ByteVec" {
             if let Some(input) = parameters.strip_suffix(": ByteVec") {
                 return Ok(Some(Self::Move(ident(input)?)));
+            }
+            if let Some(input) = parameters.strip_suffix(": Allocation<U8>") {
+                return Ok(Some(Self::MoveAllocation(ident(input)?)));
             }
         }
         if result == "Bool" {
@@ -71,6 +75,7 @@ impl Context {
             Self::Utf8Transfer(input) => super::utf8_transfer::project(block, input),
             Self::ByteReservation { capacity, failure } => super::byte_reservation::project(block, capacity, failure),
             Self::Move(input) => owned::moved(block, input),
+            Self::MoveAllocation(input) => owned::into_values(block, input),
             Self::Append { output, input } => owned::append(block, output, input),
             Self::Range(parameters) => match parameters.as_slice() {
                 [input] if framing_scan::has_loop(block) => framing_scan::project(block, input, None),

@@ -12,7 +12,7 @@ pub(super) fn covers(signature: &Value) -> bool {
             .as_array()
             .is_some_and(|parameters| {
                 matches!(parameters.as_slice(), [parameter]
-                if matches!(parameter["type"].as_str(), Some("ByteSlice" | "ByteVec")))
+                if matches!(parameter["type"].as_str(), Some("ByteSlice" | "ByteVec" | "Allocation<U8>")))
             })
 }
 
@@ -50,6 +50,15 @@ pub(super) fn checked_lowering(
     .map_err(validation)?;
 
     match signature["parameters"][0]["type"].as_str() {
+        Some("Allocation<U8>") if body.parameters == [owner(OwnerKind::Allocation)] => {
+            changes::check_exact_function_contract(package, contract)?;
+            if contract != changes::contract_identity(&package.manifest, "function", &Value::Null, std::iter::empty())?
+                || body.statements != [Statement::Return { value: Expression::IntoValues { owner: binding(0) } }]
+            {
+                return Err(validation("allocation-to-vector requires one consuming return and the exact empty contract"));
+            }
+            Ok(syn::parse_quote!({ Ok(crate::llmlang_allocation_into_values(#input)) }))
+        }
         Some("ByteVec") if body.parameters == [owner(OwnerKind::Vector)] => {
             if contract
                 != changes::contract_identity(

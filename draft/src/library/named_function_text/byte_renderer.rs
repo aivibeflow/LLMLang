@@ -4,7 +4,40 @@ use super::{compound, NamedFunctionText, TEXT_VERSION};
 use crate::canonical_ast::{byte_renderer_source, AstEnvelope, PackageCall};
 use crate::{invalid, FunctionSignature, Result};
 
+pub(crate) fn check_reserved_record(
+    manifest: &crate::Manifest, function: &crate::semantic_identity::SemanticFunction,
+) -> Result<()> {
+    use byte_renderer_source::reserved::{REFERENCE_BODY_HASH, SIGNATURE};
+    let text = function.named_text.as_ref().ok_or_else(|| invalid("missing reserved renderer named source"))?;
+    let (body, reference) = text.reserved_renderer_bodies()?
+        .ok_or_else(|| invalid("missing reserved renderer body"))?;
+    if manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+        || function.provided_contract_hash != crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+        || reference.body.body_hash()? != REFERENCE_BODY_HASH
+        || serde_json::to_value(body)? != function.canonical_body
+    {
+        return Err(invalid("reserved renderer record differs from its exact Linux source and contract"));
+    }
+    crate::resolve_function_signature(manifest, &function.function_signature_hash, SIGNATURE)?;
+    Ok(())
+}
+
 impl NamedFunctionText {
+    pub fn reopen_reserved_renderer(
+        manifest: &crate::Manifest, function: &crate::semantic_identity::SemanticFunction,
+    ) -> Result<crate::semantic_identity::SemanticFunction> {
+        check_reserved_record(manifest, function)?;
+        let raw = crate::record::encode_unified_function_row(&function.impl_hash, &function.to_row()?)?;
+        let (key, row) = crate::record::decode_unified_function_row(&raw)?;
+        let reopened = crate::semantic_identity::SemanticFunction::from_row(&key, &row)?;
+        check_reserved_record(manifest, &reopened)?;
+        if function.to_row()? != reopened.to_row()? {
+            return Err(invalid("reserved renderer changed during named-record replay"));
+        }
+        Ok(reopened)
+    }
+
     pub fn from_reserved_renderer(
         source: &str, signature: &FunctionSignature, requirements: [PackageCall; 3],
     ) -> Result<(Self, AstEnvelope, AstEnvelope)> {

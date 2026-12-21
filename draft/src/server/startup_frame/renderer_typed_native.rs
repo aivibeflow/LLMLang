@@ -1,22 +1,28 @@
 //! Rust correspondence witness for the exact guarded renderer comparison.
 
-use crate::{
-    changes, framing_projection::Bootstrap, native, obligations::ResolvedCall, scalar_source,
-    validation, Package, Result,
-};
+use crate::{native, obligations::ResolvedCall, scalar_source, validation, Result};
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
+use crate::{changes, framing_projection::Bootstrap, Package};
 use llmlang_spg::canonical_ast::{
-    ArgumentRole, BodyType, BorrowRole, CheckedArithmetic as Arith, Comparison, ConversionMode,
-    Expression as E, OwnerBorrow, OwnerKind, PackageCall, PackageCallSignature, Pattern, Place,
-    ScalarBody, ScalarType, Statement as S, BOOTSTRAP_SCALAR_FRAME_RENDERER,
+    BodyType, CheckedArithmetic as Arith, Comparison, ConversionMode,
+    Expression as E, PackageCall, PackageCallSignature, Pattern, Place,
+    ScalarBody, ScalarType, Statement as S,
 };
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
+use llmlang_spg::canonical_ast::{ArgumentRole, BorrowRole, OwnerBorrow, OwnerKind, BOOTSTRAP_SCALAR_FRAME_RENDERER};
 use proc_macro2::{Span, TokenStream};
 use quote::{format_ident, quote};
 use std::collections::BTreeMap;
-use syn::{Ident, ItemFn, LitByteStr};
+use syn::{Block, Ident, LitByteStr};
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
+use syn::ItemFn;
 
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
 const BODY_HASH: &str = "18400befa664def4887f32158bb9fa020392c85ce1a53b5d4faf75ee945cc291";
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
 const VECTORS: [&str; 2] = ["stdlib.to_vec", "stdlib.extend_from_slice"];
 
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
 struct Provider {
     requirement: PackageCall,
     call: ResolvedCall,
@@ -24,8 +30,10 @@ struct Provider {
 
 /// Resolve the normal emitted archive graph's two vector bindings. Keep
 /// the legacy interface key distinct from the typed requirement identity.
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
 pub(super) struct Providers([Provider; 2]);
 
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
 impl Providers {
     pub(super) fn archive(
         package: &Package,
@@ -168,6 +176,7 @@ fn byte_type() -> BodyType {
     BodyType::Scalar(ScalarType::U8)
 }
 
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
 fn slice_type() -> BodyType {
     BodyType::Sequence {
         element: Box::new(byte_type()),
@@ -175,6 +184,7 @@ fn slice_type() -> BodyType {
     }
 }
 
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
 fn vector_type() -> BodyType {
     BodyType::Owner {
         kind: OwnerKind::Vector,
@@ -189,7 +199,9 @@ fn rust_type(ty: &BodyType) -> Result<TokenStream> {
             let ty = scalar(*ty)?;
             quote!(#ty)
         }
-        BodyType::Sequence { .. } if *ty == slice_type() => quote!(&[u8]),
+        BodyType::Sequence { element, role: llmlang_spg::canonical_ast::BorrowRole::Shared }
+            if **element == byte_type() => quote!(&[u8]),
+        #[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
         BodyType::Owner { .. } if *ty == vector_type() => quote!(Vec<u8>),
         BodyType::Array { element, length } if **element == byte_type() => {
             let length = usize::try_from(*length).map_err(validation)?;
@@ -217,21 +229,30 @@ fn pattern(value: &Pattern) -> Result<TokenStream> {
     }
 }
 
+#[derive(Clone, Copy)]
+enum Calls<'a> {
+    #[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
+    Vectors(&'a Providers),
+    Reserved(&'a PackageCall, &'a ResolvedCall),
+}
+
 struct Emitter<'a> {
-    providers: &'a Providers,
+    calls: Calls<'a>,
     sites: [usize; 2],
 }
 
 impl Emitter<'_> {
+    #[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
     fn vector_call(
         &mut self,
         reference: &PackageCall,
         signature: &PackageCallSignature,
         arguments: &[E],
     ) -> Result<TokenStream> {
-        let index = self
-            .providers
-            .0
+        let Calls::Vectors(providers) = self.calls else {
+            return Err(validation("allocating vector call in reserved renderer"));
+        };
+        let index = providers.0
             .iter()
             .position(|provider| &provider.requirement == reference)
             .ok_or_else(|| validation("unselected renderer vector requirement"))?;
@@ -246,7 +267,7 @@ impl Emitter<'_> {
                 "renderer vector call needs exact specialization",
             ));
         };
-        let symbol = native::source_symbol(&self.providers.0[index].call.callee_impl_hash);
+        let symbol = native::source_symbol(&providers.0[index].call.callee_impl_hash);
         let shared = |emitter: &mut Self, value: &E| -> Result<TokenStream> {
             let lowered = emitter.expression(value)?;
             if matches!(value, E::ArrayLiteral { .. }) {
@@ -270,6 +291,28 @@ impl Emitter<'_> {
         };
         self.sites[index] += 1;
         Ok(call)
+    }
+
+    fn package_call(
+        &mut self, reference: &PackageCall, signature: &PackageCallSignature, arguments: &[E],
+    ) -> Result<TokenStream> {
+        match self.calls {
+            #[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
+            Calls::Vectors(_) => self.vector_call(reference, signature, arguments),
+            Calls::Reserved(required, call) => {
+                let [E::Binding { id: 3 }, bytes] = arguments else {
+                    return Err(validation("reserved renderer append changed its destination or operands"));
+                };
+                if reference != required || *signature != PackageCallSignature::bounded_byte_append(required).map_err(validation)? {
+                    return Err(validation("reserved renderer append changed its checked requirement"));
+                }
+                let symbol = native::source_symbol(&call.callee_impl_hash);
+                let shared = self.expression(bytes)?;
+                let shared = if matches!(bytes, E::ArrayLiteral { .. }) { quote!(&(#shared)[..]) } else { shared };
+                self.sites[1] += 1;
+                Ok(quote!(#symbol(&mut b3, #shared)?))
+            }
+        }
     }
 
     fn expression(&mut self, value: &E) -> Result<TokenStream> {
@@ -348,6 +391,18 @@ impl Emitter<'_> {
                 // The correspondence witness is explicitly built for Linux x86-64.
                 quote!((#operand).len() as u64)
             }
+            E::Len { owner } | E::Capacity { owner }
+                if matches!(self.calls, Calls::Reserved(..)) && matches!(owner.as_ref(), E::Binding { id: 3 }) =>
+            {
+                let intrinsic = if matches!(value, E::Len { .. }) { format_ident!("llmlang_allocation_len") }
+                    else { format_ident!("llmlang_allocation_capacity") };
+                quote!(crate::#intrinsic(&b3) as u64)
+            }
+            E::Ok { operand } | E::Err { operand } if matches!(self.calls, Calls::Reserved(..)) => {
+                let constructor = if matches!(value, E::Ok { .. }) { quote!(Ok) } else { quote!(Err) };
+                let operand = self.expression(operand)?;
+                quote!(core::result::Result::#constructor(#operand))
+            }
             E::Index { base, index } => {
                 let base = self.expression(base)?;
                 let index = self.expression(index)?;
@@ -380,7 +435,7 @@ impl Emitter<'_> {
                 reference,
                 signature,
                 arguments,
-            } => self.vector_call(reference, signature, arguments)?,
+            } => self.package_call(reference, signature, arguments)?,
             _ => {
                 return Err(validation(format!(
                     "unsupported typed renderer expression: {value:?}"
@@ -511,6 +566,7 @@ fn joins<'a>(nodes: &'a [S], types: &mut BTreeMap<u32, &'a BodyType>) -> Result<
     Ok(())
 }
 
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
 pub(super) fn check_vector_controls(providers: &Providers) -> Result<()> {
     let requirement = &providers.0[0].requirement;
     let signature = PackageCallSignature::byte_vector(requirement).map_err(validation)?;
@@ -522,7 +578,7 @@ pub(super) fn check_vector_controls(providers: &Providers) -> Result<()> {
     let mut changed_site = requirement.clone();
     changed_site.required_contract_hash = "ee".repeat(32);
     let mut emitter = Emitter {
-        providers,
+        calls: Calls::Vectors(providers),
         sites: [0; 2],
     };
     let input = [E::Binding { id: 0 }];
@@ -544,6 +600,35 @@ pub(super) fn check_vector_controls(providers: &Providers) -> Result<()> {
     Ok(())
 }
 
+fn emit_body(body: &ScalarBody, calls: Calls<'_>, expected: [usize; 2]) -> Result<(Vec<TokenStream>, TokenStream)> {
+    let mut types = BTreeMap::new();
+    joins(&body.statements, &mut types)?;
+    let declarations = types
+        .iter()
+        .map(|(id, ty)| {
+            let id = local(*id);
+            let ty = rust_type(ty)?;
+            Ok(quote!(let mut #id: #ty;))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let mut emitter = Emitter { calls, sites: [0; 2] };
+    let emitted = emitter.statements(&body.statements)?;
+    if emitter.sites != expected {
+        return Err(validation("wrong renderer native write site counts"));
+    }
+    Ok((declarations, emitted))
+}
+
+pub(super) fn emit_reserved(body: &ScalarBody, required: &PackageCall, call: &ResolvedCall) -> Result<Block> {
+    let (declarations, emitted) = emit_body(body, Calls::Reserved(required, call), [0, 97])?;
+    syn::parse2(quote!({
+        let (b0, b1, b2, mut b3) = (input, helper, callee_arity, output);
+        #(#declarations)*
+        #emitted
+    })).map_err(validation)
+}
+
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
 pub(super) fn emit(body: &ScalarBody, providers: &Providers) -> Result<ItemFn> {
     body.validate().map_err(validation)?;
     if body.body_hash().map_err(validation)? != BODY_HASH
@@ -557,26 +642,7 @@ pub(super) fn emit(body: &ScalarBody, providers: &Providers) -> Result<ItemFn> {
     {
         return Err(validation("expected the exact guarded renderer typed body"));
     }
-    let mut types = BTreeMap::new();
-    joins(&body.statements, &mut types)?;
-    let declarations = types
-        .iter()
-        .map(|(id, ty)| {
-            let id = local(*id);
-            let ty = rust_type(ty)?;
-            Ok(quote!(let mut #id: #ty;))
-        })
-        .collect::<Result<Vec<_>>>()?;
-    let mut emitter = Emitter {
-        providers,
-        sites: [0; 2],
-    };
-    let emitted = emitter.statements(&body.statements)?;
-    if emitter.sites != [7, 96] {
-        return Err(validation(
-            "wrong guarded renderer native vector site counts",
-        ));
-    }
+    let (declarations, emitted) = emit_body(body, Calls::Vectors(providers), [7, 96])?;
     syn::parse2(quote! {
         fn typed_guarded_renderer(b0: &[u8], b1: bool, b2: u8) -> Result<Vec<u8>, LlmlangError> {
             #(#declarations)*

@@ -250,10 +250,9 @@ initialized output slice has no terminator. These source and capacity
 checks leave actual caller bindings, native emission and the
 end-to-end allocation-denial behavior open.
 
-The ordinary storage gate still refuses the reserved renderer pending
-checked emitted Rust for the owned entry, each bounded append, the
-two error exits and the final move. The frame and launcher remain
-unpublished. Cold File and SQLite agree on candidate implementation
+The source-only replay originally refused storage pending checked
+emitted Rust for the owned entry, each bounded append, the two error
+outcomes and the final move. Cold File and SQLite agreed on candidate implementation
 `1b4ef29e82a580d1f096778decf430a9c8011187ef8543dcf5e7883bbd6e320a`,
 BodyHash `4295f0bf14bbebb64ee9fef329dbab1a2842bf999cac707d015ed9af985e7f98`
 and proof query
@@ -263,25 +262,59 @@ The append binding selects
 Eleven ordinary MCP proposals per catalog refuse atomically,
 including controls for a smaller reservation, changed owner or
 provider, ignored error, early partial success, changed bytes and
-incorrect paired capacity or error forwarding. The first refusal
-prevents the candidate from reaching commit, restore as a published
-row, or an ordinary O0/O3 frame execution.
+incorrect paired capacity or error forwarding. That replay ended
+before ordinary emission.
 
-For the cold source checks, use the combined first-block
-catalog and the guarded named body captured by the existing renderer
-test.
+### Ordinary linked Rust and named records
+
+The Linux x86-64 path now generates a candidate in the ordinary
+selected package. Before accepting it, the linked-output checker
+compares the actual Rust function with the checked typed body. It
+consumes the statements in order and checks the owned entry, borrowed
+append arguments, byte operands, temporary assignments, two loops,
+97 append guards and 105 return sites. It verifies the actual
+selected append item and the allocation representation, capacity,
+length, and write operations in the same Rust unit. The logical
+allocation limit stays between initialized length and reserved
+capacity. The renderer consumes its owner on error and returns it on
+success. The checked renderer call graph contains the bounded append
+and no growth provider.
+
+The named record is reopened through the function record codec and
+checked against the typed body. Apply checks the linked output before
+replacing the workspace. Verify, commit, import and build replay the
+selected output check. The build compares the SHA-256 of its Rust
+input with the checked digest before compilation. Source identifiers
+are preserved in the named record and the normalized projection
+supplies identity hashes.
+
+The renderer-only ordinary authoring check committed VersionHash
+`1e04b213a20392a008ab25df9836d8f083e1bf60fba851fcfb14156b1981fc02`
+with implementation
+`1b4ef29e82a580d1f096778decf430a9c8011187ef8543dcf5e7883bbd6e320a`
+and stdlib
+`036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28`.
+
+For the cold package checks, use the combined first-block catalog
+and the guarded named body captured by the existing renderer test.
+The fixture can import a prior exact validator publication with
+`--validator-archive`.
 
 ```sh
 python3 -B draft/build/server/tests/bootstrap_reserved_renderer_e2e.py \
-  "$daemon" "$first_block" "$guarded_source"
+  "$daemon" "$first_block" "$guarded_source" --capture-dir "$capture"
+
+LLMLANG_RESERVED_RENDERER_CAPTURE="$capture" \
+  cargo test --locked --features unified-conformance \
+  --manifest-path draft/build/server/Cargo.toml --lib \
+  reserved_renderer_rejects_mutated_compiler_input -- --ignored
 ```
 
-To replay both refusals, use the absolute path to a server test binary
-built with `unified-conformance` and the combined Linux first-block
-catalog. The test derives the guarded named source and supplies it to
-the ordinary MCP fixture. The latter restores independent File and
-SQLite catalogs, requires atomic source refusals, and builds the
-separately published validator at O0 and O3.
+To regenerate the guarded named source, use the absolute path to a
+server test binary built with `unified-conformance` and the combined
+Linux first-block catalog. The historical launcher replay consumes
+the same source and builds the separately published validator at O0
+and O3.
 
 ```sh
 LLMLANG_ACTIVE_RENDERER_PACKAGES="$first_block/packages" \

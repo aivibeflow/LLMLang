@@ -321,6 +321,9 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::startup_frame::reserved_output::covers(row) {
+        return super::startup_frame::reserved_output::reference_ir(package, row);
+    }
     if super::frame_validator::ordinary_covers(row) {
         return super::frame_validator::ordinary_reference_ir(package, row);
     }

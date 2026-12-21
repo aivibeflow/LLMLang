@@ -687,7 +687,8 @@ impl Gate<'_> {
             if calls.is_empty() {
                 continue;
             }
-            let bootstrap_vectors = unified_source::prefix_rewrite(&owner_package, row)?.is_some()
+            let bootstrap_vectors = super::startup_frame::reserved_output::covers(row)
+                || unified_source::prefix_rewrite(&owner_package, row)?.is_some()
                 || super::bootstrap_byte_emitter::row_calls(
                     &owner_package, row, &owner_package.function_signature(row).map_err(validation)?,
                 )?.is_some();

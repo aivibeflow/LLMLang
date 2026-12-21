@@ -24,6 +24,18 @@ fn byte() -> Box<BodyType> {
     Box::new(BodyType::Scalar(ScalarType::U8))
 }
 
+pub(super) fn into_values(block: &Block, input: &Ident) -> Result<ScalarBody> {
+    let expected: Block = syn::parse_quote!({ allocation::into_values(#input) });
+    if compound::render(block)? != compound::render(&expected)? {
+        return Err(invalid("expected one consuming allocation-to-vector conversion"));
+    }
+    let owner = |kind| BodyType::Owner { element: byte(), kind, borrow: OwnerBorrow::Owned };
+    ScalarBody::normalize(
+        &[(input.to_string(), owner(OwnerKind::Allocation))], owner(OwnerKind::Vector),
+        &[S::Return(E::IntoValues { owner: Box::new(name(input)) })],
+    )
+}
+
 pub(super) fn moved(block: &Block, input: &Ident) -> Result<ScalarBody> {
     let unsupported = || invalid("ByteVec move requires one live owner and a single consuming return");
     let owner = BodyType::Owner {

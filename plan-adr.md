@@ -3141,15 +3141,19 @@ An ordinary Linux fallible reservation and bounded append now
 round-trip through File and SQLite. This component returns the
 caller's allocation error and preserves the initialized output on an
 oversize append.
-The reserved renderer now has a separate named, typed candidate with
+The reserved renderer now has a separate named, typed body with
 one owned destination and 97 checked bounded writes. The source
 preflight checks the 164,931-byte single-frame requirement. The new
 frame proposal reserves 329,862 bytes for a pair, moves the same owner
 through both render calls and forwards a failure before writing.
-The first unresolved renderer gate is correspondence with actual
-ordinary emitted Rust and its selected bounded append. Renderer,
-`run_frame` and launcher publication remain open.
-[Capacity proof and refusal](draft/reports/implementation-073-075-renderer-append-reservation.md#caller-provided-output-capacity)
+The independent linked-output checker verifies the ordinary Rust
+entry, ordered writes, loop and state transitions, returned owner and
+error outcomes against that body and the exact selected append.
+Ordinary MCP apply, verify and commit accept the checked renderer.
+The remaining frame gate is ordinary verification and lowering of
+the caller's resource transfer, cleanup and ordered error forwarding.
+`run_frame`, the selected launcher and U128 remain open.
+[Capacity and linked-output checks](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-linked-rust-and-named-records)
 
 Fresh File and SQLite catalogs agree on the launcher receive-provider
 query `407f336de0c385a223ec68e5097c545bd962e64558aa3efe4c6d27e5bfb5c650`

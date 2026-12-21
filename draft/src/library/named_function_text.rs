@@ -63,6 +63,7 @@ mod command_rewrite;
 mod command_dispatch;
 mod vector_concat;
 mod byte_renderer;
+pub(crate) use byte_renderer::check_reserved_record;
 mod decimal_write;
 mod decimal_text;
 mod owned_text;

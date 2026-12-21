@@ -130,6 +130,7 @@ fn exact_record_lowering_exchanges_encoded_fields_with_independent_c() {
         file_seeks: BTreeMap::new(),
         stdio_forwards: BTreeMap::new(),
         ordinary_validator: Default::default(),
+        reserved_renderers: Default::default(),
         imports: BTreeMap::new(),
         native_resolutions: BTreeMap::new(),
         local_tasks: false,

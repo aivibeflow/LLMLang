@@ -640,8 +640,9 @@ fn check_semantic_record(
                     return Err(invalid("functions: row key does not match primary key columns"));
                 }
                 function.validate()?;
-                if function.named_text.as_ref().is_some_and(|text| text.is_reserved_renderer()) {
-                    return Err(invalid("functions: reserved renderer requires checked ordinary emission"));
+                let reserved_renderer = function.named_text.as_ref().is_some_and(|text| text.is_reserved_renderer());
+                if reserved_renderer {
+                    crate::named_function_text::check_reserved_record(manifest, &function)?;
                 }
                 if function.named_text.as_ref().is_some_and(|text| text.counted_renderer_signature().is_some()) {
                     return Err(invalid("functions: counted renderer is available only for comparison"));
@@ -897,7 +898,7 @@ fn check_semantic_record(
                     resolve_function_signature(manifest, &function.function_signature_hash,
                         canonical_ast::frame_validator::SIGNATURE)?;
                 }
-                if !prefix_rewrite && !bootstrap_emitter && !launch_arguments && !frame_layout
+                if !prefix_rewrite && !bootstrap_emitter && !launch_arguments && !frame_layout && !reserved_renderer
                     && !ordinary_validator
                     && canonical_ast::direct_call::comparison_only(&function.canonical_body)
                     && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
@@ -919,7 +920,7 @@ fn check_semantic_record(
                         &function.named_text.as_ref().expect("named emitter").bootstrap_emitter_signature()?,
                     )?;
                 }
-                if specialized && !prefix_rewrite && !bootstrap_emitter {
+                if specialized && !prefix_rewrite && !bootstrap_emitter && !reserved_renderer {
                     return Err(invalid("functions: specialized package calls are comparison-only"));
                 }
                 if matches!(function.canonical_body["body"]["kind"].as_str(), Some("generic_vector_extend" | "generic_vector_clone" | "generic_vector_push"))
