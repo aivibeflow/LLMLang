@@ -127,7 +127,7 @@ pub(super) fn check(package: &Package, source: &syn::Block) -> Result<Value> {
     Ok(report)
 }
 
-fn check_link_storage(modes: &Value) -> Result<Value> {
+pub(in crate::startup_frame) fn check_link_storage(modes: &Value) -> Result<Value> {
     let rows = modes
         .as_array()
         .ok_or_else(|| validation("missing command modes"))?;
@@ -224,7 +224,7 @@ fn named_projector(package: &Package, name: &str, pin: Option<&str>, source: &Di
 /// index 4, the only update, and the 64-byte guard before every append.
 /// Check the argument windows and the arithmetic independently of the
 /// projector catalogue and success of the vector allocation.
-fn check_modes() -> Result<Vec<Value>> {
+pub(in crate::startup_frame) fn check_modes() -> Result<Vec<Value>> {
     let mut rows = Vec::new();
     for (mode, argc) in [0_u64, 1, 4, 4, 8, 8, 12, 6, 5, 6, 6, 6]
         .into_iter()
@@ -418,7 +418,7 @@ fn check_frame_publication(
             "stock launcher proposal differs from the published run_frame or imports",
         ));
     }
-    let (_, _, mut checked) = server.check_linked_publication_outputs(active)?;
+    let (_, _, mut checked, _, _) = server.check_linked_publication_outputs(active)?;
     let output = checked
         .remove(implementation)
         .ok_or_else(|| validation("stock run_frame lacks checked linked Rust"))?;

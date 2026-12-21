@@ -3327,6 +3327,8 @@ pub(super) struct Output {
     pub ordinary_validator: super::frame_validator::ordinary_output::CheckedOutput,
     pub reserved_renderers: super::frame_validator::ordinary_output::CheckedOutput,
     pub ordinary_frames: super::frame_validator::ordinary_output::CheckedOutput,
+    pub ordinary_helpers: super::frame_validator::ordinary_output::CheckedOutput,
+    pub ordinary_launchers: super::frame_validator::ordinary_output::CheckedOutput,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
@@ -3468,6 +3470,18 @@ fn lower_body(
     }
     if super::startup_frame::ordinary_output::covers(row) {
         let (body, calls) = super::startup_frame::ordinary_output::lower(package, row, bindings, target)?;
+        requirements.requires_std = true;
+        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, calls));
+    }
+    if super::startup_frame::ordinary_launcher::covers(row) {
+        let (body, calls) = super::startup_frame::ordinary_launcher::lower(package, row, bindings, target)?;
+        requirements.requires_std = true;
+        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, calls));
+    }
+    if super::startup_frame::project_helper::covers(row) {
+        let (body, calls) = super::startup_frame::project_helper::lower(package, row, bindings, target)?;
         requirements.requires_std = true;
         pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, calls));
@@ -5618,6 +5632,8 @@ pub(super) fn lower(
         ordinary_validator,
         reserved_renderers,
         ordinary_frames: Default::default(),
+        ordinary_helpers: Default::default(),
+        ordinary_launchers: Default::default(),
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,
@@ -5772,6 +5788,10 @@ pub(super) fn compile(
         .map_err(|_| validation("Rust compiler input changed after reserved renderer linkage check"))?;
     output.ordinary_frames.check_input(output.source.as_bytes(), target)
         .map_err(|_| validation("Rust compiler input changed after ordinary frame linkage check"))?;
+    output.ordinary_helpers.check_input(output.source.as_bytes(), target)
+        .map_err(|_| validation("Rust compiler input changed after project_helper linkage check"))?;
+    output.ordinary_launchers.check_input(output.source.as_bytes(), target)
+        .map_err(|_| validation("Rust compiler input changed after ordinary launcher linkage check"))?;
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let mut compiler = Command::new(&rustc);

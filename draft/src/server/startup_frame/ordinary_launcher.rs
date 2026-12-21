@@ -1,0 +1,495 @@
+//! Linked Linux launcher with checked receive, link packing and an owned mode-three output.
+
+use super::{launcher_receive, ordinary_output, reserved_output};
+use crate::{
+    changes,
+    frame_validator::ordinary_output::CheckedOutput,
+    hash,
+    linear_certificate::{implies, Inequality},
+    native,
+    obligations::{ResolvedBinding, ResolvedCall},
+    unified_source, validation, Package, Program, Result,
+};
+use llmlang_spg::{
+    canonical_ast::{
+        bootstrap_launcher, ordinary_launcher as launch, ordinary_run_frame as frame,
+        BOOTSTRAP_LENGTH_CONTRACT,
+    },
+    named_function_text::NamedFunctionText,
+    FunctionSignature,
+};
+use quote::{quote, ToTokens};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
+use syn::{
+    parse_quote,
+    visit_mut::{self, VisitMut},
+    Block, Expr, Ident, Path, Stmt, TypePath,
+};
+
+// Four package calls precede the eight local calls in the resolved list.
+const TOTAL_PREFIX_REWRITE: usize = 4 + 5;
+
+pub(crate) fn covers(row: &Value) -> bool {
+    row["canonical_body"]["body"]["kind"] == launch::KIND
+}
+
+pub(crate) fn author(
+    package: &Package,
+    signature: &FunctionSignature,
+    body: &Block,
+    provided: &str,
+) -> Result<(NamedFunctionText, Value)> {
+    if provided != BOOTSTRAP_LENGTH_CONTRACT {
+        return Err(validation(
+            "ordinary launcher requires its exact empty provided contract",
+        ));
+    }
+    launcher_receive::check(body, &parse_quote!(args), provided)?;
+    let stdio = frame::IO.map(|name| changes::pinned_package_requirement(package, "stdlib", name));
+    let [stdin, read, stdout, write] = stdio;
+    NamedFunctionText::from_ordinary_launcher(
+        &body.to_token_stream().to_string(),
+        signature,
+        [stdin?, read?, stdout?, write?],
+    )
+    .map_err(validation)
+}
+
+pub(crate) fn reference_ir(row: &Value) -> Result<Value> {
+    let io = launch::requirements(&row["canonical_body"]).map_err(validation)?;
+    let mut refs = io
+        .iter()
+        .map(|call| json!({"package_call": call}))
+        .collect::<Vec<_>>();
+    refs.extend(launch::direct_calls().map(|call| json!({
+        "callee_impl_hash": call.impl_hash, "required_contract_hash": call.required_contract_hash,
+    })));
+    Ok(json!(refs))
+}
+
+pub(crate) fn selected_calls(
+    package: &Package,
+    row: &Value,
+    bindings: &native::CallBindings,
+    target: native::Target<'_>,
+) -> Result<[ResolvedCall; 12]> {
+    if target != native::LINUX_X86_64 || row["provided_contract_hash"] != BOOTSTRAP_LENGTH_CONTRACT
+    {
+        return Err(validation("changed ordinary launcher scope"));
+    }
+    let id = row["impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing ordinary launcher identity"))?;
+    let catalog = bindings
+        .interfaces
+        .get(id)
+        .ok_or_else(|| validation("missing ordinary launcher catalog"))?;
+    if ![
+        "slice::len",
+        "allocation::try_values",
+        "allocation::into_values",
+    ]
+    .into_iter()
+    .all(|name| {
+        native::collection_operation_is_intrinsic(name, &package.manifest.language_version, catalog)
+    }) {
+        return Err(validation(
+            "ordinary launcher requires its unshadowed collection operations",
+        ));
+    }
+    let io = launch::requirements(&row["canonical_body"]).map_err(validation)?;
+    let mut calls = ordinary_output::selected_io(package, id, &io, bindings, target)?.to_vec();
+    for (index, (name, pin)) in launch::SITES.into_iter().enumerate() {
+        let selected = catalog
+            .get(name)
+            .ok_or_else(|| validation(format!("missing exact launcher binding {name}")))?;
+        let (scope, actual) = selected.select(target, &package.tables["functions"])?;
+        let provider = &package.tables["functions"][actual];
+        if scope != target
+            || actual != pin
+            || selected.pin.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
+            || provider["provided_contract_hash"] != BOOTSTRAP_LENGTH_CONTRACT
+            || provider["named_text"].is_null()
+            || if index + 4 == TOTAL_PREFIX_REWRITE {
+                unified_source::prefix_rewrite(package, provider)?.is_none()
+            } else {
+                unified_source::is_total_row(package, provider)?
+            }
+        {
+            return Err(validation(format!(
+                "ordinary launcher changed its exact checked provider {name}"
+            )));
+        }
+        calls.push(ResolvedCall {
+            callee_impl_hash: pin.into(),
+            required_contract_hash: BOOTSTRAP_LENGTH_CONTRACT.into(),
+            binding: Some(ResolvedBinding {
+                target_arch: target.0.into(),
+                target_os: target.1.into(),
+                binding_arch: scope.0.into(),
+                binding_os: scope.1.into(),
+                provider_inputs_hash: None,
+                interface: selected.pin.clone(),
+            }),
+        });
+    }
+    calls
+        .try_into()
+        .map_err(|_| validation("ordinary launcher requires twelve exact calls"))
+}
+
+fn paths() -> [Path; 12] {
+    let items = frame::IO
+        .into_iter()
+        .chain(launch::SITES.map(|(name, _)| name))
+        .map(|name| syn::parse_str(&name.replace('.', "::")).expect("registered launcher path"))
+        .collect::<Vec<_>>();
+    items
+        .try_into()
+        .ok()
+        .expect("registered launcher call order")
+}
+
+fn constants() -> [(Ident, Ident); 2] {
+    [frame::READ_OUTCOME, frame::IO_ERROR].map(|hash| {
+        (
+            quote::format_ident!("Constant_{hash}"),
+            crate::native_constant::symbol(hash),
+        )
+    })
+}
+
+struct Lowering {
+    paths: [String; 12],
+    symbols: [Ident; 12],
+}
+
+impl VisitMut for Lowering {
+    fn visit_path_mut(&mut self, path: &mut Path) {
+        for (named, rust) in constants() {
+            if let Some(first) = path
+                .segments
+                .first_mut()
+                .filter(|first| first.ident == named)
+            {
+                first.ident = rust;
+            }
+        }
+        visit_mut::visit_path_mut(self, path);
+    }
+
+    fn visit_type_path_mut(&mut self, ty: &mut TypePath) {
+        if ty.qself.is_none() && ty.path.is_ident("I32") {
+            ty.path = parse_quote!(i32);
+        } else if ty.qself.is_none() && ty.path.is_ident("U8") {
+            ty.path = parse_quote!(u8);
+        } else if ty.qself.is_none() && ty.path.is_ident("USize") {
+            ty.path = parse_quote!(usize);
+        } else {
+            visit_mut::visit_type_path_mut(self, ty);
+        }
+    }
+
+    fn visit_expr_mut(&mut self, expr: &mut Expr) {
+        visit_mut::visit_expr_mut(self, expr);
+        match expr {
+            Expr::Return(status) => {
+                if let Some(value) = &mut status.expr {
+                    **value = parse_quote!(Ok(#value));
+                }
+            }
+            Expr::Call(call) => {
+                let name = call.func.to_token_stream().to_string();
+                if let Some(index) = self.paths.iter().position(|path| *path == name) {
+                    let symbol = &self.symbols[index];
+                    let args = &call.args;
+                    *expr = if index == TOTAL_PREFIX_REWRITE {
+                        parse_quote!(#symbol(#args))
+                    } else {
+                        parse_quote!(#symbol(#args)?)
+                    };
+                } else if name == quote!(slice::len).to_string() {
+                    let arg = &call.args[0];
+                    if arg.to_token_stream().to_string() == "args" {
+                        *expr = parse_quote!(<[_]>::len(&args[..]));
+                    } else {
+                        *expr = parse_quote!(<[_]>::len(#arg));
+                    }
+                } else if name == quote!(allocation::try_values).to_string() {
+                    call.func = Box::new(parse_quote!(llmlang_allocate_values));
+                } else if name == quote!(allocation::into_values).to_string() {
+                    call.func = Box::new(parse_quote!(llmlang_allocation_into_values));
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+pub(crate) fn lower(
+    package: &Package,
+    row: &Value,
+    bindings: &native::CallBindings,
+    target: native::Target<'_>,
+) -> Result<(Block, BTreeSet<ResolvedCall>)> {
+    let calls = selected_calls(package, row, bindings, target)?;
+    let key = row["impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing ordinary launcher identity"))?;
+    let function = NamedFunctionText::reopen_ordinary_run_frame(key, row).map_err(validation)?;
+    let named = function
+        .named_text
+        .ok_or_else(|| validation("missing ordinary launcher source"))?;
+    let mut body: Block = syn::parse_str(&named.text).map_err(validation)?;
+    Lowering {
+        paths: paths().map(|path| path.to_token_stream().to_string()),
+        symbols: calls
+            .each_ref()
+            .map(|call| native::source_symbol(&call.callee_impl_hash)),
+    }
+    .visit_block_mut(&mut body);
+    let Some(Stmt::Expr(Expr::Match(exit), None)) = body.stmts.last_mut() else {
+        return Err(validation("ordinary launcher lost its final write match"));
+    };
+    for arm in &mut exit.arms {
+        let value = &arm.body;
+        arm.body = Box::new(parse_quote!(Ok(#value)));
+    }
+    Ok((
+        parse_quote!({
+            (|| -> core::result::Result<i32, LlmlangError> #body)().unwrap_or(2)
+        }),
+        calls.into_iter().collect(),
+    ))
+}
+
+struct Restore;
+
+impl VisitMut for Restore {
+    fn visit_path_mut(&mut self, path: &mut Path) {
+        for (named, rust) in constants() {
+            if let Some(first) = path
+                .segments
+                .first_mut()
+                .filter(|first| first.ident == rust)
+            {
+                first.ident = named;
+            }
+        }
+        visit_mut::visit_path_mut(self, path);
+    }
+
+    fn visit_type_path_mut(&mut self, ty: &mut TypePath) {
+        if ty.qself.is_none() && ty.path.is_ident("i32") {
+            ty.path = parse_quote!(I32);
+        } else {
+            visit_mut::visit_type_path_mut(self, ty);
+        }
+    }
+
+    fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+        if call.func.to_token_stream().to_string() == quote!(slice::len).to_string()
+            && call.args.len() == 1
+            && call.args[0].to_token_stream().to_string() == quote!(&args[..]).to_string()
+        {
+            call.args[0] = parse_quote!(args);
+        }
+        visit_mut::visit_expr_call_mut(self, call);
+    }
+}
+
+fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) -> Result<()> {
+    let invalid = || {
+        validation("ordinary launcher Rust changed its arguments, scopes, checked calls or status")
+    };
+    let item = reserved_output::linked_item(file, &quote::format_ident!("llmlang_main"))?;
+    let expected: syn::Signature = parse_quote!(fn llmlang_main(args: LaunchArgs) -> ExitStatus);
+    if item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string()
+        || !matches!(item.vis, syn::Visibility::Inherited)
+    {
+        return Err(invalid());
+    }
+    let wrappers = file
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            syn::Item::Fn(item) if item.sig.ident == "main" => Some(item),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    let expected_main: syn::ItemFn = parse_quote! {
+        fn main() {
+            std::process::exit(llmlang_main(std::env::args_os().skip(1)
+                .map(std::os::unix::ffi::OsStringExt::into_vec).collect()));
+        }
+    };
+    if !matches!(wrappers.as_slice(), [main] if main.to_token_stream().to_string() == expected_main.to_token_stream().to_string())
+    {
+        return Err(invalid());
+    }
+    let [Stmt::Expr(Expr::MethodCall(method), None)] = item.block.stmts.as_slice() else {
+        return Err(invalid());
+    };
+    let Expr::Call(invoke) = method.receiver.as_ref() else {
+        return Err(invalid());
+    };
+    let Expr::Paren(paren) = invoke.func.as_ref() else {
+        return Err(invalid());
+    };
+    let Expr::Closure(closure) = paren.expr.as_ref() else {
+        return Err(invalid());
+    };
+    let Expr::Block(body) = closure.body.as_ref() else {
+        return Err(invalid());
+    };
+    let body = &body.block;
+    let expected_body: Block =
+        parse_quote!({ (|| -> core::result::Result<i32, LlmlangError> #body)().unwrap_or(2) });
+    if item.block.to_token_stream().to_string() != expected_body.to_token_stream().to_string() {
+        return Err(invalid());
+    }
+    let bindings: [(ResolvedCall, Path); 12] = calls
+        .clone()
+        .into_iter()
+        .zip(paths())
+        .collect::<Vec<_>>()
+        .try_into()
+        .map_err(|_| invalid())?;
+    let mut restored = ordinary_output::inverse::restore(
+        body,
+        &bindings,
+        [1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1],
+        Some(TOTAL_PREFIX_REWRITE),
+        [
+            (
+                "llmlang_allocate_values".into(),
+                parse_quote!(allocation::try_values),
+            ),
+            (
+                "llmlang_allocation_into_values".into(),
+                parse_quote!(allocation::into_values),
+            ),
+            (quote!(<[_]>::len).to_string(), parse_quote!(slice::len)),
+        ],
+        [1, 1, 8],
+    )?;
+    Restore.visit_block_mut(&mut restored);
+    let Some(Stmt::Expr(Expr::Match(exit), None)) = restored.stmts.last_mut() else {
+        return Err(invalid());
+    };
+    for arm in &mut exit.arms {
+        arm.body = Box::new(ordinary_output::inverse::status_value(&arm.body).ok_or_else(invalid)?);
+    }
+    if restored.to_token_stream().to_string() != original.to_token_stream().to_string() {
+        return Err(invalid());
+    }
+    Ok(())
+}
+
+fn check_helper_capacity(helper: &Value) -> Result<Value> {
+    use llmlang_spg::canonical_ast::{
+        byte_renderer_source::reserved::MAX_ADDITIONAL, ordinary_project_helper::FIXED_BYTES,
+    };
+    let base = MAX_ADDITIONAL + FIXED_BYTES;
+    let limit = i128::from(i64::MAX);
+    let bound = |coefficients, upper| Inequality {
+        coefficients,
+        upper,
+    };
+    // Each length is checked against limit minus the current size before
+    // addition. The second step starts with the first step's conclusion.
+    let checked_add = [
+        bound([1, 1, 0], limit),
+        bound([-1, -1, 1], 0),
+        bound([1, 1, -1], 0),
+        bound([0, -1, 0], 0),
+    ];
+    if i128::from(base) > limit
+        || helper["subject"]["capacity"]["fixed"] != FIXED_BYTES
+        || !implies(&checked_add, &[0, 1], bound([0, 0, 1], limit))
+        || !implies(&checked_add, &[2, 3], bound([1, 0, -1], 0))
+    {
+        return Err(validation(
+            "ordinary launcher lacks its checked helper reservation bound",
+        ));
+    }
+    Ok(json!({
+        "fixed": base, "dynamic": ["implementation", "contract"], "limit": i64::MAX,
+        "guarded_add": checked_add, "on_denial": 2, "published_only_after_zero_status": true,
+    }))
+}
+
+pub(crate) fn check_program(
+    program: &Program,
+    package: &Package,
+    bindings: &native::CallBindings,
+    output: &native::Output,
+    target: native::Target<'_>,
+) -> Result<CheckedOutput> {
+    let mut checked = CheckedOutput::default();
+    for id in output
+        .calls
+        .keys()
+        .filter(|id| covers(&package.tables["functions"][*id]))
+    {
+        if program.name != frame::OWNER
+            || program.selection.entry_point.as_ref() != Some(id)
+            || !output.executable
+        {
+            return Err(validation(
+                "ordinary launcher must be its compiler's selected executable main",
+            ));
+        }
+        let row = &program.tables["functions"][id];
+        let function = NamedFunctionText::reopen_ordinary_run_frame(id, row).map_err(validation)?;
+        let named = function
+            .named_text
+            .ok_or_else(|| validation("missing ordinary launcher named source"))?;
+        let original: Block = syn::parse_str(&named.text).map_err(validation)?;
+        bootstrap_launcher::check_ordinary_launch_source(&original).map_err(validation)?;
+        let receive =
+            launcher_receive::check(&original, &parse_quote!(args), BOOTSTRAP_LENGTH_CONTRACT)?;
+        let modes = json!(launcher_receive::command::check_modes()?);
+        let links = launcher_receive::command::check_link_storage(&modes)?;
+        let calls = selected_calls(package, row, bindings, target)?;
+        if output.calls[id] != calls.iter().cloned().collect() {
+            return Err(validation(
+                "ordinary launcher changed the linked call closure",
+            ));
+        }
+        let frame = output
+            .ordinary_frames
+            .subjects
+            .get(launch::FRAME_PIN)
+            .ok_or_else(|| validation("ordinary launcher requires its checked run_frame"))?;
+        let helper = output
+            .ordinary_helpers
+            .subjects
+            .get(launch::HELPER_PIN)
+            .ok_or_else(|| validation("ordinary launcher requires its checked project_helper"))?;
+        if frame["subject"]["providers"]["calls"] != serde_json::to_value(&calls[..4])? {
+            return Err(validation(
+                "ordinary launcher File providers differ from checked run_frame",
+            ));
+        }
+        let file = syn::parse_file(&output.source).map_err(validation)?;
+        crate::frame_validator::ordinary_output::check_error_context(&file)?;
+        check_rust(&file, &original, &calls)?;
+        let sha = format!("{:x}", Sha256::digest(output.source.as_bytes()));
+        let subject = json!({
+            "implementation_hash": id, "body_hash": function.body_hash, "named_record_digest": hash(&named)?,
+            "rust_sha256": sha, "calls": calls, "receive": receive, "links": links,
+            "frame_receipt": frame["digest"], "helper_receipt": helper["digest"],
+            "helper_capacity": check_helper_capacity(helper)?,
+            "file_exit_order": {"before_stdout": ["input"], "write_exit": ["stdout", "input"]},
+        });
+        checked.subjects.insert(id.clone(), json!({
+            "status": "CHECKED_LINKED_RUST", "digest": hash(&("llmlang-ordinary-launcher/v1", &subject))?,
+            "subject": subject,
+        }));
+        checked.source_sha256 = Some(sha);
+    }
+    Ok(checked)
+}

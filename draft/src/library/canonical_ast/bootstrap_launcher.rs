@@ -134,13 +134,13 @@ pub fn comparison_body(calls: &[DirectCall]) -> Result<Value> {
 /// Check each archived statement and operand before projecting the launcher operations.
 pub fn project(source: &str, calls: &[DirectCall]) -> Result<Value> {
     let parsed = syn::parse_str(source).map_err(|_| invalid("invalid archived bootstrap launcher source"))?;
-    check_source(&parsed, &format_ident!("Usize"), false)?;
+    check_source(&parsed, &format_ident!("Usize"), LinkForm::Historical)?;
     comparison_body(calls)
 }
 
 /// Match the stock source using the ordinary Linux word type spelling.
 pub fn check_ordinary_source(parsed: &Block) -> Result<()> {
-    check_source(parsed, &format_ident!("USize"), false)
+    check_source(parsed, &format_ident!("USize"), LinkForm::Historical)
 }
 
 pub const LINK_BYTES: u64 = 512;
@@ -148,8 +148,15 @@ pub const LINK_WIDTH: u64 = 64;
 
 /// Match the modern command continuation with owned stack storage and named calls.
 pub fn check_ordinary_bounded_source(parsed: &Block) -> Result<()> {
-    check_source(parsed, &format_ident!("USize"), true)
+    check_source(parsed, &format_ident!("USize"), LinkForm::Bounded)
 }
+
+pub fn check_ordinary_launch_source(parsed: &Block) -> Result<()> {
+    check_source(parsed, &format_ident!("USize"), LinkForm::CallerOwned)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LinkForm { Historical, Bounded, CallerOwned }
 
 /// The ordinary interface names in first occurrence order.
 pub const COMMAND_INTERFACES: [&str; 6] = [
@@ -158,7 +165,8 @@ pub const COMMAND_INTERFACES: [&str; 6] = [
     "bootstrap_rust_compiller.project_helper", "bootstrap_rust_compiller.project_call",
 ];
 
-fn check_source(parsed: &Block, word: &syn::Ident, bounded: bool) -> Result<()> {
+fn check_source(parsed: &Block, word: &syn::Ident, form: LinkForm) -> Result<()> {
+    let bounded = form != LinkForm::Historical;
     let outcome = format_ident!("Constant_{READ_OUTCOME}");
     let error = format_ident!("Constant_{IO_ERROR}");
     let portable_field =
@@ -189,7 +197,9 @@ fn check_source(parsed: &Block, word: &syn::Ident, bounded: bool) -> Result<()> 
         quote::quote! { bytes, &args[1][..], &args[2][..], &args[3][..], #links },
         quote::quote! { bytes, &args[1][..], &args[2][..], &args[3][..], source_mode, #links },
         quote::quote! { &projected[..], &args[1][..], &args[2][..] },
-        quote::quote! { &projected[..], &args[1][..], &args[2][..] },
+        if form == LinkForm::CallerOwned {
+            quote::quote! { &projected[..], implementation, contract, &mut owner }
+        } else { quote::quote! { &projected[..], &args[1][..], &args[2][..] } },
         quote::quote! { bytes },
         quote::quote! { bytes, &args[1][..], &args[2][..], &args[3][..], 0_u8, b"" },
     ];
@@ -205,12 +215,30 @@ fn check_source(parsed: &Block, word: &syn::Ident, bounded: bool) -> Result<()> 
             }
         }).collect::<Result<Vec<_>>>()?.try_into()
         .map_err(|_| invalid("wrong number of stock launcher call sites"))?;
-    let helper = if bounded {
-        quote::quote! {
-            match #helper { Ok(owner) => allocation::into_values(owner), Err(status) => return status as I32, }
+    let helper = match form {
+        LinkForm::CallerOwned => {
+            let minimum = proc_macro2::Literal::u64_unsuffixed(super::byte_renderer_source::reserved::MAX_ADDITIONAL + super::ordinary_project_helper::FIXED_BYTES);
+            quote::quote!({
+                if !bootstrap_rust_compiller::validator(&projected[..], no_callee) { return 1; }
+                let implementation = &args[1][..];
+                let contract = &args[2][..];
+                let limit: USize = 9223372036854775807;
+                let mut needed: USize = #minimum;
+                if slice::len(implementation) > limit - needed { return 2; }
+                needed += slice::len(implementation);
+                if slice::len(contract) > limit - needed { return 2; }
+                needed += slice::len(contract);
+                let reservation: Option<Allocation<U8>> = allocation::try_values(needed);
+                let mut owner = match reservation { Some(owner) => owner, None => return 2 };
+                let status = #helper;
+                if status != 0 { return status as I32; }
+                allocation::into_values(owner)
+            })
         }
-    } else {
-        helper
+        LinkForm::Bounded => quote::quote! {
+            match #helper { Ok(owner) => allocation::into_values(owner), Err(status) => return status as I32, }
+        },
+        LinkForm::Historical => helper,
     };
     let expected: Block = parse_quote!({
         let mode: U8 = match slice::len(args) {

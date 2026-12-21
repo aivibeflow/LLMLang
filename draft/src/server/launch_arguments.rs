@@ -181,6 +181,9 @@ pub(super) fn checked_row(
     package: &Package,
     row: &Value,
 ) -> Result<Option<(Ident, EntryDispatch)>> {
+    if super::startup_frame::ordinary_launcher::covers(row) {
+        return Ok(None);
+    }
     let signature = package.function_signature(row).map_err(validation)?;
     let Some(parameter) = launch_args_parameter(&signature.typed) else {
         return Ok(None);

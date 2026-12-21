@@ -8,7 +8,7 @@ use syn::{
     Block, Expr, Ident, Path, Stmt, TypePath,
 };
 
-fn status_value(expression: &Expr) -> Option<Expr> {
+pub(in crate::startup_frame) fn status_value(expression: &Expr) -> Option<Expr> {
     let Expr::Call(call) = expression else {
         return None;
     };
@@ -22,14 +22,16 @@ fn status_value(expression: &Expr) -> Option<Expr> {
         .then(|| call.args[0].clone())
 }
 
-struct Inverse {
-    bindings: [(Ident, Path); 6],
-    calls: [usize; 6],
-    intrinsics: [usize; 3],
+struct Inverse<const CALLS: usize, const INTRINSICS: usize> {
+    bindings: [(Ident, Path); CALLS],
+    calls: [usize; CALLS],
+    total_call: Option<usize>,
+    intrinsics: [(String, Path); INTRINSICS],
+    intrinsic_counts: [usize; INTRINSICS],
     invalid_return: bool,
 }
 
-impl VisitMut for Inverse {
+impl<const CALLS: usize, const INTRINSICS: usize> VisitMut for Inverse<CALLS, INTRINSICS> {
     fn visit_type_path_mut(&mut self, ty: &mut TypePath) {
         if ty.qself.is_none() && ty.path.is_ident("usize") {
             ty.path = parse_quote!(USize);
@@ -73,49 +75,99 @@ impl VisitMut for Inverse {
                 }
             }
             Expr::Call(call) => {
+                if let Some(index) = self.total_call {
+                    let (symbol, replacement) = &self.bindings[index];
+                    if matches!(call.func.as_ref(), Expr::Path(path)
+                        if path.qself.is_none() && path.attrs.is_empty() && path.path.is_ident(symbol))
+                    {
+                        self.calls[index] += 1;
+                        call.func = Box::new(parse_quote!(#replacement));
+                        return;
+                    }
+                }
                 let name = call.func.to_token_stream().to_string();
-                let (index, replacement) = if name == "llmlang_allocate_values" {
-                    (0, parse_quote!(allocation::try_values))
-                } else if name == "llmlang_allocation_into_values" {
-                    (1, parse_quote!(allocation::into_values))
-                } else if name == quote!(<[_]>::len).to_string() {
-                    (2, parse_quote!(slice::len))
-                } else {
-                    return;
-                };
-                self.intrinsics[index] += 1;
-                call.func = Box::new(replacement);
+                if let Some((index, (_, replacement))) = self
+                    .intrinsics
+                    .iter()
+                    .enumerate()
+                    .find(|(_, (expected, _))| *expected == name)
+                {
+                    self.intrinsic_counts[index] += 1;
+                    call.func = Box::new(parse_quote!(#replacement));
+                }
             }
             _ => {}
         }
     }
 }
 
-pub(super) fn check(source: &str, calls: &[ResolvedCall; 6], actual: &Block) -> Result<()> {
-    let invalid =
-        || validation("ordinary frame emitted Rust changed a scope, call, branch or return");
+pub(in crate::startup_frame) fn restore<const CALLS: usize, const INTRINSICS: usize>(
+    actual: &Block,
+    calls: &[(ResolvedCall, Path); CALLS],
+    expected_calls: [usize; CALLS],
+    total_call: Option<usize>,
+    intrinsics: [(String, Path); INTRINSICS],
+    expected_intrinsics: [usize; INTRINSICS],
+) -> Result<Block> {
     let mut inverse = Inverse {
         bindings: calls
             .each_ref()
-            .map(|call| native::source_symbol(&call.callee_impl_hash))
-            .into_iter()
-            .zip([
-                parse_quote!(stdlib::io::stdin),
-                parse_quote!(stdlib::io::read),
-                parse_quote!(stdlib::io::stdout),
-                parse_quote!(stdlib::io::write_all),
-                parse_quote!(bootstrap_rust_compiller::validator),
-                parse_quote!(bootstrap_rust_compiller::render_reserved),
-            ])
-            .collect::<Vec<_>>()
-            .try_into()
-            .map_err(|_| invalid())?,
-        calls: [0; 6],
-        intrinsics: [0; 3],
+            .map(|(call, path)| (native::source_symbol(&call.callee_impl_hash), path.clone())),
+        calls: [0; CALLS],
+        total_call,
+        intrinsics,
+        intrinsic_counts: [0; INTRINSICS],
         invalid_return: false,
     };
     let mut restored = actual.clone();
     inverse.visit_block_mut(&mut restored);
+    if inverse.invalid_return
+        || inverse.calls != expected_calls
+        || inverse.intrinsic_counts != expected_intrinsics
+    {
+        return Err(validation(
+            "ordinary startup Rust changed checked call or return veneers",
+        ));
+    }
+    Ok(restored)
+}
+
+pub(super) fn check(source: &str, calls: &[ResolvedCall; 6], actual: &Block) -> Result<()> {
+    let invalid =
+        || validation("ordinary frame emitted Rust changed a scope, call, branch or return");
+    let bindings = calls
+        .clone()
+        .into_iter()
+        .zip([
+            parse_quote!(stdlib::io::stdin),
+            parse_quote!(stdlib::io::read),
+            parse_quote!(stdlib::io::stdout),
+            parse_quote!(stdlib::io::write_all),
+            parse_quote!(bootstrap_rust_compiller::validator),
+            parse_quote!(bootstrap_rust_compiller::render_reserved),
+        ])
+        .collect::<Vec<_>>()
+        .try_into()
+        .map_err(|_| invalid())?;
+    let mut restored = restore(
+        actual,
+        &bindings,
+        [1, 1, 1, 1, 3, 3],
+        None,
+        [
+            (
+                "llmlang_allocate_values".into(),
+                parse_quote!(allocation::try_values),
+            ),
+            (
+                "llmlang_allocation_into_values".into(),
+                parse_quote!(allocation::into_values),
+            ),
+            (quote!(<[_]>::len).to_string(), parse_quote!(slice::len)),
+        ],
+        [2, 2, 1],
+    )
+    .map_err(|_| invalid())?;
     let Some(Stmt::Expr(Expr::Match(exit), None)) = restored.stmts.last_mut() else {
         return Err(invalid());
     };
@@ -123,11 +175,7 @@ pub(super) fn check(source: &str, calls: &[ResolvedCall; 6], actual: &Block) -> 
         arm.body = Box::new(status_value(&arm.body).ok_or_else(invalid)?);
     }
     let original: Block = syn::parse_str(source).map_err(validation)?;
-    if inverse.invalid_return
-        || inverse.calls != [1, 1, 1, 1, 3, 3]
-        || inverse.intrinsics != [2, 2, 1]
-        || restored.to_token_stream().to_string() != original.to_token_stream().to_string()
-    {
+    if restored.to_token_stream().to_string() != original.to_token_stream().to_string() {
         return Err(invalid());
     }
     Ok(())

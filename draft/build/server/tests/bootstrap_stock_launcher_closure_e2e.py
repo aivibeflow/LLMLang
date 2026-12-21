@@ -222,6 +222,7 @@ def main():
     parser.add_argument("server", type=Path)
     parser.add_argument("first_block", type=Path)
     parser.add_argument("frame_capture", type=Path)
+    parser.add_argument("--capture-dir", type=Path)
     args = parser.parse_args()
     if not __debug__:
         parser.error("the replay requires Python assertions")
@@ -235,7 +236,11 @@ def main():
             restore(client, catalog, base, owner=(capture / "archive" / "checkout" / COMPILER,
                                                   captured["publication"]))
             publication, rows = author(client)
-            archive = clean_git_package(work / "publication", publication)
+            capture_dir = args.capture_dir or work / "publication"
+            archive = clean_git_package(capture_dir / "archive", publication)
+            (capture_dir / "receipt.json").write_text(json.dumps({
+                "publication": publication, "projectors": rows,
+            }, sort_keys=True))
         print(f"Published {publication['version_hash']} with project_call {rows['project_call']['implHash']}", flush=True)
 
         cases = work / "projector-cases.bin"

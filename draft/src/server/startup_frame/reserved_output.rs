@@ -231,7 +231,7 @@ pub(super) fn linked_item<'a>(file: &'a syn::File, name: &syn::Ident) -> Result<
     Ok(function)
 }
 
-fn check_provider(package: &Package, file: &syn::File, call: &ResolvedCall) -> Result<String> {
+pub(super) fn check_provider(package: &Package, file: &syn::File, call: &ResolvedCall) -> Result<String> {
     let row = package.tables["functions"]
         .get(&call.callee_impl_hash)
         .ok_or_else(|| validation("missing bounded append provider row"))?;
@@ -398,6 +398,14 @@ fn check_runtime(file: &syn::File) -> Result<()> {
                         initialized: error.into_bytes(),
                         capacity,
                     })
+                }
+            },
+        ),
+        (
+            "llmlang_allocation_into_values",
+            quote! {
+                pub(super) fn llmlang_allocation_into_values<T>(owner: Allocation<T>) -> Vec<T> {
+                    owner.initialized
                 }
             },
         ),

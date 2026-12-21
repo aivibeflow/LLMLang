@@ -688,6 +688,7 @@ impl Gate<'_> {
                 continue;
             }
             let bootstrap_vectors = super::startup_frame::reserved_output::covers(row)
+                || super::startup_frame::project_helper::covers(row)
                 || unified_source::prefix_rewrite(&owner_package, row)?.is_some()
                 || super::bootstrap_byte_emitter::row_calls(
                     &owner_package, row, &owner_package.function_signature(row).map_err(validation)?,
@@ -777,7 +778,7 @@ impl Gate<'_> {
                             &check,
                         ))?;
                         check["verification_context_hash"] = json!(context);
-                        if super::startup_frame::ordinary_output::covers(row) {
+                        if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
                             use llmlang_spg::canonical_ast::ordinary_run_frame as frame;
                             let expected = frame::IO.iter().position(|name| *name == call.qualified_interface)
                                 .map(|index| frame::IO_IMPLEMENTATIONS[index]);

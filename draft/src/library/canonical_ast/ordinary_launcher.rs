@@ -1,0 +1,83 @@
+//! Closed typed Linux launcher with the caller-owned mode-three destination.
+
+use super::{
+    bootstrap_launcher::{self, COMMAND_INTERFACES, LINK_BYTES, LINK_WIDTH},
+    ordinary_project_helper, ordinary_run_frame as frame, DirectCall, PackageCall,
+    AST_ENCODING_VERSION, BOOTSTRAP_LENGTH_CONTRACT,
+};
+use crate::{invalid, Result};
+use quote::ToTokens;
+use serde_json::{json, Value};
+use syn::Block;
+
+pub const KIND: &str = "ordinary_compiler_launcher";
+pub const SIGNATURE: &str = "(args: LaunchArgs) -> ExitStatus";
+pub const NAME: &str = "bootstrap_rust_compiller.main";
+pub const FRAME_NAME: &str = "bootstrap_rust_compiller.run_frame";
+pub const FRAME_PIN: &str = "4ab921faa91f8dabbe591f36588318301fdde165505218b2084b84de51354bec";
+pub const HELPER_PIN: &str = "dc5adbe5747c0d127b2331a7c8b556b6f3615fba38b58743a9f1932070277d88";
+pub const PROJECTORS: [&str; 6] = [
+    "751d5c2e563021d635ce056751537a8ae2e5561a8f46fa8a1a62982809fc2ea2",
+    "af212f56789c72f6e8c65621d0b55ede1725badee6d8de46361f5841ab86b1e7",
+    "0f6fef16013b0935e6f0cd3e4f325a41957f0f8c88e83fcc2d909f5376172996",
+    "53603c8b3b5586b354dfd49bed9b9080e03f4d3daff7bbdaa3c42390abaf8a1d",
+    HELPER_PIN,
+    "463cd47a290b3f657aa697aee265e5895444e0c08e374afdc8bf074c36e9843f",
+];
+
+pub const SITES: [(&str, &str); 8] = [
+    (FRAME_NAME, FRAME_PIN),
+    (frame::DISPATCH[0].0, frame::DISPATCH[0].2),
+    (COMMAND_INTERFACES[0], PROJECTORS[0]),
+    (COMMAND_INTERFACES[1], PROJECTORS[1]),
+    (COMMAND_INTERFACES[2], PROJECTORS[2]),
+    (COMMAND_INTERFACES[3], PROJECTORS[3]),
+    (COMMAND_INTERFACES[4], HELPER_PIN),
+    (COMMAND_INTERFACES[5], PROJECTORS[5]),
+];
+
+pub fn direct_calls() -> [DirectCall; 8] {
+    SITES.map(|(_, pin)| DirectCall {
+        impl_hash: pin.into(),
+        required_contract_hash: BOOTSTRAP_LENGTH_CONTRACT.into(),
+    })
+}
+
+pub fn body(io: &[PackageCall; 4]) -> Result<Value> {
+    frame::Frame { io: io.clone() }.canonical_body()?;
+    Ok(json!({"encoding_version": AST_ENCODING_VERSION, "body": {
+        "kind": KIND, "parameters": ["LaunchArgs"], "result": "ExitStatus",
+        "stdio": io.iter().zip(frame::IO_IMPLEMENTATIONS).map(|(call, pin)|
+            json!({"kind": "package_call", "reference": call, "implementation": pin})).collect::<Vec<_>>(),
+        "local_calls": direct_calls().iter().zip(SITES).map(|(call, (name, _))|
+            json!({"kind": "direct_call", "reference": call, "interface": name})).collect::<Vec<_>>(),
+        "ordered_argument_dispatch": "stock_linux_command_guards",
+        "receive": {"owner": frame::FILE, "limits": [98305, 16385, 12289, 8193, 1285],
+            "read": "exclusive_buffer_suffix", "eof": "shared_initialized_prefix", "interrupt": "retry"},
+        "links": {"storage": LINK_BYTES, "pin_bytes": LINK_WIDTH, "input_start": 4, "view": "completed_prefix"},
+        "mode_three": {"malformed": 1, "capacity_error": 2, "limit": i64::MAX,
+            "minimum": super::byte_renderer_source::reserved::MAX_ADDITIONAL + ordinary_project_helper::FIXED_BYTES,
+            "dynamic_lengths": ["implementation", "contract"], "result": "consume_on_zero_status"},
+        "send": {"before_stdout": "nonempty_projection", "file_sinks": ["stdout", "input"], "write_error": 2}
+    }}))
+}
+
+pub fn requirements(ast: &Value) -> Result<[PackageCall; 4]> {
+    let io = [0, 1, 2, 3]
+        .map(|index| serde_json::from_value(ast["body"]["stdio"][index]["reference"].clone()))
+        .into_iter()
+        .collect::<std::result::Result<Vec<PackageCall>, _>>()?;
+    let io = io
+        .try_into()
+        .map_err(|_| invalid("ordinary launcher requires four I/O references"))?;
+    if body(&io)? != *ast {
+        return Err(invalid("noncanonical ordinary launcher"));
+    }
+    Ok(io)
+}
+
+pub(crate) fn project(source: &str, io: &[PackageCall; 4]) -> Result<(String, Value)> {
+    let authored: Block = syn::parse_str(source).map_err(|error| invalid(error.to_string()))?;
+    bootstrap_launcher::check_ordinary_launch_source(&authored)?;
+    Ok((authored.to_token_stream().to_string(), body(io)?))
+}

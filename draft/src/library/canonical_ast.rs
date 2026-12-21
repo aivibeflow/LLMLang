@@ -75,6 +75,8 @@ pub mod bootstrap_stdio_forward;
 pub mod bootstrap_launcher;
 pub mod bootstrap_run_frame;
 pub mod ordinary_run_frame;
+pub mod ordinary_project_helper;
+pub mod ordinary_launcher;
 pub mod stdio_entry;
 pub mod file_release;
 pub mod dependent_call;
@@ -191,6 +193,10 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         bootstrap_run_frame::canonical_body(ast)?
     } else if ast["body"]["kind"] == ordinary_run_frame::KIND {
         ordinary_run_frame::Frame::from_body(ast)?.canonical_body()?
+    } else if ast["body"]["kind"] == ordinary_project_helper::KIND {
+        ordinary_project_helper::body(&ordinary_project_helper::requirement(ast)?)?
+    } else if ast["body"]["kind"] == ordinary_launcher::KIND {
+        ordinary_launcher::body(&ordinary_launcher::requirements(ast)?)?
     } else if ast["body"]["kind"] == frame_validator_archive::KIND {
         frame_validator_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == "owned_c_string" {

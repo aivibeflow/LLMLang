@@ -10,7 +10,7 @@ use crate::{
 use llmlang_spg::{
     canonical_ast::{
         byte_renderer_source::reserved::MAX_ADDITIONAL, ordinary_run_frame as frame,
-        BOOTSTRAP_LENGTH_CONTRACT,
+        PackageCall, BOOTSTRAP_LENGTH_CONTRACT,
     },
     named_function_text::NamedFunctionText,
 };
@@ -21,7 +21,7 @@ use std::collections::BTreeSet;
 use syn::{parse_quote, Block, Item, ItemFn, LitInt};
 
 #[path = "ordinary_frame_inverse.rs"]
-mod inverse;
+pub(super) mod inverse;
 
 pub(crate) fn covers(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == frame::KIND
@@ -61,8 +61,17 @@ pub(crate) fn selected_calls(
         .interfaces
         .get(id)
         .ok_or_else(|| validation("missing ordinary frame catalog"))?;
+    let mut calls = selected_io(package, id, &frame.io, bindings, target)?.to_vec();
+    calls.extend(selected_dispatch(package, catalog, target)?);
+    calls.try_into().map_err(|_| validation("ordinary frame requires six exact calls"))
+}
+
+pub(super) fn selected_io(
+    package: &Package, id: &str, io: &[PackageCall; 4], bindings: &native::CallBindings,
+    target: native::Target<'_>,
+) -> Result<[ResolvedCall; 4]> {
     let mut calls = Vec::new();
-    for (requirement, expected) in frame.io.iter().zip(frame::IO_IMPLEMENTATIONS) {
+    for (requirement, expected) in io.iter().zip(frame::IO_IMPLEMENTATIONS) {
         let key = (id.into(), requirement.clone());
         let pin = bindings
             .package_links
@@ -95,7 +104,13 @@ pub(crate) fn selected_calls(
             binding: Some(binding.clone()),
         });
     }
-    for (name, interface, implementation) in frame::DISPATCH {
+    calls.try_into().map_err(|_| validation("ordinary compiler requires four exact File calls"))
+}
+
+pub(super) fn selected_dispatch(
+    package: &Package, catalog: &native::Catalog, target: native::Target<'_>,
+) -> Result<[ResolvedCall; 2]> {
+    let select = |(name, interface, implementation)| {
         let local = catalog
             .get(name)
             .ok_or_else(|| validation("ordinary frame lacks its exact dispatch binding"))?;
@@ -111,7 +126,7 @@ pub(crate) fn selected_calls(
                 "ordinary frame changed a pinned local dispatch binding",
             ));
         }
-        calls.push(ResolvedCall {
+        Ok(ResolvedCall {
             callee_impl_hash: pin.into(),
             required_contract_hash: BOOTSTRAP_LENGTH_CONTRACT.into(),
             binding: Some(ResolvedBinding {
@@ -122,11 +137,9 @@ pub(crate) fn selected_calls(
                 interface: local.pin.clone(),
                 provider_inputs_hash: None,
             }),
-        });
-    }
-    calls
-        .try_into()
-        .map_err(|_| validation("ordinary frame requires six exact calls"))
+        })
+    };
+    Ok([select(frame::DISPATCH[0])?, select(frame::DISPATCH[1])?])
 }
 
 pub(crate) fn lower(

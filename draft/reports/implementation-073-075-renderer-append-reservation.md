@@ -790,3 +790,114 @@ carry no verified checkout revision or working-tree manifest. The
 observation records their exact executable digests with unknown source
 revisions, separately from the exact captured Rust inputs and query
 identities.
+
+
+## Caller-owned helper and ordinary Linux launcher
+
+The mode-three helper borrows the caller's `Allocation<U8>` exclusively
+and returns a scalar `U8` status. Its ordinary Linux implementation is
+`dc5adbe5747c0d127b2331a7c8b556b6f3615fba38b58743a9f1932070277d88`.
+The named source retains the shared frame, implementation and contract
+parameters. Its identity derives from the canonical projection.
+
+For an accepted frame, the helper checks the pinned validator, reserves
+164,931 bytes of scratch storage through `try_values`, and transfers that
+owner to the pinned scalar renderer. Allocation denial returns status 2
+before the output borrow is used for writes. The owner returned by the
+renderer becomes the initialized source bytes. The helper checks the
+original `pub fn scalar` prefix and uses the bounded append provider for
+`fn pinned_`, the implementation bytes, the separator, the contract bytes
+and the original suffix in order. The checked logical capacity includes
+the caller's existing length. Subtraction follows each length comparison,
+so a refusal before the first write preserves the initialized prefix. The
+checked append and runtime preserve that bound through all five writes.
+
+Ordinary MCP apply, verify and commit produced compiler publication
+`8799cea4d0ccf88d1bb1ef01f0f076d50511d3cb8b975f50e39d4aa12350b0f8`.
+The helper's checked linked Rust receipt was
+`af2864c74096d379758a659fefee455f84d0df51cd578df3344d5c25919f970b`.
+It binds the borrowed ABI, actual validator and renderer items, the bounded
+append item and the whole Rust input. This scoped admission keeps the
+generic structural Result gate intact.
+
+Clean File and SQLite catalogs both restored the helper publication and
+recomputed its implementation and body identities. The ordinary export
+matched independent Rust-source bytes at O0 and O3. An attempt to append
+the same projection again to a full destination returned status 2 and
+preserved its existing bytes. Malformed input returned status 1. A
+Linux allocator observer denied exactly the scratch reservation, observed
+the injected denial and confirmed a returning status 2 with an empty
+destination. These cases cover the ordinary helper export.
+
+The checked stock launcher is
+`b16dd743f5ec31f5b4f9ad5de44304da24e17c2f4b0b6b8a8de86d58bcdc7a46`.
+Its mode-three caller validates the projected frame before reserving
+`164942 + implementation.len() + contract.len()` bytes. The constant
+covers the entire maximum renderer output plus the replacement and
+separator. Both dynamic additions are guarded against the signed
+allocation limit before evaluation. The launcher forwards a nonzero
+helper status before stdout acquisition and consumes the owner only on
+zero. The source retains the original guard order, the 512-byte link
+array and its completed-prefix loan, the pinned frame and projector
+bindings, and the lexical File lifetime through the final write.
+
+MCP verification checks the Rust emitted into the ordinary build
+translation unit. The check reverses the exact call and intrinsic
+spellings to the named source and independently checks the hosted
+argument and exit wrapper. The launcher uses the prefix projector's
+existing direct-return ABI and the other providers' checked ABIs.
+The whole-unit digest is checked again before invoking Rust. The
+verified launcher receipt is
+`79548d3184d1b7a06167875c664245a5789fb5e5ec49c8855cb48d19a9a65b33`.
+
+The compiler publication with stock main is
+`7ba1fd1f0be18106aa61b89c90880e818ee616fc4cd15082137dde7f9f5364c5`.
+The launcher BodyHash is
+`38b0b77c84a3b7ae66417b1682a9db0c4d4b1825f5002d70509da6a765e9056e`.
+The checked Rust input SHA-256 is
+`e7ea672ef41440c557497f1cfe1cbeee72fa3f88af5dad4f30a52156d31feab3`.
+
+Ordinary MCP authoring refused the altered helper capacity, erased status
+forwarding, shared output loan, unfinished link window and changed
+argument guard. An unbind using the archived helper identity reported a
+conflict. These refusals preserved the workspace revision and raw tables.
+
+The stock process returned status 2 and emitted zero bytes when the
+caller reservation or helper scratch reservation was denied. A read-only
+stdout probe still observed both denials. Linux traces observed input
+acquisition, the denial marker, one close of the input descriptor and exit
+2 without acquiring stdout. The successful process retried an injected
+interrupted input read and emitted the same bytes. A directory input
+returned status 2 and closed input. An ENOSPC write returned status 2
+and closed stdout before input.
+
+Run the [stock process replay](../build/server/tests/bootstrap_stock_launcher_process_e2e.py)
+with the cold dependency catalog and the exact previously published
+ordinary frame. The previous closure test captures the five projector
+bindings and their Git-restorable package. The stock process test then
+authors both named definitions through MCP and restores the resulting
+publication in separate File and SQLite catalogs. Pass `--trace-io` to
+observe descriptor cleanup and a single interrupted read in the actual
+process. The reservation observer is a Linux test fixture.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_stock_launcher_closure_e2e.py \
+  "$daemon" "$first_block" "$frame_capture" --capture-dir "$projectors"
+python3 -B draft/build/server/tests/bootstrap_stock_launcher_process_e2e.py \
+  "$daemon" "$first_block" "$projectors" --trace-io --output "$launcher_capture"
+```
+
+The File O0, File O3, SQLite O0 and SQLite O3 replays restored both
+named records byte for byte, recomputed their identities and built the
+same checked Rust input. All four stock executables matched the
+independent single-frame, paired-frame, call, guard and helper output
+bytes. All four returned the expected statuses with no output for the
+tested malformed inputs, short link pin and deterministic reservation
+denials. The descriptor, read interruption and write failure traces
+passed on all four cold artifacts.
+
+This closes the tested ordinary Linux launcher boundary. U128 still
+requires the complete clean Stage 2 self-build, including restoration and
+reproduction of the complete active compiler dependency closure. The
+remaining regeneration, proof coverage and final audit criteria still
+apply to U147.

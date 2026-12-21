@@ -239,9 +239,9 @@ pub(super) fn is_overflow_option(package: &Package, row: &Value) -> bool {
 pub(super) fn proof_signature(
     package: &Package, row: &Value,
 ) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
-    if super::startup_frame::ordinary_output::covers(row) {
+    if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
         return Err(llmlang_spg::Error::Invalid(
-            "ordinary run_frame uses checked linked resource verification".into(),
+            "ordinary compiler projection uses checked linked resource verification".into(),
         ));
     }
     if llmlang_spg::canonical_ast::dependent_call::scoped_abi_reference(&row["canonical_body"]).is_some() {

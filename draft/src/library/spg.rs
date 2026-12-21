@@ -684,6 +684,26 @@ fn check_semantic_record(
                     resolve_function_signature(manifest, &function.function_signature_hash,
                         canonical_ast::ordinary_run_frame::SIGNATURE)?;
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::ordinary_project_helper::KIND {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.named_text.is_none()
+                    {
+                        return Err(invalid("functions: project_helper requires a named Linux x86-64 record"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash,
+                        canonical_ast::ordinary_project_helper::SIGNATURE)?;
+                }
+                if function.canonical_body["body"]["kind"] == canonical_ast::ordinary_launcher::KIND {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.named_text.is_none()
+                    {
+                        return Err(invalid("functions: ordinary launcher requires a named Linux x86-64 record"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash,
+                        canonical_ast::ordinary_launcher::SIGNATURE)?;
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::frame_validator_archive::KIND {
                     return Err(invalid("functions: archived frame validator is available only for comparison"));
                 }
@@ -874,7 +894,8 @@ fn check_semantic_record(
                         return Err(invalid("owned record Result requires its exact move body"));
                     }
                 }
-                let launch_arguments = function.canonical_body["body"]["parameters"] == serde_json::json!(["LaunchArgs"]);
+                let launch_arguments = function.canonical_body["body"]["parameters"] == serde_json::json!(["LaunchArgs"])
+                    && function.canonical_body["body"]["kind"] != canonical_ast::ordinary_launcher::KIND;
                 if launch_arguments {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")

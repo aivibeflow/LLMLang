@@ -20,7 +20,7 @@ use serde_json::{json, Value};
 use syn::{parse_quote, Block, Ident};
 
 #[path = "launcher_command.rs"]
-mod command;
+pub(super) mod command;
 
 const BUFFER: u64 = 98_305;
 const LIMITS: [u64; 5] = [BUFFER, 16_385, 12_289, 8_193, 1_285];
@@ -29,7 +29,7 @@ const FRAME: &str = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4
 const STDIN: &str = "stdlib.io.stdin";
 const READ: &str = "stdlib.io.read";
 
-fn check(source: &Block, args: &Ident, provided: &str) -> Result<Value> {
+pub(super) fn check(source: &Block, args: &Ident, provided: &str) -> Result<Value> {
     let [dispatch, frame, prefix @ ..] = source.stmts.as_slice() else {
         return Err(validation(
             "command launcher requires its argument dispatch and receive prefix",

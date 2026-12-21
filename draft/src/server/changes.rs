@@ -1564,6 +1564,15 @@ pub(super) fn put_unified_function(
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
         }
         super::launch_arguments::check_contract(package, provided)?;
+        if owner == llmlang_spg::canonical_ast::ordinary_run_frame::OWNER {
+            let body = syn::parse_str::<syn::Block>(source).map_err(crate::validation)?;
+            if llmlang_spg::canonical_ast::bootstrap_launcher::check_ordinary_launch_source(&body).is_ok() {
+                let (named, canonical) = super::startup_frame::ordinary_launcher::author(
+                    package, parsed, &body, provided,
+                )?;
+                return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
+            }
+        }
         super::startup_frame::launcher_receive::preflight(owner, package, &parsed.typed, source, provided)?;
         let source = super::launch_arguments::resolve_source(package, source)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_launch_arguments(&source, parsed)
@@ -1582,6 +1591,14 @@ pub(super) fn put_unified_function(
         let function = super::startup_frame::author_reserved(owner, package, parsed, source, provided, (arch, os))?;
         return stage_unified_function(package, parsed, function.canonical_body, provided,
             (arch, os), function.named_text);
+    }
+    if owner == llmlang_spg::canonical_ast::ordinary_run_frame::OWNER
+        && super::startup_frame::project_helper::admits_shape(&parsed.typed)
+    {
+        let (named, body) = super::startup_frame::project_helper::author(
+            package, parsed, source, provided, (arch, os),
+        )?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
     if let Some((named, body)) = super::startup_frame::check_requirements(owner, package, parsed, source, provided, (arch, os))? {
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
@@ -3680,9 +3697,10 @@ pub(super) fn check_definition_identities(package: &Package) -> Result<()> {
 
 pub(crate) fn check_identities(owner: &str, package: &Package, selection: &Selection) -> Result<()> {
     if owner != llmlang_spg::canonical_ast::ordinary_run_frame::OWNER
-        && package.tables["functions"].values().any(super::startup_frame::ordinary_output::covers)
+        && package.tables["functions"].values().any(|row|
+            super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row))
     {
-        return Err(invalid("ordinary run_frame requires its exact publication owner"));
+        return Err(invalid("ordinary compiler projection requires its exact publication owner"));
     }
     if owner != super::startup_frame::reserved_output::OWNER
         && package.tables["functions"].values().any(super::startup_frame::reserved_output::covers)

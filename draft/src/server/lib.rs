@@ -1714,7 +1714,7 @@ impl Server {
     /// Replay the checked compiler functions on the same selected Linux Rust unit.
     fn check_linked_publication_outputs(
         &self, program: &Program,
-    ) -> Result<(BTreeMap<String, Value>, BTreeMap<String, Value>, BTreeMap<String, Value>)> {
+    ) -> Result<(Rows, Rows, Rows, Rows, Rows)> {
         let functions = &program.tables["functions"];
         let mut validators = functions.iter()
             .filter(|(_, row)| frame_validator::ordinary_covers(row)).map(|(id, _)| id).peekable();
@@ -1722,8 +1722,12 @@ impl Server {
             .filter(|(_, row)| startup_frame::reserved_output::covers(row)).map(|(id, _)| id).peekable();
         let mut frames = functions.iter()
             .filter(|(_, row)| startup_frame::ordinary_output::covers(row)).map(|(id, _)| id).peekable();
-        if validators.peek().is_none() && renderers.peek().is_none() && frames.peek().is_none() {
-            return Ok((BTreeMap::new(), BTreeMap::new(), BTreeMap::new()));
+        let mut helpers = functions.iter()
+            .filter(|(_, row)| startup_frame::project_helper::covers(row)).map(|(id, _)| id).peekable();
+        let mut launchers = functions.iter()
+            .filter(|(_, row)| startup_frame::ordinary_launcher::covers(row)).map(|(id, _)| id).peekable();
+        if launchers.peek().is_none() && validators.peek().is_none() && renderers.peek().is_none() && frames.peek().is_none() && helpers.peek().is_none() {
+            return Ok(Default::default());
         }
         let target = native::LINUX_X86_64;
         let members = publication::target_members(self, program, target, false)?;
@@ -1742,7 +1746,14 @@ impl Server {
         if frames.any(|id| !output.ordinary_frames.subjects.contains_key(id)) {
             return Err(validation("ordinary run_frame requires checked output in the selected Linux closure"));
         }
-        Ok((output.ordinary_validator.subjects, output.reserved_renderers.subjects, output.ordinary_frames.subjects))
+        if helpers.any(|id| !output.ordinary_helpers.subjects.contains_key(id)) {
+            return Err(validation("project_helper requires checked output in the selected Linux closure"));
+        }
+        if launchers.any(|id| !output.ordinary_launchers.subjects.contains_key(id)) {
+            return Err(validation("ordinary main requires checked output in the selected Linux closure"));
+        }
+        Ok((output.ordinary_validator.subjects, output.reserved_renderers.subjects,
+            output.ordinary_frames.subjects, output.ordinary_helpers.subjects, output.ordinary_launchers.subjects))
     }
 
     fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
@@ -1922,6 +1933,12 @@ impl Server {
         bootstrap_scoped_command_projector::check_output(package, &output)?;
         output.ordinary_frames = startup_frame::ordinary_output::check_program(
             self, program, package, &bindings, &output, target,
+        )?;
+        output.ordinary_helpers = startup_frame::project_helper::check_program(
+            program, package, &bindings, &output, target,
+        )?;
+        output.ordinary_launchers = startup_frame::ordinary_launcher::check_program(
+            program, package, &bindings, &output, target,
         )?;
         if let Some(expected) = expected_native {
             if !program.unified {
@@ -2138,7 +2155,7 @@ impl Server {
         calls.retain(|caller, _| !llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(
             &program.tables["functions"][caller]));
         let frames: BTreeSet<_> = program.tables["functions"].iter()
-            .filter(|(_, row)| startup_frame::ordinary_output::covers(row))
+            .filter(|(_, row)| startup_frame::ordinary_output::covers(row) || startup_frame::project_helper::covers(row) || startup_frame::ordinary_launcher::covers(row))
             .map(|(id, _)| id.as_str()).collect();
         if !frames.is_empty() {
             let target = native::LINUX_X86_64;
@@ -2149,8 +2166,17 @@ impl Server {
             };
             for caller in frames {
                 let row = &program.tables["functions"][caller];
-                let frame_calls = startup_frame::ordinary_output::selected_calls(package, row, &bindings, target)?;
-                calls.insert(caller.into(), frame_calls.into_iter().collect());
+                let checked = if startup_frame::ordinary_launcher::covers(row) {
+                    startup_frame::ordinary_launcher::selected_calls(package, row, &bindings, target)?
+                        .into_iter().collect()
+                } else if startup_frame::project_helper::covers(row) {
+                    startup_frame::project_helper::selected_calls(package, row, &bindings, target)?
+                        .into_iter().collect()
+                } else {
+                    startup_frame::ordinary_output::selected_calls(package, row, &bindings, target)?
+                        .into_iter().collect()
+                };
+                calls.insert(caller.into(), checked);
             }
         }
         for (caller, references) in &mut calls {
@@ -3760,7 +3786,7 @@ impl Server {
         };
         if report["ok"] == true {
             self.check_layout_size_output(program, &package)?;
-            let (checked, reserved, frames) = self.check_linked_publication_outputs(program)?;
+            let (checked, reserved, frames, helpers, launchers) = self.check_linked_publication_outputs(program)?;
             if !checked.is_empty() {
                 if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
                     ids.retain(|id| !id.as_str().is_some_and(|id| checked.contains_key(id)));
@@ -3778,6 +3804,18 @@ impl Server {
                     ids.retain(|id| !id.as_str().is_some_and(|id| frames.contains_key(id)));
                 }
                 report["report"]["ordinary_run_frame"] = json!(frames);
+            }
+            if !helpers.is_empty() {
+                if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
+                    ids.retain(|id| !id.as_str().is_some_and(|id| helpers.contains_key(id)));
+                }
+                report["report"]["ordinary_project_helper"] = json!(helpers);
+            }
+            if !launchers.is_empty() {
+                if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
+                    ids.retain(|id| !id.as_str().is_some_and(|id| launchers.contains_key(id)));
+                }
+                report["report"]["ordinary_compiler_launcher"] = json!(launchers);
             }
         }
         // Replay the conditional obligation and require the checked associated output for publication.
@@ -4006,6 +4044,16 @@ impl Server {
                     && report["ordinary_run_frame"][implementation]["status"] != "CHECKED_LINKED_RUST"
                 {
                     return Err(validation("ordinary run_frame publication requires replayed linked Rust evidence"));
+                }
+                if startup_frame::project_helper::covers(row)
+                    && report["ordinary_project_helper"][implementation]["status"] != "CHECKED_LINKED_RUST"
+                {
+                    return Err(validation("project_helper publication requires replayed linked Rust evidence"));
+                }
+                if startup_frame::ordinary_launcher::covers(row)
+                    && report["ordinary_compiler_launcher"][implementation]["status"] != "CHECKED_LINKED_RUST"
+                {
+                    return Err(validation("ordinary main publication requires replayed linked Rust evidence"));
                 }
                 if dependent_syscall::scoped_requirement(&row["canonical_body"])?.is_some()
                     && report["ordinary_transfers"][implementation]["status"] != "CONDITIONAL"
@@ -4255,7 +4303,7 @@ impl Server {
         })?;
         self.check_file_resource_output(&program, &package)?;
         self.check_layout_size_output(&program, &package)?;
-        let (ordinary_validator, reserved_renderers, ordinary_frames) = self.check_linked_publication_outputs(&program)?;
+        let (ordinary_validator, reserved_renderers, ordinary_frames, ordinary_helpers, ordinary_launchers) = self.check_linked_publication_outputs(&program)?;
         if program.unified {
             let previous = self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str());
             if let Some(gate) = dependency_upgrade::check(self, &program, previous)? {
@@ -4291,6 +4339,12 @@ impl Server {
         }
         if !ordinary_frames.is_empty() {
             response["ordinary_run_frame"] = json!(ordinary_frames);
+        }
+        if !ordinary_launchers.is_empty() {
+            response["ordinary_compiler_launcher"] = json!(ordinary_launchers);
+        }
+        if !ordinary_helpers.is_empty() {
+            response["ordinary_project_helper"] = json!(ordinary_helpers);
         }
         Ok(response)
     }
@@ -4567,6 +4621,12 @@ impl Server {
         }
         if !output.ordinary_frames.subjects.is_empty() {
             response["ordinary_run_frame"] = json!(output.ordinary_frames.subjects);
+        }
+        if !output.ordinary_launchers.subjects.is_empty() {
+            response["ordinary_compiler_launcher"] = json!(output.ordinary_launchers.subjects);
+        }
+        if !output.ordinary_helpers.subjects.is_empty() {
+            response["ordinary_project_helper"] = json!(output.ordinary_helpers.subjects);
         }
         if !output.imports.is_empty() {
             response["native_imports"] = json!(output.imports);

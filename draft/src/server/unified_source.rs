@@ -321,6 +321,12 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::startup_frame::ordinary_launcher::covers(row) {
+        return super::startup_frame::ordinary_launcher::reference_ir(row);
+    }
+    if super::startup_frame::project_helper::covers(row) {
+        return super::startup_frame::project_helper::reference_ir(row);
+    }
     if super::startup_frame::ordinary_output::covers(row) {
         return super::startup_frame::ordinary_output::reference_ir(row);
     }
@@ -537,6 +543,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if super::startup_frame::ordinary_output::covers(row)
+        || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row)
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
         || super::owned_text::form(row).is_some() || super::owned_c_string::covers(row)
         || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "file_seek" | "stdio_entry"))
