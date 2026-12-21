@@ -21,8 +21,8 @@ IO = ["stdlib.io.stdin", "stdlib.io.read", "stdlib.io.stdout", "stdlib.io.write_
 APPEND = "stdlib.extend_from_slice"
 
 
-def check_stock_launcher(client, workspace):
-    """Exercise the selected Linux main, including its no-argument frame edge."""
+def stock_launcher():
+    """Read the exact selected Linux main and its ordinary type spelling."""
     package = DRAFT / "packages" / COMPILER
     interfaces = json.loads((package / "interfaces.json").read_text())
     entry, = (row for row in interfaces if row["name"] == f"{COMPILER}.main")
@@ -44,6 +44,13 @@ def check_stock_launcher(client, workspace):
     assert re.search(r"\b0\s*=>\s*0\b", source)
     assert f"if mode == 0 {{ return {call} as I32; }}" in source
 
+    return binding["implHash"], signature, source
+
+
+def check_stock_launcher(client, workspace):
+    """Exercise the selected Linux main, including its no-argument frame edge."""
+    implementation, signature, source = stock_launcher()
+    call = f"{COMPILER}::run_frame()"
     address = {"workspace_id": workspace["workspace_id"]}
     before = client.call("inspect_workspace", address)
     raw = {**address, "mode": "raw"}
@@ -51,16 +58,19 @@ def check_stock_launcher(client, workspace):
     for name, proposed, message in (
         ("stock-launcher", source, f"missing exact unified Linux binding for {COMPILER}.run_frame"),
         ("stock-launcher-archived-frame", source.replace(call, f'call("{RUN_FRAME}", "{EMPTY}")', 1),
-         "expected ordered LaunchArgs count and byte dispatch: expected identifier, found keyword `mut`"),
+         "archived run_frame is not the selected ordinary Linux binding"),
     ):
         error = apply(client, workspace, name, [{
             "op": "put_function", "id": "main", "signature": signature,
             "canonical_body": proposed, "provided_contract": EMPTY, **TARGET,
         }], succeeds=False)
         assert (error["code"], error["message"]) == ("ValidationFailed", message), (name, error)
+        receive = error["verification"]["compiler_launcher_receive"]
+        assert receive["provider_evidence"]["status"] == "CHECKED_CONDITIONAL", receive
+        assert receive["buffer_capacity"] == 98_305
         assert client.call("inspect_workspace", address) == before
         assert client.call("inspect_spg", raw)["tables"] == tables
-    return binding["implHash"]
+    return implementation
 
 
 def archived_source():
@@ -362,8 +372,8 @@ def check_backend(server, directory, backend, root, receipt, source):
             client, workspace, tables, publication, source,
         )
         launcher = check_stock_launcher(client, workspace)
-        print(f"{backend}: Linux main {launcher} refused its missing frame binding. "
-              "Explicit archived call was refused at the full launcher continuation.",
+        print(f"{backend}: Linux main {launcher} checked its receive prefix and refused its missing frame binding. "
+              "The archived direct call also refused.",
               flush=True)
         query = check_staged_frame(client, workspace, tables, publication, source, interfaces, records, append)
         for name, old, new, message in [

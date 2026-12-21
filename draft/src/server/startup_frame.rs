@@ -21,8 +21,7 @@ mod receive_proof;
 mod renderer_safety_comparison;
 mod renderer_source;
 mod window_proof;
-#[cfg(test)]
-mod launcher_receive;
+pub(super) mod launcher_receive;
 #[cfg(test)]
 mod renderer_identity;
 #[cfg(test)]
@@ -406,6 +405,7 @@ pub(super) fn with_io_selection(
     owner: &Program,
     mut error: ServerError,
 ) -> ServerError {
+    launcher_receive::with_provider_selection(server, owner, &mut error);
     renderer_source::with_provider_selection(server, owner, &mut error);
     let Some(report) = error
         .verification
@@ -461,6 +461,7 @@ pub(super) fn with_io_selection(
         Ok(evidence) => evidence,
         Err(error) => json!({"status": "REJECTED", "message": error.message}),
     };
+    dispatch_calls::attach_validator_publication(server, owner, &mut report["dispatch"]);
     error
 }
 

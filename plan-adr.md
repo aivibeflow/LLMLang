@@ -3091,28 +3091,68 @@ and verification gates. [Selected binding](draft/packages/bootstrap_rust_compill
 · [Argument authoring](draft/src/server/launch_arguments.rs)
 
 The [current frame preflight](draft/build/server/tests/bootstrap_current_frame_preflight_e2e.py)
-now loads the actual Linux `main` selected by the checked-in binding,
+loads the actual Linux `main` selected by the checked-in binding,
 `217293a4911d3d5bcfe8c4a41fb16c094b2bee96d389962f8b321f7a29d733ac`.
 After restoring regenerated Linux stdlib
 `104fa5d0986ab2da68c9ef3747967657ce9662ca593c9658447d935b7e377551`,
 File and SQLite independently refuse the complete launcher at the missing
-exact `bootstrap_rust_compiller.run_frame` binding. A control that spells
-the archived frame as a direct call instead reaches the ordered LaunchArgs
-reader and is refused at `let mut input`. That refusal precedes direct pin
-validation. Both proposals leave the workspace revision and raw tables
-unchanged. The separately published scalar dispatch control reaches its
+exact `bootstrap_rust_compiller.run_frame` binding. Before the receive
+preflight, the archived direct-call control was refused at
+`let mut input` before direct pin validation. Both proposals leave the
+workspace revision and raw tables intact. The separately published scalar dispatch control reaches its
 exact `run_frame` over the same no-argument branch, returns 42, and rejects
 an archived pin, a wrong pin and a wrong contract. Its seven process
 cases pass in each cold store at O0 and O3. It supplies no production
 frame binding.
 
-The full `55968948…` frame proposal, checked separately in the same
-preflight, replays the four selected stdlib I/O interfaces and their File
-cleanup evidence. It still refuses ordinary authoring with the exact local
+The ordinary launcher authoring path now checks the ordered LaunchArgs
+arms, mode-zero return, mutable 98,305-byte input allocation, exclusive
+suffix, checked cursor updates and shared EOF prefix before asking for
+the frame binding. Its five limit certificates are conditional on the
+selected read result domain. The preflight replays the selected stdin
+acquisition, reader and their exact File and cleanup evidence. It
+records the unresolved qualified `run_frame` edge and refuses an
+explicit archived direct call. The receipt ends at the shared EOF
+prefix. Launcher storage and execution require the remaining command
+continuation and frame provider.
+[Launcher receive check](draft/src/server/startup_frame/launcher_receive.rs)
+
+The current launcher and frame replay pins compiler VersionHash
+`fe489d9e624bb5c095dab9a6be26e2a88f0d6483ed27d86a71d387ab7950d06f`,
+stdlib `036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28`
+and validator `5534422d…`. That stdlib already supplies the exact I/O
+and append interfaces. The test authors and cold-restores the existing
+published validator with its original imports, then proposes the
+archived frame with its three validator sites selecting
+`bootstrap_rust_compiller.validator`. The direct-hash spelling still
+requires a platform binding. The frame diagnostic replays the linked
+validator output from the active compiler publication and checks the
+workspace row, import pins, Linux binding and qualified export. The
+renderer `bcf4453a…` is the first unresolved dispatch provider.
+An ordinary renderer still needs checked append reservation failure.
+The complete `run_frame` row and selected launcher remain unpublished.
+
+Fresh File and SQLite catalogs agree on the launcher receive-provider
+query `407f336de0c385a223ec68e5097c545bd962e64558aa3efe4c6d27e5bfb5c650`
+and archived-call control query
+`68aaca3a0f1f83fcc62a03089b89bbb108351f5f0f137087919420a882269143`.
+Nine rejected proposals per catalog preserve the workspace revision and
+raw tables. Both catalogs build the published validator at O0 and O3
+and obtain the expected seven accepted and eleven rejected frames at
+each optimization level. The full launcher and `run_frame` have no
+selected export in these builds.
+[Cold launcher and frame replay](draft/build/server/tests/bootstrap_current_launcher_receive_e2e.py)
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_current_launcher_receive_e2e.py \
+  "$daemon" "$first_block"
+```
+
+The full `55968948…` frame proposal with its original pins also
+replays the four selected stdlib I/O interfaces and their File cleanup
+evidence. It refuses ordinary authoring with the archived local
 validator `8dc9f7c8…` and renderer `bcf4453a…` unavailable. Transfer,
-window bounds and lexical release evidence remain conditional. The
-renderer still requires evidence covering append reservation failure,
-and the launcher still needs its checked mutable receive continuation.
+window bounds and lexical release evidence remain conditional.
 The [historical dispatch rehearsal](draft/build/server/tests/unified_launch_arguments_e2e.py)
 expects the `006411aa…` source when given a rehearsal archive. Use the
 current frame preflight for the shipped package in this checkout.

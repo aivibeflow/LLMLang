@@ -1564,6 +1564,7 @@ pub(super) fn put_unified_function(
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
         }
         super::launch_arguments::check_contract(package, provided)?;
+        super::startup_frame::launcher_receive::preflight(owner, package, &parsed.typed, source, provided)?;
         let source = super::launch_arguments::resolve_source(package, source)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_launch_arguments(&source, parsed)
             .map_err(crate::validation)?;

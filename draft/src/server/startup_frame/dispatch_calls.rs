@@ -15,6 +15,39 @@ use serde_json::{json, Value};
 use syn::{parse_quote, Block, Expr, ExprCall, Ident, Lit, Stmt};
 
 const APPEND: &str = "stdlib.extend_from_slice";
+const VALIDATOR: &str = "bootstrap_rust_compiller.validator";
+
+/// Resolve the explicitly qualified validator in this candidate's local Linux bindings.
+fn validator_binding(package: &Package) -> Result<(DirectCall, &str)> {
+    let mut matches = package.tables["bindings"].values().filter_map(|row| {
+        let interface = package.tables["interfaces"].get(row["interface_hash"].as_str()?)?;
+        (interface["name"] == VALIDATOR
+            && llmlang_spg::target_scope(row).ok()? == native::LINUX_X86_64)
+            .then_some((row, interface))
+    });
+    let (row, interface) = matches.next().ok_or_else(|| {
+        validation("frame dispatch requires the exact selected Linux validator binding")
+    })?;
+    if matches.next().is_some() {
+        return Err(validation("ambiguous exact Linux validator binding"));
+    }
+    let implementation = row["impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing bound validator implementation"))?;
+    let contract = interface["public_contract_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing bound validator contract"))?;
+    let interface_hash = row["interface_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing bound validator interface"))?;
+    Ok((
+        DirectCall {
+            impl_hash: implementation.into(),
+            required_contract_hash: contract.into(),
+        },
+        interface_hash,
+    ))
+}
 
 /// Check both dispatch continuations and report the proposed exact local providers.
 pub(super) fn check(
@@ -39,7 +72,21 @@ pub(super) fn check(
             "frame dispatch requires the first validator result",
         ));
     };
-    let (validate_pin, validate_contract) = exact_call(&first.expr, 4)?;
+    let bound = matches!(first.expr.as_ref(), Expr::Call(call)
+        if path_is(&call.func, "bootstrap_rust_compiller::validator"));
+    let (validator, interface_hash) = if bound {
+        let (reference, interface_hash) = validator_binding(package)?;
+        (reference, Some(interface_hash))
+    } else {
+        let (implementation, contract) = exact_call(&first.expr, 4)?;
+        (
+            DirectCall {
+                impl_hash: implementation.value(),
+                required_contract_hash: contract.value(),
+            },
+            None,
+        )
+    };
     let (_, renderer) = initializer(rendered_module)
         .ok_or_else(|| validation("frame dispatch requires the rendered module"))?;
     let (render_pin, render_contract) = exact_call(renderer, 5)?;
@@ -64,9 +111,22 @@ pub(super) fn check(
         ));
     }
 
+    let validate = |input: &Ident, arity: &Ident| -> Expr {
+        if bound {
+            parse_quote!(bootstrap_rust_compiller::validator(#input, #arity))
+        } else {
+            let DirectCall {
+                impl_hash,
+                required_contract_hash,
+            } = &validator;
+            parse_quote!(call(#impl_hash, #required_contract_hash, #input, #arity))
+        }
+    };
+    let validate_helper = validate(helper, fallback);
+    let validate_caller = validate(caller, arity);
+    let validate_whole = validate(whole, fallback);
     let expected_paired: Block = parse_quote!({
-        if !call(#validate_pin, #validate_contract, #helper, #fallback)
-            || !call(#validate_pin, #validate_contract, #caller, #arity) { return 1; }
+        if !#validate_helper || !#validate_caller { return 1; }
         let mut #module = call(#render_pin, #render_contract, #helper, true, #fallback);
         let #caller_output = call(#render_pin, #render_contract, #caller, false, #arity);
         if slice::len(&#module[..]) == 0 || slice::len(&#caller_output[..]) == 0 { return 1; }
@@ -74,7 +134,7 @@ pub(super) fn check(
         #module
     });
     let expected_single: Expr = parse_quote!({
-        if !call(#validate_pin, #validate_contract, #whole, #fallback) { return 1; }
+        if !#validate_whole { return 1; }
         call(#render_pin, #render_contract, #whole, false, #fallback)
     });
     if expected_paired
@@ -93,17 +153,17 @@ pub(super) fn check(
         ));
     }
 
-    let validator = DirectCall {
-        impl_hash: validate_pin.value(),
-        required_contract_hash: validate_contract.value(),
-    };
     let renderer = DirectCall {
         impl_hash: render_pin.value(),
         required_contract_hash: render_contract.value(),
     };
+    let mut validator = provider(package, &validator, &["ByteSlice", "U8"], "Bool", bound)?;
+    if let Some(interface_hash) = interface_hash {
+        validator["interface_hash"] = json!(interface_hash);
+    }
     Ok(json!({
-        "validator": provider(package, &validator, &["ByteSlice", "U8"], "Bool")?,
-        "renderer": provider(package, &renderer, &["ByteSlice", "Bool", "U8"], "ByteVec")?,
+        "validator": validator,
+        "renderer": provider(package, &renderer, &["ByteSlice", "Bool", "U8"], "ByteVec", false)?,
         "append": APPEND,
         "append_source_hash": hash(&append.to_token_stream().to_string())?,
     }))
@@ -204,6 +264,7 @@ fn provider(
     reference: &DirectCall,
     parameters: &[&str],
     result: &str,
+    bound: bool,
 ) -> Result<Value> {
     let Some(row) = package.tables["functions"].get(&reference.impl_hash) else {
         return Ok(json!({"reference": reference, "status": "MISSING_UNIFIED_PROVIDER"}));
@@ -238,10 +299,99 @@ fn provider(
             "frame dispatch provider has a different unified signature or contract",
         ));
     }
-    native::check_direct_target(row)?;
+    let status = if bound {
+        if !crate::frame_validator::ordinary_covers(row)
+            || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+        {
+            return Err(validation(
+                "frame dispatch requires the exact ordinary Linux validator",
+            ));
+        }
+        "CHECKED_BOUND_PROTOTYPE"
+    } else {
+        native::check_direct_target(row)?;
+        "CHECKED_PROTOTYPE"
+    };
     changes::check_exact_function_contract(package, &reference.required_contract_hash)?;
-    Ok(
-        json!({"reference": reference, "status": "CHECKED_PROTOTYPE",
-        "function_signature_hash": candidate.function_signature_hash}),
-    )
+    Ok(json!({"reference": reference, "status": status,
+        "function_signature_hash": candidate.function_signature_hash}))
+}
+
+/// Reuse the checked Linux validator from the exact current owner publication
+/// without admitting the frame or changing any renderer requirement.
+pub(super) fn attach_validator_publication(server: &Server, owner: &Program, dispatch: &mut Value) {
+    if owner.name != llmlang_spg::named_function_text::ordinary_validator::OWNER
+        || dispatch["validator"]["status"] != "CHECKED_BOUND_PROTOTYPE"
+    {
+        return;
+    }
+    let pin = match dispatch["validator"]["reference"]["impl_hash"].as_str() {
+        Some(pin) => pin,
+        None => return,
+    };
+    let Some(row) = owner.tables["functions"].get(pin) else {
+        return;
+    };
+    if !crate::frame_validator::ordinary_covers(row) {
+        return;
+    }
+    dispatch["validator_publication"] = match (|| -> Result<Value> {
+        let (_, published) = server
+            .active_unified(&owner.name)?
+            .ok_or_else(|| validation("frame validator requires a published compiler owner"))?;
+        if published.tables["functions"].get(pin) != Some(row)
+            || published.tables["imports"] != owner.tables["imports"]
+        {
+            return Err(validation(
+                "frame validator differs from the published owner row or imports",
+            ));
+        }
+        let catalog = Server::native_catalog(published)?;
+        let binding = catalog
+            .get(VALIDATOR)
+            .ok_or_else(|| validation("published frame validator lacks its qualified binding"))?;
+        let (target, implementation) =
+            binding.select(native::LINUX_X86_64, &published.tables["functions"])?;
+        if target != native::LINUX_X86_64
+            || implementation != pin
+            || dispatch["validator"]["interface_hash"] != binding.pin.interface_hash
+            || dispatch["validator"]["reference"]["required_contract_hash"]
+                != binding.pin.required_contract_hash
+        {
+            return Err(validation(
+                "frame validator differs from the exact published Linux binding",
+            ));
+        }
+        let checked = server.check_ordinary_validator_output(published)?;
+        let output = checked
+            .get(pin)
+            .ok_or_else(|| validation("published frame validator lacks checked Linux output"))?;
+        if !output["subject"]["selected_exports"]
+            .as_array()
+            .is_some_and(|exports| exports.iter().any(|name| name == VALIDATOR))
+        {
+            return Err(validation(
+                "frame validator publication lacks the checked qualified export",
+            ));
+        }
+        Ok(json!({
+            "status": "CHECKED_LINKED_RUST",
+            "owner": published.name,
+            "publication_inputs": published.publication_inputs()?,
+            "binding": binding.pin,
+            "output": output,
+        }))
+    })() {
+        Ok(value) => value,
+        Err(error) => json!({"status": "REJECTED", "message": error.message}),
+    };
+    if dispatch["validator_publication"]["status"] == "CHECKED_LINKED_RUST"
+        && dispatch["renderer"]["status"] == "MISSING_UNIFIED_PROVIDER"
+    {
+        dispatch["first_unresolved_dispatch_provider"] = json!({
+            "provider": "renderer",
+            "reference": dispatch["renderer"]["reference"],
+            "obligation": "checked ordinary renderer including append reservation failure",
+        });
+    }
 }

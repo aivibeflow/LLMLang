@@ -1,32 +1,77 @@
-//! Prove bounds for the archived current launcher's command receive prefix.
+//! Check the ordinary compiler launcher through its shared EOF prefix.
 
 use super::{
-    hash, local_name, receive_loop_with_limit, receive_proof, same_statement, validation, Result,
+    changes, hash, is_stdin_acquisition, launch_arguments, local_name, native, publication,
+    read_prefix, receive_loop_with_limit, receive_proof, same_statement, stdio_shape, validation,
+    Package, Program, RequiredPins, Result, Server, ServerError,
+};
+use crate::obligations::ResolvedCall;
+use llmlang_spg::{
+    canonical_ast::{
+        file_acquisition::FileAcquisition,
+        file_transfer::{FileTransfer, Mode},
+        PackageCall,
+    },
+    named_function_text::{launch_args_parameter, ordinary_validator::OWNER},
+    unified_imports::{self, ImportType},
 };
 use quote::ToTokens;
 use serde_json::{json, Value};
-use syn::{parse_quote, Block};
+use syn::{parse_quote, Block, Ident};
 
 const BUFFER: u64 = 98_305;
 const LIMITS: [u64; 5] = [BUFFER, 16_385, 12_289, 8_193, 1_285];
 
-/// Check the closed prefix and derive the cursor bounds for each selected limit.
-/// The caller still needs ownership and the exact selected read-provider proof.
-fn check(source: &Block) -> Result<Value> {
-    let [mode, frame, prefix @ ..] = source.stmts.as_slice() else {
+const FRAME: &str = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45";
+const STDIN: &str = "stdlib.io.stdin";
+const READ: &str = "stdlib.io.read";
+
+fn check(source: &Block, args: &Ident, provided: &str) -> Result<Value> {
+    let [dispatch, frame, prefix @ ..] = source.stmts.as_slice() else {
         return Err(validation(
             "command launcher requires its argument dispatch and receive prefix",
         ));
     };
-    let mode = local_name(mode)?;
+    let mode = local_name(dispatch)?;
     if !same_statement(
+        dispatch,
+        parse_quote! {
+            let #mode: U8 = match slice::len(#args) {
+                0 => 0,
+                1 if &#args[0][..] == b"project-call" => 1,
+                4 if &#args[0][..] == b"project-guard" => 2,
+                4 if &#args[0][..] == b"project-helper" => 3,
+                8 if &#args[0][..] == b"project-frame" => 4,
+                8 if &#args[0][..] == b"project-span-helper" => 5,
+                12 if &#args[0][..] == b"project-validator" => 6,
+                6 if &#args[0][..] == b"project-emitter" => 7,
+                5 if &#args[0][..] == b"project-launch" => 8,
+                6 if &#args[0][..] == b"project-projector" => 9,
+                6 if &#args[0][..] == b"project-validator-projector" => 10,
+                6 if &#args[0][..] == b"project-launcher-projector" => 11,
+                _ => return 1,
+            };
+        },
+    ) {
+        return Err(validation(
+            "compiler launcher requires its ordered LaunchArgs dispatch",
+        ));
+    }
+    let qualified = same_statement(
         frame,
         parse_quote! {
             if #mode == 0 { return bootstrap_rust_compiller::run_frame() as I32; }
         },
-    ) {
+    );
+    let archived = same_statement(
+        frame,
+        parse_quote! {
+            if #mode == 0 { return call(#FRAME, #provided) as I32; }
+        },
+    );
+    if !qualified && !archived {
         return Err(validation(
-            "command receive must follow the mode-zero return",
+            "command receive must follow the exact mode-zero return",
         ));
     }
     let [large, wide, middle, small, default] = LIMITS.map(proc_macro2::Literal::u64_unsuffixed);
@@ -37,6 +82,19 @@ fn check(source: &Block) -> Result<Value> {
             };
         }
     })?;
+    let mut locals = vec![args, mode];
+    for offset in [0, 1, 2, 3, 5] {
+        locals.push(local_name(&prefix[offset])?);
+    }
+    let distinct = locals
+        .iter()
+        .map(|id| id.to_string().trim_start_matches("r#").to_owned())
+        .collect::<std::collections::BTreeSet<_>>();
+    if distinct.len() != locals.len() {
+        return Err(validation(
+            "compiler launcher receive cannot shadow the argument or mode binding",
+        ));
+    }
     let mut certificates = Vec::new();
     for limit in LIMITS {
         if limit > BUFFER {
@@ -52,6 +110,8 @@ fn check(source: &Block) -> Result<Value> {
     let mut result = json!({
         "status": "CHECKED_CONDITIONAL",
         "buffer_capacity": BUFFER,
+        "frame_reference": if qualified { json!({"qualified_interface": format!("{OWNER}.run_frame")}) }
+            else { json!({"archived_implementation": FRAME, "required_contract_hash": provided}) },
         "read_outcome_pin": pins[0],
         "read_error_pin": pins[1],
         "limit_certificates": certificates,
@@ -62,6 +122,144 @@ fn check(source: &Block) -> Result<Value> {
         &result
     ))?);
     Ok(result)
+}
+
+/// Check the exact launcher prefix before the dispatch-only codec or frame resolver.
+pub(crate) fn preflight(
+    owner: &str,
+    package: &Package,
+    signature: &Value,
+    source: &str,
+    provided: &str,
+) -> Result<()> {
+    if owner != OWNER {
+        return Ok(());
+    }
+    let block = syn::parse_str::<Block>(source).map_err(validation)?;
+    if !block.stmts.get(2).is_some_and(is_stdin_acquisition) {
+        return Ok(());
+    }
+    let args = launch_args_parameter(signature)
+        .ok_or_else(|| validation("compiler launcher requires LaunchArgs"))?;
+    let mut report = check(&block, &syn::parse_str(args).map_err(validation)?, provided)?;
+    let acquire = changes::pinned_package_requirement(package, "stdlib", STDIN)?;
+    let read = changes::pinned_package_requirement(package, "stdlib", READ)?;
+    report["requirements"] = json!([acquire, read]);
+    let imports =
+        unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
+    let slot = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
+        .map_err(validation)?;
+    report["stdlib_version"] = json!(slot.version);
+    let error = if report["frame_reference"]["archived_implementation"].is_string() {
+        validation("archived run_frame is not the selected ordinary Linux binding")
+    } else {
+        launch_arguments::resolve_source(package, source)
+            .err()
+            .unwrap_or_else(|| {
+                validation("compiler launcher requires verified command continuation and run_frame")
+            })
+    };
+    Err(error.with_verification(json!({"compiler_launcher_receive": report})))
+}
+
+/// Bind the prefix proof to the actual selected reader, acquisition and cleanup.
+pub(super) fn with_provider_selection(server: &Server, owner: &Program, error: &mut ServerError) {
+    let Some(report) = error
+        .verification
+        .as_deref_mut()
+        .and_then(|value| value.get_mut("compiler_launcher_receive"))
+    else {
+        return;
+    };
+    report["provider_evidence"] = match replay(server, owner, report) {
+        Ok(evidence) => evidence,
+        Err(error) => json!({"status": "REJECTED", "message": error.message}),
+    };
+}
+
+fn replay(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
+    let imports =
+        unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+    let slot = unified_imports::resolve_import(&imports, "stdlib", ImportType::NativePackage)
+        .map_err(validation)?;
+    if slot
+        .version
+        .as_deref()
+        .is_none_or(|version| report["stdlib_version"] != version)
+    {
+        return Err(validation(
+            "compiler launcher requires its own exact staged stdlib version",
+        ));
+    }
+    let mut pins = RequiredPins::default();
+    pins.path.push(owner.name.clone());
+    let (_, stdlib) = pins
+        .select(server, owner, slot)?
+        .ok_or_else(|| pins.missing.expect("unresolved launcher stdlib pin"))?;
+    let package = stdlib.package();
+    let target = native::LINUX_X86_64;
+    let inputs = stdlib.publication_inputs()?;
+    let requirements: [PackageCall; 2] = serde_json::from_value(report["requirements"].clone())?;
+    let select = |reference: &PackageCall, name| {
+        if reference.package_slot != "stdlib" || reference.qualified_interface != name {
+            return Err(validation("compiler launcher I/O requirement changed"));
+        }
+        let selected = publication::select_package_binding(stdlib, reference, name, target)?;
+        let row = &stdlib.tables["functions"][selected.implementation_hash];
+        if selected.interface_hash != reference.required_interface_hash
+            || row["provided_contract_hash"] != reference.required_contract_hash
+        {
+            return Err(validation(
+                "compiler launcher requires exact I/O interface and contract",
+            ));
+        }
+        let call = ResolvedCall {
+            callee_impl_hash: selected.implementation_hash.into(),
+            required_contract_hash: reference.required_contract_hash.clone(),
+            binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
+        };
+        Ok((row, call))
+    };
+    let (stdin_row, stdin_call) = select(&requirements[0], STDIN)?;
+    let (read_row, read_call) = select(&requirements[1], READ)?;
+    let stdin = FileAcquisition::from_body(&stdin_row["canonical_body"]).map_err(validation)?;
+    let reader = FileTransfer::from_body(&read_row["canonical_body"]).map_err(validation)?;
+    if stdin.standard_descriptor != 0
+        || reader.mode() != Mode::Read
+        || stdin.record_impl_hash != reader.record_impl_hash
+        || reader
+            .outcome_constant_hash
+            .as_deref()
+            .is_none_or(|pin| report["read_outcome_pin"] != pin)
+        || report["read_error_pin"] != reader.error_constant_hash
+    {
+        return Err(validation(
+            "compiler launcher requires matching stdin, exclusive reader and exact outcomes",
+        ));
+    }
+    let acquisition = stdio_shape::replay_acquisition(
+        server,
+        stdlib,
+        &package,
+        &stdin_call.callee_impl_hash,
+        stdin_row,
+    )?;
+    let read = read_prefix::replay_staged(server, stdlib, &read_call.callee_impl_hash, read_row)?;
+    let mut evidence = json!({
+        "status": "CHECKED_CONDITIONAL",
+        "prefix_query_hash": report["query_hash"],
+        "stdlib": inputs,
+        "target": target,
+        "calls": [stdin_call, read_call],
+        "file": stdin.record_impl_hash,
+        "cleanup": acquisition.cleanup,
+        "stdin_ownership_query_hash": acquisition.ownership_query_hash,
+        "read_query_hash": read.evidence["query_hash"],
+        "read_native_query_hash": read.native["query_hash"],
+        "read_result_domain": read.result_domain,
+    });
+    evidence["query_hash"] = json!(hash(&("llmlang-launcher-receive-providers/v1", &evidence))?);
+    Ok(evidence)
 }
 
 #[test]
@@ -77,7 +275,13 @@ fn archive_command_receive_bounds_follow_all_mode_limits() -> Result<()> {
         .as_str()
         .unwrap()
         .replace("Usize", "USize");
-    let result = check(&syn::parse_str(&active).map_err(validation)?)?;
+    let args = parse_quote!(args);
+    let contract = row["providedContractHash"].as_str().unwrap();
+    let result = check(
+        &syn::parse_str(&active).map_err(validation)?,
+        &args,
+        contract,
+    )?;
     assert_eq!(result["buffer_capacity"], BUFFER);
     let limits: Vec<u64> = result["limit_certificates"]
         .as_array()
@@ -112,7 +316,12 @@ fn archive_command_receive_bounds_follow_all_mode_limits() -> Result<()> {
         let changed = active.replacen(before, after, 1);
         assert_ne!(changed, active);
         assert!(
-            check(&syn::parse_str(&changed).map_err(validation)?).is_err(),
+            check(
+                &syn::parse_str(&changed).map_err(validation)?,
+                &args,
+                contract
+            )
+            .is_err(),
             "{after}"
         );
     }
