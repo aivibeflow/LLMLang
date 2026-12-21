@@ -122,7 +122,7 @@ def bounded_launcher(source):
     """).replace("&links[..]", "&links[..written]")
     source, count = re.subn(rf"{COMPILER}::project_helper\([^)]*\)", lambda m:
                            f"match {m[0]} {{ Ok(owner) => allocation::into_values(owner), "
-                           "Err(status) => return status, }", source)
+                           "Err(status) => return status as I32, }", source)
     assert count == 1
     return source
 
@@ -184,7 +184,8 @@ def check_main(client, rows):
         ("short-link-store", "[0_u8; 512]", "[0_u8; 511]"),
         ("copy-past-pin", "offset < 64", "offset <= 64"),
         ("expose-unwritten-links", "&links[..written]", "&links[..]"),
-        ("lost-helper-error", "Err(status) => return status", "Err(status) => return 0"),
+        ("lost-helper-error", "Err(status) => return status as I32", "Err(status) => return 0"),
+        ("unwidened-helper-error", "Err(status) => return status as I32", "Err(status) => return status"),
         ("substituted-projector", f"{COMPILER}::project_call", f"{COMPILER}::rewrite_prefix"),
     )
     for name, before, after in controls:
@@ -202,6 +203,7 @@ def check_main(client, rows):
     assert command["link_storage"]["status"] == "CHECKED_BOUNDED_SOURCE"
     assert command["link_storage"]["capacity"] == max(mode["link_bytes_on_success"] for mode in command["modes"]) == 512
     assert command["vector_providers"] == []
+    assert command["file_scope"]["helper_error"] == ["input"]
     for row in command["projectors"]:
         short = row["name"].split(".")[-1]
         if short == "project_helper":

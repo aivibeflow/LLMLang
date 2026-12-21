@@ -556,8 +556,6 @@ write by 511. After all 64 writes, the source advances the completed
 length. Projectors borrow only that prefix. Link construction makes no
 heap reservation. A bad pin returns status 1 before a projection or
 stdout acquisition, with stdin still owned by the command scope.
-The bounded source query is
-`f507d002789d77413578d13b41336236ff4a5811d18c8a21848ae0fced6ae445`.
 
 Four retained ordinary definitions rederive from their archived source
 subjects by substituting the exact current direct edges. Their typed
@@ -584,7 +582,7 @@ The sixth subject is `71620684…`. Its proposed `project_helper` uses
 the ordinary validator, reserved renderer and bounded byte append. It
 guards the length calculation before reserving space for the rewritten
 prefix and returns either the completed owner or a status. The caller
-would consume the owner on success and return the status before stdout
+would consume the owner on success and widen the U8 status to I32 before stdout
 on failure. MCP refuses the owned-result definition with `unsupported
 structural Result payload`. The helper still needs a checked typed body,
 named-record replay and emitted Rust correspondence. The actual stock

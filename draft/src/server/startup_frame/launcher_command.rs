@@ -112,6 +112,7 @@ pub(super) fn check(package: &Package, source: &syn::Block) -> Result<Value> {
     });
     if bounded {
         report["link_storage"] = check_link_storage(&report["modes"])?;
+        report["file_scope"]["helper_error"] = json!(["input"]);
         report["projectors"] = json!(COMMAND_INTERFACES
             .into_iter()
             .zip(PROJECTORS)

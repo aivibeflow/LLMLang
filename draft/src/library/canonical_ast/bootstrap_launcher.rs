@@ -207,7 +207,7 @@ fn check_source(parsed: &Block, word: &syn::Ident, bounded: bool) -> Result<()> 
         .map_err(|_| invalid("wrong number of stock launcher call sites"))?;
     let helper = if bounded {
         quote::quote! {
-            match #helper { Ok(owner) => allocation::into_values(owner), Err(status) => return status, }
+            match #helper { Ok(owner) => allocation::into_values(owner), Err(status) => return status as I32, }
         }
     } else {
         helper
