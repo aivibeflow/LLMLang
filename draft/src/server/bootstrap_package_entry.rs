@@ -18,6 +18,10 @@ use crate::{native, publication_storage, validation, Program, Result, Server};
 const INDEX: &str = "stage0-bundle.pb";
 const PROFILE: &str = "llmlang.stage0.linux-x86_64.checked-unified.v1";
 const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
+#[path = "bootstrap_callable_abi.rs"]
+mod callable_abi;
+
+const ABI_MODULE: &str = include_str!("bootstrap_callable_abi.rs");
 const RUNTIME: &str = include_str!("bootstrap_package_runtime.rs");
 const MEMBERS: &str = include_str!("bootstrap_package_member.rs");
 // The ordinary proof still covers the complete byte sequence it inspected.
@@ -172,11 +176,13 @@ pub(super) fn attach(
         .join(",\n");
     let function_dump = format!("{}/functions.dump", program.name);
     let signature_dump = format!("{}/function_signatures.dump", program.name);
-    use llmlang_spg::canonical_ast::bootstrap_callable::{TYPED_VERSION, VERSION};
+    use llmlang_spg::canonical_ast::bootstrap_callable::{FLOW_VERSION, TYPED_VERSION, VERSION};
     let callable = matches!(
         output.ordinary_launchers.subjects[entry]["subject"]["bootstrap_callable"]["version"].as_str(),
-        Some(VERSION | TYPED_VERSION)
+        Some(VERSION | TYPED_VERSION | FLOW_VERSION)
     );
+    let flow = output.ordinary_launchers.subjects[entry]["subject"]["bootstrap_callable"]["version"]
+        == FLOW_VERSION;
     let old = super::startup_frame::ordinary_launcher::native_main(callable)
         .into_token_stream()
         .to_string();
@@ -194,7 +200,7 @@ pub(super) fn attach(
             use std::os::unix::ffi::OsStringExt;
             let mut args = std::env::args_os().skip(1).peekable();
             let outcome = bootstrap_package::check_arguments(&mut args, #version, BOOTSTRAP_ARCHIVE_PINS,
-                BOOTSTRAP_MEMBER_PINS, #function_dump, #signature_dump, #route);
+                BOOTSTRAP_MEMBER_PINS, #function_dump, #signature_dump, #route, #flow);
             let status = match outcome {
                 Some(bootstrap_package::Action::Exit(status)) => status,
                 Some(bootstrap_package::Action::Lower(admitted)) => llmlang_main(admitted),
@@ -212,7 +218,10 @@ pub(super) fn attach(
             "missing exact checked launcher wrapper for bootstrap package entry",
         ));
     }
-    let runtime = RUNTIME.replace("include!(\"bootstrap_package_member.rs\");", MEMBERS);
+    let runtime = RUNTIME
+        .replace("include!(\"bootstrap_package_member.rs\");", MEMBERS)
+        .replace("#[path = \"bootstrap_callable_abi.rs\"] mod callable_abi;",
+            &format!("mod callable_abi {{\n{ABI_MODULE}\n\n}}"));
     let suffix = format!("\nmod bootstrap_package {{\n{runtime}\n}}\n");
     let patched = output.source.replacen(&old, &main, 1);
     let linked = format!("{patched}{suffix}");
@@ -333,13 +342,27 @@ fn member_pins(
             .calls
             .get(implementation)
             .ok_or_else(|| validation("missing checked bootstrap callable provider selection"))?;
+        // Flow tickets are restricted to exact, local, direct calls with
+        // checked scalar/borrowed ABI. Interface calls need a separate ticket
+        // carrying their selected binding and provider publication.
+        let mut authority = Vec::new();
+        for call in calls.iter().filter(|call| call.binding.is_none()) {
+            let Some(target) = functions.get(&call.callee_impl_hash) else { continue; };
+            let Some(signature) = target["function_signature_hash"].as_str() else { continue; };
+            let Some(text) = signatures[signature]["function_signature_content"].as_str() else { continue; };
+            let Some(abi) = callable_abi::flow_abi(text) else { continue; };
+            authority.extend(call.callee_impl_hash.as_bytes());
+            authority.extend(call.required_contract_hash.as_bytes());
+            authority.extend(abi);
+        }
+        let authority = syn::LitByteStr::new(&authority, proc_macro2::Span::call_site());
         let named_digest: [u8; 32] = Sha256::digest(named.text.as_bytes()).into();
         let function = &function_pins[implementation];
         let signature_record = &signature_pins[signature];
         members.push((quote!(bootstrap_package::MemberPin {
             name: #name, identity: [#implementation, #signature, #body, #contract, #arch, #os],
             named_digest: [#(#named_digest),*], signature_text: #signature_text,
-            function: #function, signature: #signature_record,
+            function: #function, signature: #signature_record, authority: #authority,
         }), name, json!({
             "implementation": implementation, "signature": signature, "body": body, "contract": contract,
             "scope": [arch, os], "binding_scope": scope, "signature_text": signature_text, "calls": calls,

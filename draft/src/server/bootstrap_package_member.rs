@@ -15,6 +15,7 @@ pub(super) struct MemberPin {
     pub(super) signature_text: &'static str,
     pub(super) function: RecordPin,
     pub(super) signature: RecordPin,
+    pub(super) authority: &'static [u8],
 }
 
 const FRAME_HEADER: usize = 40;
@@ -22,80 +23,6 @@ const MAX_RECORD: usize = 1 << 20;
 const MAX_BLOCK: usize = MAX_RECORD + MAX_RECORD / 255 + 16;
 const ARCHIVE_MAGIC: &[u8; 8] = b"LLSPG\x0b\r\n";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Type {
-    Bool,
-    I8,
-    I16,
-    I32,
-    I64,
-    ISize,
-    U8,
-    U16,
-    U32,
-    U64,
-    USize,
-    SharedBytes,
-    OwnedBytes,
-    OwnedAllocation,
-}
-
-impl Type {
-    fn read(source: &str) -> Option<Self> {
-        Some(match source {
-            "Bool" => Self::Bool,
-            "I8" => Self::I8,
-            "I16" => Self::I16,
-            "I32" => Self::I32,
-            "I64" => Self::I64,
-            "ISize" => Self::ISize,
-            "U8" => Self::U8,
-            "U16" => Self::U16,
-            "U32" => Self::U32,
-            "U64" => Self::U64,
-            "USize" => Self::USize,
-            "ByteSlice" => Self::SharedBytes,
-            "ByteVec" => Self::OwnedBytes,
-            "Allocation<U8>" => Self::OwnedAllocation,
-            _ => return None,
-        })
-    }
-}
-
-#[derive(Debug, PartialEq, Eq)]
-struct CallablePrototype<'a> {
-    parameters: [Option<(&'a str, Type)>; 16],
-    result: Type,
-}
-
-impl<'a> CallablePrototype<'a> {
-    fn read(source: &'a str) -> Option<Self> {
-        let (list, result) = source.strip_prefix('(')?.split_once(") -> ")?;
-        let mut signature = Self {
-            parameters: [None; 16],
-            result: Type::read(result)?,
-        };
-        if list.is_empty() {
-            return Some(signature);
-        }
-        for (index, parameter) in list.split(", ").enumerate() {
-            let (name, ty) = parameter.split_once(": ")?;
-            let mut bytes = name.bytes();
-            if !matches!(bytes.next(), Some(b'a'..=b'z' | b'A'..=b'Z' | b'_'))
-                || bytes.any(|value| value != b'_' && !value.is_ascii_alphanumeric())
-                || signature
-                    .parameters
-                    .iter()
-                    .flatten()
-                    .any(|(previous, _)| *previous == name)
-            {
-                return None;
-            }
-            *signature.parameters.get_mut(index)? = Some((name, Type::read(ty)?));
-        }
-        Some(signature)
-    }
-}
 
 fn admit_member<T>(
     root: &[u8],
@@ -103,6 +30,7 @@ fn admit_member<T>(
     function_dump: &str,
     signature_dump: &str,
     require_prototype: bool,
+    flow: bool,
     receive: impl FnOnce(&[u8], &[u8]) -> Result<T, i32>,
 ) -> Result<T, i32> {
     let function = read_record(root, function_dump, &pin.function)?;
@@ -124,7 +52,8 @@ fn admit_member<T>(
             return None;
         }
         if require_prototype {
-            CallablePrototype::read(std::str::from_utf8(declared[1]?).ok()?)?;
+            let text = std::str::from_utf8(declared[1]?).ok()?;
+            if flow { CallablePrototype::read_profile(text, true)?; } else { CallablePrototype::read(text)?; }
         }
         Some((declared[1]?, named))
     };

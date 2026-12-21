@@ -449,6 +449,9 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
     let mut stock_source = original.clone();
     let mut stock_rust = body.clone();
     if let Some(source) = bootstrap_callable::take(&mut stock_source).map_err(validation)? {
+        if let Some(flow) = source.flow {
+            check_callable_branch(&mut stock_rust, flow, calls, 14)?;
+        }
         if let Some(typed) = source.typed {
             check_callable_branch(&mut stock_rust, typed, calls, 8)?;
         }
@@ -678,18 +681,22 @@ pub(crate) fn check_program(
         });
         if let Some(version) = callable {
             let typed = version == bootstrap_callable::TYPED_VERSION;
+            let flow = version == bootstrap_callable::FLOW_VERSION;
             subject["bootstrap_callable"] = json!({
                 "version": version,
                 "inputs": "authenticated_named_body_signature_and_implementation",
-                "grammar": if typed {
+                "grammar": if flow {
+                    vec!["typed_locals_and_ranked_loops", "ordered_guard_returns", "checked_arithmetic",
+                         "borrowed_byte_index", "exact_direct_call_result_and_recovery", "owned_byte_allocation_transfer"]
+                } else if typed {
                     vec!["typed_immutable_bindings", "ordered_guard_returns", "checked_arithmetic",
                          "borrowed_byte_index", "owned_byte_allocation_transfer"]
                 } else {
                     vec!["i32_guards_and_returns", "owned_byte_allocation_transfer"]
                 },
-                "max_input_field": if typed { 2048 } else { 512 },
-                "max_tokens_per_field": if typed { 256 } else { 96 },
-                "max_output_bytes": if typed { 16384 } else { 4096 },
+                "max_input_field": if flow { 8192 } else if typed { 2048 } else { 512 },
+                "max_tokens_per_field": if flow { 1024 } else if typed { 256 } else { 96 },
+                "max_output_bytes": if typed || flow { 16384 } else { 4096 },
                 "no_write_before_complete": true,
             });
         }

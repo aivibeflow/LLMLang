@@ -47,6 +47,9 @@ pub fn body(
     io: &[PackageCall; 4], window: u64, projections: &[Projection], profile: Option<&Profile>, callable: Option<&str>,
 ) -> Result<Value> {
     frame::Frame { io: io.clone() }.canonical_body()?;
+    if (window == bootstrap_launcher::FLOW_COMMAND_WINDOW) != (callable == Some(bootstrap_callable::FLOW_VERSION)) {
+        return Err(invalid("flow launcher must use its checked receive window"));
+    }
     if window == bootstrap_launcher::OWNED_COMMAND_WINDOW && projections.is_empty() && profile.is_none() {
         return Err(invalid("owned command window requires an owned Linux projection"));
     }
@@ -102,6 +105,7 @@ pub fn callable_version(ast: &Value) -> Result<Option<&str>> {
     match ast["body"].get("bootstrap_callable") {
         Some(version) if *version == bootstrap_callable::VERSION => Ok(Some(bootstrap_callable::VERSION)),
         Some(version) if *version == bootstrap_callable::TYPED_VERSION => Ok(Some(bootstrap_callable::TYPED_VERSION)),
+        Some(version) if *version == bootstrap_callable::FLOW_VERSION => Ok(Some(bootstrap_callable::FLOW_VERSION)),
         Some(_) => Err(invalid("unsupported bootstrap callable lowering profile")),
         None => Ok(None),
     }
@@ -129,7 +133,7 @@ pub fn projections(ast: &Value) -> Result<Vec<Projection>> {
 pub fn receive_window(ast: &Value) -> Result<u64> {
     match ast["body"]["receive"]["limits"][0].as_u64() {
         Some(window @ (bootstrap_launcher::COMMAND_WINDOW | bootstrap_launcher::LARGE_COMMAND_WINDOW |
-            bootstrap_launcher::OWNED_COMMAND_WINDOW)) => Ok(window),
+            bootstrap_launcher::OWNED_COMMAND_WINDOW | bootstrap_launcher::FLOW_COMMAND_WINDOW)) => Ok(window),
         _ => Err(invalid("noncanonical ordinary launcher receive window")),
     }
 }

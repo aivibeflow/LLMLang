@@ -140,8 +140,9 @@ def run_controls(executable, cases, pin, members, directory, observer, denied_by
 
     scalar = r"[IU](?:8|16|32|64|Size)"
     ty = rf"(?:{scalar}|Bool|ByteSlice|ByteVec|Allocation<U8>)"
-    parameter = rf"[a-zA-Z_][a-zA-Z_0-9]*: {ty}"
-    prototype = re.compile(rf"\((?:{parameter}(?:, {parameter})*)?\) -> {ty}")
+    parameter = rf'[a-zA-Z_][a-zA-Z_0-9]*: (?:{ty}|"&mut \[U8\]")'
+    structural_result = re.escape('{"result":["Allocation<U8>","U8"]}')
+    prototype = re.compile(rf"\((?:{parameter}(?:, {parameter})*)?\) -> (?:{ty}|{structural_result})")
     typed = {}
     for name, subject in members.items():
         subject_args = [bundle, pin, name, subject["implementation"], requested_scope(subject["scope"])]
@@ -156,7 +157,7 @@ def run_controls(executable, cases, pin, members, directory, observer, denied_by
         "capacity": (0, "(length: I32, capacity: I32) -> I32", ["", ""]),
         "convert_reserved_output": (0, "(owner: Allocation<U8>) -> ByteVec", ["x86_64", "linux"]),
         "main": (1, "(args: LaunchArgs) -> ExitStatus", ["x86_64", "linux"]),
-        "reserve_output": (1, None, ["x86_64", "linux"]),
+        "reserve_output": (0, None, ["x86_64", "linux"]),
     }
     for leaf, (status, signature, scope) in cases.items():
         name = f"{COMPILER}.{leaf}"
@@ -184,7 +185,15 @@ def run_controls(executable, cases, pin, members, directory, observer, denied_by
     ], env=env, capture_output=True, timeout=20)
     assert (denied.returncode, denied.stdout, denied.stderr) == (2, b"", b"launcher reservation denied\n"), denied
     results["member-allocation-denial"] = {"status": denied.returncode, "bytes": denied_bytes}
+    results["package-allocation-denial"] = package_allocation_denial(executable, bundle, observer, denied_bytes)
     return results
+
+
+def package_allocation_denial(executable, bundle, observer, denied_bytes):
+    env = {**os.environ, "LD_PRELOAD": str(observer), "LLMLANG_TEST_DENY_BYTES": str(denied_bytes)}
+    denied = subprocess.run([executable, bundle], env=env, capture_output=True, timeout=20)
+    assert (denied.returncode, denied.stdout, denied.stderr) == (2, b"", b"launcher reservation denied\n"), denied
+    return {"status": denied.returncode, "bytes": denied_bytes, "output_bytes": len(denied.stdout)}
 
 
 def replay(server, stage0, catalog, receipt, previous, observer, output):

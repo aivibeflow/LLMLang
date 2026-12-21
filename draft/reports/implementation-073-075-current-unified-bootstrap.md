@@ -728,3 +728,160 @@ also tested the minimum signed literal, checked arithmetic overflow,
 out-of-bounds byte access and short-circuit skipping of an invalid read.
 The ordinary package compilation invocation still returned 1 with
 empty stdout. There is no Stage 2 compiler from this block.
+
+## Shared control flow, provider tickets, and whole-package admission
+
+The v3 launcher lowers ordered guards and loops with checked mutable
+locals, typed conditional bindings, byte patterns and ranges, fixed
+arrays, mutable slice stores, and affine allocation transfer. Direct
+calls use tickets from the already checked provider selection. Each
+ticket carries the exact implementation and required contract plus
+result, arity, and ordered parameter tags. It contains neither source
+tokens nor a Rust lowering recipe. The emitter checks the original
+call-site pins and operand types. It emits `layout`'s `stride` call as
+a handled result and forwards errors at the two `signed_read` sites.
+Ticket generation allows only direct providers in the exact owned
+record set and a closed set of checked types. Package interface calls
+still require their separate binding and provider-publication evidence.
+
+The normal one-argument bundle route reads the complete selected
+package and dependency closure under the compiled archive seals. It
+admits authenticated named text and verified prototype identity
+before passing any source to the LLMLang launcher. It reserves room
+for at most 64 records and stages at most 1 MiB of handoff bytes.
+The launcher holds all emitted fragments in one fallibly reserved
+owner. Each member contributes up to 16,384 bytes, and stdout opens
+only after the entire sequence completes. A declined member or a
+denied reservation leaves stdout empty. This route can still decline
+an authenticated package with unsupported bodies.
+
+The individual-member route bounds each prototype at 512 bytes
+and each body at 8,192 bytes and 1,024 tokens. The compiler stack
+window for the source-frame inspection path is 262,145 bytes,
+including the full-buffer sentinel. The ordinary receive proof checks
+this same capacity and the ordered smaller mode limits. The v2
+publication keeps its original window and callable profile. A source
+frame's window does not enlarge the bounded typed decoder.
+
+The table uses the 35 current selections reproduced from the exact
+v2 archive at commit `646d9eb8`. The v3 authoring replaces the named
+`main`; its identity is recorded separately. The reported first
+body checks were located in an instrumented syntax probe, and the
+normal package controls check the corresponding accept or decline
+status without diagnostic output.
+
+| Owned member | Scope | Named bytes at baseline | First v3 result or remaining gate |
+| --- | --- | ---: | --- |
+| `authenticated_source` | Linux x86-64 | 2,447 | Conditional binding with an `else if` continuation |
+| `binary` | Portable | 1,603 | Emits and links |
+| `call_operands` | Portable | 4,167 | Emits and links |
+| `capacity` | Portable | 58 | Emits and links |
+| `command_dispatch` | Linux x86-64 | 3,585 | Direct call to a vector-result provider with no admitted ticket |
+| `command_full` | Linux x86-64 | 8,269 | 8,192-byte input-field bound |
+| `command_leaf` | Linux x86-64 | 90,153 | 8,192-byte input-field bound |
+| `command_multi` | Linux x86-64 | 123,350 | 8,192-byte input-field bound |
+| `convert_reserved_output` | Linux x86-64 | 38 | Emits and links |
+| `emit_join` | Linux x86-64 | 5,086 | 1,024-token lexer bound |
+| `emit_offset` | Linux x86-64 | 4,991 | Direct call to a vector-result provider with no admitted ticket |
+| `emit_read` | Linux x86-64 | 2,347 | Direct call to a vector-result provider with no admitted ticket |
+| `emit_validator` | Linux x86-64 | 8,150 | Versioned vector creation and provider ABI |
+| `field_end` | Portable | 347 | Emits and links |
+| `guard_dispatch` | Linux x86-64 | 1,576 | Explicit same-width `USize` cast in a fixed-array initializer |
+| `guard_rewrite` | Linux x86-64 | 8,138 | Versioned vector creation and provider ABI |
+| `layout` | Portable | 867 | Emits and links |
+| `main` | Linux x86-64 | 177,261 | `LaunchArgs`/`ExitStatus` prototype, checked I/O and larger body |
+| `operand_guard` | Portable | 2,357 | Emits and links |
+| `operator` | Portable | 624 | Emits and links |
+| `project_call` | Linux x86-64 | 2,918 | Explicit same-width `USize` cast in a fixed-array initializer |
+| `project_helper` | Linux x86-64 | 1,391 | Mutable allocation parameter and selected package calls |
+| `quoted_pin` | Portable | 350 | Emits and links |
+| `read_decimal` | Portable | 964 | Emits and links |
+| `render_reserved` | Linux x86-64 | 14,664 | 8,192-byte input-field bound |
+| `reserve_output` | Linux x86-64 | 158 | Emits and links |
+| `rewrite_launcher` | Linux x86-64 | 5,279 | Versioned vector creation and provider ABI |
+| `rewrite_prefix` | Linux x86-64 | 446 | Versioned vector creation through the total `ByteVec` ABI |
+| `rewrite_renderer` | Linux x86-64 | 13,270 | 8,192-byte input-field bound |
+| `row_projector` | Linux x86-64 | 4,486 | Explicit same-width `USize` cast in a fixed-array initializer |
+| `run_frame` | Linux x86-64 | 2,574 | `stdlib::io::stdin` nested result, exact binding, and File ownership |
+| `scan` | Portable | 640 | Emits and links |
+| `signed_read` | Portable | 162 | Emits and links |
+| `stride` | Portable | 112 | Emits and links |
+| `validator` | Linux x86-64 | 6,333 | Division in the lexer, then guarded patterns and block-valued match arms |
+
+The normal bundle route starts with the selected
+`bootstrap_rust_compiller.authenticated_source` member. Its first
+unsupported initializer is the conditional byte-slice header with an
+`else if` continuation. Independently of that syntax boundary, the
+selected `rewrite_prefix` implementation
+`53603c8b3b5586b354dfd49bed9b9080e03f4d3daff7bbdaa3c42390abaf8a1d`
+uses the total `Vec<u8>` native ABI. The ordinary launcher requires
+the exact checked prefix-rewrite classifier and calls its direct
+vector-returning provider without an error veneer. The body creates
+and extends a vector through the selected stdlib calls. The successful
+prefix branch needs `11 + implementation.len() + contract.len() +
+(source.len() - 13)` bytes, after the checked `pub fn scalar` prefix
+test. The current caller has no checked reservation for that sum. The v3 structural reservation ABI covers the separate
+`reserve_output` result, whose current contract already carries an
+allocation error byte. Applying that ABI to the total projector edge
+requires a checked reservation and ownership correspondence at its
+caller, or an explicit-error projector contract and reverified callers.
+A successful batch of owned Rust items still needs the exact
+dependency-only linkage and the real `LaunchArgs` entry to become
+a Stage 2 executable.
+
+Two independent named-source author/verify/commit runs started with
+empty catalogs and restored the existing dependency and helper
+publications. Both produced the same semantic version
+`2a3a9c17e7accb235ab9b11ef4759fe69e5241b61311b05431571e628ffc1ca6`
+and main implementation
+`dd1ac773e0dfbf1931d812bdbc58af2a7ea439550af7876ce42d392fef13a54f`.
+They agreed on the 200,783 named UTF-8 bytes, BodyHash
+`ac6cfd35db3087fef85c9546e82102bb38cb1eed74fd4570bf5310b73977553d`,
+named record digest
+`f274d842571da2a4cb412074ebaf955fac100be0562177ba53f86106a50b5c13`,
+and ordinary checked Rust SHA-256
+`e5470ceb7ef1f2d1873ca23f0cb99fe0f8edd6bde66e914c81189c20528352c1`.
+
+The two clean Git package archives have the same `functions.dump`
+SHA-256 `58b92884b2a31e95a3799e131c03d4619fa7b28bed1e6fbf3a67f5368370def6`.
+Of their 36 files, `verification_runs.dump` and
+`verification_runs.index.pb` differ. The verification dump SHA-256
+is `e236f65e4d4f2cc647da6b0ae2fbc0a4a1a1fc0a2143a30902726d1b61cdd97d`
+in the first archive and
+`7ccffebd6a5c3091a6ee0341a5351ac7066bfe3b62767ba9cef142589c2d17c2`
+in the second. Each physical bundle has its own receipt and seals.
+The reproducibility replay uses the second exact archive in both
+stores and for the standalone seed.
+
+The first archive's clean checkout was
+`285462a8f732dac677e072b83a4380c8c9b960df`. The second was
+`ca145e40c2354a73320d2b3e53e800e7f68c912b`. In the O0 File and
+SQLite builds of the second bundle, `--check-package` accepted that
+exact bundle and refused the copy containing the first archive's two
+verification-run files, even with the same requested VersionHash.
+
+Replay the new archive with `bootstrap_owned_linux_row_e2e.py
+--callable-body` followed by `bootstrap_package_entry_e2e.py`, using the
+v2 receipt as the previous publication and the v3 clean-Git checkout
+from the second author run as the current publication. The File and
+SQLite O0/O3 package builds, standalone seed, and seed-linked
+Stage 1 builds use that same physical bundle and agree on linked
+Rust SHA-256
+`ca1e818ab25d71838b55a66793b1f4eea837b0f49b0d6e56e701954d03d548c0`.
+The stock launcher still emits the existing scoped row and large
+command controls through its normal process route.
+
+The callable consumer links all 14 emitted items while renaming the
+corresponding native reference graph, including internal edges. It checks
+the `layout` count and length boundaries, scanning and operator ordering,
+quoted pins, mutable result contents, selector forms, and structural
+reservation success and denial against native references and direct
+expected values. The exact pin, malformed provider/index, changed
+source, bad ticket and truncated ticket controls refuse. The generated
+reservation returns the tested error byte on a deterministic allocator
+denial. The package transport and output assembly return status 2
+with empty stdout on their injected denials. In the isolated launcher,
+a valid first item followed by a refused item produces no stdout.
+Denying the 32,768-byte reservation for a two-item batch produces no
+stdout and returns status 2. The normal whole-package invocation
+still returns status 1 with empty stdout. No Stage 2 compiler was linked.

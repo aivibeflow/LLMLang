@@ -6,6 +6,7 @@ use syn::{parse_quote, Block, Expr, ExprIf, Stmt};
 
 pub const VERSION: &str = "bootstrap-callable/v1";
 pub const TYPED_VERSION: &str = "bootstrap-callable/v2";
+pub const FLOW_VERSION: &str = "bootstrap-callable/v3";
 pub const INTERNAL: &[u8] = b"--internal-bootstrap-callable-v1";
 
 fn statement() -> Stmt {
@@ -196,29 +197,36 @@ pub fn authored(source: &str) -> Result<String> {
     if take(&mut block)?.is_some() {
         return Err(invalid("duplicate bootstrap callable lowering"));
     }
-    super::bootstrap_launcher::ordinary_launch_window(&block)?;
+    super::bootstrap_launcher::use_flow_command_window(&mut block)?;
     block.stmts.insert(0, statement());
-    block.stmts.insert(0, super::bootstrap_callable_typed::statement());
+    block.stmts.insert(0, super::bootstrap_callable_typed::flow_statement());
     Ok(block.to_token_stream().to_string())
 }
 
 pub struct Callable {
     pub typed: Option<ExprIf>,
+    pub flow: Option<ExprIf>,
     pub legacy: ExprIf,
 }
 
 impl Callable {
     pub fn version(&self) -> &'static str {
-        if self.typed.is_some() { TYPED_VERSION } else { VERSION }
+        if self.flow.is_some() { FLOW_VERSION }
+        else if self.typed.is_some() { TYPED_VERSION }
+        else { VERSION }
     }
 }
 
 pub fn take(block: &mut Block) -> Result<Option<Callable>> {
+    let flow = take_branch(block, "flow_callable_implementation", super::bootstrap_callable_typed::flow_statement)?;
     let typed = take_branch(block, "typed_callable_implementation", super::bootstrap_callable_typed::statement)?;
     let legacy = take_branch(block, "callable_implementation", statement)?;
+    if flow.is_some() && typed.is_some() {
+        return Err(invalid("conflicting bootstrap callable lowering profiles"));
+    }
     match legacy {
-        Some(legacy) => Ok(Some(Callable { typed, legacy })),
-        None if typed.is_some() => Err(invalid("missing bootstrap allocation-transfer grammar")),
+        Some(legacy) => Ok(Some(Callable { typed, flow, legacy })),
+        None if typed.is_some() || flow.is_some() => Err(invalid("missing bootstrap allocation-transfer grammar")),
         None => Ok(None),
     }
 }

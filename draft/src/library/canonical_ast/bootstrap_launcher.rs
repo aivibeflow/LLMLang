@@ -150,6 +150,33 @@ pub const COMMAND_WINDOW: u64 = 98_305;
 pub const LARGE_COMMAND_WINDOW: u64 = 131_073;
 /// A 192 KiB bootstrap source frame plus a full-buffer sentinel.
 pub const OWNED_COMMAND_WINDOW: u64 = 196_609;
+/// A 256 KiB compiler frame plus a full-buffer sentinel.
+pub const FLOW_COMMAND_WINDOW: u64 = 262_145;
+
+pub(super) fn use_flow_command_window(block: &mut Block) -> Result<()> {
+    check_ordinary_launch_source(block)?;
+    let old = proc_macro2::Literal::u64_unsuffixed(OWNED_COMMAND_WINDOW);
+    let new = proc_macro2::Literal::u64_unsuffixed(FLOW_COMMAND_WINDOW);
+    let stock_buffer: syn::Stmt = parse_quote!(let mut buffer = [0_u8; #old];);
+    let stock_limit: syn::Stmt = parse_quote! {
+        let limit: USize = match mode { 11 => #old, 9 | 10 => 16385, 7 => 12289, 6 | 8 => 8193, _ => 1285 };
+    };
+    let mut buffer = false;
+    let mut limit = false;
+    for statement in &mut block.stmts {
+        if statement.to_token_stream().to_string() == stock_buffer.to_token_stream().to_string() {
+            *statement = parse_quote!(let mut buffer = [0_u8; #new];);
+            buffer = true;
+        } else if statement.to_token_stream().to_string() == stock_limit.to_token_stream().to_string() {
+            *statement = parse_quote! {
+                let limit: USize = match mode { 11 => #new, 9 | 10 => 16385, 7 => 12289, 6 | 8 => 8193, _ => 1285 };
+            };
+            limit = true;
+        }
+    }
+    if !buffer || !limit { return Err(invalid("flow launcher requires the checked owned receive prefix")); }
+    Ok(())
+}
 
 pub(super) fn use_owned_command_window(block: &mut Block) {
     let limit = proc_macro2::Literal::u64_unsuffixed(OWNED_COMMAND_WINDOW);
@@ -170,10 +197,14 @@ pub fn check_ordinary_launch_source(parsed: &Block) -> Result<()> {
 
 pub fn ordinary_launch_window(parsed: &Block) -> Result<u64> {
     let mut parsed = parsed.clone();
-    super::bootstrap_callable::take(&mut parsed)?;
+    let flow = super::bootstrap_callable::take(&mut parsed)?.is_some_and(|branch| branch.flow.is_some());
     let profile = super::bootstrap_source_tokens::take(&mut parsed)?;
     let owned = super::owned_linux_projection::split(&mut parsed)?;
     let word = format_ident!("USize");
+    if flow && profile.is_some() {
+        check_source(&parsed, &word, LinkForm::CallerOwned, FLOW_COMMAND_WINDOW)?;
+        return Ok(FLOW_COMMAND_WINDOW);
+    }
     if check_source(&parsed, &word, LinkForm::CallerOwned, COMMAND_WINDOW).is_ok() {
         return Ok(COMMAND_WINDOW);
     }

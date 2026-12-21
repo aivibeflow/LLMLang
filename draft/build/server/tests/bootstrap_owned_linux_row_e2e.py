@@ -110,11 +110,12 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0, prev
         implementation = staged["identities"]["main"]
         proof = verify(client, staged)["report"]["report"]["ordinary_compiler_launcher"][implementation]
         assert proof["status"] == "CHECKED_LINKED_RUST"
-        assert proof["subject"]["receive"]["buffer_capacity"] == OWNED_WINDOW
+        expected_window = 262_145 if callable_body else OWNED_WINDOW
+        assert proof["subject"]["receive"]["buffer_capacity"] == expected_window
         receipt = proof["subject"]["bootstrap_source_token_profile"]
         assert receipt["links"] == profile and receipt["admission"] is False
         assert receipt["version"] == "scalar-token-body/v1"
-        assert receipt["reservation"]["max_capacity"] == OWNED_WINDOW - 1 + receipt["reservation"]["header_bytes"]
+        assert receipt["reservation"]["max_capacity"] == expected_window - 1 + receipt["reservation"]["header_bytes"]
         subjects = proof["subject"]["owned_linux_projections"]
         for name, (keys, frame) in rows.items():
             subject = subjects[f"{COMPILER}.{name}"]
@@ -181,14 +182,14 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0, prev
                     results[name] = exercise(artifact, location, keys, frame, links, subject, expected, observer)
                     print(store, f"O{level}: emitted {name}", subject["output_bytes"], "bytes", flush=True)
                 main_keys, main_frame = source_frame(graph, selected(graph, "main"))
-                assert len(main_frame) < OWNED_WINDOW
+                assert len(main_frame) < expected_window
                 trace = receive_trace(
                     artifact, case / "unlowered-main.strace",
-                    ["project-launcher-projector", *main_keys, *links], main_frame, OWNED_WINDOW,
+                    ["project-launcher-projector", *main_keys, *links], main_frame, expected_window,
                 )
                 results["next_owned_main"] = {"bytes": trace["bytes"], "eof": trace["eof"]}
                 results["source_tokens"] = exercise_roster(
-                    artifact, case / "source-tokens", graph, roster, links, observer, OWNED_WINDOW, previous_main,
+                    artifact, case / "source-tokens", graph, roster, links, observer, expected_window, previous_main,
                 )
                 results["package_entry"], refusal = probe(artifact, [archive], case, "own-package")
                 assert (refusal.returncode, refusal.stdout, refusal.stderr) == (1, b"", b"")
@@ -223,7 +224,7 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0, prev
             subject = subjects[f"{COMPILER}.{name}"]
             expected = emitted_item(emitted.stdout, f"llmlang_source_{keys[0]}")
             exercise(compiler, location, keys, frame, links, subject, expected, observer)
-        source_tokens = exercise_roster(compiler, case / "source-tokens", graph, roster, links, observer, OWNED_WINDOW, previous_main)
+        source_tokens = exercise_roster(compiler, case / "source-tokens", graph, roster, links, observer, expected_window, previous_main)
         assert source_tokens == file[0]["probes"]["source_tokens"]
         print(f"Standalone Stage 1 O{level} emitted both controls and normalized all owned source tokens", flush=True)
     feature_groups = {}

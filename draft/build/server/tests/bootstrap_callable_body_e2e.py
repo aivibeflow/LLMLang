@@ -28,14 +28,19 @@ def build(directory, name, source, level):
     return binary
 
 
-def compile_and_run(directory, rust, native, symbols, level):
-    capacity, convert, stride, signed_read, field_end = symbols
-    reference = b"".join(
-        emitted_item(native, symbol).replace(symbol.encode(), f"reference_{index}".encode(), 1) + b"\n"
-        for index, symbol in enumerate(symbols)
-    )
-    check = f"""
+def compile_and_run(directory, rust, native, symbols, level, observer):
+    (capacity, convert, stride, signed_read, field_end, layout, scan, operator,
+     quoted_pin, binary, read_decimal, reserve, operand_guard, call_operands) = symbols
+    reference = b"\n".join(emitted_item(native, symbol) for symbol in symbols)
+    for index, symbol in enumerate(symbols):
+        reference = reference.replace(symbol.encode(), f"reference_{index}".encode())
+    check = rf"""
 fn main() {{
+    match std::env::args().nth(1).as_deref() {{
+        Some("deny-owned") => {{ assert!(matches!({reserve}(7649, 37), Ok(Err(37)))); return; }}
+        Some("deny-native") => {{ assert!(matches!(reference_11(7649, 37), Ok(Err(37)))); return; }}
+        _ => (),
+    }}
     for length in [i32::MIN, -7, 0, 4, i32::MAX] {{
         for capacity in [i32::MIN, -7, 0, 4, i32::MAX] {{
             let expected = Ok(i32::from(capacity >= length));
@@ -73,6 +78,97 @@ fn main() {{
             }}
         }}
     }}
+    for count in [-1, 0, 1, 2, 255, 256, 257] {{
+        let exact = 4 + count.max(1) as usize * 5;
+        for length in [0, exact - 1, exact, exact + 1] {{
+            let input = vec![255u8; length];
+            let expected = Ok(i32::from((1..=256).contains(&count) && length == exact));
+            assert_eq!(reference_5(&input, count), expected);
+            assert_eq!({layout}(&input, count), expected);
+        }}
+    }}
+    for (input, offset, token, expected) in [
+        (&b"\t hello!"[..], 0, &b"hello"[..], 7),
+        (&b"hello_2"[..], 0, &b"hello"[..], 8),
+        (&b"abc\xff"[..], 0, &b"abc"[..], 5),
+        (&b" \n+"[..], 1, &b"+"[..], 3),
+        (&b"x"[..], u64::MAX, &b""[..], 2),
+    ] {{
+        assert_eq!(reference_6(input, offset, token), Ok(expected));
+        assert_eq!({scan}(input, offset, token), Ok(expected));
+    }}
+    for (input, offset, expected) in [
+        (&b"   +"[..], 0, b'+'), (&b"-"[..], 0, b'-'), (&b" *"[..], 0, b'*'),
+        (&b"/"[..], 0, 0), (&b"+"[..], u64::MAX, 0),
+    ] {{
+        assert_eq!(reference_7(input, offset), Ok(expected));
+        assert_eq!({operator}(input, offset), Ok(expected));
+    }}
+    let pin = [b'0'; 64];
+    let mut quoted = vec![b' ', b'"'];
+    quoted.extend(pin);
+    quoted.push(b'"');
+    for (input, offset, expected) in [(&quoted[..], 0, 67), (&quoted[..66], 0, 67), (&quoted[..], 2, 68)] {{
+        assert_eq!(reference_8(input, offset, &pin), Ok(expected));
+        assert_eq!({quoted_pin}(input, offset, &pin), Ok(expected));
+    }}
+    for (input, expected) in [
+        (&b"{{return left + right;}}"[..], b'+'), (&b"{{ return left * right ; }}"[..], b'*'),
+        (&b"{{return left / right;}}"[..], 0), (&b"{{return left + right;}} extra"[..], 0),
+    ] {{
+        assert_eq!(reference_9(input), Ok(expected));
+        assert_eq!({binary}(input), Ok(expected));
+    }}
+    for (input, number) in [
+        (&b"0_i32"[..], Some(0u32)), (&b" 2147483647_i32"[..], Some(2147483647)),
+        (&b"2147483648_i32"[..], None), (&b"01_i32"[..], None), (&b"10_i32x"[..], None),
+        (&b""[..], None),
+    ] {{
+        for width in [3, 4, 5] {{
+            let mut actual = [0x99u8; 5];
+            let mut expected = actual;
+            let success = number.filter(|_| width == 4);
+            if let Some(value) = success {{ expected[..4].copy_from_slice(&value.to_be_bytes()); }}
+            let position = if success.is_some() {{ input.len() }} else {{ input.len() + 1 }} as u64;
+            let mut reference = [0x99u8; 5];
+            assert_eq!(reference_10(input, 0, &mut reference[..width]), Ok(position));
+            assert_eq!({read_decimal}(input, 0, &mut actual[..width]), Ok(position));
+            assert_eq!(reference, expected);
+            assert_eq!(actual, expected);
+        }}
+    }}
+    let valid = b"{{if length < capacity {{return 0_i32;}} return 1_i32;}}";
+    for (width, input, expected) in [
+        (4, &valid[..], true), (3, &valid[..], false), (4, &b""[..], false),
+    ] {{
+        let mut left = [0xff; 4];
+        let mut right = left;
+        assert_eq!(reference_12(input, &mut left[..width]), Ok(expected));
+        assert_eq!({operand_guard}(input, &mut right[..width]), Ok(expected));
+        assert_eq!(left, right);
+        if expected {{ assert_eq!(right, [0, 1, 0, 1]); }}
+    }}
+    let implementation = [b'a'; 64];
+    let contract = [b'b'; 64];
+    let call = format!(r#"{{{{let delta = call("{{}}", "{{}}", left, right); return delta + 1_i32;}}}}"#,
+        std::str::from_utf8(&implementation).unwrap(), std::str::from_utf8(&contract).unwrap());
+    for (width, input, expected) in [
+        (3, call.as_bytes(), true), (2, call.as_bytes(), false), (3, &b""[..], false),
+    ] {{
+        let mut left = [0xff; 3];
+        let mut right = left;
+        assert_eq!(reference_13(input, &implementation, &contract, &mut left[..width]), Ok(expected));
+        assert_eq!({call_operands}(input, &implementation, &contract, &mut right[..width]), Ok(expected));
+        assert_eq!(left, right);
+        if expected {{ assert_eq!(right, [0, 1, b'+']); }}
+    }}
+    for size in [0, 1, 1023] {{
+        for allocation in [{reserve}(size, 37), reference_11(size, 37)] {{
+            let owner = allocation.unwrap().unwrap();
+            assert!(llmlang_allocation_capacity(&owner) >= size as usize);
+            assert!(llmlang_allocation_prefix(&owner).is_empty());
+        }}
+    }}
     for sample in [&[][..], &[0][..], &[0, 255, 1, 128][..]] {{
         let mut actual_input = llmlang_allocate_values(16).unwrap();
         let mut reference_input = llmlang_allocate_values(16).unwrap();
@@ -93,6 +189,13 @@ fn main() {{
     compiled = build(directory, "callable-consumer", support + reference + b"\n".join(rust) + check, level)
     result = subprocess.run([compiled], capture_output=True, timeout=10)
     assert (result.returncode, result.stdout, result.stderr) == (0, b"", b""), result
+    for mode in ("deny-owned", "deny-native"):
+        denied = subprocess.run([compiled, mode], capture_output=True, timeout=10, env={
+            **os.environ, "LD_PRELOAD": str(observer), "LLMLANG_TEST_DENY_BYTES": "7649",
+        })
+        assert (denied.returncode, denied.stdout, denied.stderr) == (
+            0, b"", b"launcher reservation denied\n",
+        ), denied
 
 
 def requested_scope(scope):
@@ -104,6 +207,9 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
     scope = {
         "capacity": "portable", "convert_reserved_output": "linux-x86_64",
         "stride": "portable", "signed_read": "portable", "field_end": "portable",
+        "layout": "portable", "scan": "portable", "operator": "portable",
+        "quoted_pin": "portable", "binary": "portable", "read_decimal": "portable",
+        "reserve_output": "linux-x86_64", "operand_guard": "portable", "call_operands": "portable",
     }
     results = {}
     items = []
@@ -121,7 +227,7 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
         symbols.append(symbol)
         items.append(emitted.stdout)
 
-    compile_and_run(directory, items, unit, symbols, level)
+    compile_and_run(directory, items, unit, symbols, level, observer)
     name = f"{COMPILER}.capacity"
     implementation = members[name]["implementation"]
     normal = ["--emit-package-callable", bundle, pin, name, implementation, "portable"]
@@ -174,13 +280,14 @@ fn main() {
         "overflowing-literal": (signature, "{ return 2147483648_i32; }", 1),
         "negative-overflowing-literal": (signature, "{ return -2147483649_i32; }", 1),
         "unknown-binding": (signature, "{return other;}", 1),
+        "shadowed-binding": (signature, "{let b = [0_u8; 2]; return a;}", 1),
         "wrong-index-type": ("(data: ByteSlice, i: I32) -> U8", "{data[i]}", 1),
         "wrong-index-base": ("(data: USize, i: USize) -> U8", "{data[i]}", 1),
         "wrong-short-circuit-type": (signature, "{if a || b {return a;} return b;}", 1),
-        "mixed-arithmetic-types": (signature, "{return a + 1;}", 1),
+        "mixed-arithmetic-types": (signature, "{return a + 1_u8;}", 1),
         "unmatched-index": ("(data: ByteSlice, i: USize) -> I32", "{data[i) as I32}", 1),
         "wrong-exact-call-pins": (signature, f'{{call("{pin}", "{pin}", a)}}', 1),
-        "untyped-literal": (signature, "{return 4;}", 1),
+        "wrong-explicit-literal-type": (signature, "{return 4_u64;}", 1),
         "bad-type": ("(a: U32, b: I32) -> I32", "{return a;}", 1),
         "missing-terminal-return": (signature, "{ if a > b { return a; } }", 1),
         "unknown-operation": (owner, "{ allocation::copy_values(input) }", 1),
@@ -189,7 +296,7 @@ fn main() {
     }
     records = {}
     for label, (prototype, body, expected) in cases.items():
-        records[label], result = probe(harness, [INTERNAL, pin, prototype, body], directory, label)
+        records[label], result = probe(harness, [INTERNAL, pin, prototype, body, ""], directory, label)
         assert result.returncode == expected and not result.stderr, label
         if expected:
             assert not result.stdout, label
@@ -210,15 +317,42 @@ fn main() {{
         "checked-subtraction": (signature, "{a - b}", "(i32::MIN, 1)", "Err(LlmlangError::ArithmeticOverflow)"),
         "checked-multiplication": (signature, "{a * b}", "(i32::MAX, 2)", "Err(LlmlangError::ArithmeticOverflow)"),
         "checked-index": ("(data: ByteSlice, i: USize) -> U8", "{data[i]}", "(&[], 0)", "Err(LlmlangError::InvalidInput)"),
+        "fixed-byte-array": (signature, "{let mut bytes = [0_u8; 4]; bytes[2] = 1; return bytes[2] as I32;}",
+                             "(0, 0)", "Ok(1)"),
+        "fixed-bool-array": ("() -> Bool", "{let mut flags = [false; 3]; flags[1] = true; flags[1]}",
+                             "()", "Ok(true)"),
+        "checked-fixed-array": (signature, "{let bytes = [0_u8; 2]; return bytes[2] as I32;}",
+                                "(0, 0)", "Err(LlmlangError::InvalidInput)"),
         "short-circuit-index": ("(data: ByteSlice, n: USize) -> Bool",
                                 "{n > 0 || data[n] as USize == 0}", "(&[], 1)", "Ok(true)"),
     }
     for label, (prototype, body, args, outcome) in runtime_cases.items():
-        records[label], result = probe(harness, [INTERNAL, pin, prototype, body], directory, label)
+        records[label], result = probe(harness, [INTERNAL, pin, prototype, body, ""], directory, label)
         assert result.returncode == 0 and not result.stderr and result.stdout, label
         consumer = ERROR_ABI + result.stdout + (
             f"fn main() {{ assert_eq!(llmlang_source_{pin}{args}, {outcome}); }}".encode()
         )
         binary = build(directory, f"{label}-consumer", consumer, 0)
         assert subprocess.run([binary], capture_output=True, timeout=10, check=True).stdout == b""
+    direct = f'{{ return call("{pin}", "{pin}", a); }}'
+    ticket = pin.encode() * 2 + bytes([1, 1, 1]) + b" " * 15
+    call_inputs = [
+        ("exact-call", direct, ticket, 0),
+        ("wrong-call-contract", direct.replace(f', "{pin}"', f', "{"b" * 64}"'), ticket, 1),
+        ("wrong-call-provider", direct.replace(f'("{pin}"', f'("{"b" * 64}"'), ticket, 1),
+        ("wrong-call-argument", direct.replace(", a)", ", 2_u8)"), ticket, 1),
+        ("wrong-call-arity", direct.replace(", a)", ", a, b)"), ticket, 1),
+        ("truncated-call-ticket", direct, ticket[:-1], 1),
+    ]
+    for label, body, pins, expected in call_inputs:
+        records[label], result = probe(harness, [INTERNAL, "c" * 64, signature, body, pins],
+                                       directory, label)
+        assert (result.returncode, bool(result.stdout), result.stderr) == (expected, not expected, b""), label
+    first = [pin, signature, "{ return a; }", ""]
+    second = ["b" * 64, signature, "{ return b; }", ""]
+    records["complete-batch"], result = probe(harness, [INTERNAL, *first, *second], directory, "complete-batch")
+    assert result.returncode == 0 and result.stdout.count(b"pub fn llmlang_source_") == 2
+    second[2] = "{ return 2147483648_i32; }"
+    records["declined-batch"], result = probe(harness, [INTERNAL, *first, *second], directory, "declined-batch")
+    assert (result.returncode, result.stdout, result.stderr) == (1, b"", b"")
     (directory / "syntax-controls.json").write_text(json.dumps(records, sort_keys=True, indent=2) + "\n")

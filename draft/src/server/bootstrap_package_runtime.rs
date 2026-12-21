@@ -6,6 +6,10 @@ use std::io::{self, Read};
 use std::os::unix::{ffi::OsStrExt, fs::OpenOptionsExt};
 use std::path::Path;
 
+#[path = "bootstrap_callable_abi.rs"] mod callable_abi;
+use callable_abi::CallablePrototype;
+#[cfg(test)]
+use callable_abi::Type;
 include!("bootstrap_package_member.rs");
 
 pub(super) struct FilePin {
@@ -31,7 +35,9 @@ pub(super) fn check_arguments(
     function_dump: &str,
     signature_dump: &str,
     callable_route: Option<&[u8]>,
+    flow: bool,
 ) -> Option<Action> {
+    let single_argument = args.size_hint() == (1, Some(1));
     let selector = args.peek()?.as_bytes();
     if callable_route == Some(selector) {
         return Some(Action::Exit(1));
@@ -41,6 +47,15 @@ pub(super) fn check_arguments(
         b"--check-package-member" => (true, false, false),
         b"--check-package-callable" => (true, true, false),
         b"--emit-package-callable" if callable_route.is_some() => (true, true, true),
+        _ if flow && single_argument && !selector.starts_with(b"-") => {
+            // Retain the standard stock command. The one-argument package
+            // invocation is otherwise admitted against this binary's exact seal.
+            if selector == b"project-call" || selector.starts_with(b"project-") { return None; }
+            let directory = args.next()?;
+            let root = directory.as_bytes();
+            return Some(compile_members(root, files, members, function_dump, signature_dump, callable_route)
+                .unwrap_or_else(Action::Exit));
+        }
         _ => return None,
     };
     let refused = Some(Action::Exit(1));
@@ -84,9 +99,10 @@ pub(super) fn check_arguments(
             function_dump,
             signature_dump,
             typed,
+            flow,
             |prototype, named| {
                 if let Some(route) = callable_route.filter(|_| emit) {
-                    callable_arguments(route, pin, prototype, named).map(Action::Lower)
+                    callable_arguments(route, pin, prototype, named, flow).map(Action::Lower)
                 } else {
                     Ok(Action::Exit(0))
                 }
@@ -97,6 +113,48 @@ pub(super) fn check_arguments(
     })
 }
 
+// Admit the exact whole bundle before the LLMLang branch can write. The
+// per-record budget and the aggregate budget both guard allocation size.
+fn compile_members(
+    root: &[u8],
+    files: &[FilePin],
+    members: &[MemberPin],
+    function_dump: &str,
+    signature_dump: &str,
+    route: Option<&[u8]>,
+) -> Result<Action, i32> {
+    const MAX_SOURCE_BYTES: usize = 1 << 20;
+    let route = route.ok_or(1)?;
+    if root.is_empty() || members.is_empty() || members.len() > 64
+        || files.iter().any(|pin| check_file(root, pin).is_err())
+    {
+        return Err(1);
+    }
+    let mut args = Vec::new();
+    args.try_reserve_exact(1 + members.len() * 4).map_err(|_| 2)?;
+    append_field(&mut args, route)?;
+    let mut remaining = MAX_SOURCE_BYTES;
+    for member in members {
+        admit_member(root, member, function_dump, signature_dump, false, true, |prototype, named| {
+            let fields = [member.identity[0].as_bytes(), prototype, named, member.authority];
+            for field in fields {
+                remaining = remaining.checked_sub(field.len()).ok_or(1)?;
+                append_field(&mut args, field)?;
+            }
+            Ok(())
+        })?;
+    }
+    Ok(Action::Lower(args))
+}
+
+fn append_field(args: &mut Vec<Vec<u8>>, field: &[u8]) -> Result<(), i32> {
+    let mut bytes = Vec::new();
+    bytes.try_reserve_exact(field.len()).map_err(|_| 2)?;
+    bytes.extend_from_slice(field);
+    args.push(bytes);
+    Ok(())
+}
+
 // Transport only. Source tokens, validation of body syntax, and emission
 // belong to the selected named launcher.
 fn callable_arguments(
@@ -104,17 +162,18 @@ fn callable_arguments(
     pin: &MemberPin,
     prototype: &[u8],
     named: &[u8],
+    flow: bool,
 ) -> Result<Vec<Vec<u8>>, i32> {
-    if prototype.len() > 512 || named.len() > 512 {
+    let limit = if flow { 8192 } else { 512 };
+    if prototype.len() > 512 || named.len() > limit || pin.authority.len() > 146 * 64 {
         return Err(1);
     }
+    let fields = [route, pin.identity[0].as_bytes(), prototype, named, pin.authority];
+    let fields = &fields[..if flow { 5 } else { 4 }];
     let mut args = Vec::new();
-    args.try_reserve_exact(4).map_err(|_| 2)?;
-    for field in [route, pin.identity[0].as_bytes(), prototype, named] {
-        let mut bytes = Vec::new();
-        bytes.try_reserve_exact(field.len()).map_err(|_| 2)?;
-        bytes.extend_from_slice(field);
-        args.push(bytes);
+    args.try_reserve_exact(fields.len()).map_err(|_| 2)?;
+    for &field in fields {
+        append_field(&mut args, field)?;
     }
     Ok(args)
 }
