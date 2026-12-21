@@ -1017,7 +1017,7 @@ records and identities.
 | Callable | Exact implementation | Emitted Rust bytes | SHA-256 |
 | --- | --- | ---: | --- |
 | `render_reserved` | `1b4ef29e82a580d1f096778decf430a9c8011187ef8543dcf5e7883bbd6e320a` | 25,180 | `4c637fb2534a5d5eca5e1106cba18d5964eed622bfbf09cdd3afbdce65b729e1` |
-| `project_helper` | `dc5adbe5747c0d127b2331a7c8b556b6f3615fba38b58743a9f1932070277d88` | 2,567 | `1ed6c645bf551c25e0e94badcf28352c1488629c584d9a3d96719a91f0f59e12` |
+| `project_helper` | `dc5adbe5747c0d127b2331a7c8b556b6f3615fba38b58743a9f1932070277d88` | 2,569 | `1ed6c645bf551c25e0e94badcf28352c1488629c584d9a3d96719a91f0f59e12` |
 
 Independent MCP authorings started with empty catalogs and reproduced
 VersionHash
@@ -1051,11 +1051,14 @@ python3 -B draft/build/server/tests/bootstrap_package_entry_e2e.py \
   "$vector_receipt" "$reservation_observer" "$owner_replay"
 ```
 
-The binding, signature and body checks run through the same exact
-bundle entry. The archived owner grammar also refuses edits to the
+Both cold stores admitted the same 145-file bundle and produced
+identical build and callable receipts at O0 and O3. The independently
+linked standalone Stage 1 artifacts agreed with those receipts at
+both optimization levels. The binding, signature and body checks run
+through the same exact bundle entry. The owner grammar also refuses edits to the
 capacity query, exclusive allocation type and inner error variant.
-Isolated parser controls exercise missing or mismatched qualified calls,
-wrong exclusive arguments, and allocation query type and arity.
+The 41 isolated parser controls include missing or mismatched qualified
+calls, wrong exclusive arguments, and allocation query type and arity.
 The ordinary self-package invocation still returns status 1 with empty
 stdout. The remaining declined members are `main`, `run_frame` and
 `rewrite_prefix`. The first requested member that declines is `main`,
