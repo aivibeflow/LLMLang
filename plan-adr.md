@@ -44,6 +44,16 @@ encoding rules. Historical inputs retain their own profile and bytes.
 
 ## Critical path to review readiness
 
+The [current readiness evidence ledger](draft/reports/implementation-073-075-readiness.md)
+tracks the remaining criteria, the active Linux dependency and consumer
+replay, and the distinct historical comparison and named-text evidence.
+The [Linux replay](draft/reports/implementation-073-075-readiness.md#current-linux-dependency-and-consumer-replay)
+adds two independent current-profile authorings and cold replay of the
+shipped greeting against the bootstrap stdlib, including all five
+process cases and two stale-pin refusals. It covers 57 named records
+across the selected base and consumer. This extends U124, U126, U127,
+U149 and U150 within that exact package scope.
+
 1. Recheck Required CI against the exact synthetic merge head and its
    `main` parent. Integrate current `main` into the draft branch with a
    normal merge when a fresh candidate needs it. Keep one coherent,

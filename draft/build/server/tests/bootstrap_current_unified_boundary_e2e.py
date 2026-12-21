@@ -61,13 +61,28 @@ def bundle_inputs(bundle, catalog, base, archive, publication):
     return bundles
 
 
-def archived_function_rows(package):
+def archived_function_rows(package, *, ast_only=None):
+    """Read named records directly and account for AST rows when explicitly requested."""
     dump = (package / "functions.dump").read_bytes()
     assert dump.startswith(MAGIC)
     decode = independent_decoder()
     result = {}
     for block in frames(dump):
         raw = decode(MAGIC + block)
+        if ast_only is not None:
+            offset = 0
+            for expected_tag in (10, 18):
+                tag, offset = varint(raw, offset)
+                assert tag == expected_tag
+                length, offset = varint(raw, offset)
+                offset += length
+            tag, _ = varint(raw, offset)
+            if tag == 26:
+                first, *_ = wire_spans(raw, (1, 2, 3, 4, 5, 6, 7))
+                pin = raw[slice(*first)].decode("ascii")
+                assert pin not in ast_only
+                ast_only.add(pin)
+                continue
         spans = wire_spans(raw, (1, 2, 4, 5, 6, 7, 8))
         pin, signature, body_hash, contract, arch, os_name, named = (raw[slice(*span)] for span in spans)
         assert named.startswith(b"\x08\x01\x12")

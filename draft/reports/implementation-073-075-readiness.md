@@ -1,0 +1,158 @@
+# ADR-073/074/075 readiness evidence
+
+This ledger starts from draft head `4f78d84c6ef599fea1531e6e39e043bdbf70ae2d`.
+[Required CI 50892928204](https://github.com/aivibeflow/LLMLang/actions/runs/50892928204)
+passed on candidate `c16df1201bc18bed97611a0774ecd2d6ccfcff4f` with main
+`153976c60f209f761da543f3a8b7e3e3760287f9`. It is an implementation
+evidence ledger for [U147](../../plan-adr.md), with independent audit
+requirements tracked separately.
+
+## Evidence classes
+
+- **Current candidate path.** The current daemon performs exact authoring,
+  verification, commit, import and native build with `unified-conformance`.
+  The default daemon still refuses unified authoring at AG-3, as checked
+  by [the public readiness test](../build/server/tests/unified_readiness.rs).
+  The candidate evidence uses the ordinary endpoints with the conformance
+  build. Production enablement remains gated.
+- **Archived comparison.** Independent old/new canonical comparisons
+  account for the checked-in fixtures. These comparisons cover original
+  identities and historical reader behavior.
+- **Clean named-text replay.** The source comes from the stored
+  name-preserving text in the Git archive. The restore rederives the
+  semantic identities and uses the exact dependency and build receipts.
+  Experimental AST records require their own accounting.
+
+## Applicable partial rows
+
+| Rows | Evidence and first open criterion |
+| --- | --- |
+| U005, U008, U009, U011, U012, U014, U018 | The [independent inventory check](../../tools/check_unified_coverage.py) accounts for 694 published rows. It records 671 matched executable bodies, eight missing comparisons, five historical frontend refusals and ten declarations. The eight remaining framing rows first reach aggregate types, call surfaces, byte-view or size forms, or an unresolved provider. Resolve each shared shape under the original call and type pins before adding a match. The five `libm` rows require an independent projection for their exact historical float/assembly bodies. The inventory is distinct from canonical AST coverage for every admitted construct. |
+| U023, U026, U027, U030, U031, U150 | [The profile](../adr/implementation-073-075-unified-profile.md) has a Protobuf storage path, and the [hosted Linux bootstrap](implementation-073-075-current-unified-bootstrap.md#complete-hosted-package-generation-and-stage-2) exercises named-text restore for its selected compiler. Measure selected records by actual storage form and keep foreign declarations separate. Remaining experimental AST forms need reversible named text and independently checked round trips. |
+| U035, U038, U042–U046, U052, U055, U057 | The [exact compiled closure](implementation-073-075-current-unified-bootstrap.md#complete-hosted-package-generation-and-stage-2) covers the selected Linux callable and File paths. Mandatory open scope includes callback and indirect target resolution, non-scalar proof coverage, additional semantic and lifecycle roots and complete target/ABI selection. Keep Darwin selection and link guards active within the [deferred native scope](../../plan-adr.md#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). |
+| U074–U082, U090, U102, U130, U132–U134 | [Existing independent traces](../../review/2026-12-20-unified-a6bd5162-audit-addendum.md) cover exact transitive build receipts, the callable/record boundary and selected tamper refusals. Recheck production enforcement and proof reuse for each affected target, calling convention, callback/layout/ownership obligation, and stale verification or changed candidate before claiming these rows. |
+| U107, U109, U110, U112–U114, U118, U121, U136 | [ADR-079](../adr/079-release-only-package-migration.md) requires two explicitly documented released endpoints. This draft supplies no such pair. Keep current development regeneration, codec vectors, and retained rehearsals in their documented scopes. No legacy migration or CI change follows from this ledger. |
+| U122–U127, U129, U149 | Build current packages from exact archived source and approved facts in dependency order. The [reviewed Linux I/O recipe](../../tools/bootstrap/regenerate_linux_io.py) stages only its reviewed projections. The combined base adds the checked compiler's selected stdlib providers. Compare the exact named replay and selected dependencies with the wider [active package and example roster](../packages/README.md). U124 still requires the full applicable syscall package and caller premises. U126 and U129 require the remaining stdlib paths and an applicable complete consumer path. U127 requires the remaining active package and program publications. U149 requires the full spelling and repin closure, including composite descriptors. U125's native Darwin observations are deferred. U148 retains its separate word-width and ABI obligations. |
+| U128 | Two independent clean publications and actual Linux Stage 2 replayed all 35 bodies. O0 and O3 reproduced Stage 1's Rust, and Stage 2 used compiler-owned bodies emitted through the ordinary package entry. [Exact evidence](implementation-073-075-current-unified-bootstrap.md#complete-hosted-package-generation-and-stage-2) |
+| U135 | [Sampled scaling measurements](../../research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md) have separate observer and rechecker results. Workload helper coverage and the required performance scope remain open. |
+| U139, U140, U145 | Use Required CI bound to the final candidate and confirm ancestry against live main. CI passing on any intermediate head is evidence for that revision. Keep the current checks intact. |
+| U141–U143 | The [independent semantic](../../review/2026-12-15-adr-073-075-semantic-audit.md) and [integrity](../../review/2026-12-15-adr-073-075-security-audit.md) audits are the baseline. The [addendum](../../review/2026-12-20-unified-a6bd5162-audit-addendum.md) predates the hosted compiler. Its cold Stage 2 gap is now covered by U128. Independent traceability and confirmation for the current paths, including the documented process isolation boundary, remain open. |
+| U144 | AG-1 still requires the owner decision on static-variable identity. AG-2 and AG-3 still require the applicable semantic and AST coverage. Remaining active package, source storage and proof requirements are listed above. [Acceptance gates](../adr/implementation-073-075-unified-profile.md#10-acceptance-gates) |
+| U146, U147 | An implementation report can cite the exact replay, coverage and CI results. Readiness requires the remaining evidence and independent review. Keep the PR Draft. |
+
+### Historical comparison boundary
+
+Run `python3 -B tools/check_unified_coverage.py --bootstrap-gaps` to
+cross-check the snapshot against all published function rows.
+`--require-complete` exits unsuccessfully while any executable row
+still lacks a match. The distinct historical frontend refusals cover
+`sqrt_f16`, `from_f32_f16`, `to_f32_f16`,
+`round_ties_even_f64` and `round_ties_even_f32`. The last two share a
+rounding shape but retain different typed widths and original callees.
+
+The eight open framing records retain their original diagnostics.
+`b287925062b7`, `dcba8f545356` and `fec6b6e4fc4d` reach the
+byte-view or size-expression boundary. `b8c5dde53265` reaches the
+external `stdlib.push_value` requirement, `ac8883388387` reaches a
+callee signature outside the callable comparison, `22859e6a9267`
+reaches an unsupported annotation, `4ed2e20c2270` reaches an
+unsupported expression, and `b137446b62f2` reaches an array type
+diagnostic. These are recorded parser or lowering boundaries, with
+no new historical equivalence inferred from the current package builds.
+
+## Current Linux dependency and consumer replay
+
+The replay starts with independent File and SQLite base authorings.
+It compares the graph and the non-history archive bytes, restores the
+exact dependency graph into empty catalogs and authors the shipped
+Hello World entry against the actual bootstrap stdlib. The input is
+the original named body and all five original process rules. The
+staged entry checks the retained File declarations and exact
+`stdout` and `write_all` requirement identities. A changed File
+borrow is rejected, and verification requires the process cases.
+
+After publication, the replay restores clean Git packages into both
+stores and independently checks the consumer's named record, semantic
+BodyHash and ImplHash. It replays the full O0/O3 build receipts and the
+transitive dependency edges for each selected package. The stale
+controls use the actual, earlier reviewed stdlib publication in both
+the import-pinned request and the build receipt. Healthy execution
+checks the exact greeting, and stdout directed to `/dev/full` checks
+the returning error.
+
+```sh
+python3 -B tools/bootstrap/regenerate_linux_io.py "$server" "$run/reviewed-io" --include-file-seek
+for store in file sqlite; do
+  python3 -B draft/build/server/tests/bootstrap_current_unified_regenerate.py \
+    base --state-store "$store" "$server" "$run/$store"
+done
+python3 -B draft/build/server/tests/bootstrap_current_dependency_e2e.py \
+  "$server" "$run/file/catalog" "$run/sqlite/catalog" "$run/reviewed-io" \
+  "$run/dependencies.json"
+```
+
+Use the current locked conformance daemon from the
+[bootstrap reproduction](implementation-073-075-current-unified-bootstrap.md#complete-hosted-package-generation-and-stage-2).
+The earlier reviewed I/O archive supplies a real superseded pin and
+its own separate File seek replay. The combined base uses the same
+stdlib identity as U128. The additional consumer remains a separate
+publication and leaves the compiler roster unchanged.
+
+Independent authorings and cold File and SQLite replays reproduced
+these selected publications and named FUNCTIONS rows at O0 and O3.
+
+| Package | VersionHash | Named rows |
+| --- | --- | ---: |
+| `builtin` | `6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc` | 4 |
+| `syscalls` | `5740ad6ac92ab064dd72a45b9bd62bd767c55bd82beedb8b32e9c6b8eb421afe` | 7 |
+| `stdlib` | `036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28` | 23 |
+| `bootstrap_rust_compiller` base | `cdaa867f8a40c6f2deb3a5694cc699e6be7b764bcadfe4f89fc6af04816eb306` | 22 |
+| `0001-hello-world` | `6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc` | 1 |
+
+All 57 rows in this replay used named text. The comparison of
+independent archives found only verification-run dump and index
+differences, limited to `builtin`, `stdlib` and the example.
+The Hello World ImplHash is
+`a7e5f5acb699eef43609d42d92071982584b0173d42a6a36af91f93f1f6ec8c6`
+and BodyHash is
+`2ad5c81953ab4fdd53bcdb1a9754c1d993764ead4d26a26e29e8107172010d58`.
+Its checked conditional source query is
+`6fcb4d5720b3121867d4751fabe9a19973a032eb807e714b62fada34d856c0a1`.
+The five original rule identities and observations pass after
+restore. Both stale requests fail with the recorded-build-inputs
+diagnostic when given the reviewed stdlib version
+`bf5e4bc943b2dd7279a4dd5cb53692ea4c44f3a129e96e04eae39fa7aacb8f23`.
+
+## Adjacent current and archive checks
+
+The Linux network package independently regenerated at VersionHash
+`e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091`.
+The native exports matched all 65,536 ports in each cold store and at
+each optimization level. Constructor and layout-query refusals ran in
+both stores. The same command's archive comparison used its independent
+byte oracle and is recorded separately from the current native build.
+
+The named-text identity replay ran in both store modes with both
+authoring orders. It preserved the independently recomputed BodyHash
+`207d818a0ecf9bfbc8233fa0c5ac978dcf2a04140dc518e47fdd11b35b7664ce`
+and ImplHash
+`2b5ad4c52b078aa53662d1aa5efbf2b7776eb41c17d5c39de415549a59df4bcf`.
+The retained Stage 2 binaries independently re-emitted the exact
+630,609-byte Stage 1 package product again at O0 and O3.
+The separate [open acquisition replay](../build/server/tests/active_linux_open_acquisition_e2e.py)
+passed the O0/O3 cases for descriptor flags, cleanup and path refusal
+from File and SQLite. This path uses the checked acquisition helper.
+The current standard library's public `stdlib.io.open` is still
+absent from that selected build. Linux metadata and the full
+applicable syscall and standard library package rosters remain open.
+
+```sh
+python3 -B draft/build/server/tests/active_linux_net_boundary_e2e.py \
+  "$server" --check-constructor --check-archive --output "$run/linux-net"
+python3 -B draft/build/server/tests/active_linux_open_acquisition_e2e.py \
+  "$server" "$run/reviewed-io"
+for store in file sqlite; do
+  python3 -B draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py \
+    "$server" --state-store "$store" --named-text-only
+done
+```

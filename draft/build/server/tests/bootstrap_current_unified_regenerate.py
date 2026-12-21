@@ -46,8 +46,8 @@ def export_catalog(work, packages):
     })
 
 
-def regenerate_base(server, work):
-    with session(server, work / "author") as client:
+def regenerate_base(server, work, store="file"):
+    with session(server, work / "author", store) as client:
         assert client.call("inspect_spg", {})["packages"] == []
         transfer = json.loads(io.REVIEW.read_text())
         seek = json.loads(io.LSEEK_REVIEW.read_text())
@@ -115,6 +115,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="phase", required=True)
     base = commands.add_parser("base")
+    base.add_argument("--state-store", choices=("file", "sqlite"), default="file")
     compiler = commands.add_parser("compiler")
     for command in (base, compiler):
         command.add_argument("server", type=Path)
@@ -127,7 +128,7 @@ if __name__ == "__main__":
     args.output.mkdir()
     server, output = args.server.resolve(strict=True), args.output.resolve(strict=True)
     if args.phase == "base":
-        regenerate_base(server, output)
+        regenerate_base(server, output, args.state_store)
     else:
         regenerate_compiler(server, args.base.resolve(strict=True),
                             args.guarded_renderer.resolve(strict=True), output)
