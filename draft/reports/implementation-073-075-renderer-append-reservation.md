@@ -490,6 +490,60 @@ python3 -B draft/build/server/tests/bootstrap_current_launcher_receive_e2e.py \
   "$daemon" "$first_block" --guarded-renderer-source "$guarded_source"
 ```
 
+### Stock launcher command continuation
+
+The ordinary MCP proposal requests the exact selected Linux
+`217293a4…` source, its `main` binding, and the process entry point.
+The command checker extends the shared EOF prefix through the whole
+ordered source shape. It checks the argument count at every fixed
+operand, the rank of the link loop, and the length of the link bytes
+after each successful append. The 64-byte guard precedes the append.
+Modes 4 through 11 allow respectively 256, 256, 512, 128, 64, 128, 128
+and 128 completed link bytes. Those bounds say how much storage is
+required and leave writable capacity and allocation recovery to a
+separate proof.
+
+The stock-source query is
+`966f4d24db6212400ecf772c420749b70f887e508e40f214d2ac5d27b52f9c3d`.
+The cold negative authoring result attaches the exact published ordinary
+`run_frame` binding and its replayed linked Rust receipt
+`297590cf32db9ba309ee72c4c07bf1e7af58fc88fe10695b64082bae8ab2dae3`, plus the
+selected stdlib File, cleanup and write providers. Unknown arguments exit
+before command input acquisition, and mode zero returns through `run_frame`.
+After a successful stdin acquisition, read errors, full input, bad
+link widths, empty output and failed stdout acquisition leave just
+the input owner. The write exit releases stdout before stdin. These
+are checks on the exact named source with the pinned provider premises.
+The launcher has no emitted Rust item or linked destructor receipt.
+
+The source initializes an empty vector and calls
+`stdlib.extend_from_slice` at `/body/statements/9/initializer/then/3/body/2`.
+The ordinary selected append is `9293088e…`. Its ordered sequence
+proof does not supply spare capacity or a recoverable allocation
+result. The earlier denied-growth observation for the same provider
+remains scoped to that separate child process. The command dispatch
+also names six implementation identities absent from the cold
+compiler publication. The extended branch's first literal is
+`6f7374de…` and the mode-one branch names `64e3911b…` directly.
+The available standalone projector witnesses have their own exact
+scopes and bindings. Rebinding the stock callers requires evidence
+for the selected replacement rows and their ordered call contracts.
+
+Both File and SQLite produce the same command receipt. Controls reject
+the stale binding edit and archived direct call, changes to argument
+counts, loop offset and ranking, the ordered projector selector, early
+input release, a shared stdout loan, and a changed write-error status.
+The refusal preserves the workspace revision and raw records. It
+blocks `main` verification, named-record commit, generated launcher
+Rust and actual stock process runs at O0 and O3. The earlier native
+frame export results still cover that published callee. Reproduce
+the stock authoring check with its two independent clean restores.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_stock_launcher_e2e.py \
+  "$daemon" "$first_block" "$frame_capture"
+```
+
 ## Reproduce the detached provider observation
 
 Use the `cdaa867f…` selected first-block package capture and an existing

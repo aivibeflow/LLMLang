@@ -140,6 +140,16 @@ pub(super) fn resolve_source(package: &Package, source: &str) -> Result<String> 
             "run_frame requires an ordinary qualified zero-argument call",
         ));
     }
+    let (reference, _) = qualified_frame(package, &name)?;
+    let DirectCall {
+        impl_hash,
+        required_contract_hash,
+    } = reference;
+    cast.expr = Box::new(parse_quote!(call(#impl_hash, #required_contract_hash)));
+    Ok(block.to_token_stream().to_string())
+}
+
+pub(super) fn qualified_frame<'a>(package: &'a Package, name: &str) -> Result<(DirectCall, &'a str)> {
     let mut bindings = package.tables["bindings"].values().filter_map(|binding| {
         let api = package.tables["interfaces"].get(binding["interface_hash"].as_str()?)?;
         (api["name"] == name && llmlang_spg::target_scope(binding).ok()? == native::LINUX_X86_64)
@@ -162,12 +172,9 @@ pub(super) fn resolve_source(package: &Package, source: &str) -> Result<String> 
             .into(),
     };
     frame_provider(package, &reference)?;
-    let DirectCall {
-        impl_hash,
-        required_contract_hash,
-    } = reference;
-    cast.expr = Box::new(parse_quote!(call(#impl_hash, #required_contract_hash)));
-    Ok(block.to_token_stream().to_string())
+    let interface = binding["interface_hash"].as_str()
+        .ok_or_else(|| validation("missing frame interface"))?;
+    Ok((reference, interface))
 }
 
 pub(super) fn checked_row(

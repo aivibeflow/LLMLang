@@ -3167,11 +3167,18 @@ and its recomputed hashes. Both build and run the published frame
 export at O0 and O3 with exact single and paired output. Injected
 reservation denial returns status 2 before stdout acquisition and
 emits zero bytes. The stock launcher resolves the Linux frame binding
-and now refuses at the unchecked command continuation after the shared
-EOF prefix. The selected launcher and U128 remain open.
+and reaches the command continuation after the shared EOF prefix. The
+ordinary proposal checks ordered command guards, argument windows, the
+link loop and lexical File exits. Successful link construction has an
+exact per-mode length of up to 512 bytes. The selected append still
+requires a writable-capacity or returning-reservation proof. All six
+literal command projector identities are absent from the ordinary frame
+publication. The stock launcher and U128 remain open. The clean Stage 2
+self-build remains a separate gate.
 [Capacity and linked-output checks](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-linked-rust-and-named-records)
 [Reserved frame File ownership](draft/reports/implementation-073-075-renderer-append-reservation.md#reserved-frame-file-ownership-preflight)
 [Ordinary typed frame](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-typed-frame-and-checked-rust)
+[Stock launcher command continuation](draft/reports/implementation-073-075-renderer-append-reservation.md#stock-launcher-command-continuation)
 
 Fresh File and SQLite catalogs agree on the launcher receive-provider
 query `407f336de0c385a223ec68e5097c545bd962e64558aa3efe4c6d27e5bfb5c650`

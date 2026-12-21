@@ -19,6 +19,9 @@ use quote::ToTokens;
 use serde_json::{json, Value};
 use syn::{parse_quote, Block, Ident};
 
+#[path = "launcher_command.rs"]
+mod command;
+
 const BUFFER: u64 = 98_305;
 const LIMITS: [u64; 5] = [BUFFER, 16_385, 12_289, 8_193, 1_285];
 
@@ -153,11 +156,13 @@ pub(crate) fn preflight(
     let error = if report["frame_reference"]["archived_implementation"].is_string() {
         validation("archived run_frame is not the selected ordinary Linux binding")
     } else {
-        launch_arguments::resolve_source(package, source)
-            .err()
-            .unwrap_or_else(|| {
+        match command::check(package, &block) {
+            Ok(continuation) => {
+                report["command_continuation"] = continuation;
                 validation("compiler launcher requires verified command continuation and run_frame")
-            })
+            }
+            Err(error) => error,
+        }
     };
     Err(error.with_verification(json!({"compiler_launcher_receive": report})))
 }
@@ -175,6 +180,9 @@ pub(super) fn with_provider_selection(server: &Server, owner: &Program, error: &
         Ok(evidence) => evidence,
         Err(error) => json!({"status": "REJECTED", "message": error.message}),
     };
+    if let Some(command) = report.get_mut("command_continuation") {
+        command::with_publication(server, owner, command);
+    }
 }
 
 fn replay(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
@@ -277,11 +285,9 @@ fn archive_command_receive_bounds_follow_all_mode_limits() -> Result<()> {
         .replace("Usize", "USize");
     let args = parse_quote!(args);
     let contract = row["providedContractHash"].as_str().unwrap();
-    let result = check(
-        &syn::parse_str(&active).map_err(validation)?,
-        &args,
-        contract,
-    )?;
+    let body = syn::parse_str(&active).map_err(validation)?;
+    let result = check(&body, &args, contract)?;
+    llmlang_spg::canonical_ast::bootstrap_launcher::check_ordinary_source(&body).map_err(validation)?;
     assert_eq!(result["buffer_capacity"], BUFFER);
     let limits: Vec<u64> = result["limit_certificates"]
         .as_array()

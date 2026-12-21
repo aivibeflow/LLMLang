@@ -133,6 +133,17 @@ pub fn comparison_body(calls: &[DirectCall]) -> Result<Value> {
 
 /// Check each archived statement and operand before projecting the launcher operations.
 pub fn project(source: &str, calls: &[DirectCall]) -> Result<Value> {
+    let parsed = syn::parse_str(source).map_err(|_| invalid("invalid archived bootstrap launcher source"))?;
+    check_source(&parsed, &format_ident!("Usize"))?;
+    comparison_body(calls)
+}
+
+/// Match the stock source using the ordinary Linux word type spelling.
+pub fn check_ordinary_source(parsed: &Block) -> Result<()> {
+    check_source(parsed, &format_ident!("USize"))
+}
+
+fn check_source(parsed: &Block, word: &syn::Ident) -> Result<()> {
     let outcome = format_ident!("Constant_{READ_OUTCOME}");
     let error = format_ident!("Constant_{IO_ERROR}");
     let portable_field =
@@ -158,12 +169,12 @@ pub fn project(source: &str, calls: &[DirectCall]) -> Result<Value> {
         if mode == 0 { return bootstrap_rust_compiller::run_frame() as I32; }
         let mut input = match stdlib::io::stdin() { Ok(file) => file, Err(_) => return 2, };
         let mut buffer = [0_u8; 98305];
-        let limit: Usize = match mode { 11 => 98305, 9 | 10 => 16385, 7 => 12289, 6 | 8 => 8193, _ => 1285 };
-        let mut used: Usize = 0;
+        let limit: #word = match mode { 11 => 98305, 9 | 10 => 16385, 7 => 12289, 6 | 8 => 8193, _ => 1285 };
+        let mut used: #word = 0;
         loop {
             match stdlib::io::read(&mut input, &mut buffer[used..limit]) {
                 Ok(#outcome::Bytes(count)) => {
-                    used += count as Usize;
+                    used += count as #word;
                     if used == limit { return 1; }
                 }
                 Ok(#outcome::Eof) => break,
@@ -175,7 +186,7 @@ pub fn project(source: &str, calls: &[DirectCall]) -> Result<Value> {
         let no_callee = 255_u8;
         let output = if mode >= 4 {
             let mut links = stdlib::to_vec(b"");
-            let mut argument: Usize = 4;
+            let mut argument: #word = 4;
             let argc = slice::len(args);
             while argument < argc {
                 let pin = &args[argument][..];
@@ -214,12 +225,18 @@ pub fn project(source: &str, calls: &[DirectCall]) -> Result<Value> {
             Err(_) => 2,
         }
     });
-    let parsed: Block = syn::parse_str(source)
-        .map_err(|_| invalid("invalid archived bootstrap launcher source"))?;
     if parsed.to_token_stream().to_string() != expected.to_token_stream().to_string() {
         return Err(invalid("changed archived bootstrap launcher source"));
     }
-    comparison_body(calls)
+    Ok(())
+}
+
+/// First occurrence order of the direct projector references in the source.
+pub fn command_projectors() -> [DirectCall; 6] {
+    [COMBINED, GUARD_DISPATCH, ROW_PROJECTOR, SPAN_HELPER, HELPER, CALL_PROJECTOR].map(|implementation| DirectCall {
+        impl_hash: implementation.into(),
+        required_contract_hash: EMPTY.into(),
+    })
 }
 
 /// Rebuild the comparison encoding and reject changed operations or provider pins.
