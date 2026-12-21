@@ -18,7 +18,7 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
-const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v8";
+const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v9";
 
 pub(super) struct CheckedStage(Value);
 
@@ -81,6 +81,13 @@ pub(super) fn check_staged(
         return Err(validation("ordinary validator whole-body VIR lost its entry, calls, loops or returns"));
     }
     llmlang_spg::check_hash(vir["digest"].as_str().unwrap_or_default()).map_err(validation)?;
+    let correspondence = &vir["correspondence"];
+    if correspondence["status"] != "CHECKED_ORDERED_CORRESPONDENCE"
+        || correspondence["entry_and_record_geometry"] != "CHECKED"
+    {
+        return Err(validation("ordinary validator lost ordered source correspondence"));
+    }
+    llmlang_spg::check_hash(correspondence["digest"].as_str().unwrap_or_default()).map_err(validation)?;
     let source = &vir["source_verification"];
     if source["status"] != "CHECKED_SOURCE"
         || source["deductions"]["record_entries"] != 32_896
@@ -166,8 +173,9 @@ pub(super) fn check_staged(
         "checked_extent_obligation": extent_query,
         "production_policy": {
             "authoring": authoring.message,
-            "proof_status": "MISSING_CORRESPONDENCE_AND_PUBLICATION_EVIDENCE",
+            "proof_status": "MISSING_ACCEPTANCE_EMISSION_AND_PUBLICATION_EVIDENCE",
             "verification_ir": vir["digest"],
+            "ordered_correspondence": correspondence["digest"],
             "source_vcs": source["digest"],
             "diagnostic_first_unprojected_path":
                 authoring_subject["vir_prefix"]["first_unprojected_statement"],
@@ -247,6 +255,7 @@ pub(super) fn check(
         ("/stage/checked_extent_obligation", "another typed extent obligation"),
         ("/stage/production_policy/proof_status", "VERIFIED"),
         ("/stage/production_policy/verification_ir", "stale VIR digest"),
+        ("/stage/production_policy/ordered_correspondence", "stale correspondence digest"),
         ("/stage/production_policy/source_vcs", "stale source verification digest"),
         (
             "/conditional_source/layout_normal_return_query",

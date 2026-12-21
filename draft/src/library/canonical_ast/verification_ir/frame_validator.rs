@@ -11,8 +11,11 @@ use crate::{
 };
 use serde::Serialize;
 
+mod correspondence;
 mod ranges;
 mod source_check;
+
+pub use correspondence::check_entry_deductions;
 
 /// Operations retain their source evaluation order. A branch evaluates its
 /// condition once and only evaluates the selected term.

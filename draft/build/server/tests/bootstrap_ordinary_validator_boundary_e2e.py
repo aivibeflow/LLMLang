@@ -20,7 +20,7 @@ RECORD = "e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f"
 PROOF_GAP = {
     "status": "REFUSED",
     "code": "ValidationFailed",
-    "message": "the frame validator requires independent correspondence and named publication evidence",
+    "message": "the frame validator requires complete acceptance, emission and named publication evidence",
 }
 
 
@@ -154,11 +154,29 @@ def exercise(client, catalog, receipt, owner):
             deductions = source_vcs["deductions"]
             assert deductions["scope"] == "typed source safety and normal Boolean return"
             assert deductions["premise"] == "well_formed_shared_u8_slice_with_64_bit_usize_extent"
+            evidence = projection["correspondence"]
+            assert evidence["status"] == "CHECKED_ORDERED_CORRESPONDENCE"
+            assert len(evidence["digest"]) == 64 and int(evidence["digest"], 16)
+            assert evidence["entry_and_record_geometry"] == "CHECKED"
+            assert evidence["checked"]["calls"] == 5
+            assert evidence["checked"]["obligations"] == sum(counts.values())
+            expected = [
+                ([0, 8], [0, 1], 5),
+                ([9, 1284], [1, 1], None),
+                ([1285, 2**31 - 1], [1, 0], 6),
+                ([2**31, 2**64 - 1], None, 1),
+            ]
             assert deductions["entry_partitions"] == [
-                {"length": [0, 8], "continues": False},
-                {"length": [9, 1284], "continues": True},
-                {"length": [1285, 2**31 - 1], "continues": False},
-                {"length": [2**31, 2**64 - 1], "continues": False},
+                {
+                    "length": length,
+                    "continues": reject_at is None,
+                    "ordered_capacity_results": values,
+                    "returned": None if reject_at is None else {
+                        "source": f"/body/statements/{reject_at}/then_branch/0",
+                        "value": False,
+                    },
+                }
+                for length, values, reject_at in expected
             ]
             record_counts = range(1, 257)
             assert deductions["layout_continuations"] == len(record_counts)

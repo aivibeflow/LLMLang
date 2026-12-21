@@ -1,6 +1,8 @@
 //! Test-only composition of the validator's ordered ordinary call sites.
 //! All native comparisons run on the exact selected checked providers.
 
+#[path = "ordinary_acceptance.rs"]
+mod ordinary_acceptance;
 #[path = "ordinary_correspondence.rs"]
 mod ordinary_correspondence;
 #[path = "ordinary_control_coverage.rs"]
@@ -513,6 +515,15 @@ pub(crate) fn check_controls(
         );
         assert_eq!(actual, Some(json!(accepted)));
     }
+
+    ordinary_acceptance::check(|frame, arity| {
+        let (actual, _) = run_with_calls(
+            &reauthored.statements,
+            BTreeMap::from([(0, json!(frame)), (1, json!(arity))]),
+            &selected,
+        );
+        actual.and_then(|value| value.as_bool()).expect("validator Boolean result")
+    });
 
     let mut reordered = named_syntax.clone();
     reordered.stmts.swap(4, 5);

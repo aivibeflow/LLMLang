@@ -242,6 +242,7 @@ struct Checker<'a> {
     clearing: &'a str,
     sites: CheckedSites,
     exact_branches: bool,
+    entry_return: Option<EntryReturn>,
 }
 
 impl Checker<'_> {
@@ -453,7 +454,14 @@ impl Checker<'_> {
                     self.clear(condition, body, rank, &mut state)?;
                 }
                 Operation::Return { value } => {
-                    self.term(value, &state, &value_path())?.scalar()?.truth()?;
+                    let result = self.term(value, &state, &value_path())?.scalar()?;
+                    result.truth()?;
+                    if self.exact_branches {
+                        self.entry_return = Some(EntryReturn {
+                            source: step.source.clone(),
+                            value: result.point()? == 1,
+                        });
+                    }
                     self.sites.returns.insert(step.source.clone());
                     return Ok(None);
                 }
@@ -576,10 +584,37 @@ fn merge(existing: &mut Option<State>, next: State) -> Result<()> {
     Ok(())
 }
 
-#[derive(Serialize)]
-struct Partition {
-    length: [u64; 2],
-    continues: bool,
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub(super) struct EntryReturn {
+    pub(super) source: String,
+    pub(super) value: bool,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub(super) struct Partition {
+    pub(super) length: [u64; 2],
+    pub(super) continues: bool,
+    pub(super) ordered_capacity_results: Option<[i32; 2]>,
+    pub(super) returned: Option<EntryReturn>,
+}
+
+fn capacity_results(state: &State, steps: &[Instruction<'_>]) -> Result<[i32; 2]> {
+    let read = |step: &Instruction<'_>| match &step.operation {
+        Operation::Bind {
+            id,
+            value: Term::Call { .. },
+            ..
+        } => exact_i32(state.get(*id)?.scalar()?),
+        _ => Err(invalid(
+            "validator capacity result requires its direct-call binding",
+        )),
+    };
+    let [first, second] = steps else {
+        return Err(invalid(
+            "validator requires both capacity calls before their guards",
+        ));
+    };
+    Ok([read(first)?, read(second)?])
 }
 
 /// A source-level safety and totality result for the typed ordinary VIR.
@@ -587,10 +622,12 @@ struct Partition {
 pub struct CheckedSource {
     scope: &'static str,
     premise: &'static str,
-    entry_partitions: Vec<Partition>,
+    pub(super) entry_partitions: Vec<Partition>,
     layout: layout_totality::SourceTotality,
-    layout_continuations: usize,
-    record_entries: usize,
+    #[serde(skip)]
+    pub(super) layout_points: Vec<[i128; 2]>,
+    pub(super) layout_continuations: usize,
+    pub(super) record_entries: usize,
     source_calls_replayed: BTreeSet<String>,
     possible_returns: BTreeSet<String>,
     possible_stores: BTreeSet<String>,
@@ -615,6 +652,7 @@ impl FrameVir<'_> {
             clearing: &self.state.clearing.statement,
             sites: CheckedSites::default(),
             exact_branches: true,
+            entry_return: None,
         };
         let mut entry_partitions = Vec::new();
         let mut survivors = None;
@@ -635,7 +673,15 @@ impl FrameVir<'_> {
                 ),
                 (1, Value::Scalar(Range::domain(U8)?)),
             ]));
-            let next = checker.execute(&self.entry[..vir_prefix::CAPACITY_END], state)?;
+            let (prefix, guards) = self.entry[..vir_prefix::CAPACITY_END].split_at(5);
+            let (next, ordered_capacity_results) = match checker.execute(prefix, state)? {
+                Some(state) => {
+                    let results = capacity_results(&state, &prefix[3..])?;
+                    (checker.execute(guards, state)?, Some(results))
+                }
+                None => (None, None),
+            };
+            let returned = checker.entry_return.take();
             if next.is_some() != continues {
                 return Err(invalid(
                     "ordered capacity guards did not establish the verified slice interval",
@@ -647,6 +693,8 @@ impl FrameVir<'_> {
             entry_partitions.push(Partition {
                 length: [lo, hi],
                 continues,
+                ordered_capacity_results,
+                returned,
             });
         }
         checker.exact_branches = false;
@@ -700,7 +748,7 @@ impl FrameVir<'_> {
             .split_at_checked(RECORD_GEOMETRY_END)
             .ok_or_else(|| invalid("validator loop lacks its checked record operand prefix"))?;
         let mut record_entries = 0;
-        let mut layout_continuations = 0;
+        let mut layout_points = Vec::new();
         let mut dispatch_entry = None;
         let mut loop_exit = None;
         let range = survivors.get(0)?.input()?;
@@ -724,7 +772,7 @@ impl FrameVir<'_> {
                     "validator layout survivor does not initialize the checked record loop",
                 ));
             }
-            layout_continuations += 1;
+            layout_points.push([length, count_value]);
             // Forget precisely the mutable scalar state a prior record may
             // have changed. The loop's bound, shared input and header locals
             // retain their path facts. Array element types are the invariant.
@@ -780,7 +828,8 @@ impl FrameVir<'_> {
             premise: vir_prefix::extent::PREMISE,
             entry_partitions,
             layout: checker.providers.layout,
-            layout_continuations,
+            layout_continuations: layout_points.len(),
+            layout_points,
             record_entries,
             source_calls_replayed: checker.sites.calls,
             possible_returns: checker.sites.returns,

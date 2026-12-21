@@ -3866,19 +3866,54 @@ shared U8 slice premise. Widening array contents and merging dispatch
 states leaves the exact acceptance relation outside this result.
 The [ordinary verification route](draft/src/server/frame_validator/ordinary_vir.rs)
 binds its deductions to the exact provider rows and the profile-bound
-whole-body VIR identity. The cold MCP replays agree on source-check digest
+whole-body VIR identity. At `4ddf793e`, the cold MCP replays agreed
+on source-check digest
 `7cabf409a426ff38e6f80d6f2d984bc607d0cccc29b830266fd18f4d48bacb38`.
 
-The next obligation is to independently validate the named source, VIR
-and generated checks against each other, starting at the original
-shared-loan extent and the first ordered capacity edge at
-`/body/statements/3/initializer`. Then check correspondence to ordinary
-emission with exact provider edges and evaluation order through the
-borrowed calls and both loops.
-Ordinary validator assembly is currently test-only. The ordinary
-authoring route still refuses, and the named-record codec retains the
-separate comparison-only gate for borrowed direct calls and byte
-sequence comparisons. U128 remains open.
+The [ordered correspondence checker](draft/src/library/canonical_ast/verification_ir/frame_validator/correspondence.rs)
+now pairs the reopened typed named source with the actual VIR on the
+ordinary MCP authoring route. It checks the operands, evaluation order,
+branch polarity, loop measures, mutation destinations and return
+values. It pairs 178 statements and 1,343 expressions and consumes
+all 79 obligation sites and five exact call occurrences in order.
+This includes sites inside declined dispatch guards. Named parsing,
+canonical typing and the resolved provider source witnesses are
+inputs to the check. The checker consumes the producer's outputs
+without rerunning the VIR lowerer or its site enumerator. It checks
+the capacity results at `/body/statements/3/initializer` and its
+successor call. Lengths
+0–8 produce `(0, 1)`, lengths 9–1284 produce `(1, 1)`, and lengths
+1285 through I32 maximum produce `(1, 0)`. Larger lengths return
+before either call. All three rejecting intervals have a checked
+false exit. The 256 actual layout continuation pairs must satisfy
+`length = 4 + 5 * count` in order. A missing or reordered operation,
+wrong provider pin or operand, reversed guard, omitted obligation,
+or changed Boolean result fails the checker. Renaming the capacity
+binding from `minimum` to `checked_minimum` in a separate ordinary
+MCP request kept the same implementation hash. Its named-record
+digest changed from `e538d5f6…` to `93da2edd…` and its correspondence
+digest changed from `84767d15…` to `136fff71…`. Both named forms
+reached the publication refusal.
+
+The [independent frame grammar](draft/src/server/frame_validator/ordinary_acceptance.rs)
+uses visible record values and a scoped block model to derive
+acceptance for the exact typed source replay with the four checked
+providers. The source evaluator agreed on 204 accepted and 872
+rejected frames. The corpus exercises every admitted opcode,
+short-circuit guard declines, closure and invalidation of local
+values, and both final Boolean outcomes. The grammar comparison is
+separate from the source check for safety and termination and from
+the native O0/O3 comparison.
+
+The next acceptance obligation is a state relation for every
+reachable record across the ordered dispatch, beginning with the
+`p` guard at `/body/statements/23/body/22/statements/1`. It needs to
+carry conditional reads and declined guards into each successor
+state and establish that the clearing loop and final result agree
+with the grammar on all admitted inputs. Source/VIR correspondence
+now covers the ordered sites, but the remaining abstract checks
+still merge paths and widen array contents. Ordinary emission and
+named-record admission require their own evidence. U128 remains open.
 
 The portable re-pinned body `5fea4848…` still returns the whole-body
 verification refusal. The named Linux candidate has ImplHash
@@ -3888,11 +3923,14 @@ BodyHash `8ebbc4d8…`, and the same diagnostic named-record digest
 The [whole-body comparison test](draft/src/server/callable_source.rs)
 replayed seven accepted and eleven rejected frames at O0 and O3 under
 the exact four providers. The current blocked receipt
+`57e81e80381a89ce6aa300ca88e8e22565526c658dfadb049fd72e237e195f65`
+binds ordered correspondence and the profile-bound source deductions
+to the unchanged named record, native comparison subject and provider
+rows. Re-sealed receipts with stale correspondence or source-check
+digests fail replay. The earlier source-check receipt
 `22252239c0ab96a5b63d646ac9e3f165c8520bf67ecd1226def081e87f2295bc`
-rechecks the profile-bound source deductions from exact named text
-and binds them to the unchanged body, assembly and provider rows.
-A re-sealed receipt with a stale source-verification digest fails
-replay. The prior blocked receipt
+binds the safety and termination deductions to those subjects. The
+prior blocked receipt
 `a56743da99f0e94e9379e34618781cd4d728dba50c65262db68768dcc735f4af`
 binds the whole-body VIR digest to the same named record and native
 assembly subject. The earlier blocked receipt
@@ -3900,12 +3938,16 @@ assembly subject. The earlier blocked receipt
 records the legacy converter boundary.
 
 Cold File and SQLite restored the exact 26-row owner `2abdc811…` and
-agreed on all five proposals. The checked portable source still
+agreed on all five proposals. The exact named source produced
+ordered correspondence digest
+`84767d15afca6ddaba81611a5fa9c0c37c39c777f794b8573cafa3750ef1e423`
+and source-check digest
+`90dcce2e8a36882d7e1d85ea22729854e176501cc6130ad52cd781d83e9be977`.
+The checked portable source still
 returns the whole-body refusal. The Linux named proposal includes the
-checked source result and refuses on independent correspondence and
-named publication evidence. The separate record codec still refuses.
-The stale signed
-reader pin, changed ordinal guard and portable submission of the
+checked correspondence and source results. Publication still
+requires complete acceptance, emission and named publication evidence. The separate record codec still refuses.
+The stale signed reader pin, changed ordinal guard and portable submission of the
 Linux candidate also refused. Each attempt preserved the workspace
 revision and raw tables. Subsequent verification and commit selected
 the original 26 rows, and O0/O3 builds retained the original export
