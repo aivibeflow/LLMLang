@@ -52,8 +52,6 @@ fn admit_member<T>(
         {
             return None;
         }
-        // The hosted ABI ticket is issued only after ordinary publication
-        // checks have tied this exact declared prototype to the linked body.
         if require_prototype && !matches!(pin.authority.first(), Some(2 | 3)) {
             let text = std::str::from_utf8(declared[1]?).ok()?;
             if flow { CallablePrototype::read_profile(text, true, owner)?; } else { CallablePrototype::read(text)?; }

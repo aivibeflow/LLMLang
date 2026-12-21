@@ -1133,5 +1133,45 @@ for 234,534 named bytes. Clean Git archives
 dump SHA-256
 `7e9600e9fbd2b2a7dbd60d4cc4cdb46b95ccdfe2eef3a7705bedcaffc888cb59`.
 Their verification-run dump and index were the only differing files.
-An O0 Stage 2 refused the same semantic version with those two physical
-files substituted. The second cold cycle is tracked separately.
+Both complete cold cycles restored their own verified Git archive
+into empty File and SQLite catalogs and reproduced the same 35 owned
+definitions byte for byte. The Stage 2 executable for each archive
+regenerated its Stage 1 output twice at O0 and twice at O3. The linked
+Rust, including its physical archive seal, had SHA-256
+`25e7b2290f00de96f16d8b5e395eb753b3439550bae6247a2b30e3364b7e3bbc`
+for the first archive and
+`a8590e9d855a90d6067472ddfee7135864d47b147768be8a08ca21518eaff520`
+for the second. Substituting the two verification-run files under the
+same VersionHash yielded status 1 and empty stdout. A 375-byte package
+transport denial yielded status 2 and empty stdout.
+
+The standalone Stage 1 and rebuilt Stage 2 processes also agreed on
+the 35 named-source token controls and their rejection gates, plus the
+scoped Linux `row_projector` and `command_multi` acceptance cases.
+This closes the checked hosted Linux replay under U128. U147 still
+requires the separately tracked readiness checks.
+
+Build the two Rust tools and the linker with the locked repository
+toolchain. Author the v6 launcher twice with the same verified current
+dependency catalog, the caller-owned helper receipt, and the v5
+launcher receipt as `--previous`, using separate output directories.
+The following replays use the two independent authoring receipts.
+
+```bash
+cargo build --locked --offline --manifest-path draft/build/library/Cargo.toml \
+  --example owned_linux_launcher --example link_bootstrap_owned
+cargo build --locked --offline --manifest-path draft/build/server/Cargo.toml \
+  --features unified-conformance --bin llmlang-server --bin llmlang-stage0
+python3 -B draft/build/server/tests/bootstrap_package_entry_e2e.py \
+  "$server" "$stage0" "$catalog" "$first_receipt" "$vector_owner_receipt" \
+  "$reservation_observer" "$first_replay" --alternate "$second_receipt"
+python3 -B draft/build/server/tests/bootstrap_package_entry_e2e.py \
+  "$server" "$stage0" "$catalog" "$second_receipt" "$vector_owner_receipt" \
+  "$reservation_observer" "$second_replay" --alternate "$first_receipt"
+cmp "$first_replay/stage1-o0/own-package-compile.stdout" \
+  "$second_replay/stage1-o0/own-package-compile.stdout"
+```
+
+Use one Cargo target directory for both build commands so that the
+replay can locate `examples/link_bootstrap_owned` beside the tools.
+Each linked Stage 2 remains in its optimization-level replay directory.

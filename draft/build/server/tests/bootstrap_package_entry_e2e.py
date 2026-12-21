@@ -14,9 +14,12 @@ from bootstrap_checked_unified_seed_e2e import PROFILE, select_bindings
 from bootstrap_callable_body_e2e import emission_controls, requested_scope, syntax_controls
 from bootstrap_current_unified_boundary_e2e import (
     archived_function_rows, bundle_inputs, check_link_selection, check_source_identities,
-    independent_decoder, probe, record_compiler_inputs, stored_value,
+    independent_decoder, probe, record_compiler_inputs, source_frame, stored_value,
 )
 from bootstrap_first_block_validator_leaves_e2e import DEPENDENCIES, restore
+from bootstrap_owned_linux_row_e2e import exercise
+from bootstrap_scoped_command_projector_e2e import emitted_item
+from bootstrap_source_tokens import exercise_roster
 from bootstrap_stock_launcher_process_e2e import COMPILER, execute, session, trace_cleanup
 from bootstrap_spg_framing_e2e import MAGIC, field_bytes, frame, frames, literal
 from stage0_kernel_e2e import link_kernel
@@ -228,7 +231,39 @@ def check_prefix_effect(stage1, stage2, bundle, members, observer):
     return len(first.stdout)
 
 
-def stage_cycle(level, folder, stage1, linker, entry, seed, cases, observer, denied_bytes):
+def compare_source_commands(stage1, stage2, directory, entry, bundle, seed, proof, observer):
+    members = entry["members"]
+    archived = archived_function_rows(bundle / COMPILER)
+    graph = {"functions": {}, "function_signatures": {}}
+    for member in members.values():
+        pin = member["implementation"]
+        sig, _, contract, arch, os_name, named = archived[pin]
+        graph["functions"][pin] = {"providedContractHash": contract, "functionSignatureHash": sig,
+                                  "canonicalBody": named, "arch": arch, "os": os_name}
+        graph["function_signatures"][sig] = {"functionSignatureContent": member["signature_text"]}
+    versions = {dep["package_name"]: dep["version_hash"] for dep in entry["bundle"]["dependencies"]}
+    links = [versions[name] for name in ("builtin", "stdlib")]
+    results = []
+    for label, executable in (("stage1", stage1), ("stage2", stage2)):
+        work = directory / label
+        work.mkdir(parents=True)
+        token_checks = exercise_roster(executable, work / "source-tokens", graph, members, links,
+                                       observer, proof["receive"]["buffer_capacity"])
+        projections = {}
+        for name, subject in proof["owned_linux_projections"].items():
+            leaf = name.removeprefix(f"{COMPILER}.")
+            pin = members[name]["implementation"]
+            keys, frame_bytes = source_frame(graph, pin)
+            expected = emitted_item(seed, f"llmlang_source_{pin}")
+            location = work / leaf
+            location.mkdir()
+            projections[leaf] = exercise(executable, location, keys, frame_bytes, links, subject, expected, observer)
+        results.append({"source_tokens": token_checks, "projections": projections})
+    assert results[0] == results[1]
+    return results[0]
+
+
+def stage_cycle(level, folder, stage1, linker, entry, seed, cases, observer, denied_bytes, proof):
     stage2 = folder / "stage2"
     stage2.mkdir()
     bundle = cases["exact"][0]
@@ -280,6 +315,9 @@ def stage_cycle(level, folder, stage1, linker, entry, seed, cases, observer, den
             _, rejected = probe(executable, [changed], stage2, f"refuse-{name}")
             assert (rejected.returncode, rejected.stdout, rejected.stderr) == (1, b"", b""), name
     package_allocation_denial(executable, bundle, observer, denied_bytes)
+    comparison = compare_source_commands(stage1, executable, stage2 / "source-conformance",
+                                         entry, bundle, seed, proof, observer)
+    (stage2 / "source-conformance.json").write_text(json.dumps(comparison, sort_keys=True) + "\n")
     print(f"Stage 2 O{level}: emitted {len(selected)} owned members with identical cross-generation Rust", flush=True)
     return {"owned_members": len(selected), "rust_sha256": sha256(emitted).hexdigest(),
             "linked_sha256": sha256(linked.stdout).hexdigest(), "repeat_runs": 2, "prefix_output_bytes": prefix_bytes}
@@ -408,7 +446,7 @@ def replay(server, stage0, catalog, receipt, previous, observer, output, alterna
         for level, folder, binary in stages:
             stage2[str(level)] = stage_cycle(
                 level, folder, binary, linker, file[0]["entry"], seeded.stdout, cases,
-                observer, file[0]["results"]["member-allocation-denial"]["bytes"],
+                observer, file[0]["results"]["member-allocation-denial"]["bytes"], saved["evidence"]["subject"],
             )
     measured = file[0]["results"].get("owned-emission", {})
     coverage = {}
