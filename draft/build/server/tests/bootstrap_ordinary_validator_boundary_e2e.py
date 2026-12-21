@@ -20,7 +20,7 @@ RECORD = "e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f"
 PROOF_GAP = {
     "status": "REFUSED",
     "code": "ValidationFailed",
-    "message": "the frame validator requires complete acceptance, emission and named publication evidence",
+    "message": "the frame validator requires independent ordinary emission and named publication evidence",
 }
 
 
@@ -171,6 +171,16 @@ def exercise(client, catalog, receipt, owner):
                 f"{dispatch}/{arm}" for arm in range(1, 26)
             ]
             assert transition["checked"]["continuation"] == "/body/statements/23/body/24"
+            composition = projection["entry_composition"]
+            assert composition["status"] == "CHECKED_ENTRY_COMPOSITION"
+            for key in ("digest", "law_source_digest"):
+                assert len(composition[key]) == 64 and int(composition[key], 16)
+            initial = composition["checked"]
+            assert initial["shared_input"] == 0 and initial["entry"] == "/body/statements/23"
+            assert initial["header_reads"] == [2, 2, 2, 2, 2, 0, 1, 2, 3, 3, 3]
+            assert initial["visible_values_at_entry"] == 0 and not initial["active_scope_at_entry"]
+            assert initial["cells_per_array"] == 256 and initial["layout_edges"] == 256
+            assert initial["record_offsets"] == 32896 and initial["exit"] == "/body/statements/24"
             expected = [
                 ([0, 8], [0, 1], 5),
                 ([9, 1284], [1, 1], None),

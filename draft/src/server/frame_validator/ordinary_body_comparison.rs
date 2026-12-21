@@ -326,6 +326,67 @@ impl InterfaceCalls for ExactProviders {
     }
 }
 
+fn observe_records(
+    body: &ScalarBody,
+    state: &llmlang_spg::canonical_ast::frame_validator::state::LoopState,
+    providers: &ExactProviders,
+    frame: &[u8],
+    arity: u8,
+) -> (bool, Vec<ordinary_acceptance::Snapshot>) {
+    let [entries @ .., Statement::While { body: loop_body, .. }, exit] = body.statements.as_slice()
+    else { panic!("expected the checked record loop"); };
+    let local = |statement: &Statement| match statement {
+        Statement::Let { id, .. } => *id,
+        _ => panic!("expected a checked binding"),
+    };
+    let start = state.clearing.counter;
+    let [end, closer, saw_exit] = [19, 20, 21].map(|i| local(&entries[i]));
+    let offset = local(&loop_body[5]);
+    let opcode = local(&loop_body[8]);
+    let index = state.record.counter;
+    let read = |state: &BTreeMap<u32, Value>, id| state[&id].as_u64().unwrap() as usize;
+    let snapshot = |locals: &BTreeMap<u32, Value>| {
+        let ordinal = read(locals, index);
+        let kinds = locals[&state.arrays[0].binding].as_array().unwrap();
+        let writable = locals[&state.arrays[1].binding].as_array().unwrap();
+        assert!(kinds[ordinal..].iter().all(|cell| cell == &json!(0)));
+        assert!(writable[ordinal..].iter().all(|cell| cell == &json!(false)));
+        let visible = kinds[..ordinal].iter().zip(writable).map(|(kind, writable)| {
+            let kind = kind.as_u64().unwrap() as u8;
+            (kind != 0).then(|| (kind, writable.as_bool().unwrap()))
+        }).collect();
+        let scope = (read(locals, end) != 0).then(|| {
+            let tag = read(locals, closer) as u8;
+            (read(locals, start) - 1, read(locals, end) - 1, tag,
+                tag == b'e' && locals[&saw_exit].as_bool().unwrap())
+        });
+        ordinary_acceptance::Snapshot { count: read(locals, state.record.bound), visible, scope }
+    };
+
+    let (result, mut locals) = run_with_calls(
+        entries, BTreeMap::from([(0, json!(frame)), (1, json!(arity))]), providers,
+    );
+    if let Some(value) = result {
+        return (value.as_bool().unwrap(), Vec::new());
+    }
+    let mut trace = vec![snapshot(&locals)];
+    let count = read(&locals, state.record.bound);
+    let live = locals.keys().copied().collect::<std::collections::BTreeSet<_>>();
+    for ordinal in 0..count {
+        assert_eq!(read(&locals, index), ordinal);
+        let (result, next) = run_with_calls(loop_body, locals, providers);
+        if let Some(value) = result {
+            return (value.as_bool().unwrap(), trace);
+        }
+        assert_eq!(read(&next, offset), 4 + 5 * ordinal);
+        assert_eq!(read(&next, opcode), usize::from(frame[4 + 5 * ordinal]));
+        locals = next.into_iter().filter(|(id, _)| live.contains(id) || *id >= 1 << 31).collect();
+        trace.push(snapshot(&locals));
+    }
+    let (result, _) = run_with_calls(std::slice::from_ref(exit), locals, providers);
+    (result.and_then(|value| value.as_bool()).expect("validator Boolean result"), trace)
+}
+
 pub(crate) fn check_controls(
     source: &str,
     signature: &FunctionSignature,
@@ -516,14 +577,9 @@ pub(crate) fn check_controls(
         assert_eq!(actual, Some(json!(accepted)));
     }
 
-    ordinary_acceptance::check(|frame, arity| {
-        let (actual, _) = run_with_calls(
-            &reauthored.statements,
-            BTreeMap::from([(0, json!(frame)), (1, json!(arity))]),
-            &selected,
-        );
-        actual.and_then(|value| value.as_bool()).expect("validator Boolean result")
-    });
+    let state = llmlang_spg::canonical_ast::frame_validator::state::project_loop_state(&reauthored)
+        .map_err(validation)?;
+    ordinary_acceptance::check(|frame, arity| observe_records(&reauthored, &state, &selected, frame, arity));
 
     let mut reordered = named_syntax.clone();
     reordered.stmts.swap(4, 5);

@@ -29,8 +29,44 @@ struct Scope {
 
 use Kind::{Array, Bit, Int, Reader, Word};
 
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Snapshot {
+    pub(super) count: usize,
+    pub(super) visible: Vec<Option<(u8, bool)>>,
+    pub(super) scope: Option<(usize, usize, u8, bool)>,
+}
+
+fn snapshot(count: usize, visible: &[Option<Value>], scope: Option<Scope>) -> Snapshot {
+    Snapshot {
+        count,
+        visible: visible
+            .iter()
+            .map(|entry| {
+                entry.map(|value| {
+                    let tag = match value.kind {
+                        Int => b'i',
+                        Bit => b'b',
+                        Array => b'a',
+                        Word => b'u',
+                        Reader => b'v',
+                    };
+                    (tag, value.writable)
+                })
+            })
+            .collect(),
+        scope: scope.map(|scope| {
+            (
+                scope.opener,
+                scope.close_at,
+                scope.closing_opcode,
+                scope.saw_exit,
+            )
+        }),
+    }
+}
+
 /// Return the successful opcode trace. Rejection at any record discards it.
-fn accepted(frame: &[u8], callee: u8) -> Option<BTreeSet<u8>> {
+fn accepted(frame: &[u8], callee: u8, mut observe: impl FnMut(Snapshot)) -> Option<BTreeSet<u8>> {
     let (header, body) = frame.split_at_checked(4)?;
     let [b'L', b'S', profile, arity] = *header else {
         return None;
@@ -52,6 +88,7 @@ fn accepted(frame: &[u8], callee: u8) -> Option<BTreeSet<u8>> {
     let mut visible = Vec::<Option<Value>>::with_capacity(count);
     let mut scope: Option<Scope> = None;
     let mut opcodes = BTreeSet::new();
+    observe(snapshot(count, &visible, scope));
     for (ordinal, bytes) in records.enumerate() {
         let [op, a, b, c, d] = <[u8; 5]>::try_from(bytes).ok()?;
         let [first, second, third] = [a, b, c].map(usize::from);
@@ -168,6 +205,7 @@ fn accepted(frame: &[u8], callee: u8) -> Option<BTreeSet<u8>> {
         }
         visible.push(result.map(|kind| Value { kind, writable }));
         opcodes.insert(op);
+        observe(snapshot(count, &visible, scope));
     }
     if scope.is_none() && visible.last()?.is_some_and(|value| value.kind == Int) {
         Some(opcodes)
@@ -185,7 +223,7 @@ fn frame(profile: u8, arity: u8, records: &[[u8; 5]]) -> Vec<u8> {
 
 /// Agreement is finite. Even complete opcode coverage leaves operand, state
 /// and path combinations absent from the corpus.
-pub(super) fn check(mut execute: impl FnMut(&[u8], u8) -> bool) {
+pub(super) fn check(mut execute: impl FnMut(&[u8], u8) -> (bool, Vec<Snapshot>)) {
     let seeds = [
         (
             b'1',
@@ -264,7 +302,8 @@ pub(super) fn check(mut execute: impl FnMut(&[u8], u8) -> bool) {
     let mut covered = BTreeSet::new();
     for (profile, arity, callee, records) in seeds {
         let frame = frame(profile, arity, &records);
-        covered.extend(accepted(&frame, callee).expect("independently accepted grammar seed"));
+        covered
+            .extend(accepted(&frame, callee, |_| {}).expect("independently accepted grammar seed"));
         cases.insert((frame.clone(), callee));
         for i in 0..frame.len() {
             for byte in [0, 1, 2, 127, 255] {
@@ -280,7 +319,7 @@ pub(super) fn check(mut execute: impl FnMut(&[u8], u8) -> bool) {
             let escaped_index = 7;
             let last = escape.len() - 5;
             escape[last..].copy_from_slice(&[b'i', escaped_index, 0, 0, 0]);
-            assert!(accepted(&escape, callee).is_none());
+            assert!(accepted(&escape, callee, |_| {}).is_none());
             cases.insert((escape, callee));
         }
         for callee in [0, 1, 2, 3, 255] {
@@ -296,17 +335,20 @@ pub(super) fn check(mut execute: impl FnMut(&[u8], u8) -> bool) {
         cases.insert((frame(b'1', 0, &vec![*b"c\0\0\0\0"; count]), 0));
     }
     let mut accepted_count = 0;
+    let mut checkpoints = 0;
     for (bytes, callee) in &cases {
-        let expected = accepted(bytes, *callee).is_some();
+        let mut trace = Vec::new();
+        let expected = accepted(bytes, *callee, |snapshot| trace.push(snapshot)).is_some();
+        checkpoints += trace.len();
         assert_eq!(
             execute(bytes, *callee),
-            expected,
+            (expected, trace),
             "frame {bytes:?}, callee arity {callee}"
         );
         accepted_count += usize::from(expected);
     }
     println!(
-        "Independent ordinary frame grammar: {accepted_count} accepted and {} rejected",
+        "Independent ordinary frame grammar: {accepted_count} accepted and {} rejected, {checkpoints} entry and backedge snapshots",
         cases.len() - accepted_count
     );
 }

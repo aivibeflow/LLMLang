@@ -3943,16 +3943,53 @@ without starting Lean.
 lean draft/build/library/tests/fixtures/frame_dispatch_transition.lean
 ```
 
-The first remaining acceptance obligation is to establish the
-reference visibility and block state at entry to
-`/body/statements/23` from the original shared slice, surviving
-header and layout edges, and the two initialized arrays. The
-end-to-end argument then needs to carry that relation through the
-provider reads, checked dispatch, continuation and final exit for
-every reachable named-source state. The current lemmas check the
-transition laws under these premises. Ordinary emitted code still
-needs its own correspondence, and named-record admission remains
-gated. U128 remains open.
+The [entry composition check](draft/src/library/canonical_ast/verification_ir/frame_validator/entry_composition.rs)
+establishes the base case at `/body/statements/23`. It ties the
+11 ordered header read sites and their checked short-circuit edges to
+the original shared loan. It uses the checked layout relation for the
+exact `length = 4 + 5 * count` survivor pairs and derives each
+`4 + 5 * ordinal` offset from the actual stride result in the source
+transfer check. The record prefix must reach dispatch at each of the
+32,896 in-range offsets. The verifier checks all 256 zero kind cells
+and all 256 false writable cells in the typed initializers before
+widening, and pairs the zero ordinal and closed block with the
+independent grammar's empty visibility and absent scope.
+
+The [entry composition laws](draft/build/library/tests/fixtures/frame_entry_composition.lean)
+check the header against the reference profile table, then relate dense
+cells to visible values and the numeric block state to the reference
+scope. The successor proof preserves untouched future cells and
+visibility after writes and clearing. The induction carries this
+relation from entry across arbitrary record lists, including early
+rejection and the final integer-kind test with closed scope. The
+grammar-action premises in the induction are the opener and loop-exit
+guards checked on all 25 source arms by the dispatch matcher. The
+ordinary route pins both law sources and checks the exact typed
+premises. The optional Lean check supplies the model laws while the
+source/VIR pairing and provider checks establish the artifact link.
+
+The independent grammar replay agreed on 6,038 initial and continuing
+record snapshots and on 204 accepted and 872 rejected frames. The
+snapshots compare visible kinds, writable flags and normalized scope
+alongside each final Boolean. Negative controls
+reject missing or nonempty initialization, changed count or offset,
+reordered reads, and substituted provider pins or contracts. An
+initialization mutation also fails kernel checking. The Lean 4.36.0
+axiom reports list `propext`, `Classical.choice`, and `Quot.sound`.
+
+```sh
+proof_dir="$(mktemp -d)"
+lean -o "$proof_dir/frame_dispatch_transition.olean" draft/build/library/tests/fixtures/frame_dispatch_transition.lean
+LEAN_PATH="$proof_dir" lean draft/build/library/tests/fixtures/frame_entry_composition.lean
+```
+
+The next independent evidence gate is correspondence from this
+checked source subject to the ordinary Rust emission, beginning at
+the original borrowed entry and carrying the exact four provider
+edges, reads, writes and exits through the emitted artifact. The
+existing linked Rust replay still uses the test-only emission route.
+The real named-record codec continues to refuse the exact candidate.
+U128 remains open.
 
 The portable re-pinned body `5fea4848…` still returns the whole-body
 verification refusal. The named Linux candidate has ImplHash
@@ -3962,6 +3999,10 @@ BodyHash `8ebbc4d8…`, and the same diagnostic named-record digest
 The [whole-body comparison test](draft/src/server/callable_source.rs)
 replayed seven accepted and eleven rejected frames at O0 and O3 under
 the exact four providers. The current blocked receipt
+`2cbe78dacdea0ecfd77d6ae6a4052b95739b192f1b570a3030d064fa1551cfc7`
+binds the entry composition to the same named record and exact
+provider rows. Re-sealing it with a stale entry-composition digest
+fails replay. The prior receipt
 `2b18caf6ec59517eca8ed79751144b10a935195e40cb89a905c7b7253295d363`
 also binds the checked dispatch transitions to the named record and
 native comparison subject. A re-sealed receipt with a stale dispatch
@@ -3981,7 +4022,11 @@ assembly subject. The earlier blocked receipt
 records the legacy converter boundary.
 
 Cold File and SQLite restored the exact 26-row owner `2abdc811…` and
-agreed on all five proposals. The checked dispatch transition digest
+agreed on all five proposals. The entry-composition digest was
+`daec0964a0aedd5d8b5898504bc0832cf4d49fc766ebc8220114bf3619a627d2`
+and its law source digest was
+`f8c413c0d0bd861c1b7a67af543296236e29f70b79b91845100af717633a4474`.
+The checked dispatch transition digest
 was `50967fbb6b7badb75307039f387903b33120bc2c1433a4e1d5436e63e65534a9`
 and its law source digest was
 `102932534edc16be2ee14ed9a8d0be6088304e079338de1d25f23db0ca26e4ab`.
@@ -3992,7 +4037,7 @@ and source-check digest
 The checked portable source still
 returns the whole-body refusal. The Linux named proposal includes the
 checked correspondence and source results. Publication still
-requires complete acceptance, emission and named publication evidence. The separate record codec still refuses.
+requires independent ordinary emission and named publication evidence. The separate record codec still refuses.
 The stale signed reader pin, changed ordinal guard and portable submission of the
 Linux candidate also refused. Each attempt preserved the workspace
 revision and raw tables. Subsequent verification and commit selected

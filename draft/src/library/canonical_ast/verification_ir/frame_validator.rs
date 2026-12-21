@@ -12,6 +12,7 @@ use crate::{
 use serde::Serialize;
 
 mod correspondence;
+pub mod entry_composition;
 mod ranges;
 mod source_check;
 

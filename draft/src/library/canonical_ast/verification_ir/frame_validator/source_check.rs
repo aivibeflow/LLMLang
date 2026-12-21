@@ -1,6 +1,6 @@
 //! Compositional interval checks for the ordinary validator's source VIR.
 
-use super::{ranges::Range, FrameVir, Instruction, Operation, Rank, Term};
+use super::{entry_composition, ranges::Range, FrameVir, Instruction, Operation, Rank, Term};
 use crate::{
     canonical_ast::{
         frame_validator::{layout_totality, reader_facts, scalar_facts, vir_prefix},
@@ -747,6 +747,11 @@ impl FrameVir<'_> {
         let (geometry, dispatch) = body
             .split_at_checked(RECORD_GEOMETRY_END)
             .ok_or_else(|| invalid("validator loop lacks its checked record operand prefix"))?;
+        let offset = entry_composition::offset_binding(
+            geometry
+                .get(5)
+                .ok_or_else(|| invalid("validator record has no stride conversion"))?,
+        )?;
         let mut record_entries = 0;
         let mut layout_points = Vec::new();
         let mut dispatch_entry = None;
@@ -800,9 +805,12 @@ impl FrameVir<'_> {
                 if index + 1 > count_value {
                     return Err(invalid("validator record rank would become negative"));
                 }
-                if let Some(record) = checker.execute(geometry, record)? {
-                    merge(&mut dispatch_entry, record)?;
-                }
+                let record = checker.execute(geometry, record)?.ok_or_else(|| {
+                    invalid("validator rejected before dispatch on a checked record")
+                })?;
+                let offset = record.get(offset)?.scalar()?.point()?;
+                entry_composition::check_record_offset(length, count_value, index, offset)?;
+                merge(&mut dispatch_entry, record)?;
                 record_entries += 1;
             }
             // The strict guard, stable bound and unit step imply index =

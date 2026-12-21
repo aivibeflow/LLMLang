@@ -31,12 +31,20 @@ const GROUPS: [&[u8]; 25] = [
 
 #[derive(Serialize)]
 pub struct CheckedTransitions {
+    #[serde(skip)]
+    entry_bindings: [u32; 8],
     dispatch: &'static str,
     record_origin: &'static str,
     checked_ordered_arms: usize,
     checked_payloads: Vec<String>,
     continuation: &'static str,
     premise: &'static str,
+}
+
+impl CheckedTransitions {
+    pub(crate) fn entry_bindings(&self) -> [u32; 8] {
+        self.entry_bindings
+    }
 }
 
 fn changed(path: &str) -> crate::Error {
@@ -501,6 +509,8 @@ pub fn check(body: &ScalarBody) -> Result<CheckedTransitions> {
         CONTINUATION,
     )?;
     Ok(CheckedTransitions {
+        entry_bindings: [state.kinds, state.mutable, state.start, state.end, state.closer,
+            state.saw_exit, state.index, state.count],
         dispatch: DISPATCH,
         record_origin: ORIGIN,
         checked_ordered_arms: GROUPS.len(),

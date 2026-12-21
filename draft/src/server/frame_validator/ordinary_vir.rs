@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
 pub(super) const PROOF_GAP: &str =
-    "the frame validator requires complete acceptance, emission and named publication evidence";
+    "the frame validator requires independent ordinary emission and named publication evidence";
 
 /// Check the exact ordinary validator source before the scalar verifier.
 /// Independent correspondence and named publication still require checked evidence.
@@ -61,7 +61,6 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
     };
     let correspondence = vir.check_correspondence(&body.body).map_err(validation)?;
     let source = vir.check_source([capacity, layout, stride, reader]).map_err(validation)?;
-    verification_ir::frame_validator::check_entry_deductions(&source).map_err(validation)?;
     let identity = hash(&(
         "llmlang-ordinary-frame-verification-ir/v1",
         target,
@@ -83,6 +82,12 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
     let transition_laws = hash(&dispatch::transition::LAW_SOURCE)?;
     let transition_identity = hash(&(
         "llmlang-validator-dispatch-transition/v1", &correspondence_identity, &transition_laws, &transitions,
+    ))?;
+    let entry_composition = vir.check_entry_composition(&body.body, &source, &transitions)
+        .map_err(validation)?;
+    let entry_laws = hash(&verification_ir::frame_validator::entry_composition::LAW_SOURCE)?;
+    let entry_identity = hash(&(
+        "llmlang-validator-entry-composition/v1", &transition_identity, &entry_laws, &entry_composition,
     ))?;
     let mut counts = BTreeMap::new();
     for kind in vir.obligation_kinds() {
@@ -112,11 +117,17 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
                 "law_source_digest": transition_laws,
                 "checked": transitions,
             },
+            "entry_composition": {
+                "status": "CHECKED_ENTRY_COMPOSITION",
+                "digest": entry_identity,
+                "law_source_digest": entry_laws,
+                "checked": entry_composition,
+            },
             "source_verification": {
                 "status": "CHECKED_SOURCE",
                 "digest": source_identity,
                 "deductions": source,
-                "remaining": "complete frame acceptance correspondence, emitted-code correspondence, and named-record admission",
+                "remaining": "independent source-to-emitted-code correspondence and named-record admission",
             },
         },
     })))

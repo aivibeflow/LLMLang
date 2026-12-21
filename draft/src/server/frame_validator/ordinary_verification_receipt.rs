@@ -18,7 +18,7 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
-const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v10";
+const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v11";
 
 pub(super) struct CheckedStage(Value);
 
@@ -95,6 +95,13 @@ pub(super) fn check_staged(
         return Err(validation("ordinary validator lost checked dispatch transitions"));
     }
     llmlang_spg::check_hash(transitions["digest"].as_str().unwrap_or_default()).map_err(validation)?;
+    let entry = &vir["entry_composition"];
+    if entry["status"] != "CHECKED_ENTRY_COMPOSITION"
+        || entry["checked"]["visible_values_at_entry"] != 0
+    {
+        return Err(validation("ordinary validator lost its base case and record composition"));
+    }
+    llmlang_spg::check_hash(entry["digest"].as_str().unwrap_or_default()).map_err(validation)?;
     let source = &vir["source_verification"];
     if source["status"] != "CHECKED_SOURCE"
         || source["deductions"]["record_entries"] != 32_896
@@ -180,10 +187,11 @@ pub(super) fn check_staged(
         "checked_extent_obligation": extent_query,
         "production_policy": {
             "authoring": authoring.message,
-            "proof_status": "MISSING_ACCEPTANCE_EMISSION_AND_PUBLICATION_EVIDENCE",
+            "proof_status": "MISSING_ORDINARY_EMISSION_AND_PUBLICATION_EVIDENCE",
             "verification_ir": vir["digest"],
             "ordered_correspondence": correspondence["digest"],
             "dispatch_transition": transitions["digest"],
+            "entry_composition": entry["digest"],
             "source_vcs": source["digest"],
             "diagnostic_first_unprojected_path":
                 authoring_subject["vir_prefix"]["first_unprojected_statement"],
@@ -265,6 +273,7 @@ pub(super) fn check(
         ("/stage/production_policy/verification_ir", "stale VIR digest"),
         ("/stage/production_policy/ordered_correspondence", "stale correspondence digest"),
         ("/stage/production_policy/dispatch_transition", "stale dispatch transition digest"),
+        ("/stage/production_policy/entry_composition", "stale entry composition digest"),
         ("/stage/production_policy/source_vcs", "stale source verification digest"),
         (
             "/conditional_source/layout_normal_return_query",
