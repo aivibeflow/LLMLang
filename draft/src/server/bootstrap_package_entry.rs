@@ -1,0 +1,361 @@
+//! Bind package admission to the exact current compiler publication.
+//!
+//! The admission data contains only paths, lengths and digests. The existing
+//! SPG resolver supplies the publication authority. The generated executable
+//! checks actual stored bytes and never invokes the seed or native lowerer.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs::{self, File};
+use std::io;
+use std::path::Path;
+
+use quote::quote;
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+
+use crate::{native, publication_storage, validation, Program, Result, Server};
+
+const INDEX: &str = "stage0-bundle.pb";
+const PROFILE: &str = "llmlang.stage0.linux-x86_64.checked-unified.v1";
+const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
+const RUNTIME: &str = include_str!("bootstrap_package_runtime.rs");
+const MEMBERS: &str = include_str!("bootstrap_package_member.rs");
+// The ordinary proof still covers the complete byte sequence it inspected.
+// The adapter can be removed only from the exact final compiled input.
+pub(super) struct Attachment {
+    suffix: String,
+    ordinary_main: String,
+    package_main: String,
+    linked_digest: [u8; 32],
+}
+
+impl Attachment {
+    pub(super) fn ordinary_input(&self, source: &str) -> Result<String> {
+        if <[u8; 32]>::from(Sha256::digest(source.as_bytes())) != self.linked_digest {
+            return Err(validation(
+                "Rust compiler input changed after bootstrap package adapter admission",
+            ));
+        }
+        let source = source
+            .strip_suffix(&self.suffix)
+            .ok_or_else(|| validation("missing fixed bootstrap package runtime"))?;
+        if source.matches(&self.package_main).count() != 1 {
+            return Err(validation("missing fixed bootstrap package wrapper"));
+        }
+        Ok(source.replacen(&self.package_main, &self.ordinary_main, 1))
+    }
+}
+
+struct FilePin {
+    size: u64,
+    digest: [u8; 32],
+}
+
+pub(super) fn attach(
+    server: &Server,
+    program: &Program,
+    output: &mut native::Output,
+) -> Result<Option<Value>> {
+    let Some(entry) = program.selection.entry_point.as_deref() else {
+        return Ok(None);
+    };
+    if output
+        .ordinary_launchers
+        .subjects
+        .get(entry)
+        .and_then(|receipt| {
+            receipt["subject"]["bootstrap_source_token_profile"]["version"].as_str()
+        })
+        != Some(llmlang_spg::canonical_ast::bootstrap_source_tokens::VERSION)
+    {
+        return Ok(None);
+    }
+
+    let imports = server.resolve_unified_dependencies(program)?;
+    let mut packages = BTreeMap::new();
+    for package in std::iter::once(program).chain(imports.values().copied()) {
+        if package.name.is_empty()
+            || package.name.len() > 100
+            || !package
+                .name
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+            || packages.insert(package.name.as_str(), package).is_some()
+        {
+            return Err(validation(
+                "ambiguous or unsupported bootstrap bundle package name",
+            ));
+        }
+    }
+    let inputs = |package: &Program| -> Result<Value> {
+        let pins = package.publication_inputs()?;
+        Ok(json!({
+            "path": package.name, "package_name": package.name,
+            "version_hash": pins["version_hash"], "imports": pins["imports"],
+        }))
+    };
+    let root = inputs(program)?;
+    let mut pending = BTreeMap::new();
+    for (name, package) in packages.iter().filter(|(name, _)| **name != program.name) {
+        use llmlang_spg::unified_imports::{from_rows, ImportType};
+        let suppliers = from_rows(&package.tables["imports"], true)
+            .map_err(validation)?
+            .into_iter()
+            .filter(|row| row.kind == ImportType::NativePackage)
+            .map(|row| row.library)
+            .collect::<BTreeSet<_>>();
+        pending.insert(*name, (inputs(package)?, suppliers));
+    }
+    let mut supplied = BTreeSet::new();
+    let mut providers = Vec::new();
+    while !pending.is_empty() {
+        let (&ready, _) = pending
+            .iter()
+            .find(|(_, (_, suppliers))| {
+                suppliers
+                    .iter()
+                    .all(|name| supplied.contains(name.as_str()))
+            })
+            .ok_or_else(|| {
+                validation("no first unresolved provider in bootstrap bundle closure")
+            })?;
+        let (input, _) = pending.remove(ready).expect("pending bootstrap provider");
+        supplied.insert(ready);
+        providers.push(input);
+    }
+    let index = json!({"profile": PROFILE, "package": root, "dependencies": providers});
+    let bytes = publication_storage::encode_object(&index)?;
+    let mut files = BTreeMap::from([(
+        INDEX.into(),
+        FilePin {
+            size: bytes.len() as u64,
+            digest: Sha256::digest(&bytes).into(),
+        },
+    )]);
+    let temporary = tempfile::tempdir_in(server.root.join("artifacts"))?;
+    for (name, package) in packages {
+        let directory = temporary.path().join(name);
+        llmlang_spg::save(
+            &directory,
+            &package.package(),
+            llmlang_spg::SaveOptions::default(),
+        )
+        .map_err(validation)?;
+        publication_storage::write_package_metadata(&directory, package)?;
+        for file in fs::read_dir(&directory)? {
+            let file = file?;
+            let filename = file.file_name();
+            let filename = filename
+                .to_str()
+                .ok_or_else(|| validation("invalid bootstrap archive file name"))?;
+            files.insert(format!("{name}/{filename}"), archive_pin(&file.path())?);
+        }
+    }
+    let version = root["version_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing bootstrap root version"))?;
+    let paths = files
+        .iter()
+        .map(|(path, pin)| {
+            let size = pin.size;
+            let digest = pin.digest;
+            quote!(bootstrap_package::FilePin { path: #path, size: #size, digest: [#(#digest),*] })
+                .to_string()
+        })
+        .collect::<Vec<_>>()
+        .join(",\n");
+    let member_pins = member_pins(program, output, &temporary.path().join(&program.name))?;
+    let members = member_pins
+        .iter()
+        .map(|member| member.0.to_string())
+        .collect::<Vec<_>>()
+        .join(",\n");
+    let function_dump = format!("{}/functions.dump", program.name);
+    let signature_dump = format!("{}/function_signatures.dump", program.name);
+    let old = quote! {
+        fn main() {
+            std::process::exit(llmlang_main(std::env::args_os().skip(1)
+                .map(std::os::unix::ffi::OsStringExt::into_vec).collect()));
+        }
+    }
+    .to_string();
+    let main = quote! {
+        fn main() {
+            use std::os::unix::ffi::OsStringExt;
+            let mut args = std::env::args_os().skip(1).peekable();
+            let outcome = bootstrap_package::check_arguments(&mut args, #version, BOOTSTRAP_ARCHIVE_PINS,
+                BOOTSTRAP_MEMBER_PINS, #function_dump, #signature_dump);
+            std::process::exit(outcome.unwrap_or_else(|| llmlang_main(args.map(OsStringExt::into_vec).collect())));
+        }
+    }.to_string();
+    let main = format!(
+        "{main}\nstatic BOOTSTRAP_ARCHIVE_PINS: &[bootstrap_package::FilePin] = &[\n{paths}\n];\n\
+         static BOOTSTRAP_MEMBER_PINS: &[bootstrap_package::MemberPin] = &[\n{members}\n];\n"
+    );
+    if output.source.matches(&old).count() != 1 {
+        return Err(validation(
+            "missing exact checked launcher wrapper for bootstrap package entry",
+        ));
+    }
+    let runtime = RUNTIME.replace("include!(\"bootstrap_package_member.rs\");", MEMBERS);
+    let suffix = format!("\nmod bootstrap_package {{\n{runtime}\n}}\n");
+    let patched = output.source.replacen(&old, &main, 1);
+    let linked = format!("{patched}{suffix}");
+    let linked_digest = Sha256::digest(linked.as_bytes()).into();
+    let adapter = Attachment {
+        suffix,
+        ordinary_main: old,
+        package_main: main,
+        linked_digest,
+    };
+    if adapter.ordinary_input(&linked)? != output.source {
+        return Err(validation(
+            "bootstrap package wrapper changed the checked launcher source",
+        ));
+    }
+    output.source = linked;
+    output.bootstrap_package_entry = Some(adapter);
+    Ok(Some(json!({
+        "version": "checked-archive-v1", "bundle": index,
+        "files": files.iter().map(|(path, pin)| (path, json!({
+            "bytes": pin.size, "sha256": format!("{:x}", sha2::digest::Output::<Sha256>::from(pin.digest)),
+        }))).collect::<BTreeMap<_, _>>(),
+        "members": member_pins.into_iter().map(|(_, name, item)| (name, item)).collect::<BTreeMap<_, _>>(),
+        "rust_sha256": format!("{:x}", Sha256::digest(output.source.as_bytes())),
+    })))
+}
+
+fn archive_pin(path: &Path) -> Result<FilePin> {
+    let mut file = File::open(path)?;
+    let meta = file.metadata()?;
+    if !meta.is_file() || meta.len() > MAX_FILE_BYTES {
+        return Err(validation(
+            "bootstrap archive member exceeds its supported bound",
+        ));
+    }
+    let mut sha = Sha256::new();
+    let size = io::copy(&mut file, &mut sha)?;
+    if size != meta.len() {
+        return Err(validation("bootstrap archive member size changed"));
+    }
+    Ok(FilePin {
+        size,
+        digest: sha.finalize().into(),
+    })
+}
+
+// Save orders each table by its primary key. The executable also checks the
+// key(s) decoded from the selected frame, so an offset cannot attest a
+// different callable even if the order were changed.
+fn record_pins(
+    directory: &Path,
+    table: &str,
+    rows: &llmlang_spg::Rows,
+) -> Result<BTreeMap<String, proc_macro2::TokenStream>> {
+    let raw = fs::read(directory.join(format!("{table}.dump")))?;
+    let magic = b"LLSPG\x0b\r\n";
+    if !raw.starts_with(magic) {
+        return Err(validation("unexpected bootstrap archive magic"));
+    }
+    let mut offset = magic.len();
+    let mut pins = BTreeMap::new();
+    for key in rows.keys() {
+        let header = raw
+            .get(offset..)
+            .and_then(|tail| tail.get(..40))
+            .ok_or_else(|| validation("short bootstrap record header"))?;
+        let size = 40 + u32::from_le_bytes(header[..4].try_into().unwrap()) as usize;
+        let frame = raw
+            .get(offset..)
+            .and_then(|tail| tail.get(..size))
+            .ok_or_else(|| validation("short bootstrap record"))?;
+        let digest: [u8; 32] = Sha256::digest(frame).into();
+        let position = offset as u64;
+        pins.insert(
+            key.clone(),
+            quote!(bootstrap_package::RecordPin {
+                offset: #position, size: #size, digest: [#(#digest),*],
+            }),
+        );
+        offset += size;
+    }
+    if offset != raw.len() {
+        return Err(validation(
+            "extra bootstrap records after selected primary keys",
+        ));
+    }
+    Ok(pins)
+}
+
+fn member_pins(
+    program: &Program,
+    output: &native::Output,
+    directory: &Path,
+) -> Result<Vec<(proc_macro2::TokenStream, String, Value)>> {
+    use llmlang_spg::semantic_identity::SemanticFunction;
+
+    let functions = &program.tables["functions"];
+    let signatures = &program.tables["function_signatures"];
+    let function_pins = record_pins(directory, "functions", functions)?;
+    let signature_pins = record_pins(directory, "function_signatures", signatures)?;
+    let mut members = Vec::new();
+    for (name, binding) in Server::native_catalog(program)? {
+        let (scope, implementation) = binding.select(native::LINUX_X86_64, functions)?;
+        let row = SemanticFunction::from_row(implementation, &functions[implementation])
+            .map_err(validation)?;
+        let named = row
+            .named_text
+            .ok_or_else(|| validation("package entry requires an exact named callable"))?;
+        let signature = &row.function_signature_hash;
+        let arch = &row.arch;
+        let os = &row.os;
+        let body = &row.body_hash;
+        let contract = &row.provided_contract_hash;
+        let signature_text = signatures[signature]["function_signature_content"]
+            .as_str()
+            .ok_or_else(|| validation("missing bootstrap callable signature text"))?;
+        let calls = output
+            .calls
+            .get(implementation)
+            .ok_or_else(|| validation("missing checked bootstrap callable provider selection"))?;
+        let named_digest: [u8; 32] = Sha256::digest(named.text.as_bytes()).into();
+        let function = &function_pins[implementation];
+        let signature_record = &signature_pins[signature];
+        members.push((quote!(bootstrap_package::MemberPin {
+            name: #name, identity: [#implementation, #signature, #body, #contract, #arch, #os],
+            named_digest: [#(#named_digest),*], signature_text: #signature_text,
+            function: #function, signature: #signature_record,
+        }), name, json!({
+            "implementation": implementation, "signature": signature, "body": body, "contract": contract,
+            "scope": [arch, os], "binding_scope": scope, "signature_text": signature_text, "calls": calls,
+            "named_sha256": format!("{:x}", sha2::digest::Output::<Sha256>::from(named_digest)),
+        })));
+    }
+    Ok(members)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn package_adapter_preserves_only_the_sealed_ordinary_input() {
+        let linked = "#![allow(dead_code)] new_main ordinary_functions module";
+        let adapter = Attachment {
+            suffix: " module".into(),
+            ordinary_main: "old_main".into(),
+            package_main: "new_main".into(),
+            linked_digest: Sha256::digest(linked.as_bytes()).into(),
+        };
+        assert_eq!(
+            adapter.ordinary_input(linked).unwrap(),
+            "#![allow(dead_code)] old_main ordinary_functions"
+        );
+        for changed in [
+            "#![allow(dead_code)] altered_main ordinary_functions module",
+            "#![allow(dead_code)] new_main altered_functions module",
+        ] {
+            assert!(adapter.ordinary_input(changed).is_err());
+        }
+    }
+}

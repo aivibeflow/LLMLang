@@ -433,13 +433,14 @@ fn emit_checked_unified_bundle(
         return Err(unsupported("checked Stage 0 requires an ordinary launcher with linked Rust evidence"));
     }
     let mut package = server.validate(program)?;
-    let output = server.native_output(program, &mut package, native::LINUX_X86_64)?;
+    let mut output = server.native_output(program, &mut package, native::LINUX_X86_64)?;
     output.require_stage0_executable(false)?;
     if output.ordinary_launchers.subjects.get(implementation)
         != Some(&report["ordinary_compiler_launcher"][implementation])
     {
         return Err(validation("checked Stage 0 launcher evidence does not match emitted Rust"));
     }
+    super::bootstrap_package_entry::attach(server, program, &mut output)?;
     Ok(output.source)
 }
 

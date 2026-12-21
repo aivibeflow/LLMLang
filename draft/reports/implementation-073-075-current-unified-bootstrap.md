@@ -431,3 +431,101 @@ Then the compiler needs a shared checked parser and the ordered lowering
 rules for place/borrow handling, intrinsic and provider calls, nominal
 constants, status propagation and the callable ABI. A token receipt
 cannot authorize or replace those checks. U128 and U147 remain open.
+
+## Checked compiler package entry
+
+The hosted Linux compiler built from the selected token-profile launcher
+supports three read-only package operations on its own unified bundle.
+
+```text
+<compiler> --check-package <bundle-directory> <root-version>
+<compiler> --check-package-member <bundle-directory> <root-version> <qualified-interface> <implementation> <scope>
+<compiler> --check-package-callable <bundle-directory> <root-version> <qualified-interface> <implementation> <scope>
+```
+
+Build and standalone seed use the same publication authority. The
+existing SPG resolver derives the complete declared closure from the
+selected root, including transitive providers. The package entry stores
+only paths, lengths, fingerprints and selected record identities in the
+executable. The compiler checks actual input archive files against this
+authority. Its bundle index is the existing checked unified format with
+package-name paths and suppliers before their consumers, using package
+names to order independent suppliers. A version
+supplied on the command line must match the root compiled into the
+executable. The stage-zero reader's existing bundle format rules remain
+separate from the compiler's exact input comparison.
+
+Before linking the executable, the compiler input check inverts the
+sealed package adapter and checks the byte-identical ordinary source
+against the existing linked evidence. The adapter has its own full-unit
+digest in the build receipt. The regular launcher route and its
+independent source correspondence remain covered. Admission and record
+decoding finish inside the compiler executable.
+
+The member operations accept either the `portable` or the `linux-x86_64` scope.
+They read the actual selected function and signature
+records from their pinned input dumps. It verifies each frame again on
+the bytes it decodes. The bound callable carries its implementation,
+signature, body, contract and platform fields. The operation checks the
+original named text against its separate fingerprint, preserving the
+distinction from the canonical body hash. The build receipt also records
+the resolved calls and provider inputs obtained from the ordinary
+compiler build.
+
+The callable operation further decodes a closed prototype subset with
+scalar integers, Boolean, shared byte slices, owned byte vectors, and
+owned byte allocations. It preserves the declared parameter names and
+distinguishes owned allocations from borrowed byte slices. Linux package
+verification uses bounded file reads. Record decompression reserves
+bounded input and output memory fallibly and returns 2 if allocation
+fails. Admission, target, framing and unsupported-prototype refusals
+return 1. These inspection operations publish no output bytes.
+
+Reproduce the block using the current conformance daemon and standalone
+seed, the token-pass receipt, the earlier exact publication receipt, and
+the Linux allocation observer from the preceding sections.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_package_entry_e2e.py \
+  "$checked_target/debug/llmlang-server" "$checked_target/debug/llmlang-stage0" \
+  "$run/base/catalog" "$run/source-tokens/receipt.json" "$run/owned-linux/receipt.json" \
+  "$run/reservation_fault.so" "$run/package-entry"
+```
+
+The replay prepares each canonical bundle independently, compares every
+archive fingerprint against the built authority, and restores File and
+SQLite stores before invoking the real compiler at O0 and O3. It uses
+separate controls for the requested version, index version, provider
+pin and provider content, missing transitive provider, binding scope,
+bad index framing, changed named source, selected member pin, and
+allocation denial. It also compares the standalone seed's Rust with
+the ordinary MCP build output and executes the admission replay on
+both linked Stage 1 artifacts.
+
+The input is publication
+`d8c0ed533d3bd1561177b3d4dc74c315e93b5985ee8e4edc6312e9f7a101716f`
+with selected main
+`d96946cec1b36d0bb3195f72fd0321c709dc0948b36f7e6916fdf822e39ca082`.
+The replay checks 145 files across the index, compiler, `builtin`,
+`syscalls` and `stdlib`. It admits the 35 selected named records
+and decodes 28 supported callable prototypes, nine portable and 19 Linux.
+These include portable `capacity` and Linux `convert_reserved_output`.
+Every replay returns 2 and leaves stdout empty when the observer denies
+the 375-byte reservation for the selected `capacity` record.
+The four cold builds and standalone seed produce Rust SHA-256
+`7ef55ee3fa82dbb394598ec76fdec6f7c18f4ad3e282c12e37ddb41319152da1`.
+The read boundary uses the hosted Linux runtime, a bounded LZ4 and
+Protobuf record decoder, and a streaming SHA-256 implementation checked
+against the existing `sha2` implementation.
+
+The remaining gate is a reusable owned typed body parser and Rust
+emitter fed from these admitted records. The first portable callable
+body needs its typed comparison and ordered returns lowered. The first
+Linux callable body needs its affine `Allocation<U8>` transfer to
+`ByteVec` lowered. The full prototype roster additionally needs the
+`LaunchArgs` and `ExitStatus` entry ABI for `main`, mutable byte views for
+`call_operands`, `operand_guard` and `read_decimal`, a mutable allocation
+loan for `project_helper`, and structural allocation-or-status results
+for `render_reserved` and `reserve_output`. The direct package
+compilation invocation still refuses. The archive checks and prototype
+decodes leave U128, Stage 2 and U147 open.

@@ -201,7 +201,7 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0, prev
     selection_file.write_text(json.dumps(selection, sort_keys=True) + "\n")
     _, emitted = probe(stage0, [bundle, "--binding-selection", selection_file], output, "standalone-stage0")
     assert (emitted.returncode, emitted.stderr) == (0, b""), emitted.stderr
-    digest = proof["subject"]["rust_sha256"]
+    digest = file[0]["build"]["generated_source_sha256"]
     for store in ("file", "sqlite"):
         assert (output / store / f"{digest}.rs").read_bytes() == emitted.stdout
     for level in (0, 3):

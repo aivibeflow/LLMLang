@@ -134,6 +134,7 @@ fn exact_record_lowering_exchanges_encoded_fields_with_independent_c() {
         ordinary_frames: Default::default(),
         ordinary_helpers: Default::default(),
         ordinary_launchers: Default::default(),
+        bootstrap_package_entry: None,
         imports: BTreeMap::new(),
         native_resolutions: BTreeMap::new(),
         local_tasks: false,

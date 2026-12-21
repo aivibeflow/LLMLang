@@ -54,6 +54,9 @@ mod live_publication;
 #[cfg(test)]
 mod transaction_tests;
 pub mod bootstrap;
+mod bootstrap_package_entry;
+#[cfg(all(test, target_os = "linux"))]
+mod bootstrap_package_runtime;
 mod parameter_discovery;
 mod native;
 mod native_record;
@@ -4550,12 +4553,13 @@ impl Server {
                     "recorded dependency selection no longer matches the current unified catalog"));
             }
         }
-        let (output, header) = self.native_output_selected(
+        let (mut output, header) = self.native_output_selected(
             program, &mut package, target, c_shared, args.runtime_profile, pinned_heavy_loop, selected,
             args.expected_native_resolutions.as_ref(),
             #[cfg(test)]
             None,
         )?;
+        let package_entry = bootstrap_package_entry::attach(self, program, &mut output)?;
         let native_receipt = unified_native::receipt(&output)?;
         let build_inputs = if program.unified {
             let inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
@@ -4612,6 +4616,9 @@ impl Server {
         if let Some(inputs) = build_inputs {
             response["build_inputs"] = inputs;
             response["resolved_dependencies"] = receipt;
+        }
+        if let Some(entry) = package_entry {
+            response["bootstrap_package_entry"] = entry;
         }
         if !output.ordinary_validator.subjects.is_empty() {
             response["ordinary_frame_validator"] = json!(output.ordinary_validator.subjects);

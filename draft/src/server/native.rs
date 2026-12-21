@@ -3329,6 +3329,7 @@ pub(super) struct Output {
     pub ordinary_frames: super::frame_validator::ordinary_output::CheckedOutput,
     pub ordinary_helpers: super::frame_validator::ordinary_output::CheckedOutput,
     pub ordinary_launchers: super::frame_validator::ordinary_output::CheckedOutput,
+    pub bootstrap_package_entry: Option<super::bootstrap_package_entry::Attachment>,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
@@ -5634,6 +5635,7 @@ pub(super) fn lower(
         ordinary_frames: Default::default(),
         ordinary_helpers: Default::default(),
         ordinary_launchers: Default::default(),
+        bootstrap_package_entry: None,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,
@@ -5783,14 +5785,21 @@ pub(super) fn compile(
     let directory = tempfile::tempdir()?;
     let link_inputs = c_abi::stage_archives(output, state_root, directory.path(), target)?;
     let source = directory.path().join("package.rs");
-    output.ordinary_validator.check_input(output.source.as_bytes(), target)?;
-    output.reserved_renderers.check_input(output.source.as_bytes(), target)
+    let ordinary;
+    let checked_source = if let Some(adapter) = &output.bootstrap_package_entry {
+        ordinary = adapter.ordinary_input(&output.source)?;
+        &ordinary
+    } else {
+        &output.source
+    };
+    output.ordinary_validator.check_input(checked_source.as_bytes(), target)?;
+    output.reserved_renderers.check_input(checked_source.as_bytes(), target)
         .map_err(|_| validation("Rust compiler input changed after reserved renderer linkage check"))?;
-    output.ordinary_frames.check_input(output.source.as_bytes(), target)
+    output.ordinary_frames.check_input(checked_source.as_bytes(), target)
         .map_err(|_| validation("Rust compiler input changed after ordinary frame linkage check"))?;
-    output.ordinary_helpers.check_input(output.source.as_bytes(), target)
+    output.ordinary_helpers.check_input(checked_source.as_bytes(), target)
         .map_err(|_| validation("Rust compiler input changed after project_helper linkage check"))?;
-    output.ordinary_launchers.check_input(output.source.as_bytes(), target)
+    output.ordinary_launchers.check_input(checked_source.as_bytes(), target)
         .map_err(|_| validation("Rust compiler input changed after ordinary launcher linkage check"))?;
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
