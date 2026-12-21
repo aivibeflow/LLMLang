@@ -190,3 +190,85 @@ closure. U147 still requires the broader active-package regeneration,
 canonical equivalence, proof and named-record coverage, applicable
 release migrations, and final independent audit listed in the plan.
 Native Darwin confirmation remains in its separately deferred scope.
+
+## Checked standalone seed and large command receive
+
+This increment starts at PR #1069 commit
+`10ebab13bd17210c7d500b14e52da8668fc61d91`. The checked unified bundle
+profile imports the exact provider closure and the root through ordinary
+publication admission before it emits any source. The current root's
+three nominal constant rows and its `stdlib.File` and
+`stdlib.TransferError` declarations match pinned stdlib rows byte for
+byte. The profile requires the exact selected ordinary main and replays
+its linked Rust evidence against the emitted unit. The original hosted
+profile still refuses the root's local constants.
+
+Two standalone seed invocations emitted 423,767 identical Rust bytes for
+`7ba1fd1f0be18106aa61b89c90880e818ee616fc4cd15082137dde7f9f5364c5`.
+The SHA-256 was `e7ea672ef41440c557497f1cfe1cbeee72fa3f88af5dad4f30a52156d31feab3`,
+matching the earlier cold MCP builds. The seed-built O0 and O3
+executables passed the maintained stock launcher's process cases.
+
+The stock compiler can emit an exact current scalar owned row through
+`project-helper`. The selected `capacity` implementation is
+`1e7222ad99ceb96ed99a992df63c941a42c8d6f14cd0718c5ee3d677ba17ada7` and its
+381-byte named frame yields 401 bytes of Rust. The File and SQLite O0/O3
+probes compare those bytes with the independent renderer and reject a
+truncated frame and each changed request pin. This entry generates a
+scalar helper with its own ABI. It covers part of the source lowering
+needed for a full compiler rebuild.
+
+The ordinary launcher admits a second fixed receive window for mode 11.
+The typed body carries the chosen window in its canonical receive
+limits. The new window holds 131,072 input bytes plus one sentinel byte.
+It preserves the stock EOF, interruption, error and full-buffer exits
+and the other command limits. The exact 123,786-byte `command_multi`
+frame fits that bound with its named source and target fields intact.
+Cold File and SQLite builds at O0 and O3 reached EOF after reading all
+123,786 bytes. The dispatcher then returned status 1 with empty output.
+The full-window control read 131,073 bytes and returned before another
+read, while `project-call` retained its 1,285-byte limit. All three
+cases released stdin before returning without opening stdout.
+
+The widened checked launcher implementation is
+`8bda9379a184d8ce82177884b1bd4954b5680f149de68e9dbcbed3c1f1ea1251`.
+It republished as
+`7bc8d2ef6ac27ac9ce4883d1b47ac65c0d71d966a601717a438e96ad36ef9917`.
+The fresh package still contains 35 named compiler rows and selects 49
+bindings. Its standalone seed and cold MCP output share Rust SHA-256
+`75e093dff9f3e51502f78d1ddee9074b8c4ec338d3a5756cc9d1bd834ae99b3d`.
+
+For the standalone seed probe, use the baseline cold replay directory
+`$run/boundary` from the preceding recipe. Build the updated tools from
+the checkout containing this section into a separate target directory.
+The window replay uses the helper checkpoint created by the compiler
+regeneration phase and the Linux `strace` executable.
+
+```sh
+CARGO_TARGET_DIR="$checked_target" CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 \
+  CARGO_PROFILE_DEV_OPT_LEVEL=1 cargo build --locked --offline \
+  --features unified-conformance --bin llmlang-stage0 --bin llmlang-server \
+  --manifest-path draft/build/server/Cargo.toml
+rustc --edition=2021 --crate-type=cdylib \
+  draft/build/server/tests/fixtures/bootstrap_launcher_reservation_fault.rs \
+  -o "$run/reservation_fault.so"
+python3 -B draft/build/server/tests/bootstrap_checked_unified_seed_e2e.py \
+  "$checked_target/debug/llmlang-stage0" "$run/boundary" \
+  "$run/reservation_fault.so" "$run/checked-seed"
+python3 -B draft/build/server/tests/bootstrap_large_command_window_e2e.py \
+  "$checked_target/debug/llmlang-server" "$checked_target/debug/llmlang-stage0" "$run/base/catalog" \
+  "$run/compiler/helper-receipt.json" "$run/reservation_fault.so" "$run/large-window"
+```
+
+The seed harness tests an incorrect root, provider, and binding pin,
+missing, malformed and duplicate input, and repeat emission from the
+checked bundle.
+The window harness authors and verifies a new named main through ordinary
+MCP. It compares fresh File and SQLite source, provider selection, and
+native O0/O3 build evidence. The Linux trace checks the full read, EOF,
+sentinel exit, and descriptor release before any stdout acquisition on
+rejection.
+
+The remaining dependency is the compiler-owned package entry and checked
+lowering for every reachable current row. Seed output and scalar
+projection do not establish a Stage 2 compiler.

@@ -91,6 +91,15 @@ It uses the normal native graph validation and verification gates.
 Provide Z3 4.13.3 through the `Z3` environment variable or on `PATH` for
 the native build's byte-sequence checks.
 
+The hosted `llmlang.stage0.linux-x86_64.checked-unified.v1` profile takes a
+Protobuf bundle and an explicit binding selection. The bundle must list the
+complete pinned provider closure in dependency order. Every local constant
+and structure declaration must match the row at the same identity in a
+selected provider. This mode uses ordinary cold publication import and
+requires linked Rust evidence for the selected stock launcher and emitted
+source. The selection preserves the existing portable and Linux-specific
+binding scopes.
+
 For the [historical-profile compiler](../../packages/bootstrap_rust_compiller), copy
 that package and its dependency closure into a bundle directory. Write
 `stage0-bundle.json` using the copied packages' metadata. The Stage 0

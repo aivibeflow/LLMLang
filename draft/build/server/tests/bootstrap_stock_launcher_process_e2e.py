@@ -127,9 +127,14 @@ def author_helper(client):
     return publication, record(client, "project_helper", identity, ("remaining", "implementation", "suffix"))
 
 
-def author_main(client):
+def author_main(client, *, large_window=False):
     workspace = open_workspace(client, COMPILER)
     signature, body = main_source()
+    if large_window:
+        assert body.count("98305") == 2
+        body = body.replace("98305", "131073")
+        refuse_edit(client, workspace, "mismatched-receive-window",
+                    operations(signature, body.replace("11 => 131073", "11 => 131074")))
     for key, before, after in (
         ("lose-status", "return status as I32", "return 0"),
         ("borrow", "&mut owner", "&owner"),

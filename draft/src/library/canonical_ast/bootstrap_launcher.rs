@@ -134,25 +134,37 @@ pub fn comparison_body(calls: &[DirectCall]) -> Result<Value> {
 /// Check each archived statement and operand before projecting the launcher operations.
 pub fn project(source: &str, calls: &[DirectCall]) -> Result<Value> {
     let parsed = syn::parse_str(source).map_err(|_| invalid("invalid archived bootstrap launcher source"))?;
-    check_source(&parsed, &format_ident!("Usize"), LinkForm::Historical)?;
+    check_source(&parsed, &format_ident!("Usize"), LinkForm::Historical, COMMAND_WINDOW)?;
     comparison_body(calls)
 }
 
 /// Match the stock source using the ordinary Linux word type spelling.
 pub fn check_ordinary_source(parsed: &Block) -> Result<()> {
-    check_source(parsed, &format_ident!("USize"), LinkForm::Historical)
+    check_source(parsed, &format_ident!("USize"), LinkForm::Historical, COMMAND_WINDOW)
 }
 
 pub const LINK_BYTES: u64 = 512;
 pub const LINK_WIDTH: u64 = 64;
+pub const COMMAND_WINDOW: u64 = 98_305;
+/// A 128 KiB framed row plus one sentinel byte for the full-buffer exit.
+pub const LARGE_COMMAND_WINDOW: u64 = 131_073;
 
 /// Match the modern command continuation with owned stack storage and named calls.
 pub fn check_ordinary_bounded_source(parsed: &Block) -> Result<()> {
-    check_source(parsed, &format_ident!("USize"), LinkForm::Bounded)
+    check_source(parsed, &format_ident!("USize"), LinkForm::Bounded, COMMAND_WINDOW)
 }
 
 pub fn check_ordinary_launch_source(parsed: &Block) -> Result<()> {
-    check_source(parsed, &format_ident!("USize"), LinkForm::CallerOwned)
+    ordinary_launch_window(parsed).map(|_| ())
+}
+
+pub fn ordinary_launch_window(parsed: &Block) -> Result<u64> {
+    let word = format_ident!("USize");
+    if check_source(parsed, &word, LinkForm::CallerOwned, COMMAND_WINDOW).is_ok() {
+        return Ok(COMMAND_WINDOW);
+    }
+    check_source(parsed, &word, LinkForm::CallerOwned, LARGE_COMMAND_WINDOW)?;
+    Ok(LARGE_COMMAND_WINDOW)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -165,7 +177,7 @@ pub const COMMAND_INTERFACES: [&str; 6] = [
     "bootstrap_rust_compiller.project_helper", "bootstrap_rust_compiller.project_call",
 ];
 
-fn check_source(parsed: &Block, word: &syn::Ident, form: LinkForm) -> Result<()> {
+fn check_source(parsed: &Block, word: &syn::Ident, form: LinkForm, window: u64) -> Result<()> {
     let bounded = form != LinkForm::Historical;
     let outcome = format_ident!("Constant_{READ_OUTCOME}");
     let error = format_ident!("Constant_{IO_ERROR}");
@@ -175,6 +187,7 @@ fn check_source(parsed: &Block, word: &syn::Ident, form: LinkForm) -> Result<()>
         syn::LitByteStr::new(PORTABLE_JOIN.as_bytes(), proc_macro2::Span::call_site());
     let width = proc_macro2::Literal::u64_unsuffixed(LINK_WIDTH);
     let capacity = proc_macro2::Literal::u64_unsuffixed(LINK_BYTES);
+    let window = proc_macro2::Literal::u64_unsuffixed(window);
     let (storage, append, links) = if bounded {
         (quote::quote! { let mut links = [0_u8; #capacity]; let mut written: #word = 0; },
          quote::quote! {
@@ -258,8 +271,8 @@ fn check_source(parsed: &Block, word: &syn::Ident, form: LinkForm) -> Result<()>
         };
         if mode == 0 { return bootstrap_rust_compiller::run_frame() as I32; }
         let mut input = match stdlib::io::stdin() { Ok(file) => file, Err(_) => return 2, };
-        let mut buffer = [0_u8; 98305];
-        let limit: #word = match mode { 11 => 98305, 9 | 10 => 16385, 7 => 12289, 6 | 8 => 8193, _ => 1285 };
+        let mut buffer = [0_u8; #window];
+        let limit: #word = match mode { 11 => #window, 9 | 10 => 16385, 7 => 12289, 6 | 8 => 8193, _ => 1285 };
         let mut used: #word = 0;
         loop {
             match stdlib::io::read(&mut input, &mut buffer[used..limit]) {

@@ -43,7 +43,7 @@ pub fn direct_calls() -> [DirectCall; 8] {
     })
 }
 
-pub fn body(io: &[PackageCall; 4]) -> Result<Value> {
+pub fn body(io: &[PackageCall; 4], window: u64) -> Result<Value> {
     frame::Frame { io: io.clone() }.canonical_body()?;
     Ok(json!({"encoding_version": AST_ENCODING_VERSION, "body": {
         "kind": KIND, "parameters": ["LaunchArgs"], "result": "ExitStatus",
@@ -52,7 +52,7 @@ pub fn body(io: &[PackageCall; 4]) -> Result<Value> {
         "local_calls": direct_calls().iter().zip(SITES).map(|(call, (name, _))|
             json!({"kind": "direct_call", "reference": call, "interface": name})).collect::<Vec<_>>(),
         "ordered_argument_dispatch": "stock_linux_command_guards",
-        "receive": {"owner": frame::FILE, "limits": [98305, 16385, 12289, 8193, 1285],
+        "receive": {"owner": frame::FILE, "limits": [window, 16385, 12289, 8193, 1285],
             "read": "exclusive_buffer_suffix", "eof": "shared_initialized_prefix", "interrupt": "retry"},
         "links": {"storage": LINK_BYTES, "pin_bytes": LINK_WIDTH, "input_start": 4, "view": "completed_prefix"},
         "mode_three": {"malformed": 1, "capacity_error": 2, "limit": i64::MAX,
@@ -60,6 +60,13 @@ pub fn body(io: &[PackageCall; 4]) -> Result<Value> {
             "dynamic_lengths": ["implementation", "contract"], "result": "consume_on_zero_status"},
         "send": {"before_stdout": "nonempty_projection", "file_sinks": ["stdout", "input"], "write_error": 2}
     }}))
+}
+
+pub fn receive_window(ast: &Value) -> Result<u64> {
+    match ast["body"]["receive"]["limits"][0].as_u64() {
+        Some(window @ (bootstrap_launcher::COMMAND_WINDOW | bootstrap_launcher::LARGE_COMMAND_WINDOW)) => Ok(window),
+        _ => Err(invalid("noncanonical ordinary launcher receive window")),
+    }
 }
 
 pub fn requirements(ast: &Value) -> Result<[PackageCall; 4]> {
@@ -70,7 +77,7 @@ pub fn requirements(ast: &Value) -> Result<[PackageCall; 4]> {
     let io = io
         .try_into()
         .map_err(|_| invalid("ordinary launcher requires four I/O references"))?;
-    if body(&io)? != *ast {
+    if body(&io, receive_window(ast)?)? != *ast {
         return Err(invalid("noncanonical ordinary launcher"));
     }
     Ok(io)
@@ -78,6 +85,6 @@ pub fn requirements(ast: &Value) -> Result<[PackageCall; 4]> {
 
 pub(crate) fn project(source: &str, io: &[PackageCall; 4]) -> Result<(String, Value)> {
     let authored: Block = syn::parse_str(source).map_err(|error| invalid(error.to_string()))?;
-    bootstrap_launcher::check_ordinary_launch_source(&authored)?;
-    Ok((authored.to_token_stream().to_string(), body(io)?))
+    let window = bootstrap_launcher::ordinary_launch_window(&authored)?;
+    Ok((authored.to_token_stream().to_string(), body(io, window)?))
 }

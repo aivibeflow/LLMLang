@@ -18,6 +18,10 @@ const BUNDLE_INDEX: &str = "stage0-bundle.json";
 const UNIFIED_BUNDLE: &str = "stage0-bundle.pb";
 const HOSTED_PROFILE: &str = "llmlang.stage0.linux-x86_64.v1";
 const FREESTANDING_PROFILE: &str = "llmlang.stage0.linux-x86_64.freestanding.v1";
+const CHECKED_UNIFIED_PROFILE: &str = "llmlang.stage0.linux-x86_64.checked-unified.v1";
+const PROVIDER_ROWS: [&str; 2] = ["constants", "structures"];
+const CLOSED_LOCAL_TABLES: [&str; 4] =
+    ["exports", "structure_bindings", "structure_layouts", "structure_types"];
 fn unsupported(message: impl Into<String>) -> ServerError {
     ServerError::new("UnsupportedProfile", message)
 }
@@ -30,14 +34,12 @@ fn check_edition(program: &Program) -> Result<()> {
 }
 
 fn check_local_tables(program: &Program) -> Result<()> {
-    for table in [
-        "constants",
-        "exports",
-        "structures",
-        "structure_bindings",
-        "structure_layouts",
-        "structure_types",
-    ] {
+    reject_local_tables(program, ["constants", "exports", "structures",
+        "structure_bindings", "structure_layouts", "structure_types"])
+}
+
+fn reject_local_tables<'a>(program: &Program, tables: impl IntoIterator<Item = &'a str>) -> Result<()> {
+    for table in tables {
         if !program.tables[table].is_empty() {
             return Err(unsupported(format!("Stage 0 does not support local {table}")));
         }
@@ -252,10 +254,20 @@ impl BundleInput {
     }
 }
 
-fn check_binding_selection(program: &Program, selection: Option<&BindingSelection>) -> Result<()> {
+fn check_binding_selection(
+    program: &Program, selection: Option<&BindingSelection>, checked_unified: bool,
+) -> Result<()> {
     let catalog = Server::native_catalog(program)?;
     let main = format!("{}.main", program.name);
-    if program.selection.entry_point.is_some() || !catalog.contains_key(&main) {
+    let Some(main_binding) = catalog.get(&main) else {
+        return Err(unsupported("Stage 0 executable requires an ordinary main binding"));
+    };
+    if checked_unified {
+        let (_, implementation) = main_binding.select(native::LINUX_X86_64, &program.tables["functions"])?;
+        if program.selection.entry_point.as_deref() != Some(implementation) {
+            return Err(unsupported("checked Stage 0 requires the selected ordinary main entry point"));
+        }
+    } else if program.selection.entry_point.is_some() {
         return Err(unsupported("Stage 0 executable requires an ordinary main binding"));
     }
     let Some(selection) = selection else {
@@ -280,10 +292,10 @@ fn check_binding_selection(program: &Program, selection: Option<&BindingSelectio
             .get(name)
             .ok_or_else(|| validation(format!("unknown Stage 0 selected binding {name}")))?;
         // Native output includes the entire selected catalog.
-        if binding.implementations.len() != 1
+        if !checked_unified && (binding.implementations.len() != 1
             || !binding.implementations.get(arch).is_some_and(|rows| {
                 rows.len() == 1 && rows.contains_key(os)
-            })
+            }))
         {
             return Err(unsupported(format!(
                 "Stage 0 requires one exact Linux x86-64 binding for {name}"
@@ -333,7 +345,11 @@ fn check_executable(program: &Program, selection: Option<&BindingSelection>) -> 
             ));
         }
     }
-    check_binding_selection(program, selection)?;
+    check_binding_selection(program, selection, false)?;
+    check_executable_source(program)
+}
+
+fn check_executable_source(program: &Program) -> Result<()> {
     let package = program.package();
     for row in program.tables["functions"].values() {
         let signature = package.function_signature(row).map_err(validation)?;
@@ -368,6 +384,65 @@ fn check_executable(program: &Program, selection: Option<&BindingSelection>) -> 
     Ok(())
 }
 
+fn emit_checked_unified_bundle(
+    server: &mut Server,
+    root: &Path,
+    bundle: Bundle,
+    selection: Option<&BindingSelection>,
+) -> Result<String> {
+    let (program, id) = bundle.package.load(root, true)?;
+    check_edition(&program)?;
+    reject_local_tables(&program, CLOSED_LOCAL_TABLES)?;
+    if selection.is_none() {
+        return Err(unsupported("checked Stage 0 requires an explicit binding selection"));
+    }
+    check_binding_selection(&program, selection, true)?;
+    check_executable_source(&program)?;
+
+    let mut inputs = BTreeSet::new();
+    for input in &bundle.dependencies {
+        let (dependency, provider_id) = input.load(root, true)?;
+        if provider_id == id || !inputs.insert(provider_id.clone()) {
+            return Err(validation("duplicate package in checked Stage 0 bundle"));
+        }
+        server.import_snapshot(dependency, provider_id)?;
+    }
+    let providers = server.resolve_unified_dependencies(&program)?;
+    if !providers.keys().eq(inputs.iter()) {
+        return Err(validation("checked Stage 0 bundle must contain exactly the pinned provider closure"));
+    }
+    for table in PROVIDER_ROWS {
+        for (key, claim) in &program.tables[table] {
+            if !providers.values().any(|provider| provider.tables[table].get(key) == Some(claim)) {
+                return Err(unsupported(format!(
+                    "checked Stage 0 requires local {table} row {key} to match a pinned provider"
+                )));
+            }
+        }
+    }
+
+    // Validate the root publication just as for a cold import, including
+    // recomputing its selected manifest and replaying linked Rust proofs.
+    let report = server.import_snapshot(program, id.clone())?;
+    let program = server.state.snapshots.get(&id)
+        .ok_or_else(|| validation("missing imported checked Stage 0 root"))?;
+    let main = format!("{}.main", program.name);
+    let bindings = Server::native_catalog(program)?;
+    let (_, implementation) = bindings[&main].select(native::LINUX_X86_64, &program.tables["functions"])?;
+    if report["ordinary_compiler_launcher"][implementation]["status"] != "CHECKED_LINKED_RUST" {
+        return Err(unsupported("checked Stage 0 requires an ordinary launcher with linked Rust evidence"));
+    }
+    let mut package = server.validate(program)?;
+    let output = server.native_output(program, &mut package, native::LINUX_X86_64)?;
+    output.require_stage0_executable(false)?;
+    if output.ordinary_launchers.subjects.get(implementation)
+        != Some(&report["ordinary_compiler_launcher"][implementation])
+    {
+        return Err(validation("checked Stage 0 launcher evidence does not match emitted Rust"));
+    }
+    Ok(output.source)
+}
+
 fn emit_bundle(
     server: &mut Server,
     root: &Path,
@@ -375,6 +450,12 @@ fn emit_bundle(
     unified: bool,
     selection: Option<&BindingSelection>,
 ) -> Result<String> {
+    if bundle.profile == CHECKED_UNIFIED_PROFILE {
+        if !unified {
+            return Err(unsupported("checked Stage 0 requires a unified Protobuf bundle"));
+        }
+        return emit_checked_unified_bundle(server, root, bundle, selection);
+    }
     let freestanding = match bundle.profile.as_str() {
         HOSTED_PROFILE => false,
         FREESTANDING_PROFILE => true,

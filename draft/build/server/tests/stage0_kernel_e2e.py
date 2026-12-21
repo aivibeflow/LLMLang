@@ -45,14 +45,16 @@ def reject(stage0, bundle, index, diagnostic, *args):
     assert diagnostic in rejected.stderr, rejected.stderr
 
 
-def link_kernel(work, rust, *, level=0):
+def link_kernel(work, rust, *, level=0, short_diagnostics=False):
     source = work / "stage1.rs"
     executable = work / "stage1"
     source.write_bytes(rust)
     subprocess.run([
         os.environ.get("RUSTC", "rustc"), "--edition=2021", "--target",
         "x86_64-unknown-linux-gnu", "-C", "overflow-checks=yes",
-        "-C", f"opt-level={level}", str(source), "-o", str(executable),
+        "-C", f"opt-level={level}",
+        *(["--error-format=short"] if short_diagnostics else []),
+        str(source), "-o", str(executable),
     ], check=True, timeout=60)
     return executable
 

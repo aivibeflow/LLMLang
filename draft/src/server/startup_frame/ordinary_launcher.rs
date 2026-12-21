@@ -46,7 +46,8 @@ pub(crate) fn author(
             "ordinary launcher requires its exact empty provided contract",
         ));
     }
-    launcher_receive::check(body, &parse_quote!(args), provided)?;
+    let window = bootstrap_launcher::ordinary_launch_window(body).map_err(validation)?;
+    launcher_receive::check_with_window(body, &parse_quote!(args), provided, window)?;
     let stdio = frame::IO.map(|name| changes::pinned_package_requirement(package, "stdlib", name));
     let [stdin, read, stdout, write] = stdio;
     NamedFunctionText::from_ordinary_launcher(
@@ -448,9 +449,13 @@ pub(crate) fn check_program(
             .named_text
             .ok_or_else(|| validation("missing ordinary launcher named source"))?;
         let original: Block = syn::parse_str(&named.text).map_err(validation)?;
-        bootstrap_launcher::check_ordinary_launch_source(&original).map_err(validation)?;
-        let receive =
-            launcher_receive::check(&original, &parse_quote!(args), BOOTSTRAP_LENGTH_CONTRACT)?;
+        let window = bootstrap_launcher::ordinary_launch_window(&original).map_err(validation)?;
+        if window != launch::receive_window(&row["canonical_body"]).map_err(validation)? {
+            return Err(validation("ordinary launcher receive window differs from its canonical body"));
+        }
+        let receive = launcher_receive::check_with_window(
+            &original, &parse_quote!(args), BOOTSTRAP_LENGTH_CONTRACT, window,
+        )?;
         let modes = json!(launcher_receive::command::check_modes()?);
         let links = launcher_receive::command::check_link_storage(&modes)?;
         let calls = selected_calls(package, row, bindings, target)?;

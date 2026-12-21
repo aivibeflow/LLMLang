@@ -8,6 +8,7 @@ use super::{
 use crate::obligations::ResolvedCall;
 use llmlang_spg::{
     canonical_ast::{
+        bootstrap_launcher::COMMAND_WINDOW,
         file_acquisition::FileAcquisition,
         file_transfer::{FileTransfer, Mode},
         PackageCall,
@@ -22,14 +23,20 @@ use syn::{parse_quote, Block, Ident};
 #[path = "launcher_command.rs"]
 pub(super) mod command;
 
-const BUFFER: u64 = 98_305;
-const LIMITS: [u64; 5] = [BUFFER, 16_385, 12_289, 8_193, 1_285];
+#[cfg(test)]
+const LIMITS: [u64; 5] = [COMMAND_WINDOW, 16_385, 12_289, 8_193, 1_285];
 
 const FRAME: &str = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45";
 const STDIN: &str = "stdlib.io.stdin";
 const READ: &str = "stdlib.io.read";
 
 pub(super) fn check(source: &Block, args: &Ident, provided: &str) -> Result<Value> {
+    check_with_window(source, args, provided, COMMAND_WINDOW)
+}
+
+pub(super) fn check_with_window(
+    source: &Block, args: &Ident, provided: &str, window: u64,
+) -> Result<Value> {
     let [dispatch, frame, prefix @ ..] = source.stmts.as_slice() else {
         return Err(validation(
             "command launcher requires its argument dispatch and receive prefix",
@@ -77,8 +84,9 @@ pub(super) fn check(source: &Block, args: &Ident, provided: &str) -> Result<Valu
             "command receive must follow the exact mode-zero return",
         ));
     }
-    let [large, wide, middle, small, default] = LIMITS.map(proc_macro2::Literal::u64_unsuffixed);
-    let pins = receive_loop_with_limit(prefix, BUFFER, |limit, _| {
+    let limits = [window, 16_385, 12_289, 8_193, 1_285];
+    let [large, wide, middle, small, default] = limits.map(proc_macro2::Literal::u64_unsuffixed);
+    let pins = receive_loop_with_limit(prefix, window, |limit, _| {
         parse_quote! {
             let #limit: USize = match #mode {
                 11 => #large, 9 | 10 => #wide, 7 => #middle, 6 | 8 => #small, _ => #default
@@ -99,8 +107,8 @@ pub(super) fn check(source: &Block, args: &Ident, provided: &str) -> Result<Valu
         ));
     }
     let mut certificates = Vec::new();
-    for limit in LIMITS {
-        if limit > BUFFER {
+    for limit in limits {
+        if limit > window {
             return Err(validation("command receive limit exceeds its allocation"));
         }
         certificates
@@ -112,7 +120,7 @@ pub(super) fn check(source: &Block, args: &Ident, provided: &str) -> Result<Valu
         .collect();
     let mut result = json!({
         "status": "CHECKED_CONDITIONAL",
-        "buffer_capacity": BUFFER,
+        "buffer_capacity": window,
         "frame_reference": if qualified { json!({"qualified_interface": format!("{OWNER}.run_frame")}) }
             else { json!({"archived_implementation": FRAME, "required_contract_hash": provided}) },
         "read_outcome_pin": pins[0],
@@ -288,7 +296,7 @@ fn archive_command_receive_bounds_follow_all_mode_limits() -> Result<()> {
     let body = syn::parse_str(&active).map_err(validation)?;
     let result = check(&body, &args, contract)?;
     llmlang_spg::canonical_ast::bootstrap_launcher::check_ordinary_source(&body).map_err(validation)?;
-    assert_eq!(result["buffer_capacity"], BUFFER);
+    assert_eq!(result["buffer_capacity"], COMMAND_WINDOW);
     let limits: Vec<u64> = result["limit_certificates"]
         .as_array()
         .unwrap()
@@ -297,7 +305,7 @@ fn archive_command_receive_bounds_follow_all_mode_limits() -> Result<()> {
         .collect();
     assert_eq!(limits, LIMITS);
 
-    let allocation = vec![0_u8; BUFFER as usize];
+    let allocation = vec![0_u8; COMMAND_WINDOW as usize];
     for limit in LIMITS.map(|limit| limit as usize) {
         for used in 0..limit {
             let suffix = allocation

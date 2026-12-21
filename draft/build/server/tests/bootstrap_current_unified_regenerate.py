@@ -99,7 +99,9 @@ def regenerate_compiler(server, base, guarded, work):
         save(work / "projectors-receipt.json", {"publication": publication})
         print("Published exact command projectors", publication["version_hash"], flush=True)
         publication, helper = author_helper(client)
-        save(work / "helper-receipt.json", {"publication": publication, "helper": helper})
+        helper_archive = clean_git_package(work / "helper", publication)
+        save(work / "helper-receipt.json", {"publication": publication, "row": helper,
+                                          "archive": str(helper_archive)})
         print("Published caller-owned helper", publication["version_hash"], flush=True)
         publication, main, proof = author_main(client)
         assert publication["version_hash"] == VERSION, publication["version_hash"]
