@@ -1,4 +1,4 @@
-//! Independent record-grammar oracle for the unpublished ordinary validator.
+//! Independent record-grammar oracle for the exact ordinary validator.
 //! This test models visible values and scopes. It uses neither the VIR
 //! lowerer and checker nor the ordered source dispatch table.
 

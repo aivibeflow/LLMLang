@@ -2,8 +2,7 @@
 
 #[path = "ordinary_body_comparison.rs"]
 pub(crate) mod ordinary_body_comparison;
-#[path = "provider_native_correspondence.rs"]
-mod provider_native_correspondence;
+use super::provider_native_correspondence::{self, check_provider_abi, one_item};
 
 use super::{resolve_providers, Result};
 use crate::{
@@ -24,33 +23,8 @@ use std::{
     sync::Arc,
 };
 use syn::{
-    parse_quote, visit_mut::VisitMut, Block, Expr, ExprCall, ExprTry, Ident, Item, ItemFn, Stmt,
-    Type,
+    parse_quote, visit_mut::VisitMut, Block, Expr, ExprCall, ExprTry, Ident, ItemFn, Stmt,
 };
-
-fn one_item<'a>(file: &'a syn::File, name: &Ident) -> Result<&'a ItemFn> {
-    fn collect<'a>(items: &'a [Item], name: &Ident, found: &mut Vec<&'a ItemFn>) {
-        for item in items {
-            match item {
-                Item::Fn(function) if function.sig.ident == *name => found.push(function),
-                Item::Mod(module) => {
-                    if let Some((_, members)) = &module.content {
-                        collect(members, name, found);
-                    }
-                }
-                _ => {}
-            }
-        }
-    }
-    let mut found = Vec::new();
-    collect(&file.items, name, &mut found);
-    let [item] = found.as_slice() else {
-        return Err(validation(
-            "expected exactly one selected native validator comparison item",
-        ));
-    };
-    Ok(item)
-}
 
 /// Lower the selected same-owner provider rows through the ordinary backend.
 fn lower_providers(package: &Package, providers: &[ResolvedCall; 4]) -> Result<native::Output> {
@@ -109,62 +83,6 @@ fn lower_providers(package: &Package, providers: &[ResolvedCall; 4]) -> Result<n
         ));
     }
     Ok(output)
-}
-
-/// Assert the production wrappers really expose a checked Result at each retained prototype.
-fn check_provider_abi(file: &syn::File, symbols: &[Ident; 4]) -> Result<()> {
-    let aliases: Vec<_> = file
-        .items
-        .iter()
-        .filter_map(|item| match item {
-            Item::Type(alias) if alias.ident == "I32" => Some(alias),
-            _ => None,
-        })
-        .collect();
-    let [alias] = aliases.as_slice() else {
-        return Err(validation("selected helpers require one native I32 alias"));
-    };
-    let primitive_i32: Type = parse_quote!(i32);
-    if alias.ty.to_token_stream().to_string() != primitive_i32.to_token_stream().to_string() {
-        return Err(validation(
-            "selected helpers require I32 to be exactly Rust i32",
-        ));
-    }
-    let i32_type: Type = parse_quote!(I32);
-    let shared: Type = parse_quote!(&[u8]);
-    let parameters = [
-        vec![i32_type.clone(); 2],
-        vec![shared.clone(), i32_type.clone()],
-        vec![i32_type.clone()],
-        vec![shared, i32_type],
-    ];
-    let output: syn::ReturnType = parse_quote!(-> core::result::Result<I32, LlmlangError>);
-    for (symbol, expected) in symbols.iter().zip(parameters) {
-        let item = one_item(file, symbol)?;
-        let actual = item
-            .sig
-            .inputs
-            .iter()
-            .map(|parameter| match parameter {
-                syn::FnArg::Typed(parameter) => Ok(parameter.ty.to_token_stream().to_string()),
-                _ => Err(validation("unexpected validator helper receiver")),
-            })
-            .collect::<Result<Vec<_>>>()?;
-        if item.sig.unsafety.is_some()
-            || item.sig.abi.is_some()
-            || item.sig.asyncness.is_some()
-            || !item.sig.generics.params.is_empty()
-            || item.sig.variadic.is_some()
-            || !actual
-                .into_iter()
-                .eq(expected.iter().map(|ty| ty.to_token_stream().to_string()))
-            || item.sig.output.to_token_stream().to_string() != output.to_token_stream().to_string()
-        {
-            return Err(validation(format!("selected validator helper checked ABI differs: got `{}`, expected ordered types `({}) {}`",
-                item.sig.to_token_stream(), expected.iter().map(|ty| ty.to_token_stream().to_string()).collect::<Vec<_>>().join(", "), output.to_token_stream())));
-        }
-    }
-    Ok(())
 }
 
 /// Translate the stored source independently, retaining its original names and control flow.

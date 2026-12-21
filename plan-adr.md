@@ -3994,7 +3994,7 @@ index of the local array, as required by the VIR. The selected arrays
 are local bindings and all three index operands are local reads.
 The archival comparison retains its original emission.
 
-The normal MCP refusal now binds candidate item digest
+The proof-only replay at `be9e343d` bound candidate item digest
 `d6d4d97fb3b4f29d27ef7d82c3ef35746b5773d0ddf5cf92c12edd086d5b4bb8`
 and correspondence digest
 `e7ad05bacf014a77ac1f2f271fc9ef9bf146699db9646c96c17a51c75f18c4b3`
@@ -4008,15 +4008,49 @@ provider bodies from the generated Rust file. Controls change the
 borrow role, entry slice, provider pin, propagation, short circuit,
 loop, store order or exit result.
 
-The first remaining verification gate is to bind `verify_revision`
-and the build to the actual linked Rust output for this named row.
-That check needs the validator body, the four provider bodies and
-the resolved call closure from ordinary `native::lower`. Only the
-comparison binding currently reaches linked lowering for this body.
-The ordinary `unified_record_proto_json` codec still refuses borrowed
-direct calls for this validator. Admission must bind the output check
-to the named record and its exact owner, target, provider closure and
-recomputed identities through commit and restore. U128 remains open.
+The [ordinary linked-output check](draft/src/server/frame_validator/ordinary_output.rs)
+runs after native assembly of the exact named Linux row. It checks
+the validator and four provider items in the complete Rust input,
+including their root-module bindings, the shared entry ABI, the selected
+export, the checked result type and the resolved validator and provider
+edges. The receipt binds the raw Rust SHA-256, checked item, provider
+evidence and canonical named-record digest. The compiler checks the input
+bytes against the receipt before writing its Rust source.
+
+The authoring operation stages the exact named Protobuf row on the
+normal cloned workspace and resolves the selected Linux closure before
+persisting the edit. An edit without selected linked output fails within
+that clone. `verify_workspace` and `commit_workspace` replay the ordinary
+output check. Import checks the reconstructed publication and its linked
+output before activating it. Build checks the actual emitted input again.
+The record codec accepts only the exact named validator in this profile.
+Owner validation, source replay, provider selection, the existing
+verification report and the publication closure still gate admission.
+
+The ordinary MCP test committed VersionHash
+`fe489d9e624bb5c095dab9a6be26e2a88f0d6483ed27d86a71d387ab7950d06f`.
+Verification, commit, fresh File and SQLite imports and both build
+levels reproduced linked receipt
+`df67b3cdfc1582ef709135ef38153f7d7fc80e9a6a8f0ec26646b20a1ceb776b`
+over generated Rust SHA-256
+`9d28fa8f2ea9426e162feb2d525ef300c1661a1d6db5f77155dfe22552368bd0`.
+The test recomputed the named Protobuf digest from the committed dump
+and compared the restored full row, including source identifiers and
+implementation identity. Each catalog called the real package export
+for seven accepted and eleven rejected frames at O0 and O3 on Rust 1.85.1.
+That replay observes the compiled artifact on those inputs. The
+correspondence check is scoped to the Rust translation unit and the
+established source and provider semantics.
+
+The negative edits cover a missing provider, a stale reader pin, a
+changed ordinal guard, the two portable proposals, and an unselected
+validator. Failed edits preserve the workspace revision and raw tables.
+The native controls reject changed provider and validator items, a
+wrong selected export, and compiler bytes changed after checking.
+Both cold catalogs reject a corrupt validator block and preserve the
+pre-import catalog. U128 still requires the ordinary `run_frame`
+binding and its exact caller and renderer integration. The validator
+publication does not rebind the archived callers.
 
 The portable re-pinned body `5fea4848…` still returns the whole-body
 verification refusal. The named Linux candidate has ImplHash
@@ -4055,8 +4089,8 @@ assembly subject. The earlier blocked receipt
 `9d3b9e60bf5ea0201065c537b85f38a2c499c95f28032e086b7a38bf3bca7a07`
 records the legacy converter boundary.
 
-Cold File and SQLite restored the exact 26-row owner `2abdc811…` and
-agreed on all five proposals. The entry-composition digest was
+In the earlier refusal replay, cold File and SQLite restored the exact
+26-row owner `2abdc811…` and agreed on all five proposals. The entry-composition digest was
 `daec0964a0aedd5d8b5898504bc0832cf4d49fc766ebc8220114bf3619a627d2`
 and its law source digest was
 `f8c413c0d0bd861c1b7a67af543296236e29f70b79b91845100af717633a4474`.
@@ -4071,8 +4105,9 @@ and source-check digest
 The checked portable source still
 returns the whole-body refusal. The Linux named proposal includes the
 checked source correspondence, source results and Rust candidate
-item. Publication requires checked ordinary package linkage and
-named publication evidence. The separate record codec still refuses.
+item. At that revision it still required checked ordinary package
+linkage and named publication evidence, and the separate record codec
+refused the proposal.
 The stale signed reader pin, changed ordinal guard and portable submission of the
 Linux candidate also refused. Each attempt preserved the workspace
 revision and raw tables. Subsequent verification and commit selected

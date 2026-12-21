@@ -971,6 +971,7 @@ impl Server {
         obligations::replace(&mut candidate, rows);
         program.tables = candidate.tables;
         self.validate(program)?;
+        self.check_ordinary_validator_output(program)?;
         Ok(())
     }
 
@@ -1699,6 +1700,30 @@ impl Server {
             }
         }
         Ok(())
+    }
+
+    /// Replay the validator's check on the ordinary selected Linux graph.
+    fn check_ordinary_validator_output(&self, program: &Program) -> Result<BTreeMap<String, Value>> {
+        let mut implementations = program.tables["functions"].iter()
+            .filter(|(_, row)| frame_validator::ordinary_covers(row))
+            .map(|(id, _)| id).peekable();
+        if implementations.peek().is_none() {
+            return Ok(BTreeMap::new());
+        }
+        let target = native::LINUX_X86_64;
+        let members = publication::target_members(self, program, target, false)?;
+        let dependencies = self.selected_providers(&members)?;
+        let mut package = self.combine_selected(program, &dependencies)?;
+        let (output, _) = self.native_output_selected(
+            program, &mut package, target, false, RuntimeProfile::Auto, None,
+            Some((&dependencies, members)), None, #[cfg(test)] None,
+        )?;
+        for implementation in implementations {
+            if !output.ordinary_validator.subjects.contains_key(implementation) {
+                return Err(validation("ordinary validator requires checked output in the selected Linux closure"));
+            }
+        }
+        Ok(output.ordinary_validator.subjects)
     }
 
     fn selected_providers(&self, members: &publication::ClosureMembers) -> Result<BTreeMap<String, &Program>> {
@@ -3686,6 +3711,13 @@ impl Server {
         };
         if report["ok"] == true {
             self.check_layout_size_output(program, &package)?;
+            let checked = self.check_ordinary_validator_output(program)?;
+            if !checked.is_empty() {
+                if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
+                    ids.retain(|id| !id.as_str().is_some_and(|id| checked.contains_key(id)));
+                }
+                report["report"]["ordinary_frame_validator"] = json!(checked);
+            }
         }
         // Replay the conditional obligation and require the checked associated output for publication.
         let mut local = None;
@@ -3899,6 +3931,11 @@ impl Server {
         if verification.response["report"]["ok"] == true {
             let report = &verification.response["report"]["report"];
             for (implementation, row) in &program.tables["functions"] {
+                if frame_validator::ordinary_covers(row)
+                    && report["ordinary_frame_validator"][implementation]["status"] != "CHECKED_LINKED_RUST"
+                {
+                    return Err(validation("ordinary validator publication requires replayed linked Rust evidence"));
+                }
                 if dependent_syscall::scoped_requirement(&row["canonical_body"])?.is_some()
                     && report["ordinary_transfers"][implementation]["status"] != "CONDITIONAL"
                 {
@@ -3981,6 +4018,9 @@ impl Server {
         let mut response = json!({"version": published.selection.binding_version, "package_path": path,
             "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
         published.describe_publication(&mut response)?;
+        if let Some(checked) = report["report"].get("ordinary_frame_validator") {
+            response["ordinary_frame_validator"] = checked.clone();
+        }
         for field in ["changed_package_pins", "dependency_upgrade"] {
             if let Some(value) = verification.get(field) {
                 response[field] = value.clone();
@@ -4144,6 +4184,7 @@ impl Server {
         })?;
         self.check_file_resource_output(&program, &package)?;
         self.check_layout_size_output(&program, &package)?;
+        let ordinary_validator = self.check_ordinary_validator_output(&program)?;
         if program.unified {
             let previous = self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str());
             if let Some(gate) = dependency_upgrade::check(self, &program, previous)? {
@@ -4171,6 +4212,9 @@ impl Server {
         let mut response = json!({"version": version, "versions": versions,
             "verification_status": "unchecked"});
         published.describe_publication(&mut response)?;
+        if !ordinary_validator.is_empty() {
+            response["ordinary_frame_validator"] = json!(ordinary_validator);
+        }
         Ok(response)
     }
 
@@ -4437,6 +4481,9 @@ impl Server {
         if let Some(inputs) = build_inputs {
             response["build_inputs"] = inputs;
             response["resolved_dependencies"] = receipt;
+        }
+        if !output.ordinary_validator.subjects.is_empty() {
+            response["ordinary_frame_validator"] = json!(output.ordinary_validator.subjects);
         }
         if !output.imports.is_empty() {
             response["native_imports"] = json!(output.imports);

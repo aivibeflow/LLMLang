@@ -2,47 +2,90 @@
 
 use super::{ordinary_call_inventory, ordinary_rust, ordinary_vir_preflight, resolve_providers};
 use crate::{
-    callable_source::validator_native_comparison::ordinary_candidate, hash, native, unified_source,
-    validation, Package, Result,
+    callable_source::validator_native_comparison::ordinary_candidate, hash, native,
+    obligations::ResolvedCall, unified_source, validation, Package, Result,
 };
 use llmlang_spg::{
-    canonical_ast::{frame_validator::{dispatch, ORDINARY_BODY_HASH}, verification_ir},
+    canonical_ast::{
+        frame_validator::{dispatch, ORDINARY_BODY_HASH},
+        verification_ir,
+    },
     named_function_text::ordinary_validator::{encode_candidate, CandidateScope, OWNER, TARGET},
     semantic_identity::SemanticFunction,
 };
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
+#[cfg(test)]
 pub(super) const PROOF_GAP: &str =
     "the frame validator requires checked ordinary package linkage and named publication evidence";
 
-/// Check the exact ordinary validator source before the scalar verifier.
-/// The checked candidate item is scoped to its body and remains outside package admission.
-pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
-    if row["body_hash"] != ORDINARY_BODY_HASH {
-        return Ok(());
+pub(super) struct CheckedSource {
+    pub body: llmlang_spg::canonical_ast::ScalarBody,
+    pub providers: [ResolvedCall; 4],
+    pub projection: Value,
+}
+
+pub(super) fn covers(row: &Value) -> bool {
+    row["body_hash"] == ORDINARY_BODY_HASH
+}
+
+pub(super) struct NamedSubject {
+    pub function: SemanticFunction,
+    pub providers: [ResolvedCall; 4],
+    sites: [llmlang_spg::canonical_ast::DirectCall; 5],
+}
+
+/// Reopen exact identities for call selection. Whole-body evidence is checked
+/// against the linked native output.
+pub(super) fn reopen(package: &Package, row: &Value) -> Result<NamedSubject> {
+    if !covers(row) {
+        return Err(validation(
+            "ordinary validator check requires the exact body",
+        ));
     }
-    let implementation = row["impl_hash"].as_str()
+    let implementation = row["impl_hash"]
+        .as_str()
         .ok_or_else(|| validation("missing ordinary validator implementation identity"))?;
     let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
-    let named = function.named_text.as_ref()
-        .ok_or_else(|| validation("ordinary validator verification requires the named body"))?;
-    let target = llmlang_spg::target_scope(row).map_err(validation)?;
+    if function.named_text.is_none() || (function.arch.as_str(), function.os.as_str()) != TARGET {
+        return Err(validation(
+            "ordinary validator requires the exact named Linux body",
+        ));
+    }
+    package.function_signature(row).map_err(validation)?;
+    let sites = ordinary_call_inventory::reopened_calls(&row["canonical_body"])?;
+    let providers = resolve_providers(package, &function.provided_contract_hash, &sites)?;
+    Ok(NamedSubject {
+        function,
+        providers,
+        sites,
+    })
+}
+
+pub(super) fn check(package: &Package, row: &Value) -> Result<CheckedSource> {
+    let NamedSubject {
+        function,
+        providers,
+        sites,
+    } = reopen(package, row)?;
+    let implementation = &function.impl_hash;
+    let named = function
+        .named_text
+        .as_ref()
+        .expect("reopened named validator");
+    let target = TARGET;
     let signature = package.function_signature(row).map_err(validation)?;
     let body = unified_source::decode_row(package, row)?;
-    let vir = verification_ir::frame_validator::project(&body, &signature, target)
-        .map_err(validation)?;
-    let sites = ordinary_call_inventory::reopened_calls(&row["canonical_body"])?;
-    let providers = resolve_providers(
-        package,
-        row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing validator contract"))?,
-        &sites,
-    )?;
+    let vir =
+        verification_ir::frame_validator::project(&body, &signature, target).map_err(validation)?;
     let expected = sites.iter().zip(ordinary_call_inventory::CALL_PATHS);
-    if target != TARGET || !vir.calls().eq(expected) {
-        return Err(validation("ordinary validator VIR changed the selected call sites or target"));
+    if !vir.calls().eq(expected) {
+        return Err(validation(
+            "ordinary validator VIR changed the selected call sites or target",
+        ));
     }
-    let (replayed, _) = encode_candidate(
+    let (replayed, wire) = encode_candidate(
         CandidateScope { owner: OWNER, manifest: &package.manifest, target },
         &function.function_signature_hash,
         &named.text,
@@ -108,47 +151,55 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
         *counts.entry(kind).or_insert(0) += 1;
     }
     let vir = serde_json::to_value(&vir)?;
-    Err(validation(PROOF_GAP).with_verification(json!({
-        "projection": {
-            "status": "PROJECTED",
-            "schema_version": vir["schema_version"],
-            "digest": identity,
-            "entry": vir["entry"][0],
-            "entry_narrowing": vir["entry_narrowing"],
-            "loops": [&vir["state"]["record"], &vir["state"]["clearing"]],
-            "dispatch": vir["dispatch"],
-            "bounded_state": vir["bounded_state"],
-            "obligation_sites": counts,
-            "correspondence": {
-                "status": "CHECKED_ORDERED_CORRESPONDENCE",
-                "digest": correspondence_identity,
-                "checked": correspondence,
-                "entry_and_record_geometry": "CHECKED",
-            },
-            "dispatch_transition": {
-                "status": "CHECKED_CONDITIONAL_TRANSITIONS",
-                "digest": transition_identity,
-                "law_source_digest": transition_laws,
-                "checked": transitions,
-            },
-            "entry_composition": {
-                "status": "CHECKED_ENTRY_COMPOSITION",
-                "digest": entry_identity,
-                "law_source_digest": entry_laws,
-                "checked": entry_composition,
-            },
-            "rust_emission": {
-                "status": "CHECKED_CANDIDATE_ITEM",
-                "digest": rust_identity,
-                "item_digest": rust.item_digest,
-                "checked": rust.checked,
-            },
-            "source_verification": {
-                "status": "CHECKED_SOURCE",
-                "digest": source_identity,
-                "deductions": source,
-                "remaining": "checked ordinary package linkage and named-record admission",
-            },
-        },
-    })))
+    Ok(CheckedSource {
+        body: body.body,
+        providers,
+        projection: json!({
+                "status": "PROJECTED",
+                "canonical_record_digest": ordinary_vir_preflight::record_digest(&wire)?,
+                "schema_version": vir["schema_version"],
+                "digest": identity,
+                "entry": vir["entry"][0],
+                "entry_narrowing": vir["entry_narrowing"],
+                "loops": [&vir["state"]["record"], &vir["state"]["clearing"]],
+                "dispatch": vir["dispatch"],
+                "bounded_state": vir["bounded_state"],
+                "obligation_sites": counts,
+                "correspondence": {
+                    "status": "CHECKED_ORDERED_CORRESPONDENCE",
+                    "digest": correspondence_identity,
+                    "checked": correspondence,
+                    "entry_and_record_geometry": "CHECKED",
+                },
+                "dispatch_transition": {
+                    "status": "CHECKED_CONDITIONAL_TRANSITIONS",
+                    "digest": transition_identity,
+                    "law_source_digest": transition_laws,
+                    "checked": transitions,
+                },
+                "entry_composition": {
+                    "status": "CHECKED_ENTRY_COMPOSITION",
+                    "digest": entry_identity,
+                    "law_source_digest": entry_laws,
+                    "checked": entry_composition,
+                },
+                "rust_emission": {
+                    "status": "CHECKED_CANDIDATE_ITEM",
+                    "digest": rust_identity,
+                    "item_digest": rust.item_digest,
+                    "checked": rust.checked,
+                },
+                "source_verification": {
+                    "status": "CHECKED_SOURCE",
+                    "digest": source_identity,
+                    "deductions": source,
+                    "remaining": "checked ordinary package linkage and named-record admission",
+                },
+        }),
+    })
+}
+
+#[cfg(test)]
+pub(super) fn source_only_refusal(checked: CheckedSource) -> crate::ServerError {
+    validation(PROOF_GAP).with_verification(json!({"projection": checked.projection}))
 }

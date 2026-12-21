@@ -282,7 +282,8 @@ pub(super) fn check(
     check_item_controls(item, &envelope.body, &symbols)?;
     check_calls_with_propagation(item, &symbols, [true; 5])?;
     let provider_query =
-        provider_native_correspondence::check(&output.source, &symbols, package, providers)?;
+        provider_native_correspondence::check(&linked, &output.source, &symbols, package, providers)?;
+    provider_native_correspondence::reject_mutations(&linked, &symbols)?;
     let rust_input = hash(&output.source)?;
     let assembly = hash(&(
         "llmlang-ordinary-validator-scoped-assembly/v2",

@@ -1,13 +1,14 @@
-//! Report the exact ordinary validator's typed length and capacity prefix on an authoring refusal.
+//! Replay the named validator on an isolated candidate package.
 
-use super::{ordinary_call_inventory, require_whole_body_verification, resolve_providers};
-use crate::{hash, invalid, validation, Package, Result};
+use super::{ordinary_call_inventory, resolve_providers};
+use crate::{hash, validation, Package, Result};
+#[cfg(test)]
+use {super::require_whole_body_verification, crate::invalid};
 use llmlang_spg::{
     canonical_ast::{
-        frame_validator::{vir_prefix, SIGNATURE},
         validator_calls_source::ResolvedCall as SourceCall,
-        AstEnvelope, BodyType, DirectCall, DirectCallSignature, Expression, ScalarCallSignature,
-        ScalarType, Statement, BOOTSTRAP_LENGTH_CONTRACT,
+        BodyType, DirectCall, DirectCallSignature, ScalarCallSignature,
+        ScalarType, BOOTSTRAP_LENGTH_CONTRACT,
     },
     named_function_text::ordinary_validator::{
         decode_candidate, encode_candidate, CandidateScope, OWNER, TARGET,
@@ -15,7 +16,10 @@ use llmlang_spg::{
     FunctionSignature,
 };
 use serde_json::{json, Value};
+#[cfg(test)]
+use llmlang_spg::canonical_ast::{frame_validator::{vir_prefix, SIGNATURE}, AstEnvelope, Expression, Statement};
 
+#[cfg(test)]
 pub(crate) fn require_source_verification(
     owner: &str,
     package: &Package,
@@ -35,6 +39,31 @@ pub(crate) fn require_source_verification(
     require_whole_body_verification(package, signature, source, provided, target)
 }
 
+/// Replay the named record on the workspace's isolated package before staging it.
+pub(crate) fn author(
+    owner: &str,
+    package: &Package,
+    signature: &FunctionSignature,
+    source: &str,
+    provided: &str,
+    target: (&str, &str),
+) -> Result<Option<llmlang_spg::semantic_identity::SemanticFunction>> {
+    if owner != OWNER || target != TARGET || provided != BOOTSTRAP_LENGTH_CONTRACT {
+        return Ok(None);
+    }
+    let scope = CandidateScope { owner, manifest: &package.manifest, target };
+    let providers = resolve_providers(package, provided, &ordinary_call_inventory::expected_sites())?;
+    let reference = |reference: &_| resolve(package, &providers, reference);
+    let signature_hash = package.clone().stage_function_signature(&signature.typed).map_err(validation)?;
+    let (function, wire) = encode_candidate(scope, &signature_hash, source, reference).map_err(validation)?;
+    let reopened = decode_candidate(scope, &wire, reference).map_err(validation)?;
+    if function.to_row().map_err(validation)? != reopened.to_row().map_err(validation)? {
+        return Err(validation("ordinary validator changed during named-record replay"));
+    }
+    Ok(Some(reopened))
+}
+
+#[cfg(test)]
 fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Result<Value> {
     let scope = CandidateScope {
         owner: OWNER,
@@ -160,20 +189,15 @@ fn project(package: &Package, signature: &FunctionSignature, source: &str) -> Re
 }
 
 /// Probe the ordinary projection and record codec in an isolated fixture.
+#[cfg(test)]
 fn whole_body_boundary(
     fixture: &Package,
     function: &llmlang_spg::semantic_identity::SemanticFunction,
 ) -> Result<Value> {
     let row = function.to_row().map_err(validation)?;
-    let (projection, proof) = match crate::unified_source::reference_ir(fixture, &row) {
-        Err(error) => (
-            error.verification.as_deref()
-                .and_then(|details| details.get("projection")).cloned()
-                .unwrap_or_else(|| json!({"status": "REFUSED"})),
-            json!({"status": "REFUSED", "code": error.code, "message": error.message}),
-        ),
-        Ok(_) => (json!({"status": "PROJECTED"}), json!({"status": "REQUIRED"})),
-    };
+    let error = super::ordinary_vir::source_only_refusal(super::ordinary_vir::check(fixture, &row)?);
+    let projection = error.verification.as_deref().expect("checked source diagnostic")["projection"].clone();
+    let proof = json!({"status": "REFUSED", "code": error.code, "message": error.message});
     let storage = match llmlang_spg::unified_record_proto_json(
         &fixture.manifest, "functions", &function.impl_hash, &row,
     ) {
@@ -189,6 +213,7 @@ pub(in crate::frame_validator) fn record_digest(wire: &[u8]) -> Result<String> {
 }
 
 /// Retain the order and role of each checked call occurrence.
+#[cfg(test)]
 pub(in crate::frame_validator) fn call_site_diagnostics(sites: &[DirectCall; 5]) -> [Value; 5] {
     let roles = [
         "capacity_minimum",
@@ -238,10 +263,10 @@ pub(in crate::frame_validator) fn check_controls(
     };
     let refusal = |package, owner, source, provided, target| {
         require_source_verification(owner, package, signature, source, provided, target)
-            .expect_err("the ordinary validator still requires whole-body verification")
+            .expect_err("the source-only diagnostic must report its linkage boundary")
     };
     let mut candidate = package.clone();
-    let error = crate::changes::put_unified_function(
+    let staged = crate::changes::put_unified_function(
         OWNER,
         &mut candidate,
         signature,
@@ -250,12 +275,14 @@ pub(in crate::frame_validator) fn check_controls(
         BOOTSTRAP_LENGTH_CONTRACT,
         TARGET,
     )
-    .expect_err("ordinary authoring must refuse the incomplete validator");
-    assert_eq!(candidate.tables, package.tables);
+    .expect("the isolated edit stages the exact named validator");
+    let error = refusal(package, OWNER, source, BOOTSTRAP_LENGTH_CONTRACT, TARGET);
     assert_eq!(error.code, "InvalidArguments");
     let diagnostic = error.verification.expect("exact typed prefix")["frame_validator"].clone();
     assert_eq!(diagnostic["status"], "REQUIRES_WHOLE_BODY_VERIFICATION");
     assert_eq!(diagnostic["body_hash"], ORDINARY_BODY_HASH);
+    assert_eq!(diagnostic["implementation_hash"], staged);
+    assert!(candidate.tables["functions"][&staged]["named_text"].is_object());
     assert_eq!(diagnostic["vir_prefix"]["status"], "STRUCTURAL_PROJECTION");
     assert_eq!(diagnostic["vir_prefix"]["extent"]["argument"], 0);
     assert_eq!(diagnostic["vir_prefix"]["extent"]["reject_above"], i32::MAX);

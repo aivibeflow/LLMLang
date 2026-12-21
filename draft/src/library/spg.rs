@@ -887,7 +887,15 @@ fn check_semantic_record(
                 } else {
                     false
                 };
+                let ordinary_validator = function.named_text.as_ref()
+                    .is_some_and(crate::named_function_text::ordinary_validator::recognizes);
+                if ordinary_validator {
+                    crate::named_function_text::ordinary_validator::check_manifest(manifest)?;
+                    resolve_function_signature(manifest, &function.function_signature_hash,
+                        canonical_ast::frame_validator::SIGNATURE)?;
+                }
                 if !prefix_rewrite && !bootstrap_emitter && !launch_arguments && !frame_layout
+                    && !ordinary_validator
                     && canonical_ast::direct_call::comparison_only(&function.canonical_body)
                     && !serde_json::from_value::<canonical_ast::AstEnvelope>(function.canonical_body.clone())
                         .is_ok_and(|ast| canonical_ast::GuardedByteRange::check(&ast.body).is_some()

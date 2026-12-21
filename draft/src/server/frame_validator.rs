@@ -4,11 +4,25 @@ mod memory;
 mod numeric;
 mod ordinary_call_inventory;
 mod ordinary_rust;
+pub(super) mod ordinary_output;
+mod provider_native_correspondence;
 mod ordinary_vir;
 mod ordinary_vir_preflight;
 
-pub(super) use ordinary_vir::require_checked as require_ordinary_vir_proof;
+pub(super) fn ordinary_covers(row: &serde_json::Value) -> bool {
+    ordinary_vir::covers(row)
+}
 
+pub(super) fn ordinary_reference_ir(package: &Package, row: &Value) -> Result<serde_json::Value> {
+    let selected = ordinary_vir::reopen(package, row)?;
+    Ok(serde_json::json!(selected.providers.iter().map(|call| serde_json::json!({
+        "callee_impl_hash": call.callee_impl_hash,
+        "required_contract_hash": call.required_contract_hash,
+    })).collect::<Vec<_>>()))
+}
+
+pub(super) use ordinary_vir_preflight::author as author_ordinary;
+#[cfg(test)]
 pub(super) use ordinary_vir_preflight::require_source_verification;
 #[cfg(test)]
 pub(crate) mod active_native_comparison;

@@ -9,7 +9,7 @@ use super::{
 };
 use crate::{
     frame_validator::{self, ordinary_call_inventory::reopened_calls, ordinary_vir_preflight},
-    hash, native, unified_source, validation, Package, Result,
+    hash, native, validation, Package, Result,
 };
 use llmlang_spg::{
     canonical_ast::frame_validator::ORDINARY_BODY_HASH,
@@ -18,7 +18,7 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
-const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v12";
+const DOMAIN: &str = "llmlang-ordinary-validator-comparison-receipt/v13";
 
 pub(super) struct CheckedStage(Value);
 
@@ -57,14 +57,9 @@ pub(super) fn check_staged(
 
     // Replay source verification and bind its result to the named record.
     // Native correspondence and production admission remain separate checks.
-    let projection = match unified_source::reference_ir(&fixture, &row) {
-        Ok(_) => {
-            return Err(validation(
-                "ordinary validator proof projection changed and requires fresh policy review",
-            ))
-        }
-        Err(error) => error,
-    };
+    let projection = frame_validator::ordinary_vir::source_only_refusal(
+        frame_validator::ordinary_vir::check(&fixture, &row)?,
+    );
     if projection.code != "ValidationFailed" || projection.message != frame_validator::ordinary_vir::PROOF_GAP {
         return Err(validation(format!(
             "unexpected ordinary validator proof projection outcome: {}",
@@ -175,7 +170,7 @@ pub(super) fn check_staged(
             "code": projection.code,
             "message": projection.message,
         })
-        || authoring_subject["whole_body_boundary"]["storage"]["status"] != "REFUSED"
+        || authoring_subject["whole_body_boundary"]["storage"]["status"] != "ENCODED"
         || authoring_subject["vir_prefix"]["status"] != "STRUCTURAL_PROJECTION"
         || authoring_subject["vir_prefix"]["schema_version"] != 5
     {
@@ -197,7 +192,7 @@ pub(super) fn check_staged(
         "canonical_record": hash(&staged.bytes())?,
         "diagnostic_record": diagnostic_record,
         "checked_extent_obligation": extent_query,
-        "production_policy": {
+        "comparison_policy": {
             "authoring": authoring.message,
             "proof_status": "MISSING_ORDINARY_LINKAGE_AND_PUBLICATION_EVIDENCE",
             "verification_ir": vir["digest"],
@@ -221,7 +216,7 @@ fn attach(stage: &Value, control: &CheckedControl, native: &CheckedAssembly) -> 
         || stage["body"] != control.body
         || stage["body"] != native.body
         || stage["named_source"] != native.named_source
-        || stage["production_policy"]["rust_item"] != native.rust_item
+        || stage["comparison_policy"]["rust_item"] != native.rust_item
     {
         return Err(validation(
             "ordinary validator staging, control and native subjects differ",
@@ -285,18 +280,18 @@ pub(super) fn check(
         ("/stage/canonical_record", "another stored row"),
         ("/stage/diagnostic_record", "another diagnostic wire record"),
         ("/stage/checked_extent_obligation", "another typed extent obligation"),
-        ("/stage/production_policy/proof_status", "VERIFIED"),
-        ("/stage/production_policy/verification_ir", "stale VIR digest"),
-        ("/stage/production_policy/ordered_correspondence", "stale correspondence digest"),
-        ("/stage/production_policy/dispatch_transition", "stale dispatch transition digest"),
-        ("/stage/production_policy/entry_composition", "stale entry composition digest"),
-        ("/stage/production_policy/source_vcs", "stale source verification digest"),
+        ("/stage/comparison_policy/proof_status", "VERIFIED"),
+        ("/stage/comparison_policy/verification_ir", "stale VIR digest"),
+        ("/stage/comparison_policy/ordered_correspondence", "stale correspondence digest"),
+        ("/stage/comparison_policy/dispatch_transition", "stale dispatch transition digest"),
+        ("/stage/comparison_policy/entry_composition", "stale entry composition digest"),
+        ("/stage/comparison_policy/source_vcs", "stale source verification digest"),
         (
             "/conditional_source/layout_normal_return_query",
             "stale layout proof",
         ),
-        ("/stage/production_policy/rust_candidate_correspondence", "stale Rust candidate digest"),
-        ("/stage/production_policy/rust_item", "stale checked Rust item"),
+        ("/stage/comparison_policy/rust_candidate_correspondence", "stale Rust candidate digest"),
+        ("/stage/comparison_policy/rust_item", "stale checked Rust item"),
         ("/native_assembly/checked_rust_item", "stale linked Rust item"),
         ("/native_assembly/rust_input", "changed Rust output"),
         (
@@ -313,7 +308,7 @@ pub(super) fn check(
         assert!(replay(&wire, &current).is_err());
     }
     println!(
-        "Blocked ordinary validator verification receipt {}",
+        "Scoped ordinary validator comparison receipt {}",
         receipt["subject_digest"]
     );
     Ok(())

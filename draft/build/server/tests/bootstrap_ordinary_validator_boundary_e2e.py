@@ -1,27 +1,28 @@
-"""Check the exact validator refusal against an ordinary cold MCP catalog."""
+"""Publish and cold-restore the exact named validator through ordinary MCP."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 from pathlib import Path
+import shutil
+import struct
 from tempfile import TemporaryDirectory
 
 from bootstrap_first_block_validator_leaves_e2e import (
-    COMPONENT, EMPTY_CONTRACT, OWNER, PROVIDERS, STDLIB, TARGET, VALIDATOR,
-    VALIDATOR_BODY_HASH, VALIDATOR_SOURCE, archive_files, archived_body, build, restore,
+    COMPONENT, DEPENDENCIES, EMPTY_CONTRACT, OWNER, PLAIN, PROVIDERS, STDLIB, TARGET,
+    VALIDATOR, VALIDATOR_SOURCE, archive_files, archived_body, restore,
 )
+from bootstrap_spg_framing_e2e import MAGIC, independent_decoder
 from unified_cycle_e2e import publish, verify
-from unified_duplicates_e2e import session
+from unified_duplicates_e2e import create, session
 from unified_first_block_e2e import open_workspace, package_tables
 from unified_size_spelling_e2e import apply, digest, public_function
+from unified_stdlib_vector_e2e import run_native_witness
 
 ORDINARY_BODY = "8ebbc4d8c335ad8faf328f61436dca7c9d82c61b9781c724b5cee4140f768e65"
+IMPLEMENTATION = "5534422dc4fc447b61e081b87a6bd5ca230683d5b72977663e695602c36a616a"
 RECORD = "e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f"
-PROOF_GAP = {
-    "status": "REFUSED",
-    "code": "ValidationFailed",
-    "message": "the frame validator requires checked ordinary package linkage and named publication evidence",
-}
 
 
 def candidates():
@@ -61,195 +62,186 @@ def candidates():
     return signature, portable, ordinary
 
 
-def check_body(client, workspace, name, signature, source, target, tables):
-    before = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
-    operations = public_function(OWNER, "validator", signature, source)
-    function, interface, binding = operations
-    function.update(target, provided_contract=EMPTY_CONTRACT)
-    interface["public_contract"] = EMPTY_CONTRACT
-    binding.update(target)
-    error = apply(client, workspace, name, operations, succeeds=False)
+def operations(signature, source, target):
+    changes = public_function(OWNER, "validator", signature, source)
+    changes[0].update(target, provided_contract=EMPTY_CONTRACT)
+    changes[1]["public_contract"] = EMPTY_CONTRACT
+    changes[2].update(target)
+    return changes
+
+
+def refuse_edit(client, workspace, name, changes, reason=None):
     address = {"workspace_id": workspace["workspace_id"]}
+    before = client.call("inspect_workspace", address)
+    raw = client.call("inspect_spg", {**address, "mode": "raw"})["tables"]
+    error = apply(client, workspace, name, changes, succeeds=False)
+    if reason:
+        assert reason in error["message"], error
     assert client.call("inspect_workspace", address) == before
-    assert client.call("inspect_spg", {**address, "mode": "raw"})["tables"] == tables
+    assert client.call("inspect_spg", {**address, "mode": "raw"})["tables"] == raw
     return error
 
 
-def exercise(client, catalog, receipt, owner):
-    assert client.call("inspect_spg", {})["packages"] == []
-    restore(client, catalog, receipt, owner=owner)
-    published = package_tables(client, OWNER)
-    assert len(published["functions"]) == 26
-    assert all(active in published["functions"] for _, active in PROVIDERS.values())
+def named_row(tables):
+    row = tables["functions"][IMPLEMENTATION]
+    assert row["bodyHash"] == ORDINARY_BODY
+    assert row["implHash"] == digest("llmlang-implementation/v2", {
+        "function_signature_hash": row["functionSignatureHash"], "body_hash": ORDINARY_BODY,
+        "provided_contract_hash": EMPTY_CONTRACT, **TARGET,
+    })
+    text = row["canonicalBody"]
+    assert isinstance(text, str), row
+    for name in ("input", "callee_arity", "minimum", "maximum", "signed_ordinal", "block_start", "kinds"):
+        assert name in text, name
+    return row
 
+
+def checked_subject(receipts):
+    assert set(receipts) == {IMPLEMENTATION}, receipts
+    receipt = receipts[IMPLEMENTATION]
+    assert receipt["status"] == "CHECKED_LINKED_RUST", receipt
+    subject = receipt["subject"]
+    assert subject["implementation_hash"] == IMPLEMENTATION and subject["body_hash"] == ORDINARY_BODY
+    assert subject["target"] == TARGET and subject["named_record_digest"] == RECORD
+    assert subject["provided_contract_hash"] == EMPTY_CONTRACT
+    assert subject["selected_exports"] == [f"{OWNER}.validator"]
+    assert all(len(subject[key]) == 64 and int(subject[key], 16) for key in (
+        "provider_rust", "rust_sha256", "validator_item", "source_correspondence",
+    ))
+    cap, layout, stride, reader = (PROVIDERS[name][1] for name in ("capacity", "layout", "stride", "signed_read"))
+    edges = {caller: {call["callee_impl_hash"] for call in calls} for caller, calls in subject["resolved_calls"]}
+    assert edges == {IMPLEMENTATION: {cap, layout, stride, reader},
+                     cap: set(), layout: {stride, reader}, stride: set(), reader: set()}
+    return receipt
+
+
+def author(client, catalog, receipt, owner):
     signature, portable, ordinary = candidates()
-    workspace = open_workspace(client, OWNER)
-    tables = client.call("inspect_spg", {"workspace_id": workspace["workspace_id"], "mode": "raw"})["tables"]
-    source_cases = (
-        ("portable", portable, {}, VALIDATOR_BODY_HASH),
-        ("linux-ordinary", ordinary, TARGET, ORDINARY_BODY),
-        ("stale-reader", ordinary.replace(*reversed(PROVIDERS["signed_read"])), TARGET, None),
-        ("wrong-ordinal-guard", ordinary.replace("ordinal > 2_147_483_647", "ordinal > 2_147_483_648"), TARGET, None),
-        ("ordinary-portable", ordinary, {}, None),
-    )
-    results = {}
-    for label, source, target, body_hash in source_cases:
-        error = check_body(client, workspace, label, signature, source, target, tables)
-        result = error.get("verification", {}).get("frame_validator", {})
-        if body_hash is None:
-            assert not result, error
-            results[label] = {"code": error["code"], "message": error["message"]}
-            continue
-        assert (error["code"], error["message"]) == (
-            "InvalidArguments", "frame validator whole-body verification is required",
-        ), error
-        assert result["body_hash"] == body_hash and result["signature"] == signature
-        assert result["status"] == "REQUIRES_WHOLE_BODY_VERIFICATION"
-        assert result["provided_contract_hash"] == EMPTY_CONTRACT
-        assert result["target"] == {"arch": "", "os": "", **target}
-        expected_pins = [PROVIDERS[key][1] for key in ("capacity", "capacity", "layout", "stride", "signed_read")]
-        assert [row["implementation_hash"] for row in result["call_sites"]] == expected_pins
-        assert all(row["required_contract_hash"] == EMPTY_CONTRACT for row in result["call_sites"])
-        assert len(result["providers"]) == 4
-        assert {row["implementation_hash"] for row in result["providers"]} == set(expected_pins)
-        for row in result["providers"]:
-            provider = published["functions"][row["implementation_hash"]]
-            assert row["body_hash"] == provider["bodyHash"]
-            assert row["function_signature_hash"] == provider["functionSignatureHash"]
-            assert row["provided_contract_hash"] == provider["providedContractHash"] == EMPTY_CONTRACT
-        results[label] = {"body_hash": body_hash, "message": error["message"], "target": result["target"]}
-        if label == "linux-ordinary":
-            boundary = result["whole_body_boundary"]
-            projection = boundary["projection"]
-            assert projection["status"] == "PROJECTED" and projection["schema_version"] == 1
-            assert len(projection["digest"]) == 64 and int(projection["digest"], 16)
-            assert projection["entry"]["source"] == "/body/statements/0"
-            assert projection["entry"]["value"]["op"] == "entry_length"
-            loan = projection["entry"]["value"]["loan"]
-            assert loan["shared_argument"] == 0 and loan["usize_bits"] == 64
-            assert loan["element"] == "u8" and loan["borrow"] == "shared"
-            assert loan["binding"] == projection["entry"]["id"]
-            narrowing = projection["entry_narrowing"]
-            assert narrowing["source"] == "/body/statements/2/initializer"
-            assert narrowing["obligation"]["length"] == loan
-            assert narrowing["obligation"]["fallthrough"]["guard_result"] is False
-            assert narrowing["interval"] == {"minimum": 0, "maximum": 2147483647}
-            assert [loop["statement"] for loop in projection["loops"]] == [
-                "/body/statements/23", "/body/statements/23/body/24/then_branch/0",
-            ]
-            assert all(loop["guard"] == "less" and loop["checked_increment"] == 1
-                       for loop in projection["loops"])
-            assert len(projection["dispatch"]["arms"]) == 25
-            assert projection["dispatch"]["final_return"] == "/body/statements/24"
-            counts = projection["obligation_sites"]
-            assert counts["provider_conformance_and_return"] == 5
-            assert counts["read_bounds"] + counts["write_bounds"] == 26
-            assert counts["checked_arithmetic"] == 17 and counts["conversion_range"] == 9
-            assert counts["boolean_outcome"] == 14
-            assert all(counts[f"loop_{kind}"] == 2
-                       for kind in ("initialization", "preservation", "exit", "decrease"))
-            source_vcs = projection["source_verification"]
-            assert source_vcs["status"] == "CHECKED_SOURCE"
-            assert len(source_vcs["digest"]) == 64 and int(source_vcs["digest"], 16)
-            deductions = source_vcs["deductions"]
-            assert deductions["scope"] == "typed source safety and normal Boolean return"
-            assert deductions["premise"] == "well_formed_shared_u8_slice_with_64_bit_usize_extent"
-            evidence = projection["correspondence"]
-            assert evidence["status"] == "CHECKED_ORDERED_CORRESPONDENCE"
-            assert len(evidence["digest"]) == 64 and int(evidence["digest"], 16)
-            assert evidence["entry_and_record_geometry"] == "CHECKED"
-            assert evidence["checked"]["calls"] == 5
-            assert evidence["checked"]["obligations"] == sum(counts.values())
-            transition = projection["dispatch_transition"]
-            assert transition["status"] == "CHECKED_CONDITIONAL_TRANSITIONS"
-            assert len(transition["digest"]) == 64 and int(transition["digest"], 16)
-            assert len(transition["law_source_digest"]) == 64 and int(transition["law_source_digest"], 16)
-            assert transition["checked"]["record_origin"] == "/body/statements/23/body/3/initializer"
-            assert transition["checked"]["checked_ordered_arms"] == 25
-            dispatch = "/body/statements/23/body/22/statements"
-            assert transition["checked"]["checked_payloads"] == [
-                f"{dispatch}/{arm}" for arm in range(1, 26)
-            ]
-            assert transition["checked"]["continuation"] == "/body/statements/23/body/24"
-            composition = projection["entry_composition"]
-            assert composition["status"] == "CHECKED_ENTRY_COMPOSITION"
-            for key in ("digest", "law_source_digest"):
-                assert len(composition[key]) == 64 and int(composition[key], 16)
-            initial = composition["checked"]
-            assert initial["shared_input"] == 0 and initial["entry"] == "/body/statements/23"
-            assert initial["header_reads"] == [2, 2, 2, 2, 2, 0, 1, 2, 3, 3, 3]
-            assert initial["visible_values_at_entry"] == 0 and not initial["active_scope_at_entry"]
-            assert initial["cells_per_array"] == 256 and initial["layout_edges"] == 256
-            assert initial["record_offsets"] == 32896 and initial["exit"] == "/body/statements/24"
-            rust = projection["rust_emission"]
-            assert rust["status"] == "CHECKED_CANDIDATE_ITEM"
-            for key in ("digest", "item_digest"):
-                assert len(rust[key]) == 64 and int(rust[key], 16)
-            assert rust["checked"]["provider_calls"] == 5
-            assert rust["checked"]["stores"] == 3
-            assert rust["checked"]["loops"] == 2
-            assert rust["checked"]["returns"] == 14
-            expected = [
-                ([0, 8], [0, 1], 5),
-                ([9, 1284], [1, 1], None),
-                ([1285, 2**31 - 1], [1, 0], 6),
-                ([2**31, 2**64 - 1], None, 1),
-            ]
-            assert deductions["entry_partitions"] == [
-                {
-                    "length": length,
-                    "continues": reject_at is None,
-                    "ordered_capacity_results": values,
-                    "returned": None if reject_at is None else {
-                        "source": f"/body/statements/{reject_at}/then_branch/0",
-                        "value": False,
-                    },
-                }
-                for length, values, reject_at in expected
-            ]
-            record_counts = range(1, 257)
-            assert deductions["layout_continuations"] == len(record_counts)
-            assert deductions["record_entries"] == sum(record_counts)
-            assert deductions["layout"]["oracle_cases"] == 258 * 1286
-            assert deductions["source_calls_replayed"] == [
-                "/body/statements/15/condition/left",
-                "/body/statements/23/body/3/initializer",
-                "/body/statements/23/body/6/initializer",
-                "/body/statements/3/initializer",
-                "/body/statements/4/initializer",
-            ]
-            assert deductions["possible_stores"] == [
-                "/body/statements/23/body/22/statements/10/then_branch/0",
-                "/body/statements/23/body/24/then_branch/0/body/0",
-                "/body/statements/23/body/25",
-            ]
-            assert projection["dispatch"]["final_return"] in deductions["possible_returns"]
-            assert boundary["proof"] == PROOF_GAP
-            assert boundary["storage"]["status"] == "REFUSED" and "comparison-only" in boundary["storage"]["message"]
-            assert result["canonical_record_digest"] == RECORD
-            residual = result["vir_prefix"]["first_unprojected_statement"]
-            assert residual == "/body/statements/16"
-            assert result["implementation_hash"] == digest("llmlang-implementation/v2", {
-                "function_signature_hash": result["function_signature_hash"], "body_hash": ORDINARY_BODY,
-                "provided_contract_hash": EMPTY_CONTRACT, **TARGET,
-            })
-            results[label].update(boundary=boundary, implementation_hash=result["implementation_hash"],
-                                  canonical_record_digest=RECORD, structural_residual=residual,
-                                  providers=result["providers"], call_sites=result["call_sites"])
+    untouched = create(client, OWNER)
+    missing = refuse_edit(client, untouched, "missing-provider", [PLAIN, *operations(signature, ordinary, TARGET)])
+    assert missing["code"] in ("ValidationFailed", "InvalidArguments"), missing
 
-    # Verification and commit are still usable for the original workspace.
-    verify(client, workspace)
-    previous = publish(client, workspace)
-    assert previous["version_hash"] == COMPONENT and previous["imports"] == {"stdlib:native_package": STDLIB}
-    assert package_tables(client, OWNER)["functions"] == published["functions"]
-    outputs = {}
+    restore(client, catalog, receipt, owner=owner)
+    old = package_tables(client, OWNER)
+    assert len(old["functions"]) == 26
+    assert all(active in old["functions"] for _, active in PROVIDERS.values())
+    workspace = open_workspace(client, OWNER)
+    for name, source, target in (
+        ("portable", portable, {}),
+        ("stale-reader", ordinary.replace(*reversed(PROVIDERS["signed_read"])), TARGET),
+        ("wrong-ordinal-guard", ordinary.replace("ordinal > 2_147_483_647", "ordinal > 2_147_483_648"), TARGET),
+        ("ordinary-portable", ordinary, {}),
+    ):
+        refuse_edit(client, workspace, name, operations(signature, source, target))
+    refuse_edit(client, workspace, "no-selected-linkage", operations(signature, ordinary, TARGET)[:1])
+
+    workspace = apply(client, workspace, "linked-validator", operations(signature, ordinary, TARGET))
+    assert workspace["identities"]["validator"] == IMPLEMENTATION, workspace
+    address = {"workspace_id": workspace["workspace_id"]}
+    staged = named_row(client.call("inspect_spg", {**address, "mode": "raw"})["tables"])
+    assert package_tables(client, OWNER) == old
+    verified = verify(client, workspace)
+    evidence = checked_subject(verified["report"]["report"]["ordinary_frame_validator"])
+    committed = publish(client, workspace)
+    assert checked_subject(committed["ordinary_frame_validator"]) == evidence
+    current = package_tables(client, OWNER)
+    assert current["functions"] == {**old["functions"], IMPLEMENTATION: staged}
+    assert committed["version_hash"] != COMPONENT and committed["imports"] == {"stdlib:native_package": STDLIB}
+    return committed, named_row(current), evidence
+
+
+def bad_record(archive, destination):
+    """Corrupt the exact validator block, leaving the other records untouched."""
+    shutil.copytree(archive, destination)
+    path = destination / "functions.dump"
+    data = bytearray(path.read_bytes())
+    decode = independent_decoder()
+    offset = len(MAGIC)
+    blocks = []
+    while offset < len(data):
+        compressed, _ = struct.unpack_from("<II", data, offset)
+        end = offset + 40 + compressed
+        payload = decode(MAGIC + data[offset:end])
+        if IMPLEMENTATION.encode() in payload:
+            assert b"block_start" in payload and b"signed_ordinal" in payload
+            material = ["llmlang-ordinary-validator-preflight-record/v1", list(payload)]
+            assert sha256(json.dumps(material, separators=(",", ":")).encode()).hexdigest() == RECORD
+            blocks.append(end - 1)
+        offset = end
+    assert offset == len(data) and len(blocks) == 1
+    data[blocks[0]] ^= 1
+    path.write_bytes(data)
+
+
+def witness(work, compiled, level):
+    def frame(profile, *records):
+        return [76, 83, ord(profile), 0] + [byte for record in records for byte in record]
+
+    c = [ord("c"), 0, 0, 0, 0]
+    call = [ord("C"), 0, 0, 1, 0]
+    p = [ord("+"), 0, 1, 0, 0]
+    test = [ord("t"), 1, 0, 0, 0]
+    branch = [c, test, [ord("b"), 1, 5, 0, 0], c, [ord("r"), 3, 0, 0, 0]]
+    cases = [(frame("1", *([c] * count)), 0, True) for count in (1, 2, 255, 256)]
+    cases += [(data[:-1], arity, False) for data, arity, _ in cases]
+    cases += [
+        (frame("1", c, c, p), 0, True),
+        (frame("X", test, c, p), 0, False),
+        (frame("X", c, test, p), 0, False),
+        (frame("W", c, c, call), 2, True),
+        (frame("W", c, c, call), 1, False),
+        (frame("W", c, call), 2, False),
+        (frame("X", *branch, [ord("i"), 0, 0, 0, 0]), 0, True),
+        (frame("X", *branch, [ord("i"), 3, 0, 0, 0]), 0, False),
+        (frame("W", [ord("A"), 5, 6, 0, 0], c), 0, False),
+        (frame("1", [ord("?"), 0, 0, 0, 0]), 0, False),
+    ]
+    symbol = compiled["exports"][f"{OWNER}.validator"]
+    assert symbol == f"llmlang_source_{IMPLEMENTATION}"
+    asserts = "\n".join(
+        f"assert_eq!(validate(&{data!r}, {arity}), Ok({str(expected).lower()}));"
+        for data, arity, expected in cases
+    )
+    run_native_witness(work, compiled, level, "ordinary-validator", f"""
+use llmlang_native::{symbol} as validate;
+fn main() {{
+{asserts}
+}}
+""")
+    return {"accepted": sum(expected for _, _, expected in cases),
+            "rejected": sum(not expected for _, _, expected in cases)}
+
+
+def replay(client, catalog, receipt, published, archive, corrupt, row, evidence, work):
+    assert client.call("inspect_spg", {})["packages"] == []
+    for name in DEPENDENCIES:
+        package = catalog / "packages" / name / "@unified"
+        prior = receipt["publications"][name]
+        assert archive_files(package) == prior["archive_files"]
+        actual = client.call("import_package", {"path": str(package)})
+        assert all(actual[key] == prior[key] for key in ("version_hash", "imports"))
+
+    before = client.call("inspect_spg", {})
+    client.call("import_package", {"path": str(corrupt)}, succeeds=False)
+    after = client.call("inspect_spg", {})
+    assert before == after, (before, after)
+    restored = client.call("import_package", {"path": str(archive)})
+    assert all(restored[key] == published[key] for key in ("version_hash", "imports"))
+    restored_evidence = checked_subject(restored["ordinary_frame_validator"])
+    assert restored_evidence == evidence, (restored_evidence, evidence)
+    assert named_row(package_tables(client, OWNER)) == row
+    output = {}
     for level in (0, 3):
-        compiled = build(client, level)
-        assert f"{OWNER}.validator" not in compiled["exports"]
-        assert all(binding["impl_hash"] != results["linux-ordinary"]["implementation_hash"]
-                   for binding in compiled["build_inputs"]["bindings"])
-        outputs[f"O{level}"] = compiled["build_inputs"]["generated_source_sha256"]
-    return {"attempts": results, "verified_and_committed_owner": COMPONENT, "native_source": outputs}
+        compiled = client.call("build_package", {
+            "package_name": OWNER, "target": "linux-x86_64", "optimize": level == 3,
+            "expected_version_hash": published["version_hash"], "expected_imports": published["imports"],
+        })
+        linked = checked_subject(compiled["ordinary_frame_validator"])
+        assert compiled["build_inputs"]["optimize"] == (level == 3)
+        assert linked == evidence, (linked, evidence)
+        assert linked["subject"]["rust_sha256"] == compiled["build_inputs"]["generated_source_sha256"]
+        output[f"O{level}"] = {"evidence": linked["digest"], **witness(work, compiled, level)}
+    return output
 
 
 def main():
@@ -277,13 +269,28 @@ def main():
     else:
         publication = receipt["publications"][OWNER]
     assert publication["version_hash"] == COMPONENT
-    with TemporaryDirectory(prefix="ordinary-validator-boundary-") as work:
-        observations = {}
-        for backend in ("file", "sqlite"):
-            with session(args.server.resolve(strict=True), Path(work) / backend, backend, shutdown_timeout=60) as client:
-                observations[backend] = exercise(client, catalog, receipt, owner)
-    assert observations["file"] == observations["sqlite"]
-    print(json.dumps(observations, indent=2, sort_keys=True))
+    server = args.server.resolve(strict=True)
+    with TemporaryDirectory(prefix="ordinary-validator-publication-") as temporary:
+        work = Path(temporary)
+        with session(server, work / "author", shutdown_timeout=60) as client:
+            published, row, evidence = author(client, catalog, receipt, owner)
+        print(f"Committed named validator in {published['version_hash']}", flush=True)
+        archive = Path(published["package_path"])
+        corrupt = work / "corrupt" / OWNER / "@unified"
+        bad_record(archive, corrupt)
+        def cold(backend):
+            state = work / backend
+            with session(server, state, backend, shutdown_timeout=60) as client:
+                observed = replay(client, catalog, receipt, published, archive,
+                                  corrupt, row, evidence, state)
+            print(f"Restored and executed the validator through {backend}", flush=True)
+            return backend, observed
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            observations = dict(pool.map(cold, ("file", "sqlite")))
+        assert observations["file"] == observations["sqlite"]
+        print(json.dumps({"version": published["version_hash"], "linked": evidence, "builds": observations},
+                         indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

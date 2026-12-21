@@ -1,10 +1,97 @@
 //! Replay the four selected provider bodies in the generated Rust item set.
 
-use super::{check_provider_abi, one_item, Result};
-use crate::{frame_validator::checked_provider_facts, hash, native, validation, Package};
+use super::checked_provider_facts;
+use crate::{hash, native, validation, Package, Result};
 use quote::ToTokens;
 use serde_json::json;
-use syn::{parse_quote, Block, File, FnArg, Ident, ItemFn, Pat};
+use syn::{parse_quote, Block, File, FnArg, Ident, Item, ItemFn, Pat, Type};
+
+pub(super) fn one_item<'a>(file: &'a syn::File, name: &Ident) -> Result<&'a ItemFn> {
+    fn collect<'a>(items: &'a [Item], name: &Ident, found: &mut Vec<&'a ItemFn>) {
+        for item in items {
+            match item {
+                Item::Fn(function) if function.sig.ident == *name => found.push(function),
+                Item::Mod(module) => {
+                    if let Some((_, members)) = &module.content {
+                        collect(members, name, found);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut found = Vec::new();
+    collect(&file.items, name, &mut found);
+    let [item] = found.as_slice() else {
+        return Err(validation(
+            "expected exactly one selected native validator comparison item",
+        ));
+    };
+    Ok(item)
+}
+
+/// Assert the production wrappers really expose a checked Result at each retained prototype.
+pub(super) fn check_provider_abi(file: &syn::File, symbols: &[Ident; 4]) -> Result<()> {
+    let aliases: Vec<_> = file
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Type(alias) if alias.ident == "I32" => Some(alias),
+            _ => None,
+        })
+        .collect();
+    let [alias] = aliases.as_slice() else {
+        return Err(validation("selected helpers require one native I32 alias"));
+    };
+    let primitive_i32: Item = parse_quote!(
+        type I32 = i32;
+    );
+    if alias.to_token_stream().to_string() != primitive_i32.to_token_stream().to_string() {
+        return Err(validation(
+            "selected helpers require I32 to be exactly Rust i32",
+        ));
+    }
+    let i32_type: Type = parse_quote!(I32);
+    let shared: Type = parse_quote!(&[u8]);
+    let parameters = [
+        vec![i32_type.clone(); 2],
+        vec![shared.clone(), i32_type.clone()],
+        vec![i32_type.clone()],
+        vec![shared, i32_type],
+    ];
+    let output: syn::ReturnType = parse_quote!(-> core::result::Result<I32, LlmlangError>);
+    for (symbol, expected) in symbols.iter().zip(parameters) {
+        let item = one_item(file, symbol)?;
+        let actual = item
+            .sig
+            .inputs
+            .iter()
+            .map(|parameter| match parameter {
+                syn::FnArg::Typed(parameter) if parameter.attrs.is_empty() => {
+                    Ok(parameter.ty.to_token_stream().to_string())
+                }
+                _ => Err(validation("unexpected validator helper receiver")),
+            })
+            .collect::<Result<Vec<_>>>()?;
+        if !item.attrs.is_empty()
+            || item.sig.constness.is_some()
+            || item.sig.unsafety.is_some()
+            || item.sig.abi.is_some()
+            || item.sig.asyncness.is_some()
+            || !item.sig.generics.params.is_empty()
+            || item.sig.generics.where_clause.is_some()
+            || item.sig.variadic.is_some()
+            || !actual
+                .into_iter()
+                .eq(expected.iter().map(|ty| ty.to_token_stream().to_string()))
+            || item.sig.output.to_token_stream().to_string() != output.to_token_stream().to_string()
+        {
+            return Err(validation(format!("selected validator helper checked ABI differs: got `{}`, expected ordered types `({}) {}`",
+                item.sig.to_token_stream(), expected.iter().map(|ty| ty.to_token_stream().to_string()).collect::<Vec<_>>().join(", "), output.to_token_stream())));
+        }
+    }
+    Ok(())
+}
 
 fn parameter(item: &ItemFn, index: usize) -> Result<Ident> {
     let Some(FnArg::Typed(argument)) = item.sig.inputs.iter().nth(index) else {
@@ -99,7 +186,8 @@ fn compare(file: &File, symbols: &[Ident; 4]) -> Result<[String; 4]> {
     Ok(checked.try_into().expect("four selected provider items"))
 }
 
-fn reject_mutations(file: &File, symbols: &[Ident; 4]) -> Result<()> {
+#[cfg(test)]
+pub(super) fn reject_mutations(file: &File, symbols: &[Ident; 4]) -> Result<()> {
     let baseline = file.to_token_stream().to_string();
     for (position, (from, to)) in [
         ("0i32", "2i32"),
@@ -136,6 +224,7 @@ fn reject_mutations(file: &File, symbols: &[Ident; 4]) -> Result<()> {
 /// Bind the independent body checks to the exact package rows and the Rust
 /// compilation input. Validation of a compiled artifact remains separate.
 pub(super) fn check(
+    file: &File,
     source: &str,
     symbols: &[Ident; 4],
     package: &Package,
@@ -150,9 +239,7 @@ pub(super) fn check(
             "validator provider symbol does not match its resolved implementation",
         ));
     }
-    let file = syn::parse_file(source).map_err(validation)?;
-    let items = compare(&file, symbols)?;
-    reject_mutations(&file, symbols)?;
+    let items = compare(file, symbols)?;
     let facts = checked_provider_facts(package, providers)?;
     let rows = providers
         .iter()

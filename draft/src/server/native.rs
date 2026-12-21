@@ -3323,6 +3323,7 @@ pub(super) struct Output {
     pub file_closes: BTreeMap<String, Value>,
     pub file_seeks: BTreeMap<String, Value>,
     pub stdio_forwards: BTreeMap<String, Value>,
+    pub ordinary_validator: super::frame_validator::ordinary_output::CheckedOutput,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
@@ -3449,6 +3450,11 @@ fn lower_body(
     #[cfg(test)]
     if let Some(input) = row["impl_hash"].as_str().and_then(|id| bindings.ordinary_validator_comparisons.get(id)) {
         let (body, calls) = super::frame_validator::active_native_comparison::ordinary_body_comparison::ordinary_native_assembly::lower(package, row, input, target)?;
+        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, calls));
+    }
+    if super::frame_validator::ordinary_covers(row) {
+        let (body, calls) = super::frame_validator::ordinary_output::lower(package, row, target)?;
         pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, calls));
     }
@@ -5563,6 +5569,9 @@ pub(super) fn lower(
         }
     }
     translation_unit.push_str(&record_source);
+    let ordinary_validator = super::frame_validator::ordinary_output::check(
+        package, &translation_unit, &resolved_calls, exports, &symbols, target,
+    )?;
     Ok(Output {
         source: translation_unit,
         executable: main.is_some(),
@@ -5572,6 +5581,7 @@ pub(super) fn lower(
         file_closes,
         file_seeks,
         stdio_forwards,
+        ordinary_validator,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,
@@ -5721,6 +5731,7 @@ pub(super) fn compile(
     let directory = tempfile::tempdir()?;
     let link_inputs = c_abi::stage_archives(output, state_root, directory.path(), target)?;
     let source = directory.path().join("package.rs");
+    output.ordinary_validator.check_input(output.source.as_bytes(), target)?;
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let mut compiler = Command::new(&rustc);

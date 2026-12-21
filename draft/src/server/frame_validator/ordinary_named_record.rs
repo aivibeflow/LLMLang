@@ -107,15 +107,22 @@ pub(super) fn check(
     let wrong_pin = text.replacen(BOOTSTRAP_LENGTH_CONTRACT, &"aa".repeat(32), 1);
     assert_ne!(wrong_pin, text);
     assert!(encode_candidate(scope, &signature_hash, &wrong_pin, selected).is_err());
-    // Byte-level replay is available without installing an admission route.
-    let blocked = llmlang_spg::unified_record_proto_json(
+    let stored = llmlang_spg::unified_record_proto_json(
         &package.manifest,
         "functions",
         &function.impl_hash,
         &row,
-    )
-    .expect_err("normal logical rows still reject ordinary validator storage");
-    assert!(blocked.to_string().contains("comparison-only"), "{blocked}");
+    ).map_err(validation)?;
+    assert_eq!(stored["canonicalBody"], text);
+    let mut unnamed = function.clone();
+    unnamed.named_text = None;
+    let refused = llmlang_spg::unified_record_proto_json(
+        &package.manifest, "functions", &unnamed.impl_hash, &unnamed.to_row().map_err(validation)?,
+    ).expect_err("unnamed borrowed validator cannot use the named record codec");
+    assert!(refused.to_string().contains("comparison-only"), "{refused}");
+    let mut transient = package.clone();
+    transient.stage_function_signature(&signature.typed).map_err(validation)?;
+    crate::frame_validator::ordinary_output::check_controls(&transient, &row)?;
 
     println!(
         "Exact Linux ordinary validator named Protobuf comparison {}",

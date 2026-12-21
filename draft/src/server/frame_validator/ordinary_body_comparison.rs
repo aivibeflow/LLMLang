@@ -629,9 +629,11 @@ pub(crate) fn check_controls(
     let wrong_item = candidate_item(&emitted, &emitted_name, &swapped)?;
     assert!(check_calls_with_propagation(&wrong_item, &symbols, [true; 5]).is_err());
     let selected_source = hash(&output.source)?;
+    let translation = syn::parse_file(&output.source).map_err(validation)?;
     let provider_rust = super::provider_native_correspondence::check(
-        &output.source, &symbols, package, &providers
+        &translation, &output.source, &symbols, package, &providers
     )?;
+    super::provider_native_correspondence::reject_mutations(&translation, &symbols)?;
     println!("Exact linked validator provider Rust {provider_rust}");
     let query = hash(&(
         "llmlang-ordinary-validator-source-comparison/v3",
@@ -685,6 +687,6 @@ pub(crate) fn check_controls(
         }
     }
     let emitted_hash = hash(&emitted)?;
-    println!("Exact ordinary validator source comparison {query}, typed BodyHash {reauthored_hash}, typed-emitted Rust {emitted_hash}; ordinary storage and proof remain open");
+    println!("Exact ordinary validator source comparison {query}, typed BodyHash {reauthored_hash}, typed-emitted Rust {emitted_hash}");
     Ok(())
 }

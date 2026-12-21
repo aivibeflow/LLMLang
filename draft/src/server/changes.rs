@@ -1525,8 +1525,14 @@ pub(super) fn put_unified_function(
     if llmlang_spg::function_signature_text(&parsed.typed)
         .is_ok_and(|text| text == llmlang_spg::canonical_ast::frame_validator::SIGNATURE)
     {
-        return super::frame_validator::require_source_verification(
+        if let Some(function) = super::frame_validator::author_ordinary(
             owner, package, parsed, source, provided, (arch, os),
+        )? {
+            return stage_unified_function(package, parsed, function.canonical_body, provided,
+                (arch, os), function.named_text);
+        }
+        return super::frame_validator::require_whole_body_verification(
+            package, parsed, source, provided, (arch, os),
         );
     }
     if owner == super::bootstrap_stdio_forward::OWNER {
@@ -3650,6 +3656,11 @@ pub(super) fn check_definition_identities(package: &Package) -> Result<()> {
 }
 
 pub(crate) fn check_identities(owner: &str, package: &Package, selection: &Selection) -> Result<()> {
+    if owner != llmlang_spg::named_function_text::ordinary_validator::OWNER
+        && package.tables["functions"].values().any(super::frame_validator::ordinary_covers)
+    {
+        return Err(invalid("ordinary validator requires its exact publication owner"));
+    }
     check_definition_identities(package)?;
     if exact_layout_edition(package) {
         let Some(version) = selection.binding_version.as_deref() else {

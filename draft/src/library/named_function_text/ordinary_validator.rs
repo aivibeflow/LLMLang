@@ -1,4 +1,4 @@
-//! Named Protobuf replay for the exact, unpublished ordinary validator.
+//! Named Protobuf replay for the exact ordinary validator.
 
 use super::{compound, NamedFunctionText, TEXT_VERSION};
 use crate::{
@@ -32,15 +32,22 @@ fn exact_manifest() -> Manifest {
 }
 
 fn check_scope(scope: CandidateScope<'_>) -> Result<()> {
-    if scope.owner != OWNER || scope.target != TARGET || *scope.manifest != exact_manifest() {
+    if scope.owner != OWNER || scope.target != TARGET {
         return Err(invalid(
             "ordinary validator candidate requires its exact Linux owner and profile",
         ));
     }
+    check_manifest(scope.manifest)
+}
+
+pub(crate) fn check_manifest(manifest: &Manifest) -> Result<()> {
+    if *manifest != exact_manifest() {
+        return Err(invalid("ordinary validator requires its exact callable-effects manifest"));
+    }
     Ok(())
 }
 
-pub(super) fn recognizes(text: &NamedFunctionText) -> bool {
+pub(crate) fn recognizes(text: &NamedFunctionText) -> bool {
     text.scalar_signature.as_deref() == Some(SIGNATURE)
 }
 
