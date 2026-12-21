@@ -294,6 +294,48 @@ with implementation
 `1b4ef29e82a580d1f096778decf430a9c8011187ef8543dcf5e7883bbd6e320a`
 and stdlib
 `036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28`.
+Independent File and SQLite restores recompute the original BodyHash
+`4295f0bf14bbebb64ee9fef329dbab1a2842bf999cac707d015ed9af985e7f98`
+from the restored named record. Both O0 and O3 builds in each catalog
+consume renderer-only Rust with SHA-256
+`95d5f8807f2f626435826e91cf3dd9318f1af400f2ba8e61586d90930bd1a7ae`.
+Mutation checks on the captured compiler input reject changed owner
+transfer, append symbol, loop guard, success and error returns,
+missing append, provider checks after writes, and two violations of
+the allocation invariant.
+
+The combined replay keeps the published validator, adds the exact
+fallible reservation and consuming byte conversion exports, and
+commits VersionHash
+`eb998e163b80b6225d7105c4356bbf00a9a40bef35bab3dacbe16b5af973187e`.
+Its MCP verification receipt records 97 writes, two loops and 105
+return sites in Rust with SHA-256
+`8e1071c2a0764a9de04db272dbfe3ee5da93ab876afccf0b7cac417a67d22777`.
+The MCP authoring controls omit `stdlib.append_bytes` or change its
+retained contract. Each refusal preserves the workspace revision and
+raw tables. The changed contract refuses on the exact append
+interface pin.
+
+The ordinary exports exercise 644 independently expected byte cases
+at each optimization level. The caller test also moves one reserved
+owner through two renders, checks both output segments and observes
+zero allocator calls during rendering and conversion. A deterministic
+denial of the 329,862-byte reservation returns the explicit status
+to the test caller before either render and yields no output owner.
+An undersized owner returns a capacity error. A malformed second
+frame returns an error and consumes the owner holding the first
+frame's output. Cold File and SQLite pass these checks at O0 and O3
+with the same compiler input and named record.
+
+The ordinary frame proposal reaches the linked validator and reserved
+renderer bindings in both cold catalogs. Ordinary authoring still
+refuses `run_frame` at verification of resource transfer and cleanup.
+The ordered reservation and render error forwarding are checked at
+source level. They still require whole-caller verification and
+lowering with the File ownership and output operations. The launcher
+proposal refuses the missing exact Linux `run_frame` binding. The
+native observations above are from the published renderer and its
+test caller.
 
 For the cold package checks, use the combined first-block catalog
 and the guarded named body captured by the existing renderer test.

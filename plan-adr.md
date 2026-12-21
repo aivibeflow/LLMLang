@@ -3150,8 +3150,13 @@ The independent linked-output checker verifies the ordinary Rust
 entry, ordered writes, loop and state transitions, returned owner and
 error outcomes against that body and the exact selected append.
 Ordinary MCP apply, verify and commit accept the checked renderer.
-The remaining frame gate is ordinary verification and lowering of
-the caller's resource transfer, cleanup and ordered error forwarding.
+Cold File and SQLite restore its named record and agree at O0 and
+O3 on 644 byte cases, a paired render using the same owner, and a
+denied reservation returning before entry. Both cold catalogs
+resolve the published validator and reserved renderer in the frame
+proposal. The remaining frame gate is ordinary verification and
+lowering of the caller's resource transfer, cleanup and ordered
+error forwarding.
 `run_frame`, the selected launcher and U128 remain open.
 [Capacity and linked-output checks](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-linked-rust-and-named-records)
 
