@@ -12,8 +12,10 @@ acceptance suite.
 
 The observed seed build used a Git archive, a fresh Cargo target, locked
 Rust and Cargo 1.85.1, the prepared offline dependency registry, and Z3
-4.13.3. The package recipes author the checked Linux I/O dependencies,
-the named compiler bodies, and the final launcher through ordinary MCP.
+4.13.3. The daemon uses the existing `unified-conformance` build feature
+for the selected publication profile. The package recipes author the
+checked Linux I/O dependencies, the named compiler bodies, and the final
+launcher through ordinary MCP.
 The cold probe restores the four selected packages in dependency order,
 recomputes the named function records' signature, body and implementation
 identities, and links the actual stock entry through the normal MCP build.
@@ -32,6 +34,23 @@ The fresh dependency and base compiler publications select these versions.
 | Compiler with validator providers | `2abdc811632d` |
 | Compiler with the checked validator | `fe489d9e624b` |
 | Compiler with the checked reserved renderer | `eb998e163b80` |
+| Compiler with checked `run_frame` | `910c0d54de33` |
+| Compiler with exact command projectors | `93a1fdc91f39` |
+| Compiler with the caller-owned projection helper | `8799cea4d0cc` |
+| Compiler with the checked stock launcher | `7ba1fd1f0be1` |
+
+An independent reauthoring with a second Rust seed build reproduced
+the dependency and base-compiler VersionHashes and their imports. Each
+package's named records also matched byte for byte. The builtin and
+stdlib archives differed in their `verification_runs` table and index.
+Both clean compiler authoring runs reproduced the validator and
+`run_frame` publication identities and their complete checked evidence.
+The fresh stock publication matched the retained publication's main and
+helper rows, linked launcher evidence, and named functions dump. The
+SHA-256 of that dump is
+`03f65677e9a8a06f6645ea1dc7a844c681c3899ebf574d1bfc1fb3f7766258bd`.
+The archive comparison found differences only in the two files for
+`verification_runs`.
 
 The compiler imports stdlib directly. The selected stdlib brings in
 builtin and syscalls, and syscalls independently pins builtin.
@@ -104,19 +123,21 @@ It exceeds the receive window before the command dispatcher can inspect
 it. This is a separate input-size boundary alongside the current Linux
 row admission boundary.
 
-The cold control imported the previously captured exact compiler
+The first cold control imported the previously captured exact compiler
 publication against dependencies reauthored from the clean Git source.
-The File and SQLite catalogs each built O0 and O3 through MCP. The probe
-independently recomputed the identities for 35 named source rows and
-compared the source text with the archive. It also compared all 49
-selected binding records. The four seed build inputs carried
+A second File and SQLite matrix used the freshly authored compiler and
+the independently reauthored dependencies. Both matrices built O0 and
+O3 through MCP. They matched the selected imports, all 49 binding
+records, and the process probe results. Each run independently recomputed
+the identities for 35 named source rows and compared the source text with
+the archive. All seed build inputs carried
 identical Rust bytes with SHA-256
 `e7ea672ef41440c557497f1cfe1cbeee72fa3f88af5dad4f30a52156d31feab3`.
 This exact-source comparison covers the Rust seed's output. The four
-executables also passed the maintained stock-launcher process cases,
-including single and paired output, returning allocation denial, and
-read and write errors. These executions cover the seed-built stock
-process and its supported commands.
+executables from each matrix also passed the maintained stock-launcher
+process cases, including single and paired output, returning allocation
+denial, and read and write errors. These executions cover the seed-built
+stock process and its supported commands.
 
 The next Stage 2 dependency is a checked current-profile package entry
 that authenticates the unified package and selected binding graph and
@@ -166,6 +187,6 @@ directory. No Stage 2 executable was linked, so deterministic
 cross-stage emission and rebuilt-artifact acceptance remain open under
 U128. The checked named records and pins cover this selected Linux
 closure. U147 still requires the broader active-package regeneration,
-applicable release migrations, proof coverage and final independent
-audit listed in the plan. Native Darwin confirmation remains in its
-separately deferred scope.
+canonical equivalence, proof and named-record coverage, applicable
+release migrations, and final independent audit listed in the plan.
+Native Darwin confirmation remains in its separately deferred scope.

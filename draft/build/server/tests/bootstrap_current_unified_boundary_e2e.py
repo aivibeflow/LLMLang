@@ -277,14 +277,20 @@ def replay(server, stage0, catalog, receipt, output):
     assert (output / "file" / f"{rust_digest}.rs").read_bytes() == (
         output / "sqlite" / f"{rust_digest}.rs"
     ).read_bytes()
-    assert file[1]["constants"]
+    local_constants = file[1]["constants"]
+    assert all(row["constantHash"] == key for key, row in local_constants.items())
+    assert len(local_constants) == 3
+    assert {row["name"] for row in local_constants.values()} == {
+        "stdlib.FileAccess", "stdlib.IoError", "stdlib.ReadOutcome",
+    }
     report = {
         "scope": "checked-current-unified-bootstrap-boundary", "bundle": index,
         "package_files": {name: archive_files(bundle / name) for name in (*DEPENDENCIES, COMPILER)},
         "seed_executables": {"stage0": sha256(stage0.read_bytes()).hexdigest(),
                              "server": sha256(server.read_bytes()).hexdigest()},
         "standalone_seed": seed, "stale_seed_pin": wrong_pin, "file": file[0], "sqlite": sqlite[0],
-        "source_rows": len(file[1]["functions"]), "local_constant_keys": sorted(file[1]["constants"]),
+        "source_rows": len(file[1]["functions"]),
+        "local_constants": {row["name"]: key for key, row in local_constants.items()},
         "stage2_linked": False,
     }
     (output / "boundary.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
