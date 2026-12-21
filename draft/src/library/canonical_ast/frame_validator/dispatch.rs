@@ -1,6 +1,7 @@
 //! Check the archived opcode rules against the exact typed validator.
 pub mod branch_open;
 pub mod loop_open;
+pub mod transition;
 
 use super::super::{stride_outcome::false_return, Place};
 use super::{

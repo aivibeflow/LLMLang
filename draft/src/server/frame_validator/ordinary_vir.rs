@@ -3,7 +3,7 @@
 use super::{ordinary_call_inventory, ordinary_vir_preflight, resolve_providers};
 use crate::{hash, unified_source, validation, Package, Result};
 use llmlang_spg::{
-    canonical_ast::{frame_validator::ORDINARY_BODY_HASH, verification_ir},
+    canonical_ast::{frame_validator::{dispatch, ORDINARY_BODY_HASH}, verification_ir},
     named_function_text::ordinary_validator::{encode_candidate, CandidateScope, OWNER, TARGET},
     semantic_identity::SemanticFunction,
 };
@@ -79,6 +79,11 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
         "llmlang-validator-ordered-correspondence/v1", &identity, &named.text,
         &source_identity, &correspondence,
     ))?;
+    let transitions = dispatch::transition::check(&body.body).map_err(validation)?;
+    let transition_laws = hash(&dispatch::transition::LAW_SOURCE)?;
+    let transition_identity = hash(&(
+        "llmlang-validator-dispatch-transition/v1", &correspondence_identity, &transition_laws, &transitions,
+    ))?;
     let mut counts = BTreeMap::new();
     for kind in vir.obligation_kinds() {
         *counts.entry(kind).or_insert(0) += 1;
@@ -100,6 +105,12 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
                 "digest": correspondence_identity,
                 "checked": correspondence,
                 "entry_and_record_geometry": "CHECKED",
+            },
+            "dispatch_transition": {
+                "status": "CHECKED_CONDITIONAL_TRANSITIONS",
+                "digest": transition_identity,
+                "law_source_digest": transition_laws,
+                "checked": transitions,
             },
             "source_verification": {
                 "status": "CHECKED_SOURCE",

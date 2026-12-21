@@ -3905,15 +3905,54 @@ values, and both final Boolean outcomes. The grammar comparison is
 separate from the source check for safety and termination and from
 the native O0/O3 comparison.
 
-The next acceptance obligation is a state relation for every
-reachable record across the ordered dispatch, beginning with the
-`p` guard at `/body/statements/23/body/22/statements/1`. It needs to
-carry conditional reads and declined guards into each successor
-state and establish that the clearing loop and final result agree
-with the grammar on all admitted inputs. Source/VIR correspondence
-now covers the ordered sites, but the remaining abstract checks
-still merge paths and widen array contents. Ordinary emission and
-named-record admission require their own evidence. U128 remains open.
+The [dispatch transition checker](draft/src/library/canonical_ast/frame_validator/dispatch/transition.rs)
+checks the exact source together with the previously paired VIR and
+pinned providers. The ordinary authoring path binds the loop ordinal
+to the stride call, the signed stride to the shared reader and unsigned
+offset, and the signed byte to opcode narrowing. The count comes from
+the checked layout edge. The checker matches all 25 guards against the
+[record grammar](draft/src/library/canonical_ast/frame_validator/dispatch/transition/grammar.rs)
+in order. Tests start at the first `p` guard at
+`/body/statements/23/body/22/statements/1`. Its input-arity and padding
+tests feed the dependent reader-kind choice. Each arm has an empty
+decline branch. Once an arm commits a kind, the selector suppresses
+later membership and payload reads. The grammar compares each accepted
+payload's ordered writes and kind. It also checks the early false
+decisions for wide allocation bounds and callee argument kinds.
+
+The common continuation checks the closing memo and closer filter
+before dispatch. The guarded clearing loop writes zero on the half-open
+interval from entry start to the record ordinal. It preserves all other
+cells and the mutable array. The continuation then writes the new kind
+at the ordinal and advances the index. The
+[Lean laws](draft/build/library/tests/fixtures/frame_dispatch_transition.lean)
+check first-match behavior, short-circuit demand, record geometry,
+pointwise clearing, the masking of stale writable bits, scope invariant
+preservation, both decreasing ranks, and the final kind read for
+arbitrary model states. The Rust matcher checks the premises' source
+shapes on the named-source route. Its receipt records the law source
+digest. Lean 4.36.0 checked the laws independently with the reported
+axioms `propext`, `Classical.choice`, and `Quot.sound`. A closed-interval
+mutation of the clearing law failed kernel checking. Rust controls
+rejected reordered selection, a write on decline, missing selection
+commit, a wrong register arity or kind, and changed clearing bounds,
+memo or store targets. The authoring route runs the Rust checks
+without starting Lean.
+
+```sh
+lean draft/build/library/tests/fixtures/frame_dispatch_transition.lean
+```
+
+The first remaining acceptance obligation is to establish the
+reference visibility and block state at entry to
+`/body/statements/23` from the original shared slice, surviving
+header and layout edges, and the two initialized arrays. The
+end-to-end argument then needs to carry that relation through the
+provider reads, checked dispatch, continuation and final exit for
+every reachable named-source state. The current lemmas check the
+transition laws under these premises. Ordinary emitted code still
+needs its own correspondence, and named-record admission remains
+gated. U128 remains open.
 
 The portable re-pinned body `5fea4848…` still returns the whole-body
 verification refusal. The named Linux candidate has ImplHash
@@ -3923,6 +3962,10 @@ BodyHash `8ebbc4d8…`, and the same diagnostic named-record digest
 The [whole-body comparison test](draft/src/server/callable_source.rs)
 replayed seven accepted and eleven rejected frames at O0 and O3 under
 the exact four providers. The current blocked receipt
+`2b18caf6ec59517eca8ed79751144b10a935195e40cb89a905c7b7253295d363`
+also binds the checked dispatch transitions to the named record and
+native comparison subject. A re-sealed receipt with a stale dispatch
+transition digest fails replay. The prior receipt
 `57e81e80381a89ce6aa300ca88e8e22565526c658dfadb049fd72e237e195f65`
 binds ordered correspondence and the profile-bound source deductions
 to the unchanged named record, native comparison subject and provider
@@ -3938,8 +3981,11 @@ assembly subject. The earlier blocked receipt
 records the legacy converter boundary.
 
 Cold File and SQLite restored the exact 26-row owner `2abdc811…` and
-agreed on all five proposals. The exact named source produced
-ordered correspondence digest
+agreed on all five proposals. The checked dispatch transition digest
+was `50967fbb6b7badb75307039f387903b33120bc2c1433a4e1d5436e63e65534a9`
+and its law source digest was
+`102932534edc16be2ee14ed9a8d0be6088304e079338de1d25f23db0ca26e4ab`.
+The exact named source produced ordered correspondence digest
 `84767d15afca6ddaba81611a5fa9c0c37c39c777f794b8573cafa3750ef1e423`
 and source-check digest
 `90dcce2e8a36882d7e1d85ea22729854e176501cc6130ad52cd781d83e9be977`.

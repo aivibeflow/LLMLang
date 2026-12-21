@@ -160,6 +160,17 @@ def exercise(client, catalog, receipt, owner):
             assert evidence["entry_and_record_geometry"] == "CHECKED"
             assert evidence["checked"]["calls"] == 5
             assert evidence["checked"]["obligations"] == sum(counts.values())
+            transition = projection["dispatch_transition"]
+            assert transition["status"] == "CHECKED_CONDITIONAL_TRANSITIONS"
+            assert len(transition["digest"]) == 64 and int(transition["digest"], 16)
+            assert len(transition["law_source_digest"]) == 64 and int(transition["law_source_digest"], 16)
+            assert transition["checked"]["record_origin"] == "/body/statements/23/body/3/initializer"
+            assert transition["checked"]["checked_ordered_arms"] == 25
+            dispatch = "/body/statements/23/body/22/statements"
+            assert transition["checked"]["checked_payloads"] == [
+                f"{dispatch}/{arm}" for arm in range(1, 26)
+            ]
+            assert transition["checked"]["continuation"] == "/body/statements/23/body/24"
             expected = [
                 ([0, 8], [0, 1], 5),
                 ([9, 1284], [1, 1], None),
