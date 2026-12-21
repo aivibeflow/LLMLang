@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from active_linux_stat_layout_e2e import ABI, declaration, identities, snapshot
+from bootstrap_current_dependency_e2e import publication_graph, restore
 from mcp_e2e import local
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply
@@ -29,10 +30,15 @@ def attempt(client, workspace, label, source, *, target=TARGET, signature="(fd: 
     return error
 
 
-def exercise(server, path, backend):
+def exercise(server, path, backend, graph=None):
     expected, _ = identities()
     with session(server, path, backend, shutdown_timeout=45) as client:
-        workspace = create(client, "syscalls")
+        if graph is None:
+            workspace = create(client, "syscalls")
+        else:
+            restore(client, {name: graph[name] for name in ("builtin", "syscalls")})
+            workspace = client.call("open_workspace", {"package_name": "syscalls"})
+        packages = client.call("inspect_spg", {})["packages"]
         absent = attempt(client, workspace, "missing-layout", SOURCE)
         assert absent["message"] == "fstat preflight requires the exact staged unbound stat layout"
         assert "verification" not in absent
@@ -102,25 +108,32 @@ def exercise(server, path, backend):
         assert wrong_target["message"] == "fixed output diagnostic requires Linux x86-64 scope"
         wrong_signature = attempt(client, workspace, "signature", SOURCE, signature="(fd: I32) -> I64")
         assert "single U32 input" in wrong_signature["message"]
-        for number, role in ((0, "WriteBuffer"), (1, "ReadBuffer")):
-            dynamic = attempt(
-                client, workspace, f"dynamic-buffer-{number}",
-                f"{{ builtin::syscall({number}, fd, data, count) }}",
-                signature=f"(fd: U32, data: {role}<count>, count: USize) -> I64",
-                code="InvalidArguments",
-            )
-            assert dynamic["message"] == "operation requires an exact builtin version pin", dynamic
-            assert "verification" not in dynamic
-        assert client.call("inspect_spg", {})["packages"] == []
+        if graph is None:
+            for number, role in ((0, "WriteBuffer"), (1, "ReadBuffer")):
+                dynamic = attempt(
+                    client, workspace, f"dynamic-buffer-{number}",
+                    f"{{ builtin::syscall({number}, fd, data, count) }}",
+                    signature=f"(fd: U32, data: {role}<count>, count: USize) -> I64",
+                    code="InvalidArguments",
+                )
+                assert dynamic["message"] == "operation requires an exact builtin version pin", dynamic
+                assert "verification" not in dynamic
+        assert client.call("inspect_spg", {})["packages"] == packages
     return report, path_report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
+    parser.add_argument("--current-catalogs", type=Path, nargs=2, metavar=("FILE", "SQLITE"))
     args = parser.parse_args()
     server = args.server.resolve(strict=True)
     with TemporaryDirectory(prefix="llmlang-fixed-output-refusal-") as temporary:
         base = Path(temporary)
         assert exercise(server, base / "file", "file") == exercise(server, base / "sqlite", "sqlite")
+        if args.current_catalogs:
+            graphs = [publication_graph(path) for path in args.current_catalogs]
+            assert exercise(server, base / "active-file", "file", graphs[0]) == exercise(
+                server, base / "active-sqlite", "sqlite", graphs[1],
+            )
     print("File and SQLite preserved the draft through the fixed-output refusal and its controls.")

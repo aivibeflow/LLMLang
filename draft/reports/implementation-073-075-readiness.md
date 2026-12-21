@@ -156,3 +156,49 @@ for store in file sqlite; do
     "$server" --state-store "$store" --named-text-only
 done
 ```
+
+## Public File.open boundary and current stdio consumers
+
+The current Linux `stdlib.io.open` requires both pathname `stat`
+after `ENXIO` and descriptor `fstat` before returning the acquired
+File. The [archived source and emission review](../../plan-adr.md#archived-linux-file-opening-boundary-018-124-126)
+distinguishes those operations and checks cleanup after acquisition.
+The independent [stat](implementation-073-075-linux-stat-review.md)
+and [fstat](implementation-073-075-linux-fstat-review.md) reviews
+describe the narrowly scoped 144-byte exclusive output premise and the
+success-only mode read. [ADR-059](../adr/059-linux-syscall-result-domains.md)
+requires approval for the exact selected wrapper and catalog digest.
+
+File and SQLite restored the current `builtin` and `syscalls`
+publications, staged the exact unbound Linux LP64 stat layout, and tried
+both proposals against that selected package. The lexical and layout
+diagnostic returned `REFUSED_MISSING_ACTIVE_PROVIDER_PREMISE` for
+numbers 4 and 5. All rejected requests left the workspace revision,
+tables, and active catalog intact. The result identifies the first
+provider gate for public File.open. The remaining implementation
+requires a caller-owned fixed output on the ordinary wrapper, exact
+provider and copy-frame approval, and an ordinary whole-body check
+that composes the pathname, descriptor and cleanup continuations.
+The earlier private acquisition evidence remains scoped to the
+approved `openat` and `close` route.
+
+All four shipped `bootstrap_scalar_stdio` functions were authored
+from their named source on each independently restored exact
+`stdlib` `036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28`.
+Both publications selected VersionHash
+`f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7`.
+The `stdin`, `stdout`, `read` and `write_all` checks preserve
+the original portable public contract and the exact provider contract
+at each call, including the stronger read-prefix requirement. Cold
+File and SQLite builds checked stored named text and semantic
+identities, provider pins, rejected stale imports and altered
+obligations, and ran each wrapper at O0 and O3. The selected stdlib and
+the U128 compiler pins are unchanged.
+
+```sh
+python3 -B draft/build/server/tests/active_linux_fixed_output_refusal_e2e.py \
+  "$server" --current-catalogs "$run/file/catalog" "$run/sqlite/catalog"
+python3 -B draft/build/server/tests/bootstrap_current_stdio_preflight_e2e.py \
+  "$server" "$run/reviewed-io" --current-catalogs "$run/file/catalog" \
+  "$run/sqlite/catalog" --output "$run/stdio"
+```

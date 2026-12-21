@@ -13,12 +13,15 @@ from bootstrap_current_frame_preflight_e2e import (
     EMPTY, TARGET, import_receipt, retain_interfaces, retain_types,
 )
 from active_linux_open_acquisition_e2e import compile_rust
+from bootstrap_current_dependency_e2e import publication_graph, restore
+from bootstrap_current_unified_boundary_e2e import archived_function_rows, check_source_identities
 from bootstrap_spg_framing_e2e import (
     MAGIC, canonical_row_digest, frames, logical_dump_row, projected_index, protobuf_field,
     verification_obligation_record,
 )
 from mcp_e2e import DRAFT, local, scope
 from unified_cycle_e2e import publish, verify
+from unified_first_block_e2e import package_tables
 from unified_stdlib_byte_sequence_e2e import clean_git_package
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply
@@ -39,9 +42,7 @@ def archive_sources():
     }
 
 
-def check_backend(client, root, receipt, sources):
-    publication = receipt["publications"]["stdlib"]
-    tables = import_receipt(client, root, receipt)
+def author_forwards(client, publication, tables, sources):
     workspace = apply(client, create(client, OWNER), "pinned-stdlib", [{
         "op": "put_import", "library": "stdlib", "type": "native_package",
         "version": publication["version_hash"],
@@ -387,34 +388,68 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("receipt_directory", type=Path, help="regenerate_linux_io.py output")
+    parser.add_argument("--current-catalogs", type=Path, nargs=2, metavar=("FILE", "SQLITE"),
+                        help="independent combined bootstrap catalogs. Use the reviewed I/O receipt as a stale pin")
     parser.add_argument("--output", type=Path, help="retain the verified publication and receipt")
     args = parser.parse_args()
     root = args.receipt_directory.resolve()
     receipt = json.loads((root / "replay.json").read_text())
     assert receipt["schema"] == "llmlang-linux-io-regeneration/v2" and receipt["target"] == TARGET
+    stores = ("file", "sqlite")
+    catalogs = (dict(zip(stores, map(publication_graph, args.current_catalogs), strict=True))
+                if args.current_catalogs else {})
+
+    def restore_stdlib(client, backend):
+        if not catalogs:
+            return receipt["publications"]["stdlib"], import_receipt(client, root, receipt)
+        graph = catalogs[backend]
+        restore(client, {name: graph[name] for name in ("builtin", "syscalls", "stdlib")})
+        return graph["stdlib"], package_tables(client, "stdlib")
+
     sources = archive_sources()
     with TemporaryDirectory(prefix="bootstrap-current-stdio-preflight-") as work:
         results = {}
         publications = {}
         archives = {}
-        for backend in ("file", "sqlite"):
+        for backend in stores:
             directory = Path(work) / f"witness-{backend}"
             directory.mkdir()
-            with session(args.server.resolve(), Path(work) / backend, backend) as client:
-                package, proofs = check_backend(client, root, receipt, sources)
+            with session(args.server.resolve(), Path(work) / backend, backend, shutdown_timeout=60) as client:
+                stdlib, retained = restore_stdlib(client, backend)
+                if catalogs:
+                    reviewed_stdlib = receipt["publications"]["stdlib"]["version_hash"]
+                    assert reviewed_stdlib != stdlib["version_hash"]
+                    request = {"target": "linux-x86_64", "package_name": "stdlib",
+                               "expected_version_hash": stdlib["version_hash"], "expected_imports": stdlib["imports"]}
+                    builds = {f"O{level}": client.call("build_package", {
+                        **request, "optimize": level == 3,
+                    })["build_inputs"] for level in (0, 3)}
+                    stdlib = {**stdlib, "build_inputs": builds}
+                package, proofs = author_forwards(client, stdlib, retained, sources)
                 receipts = {level: build_input(client, package, level)["build_inputs"] for level in (0, 3)}
                 path = clean_git_package(directory / "git", package)
                 tables = client.call("inspect_spg", {"package_name": OWNER, "mode": "raw"})["tables"]
-            with session(args.server.resolve(), Path(work) / f"cold-{backend}", backend) as client:
-                import_receipt(client, root, receipt)
+            with session(args.server.resolve(), Path(work) / f"cold-{backend}", backend, shutdown_timeout=60) as client:
+                restore_stdlib(client, backend)
                 for name, proof in proofs.items():
                     controls = directory / name
                     controls.mkdir()
                     reject_changed_forward_obligation(client, controls, path, tables, proof["implementation"])
                 imported = client.call("import_package", {"path": str(path)})
-                assert imported["version_hash"] == package["version_hash"], imported
+                assert all(imported[key] == package[key] for key in ("version_hash", "imports")), imported
+                cold = package_tables(client, OWNER)
+                assert cold["functions"] == tables["functions"]
+                wire = archived_function_rows(path)
                 for level, expected in receipts.items():
                     artifact = build_input(client, package, level, expected)
+                    check_source_identities(cold, artifact["build_inputs"], wire)
+                    if catalogs:
+                        stale = client.call("build_package", {
+                            "target": "linux-x86_64", "package_name": OWNER, "optimize": level == 3,
+                            "expected_version_hash": package["version_hash"],
+                            "expected_imports": {"stdlib:native_package": reviewed_stdlib},
+                        }, succeeds=False)
+                        assert stale["code"] == "MissingDependency" and "recorded build inputs" in stale["message"], stale
                     bindings = {entry["impl_hash"] for entry in artifact["build_inputs"]["bindings"]}
                     assert set(artifact["exports"]) == {f"{OWNER}.{name}" for name in NAMES}
                     for name, proof in proofs.items():
@@ -432,7 +467,7 @@ def main():
             archives[backend] = path
             publications[backend] = {
                 "version_hash": package["version_hash"], "imports": package["imports"],
-                "build_inputs": receipts, **proofs,
+                "build_inputs": receipts, "named_rows": wire, **proofs,
                 "archive_files": {str(file.relative_to(path)): sha256(file.read_bytes()).hexdigest()
                                   for file in path.rglob("*") if file.is_file()},
             }
