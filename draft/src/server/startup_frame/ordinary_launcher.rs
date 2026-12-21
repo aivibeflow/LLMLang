@@ -12,7 +12,7 @@ use crate::{
 };
 use llmlang_spg::{
     canonical_ast::{
-        bootstrap_launcher, ordinary_launcher as launch, ordinary_run_frame as frame, owned_linux_projection,
+        bootstrap_launcher, bootstrap_source_tokens, ordinary_launcher as launch, ordinary_run_frame as frame, owned_linux_projection,
         BOOTSTRAP_LENGTH_CONTRACT,
     },
     named_function_text::NamedFunctionText,
@@ -47,7 +47,9 @@ pub(crate) fn author(
         ));
     }
     let window = bootstrap_launcher::ordinary_launch_window(body).map_err(validation)?;
-    launcher_receive::check_with_window(body, &parse_quote!(args), provided, window)?;
+    let mut stock = body.clone();
+    bootstrap_source_tokens::take(&mut stock).map_err(validation)?;
+    launcher_receive::check_with_window(&stock, &parse_quote!(args), provided, window)?;
     let stdio = frame::IO.map(|name| changes::pinned_package_requirement(package, "stdlib", name));
     let [stdin, read, stdout, write] = stdio;
     NamedFunctionText::from_ordinary_launcher(
@@ -100,10 +102,11 @@ pub(crate) fn selected_calls(
             "ordinary launcher requires its unshadowed collection operations",
         ));
     }
-    if !launch::projections(&row["canonical_body"]).map_err(validation)?.is_empty()
-        && !native::collection_operation_is_intrinsic("allocation::push", &package.manifest.language_version, catalog)
+    let uses_push = launch::token_profile(&row["canonical_body"]).map_err(validation)?.is_some()
+        || !launch::projections(&row["canonical_body"]).map_err(validation)?.is_empty();
+    if uses_push && !native::collection_operation_is_intrinsic("allocation::push", &package.manifest.language_version, catalog)
     {
-        return Err(validation("owned Linux projection requires checked allocation push"));
+        return Err(validation("bootstrap projection requires checked allocation push"));
     }
     let io = launch::requirements(&row["canonical_body"]).map_err(validation)?;
     let mut calls = ordinary_output::selected_io(package, id, &io, bindings, target)?.to_vec();
@@ -311,6 +314,36 @@ impl VisitMut for Restore {
     }
 }
 
+fn check_token_branch(rust: &mut Block, original: &Block) -> Result<()> {
+    let mut original = original.clone();
+    let source = owned_linux_projection::split_rust(&mut original).map_err(validation)?;
+    let actual = owned_linux_projection::split_rust(rust).map_err(validation)?;
+    bootstrap_source_tokens::remove_selectors(rust).map_err(validation)?;
+    check_emitted_token_branch(&source, &actual)
+}
+
+fn check_emitted_token_branch(source: &syn::ExprIf, actual: &syn::ExprIf) -> Result<()> {
+    let restored = ordinary_output::inverse::restore(
+        &actual.then_branch,
+        &[],
+        [],
+        None,
+        [
+            ("llmlang_allocate_values".into(), parse_quote!(allocation::try_values)),
+            ("llmlang_allocation_into_values".into(), parse_quote!(allocation::into_values)),
+            ("llmlang_allocation_push".into(), parse_quote!(allocation::push)),
+            (quote!(<[_]>::len).to_string(), parse_quote!(slice::len)),
+        ],
+        [1, 1, 2, 4],
+    )?;
+    if actual.cond.to_token_stream().to_string() != source.cond.to_token_stream().to_string()
+        || restored.to_token_stream().to_string() != source.then_branch.to_token_stream().to_string()
+    {
+        return Err(validation("bootstrap token Rust changed its checked source"));
+    }
+    Ok(())
+}
+
 fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) -> Result<()> {
     let invalid = || {
         validation("ordinary launcher Rust changed its arguments, scopes, checked calls or status")
@@ -363,10 +396,16 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
     }
     let mut stock_source = original.clone();
     let mut stock_rust = body.clone();
+    let profile = bootstrap_source_tokens::take(&mut stock_source).map_err(validation)?;
     let projections = owned_linux_projection::split(&mut stock_source).map_err(validation)?;
-    if !projections.is_empty() {
+    if profile.is_some() || !projections.is_empty() {
         let mut expected = original.clone();
         Lowering::new(calls).visit_block_mut(&mut expected);
+        if profile.is_some() {
+            check_token_branch(&mut stock_rust, original)?;
+            bootstrap_source_tokens::remove_selectors(&mut expected).map_err(validation)?;
+            owned_linux_projection::split_rust(&mut expected).map_err(validation)?;
+        }
         for _ in &projections {
             let actual = owned_linux_projection::split_rust(&mut stock_rust).map_err(validation)?;
             let expected = owned_linux_projection::split_rust(&mut expected).map_err(validation)?;
@@ -485,6 +524,27 @@ fn check_helper_capacity(helper: &Value) -> Result<Value> {
     }))
 }
 
+fn token_reservation(window: u64) -> Result<Value> {
+    // Variables are body bytes, received initialized bytes and requested capacity.
+    let header = bootstrap_source_tokens::HEADER.len() as i128;
+    let bound = |coefficients, upper| Inequality { coefficients, upper };
+    let premises = [
+        bound([1, -1, 0], 0),
+        bound([0, 1, 0], i128::from(window) - 1),
+        bound([-1, 0, 1], header),
+    ];
+    let max_capacity = i128::from(window) - 1 + header;
+    if max_capacity > i128::from(i64::MAX)
+        || !implies(&premises, &[0, 1, 2], bound([0, 0, 1], max_capacity))
+    {
+        return Err(validation("bootstrap source-token reservation exceeds its target bound"));
+    }
+    Ok(json!({
+        "header_bytes": header, "max_capacity": max_capacity, "inequalities": premises,
+        "writes": "one_per_header_and_body_byte", "consumed_after_complete_body": true,
+    }))
+}
+
 pub(crate) fn check_program(
     server: &Server,
     program: &Program,
@@ -517,8 +577,10 @@ pub(crate) fn check_program(
         if window != launch::receive_window(&row["canonical_body"]).map_err(validation)? {
             return Err(validation("ordinary launcher receive window differs from its canonical body"));
         }
+        let mut stock = original.clone();
+        let profile = bootstrap_source_tokens::take(&mut stock).map_err(validation)?;
         let receive = launcher_receive::check_with_window(
-            &original, &parse_quote!(args), BOOTSTRAP_LENGTH_CONTRACT, window,
+            &stock, &parse_quote!(args), BOOTSTRAP_LENGTH_CONTRACT, window,
         )?;
         let modes = json!(launcher_receive::command::check_modes()?);
         let links = launcher_receive::command::check_link_storage(&modes)?;
@@ -554,6 +616,16 @@ pub(crate) fn check_program(
             "helper_capacity": check_helper_capacity(helper)?,
             "file_exit_order": {"before_stdout": ["input"], "write_exit": ["stdout", "input"]},
         });
+        if let Some(profile) = profile {
+            let links = profile.links().map_err(validation)?;
+            crate::bootstrap_command_lowering::check_links(&server.dependency_packages(program)?, links.as_bytes())?;
+            subject["bootstrap_source_token_profile"] = json!({
+                "links": profile, "version": bootstrap_source_tokens::VERSION,
+                "result": "scalar_token_body_only", "source_length_effect": "unchanged",
+                "admission": false, "malformed": 1, "allocation_denial": 2,
+                "reservation": token_reservation(window)?,
+            });
+        }
         let projections = launch::projections(&row["canonical_body"]).map_err(validation)?;
         if !projections.is_empty() {
             let mut checked = serde_json::Map::new();
@@ -570,4 +642,40 @@ pub(crate) fn check_program(
         checked.source_sha256 = Some(sha);
     }
     Ok(checked)
+}
+
+#[cfg(test)]
+mod source_token_tests {
+    use super::*;
+
+    #[test]
+    fn token_rust_inverse_refuses_mutated_bound_write_selector_and_exit() {
+        let source: syn::ExprIf = parse_quote! {
+            if mode == 11 {
+                let n = slice::len(input) + slice::len(tag) + slice::len(&[]) + slice::len(&[]);
+                let reservation: Option<Allocation<U8>> = allocation::try_values(n);
+                let mut output = match reservation { Some(owner) => owner, None => return 2 };
+                let _ = allocation::push(&mut output, tag[0]);
+                let _ = allocation::push(&mut output, input[0]);
+                allocation::into_values(output)
+            } else { fallback }
+        };
+        let mut emitted = Expr::If(source.clone());
+        Lowering { paths: paths().map(|path| path.to_token_stream().to_string()),
+            symbols: std::array::from_fn(|index| quote::format_ident!("test_provider_{index}")),
+        }.visit_expr_mut(&mut emitted);
+        let Expr::If(emitted) = emitted else { unreachable!() };
+        assert!(check_emitted_token_branch(&source, &emitted).is_ok());
+        let emitted = emitted.to_token_stream().to_string();
+        for (old, new) in [
+            ("mode == 11", "mode == 12"),
+            ("llmlang_allocate_values (n)", "llmlang_allocate_values (n + 1)"),
+            ("input [0]", "tag [0]"),
+            ("return Ok (2)", "return Ok (1)"),
+        ] {
+            assert!(emitted.contains(old), "{old}");
+            let altered = syn::parse_str(&emitted.replace(old, new)).unwrap();
+            assert!(check_emitted_token_branch(&source, &altered).is_err(), "{new}");
+        }
+    }
 }

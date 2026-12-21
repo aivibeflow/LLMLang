@@ -2,7 +2,7 @@
 
 use super::{
     bootstrap_launcher::{self, COMMAND_INTERFACES, LINK_BYTES, LINK_WIDTH},
-    ordinary_project_helper, ordinary_run_frame as frame, owned_linux_projection::{self, Projection}, DirectCall, PackageCall,
+    bootstrap_source_tokens::{self, Profile}, ordinary_project_helper, ordinary_run_frame as frame, owned_linux_projection::{self, Projection}, DirectCall, PackageCall,
     AST_ENCODING_VERSION, BOOTSTRAP_LENGTH_CONTRACT,
 };
 use crate::{invalid, Result};
@@ -43,9 +43,11 @@ pub fn direct_calls() -> [DirectCall; 8] {
     })
 }
 
-pub fn body(io: &[PackageCall; 4], window: u64, projections: &[Projection]) -> Result<Value> {
+pub fn body(
+    io: &[PackageCall; 4], window: u64, projections: &[Projection], profile: Option<&Profile>,
+) -> Result<Value> {
     frame::Frame { io: io.clone() }.canonical_body()?;
-    if window == bootstrap_launcher::OWNED_COMMAND_WINDOW && projections.is_empty() {
+    if window == bootstrap_launcher::OWNED_COMMAND_WINDOW && projections.is_empty() && profile.is_none() {
         return Err(invalid("owned command window requires an owned Linux projection"));
     }
     let mut body = json!({"encoding_version": AST_ENCODING_VERSION, "body": {
@@ -77,7 +79,22 @@ pub fn body(io: &[PackageCall; 4], window: u64, projections: &[Projection]) -> R
     if !recipes.is_empty() {
         body["body"]["owned_linux_projections"] = Value::Array(recipes);
     }
+    if let Some(profile) = profile {
+        profile.links()?;
+        body["body"]["bootstrap_source_token_profile"] = json!({
+            "version": bootstrap_source_tokens::VERSION, "providers": profile,
+        });
+    }
     Ok(body)
+}
+
+pub fn token_profile(ast: &Value) -> Result<Option<Profile>> {
+    ast["body"].get("bootstrap_source_token_profile").map(|value| {
+        if value["version"] != bootstrap_source_tokens::VERSION {
+            return Err(invalid("unsupported bootstrap source-token profile"));
+        }
+        serde_json::from_value(value["providers"].clone()).map_err(Into::into)
+    }).transpose()
 }
 
 pub fn projections(ast: &Value) -> Result<Vec<Projection>> {
@@ -106,7 +123,7 @@ pub fn requirements(ast: &Value) -> Result<[PackageCall; 4]> {
     let io = io
         .try_into()
         .map_err(|_| invalid("ordinary launcher requires four I/O references"))?;
-    if body(&io, receive_window(ast)?, &projections(ast)?)? != *ast {
+    if body(&io, receive_window(ast)?, &projections(ast)?, token_profile(ast)?.as_ref())? != *ast {
         return Err(invalid("noncanonical ordinary launcher"));
     }
     Ok(io)
@@ -116,6 +133,7 @@ pub(crate) fn project(source: &str, io: &[PackageCall; 4]) -> Result<(String, Va
     let mut authored: Block = syn::parse_str(source).map_err(|error| invalid(error.to_string()))?;
     let named = authored.to_token_stream().to_string();
     let window = bootstrap_launcher::ordinary_launch_window(&authored)?;
+    let profile = bootstrap_source_tokens::take(&mut authored)?;
     let projections = owned_linux_projection::split(&mut authored)?;
-    Ok((named, body(io, window, &projections)?))
+    Ok((named, body(io, window, &projections, profile.as_ref())?))
 }

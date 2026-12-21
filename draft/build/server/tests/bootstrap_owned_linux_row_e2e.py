@@ -19,6 +19,7 @@ from bootstrap_ordinary_validator_boundary_e2e import refuse_edit
 from bootstrap_scalar_call_projection_e2e import field_spans
 from bootstrap_scoped_command_projector_e2e import emitted_item
 from bootstrap_spg_framing_e2e import field_bytes
+from bootstrap_source_tokens import exercise_roster
 from bootstrap_stock_launcher_closure_e2e import selected
 from bootstrap_stock_launcher_e2e import operations
 from bootstrap_stock_launcher_process_e2e import COMPILER, HELPER, execute, main_source, record, session
@@ -31,8 +32,8 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 OWNED_WINDOW = 196_609
 
 
-def source_candidate(tool, source, frames, links, vectors):
-    request = {"source": source, "projections": [
+def source_candidate(tool, source, frames, links, vectors, profile):
+    request = {"source": source, "profile": profile, "projections": [
         {"frame": list(frame), "links": list(links), "vectors": list(vectors)} for frame in frames
     ]}
     result = subprocess.run([tool], input=json.dumps(request).encode(), capture_output=True, timeout=20)
@@ -51,10 +52,22 @@ def vector_inputs(stdlib):
     return "".join(pins).encode()
 
 
-def replay(server, tool, catalog, helper_receipt, observer, output, stage0):
+def replay(server, tool, catalog, helper_receipt, observer, output, stage0, previous=None):
     base = json.loads((catalog / "replay.json").read_bytes())
     retained = json.loads(helper_receipt.read_bytes())
     links = tuple(base["publications"][name]["version_hash"] for name in ("builtin", "stdlib"))
+    previous_main = None
+    if previous is not None:
+        retained_main = json.loads(previous.read_bytes())
+        previous_row = retained_main["main"]
+        previous_hash = previous_row["implHash"]
+        raw = archived_function_rows(Path(retained_main["archive"]))
+        assert raw[previous_hash][-1] == previous_row["canonicalBody"]
+        with session(server, output / "previous") as client:
+            restore(client, catalog, base, owner=(Path(retained_main["archive"]), retained_main["publication"]))
+            graph = package_tables(client, COMPILER)
+            assert selected(graph, "main") == previous_hash
+            previous_main = source_frame(graph, previous_hash)
     with session(server, output / "author") as client:
         assert client.call("inspect_spg", {})["packages"] == []
         restore(client, catalog, base, owner=(Path(retained["archive"]), retained["publication"]))
@@ -69,18 +82,30 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0):
         vectors = vector_inputs(stdlib)
         signature, source = main_source()
         assert source.count("98305") == 2
+        profile = dict(zip(("builtin", "stdlib"), links, strict=True))
         candidate = source_candidate(tool, source.replace("98305", str(WINDOW)),
-                                     [frame for _, frame in rows.values()], "".join(links).encode(), vectors)
+                                     [frame for _, frame in rows.values()], "".join(links).encode(), vectors, profile)
         workspace = open_workspace(client, COMPILER)
         assert "byte_index += 1" in candidate
         refuse_edit(client, workspace, "changed-owned-source-copy",
                     operations(signature, candidate.replace("byte_index += 1", "byte_index += 2", 1)))
+        for name, first, changed in (
+            ("changed-token-receive-size", "source_length + header_length", "source_length"),
+            ("changed-token-rank", "word_end += 1", "word_end += 2"),
+            ("changed-token-selector", 'b"inspect-linux-bootstrap-tokens" => 11', 'b"inspect-linux-bootstrap-tokens" => 10'),
+        ):
+            assert first in candidate, first
+            refuse_edit(client, workspace, name, operations(signature, candidate.replace(first, changed, 1)))
         assert package_tables(client, COMPILER) == graph
         staged = apply(client, workspace, "owned-linux-row-launcher", operations(signature, candidate))
         implementation = staged["identities"]["main"]
         proof = verify(client, staged)["report"]["report"]["ordinary_compiler_launcher"][implementation]
         assert proof["status"] == "CHECKED_LINKED_RUST"
         assert proof["subject"]["receive"]["buffer_capacity"] == OWNED_WINDOW
+        receipt = proof["subject"]["bootstrap_source_token_profile"]
+        assert receipt["links"] == profile and receipt["admission"] is False
+        assert receipt["version"] == "scalar-token-body/v1"
+        assert receipt["reservation"]["max_capacity"] == OWNED_WINDOW - 1 + receipt["reservation"]["header_bytes"]
         subjects = proof["subject"]["owned_linux_projections"]
         for name, (keys, frame) in rows.items():
             subject = subjects[f"{COMPILER}.{name}"]
@@ -88,7 +113,9 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0):
             named_size = len(graph["functions"][keys[0]]["canonicalBody"].encode())
             assert subject["copied_source_bytes"] > named_size // 2
         publication = publish(client, staged)
-        main = record(client, "main", implementation, ("owned_source", "chunk_index", "byte_index"))
+        main = record(client, "main", implementation, (
+            "owned_source", "chunk_index", "byte_index", "source_token_profile", "word_end", "token_output",
+        ))
         archive = clean_git_package(output / "publication", publication)
     receipt = {"publication": publication, "archive": str(archive), "evidence": proof, "main": main}
     (output / "receipt.json").write_text(json.dumps(receipt, sort_keys=True) + "\n")
@@ -117,6 +144,7 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0):
                 roster[name] = {
                     "implementation": row["implHash"], "contract": row["providedContractHash"],
                     "signature": row["functionSignatureHash"], "scope": [row["arch"], row["os"]],
+                    "canonical_kind": row["semanticBody"]["body"].get("kind", "typed_scalar"),
                     "owns_linux_projection": name in subjects,
                 }
             assert {item["implementation"] for item in roster.values()} == graph["functions"].keys()
@@ -150,14 +178,17 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0):
                     ["project-launcher-projector", *main_keys, *links], main_frame, OWNED_WINDOW,
                 )
                 results["next_owned_main"] = {"bytes": trace["bytes"], "eof": trace["eof"]}
+                results["source_tokens"] = exercise_roster(
+                    artifact, case / "source-tokens", graph, roster, links, observer, OWNED_WINDOW, previous_main,
+                )
                 results["package_entry"], refusal = probe(artifact, [archive], case, "own-package")
                 assert (refusal.returncode, refusal.stdout, refusal.stderr) == (1, b"", b"")
                 output_records.append({"build": manifest, "probes": results})
         selection = select_bindings(graph["interfaces"], manifest["bindings"], len(table))
-        return roster, output_records, selection
+        return roster, output_records, selection, graph
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        (roster, file, selection), (other_roster, sqlite, other_selection) = pool.map(cold, ("file", "sqlite"))
+        (roster, file, selection, graph), (other_roster, sqlite, other_selection, _) = pool.map(cold, ("file", "sqlite"))
     assert roster == other_roster and selection == other_selection
     for a, b in zip(file, sqlite, strict=True):
         assert a["build"] == b["build"]
@@ -183,9 +214,16 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0):
             subject = subjects[f"{COMPILER}.{name}"]
             expected = emitted_item(emitted.stdout, f"llmlang_source_{keys[0]}")
             exercise(compiler, location, keys, frame, links, subject, expected, observer)
-        print(f"Standalone Stage 1 O{level} emitted both owned Linux rows", flush=True)
+        source_tokens = exercise_roster(compiler, case / "source-tokens", graph, roster, links, observer, OWNED_WINDOW, previous_main)
+        assert source_tokens == file[0]["probes"]["source_tokens"]
+        print(f"Standalone Stage 1 O{level} emitted both controls and normalized all owned source tokens", flush=True)
+    feature_groups = {}
+    for name, row in file[0]["probes"]["source_tokens"]["rows"].items():
+        for feature in row["features"]:
+            feature_groups.setdefault(feature, []).append(name)
     (output / "owned-row.json").write_text(json.dumps({
-        "roster": roster, "file": file, "sqlite": sqlite, "stage2_linked": False,
+        "roster": roster, "feature_groups": feature_groups,
+        "file": file, "sqlite": sqlite, "stage2_linked": False,
     }, sort_keys=True, indent=2) + "\n")
 
 
@@ -223,10 +261,12 @@ if __name__ == "__main__":
     for option in ("server", "tool", "catalog", "helper_receipt", "observer", "output"):
         parser.add_argument(option, type=Path)
     parser.add_argument("--stage0", type=Path)
+    parser.add_argument("--previous", type=Path, help="previous exact launcher receipt for a cold comparison")
     args = parser.parse_args()
     if not __debug__:
         parser.error("the replay requires Python assertions")
     args.output.mkdir()
     replay(args.server.resolve(strict=True), args.tool.resolve(strict=True), args.catalog.resolve(strict=True),
            args.helper_receipt.resolve(strict=True), args.observer.resolve(strict=True), args.output.resolve(strict=True),
-           (args.stage0 or args.server.with_name("llmlang-stage0")).resolve(strict=True))
+           (args.stage0 or args.server.with_name("llmlang-stage0")).resolve(strict=True),
+           args.previous.resolve(strict=True) if args.previous else None)

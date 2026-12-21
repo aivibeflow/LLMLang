@@ -377,7 +377,7 @@ impl Projection {
     }
 }
 
-fn projected(block: &mut syn::Block) -> Option<&mut Box<Expr>> {
+pub(super) fn projected(block: &mut syn::Block) -> Option<&mut Box<Expr>> {
     let Stmt::Local(output) = block.stmts.get_mut(9)? else {
         return None;
     };
@@ -484,11 +484,7 @@ pub fn author(source: &str, projections: &[Projection]) -> Result<String> {
     super::bootstrap_launcher::ordinary_launch_window(&block)?;
     let window = super::bootstrap_launcher::OWNED_COMMAND_WINDOW;
     if !projections.is_empty() {
-        let limit = proc_macro2::Literal::u64_unsuffixed(window);
-        block.stmts[3] = parse_quote!(let mut buffer = [0_u8; #limit];);
-        block.stmts[4] = parse_quote! {
-            let limit: USize = match mode { 11 => #limit, 9 | 10 => 16385, 7 => 12289, 6 | 8 => 8193, _ => 1285 };
-        };
+        super::bootstrap_launcher::use_owned_command_window(&mut block);
     }
     for projection in projections.iter().rev() {
         if projection.frame.len() as u64 >= window {

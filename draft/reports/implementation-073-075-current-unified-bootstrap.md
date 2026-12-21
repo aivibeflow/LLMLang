@@ -311,8 +311,9 @@ Its selected ordinary main is
 | `command_multi` `b9b0d41bb808…` | 123,786 | 122,635 | 124,920 |
 
 Use the regenerated helper receipt and allocation denial observer from
-the previous recipes. Build the updated daemon, standalone seed and
-named-source authoring tool from the current checkout.
+the previous recipes. To reproduce this historical publication exactly,
+build the daemon, standalone seed and named-source authoring tool and run
+the replay from `9bfed3f85f076817df6cadaf3c9ed4c387957211`.
 
 ```sh
 CARGO_TARGET_DIR="$checked_target" CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 \
@@ -343,3 +344,90 @@ through EOF and returns 1 with empty output at dispatch. The own-package
 directory operand also returns 1 with empty output. These two checked
 projections leave the package entry and complete compiler-owned lowering
 open, so the replay has no Stage 2 link.
+
+## Shared source-token lowering
+
+The compiler's mode-11 receive and File ownership path also supports
+explicit `inspect-linux-bootstrap-tokens` and
+`inspect-portable-bootstrap-tokens` requests. Both consume the existing
+eight-field named row frame. The two selectors keep the native and
+portable scopes separate. The single authored pass walks the original
+body and normalizes complete scalar spelling tokens. It preserves
+spacing, token order, quoted literals, escaped bytes and longer identifiers.
+The tagged byte stream is an intermediate body. Callable emission and
+acceptance still require a checked syntax and identity layer.
+
+This branch receives the input body at runtime. Its named source and
+canonical profile contain only the shared algorithm, selector and
+dependency pins. There are no per-input offsets or rewrite scripts in
+this branch. The two earlier Rust projections remain regression controls
+for the ordinary mode-11 command. The profile is stored separately from
+the original printed named AST and has its own version in the canonical
+body used for hashing.
+
+The ordinary verifier checks the fixed source operations and inverts the
+emitted selector, reservation, write, slice and return veneers. It checks
+both dependency pins against the selected publications. The reservation
+uses exactly the body length plus the tag length. The frame walk advances
+only after checking the four-byte size and remaining input. Both output
+loops write one byte per step into the same reservation. An invalid
+frame or token prefix exits before stdout, and any denial or push error
+returns status 2 before transferring the result to the write continuation.
+
+The replay command from the preceding section also checks this source
+pass. To replay the exact earlier 157,367-byte launcher frame alongside
+the new selected closure, give a fresh output directory and pass
+`--previous "$run/owned-linux/receipt.json"`. The replay derives the roster
+from the selected bindings and recomputes source, implementation and
+catalog identities before building. Its `owned-row.json` groups the
+selected named bodies by scalar spelling, borrow and bracket syntax,
+loops, match, nominal constants, direct and qualified calls, slice
+intrinsics and allocation. The independent byte oracle and controls run
+through the standard built process, including its File and SQLite cold
+restores and the standalone-seeded compiler at both optimization levels.
+
+The replay authored publication
+`d8c0ed533d3bd1561177b3d4dc74c315e93b5985ee8e4edc6312e9f7a101716f`
+with selected main
+`d96946cec1b36d0bb3195f72fd0321c709dc0948b36f7e6916fdf822e39ca082`.
+The ordinary verification receipt binds Rust SHA-256
+`2da9247d362690730ba4b21c3c6a160ca055926ae5353645193d129ad94c1d4a`
+and checks a reservation upper bound of 196,642 bytes including the 34-byte tag.
+The prior main's 157,367-byte frame produces 157,070 tagged bytes. Each
+cold File and SQLite build at O0 and O3 checks all 35 selected owned bodies
+(23 Linux and 12 portable) and the 49-binding closure. The controls include
+a frame one byte below the receive sentinel, full-buffer refusal, scope
+and pin mismatches, quote and identifier boundaries, and injected
+reservation denial returning 2 with empty stdout. The standalone seed
+emits the same Rust bytes as all four cold builds. The linked Stage 1
+executables at O0 and O3 independently reproduce the complete token
+replay and both existing callable projection controls.
+
+| Named row | Frame bytes | Tagged output bytes |
+| --- | ---: | ---: |
+| Current `main` | 161,279 | 160,982 |
+| Earlier exact `main` | 157,367 | 157,070 |
+| `command_multi` | 123,786 | 123,384 |
+| `row_projector` | 4,919 | 4,520 |
+| Portable `field_end` | 676 | 381 |
+| Portable `operator` | 950 | 658 |
+
+The roster groups overlap. Of 35 bodies, 25 use the scalar spelling
+rules, 30 mention slice intrinsics, 27 use borrow syntax, 23 contain
+loops, 17 contain matches, 17 use explicit hash calls, 20 mention
+qualified providers, six use allocation operations and two mention
+nominal constants. These counts describe the selected source syntax.
+They do not establish the semantic lowering of those constructs.
+The published compiler invoked with its own package directory still
+returns 1 with empty stdout and stderr in every cold build.
+
+The next obligation starts where the frame body becomes a typed
+bootstrap-profile subject. The launcher can check envelope pins against
+the request and the linked dependency versions. The package entry still
+needs to bind each body to the selected package, signatures, contracts
+and exact providers instead of trusting the request's claimed
+implementation. This authority must be outside the self-input body.
+Then the compiler needs a shared checked parser and the ordered lowering
+rules for place/borrow handling, intrinsic and provider calls, nominal
+constants, status propagation and the callable ABI. A token receipt
+cannot authorize or replace those checks. U128 and U147 remain open.

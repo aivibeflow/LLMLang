@@ -1,5 +1,6 @@
 //! Author an ordinary launcher candidate from selected SPG row data.
 
+use llmlang_spg::canonical_ast::bootstrap_source_tokens::Profile;
 use llmlang_spg::canonical_ast::owned_linux_projection::{self, Projection};
 use serde::Deserialize;
 
@@ -8,13 +9,16 @@ use serde::Deserialize;
 struct Input {
     source: String,
     projections: Vec<Projection>,
+    profile: Option<Profile>,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let request: Input = serde_json::from_reader(std::io::stdin().lock())?;
-    println!(
-        "{}",
-        owned_linux_projection::author(&request.source, &request.projections)?
-    );
+    let source = owned_linux_projection::author(&request.source, &request.projections)?;
+    let source = match request.profile {
+        Some(profile) => profile.authored(&source)?,
+        None => source,
+    };
+    println!("{source}");
     Ok(())
 }
