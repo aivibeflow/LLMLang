@@ -70,9 +70,19 @@ pub(super) fn attach_publication(server: &Server, owner: &Program, dispatch: &mu
         let Some(binding) = catalog.get(name) else {
             return Ok(json!({"status": "MISSING_UNIFIED_PROVIDER", "name": name}));
         };
+        let workspace_catalog = Server::native_catalog(owner)?;
+        let workspace = workspace_catalog
+            .get(name)
+            .ok_or_else(|| validation("frame workspace lacks the reserved renderer binding"))?;
         let (target, pin) = binding.select(native::LINUX_X86_64, &published.tables["functions"])?;
+        let (workspace_target, workspace_pin) =
+            workspace.select(native::LINUX_X86_64, &owner.tables["functions"])?;
         let row = &published.tables["functions"][pin];
         if target != native::LINUX_X86_64
+            || workspace_target != target
+            || workspace_pin != pin
+            || workspace.pin.interface_hash != binding.pin.interface_hash
+            || workspace.pin.required_contract_hash != binding.pin.required_contract_hash
             || !covers(row)
             || owner.tables["functions"].get(pin) != Some(row)
             || owner.tables["imports"] != published.tables["imports"]
@@ -95,10 +105,14 @@ pub(super) fn attach_publication(server: &Server, owner: &Program, dispatch: &mu
             })?;
         Ok(json!({"status": "CHECKED_LINKED_RUST", "binding": binding.pin, "output": output}))
     };
-    dispatch["reserved_storage"]["renderer_publication"] = match result() {
+    let storage = &mut dispatch["reserved_storage"];
+    storage["renderer_publication"] = match result() {
         Ok(value) => value,
         Err(error) => json!({"status": "REJECTED", "message": error.message}),
     };
+    if storage["renderer_publication"]["status"] == "CHECKED_LINKED_RUST" {
+        storage["remaining"] = json!("ordinary caller verification and emission");
+    }
 }
 
 pub(crate) fn lower(
@@ -370,9 +384,10 @@ fn check_runtime(file: &syn::File) -> Result<()> {
             },
         ),
     ] {
+        let expected: ItemFn = syn::parse2(expected).map_err(validation)?;
         rust::same(
-            item(items, &syn::parse_str(name).map_err(validation)?)?,
-            expected,
+            item(items, &expected.sig.ident)?,
+            expected.into_token_stream(),
             name,
         )?;
     }
@@ -472,6 +487,12 @@ mod tests {
     use llmlang_spg::canonical_ast::AstEnvelope;
     use std::{fs, path::PathBuf};
     use syn::{parse_quote, visit_mut::VisitMut};
+
+    #[test]
+    fn reserved_renderer_checks_hosted_allocation_runtime() -> Result<()> {
+        let source = include_str!("../native_runtime_std.rs");
+        check_runtime(&syn::parse_file(source).map_err(validation)?)
+    }
 
     #[test]
     #[ignore = "requires the ordinary MCP renderer publication test's capture directory"]
