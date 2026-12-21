@@ -22,7 +22,6 @@ mod borrowed;
 mod opcode_match;
 #[cfg(test)]
 mod validator_identity_tests;
-#[cfg(test)]
 pub(crate) mod validator_native_comparison;
 #[cfg(test)]
 mod validator_native_harness;

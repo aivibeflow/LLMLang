@@ -3983,13 +3983,40 @@ lean -o "$proof_dir/frame_dispatch_transition.olean" draft/build/library/tests/f
 LEAN_PATH="$proof_dir" lean draft/build/library/tests/fixtures/frame_entry_composition.lean
 ```
 
-The next independent evidence gate is correspondence from this
-checked source subject to the ordinary Rust emission, beginning at
-the original borrowed entry and carrying the exact four provider
-edges, reads, writes and exits through the emitted artifact. The
-existing linked Rust replay still uses the test-only emission route.
-The real named-record codec continues to refuse the exact candidate.
-U128 remains open.
+The [Rust item checker](draft/src/server/frame_validator/ordinary_rust.rs)
+replays the pinned source already paired with the VIR against the
+parsed Rust item. It checks the original shared slice and arity,
+the ordered arguments and error propagation at five calls to four
+exact providers, array initialization and access, short-circuit
+guards, two loops, three stores and fourteen Boolean exits. The
+candidate lowering evaluates store values before evaluating the
+index of the local array, as required by the VIR. The selected arrays
+are local bindings and all three index operands are local reads.
+The archival comparison retains its original emission.
+
+The normal MCP refusal now binds candidate item digest
+`d6d4d97fb3b4f29d27ef7d82c3ef35746b5773d0ddf5cf92c12edd086d5b4bb8`
+and correspondence digest
+`e7ad05bacf014a77ac1f2f271fc9ef9bf146699db9646c96c17a51c75f18c4b3`
+to the same named text, source proof and exact provider rows. The
+checker traverses 178 source statements and 1,341 expressions. Its
+scope is parsed Rust syntax for the pinned body, using the standard
+Rust meanings of the checked operators, primitive conversions, slice
+access, and `Result` propagation. The corresponding linked test checks
+the emitted validator item and the four independently specified
+provider bodies from the generated Rust file. Controls change the
+borrow role, entry slice, provider pin, propagation, short circuit,
+loop, store order or exit result.
+
+The first remaining verification gate is to bind `verify_revision`
+and the build to the actual linked Rust output for this named row.
+That check needs the validator body, the four provider bodies and
+the resolved call closure from ordinary `native::lower`. Only the
+comparison binding currently reaches linked lowering for this body.
+The ordinary `unified_record_proto_json` codec still refuses borrowed
+direct calls for this validator. Admission must bind the output check
+to the named record and its exact owner, target, provider closure and
+recomputed identities through commit and restore. U128 remains open.
 
 The portable re-pinned body `5fea4848…` still returns the whole-body
 verification refusal. The named Linux candidate has ImplHash
@@ -3998,11 +4025,18 @@ BodyHash `8ebbc4d8…`, and the same diagnostic named-record digest
 `e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f`.
 The [whole-body comparison test](draft/src/server/callable_source.rs)
 replayed seven accepted and eleven rejected frames at O0 and O3 under
-the exact four providers. The current blocked receipt
+the exact four providers. The linked assembly digest is
+`6f163f4c9d84da4ad7160609f16b975e16d9778efb524460b4e0bc93447173af`.
+The blocked receipt
+`55baff2862bffba4cafaa41b51305f4a02e30a3bc670dcc0407f154f77134412`
+binds the checked Rust item in the MCP refusal to the same item in the
+linked test and the isolated named-record round trip. Re-sealing with
+stale Rust item or correspondence evidence fails replay. The prior
+receipt
 `2cbe78dacdea0ecfd77d6ae6a4052b95739b192f1b570a3030d064fa1551cfc7`
 binds the entry composition to the same named record and exact
 provider rows. Re-sealing it with a stale entry-composition digest
-fails replay. The prior receipt
+fails replay. The earlier receipt
 `2b18caf6ec59517eca8ed79751144b10a935195e40cb89a905c7b7253295d363`
 also binds the checked dispatch transitions to the named record and
 native comparison subject. A re-sealed receipt with a stale dispatch
@@ -4036,8 +4070,9 @@ and source-check digest
 `90dcce2e8a36882d7e1d85ea22729854e176501cc6130ad52cd781d83e9be977`.
 The checked portable source still
 returns the whole-body refusal. The Linux named proposal includes the
-checked correspondence and source results. Publication still
-requires independent ordinary emission and named publication evidence. The separate record codec still refuses.
+checked source correspondence, source results and Rust candidate
+item. Publication requires checked ordinary package linkage and
+named publication evidence. The separate record codec still refuses.
 The stale signed reader pin, changed ordinal guard and portable submission of the
 Linux candidate also refused. Each attempt preserved the workspace
 revision and raw tables. Subsequent verification and commit selected

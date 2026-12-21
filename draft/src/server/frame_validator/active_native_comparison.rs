@@ -7,8 +7,10 @@ mod provider_native_correspondence;
 
 use super::{resolve_providers, Result};
 use crate::{
-    callable_source::project_named_byte_body, hash, native, obligations::ResolvedCall, validation,
-    Package,
+    callable_source::{
+        project_named_byte_body, validator_native_comparison::{candidate_item, PLACEHOLDERS},
+    },
+    hash, native, obligations::ResolvedCall, validation, Package,
 };
 use llmlang_spg::{
     canonical_ast::{frame_validator::checked_calls, DirectCall, BOOTSTRAP_LENGTH_CONTRACT},
@@ -25,8 +27,6 @@ use syn::{
     parse_quote, visit_mut::VisitMut, Block, Expr, ExprCall, ExprTry, Ident, Item, ItemFn, Stmt,
     Type,
 };
-
-const PLACEHOLDERS: [&str; 4] = ["capacity", "layout", "stride", "signed_read"];
 
 fn one_item<'a>(file: &'a syn::File, name: &Ident) -> Result<&'a ItemFn> {
     fn collect<'a>(items: &'a [Item], name: &Ident, found: &mut Vec<&'a ItemFn>) {
@@ -165,38 +165,6 @@ fn check_provider_abi(file: &syn::File, symbols: &[Ident; 4]) -> Result<()> {
         }
     }
     Ok(())
-}
-
-struct Relink<'a>(&'a [Ident; 4]);
-impl VisitMut for Relink<'_> {
-    fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
-        if let Expr::Path(path) = call.func.as_ref() {
-            if let Some(index) = PLACEHOLDERS
-                .iter()
-                .position(|name| path.path.is_ident(name))
-            {
-                let symbol = &self.0[index];
-                call.func = Box::new(parse_quote!(#symbol));
-            }
-        }
-        syn::visit_mut::visit_expr_call_mut(self, call);
-    }
-}
-
-/// Reconnect only helper names in the separate typed native comparison emitter.
-fn candidate_item(generated: &str, name: &Ident, symbols: &[Ident; 4]) -> Result<ItemFn> {
-    let mut item: ItemFn = syn::parse_str(generated).map_err(validation)?;
-    let expected: syn::Signature =
-        parse_quote!(fn validate_candidate(b0: &[u8], b1: u8) -> Result<bool, LlmlangError>);
-    if item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string() {
-        return Err(validation(
-            "typed validator comparison has an unexpected ABI",
-        ));
-    }
-    item.sig.ident = name.clone();
-    item.sig.output = parse_quote!(-> core::result::Result<bool, LlmlangError>);
-    Relink(symbols).visit_item_fn_mut(&mut item);
-    Ok(item)
 }
 
 /// Translate the stored source independently, retaining its original names and control flow.

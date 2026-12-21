@@ -3,6 +3,7 @@
 mod memory;
 mod numeric;
 mod ordinary_call_inventory;
+mod ordinary_rust;
 mod ordinary_vir;
 mod ordinary_vir_preflight;
 

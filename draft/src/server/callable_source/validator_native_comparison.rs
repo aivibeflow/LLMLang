@@ -1,4 +1,4 @@
-//! Test-only Rust lowering for the checked bootstrap validator comparison.
+//! Rust lowering for the pinned validator candidate and archival comparison.
 
 use super::{canonical, validation, Result};
 use canonical::{
@@ -7,7 +7,11 @@ use canonical::{
     ACTIVE_BOOTSTRAP_CAPACITY, ACTIVE_BOOTSTRAP_FRAME_LAYOUT, ACTIVE_BOOTSTRAP_SIGNED_READ,
     ACTIVE_BOOTSTRAP_STRIDE, BOOTSTRAP_LENGTH_CONTRACT,
 };
+use quote::ToTokens;
 use std::collections::BTreeMap;
+use syn::{parse_quote, visit_mut::VisitMut, Block, ExprCall, Ident, ItemFn};
+
+pub(crate) const PLACEHOLDERS: [&str; 4] = ["capacity", "layout", "stride", "signed_read"];
 
 fn scalar_type(ty: ScalarType) -> Result<&'static str> {
     match ty {
@@ -257,7 +261,7 @@ fn collect_joins(nodes: &[S], joins: &mut BTreeMap<u32, BodyType>) -> Result<()>
     Ok(())
 }
 
-fn emit_statements(out: &mut String, nodes: &[S]) -> Result<()> {
+fn emit_statements(out: &mut String, nodes: &[S], value_first: bool) -> Result<()> {
     for statement in nodes {
         match statement {
             S::Let {
@@ -278,7 +282,7 @@ fn emit_statements(out: &mut String, nodes: &[S]) -> Result<()> {
             }
             S::Block { statements } => {
                 out.push_str("{\n");
-                emit_statements(out, statements)?;
+                emit_statements(out, statements, value_first)?;
                 out.push_str("}\n");
             }
             S::If {
@@ -287,10 +291,10 @@ fn emit_statements(out: &mut String, nodes: &[S]) -> Result<()> {
                 else_branch,
             } => {
                 out.push_str(&format!("if {} {{\n", expression(condition)?));
-                emit_statements(out, then_branch)?;
+                emit_statements(out, then_branch, value_first)?;
                 if !else_branch.is_empty() {
                     out.push_str("} else {\n");
-                    emit_statements(out, else_branch)?;
+                    emit_statements(out, else_branch, value_first)?;
                 }
                 out.push_str("}\n");
             }
@@ -307,7 +311,7 @@ fn emit_statements(out: &mut String, nodes: &[S]) -> Result<()> {
                 out.push_str(&format!("match {matched} {{\n"));
                 for arm in arms {
                     out.push_str(&format!("{} => {{\n", pattern(&arm.pattern)?));
-                    emit_statements(out, &arm.statements)?;
+                    emit_statements(out, &arm.statements, value_first)?;
                     out.push_str("}\n");
                 }
                 out.push_str("}\n");
@@ -316,7 +320,7 @@ fn emit_statements(out: &mut String, nodes: &[S]) -> Result<()> {
                 condition, body, ..
             } => {
                 out.push_str(&format!("while {} {{\n", expression(condition)?));
-                emit_statements(out, body)?;
+                emit_statements(out, body, value_first)?;
                 out.push_str("}\n");
             }
             S::Assign {
@@ -329,15 +333,20 @@ fn emit_statements(out: &mut String, nodes: &[S]) -> Result<()> {
                 place: Place::Element { base, index },
                 value,
             } => {
-                // Explicit temporaries keep the AST's place-index-before-value order.
                 let E::Binding { id } = base.as_ref() else {
                     return Err(validation(
                         "validator indexed assignment requires a local base",
                     ));
                 };
+                let value = expression(value)?;
+                let index = expression(index)?;
+                let operands = if value_first {
+                    format!("let value = {value}; let index = {index};")
+                } else {
+                    format!("let index = {index}; let value = {value};")
+                };
                 out.push_str(&format!(
-                    "{{ let index = {}; let value = {}; *b{id}.get_mut(index).ok_or(LlmlangError::InvalidInput)? = value; }}\n",
-                    expression(index)?, expression(value)?,
+                    "{{ {operands} *b{id}.get_mut(index).ok_or(LlmlangError::InvalidInput)? = value; }}\n",
                 ));
             }
             S::Return { value } => {
@@ -362,8 +371,7 @@ fn emit_statements(out: &mut String, nodes: &[S]) -> Result<()> {
     Ok(())
 }
 
-/// Emit checked Rust for an exact validator body in the native comparison harness.
-pub(crate) fn emit_validator(body: &canonical::ScalarBody) -> Result<String> {
+fn emit(body: &canonical::ScalarBody, value_first: bool) -> Result<String> {
     body.validate().map_err(validation)?;
     if !matches!(body.parameters.as_slice(),
         [BodyType::Sequence { element, role: BorrowRole::Shared }, BodyType::Scalar(ScalarType::U8)]
@@ -381,7 +389,71 @@ pub(crate) fn emit_validator(body: &canonical::ScalarBody) -> Result<String> {
     for (id, ty) in joins {
         output.push_str(&format!("let mut b{id}: {};\n", rust_type(&ty)?));
     }
-    emit_statements(&mut output, &body.statements)?;
+    emit_statements(&mut output, &body.statements, value_first)?;
     output.push_str("}\n");
     Ok(output)
+}
+
+/// Preserve the archival comparison's place-index-before-value convention.
+#[cfg(test)]
+pub(crate) fn emit_validator(body: &canonical::ScalarBody) -> Result<String> {
+    emit(body, false)
+}
+
+/// Emit the pinned candidate with the checked VIR's value-before-place order.
+pub(crate) fn ordinary_candidate(
+    body: &canonical::ScalarBody,
+    name: &Ident,
+    symbols: &[Ident; 4],
+) -> Result<ItemFn> {
+    if body.body_hash().map_err(validation)? != canonical::frame_validator::ORDINARY_BODY_HASH {
+        return Err(validation(
+            "unexpected body for ordinary validator candidate",
+        ));
+    }
+    let mut item = candidate_item(&emit(body, true)?, name, symbols)?;
+    item.sig.inputs = parse_quote!(input: &[u8], callee_arity: u8);
+    let statements = &item.block.stmts;
+    let block: Block = parse_quote!({
+        let (b0, b1) = (input, callee_arity);
+        #(#statements)*
+    });
+    item.block = Box::new(block);
+    Ok(item)
+}
+
+struct Relink<'a>(&'a [Ident; 4]);
+impl VisitMut for Relink<'_> {
+    fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
+        if let syn::Expr::Path(path) = call.func.as_ref() {
+            if let Some(index) = PLACEHOLDERS
+                .iter()
+                .position(|name| path.path.is_ident(name))
+            {
+                let symbol = &self.0[index];
+                call.func = Box::new(parse_quote!(#symbol));
+            }
+        }
+        syn::visit_mut::visit_expr_call_mut(self, call);
+    }
+}
+
+/// Reconnect only helper names in the separate typed native comparison emitter.
+pub(crate) fn candidate_item(
+    generated: &str,
+    name: &Ident,
+    symbols: &[Ident; 4],
+) -> Result<ItemFn> {
+    let mut item: ItemFn = syn::parse_str(generated).map_err(validation)?;
+    let expected: syn::Signature =
+        parse_quote!(fn validate_candidate(b0: &[u8], b1: u8) -> Result<bool, LlmlangError>);
+    if item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(validation(
+            "typed validator comparison has an unexpected ABI",
+        ));
+    }
+    item.sig.ident = name.clone();
+    item.sig.output = parse_quote!(-> core::result::Result<bool, LlmlangError>);
+    Relink(symbols).visit_item_fn_mut(&mut item);
+    Ok(item)
 }

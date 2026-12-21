@@ -1,13 +1,13 @@
 //! Assemble the exact ordinary validator through native lowering in a Linux-only test.
 
 use super::super::{
-    candidate_item, check_calls_with_propagation, one_item, provider_native_correspondence,
-    resolve_providers,
+    check_calls_with_propagation, one_item, provider_native_correspondence, resolve_providers,
 };
 use super::ordinary_named_replay;
 use crate::{
-    callable_source::validator_native_comparison::emit_validator, hash, native,
-    obligations::ResolvedCall, validation, Package, Result,
+    callable_source::validator_native_comparison::ordinary_candidate,
+    frame_validator::ordinary_rust, hash, native, obligations::ResolvedCall, validation, Package,
+    Result,
 };
 use llmlang_spg::{
     canonical_ast::{
@@ -27,7 +27,7 @@ use std::{
     process::Command,
     sync::Arc,
 };
-use syn::{parse_quote, Block, Ident, ItemFn};
+use syn::{Block, ItemFn, Stmt};
 
 pub(crate) struct Input {
     text: String,
@@ -76,32 +76,82 @@ pub(crate) fn lower(
     let symbols = providers
         .each_ref()
         .map(|provider| native::source_symbol(&provider.callee_impl_hash));
-    let item = candidate_item(
-        &emit_validator(&replay.body)?,
-        &native::source_symbol(key),
-        &symbols,
-    )?;
+    let symbol = native::source_symbol(key);
+    let item = ordinary_candidate(&replay.body, &symbol, &symbols)?;
+    ordinary_rust::check(&replay.body, &symbol, &item)?;
     check_calls_with_propagation(&item, &symbols, [true; 5])?;
-    let statements = &item.block.stmts;
-    Ok((
-        parse_quote!({
-            let (b0, b1) = (input, callee_arity);
-            #(#statements)*
-        }),
-        providers.into_iter().collect(),
-    ))
+    Ok((*item.block, providers.into_iter().collect()))
 }
 
-fn check_abi(candidate: &ItemFn, symbol: &Ident) -> Result<()> {
-    let expected: syn::Signature = parse_quote!(
-        fn #symbol(input: &[u8], callee_arity: u8) -> core::result::Result<bool, LlmlangError>
-    );
-    let signature = candidate.sig.to_token_stream().to_string();
-    if signature != expected.to_token_stream().to_string() {
-        return Err(validation(format!(
-            "unexpected linked validator ABI: {signature}"
-        )));
+fn check_item_controls(
+    item: &ItemFn,
+    body: &llmlang_spg::canonical_ast::ScalarBody,
+    symbols: &[syn::Ident; 4],
+) -> Result<()> {
+    let source = item.to_token_stream().to_string();
+    let capacity = symbols[0].to_string();
+    let mut removed_propagation = item.clone();
+    struct RemovePropagation<'a>(&'a syn::Ident, bool);
+    impl syn::visit_mut::VisitMut for RemovePropagation<'_> {
+        fn visit_expr_mut(&mut self, expression: &mut syn::Expr) {
+            if !self.1 {
+                if let syn::Expr::Try(propagate) = expression {
+                    if let syn::Expr::Call(call) = propagate.expr.as_ref() {
+                        if matches!(call.func.as_ref(), syn::Expr::Path(path) if path.path.is_ident(self.0))
+                        {
+                            *expression = *propagate.expr.clone();
+                            self.1 = true;
+                            return;
+                        }
+                    }
+                }
+                syn::visit_mut::visit_expr_mut(self, expression);
+            }
+        }
     }
+    let mut remove = RemovePropagation(&symbols[0], false);
+    syn::visit_mut::VisitMut::visit_item_fn_mut(&mut remove, &mut removed_propagation);
+    assert!(remove.1);
+    assert!(ordinary_rust::check(body, &item.sig.ident, &removed_propagation).is_err());
+
+    for (from, to) in [
+        ("& [u8]", "& mut [u8]"),
+        ("(input , callee_arity)", "(& [] , callee_arity)"),
+        (&capacity, &symbols[2].to_string()),
+        ("&&", "||"),
+        ("while", "if"),
+        ("return Ok (false)", "return Ok (true)"),
+    ] {
+        let changed = source.replacen(from, to, 1);
+        assert_ne!(source, changed, "missing Rust control subject {from}");
+        let changed: ItemFn = syn::parse_str(&changed).map_err(validation)?;
+        assert!(
+            ordinary_rust::check(body, &item.sig.ident, &changed).is_err(),
+            "accepted altered {from}"
+        );
+    }
+
+    let mut reordered = item.clone();
+    #[derive(Default)]
+    struct SwapStore(bool);
+    impl syn::visit_mut::VisitMut for SwapStore {
+        fn visit_block_mut(&mut self, block: &mut Block) {
+            if let [Stmt::Local(first), Stmt::Local(second), _] = block.stmts.as_slice() {
+                if matches!(&first.pat, syn::Pat::Ident(pat) if pat.ident == "value")
+                    && matches!(&second.pat, syn::Pat::Ident(pat) if pat.ident == "index")
+                {
+                    block.stmts.swap(0, 1);
+                    self.0 = true;
+                    return;
+                }
+            }
+            syn::visit_mut::visit_block_mut(self, block);
+        }
+    }
+    let mut swap = SwapStore::default();
+    syn::visit_mut::VisitMut::visit_item_fn_mut(&mut swap, &mut reordered);
+    assert!(swap.0);
+    assert!(ordinary_rust::check(body, &item.sig.ident, &reordered).is_err());
     Ok(())
 }
 
@@ -113,6 +163,7 @@ pub(super) struct CheckedAssembly {
     pub query: String,
     pub provider_rust: String,
     pub rust_input: String,
+    pub rust_item: String,
 }
 
 pub(super) fn check(
@@ -227,13 +278,14 @@ pub(super) fn check(
     }
     let linked = syn::parse_file(&output.source).map_err(validation)?;
     let item = one_item(&linked, &symbol)?;
-    check_abi(item, &symbol)?;
+    let checked_item = ordinary_rust::check(&envelope.body, &symbol, item)?;
+    check_item_controls(item, &envelope.body, &symbols)?;
     check_calls_with_propagation(item, &symbols, [true; 5])?;
     let provider_query =
         provider_native_correspondence::check(&output.source, &symbols, package, providers)?;
     let rust_input = hash(&output.source)?;
     let assembly = hash(&(
-        "llmlang-ordinary-validator-scoped-assembly/v1",
+        "llmlang-ordinary-validator-scoped-assembly/v2",
         native::LINUX_X86_64,
         &package.manifest.language_version,
         &package.manifest.language_component_registry_digest,
@@ -246,7 +298,7 @@ pub(super) fn check(
         &output.calls,
         &output.exports,
         &provider_query,
-        item.to_token_stream().to_string(),
+        &checked_item,
         &rust_input,
     ))?;
     println!("Exact Linux ordinary validator assembly {assembly}");
@@ -329,5 +381,6 @@ pub(super) fn check(
         query: assembly,
         provider_rust: provider_query,
         rust_input,
+        rust_item: checked_item.item_digest,
     })
 }

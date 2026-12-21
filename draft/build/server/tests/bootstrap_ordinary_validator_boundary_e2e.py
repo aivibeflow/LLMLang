@@ -20,7 +20,7 @@ RECORD = "e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f"
 PROOF_GAP = {
     "status": "REFUSED",
     "code": "ValidationFailed",
-    "message": "the frame validator requires independent ordinary emission and named publication evidence",
+    "message": "the frame validator requires checked ordinary package linkage and named publication evidence",
 }
 
 
@@ -181,6 +181,14 @@ def exercise(client, catalog, receipt, owner):
             assert initial["visible_values_at_entry"] == 0 and not initial["active_scope_at_entry"]
             assert initial["cells_per_array"] == 256 and initial["layout_edges"] == 256
             assert initial["record_offsets"] == 32896 and initial["exit"] == "/body/statements/24"
+            rust = projection["rust_emission"]
+            assert rust["status"] == "CHECKED_CANDIDATE_ITEM"
+            for key in ("digest", "item_digest"):
+                assert len(rust[key]) == 64 and int(rust[key], 16)
+            assert rust["checked"]["provider_calls"] == 5
+            assert rust["checked"]["stores"] == 3
+            assert rust["checked"]["loops"] == 2
+            assert rust["checked"]["returns"] == 14
             expected = [
                 ([0, 8], [0, 1], 5),
                 ([9, 1284], [1, 1], None),

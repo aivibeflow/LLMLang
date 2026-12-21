@@ -1,7 +1,10 @@
 //! Bind the whole-body validator VIR to the exact ordinary verification subject.
 
-use super::{ordinary_call_inventory, ordinary_vir_preflight, resolve_providers};
-use crate::{hash, unified_source, validation, Package, Result};
+use super::{ordinary_call_inventory, ordinary_rust, ordinary_vir_preflight, resolve_providers};
+use crate::{
+    callable_source::validator_native_comparison::ordinary_candidate, hash, native, unified_source,
+    validation, Package, Result,
+};
 use llmlang_spg::{
     canonical_ast::{frame_validator::{dispatch, ORDINARY_BODY_HASH}, verification_ir},
     named_function_text::ordinary_validator::{encode_candidate, CandidateScope, OWNER, TARGET},
@@ -11,10 +14,10 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
 pub(super) const PROOF_GAP: &str =
-    "the frame validator requires independent ordinary emission and named publication evidence";
+    "the frame validator requires checked ordinary package linkage and named publication evidence";
 
 /// Check the exact ordinary validator source before the scalar verifier.
-/// Independent correspondence and named publication still require checked evidence.
+/// The checked candidate item is scoped to its body and remains outside package admission.
 pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
     if row["body_hash"] != ORDINARY_BODY_HASH {
         return Ok(());
@@ -89,6 +92,17 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
     let entry_identity = hash(&(
         "llmlang-validator-entry-composition/v1", &transition_identity, &entry_laws, &entry_composition,
     ))?;
+    let symbol = native::source_symbol(implementation);
+    let symbols = providers
+        .each_ref()
+        .map(|provider| native::source_symbol(&provider.callee_impl_hash));
+    let candidate = ordinary_candidate(&body.body, &symbol, &symbols)?;
+    let rust = ordinary_rust::check(&body.body, &symbol, &candidate)?;
+    let rust_identity = hash(&(
+        "llmlang-validator-rust-candidate-correspondence/v1",
+        &entry_identity,
+        &rust,
+    ))?;
     let mut counts = BTreeMap::new();
     for kind in vir.obligation_kinds() {
         *counts.entry(kind).or_insert(0) += 1;
@@ -123,11 +137,17 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
                 "law_source_digest": entry_laws,
                 "checked": entry_composition,
             },
+            "rust_emission": {
+                "status": "CHECKED_CANDIDATE_ITEM",
+                "digest": rust_identity,
+                "item_digest": rust.item_digest,
+                "checked": rust.checked,
+            },
             "source_verification": {
                 "status": "CHECKED_SOURCE",
                 "digest": source_identity,
                 "deductions": source,
-                "remaining": "independent source-to-emitted-code correspondence and named-record admission",
+                "remaining": "checked ordinary package linkage and named-record admission",
             },
         },
     })))

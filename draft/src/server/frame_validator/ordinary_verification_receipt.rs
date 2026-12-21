@@ -18,7 +18,7 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
-const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v11";
+const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v12";
 
 pub(super) struct CheckedStage(Value);
 
@@ -102,6 +102,18 @@ pub(super) fn check_staged(
         return Err(validation("ordinary validator lost its base case and record composition"));
     }
     llmlang_spg::check_hash(entry["digest"].as_str().unwrap_or_default()).map_err(validation)?;
+    let rust = &vir["rust_emission"];
+    if rust["status"] != "CHECKED_CANDIDATE_ITEM"
+        || rust["checked"]["provider_calls"] != 5
+        || rust["checked"]["stores"] != 3
+        || rust["checked"]["loops"] != 2
+        || rust["checked"]["returns"] != 14
+    {
+        return Err(validation("ordinary validator lost its checked Rust candidate"));
+    }
+    for field in ["digest", "item_digest"] {
+        llmlang_spg::check_hash(rust[field].as_str().unwrap_or_default()).map_err(validation)?;
+    }
     let source = &vir["source_verification"];
     if source["status"] != "CHECKED_SOURCE"
         || source["deductions"]["record_entries"] != 32_896
@@ -187,12 +199,14 @@ pub(super) fn check_staged(
         "checked_extent_obligation": extent_query,
         "production_policy": {
             "authoring": authoring.message,
-            "proof_status": "MISSING_ORDINARY_EMISSION_AND_PUBLICATION_EVIDENCE",
+            "proof_status": "MISSING_ORDINARY_LINKAGE_AND_PUBLICATION_EVIDENCE",
             "verification_ir": vir["digest"],
             "ordered_correspondence": correspondence["digest"],
             "dispatch_transition": transitions["digest"],
             "entry_composition": entry["digest"],
             "source_vcs": source["digest"],
+            "rust_candidate_correspondence": rust["digest"],
+            "rust_item": rust["item_digest"],
             "diagnostic_first_unprojected_path":
                 authoring_subject["vir_prefix"]["first_unprojected_statement"],
             "proof_gap": projection.message,
@@ -207,6 +221,7 @@ fn attach(stage: &Value, control: &CheckedControl, native: &CheckedAssembly) -> 
         || stage["body"] != control.body
         || stage["body"] != native.body
         || stage["named_source"] != native.named_source
+        || stage["production_policy"]["rust_item"] != native.rust_item
     {
         return Err(validation(
             "ordinary validator staging, control and native subjects differ",
@@ -222,6 +237,7 @@ fn attach(stage: &Value, control: &CheckedControl, native: &CheckedAssembly) -> 
             "assembly_query": native.query,
             "provider_rust_query": native.provider_rust,
             "rust_input": native.rust_input,
+            "checked_rust_item": native.rust_item,
         },
         "status": "BLOCKED",
     }))
@@ -279,6 +295,9 @@ pub(super) fn check(
             "/conditional_source/layout_normal_return_query",
             "stale layout proof",
         ),
+        ("/stage/production_policy/rust_candidate_correspondence", "stale Rust candidate digest"),
+        ("/stage/production_policy/rust_item", "stale checked Rust item"),
+        ("/native_assembly/checked_rust_item", "stale linked Rust item"),
         ("/native_assembly/rust_input", "changed Rust output"),
         (
             "/native_assembly/provider_rust_query",
