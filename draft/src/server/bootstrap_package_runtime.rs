@@ -37,6 +37,7 @@ pub(super) fn check_arguments(
     callable_route: Option<&[u8]>,
     flow: bool,
     vector: bool,
+    owner: bool,
 ) -> Option<Action> {
     let single_argument = args.size_hint() == (1, Some(1));
     let selector = args.peek()?.as_bytes();
@@ -101,6 +102,7 @@ pub(super) fn check_arguments(
             signature_dump,
             typed,
             flow,
+            owner,
             |prototype, named| {
                 if let Some(route) = callable_route.filter(|_| emit) {
                     callable_arguments(route, pin, prototype, named, flow, vector).map(Action::Lower)
@@ -136,7 +138,7 @@ fn compile_members(
     append_field(&mut args, route)?;
     let mut remaining = MAX_SOURCE_BYTES;
     for member in members {
-        admit_member(root, member, function_dump, signature_dump, false, true, |prototype, named| {
+        admit_member(root, member, function_dump, signature_dump, false, true, false, |prototype, named| {
             let fields = [member.identity[0].as_bytes(), prototype, named, member.authority];
             for field in fields {
                 remaining = remaining.checked_sub(field.len()).ok_or(1)?;

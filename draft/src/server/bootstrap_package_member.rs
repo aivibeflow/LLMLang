@@ -31,6 +31,7 @@ fn admit_member<T>(
     signature_dump: &str,
     require_prototype: bool,
     flow: bool,
+    owner: bool,
     receive: impl FnOnce(&[u8], &[u8]) -> Result<T, i32>,
 ) -> Result<T, i32> {
     let function = read_record(root, function_dump, &pin.function)?;
@@ -53,7 +54,7 @@ fn admit_member<T>(
         }
         if require_prototype {
             let text = std::str::from_utf8(declared[1]?).ok()?;
-            if flow { CallablePrototype::read_profile(text, true)?; } else { CallablePrototype::read(text)?; }
+            if flow { CallablePrototype::read_profile(text, true, owner)?; } else { CallablePrototype::read(text)?; }
         }
         Some((declared[1]?, named))
     };

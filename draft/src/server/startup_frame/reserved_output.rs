@@ -231,7 +231,7 @@ pub(super) fn linked_item<'a>(file: &'a syn::File, name: &syn::Ident) -> Result<
     Ok(function)
 }
 
-pub(super) fn check_provider(package: &Package, file: &syn::File, call: &ResolvedCall) -> Result<String> {
+pub(crate) fn check_provider(package: &Package, file: &syn::File, call: &ResolvedCall) -> Result<String> {
     let row = package.tables["functions"]
         .get(&call.callee_impl_hash)
         .ok_or_else(|| validation("missing bounded append provider row"))?;

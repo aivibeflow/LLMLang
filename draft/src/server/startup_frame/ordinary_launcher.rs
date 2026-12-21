@@ -449,6 +449,9 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
     let mut stock_source = original.clone();
     let mut stock_rust = body.clone();
     if let Some(source) = bootstrap_callable::take(&mut stock_source).map_err(validation)? {
+        if let Some(owner) = source.owner {
+            check_callable_branch(&mut stock_rust, owner, calls, 16)?;
+        }
         if let Some(vector) = source.vector {
             check_callable_branch(&mut stock_rust, vector, calls, 16)?;
         }
@@ -685,11 +688,16 @@ pub(crate) fn check_program(
         if let Some(version) = callable {
             let typed = version == bootstrap_callable::TYPED_VERSION;
             let flow = version == bootstrap_callable::FLOW_VERSION;
-            let vector = version == bootstrap_callable::VECTOR_VERSION;
+            let owner = version == bootstrap_callable::OWNER_VERSION;
+            let vector = owner || version == bootstrap_callable::VECTOR_VERSION;
             subject["bootstrap_callable"] = json!({
                 "version": version,
                 "inputs": "authenticated_named_body_signature_and_implementation",
-                "grammar": if vector {
+                "grammar": if owner {
+                    vec!["typed_flow_and_borrowed_views", "exact_checked_provider_tickets",
+                         "fallible_vector_copy_and_append", "owned_byte_allocation_transfer",
+                         "borrowed_reserved_allocation_and_status"]
+                } else if vector {
                     vec!["typed_flow_and_borrowed_views", "exact_checked_provider_tickets",
                          "fallible_vector_copy_and_append", "owned_byte_allocation_transfer"]
                 } else if flow {

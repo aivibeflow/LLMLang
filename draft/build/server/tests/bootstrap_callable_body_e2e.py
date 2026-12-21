@@ -6,6 +6,7 @@ import subprocess
 
 from bootstrap_current_unified_boundary_e2e import archived_function_rows, probe
 from bootstrap_scoped_command_projector_e2e import emitted_item
+from bootstrap_renderer_reference import render
 from bootstrap_stock_launcher_process_e2e import COMPILER
 from mcp_e2e import DRAFT
 
@@ -19,6 +20,7 @@ VECTOR_MEMBERS = (
     "command_full", "command_leaf", "command_multi", "guard_dispatch", "guard_rewrite",
     "project_call", "validator",
 )
+OWNER_MEMBERS = ("render_reserved", "project_helper")
 INTERNAL = "--internal-bootstrap-callable-v1"
 
 
@@ -226,11 +228,62 @@ def compile_vectors(directory, emitted, native, members, level, bundle):
     owned = b"\n".join(value for value in emitted.values())
     archived = archived_function_rows(bundle / COMPILER)
 
+    def byte_literal(data):
+        return 'b"' + ''.join(f'\\x{byte:02x}' for byte in data) + '"'
+
     def named_literal(leaf):
         row = members[f"{COMPILER}.{leaf}"]
-        source = archived[row["implementation"]][-1].encode()
-        return 'b"' + ''.join(f'\\x{byte:02x}' for byte in source) + '"'
+        return byte_literal(archived[row["implementation"]][-1].encode())
 
+    reserved = ""
+    if "render_reserved" in names:
+        frame = b"LSW\x00c\x00\x00\x00\x00"
+        for_helper = b"LSW\x00c\x00\x00\x00\x07"
+        expected = render(frame, False, 255)
+        expected_helper = render(for_helper, True, 255)
+        expected_pair = expected_helper + render(frame, False, for_helper[3])
+        assert expected.startswith(b"pub fn scalar")
+        pinned = b"fn pinned_implementation_contract" + expected[len(b"pub fn scalar"):]
+        reserved = rf"""
+    let frame = {byte_literal(frame)};
+    let helper_frame = {byte_literal(for_helper)};
+    for (input, helper, wanted) in [
+        (&frame[..], false, &{byte_literal(expected)}[..]),
+        (&helper_frame[..], true, &{byte_literal(expected_helper)}[..]),
+    ] {{
+        let owner = llmlang_allocate_values(164931).unwrap();
+        let pointer = llmlang_allocation_prefix(&owner).as_ptr();
+        let before = REQUESTS.load(Ordering::Relaxed);
+        let emitted = {names['render_reserved']}(input, helper, 255, owner).unwrap().unwrap();
+        assert_eq!(REQUESTS.load(Ordering::Relaxed), before);
+        assert_eq!(llmlang_allocation_prefix(&emitted).as_ptr(), pointer);
+        assert_eq!(llmlang_allocation_prefix(&emitted), wanted);
+        let reference = reference_render_reserved(input, helper, 255,
+            llmlang_allocate_values(164931).unwrap()).unwrap().unwrap();
+        assert_eq!(llmlang_allocation_prefix(&reference), wanted);
+    }}
+    let pair = llmlang_allocate_values(329862).unwrap();
+    let pointer = llmlang_allocation_prefix(&pair).as_ptr();
+    let before = REQUESTS.load(Ordering::Relaxed);
+    let pair = {names['render_reserved']}(helper_frame, true, 255, pair).unwrap().unwrap();
+    let pair = {names['render_reserved']}(frame, false, helper_frame[3], pair).unwrap().unwrap();
+    assert_eq!(REQUESTS.load(Ordering::Relaxed), before);
+    assert_eq!(llmlang_allocation_prefix(&pair).as_ptr(), pointer);
+    assert_eq!(llmlang_allocation_prefix(&pair), {byte_literal(expected_pair)});
+    assert!(matches!({names['render_reserved']}(frame, false, 255,
+        llmlang_allocate_values(1).unwrap()), Ok(Err(2))));
+    let mut output = llmlang_allocate_values(164942 + 22).unwrap();
+    llmlang_allocation_push(&mut output, b'!').unwrap();
+    DENY.store(164931, Ordering::Relaxed);
+    let before = REFUSED.load(Ordering::Relaxed);
+    assert_eq!({names['project_helper']}(frame, b"implementation", b"contract", &mut output), Ok(2));
+    assert_eq!(REFUSED.load(Ordering::Relaxed), before + 1);
+    assert_eq!(llmlang_allocation_prefix(&output), b"!");
+    assert_eq!({names['project_helper']}(b"invalid", b"implementation", b"contract", &mut output), Ok(1));
+    assert_eq!(llmlang_allocation_prefix(&output), b"!");
+    assert_eq!({names['project_helper']}(frame, b"implementation", b"contract", &mut output), Ok(0));
+    assert_eq!(llmlang_allocation_prefix(&output), {byte_literal(b"!" + pinned)});
+"""
     stride = members[f"{COMPILER}.stride"]
     read = members[f"{COMPILER}.signed_read"]
     links = (stride["implementation"] + stride["contract"] + read["implementation"] + read["contract"]).encode()
@@ -239,9 +292,11 @@ use std::alloc::{{GlobalAlloc, Layout, System}};
 use std::sync::atomic::{{AtomicUsize, Ordering}};
 static DENY: AtomicUsize = AtomicUsize::new(0);
 static REFUSED: AtomicUsize = AtomicUsize::new(0);
+static REQUESTS: AtomicUsize = AtomicUsize::new(0);
 struct FaultAllocator;
 impl FaultAllocator {{
     fn deny(size: usize) -> bool {{
+        REQUESTS.fetch_add(1, Ordering::Relaxed);
         if DENY.compare_exchange(size, 0, Ordering::Relaxed, Ordering::Relaxed).is_ok() {{
             REFUSED.fetch_add(1, Ordering::Relaxed);
             true
@@ -318,6 +373,7 @@ fn main() {{
         assert_eq!({names['guard_rewrite']}(sample, b"", &pin, &pin, &pin),
                    reference_guard_rewrite(sample, b"", &pin, &pin, &pin));
     }}
+    {reserved}
     let named_reader = {named_literal('signed_read')};
     let named_stride = {named_literal('stride')};
     let named_layout = {named_literal('layout')};
@@ -346,7 +402,7 @@ def requested_scope(scope):
     return "portable" if scope == ["", ""] else "linux-x86_64"
 
 
-def emission_controls(executable, unit, cases, pin, members, directory, observer, level):
+def emission_controls(executable, unit, cases, pin, members, directory, observer, level, owner=False):
     scope = {
         "capacity": "portable", "convert_reserved_output": "linux-x86_64",
         "stride": "portable", "signed_read": "portable", "field_end": "portable",
@@ -355,7 +411,8 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
         "reserve_output": "linux-x86_64", "operand_guard": "portable", "call_operands": "portable",
     }
     previous = tuple(scope)
-    scope.update((leaf, "linux-x86_64") for leaf in VECTOR_MEMBERS)
+    extended = (*VECTOR_MEMBERS, *OWNER_MEMBERS) if owner else VECTOR_MEMBERS
+    scope.update((leaf, "linux-x86_64") for leaf in extended)
     results = {}
     by_name = {}
     items = []
@@ -375,8 +432,16 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
             symbols.append(symbol)
             items.append(emitted.stdout)
 
+    if owner:
+        for leaf in OWNER_MEMBERS:
+            member = members[f"{COMPILER}.{leaf}"]
+            append, = (
+                call for call in member["calls"]
+                if call["binding"] and call["binding"]["interface"]["name"] == "stdlib.append_bytes"
+            )
+            assert f"llmlang_source_{append['callee_impl_hash']}(".encode() in by_name[leaf]
     compile_and_run(directory, items, unit, symbols, level, observer)
-    closed = {leaf: by_name[leaf] for leaf in (*previous, *VECTOR_MEMBERS)}
+    closed = {leaf: by_name[leaf] for leaf in (*previous, *extended)}
     compile_vectors(directory, closed, unit, members, level, bundle)
     name = f"{COMPILER}.capacity"
     implementation = members[name]["implementation"]
@@ -389,6 +454,13 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
     }
     for path in ("wrong-provider-content", "malformed-index", "changed-text-same-claimed-identity"):
         rejected[path] = ["--emit-package-callable", cases[path][0], *normal[2:]]
+    if owner:
+        renderer = f"{COMPILER}.render_reserved"
+        member = members[renderer]
+        for path in ("wrong-provider-index", "wrong-provider-content", "missing-transitive-provider"):
+            rejected[f"renderer-{path}"] = [
+                "--emit-package-callable", cases[path][0], pin, renderer, member["implementation"], scope["render_reserved"],
+            ]
     for fullname, owner in members.items():
         leaf = fullname.removeprefix(f"{COMPILER}.")
         if leaf not in scope:
@@ -411,7 +483,7 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
     return results
 
 
-def syntax_controls(unit, directory):
+def syntax_controls(unit, directory, owner_profile=False):
     """Invoke the same named launcher on raw controls only in an isolated test image."""
     wrapper = b"fn main () { use std :: os :: unix :: ffi :: OsStringExt"
     assert unit.count(wrapper) == 1
@@ -443,6 +515,14 @@ fn main() {
         "owner-borrow": (owner, "{ allocation::into_values(&input) }", 1),
         "double-transfer": (owner, "{ allocation::into_values(input); allocation::into_values(input) }", 1),
     }
+    if owner_profile:
+        borrowed = '(input: "&mut Allocation<U8>") -> USize'
+        cases.update({
+            "allocation-query-scalar": ("(input: USize) -> USize", "{ allocation::len(input) }", 1),
+            "allocation-query-no-argument": (borrowed, "{ allocation::len() }", 1),
+            "allocation-query-result-type": (borrowed, "{ return allocation::capacity(input) == 0; }", 1),
+            "wrong-borrowed-allocation-type": ("(input: ByteSlice) -> USize", "{ allocation::len(input) }", 1),
+        })
     records = {}
     for label, (prototype, body, expected) in cases.items():
         records[label], result = probe(harness, [INTERNAL, pin, prototype, body, b"\x01"], directory, label)
@@ -499,6 +579,19 @@ fn main() {{
         records[label], result = probe(harness, [INTERNAL, "c" * 64, signature, body, pins],
                                        directory, label)
         assert (result.returncode, bool(result.stdout), result.stderr) == (expected, not expected, b""), label
+    if owner_profile:
+        prototype = '(dest: "&mut Allocation<U8>", input: ByteSlice) -> Bool'
+        source = "{ stdlib::append_bytes(dest, input) }"
+        bindings = b"stdlibappend_bytes"
+        ticket = b"\x01" + pin.encode() * 2 + bytes([5, 2, 25, 4]) + bytes(14)
+        ticket += bytes([6, 12]) + bindings + bytes(94 - len(bindings))
+        for label, body, selected in [
+            ("wrong-qualified-name", source.replace("append_bytes", "write_bytes"), ticket),
+            ("wrong-exclusive-argument", source.replace("dest, input", "input, input"), ticket),
+            ("missing-allocation-provider", source, b"\x01"),
+        ]:
+            records[label], result = probe(harness, [INTERNAL, pin, prototype, body, selected], directory, label)
+            assert (result.returncode, result.stdout, result.stderr) == (1, b"", b""), label
     first = [pin, signature, "{ return a; }", b"\x01"]
     second = ["b" * 64, signature, "{ return b; }", b"\x01"]
     records["complete-batch"], result = probe(harness, [INTERNAL, *first, *second], directory, "complete-batch")

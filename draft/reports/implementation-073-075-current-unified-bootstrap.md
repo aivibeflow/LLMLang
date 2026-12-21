@@ -980,3 +980,89 @@ operations and selected append binding in the emitter. The launcher
 ABI and File transaction remain separate from the closed callable
 graph. The normal package command returned status 1 with empty
 stdout and no Stage 2 was linked.
+
+### Reserved allocation owners in callable Rust
+
+The v5 grammar adds mutable reserved-byte allocation parameters and
+shared and exclusive allocation reborrows. It lowers capacity and
+initialized-length queries to the existing allocation runtime, preserves
+checked arithmetic and tuple discriminants, and separates the checked
+call error from the inner allocation-owner/status result. The emitted
+renderer moves the owner through its terminal result. Its writes use the
+selected `stdlib.append_bytes` callable. The package adapter derives each
+ticket from the checked provider selection and native ABI, with the
+implementation, contract, argument order and qualified name from that
+selection. The first cold run exposed the provider's declared
+`Sequence<U8>` parameter. The adapter now projects it as a shared slice
+only after the maintained bounded-append checker verifies the exact
+provider record, required contract, linked Rust ABI and body, and
+no-growth allocation runtime. This checker follows the actual re-export
+from the record owner module. The ticket carries no emitted body text.
+The archived v2, v3 and v4
+launcher grammars still reproduce their original named bytes.
+
+The compiler-owned package roster now has 32 callable definitions that
+emit and link as a closed graph at O0/O3. This includes the exact
+`render_reserved` and `project_helper` definitions. The test links the
+ordinary stdlib append dependency and gives the independent native
+reference definitions different symbols. The rendered single and paired
+bytes match the independent Python frame renderer. Allocation counters
+and pointer equality cover the period between reservation and final
+owner return. The helper's 164,931-byte allocation-denial test returns
+status 2 with the caller's initialized prefix intact. Malformed input
+returns status 1 and preserves that prefix. An insufficient renderer
+owner returns status 2. Both new members keep their original named
+records and identities.
+
+| Callable | Exact implementation | Emitted Rust bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `render_reserved` | `1b4ef29e82a580d1f096778decf430a9c8011187ef8543dcf5e7883bbd6e320a` | 25,180 | `4c637fb2534a5d5eca5e1106cba18d5964eed622bfbf09cdd3afbdce65b729e1` |
+| `project_helper` | `dc5adbe5747c0d127b2331a7c8b556b6f3615fba38b58743a9f1932070277d88` | 2,567 | `1ed6c645bf551c25e0e94badcf28352c1488629c584d9a3d96719a91f0f59e12` |
+
+Independent MCP authorings started with empty catalogs and reproduced
+VersionHash
+`02bd1fa5634cd7289f6382f067fd2db7e412347aea0e589e0305c5867098830d`,
+main implementation
+`b508bdc2a568c75d9b740c4e0d704e4aac14f49fc76e760c38c47af20d62580a`,
+BodyHash
+`cc996a1529b1f6c66c718f5fe3e18955a240407f2f072bad19fb1bec9ab47ee8`,
+and named record digest
+`33eaaba34eb06a7c17bc56ee806283b1db0080d9a7c9967a455810df9159ee30`.
+The named launcher is 228,728 bytes. The functions dump SHA-256 was
+`006c7944b515ccbb27975ca4429df57de587100d48885366c30da9571bf644a6`
+in clean Git archives `4d53614e6673ae5fe07d35f375fb5214ada31ad7`
+and `db6768a50aa4f23a4299467732340b1d81630260`. Only the
+verification-run dump and index differed. Both cold O0 executables
+accepted their exact archive and refused the second authoring's two
+verification-run files under the same requested VersionHash.
+
+Use the existing command sequence with the current locked Rust toolchain
+and prepared Git dependency archive. The first command takes the v4
+receipt as its previous named launcher. The second seals and restores the
+new exact archive in independent empty File and SQLite catalogs.
+
+```bash
+python3 -B draft/build/server/tests/bootstrap_owned_linux_row_e2e.py \
+  "$server" "$owned_linux_launcher" "$catalog" "$helper_receipt" \
+  "$reservation_observer" "$owner_author" --stage0 "$stage0" \
+  --previous "$vector_receipt" --callable-body
+python3 -B draft/build/server/tests/bootstrap_package_entry_e2e.py \
+  "$server" "$stage0" "$catalog" "$owner_author/receipt.json" \
+  "$vector_receipt" "$reservation_observer" "$owner_replay"
+```
+
+The binding, signature and body checks run through the same exact
+bundle entry. The archived owner grammar also refuses edits to the
+capacity query, exclusive allocation type and inner error variant.
+Isolated parser controls exercise missing or mismatched qualified calls,
+wrong exclusive arguments, and allocation query type and arity.
+The ordinary self-package invocation still returns status 1 with empty
+stdout. The remaining declined members are `main`, `run_frame` and
+`rewrite_prefix`. The first requested member that declines is `main`,
+whose `LaunchArgs`/`ExitStatus` entry lacks a checked callable wrapper.
+The File transaction needs exact qualified I/O and nominal outcome
+lowering, beginning at `match stdlib::io::stdin()`. The total
+`rewrite_prefix` call still needs the caller to prove the complete
+checked reservation and transfer it, or an independently reverified
+fallible contract through the existing caller. No Stage 2 executable was
+available for cross-generation emission or acceptance testing.

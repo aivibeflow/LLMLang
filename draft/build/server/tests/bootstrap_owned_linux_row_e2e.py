@@ -97,12 +97,20 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0, prev
             assert first in candidate, first
             refuse_edit(client, workspace, name, operations(signature, candidate.replace(first, changed, 1)))
         if callable_body:
-            for name, before, after in (
+            callable_mutations = [
                 ("changed-callable-ownership", 'b"into_values"', 'b"copy_values"'),
                 ("changed-callable-bound", "2147483647", "2147483648"),
                 ("changed-typed-checked-read", "InvalidInput", "ArithmeticOverflow"),
                 ("changed-typed-multiply", "checked_mul", "checked_add"),
-            ):
+            ]
+            if "owner_callable_implementation" in candidate:
+                callable_mutations.extend([
+                    ("changed-allocation-query", "crate::llmlang_allocation_capacity",
+                     "crate::llmlang_allocation_len"),
+                    ("changed-exclusive-allocation", 'b"&mut Allocation<u8>"', 'b"&Allocation<u8>"'),
+                    ("changed-inner-allocation-result", 'b"Err(v_"', 'b"Ok(v_"'),
+                ])
+            for name, before, after in callable_mutations:
                 assert before in candidate
                 refuse_edit(client, workspace, name, operations(signature, candidate.replace(before, after, 1)))
         assert package_tables(client, COMPILER) == graph

@@ -3,19 +3,23 @@ use quote::quote;
 use syn::{parse_quote, Stmt};
 
 pub(super) fn statement() -> Stmt {
-    template(false, false)
+    template(false, false, false)
 }
 
 pub(super) fn flow_statement() -> Stmt {
-    template(true, false)
+    template(true, false, false)
 }
 
 pub(super) fn vector_statement() -> Stmt {
-    template(true, true)
+    template(true, true, false)
 }
 
-fn template(flow: bool, vector: bool) -> Stmt {
-    let marker = if vector { quote!(vector_callable_implementation) } else if flow { quote!(flow_callable_implementation) } else { quote!(typed_callable_implementation) };
+pub(super) fn owner_statement() -> Stmt {
+    template(true, true, true)
+}
+
+fn template(flow: bool, vector: bool, owner: bool) -> Stmt {
+    let marker = if owner { quote!(owner_callable_implementation) } else if vector { quote!(vector_callable_implementation) } else if flow { quote!(flow_callable_implementation) } else { quote!(typed_callable_implementation) };
     let header = if flow {
         quote!(slice::len(args) >= 5 && &args[0][..] == b"--internal-bootstrap-callable-v1")
     } else {
@@ -101,7 +105,9 @@ fn template(flow: bool, vector: bool) -> Stmt {
             if delimiter == b'\'' && units != 1 { return 1; }
         }
     } } else { quote!() };
+    let minus = if owner { quote!(b'-' => if at < length && input[at] == b'=' { at += 1; },) } else { quote!() };
     let extra_punctuation = if flow { quote! {
+        #minus
         b'+' => if at < length && input[at] == b'=' { at += 1; },
         b'.' => {
             if at >= length || input[at] != b'.' { return 1; }
@@ -109,7 +115,7 @@ fn template(flow: bool, vector: bool) -> Stmt {
             if at < length && input[at] == b'=' { at += 1; }
         }
     } } else { quote!() };
-    let simple_punctuation = if vector { quote!(b'-' | b'*' | b'/' | b';') } else if flow { quote!(b'-' | b'*' | b';') } else { quote!(b'-' | b'+' | b'*' | b';') };
+    let simple_punctuation = if owner { quote!(b'*' | b'/' | b';') } else if vector { quote!(b'-' | b'*' | b'/' | b';') } else if flow { quote!(b'-' | b'*' | b';') } else { quote!(b'-' | b'+' | b'*' | b';') };
     let comparators = if flow { quote! {
         if at < length && (input[at] == b'=' || first == b'=' && input[at] == b'>'
             || (first == b'<' || first == b'>' || first == b'&' || first == b'|') && input[at] == first) {
@@ -121,12 +127,16 @@ fn template(flow: bool, vector: bool) -> Stmt {
             at += 1;
         }
     } };
-    let type_names = if flow { quote!([&b"I32"[..], b"USize", b"U8", b"ByteSlice", b"Bool", b"U64", b"", b"\"&mut [U8]\"", b"", b"", b"", b"ByteVec"]) }
+    let type_names = if owner { quote!([&b"I32"[..], b"USize", b"U8", b"ByteSlice", b"Bool", b"U64", b"", b"\"&mut [U8]\"", b"", b"", b"", b"ByteVec",
+        b"", b"", b"", b"", b"", b"", b"", b"", b"", b"", b"", b"", b"\"&mut Allocation<U8>\""]) }
+        else if flow { quote!([&b"I32"[..], b"USize", b"U8", b"ByteSlice", b"Bool", b"U64", b"", b"\"&mut [U8]\"", b"", b"", b"", b"ByteVec"]) }
         else { quote!([&b"I32"[..], b"USize", b"U8", b"ByteSlice", b"Bool"]) };
-    let rust_types = if flow { quote!([&b"i32"[..], b"u64", b"u8", b"&[u8]", b"bool", b"u64", b"", b"&mut [u8]", b"Allocation<u8>", b"Option<Allocation<u8>>",
+    let rust_types = if owner { quote!([&b"i32"[..], b"u64", b"u8", b"&[u8]", b"bool", b"u64", b"", b"&mut [u8]", b"Allocation<u8>", b"Option<Allocation<u8>>",
+            b"core::result::Result<Allocation<u8>,u8>", b"Vec<u8>", b"", b"", b"", b"", b"", b"", b"", b"", b"", b"", b"", b"", b"&mut Allocation<u8>"]) }
+        else if flow { quote!([&b"i32"[..], b"u64", b"u8", b"&[u8]", b"bool", b"u64", b"", b"&mut [u8]", b"Allocation<u8>", b"Option<Allocation<u8>>",
             b"core::result::Result<Allocation<u8>,u8>", b"Vec<u8>"]) }
         else { quote!([&b"i32"[..], b"u64", b"u8", b"&[u8]", b"bool"]) };
-    let type_count = syn::Index::from(if flow { 12usize } else { 5 });
+    let type_count = syn::Index::from(if owner { 25usize } else if flow { 12 } else { 5 });
     let prototype_parameter = if flow { quote! {
         let mut ty: USize = 0;
         while ty < #type_count && type_names[ty] != prototype[at + 2] { ty += 1; }
@@ -142,6 +152,7 @@ fn template(flow: bool, vector: bool) -> Stmt {
         while ty < #type_count && type_names[ty] != prototype[at + 2] { ty += 1; }
         if ty == #type_count { return 1; }
     } };
+    let parameter_name = if owner { quote!(if ty == 8 { &b"mut v_"[..] } else { &b"v_"[..] }) } else { quote!(b"v_") };
     let advance_parameter = if flow { quote!(at += width;) } else { quote!(at += 3;) };
     let prototype_result = if flow { quote! {
         if prototype[at + 1] != b"-" || prototype[at + 2] != b">" { return 1; }
@@ -277,7 +288,7 @@ fn template(flow: bool, vector: bool) -> Stmt {
         if arithmetic { &b").ok_or(LlmlangError::ArithmeticOverflow)?"[..] } else { empty }
     } };
     let (block_setup, statement_setup, operand_setup, special_atom, separators, statement_finish, tuple_reset) =
-        if flow { flow_grammar(vector) } else { legacy_grammar() };
+        if flow { flow_grammar(vector, owner) } else { legacy_grammar() };
 
     let emit = quote! {
             if slice::len(#subject) != 64 { return 1; }
@@ -362,7 +373,7 @@ fn template(flow: bool, vector: bool) -> Stmt {
                 names[bindings] = name;
                 types[bindings] = ty + 1;
                 bindings += 1;
-                pieces[used] = b"v_";
+                pieces[used] = #parameter_name;
                 pieces[used + 1] = name;
                 pieces[used + 2] = b":";
                 pieces[used + 3] = rust_types[ty];
@@ -683,12 +694,13 @@ fn legacy_grammar() -> Grammar {
     }, quote!())
 }
 
-fn flow_grammar(vector: bool) -> Grammar {
+fn flow_grammar(vector: bool, owner: bool) -> Grammar {
     let fragment_limit = syn::Index::from(if vector { 16384usize } else { 4096 });
     let match_hint = if vector { quote!(let mut match_hint: USize = 0;) } else { quote!() };
     let note_match_hint = if vector { quote!(match_hint = need; need = 0;) } else { quote!() };
+    let conditional_match_type = if owner { quote!(else if choice_match { choice_type }) } else { quote!() };
     let establish_match_hint = if vector { quote! {
-        match_result = if match_returns { result } else if local == empty && tuple_count == 0 { 7 } else { match_hint };
+        match_result = if match_returns { result } #conditional_match_type else if local == empty && tuple_count == 0 { 7 } else { match_hint };
     } } else { quote! {
         match_result = if match_returns { result } else if local == empty { 7 } else { 0 };
     } };
@@ -801,6 +813,31 @@ fn flow_grammar(vector: bool) -> Grammar {
             at += 1;
         }
     } } else { quote!() };
+    let tuple_coverage = if owner { quote! {
+            let tuple_width = width;
+            let mut leading_bool: USize = 0;
+            let mut residual_any = true;
+    } } else { quote!() };
+    let track_tuple_coverage = if owner { quote! {
+            if residual_any && leading_bool != 0 {
+                if leading_bool == 1 { tuple_true_any = true; } else { tuple_false_any = true; }
+                fallback = fallback || tuple_true_any && tuple_false_any;
+            }
+    } } else { quote!() };
+    let numeric_member_coverage = if owner { quote! {
+        if ty == 5 { return 1; }
+        residual_any = false;
+    } } else { quote!() };
+    let tuple_type = if owner { quote!(if ty != 1 && ty != 2 && ty != 3 && ty != 5 { return 1; }) }
+        else { quote!(if ty != 1 && ty != 2 && ty != 3 { return 1; }) };
+    let bool_value_pattern = if owner { quote! {
+        b't' | b'f' if name == b"true" || name == b"false" => {
+            if ty != 5 { return 1; }
+            if width + 1 == tuple_width { leading_bool = if name == b"true" { 1 } else { 2 }; }
+            else { residual_any = false; }
+            fallback = false;
+        }
+    } } else { quote!() };
     let tuple_pattern = if vector { quote! {
         else if match_scrutinee > 32 && !fallback {
             if statement != b"(" { return 1; }
@@ -814,6 +851,7 @@ fn flow_grammar(vector: bool) -> Grammar {
                 width += 1;
             }
             if shape != 1 || width < 2 { return 1; }
+            #tuple_coverage
             fallback = true;
             pieces[used] = b"(";
             used += 1;
@@ -823,10 +861,12 @@ fn flow_grammar(vector: bool) -> Grammar {
                 width -= 1;
                 let name = body[at];
                 let ty = types_reversed[width];
-                if ty != 1 && ty != 2 && ty != 3 { return 1; }
+                #tuple_type
                 if name == empty { return 1; }
                 match name[0] {
+                    #bool_value_pattern
                     b'0'..=b'9' => {
+                        #numeric_member_coverage
                         let mut digit: USize = 0;
                         let length = slice::len(name);
                         if length > 3 { return 1; }
@@ -867,6 +907,7 @@ fn flow_grammar(vector: bool) -> Grammar {
                 }
             }
             if body[at] != b")" || body[at + 1] != b"=>" { return 1; }
+            #track_tuple_coverage
             pieces[used] = b")=>";
             used += 1;
             at += 2;
@@ -1169,7 +1210,23 @@ fn flow_grammar(vector: bool) -> Grammar {
                 continue;
             }
     } } else { quote!() };
+    let allocation_query = if owner { quote! {
+        if token == b"allocation" && body[at + 1] == b":" && body[at + 2] == b":"
+            && (body[at + 3] == b"capacity" || body[at + 3] == b"len") && body[at + 4] == b"(" {
+            if ops == 256 { return 1; }
+            operators[ops] = b"allocation_query";
+            ranks[ops] = 0;
+            range_bases[ops] = used;
+            ops += 1;
+            pieces[used] = if body[at + 3] == b"capacity" { &b"crate::llmlang_allocation_capacity("[..] }
+                else { &b"crate::llmlang_allocation_len("[..] };
+            used += 1;
+            at += 5;
+            continue;
+        }
+    } } else { quote!() };
     let qualified_call = if vector { quote! {
+        #allocation_query
         if token == b"slice" && body[at + 1] == b":" && body[at + 2] == b":" && body[at + 3] == b"len"
             && body[at + 4] == b"(" {
             if ops == 256 { return 1; }
@@ -1286,7 +1343,37 @@ fn flow_grammar(vector: bool) -> Grammar {
             choice_type = value_types[0];
         }
     } } else { quote!() };
+    let borrow_owner = if owner { quote! {
+        if token == b"&" && body[at + 1] != b"[" && body[at + 2] != b"[" && !(body[at + 1] == b"mut" && body[at + 3] == b"[") {
+            if values == 256 { return 1; }
+            let exclusive = body[at + 1] == b"mut";
+            let name = body[at + if exclusive { 2 } else { 1 }];
+            let mut slot: USize = 0;
+            while slot < bindings && names[slot] != name { slot += 1; }
+            if slot == bindings { return 1; }
+            operands[values] = used;
+            let ty = types[slot];
+            if ty == 9 {
+                pieces[used] = if exclusive { &b"&mut v_"[..] } else { &b"&v_"[..] };
+                pieces[used + 1] = name;
+                used += 2;
+                value_types[values] = if exclusive { 25 } else { 26 };
+            } else if !exclusive && (ty == 4 || ty == 19 || ty == 20) {
+                pieces[used] = b"&v_";
+                pieces[used + 1] = name;
+                pieces[used + 2] = b"[..]";
+                used += 3;
+                value_types[values] = if ty == 20 { 24 } else { 4 };
+            } else { return 1; }
+            values += 1;
+            at += if exclusive { 3 } else { 2 };
+            expect_value = false;
+            continue;
+        }
+    } } else { quote!() };
+    let byte_vec_view = if owner { quote!(else if ty == 12 { &b".as_slice()"[..] }) } else { quote!() };
     let borrow_open = if vector { quote! {
+        #borrow_owner
         if token == b"&" && (body[at + 2] == b"[" || body[at + 1] == b"mut" && body[at + 3] == b"[") {
             if values == 256 || ops == 256 { return 1; }
             let exclusive = body[at + 1] == b"mut";
@@ -1310,7 +1397,7 @@ fn flow_grammar(vector: bool) -> Grammar {
                 operands[values] = used;
                 value_types[values] = borrow_type;
                 values += 1;
-                pieces[used + 2] = if exclusive { &b".as_mut()"[..] } else { &b".as_ref()"[..] };
+                pieces[used + 2] = if exclusive { &b".as_mut()"[..] } #byte_vec_view else { &b".as_ref()"[..] };
                 used += 3;
                 at = begin + 2;
                 expect_value = false;
@@ -1337,7 +1424,22 @@ fn flow_grammar(vector: bool) -> Grammar {
             continue;
         }
     } } else { quote!() };
+    let close_allocation_query = if owner { quote! {
+        if ops > 0 && operators[ops - 1] == b"allocation_query" {
+            if values == 0 { return 1; }
+            let ty = value_types[values - 1];
+            if token != b")" || ty != 25 && ty != 26 { return 1; }
+            ops -= 1;
+            operands[values - 1] = range_bases[ops];
+            value_types[values - 1] = 2;
+            pieces[used] = b") as u64";
+            used += 1;
+            at += 1;
+            continue;
+        }
+    } } else { quote!() };
     let close_length = if vector { quote! {
+        #close_allocation_query
         if ops > 0 && operators[ops - 1] == b"length" {
             let ty = value_types[values - 1];
             if token != b")" || (ty != 4 && ty != 8 && ty != 12 && ty != 24 && (ty < 17 || ty > 21)) { return 1; }
@@ -1430,6 +1532,11 @@ fn flow_grammar(vector: bool) -> Grammar {
 
     };
     let single_binding = if vector { quote!(if tuple_count == 0 { #single_binding }) } else { single_binding };
+    let owner_match_state = if owner { quote! {
+        let mut choice_match = false;
+        let mut tuple_true_any = false;
+        let mut tuple_false_any = false;
+    } } else { quote!() };
     let block_setup = quote! {
         let mut depth: USize = 0;
         let mut scopes = [0 as USize; 32];
@@ -1456,6 +1563,7 @@ fn flow_grammar(vector: bool) -> Grammar {
         #nested_matches
         let mut store: USize = 0;
         let mut choice: USize = 0;
+        #owner_match_state
         let mut choice_local = empty;
         let mut choice_mutable = false;
         let mut choice_type: USize = 0;
@@ -1472,11 +1580,39 @@ fn flow_grammar(vector: bool) -> Grammar {
 
     };
     let ordinary_return = if vector { quote!(#tail_value { #ordinary_return }) } else { ordinary_return };
+    let allocation_result_pattern = if owner { quote!(|| match_scrutinee == 11) } else { quote!() };
+    let option_only = if owner { quote!(option &&) } else { quote!() };
+    let first_variant = if owner { quote!(let option = match_scrutinee == 10;) } else { quote!() };
+    let success_variant = if owner { quote!((option && statement == b"Some" || !option && statement == b"Ok")) }
+        else { quote!(statement == b"Some") };
+    let success_pattern = if owner { quote!(if option { &b"Some(v_"[..] } else { &b"Ok(v_"[..] }) }
+        else { quote!(b"Some(v_") };
+    let error_variant = if owner { quote! {
+        else if !option && statement == b"Err" && !none_arm && bindings < #local_capacity
+                    && body[at + 1] == b"(" && body[at + 3] == b")" && body[at + 4] == b"=>" {
+                    let name = body[at + 2];
+                    if name == empty { return 1; }
+                    match name[0] {
+                        b'a'..=b'z' | b'A'..=b'Z' | b'_' => (),
+                        _ => return 1,
+                    }
+                    names[bindings] = name;
+                    types[bindings] = 3;
+                    mutable[bindings] = false;
+                    bindings += 1;
+                    pieces[used] = b"Err(v_";
+                    pieces[used + 1] = name;
+                    pieces[used + 2] = b")=>";
+                    used += 3;
+                    at += 5;
+                    none_arm = true;
+                } } } else { quote!() };
     let arm_pattern = quote! {
             fallback = statement == b"_";
             arm_base = bindings;
-            if match_scrutinee == 10 {
-                if statement == b"Some" && !some_arm && bindings < #local_capacity && body[at + 1] == b"("
+            if match_scrutinee == 10 #allocation_result_pattern {
+                #first_variant
+                if #success_variant && !some_arm && bindings < #local_capacity && body[at + 1] == b"("
                     && body[at + 3] == b")" && body[at + 4] == b"=>" {
                     let name = body[at + 2];
                     if name == empty || name == b"_" { return 1; }
@@ -1495,16 +1631,16 @@ fn flow_grammar(vector: bool) -> Grammar {
                     bindings += 1;
                     at += 5;
                     some_arm = true;
-                    pieces[used] = b"Some(v_";
+                    pieces[used] = #success_pattern;
                     pieces[used + 1] = name;
                     pieces[used + 2] = b")=>";
                     used += 3;
-                } else if statement == b"None" && !none_arm && body[at + 1] == b"=>" {
+                } else if #option_only statement == b"None" && !none_arm && body[at + 1] == b"=>" {
                     none_arm = true;
                     at += 2;
                     pieces[used] = b"None=>";
                     used += 1;
-                } else { return 1; }
+                } #error_variant else { return 1; }
                 fallback = some_arm && none_arm;
             }
             #tuple_pattern
@@ -1593,9 +1729,87 @@ fn flow_grammar(vector: bool) -> Grammar {
         #normal_condition { #begin_condition }
         #condition_end
     } } else { begin_condition };
+    let finish_choice_match = if owner { quote! {
+                if choice_match {
+                    if body[at] != b"}" || body[at + 1] != b";" { return 1; }
+                    names[bindings] = choice_local;
+                    types[bindings] = match_result;
+                    mutable[bindings] = choice_mutable;
+                    bindings += 1;
+                    pieces[used] = b"};";
+                    used += 1;
+                    at += 2;
+                    choice_match = false;
+                    choice = 0;
+                }
+    } } else { quote!() };
+    let finish_match = quote! {
+            if body[at] == b"," {
+                pieces[used] = b",";
+                used += 1;
+                at += 1;
+            } else if !fallback #comma_after_arm { return 1; }
+            if fallback {
+                if body[at] != b"}" || match_result == 0 { return 1; }
+                pieces[used] = if match_returns { &b"});"[..] } else { &b"}"[..] };
+                used += 1;
+                at += 1;
+                if match_returns {
+                    if body[at] != b"}" { return 1; }
+                    returned = true;
+                }
+                if match_parent != empty {
+                    if body[at] != b";" || match_result == 7 { return 1; }
+                    names[bindings] = match_parent;
+                    types[bindings] = match_result;
+                    mutable[bindings] = match_mutable;
+                    bindings += 1;
+                    pieces[used] = b";";
+                    used += 1;
+                    at += 1;
+                }
+                #bind_matched_tuple
+                #finish_choice_match
+                in_match = false;
+                #restore_outer_match
+            }
+
+    };
+    let finish_unit_arm = if owner { quote! {
+        if arm_block && depth == arm_depth {
+            if match_result != 7 && !terminal[depth - 1] { return 1; }
+            depth -= 1;
+            arm_block = false;
+            bindings = arm_base;
+            pieces[used] = b"}";
+            used += 1;
+            at += 1;
+            let fallback = arm_fallback;
+            let arm_tail = true;
+            #finish_match
+            continue;
+        }
+    } } else { quote!() };
+    let choice_outside_match = if owner { quote!(&& !choice_match) } else { quote!() };
+    let read_choice = if owner { quote! {
+        if choice == 3 && statement == b"match" {
+            choice_match = true;
+            pattern_match = true;
+            match_hint = choice_type;
+            at += 1;
+            pieces[used] = b"match ";
+            used += 1;
+        } else { #choice_expectation }
+    } } else { choice_expectation };
+    let compound_subtract = if owner { quote!(|| body[at + 1] == b"-=") } else { quote!() };
+    let compound_method = if owner { quote!(if body[at + 1] == b"+=" { &b".checked_add("[..] } else { &b".checked_sub("[..] }) }
+        else { quote!(b".checked_add(") };
+    let compound_operator = if owner { quote!((body[at - 1] == b"+=" || body[at - 1] == b"-=")) }
+        else { quote!(body[at - 1] == b"+=") };
     let statement_setup = quote! {
         let statement = body[at];
         if statement == b"}" {
+            #finish_unit_arm
             if depth == 0 {
                 if !returned || at + 1 != counts[1] { return 1; }
                 pieces[used] = b"}";
@@ -1661,8 +1875,8 @@ fn flow_grammar(vector: bool) -> Grammar {
         let match_recovery = recovered != empty;
         if writing {
             need = store;
-        } else if choosing {
-            #choice_expectation
+        } else if choosing #choice_outside_match {
+            #read_choice
         } else if #parsing_pattern {
             #arm_pattern
             #arm_value
@@ -1701,7 +1915,7 @@ fn flow_grammar(vector: bool) -> Grammar {
             pieces[used + 1] = statement;
             pieces[used + 2] = b".get_mut(usize::try_from(";
             used += 3;
-        } else if body[at + 1] == b"=" || body[at + 1] == b"+=" {
+        } else if body[at + 1] == b"=" || body[at + 1] == b"+=" #compound_subtract {
             let mut slot: USize = 0;
             #find_statement
             if slot == bindings || !mutable[slot] { return 1; }
@@ -1711,14 +1925,14 @@ fn flow_grammar(vector: bool) -> Grammar {
             pieces[used + 1] = statement;
             pieces[used + 2] = b"=";
             used += 3;
-            if body[at + 1] == b"+=" {
+            if body[at + 1] == b"+=" #compound_subtract {
                 if need != 1 && need != 2 #additional_compound { return 1; }
                 #compound_mark
                 // Treat compound assignment as an ordered arithmetic expression.
                 // Its initialized, scalar variable has no place-evaluation effect.
                 pieces[used] = b"v_";
                 pieces[used + 1] = statement;
-                pieces[used + 2] = b".checked_add(";
+                pieces[used + 2] = #compound_method;
                 used += 3;
             }
             at += 2;
@@ -1735,7 +1949,7 @@ fn flow_grammar(vector: bool) -> Grammar {
         } else {
             #ordinary_return
         }
-        let compound = assignment && body[at - 1] == b"+=";
+        let compound = assignment && #compound_operator;
         let expression_start = at;
     };
     let operand_setup = quote! {
@@ -2041,37 +2255,6 @@ fn flow_grammar(vector: bool) -> Grammar {
             continue;
         }
     };
-    let finish_match = quote! {
-            if body[at] == b"," {
-                pieces[used] = b",";
-                used += 1;
-                at += 1;
-            } else if !fallback #comma_after_arm { return 1; }
-            if fallback {
-                if body[at] != b"}" || match_result == 0 { return 1; }
-                pieces[used] = if match_returns { &b"});"[..] } else { &b"}"[..] };
-                used += 1;
-                at += 1;
-                if match_returns {
-                    if body[at] != b"}" { return 1; }
-                    returned = true;
-                }
-                if match_parent != empty {
-                    if body[at] != b";" || match_result == 7 { return 1; }
-                    names[bindings] = match_parent;
-                    types[bindings] = match_result;
-                    mutable[bindings] = match_mutable;
-                    bindings += 1;
-                    pieces[used] = b";";
-                    used += 1;
-                    at += 1;
-                }
-                #bind_matched_tuple
-                in_match = false;
-                #restore_outer_match
-            }
-
-    };
     let finish_arm_choice = if vector { quote! {
         if choice_arm {
             if body[at] != b"}" || body[at + 1] != b"}" || choice_type == 0 { return 1; }
@@ -2090,6 +2273,9 @@ fn flow_grammar(vector: bool) -> Grammar {
             continue;
         }
     } } else { quote!() };
+    let is_choice = if owner { quote!((choosing || choice == 1) && !pattern_match && (!in_match || arm_block)) } else { quote!(choosing || choice == 1) };
+    let allow_result_match = if owner { quote!(&& value_types[0] != 11) } else { quote!() };
+    let reset_tuple_coverage = if owner { quote!(tuple_true_any = false; tuple_false_any = false;) } else { quote!() };
     let statement_finish = quote! {
         if values != 1 || need != 0 && value_types[0] != need { return 1; }
         #finish_append
@@ -2106,7 +2292,7 @@ fn flow_grammar(vector: bool) -> Grammar {
             used += 1;
             at += 1;
             store = 0;
-        } else if choosing || choice == 1 {
+        } else if #is_choice {
             if choice == 1 {
                 if body[at] != b"{" { return 1; }
                 pieces[used] = b"{";
@@ -2136,13 +2322,14 @@ fn flow_grammar(vector: bool) -> Grammar {
             }
             #finish_match
         } else if pattern_match {
-            if body[at] != b"{" || value_types[0] != 3 && value_types[0] != 5 && value_types[0] != 10 #supported_pattern_type #allow_tuple_scrutinee { return 1; }
+            if body[at] != b"{" || value_types[0] != 3 && value_types[0] != 5 && value_types[0] != 10 #allow_result_match #supported_pattern_type #allow_tuple_scrutinee { return 1; }
             match_parent = local;
             match_mutable = mutable_local;
             match_scrutinee = value_types[0];
             #establish_match_hint
             some_arm = false;
             none_arm = false;
+            #reset_tuple_coverage
             in_match = true;
             at += 1;
             pieces[used] = b"{";

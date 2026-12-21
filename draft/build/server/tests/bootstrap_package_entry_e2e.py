@@ -116,6 +116,7 @@ def check_members(graph, archived, receipt):
         assert subject["named_sha256"] == sha256(named.encode()).hexdigest()
     for caller, callees in {
         "layout": ["stride"], "run_frame": ["validator", "render_reserved"],
+        "project_helper": ["validator", "render_reserved"],
     }.items():
         subject = receipt[f"{COMPILER}.{caller}"]
         selected = {(call["callee_impl_hash"], call["required_contract_hash"]) for call in subject["calls"]}
@@ -124,7 +125,7 @@ def check_members(graph, archived, receipt):
             assert (expected["implementation"], expected["contract"]) in selected, caller
 
 
-def run_controls(executable, cases, pin, members, directory, observer, denied_bytes):
+def run_controls(executable, cases, pin, members, directory, observer, denied_bytes, owner=False):
     results = {}
     for name, (bundle, expected) in cases.items():
         args = ["--check-package", bundle, pin]
@@ -140,7 +141,8 @@ def run_controls(executable, cases, pin, members, directory, observer, denied_by
 
     scalar = r"[IU](?:8|16|32|64|Size)"
     ty = rf"(?:{scalar}|Bool|ByteSlice|ByteVec|Allocation<U8>)"
-    parameter = rf'[a-zA-Z_][a-zA-Z_0-9]*: (?:{ty}|"&mut \[U8\]")'
+    borrow = r"(?:\[U8\]|Allocation<U8>)" if owner else r"\[U8\]"
+    parameter = rf'[a-zA-Z_][a-zA-Z_0-9]*: (?:{ty}|"&mut {borrow}")'
     structural_result = re.escape('{"result":["Allocation<U8>","U8"]}')
     prototype = re.compile(rf"\((?:{parameter}(?:, {parameter})*)?\) -> (?:{ty}|{structural_result})")
     typed = {}
@@ -214,6 +216,8 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
         for raw in [path.read_bytes()]
     }
     archived = archived_function_rows(archive)
+    callable_evidence = saved["evidence"]["subject"].get("bootstrap_callable", {})
+    owner = callable_evidence.get("version") == "bootstrap-callable/v5"
     raw_lengths = dict(zip(archived, (len(frame) for frame in frames((archive / "functions.dump").read_bytes())), strict=True))
     publication_index = {"package": root, "dependencies": [
         {"package_name": name, **base["publications"][name]} for name in DEPENDENCIES
@@ -251,11 +255,11 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
                 folder.mkdir()
                 denied_bytes = raw_lengths[entry["members"][f"{COMPILER}.capacity"]["implementation"]]
                 results = run_controls(built["artifact"], cases, root["version_hash"], entry["members"],
-                                       folder, observer, denied_bytes)
+                                       folder, observer, denied_bytes, owner)
                 if entry.get("callable_emission"):
                     unit = (work / f"{entry['rust_sha256']}.rs").read_bytes()
                     results["owned-emission"] = emission_controls(
-                        built["artifact"], unit, cases, root["version_hash"], entry["members"], folder, observer, level,
+                        built["artifact"], unit, cases, root["version_hash"], entry["members"], folder, observer, level, owner,
                     )
                 evidence.append({"entry": entry, "build": manifest, "results": results})
                 print(f"{store} O{level}: admitted {len(independent_pins)} exact bundle files", flush=True)
@@ -276,13 +280,13 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
         folder.mkdir()
         binary = link_kernel(folder, seeded.stdout, level=level, short_diagnostics=True)
         result = run_controls(binary, cases, root["version_hash"], file[0]["entry"]["members"], folder,
-                              observer, file[0]["results"]["member-allocation-denial"]["bytes"])
+                              observer, file[0]["results"]["member-allocation-denial"]["bytes"], owner)
         if file[0]["entry"].get("callable_emission"):
             result["owned-emission"] = emission_controls(
-                binary, seeded.stdout, cases, root["version_hash"], file[0]["entry"]["members"], folder, observer, level,
+                binary, seeded.stdout, cases, root["version_hash"], file[0]["entry"]["members"], folder, observer, level, owner,
             )
             if level == 0:
-                syntax_controls(seeded.stdout, folder)
+                syntax_controls(seeded.stdout, folder, owner)
         assert result == file[0]["results"]
         print(f"Stage 1 O{level}: admitted exact bundle and refused mutations", flush=True)
     measured = file[0]["results"].get("owned-emission", {})

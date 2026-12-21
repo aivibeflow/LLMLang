@@ -15,6 +15,7 @@ pub(super) enum Type {
     USize,
     SharedBytes,
     MutableBytes,
+    MutableAllocation,
     AllocationResult,
     OwnedBytes,
     OwnedAllocation,
@@ -50,10 +51,10 @@ pub(super) struct CallablePrototype<'a> {
 
 impl<'a> CallablePrototype<'a> {
     pub(super) fn read(source: &'a str) -> Option<Self> {
-        Self::read_profile(source, false)
+        Self::read_profile(source, false, false)
     }
 
-    pub(super) fn read_profile(source: &'a str, flow: bool) -> Option<Self> {
+    pub(super) fn read_profile(source: &'a str, flow: bool, owner: bool) -> Option<Self> {
         let (list, result) = source.strip_prefix('(')?.split_once(") -> ")?;
         let mut signature = Self {
             parameters: [None; 16],
@@ -78,6 +79,7 @@ impl<'a> CallablePrototype<'a> {
                 return None;
             }
             let ty = if flow && ty == r#""&mut [U8]""# { Type::MutableBytes }
+                else if owner && ty == r#""&mut Allocation<U8>""# { Type::MutableAllocation }
                 else { Type::read(ty)? };
             *signature.parameters.get_mut(index)? = Some((name, ty));
         }
@@ -88,8 +90,8 @@ impl<'a> CallablePrototype<'a> {
 // Ticket ABI: result tag, arity, and the 16 parameter slots in source order.
 // Tags are shared with the checked LLMLang grammar. No body tokens or Rust
 // text are carried in this projection.
-pub(super) fn flow_abi(signature: &str, vector: bool) -> Option<[u8; 18]> {
-    fn tag(kind: Type, vector: bool) -> Option<u8> {
+pub(super) fn flow_abi(signature: &str, vector: bool, owner: bool) -> Option<[u8; 18]> {
+    fn tag(kind: Type, vector: bool, owner: bool) -> Option<u8> {
         Some(match kind {
             Type::I32 => 1,
             Type::USize => 2,
@@ -101,15 +103,16 @@ pub(super) fn flow_abi(signature: &str, vector: bool) -> Option<[u8; 18]> {
             Type::OwnedAllocation => 9,
             Type::AllocationResult => 11,
             Type::OwnedBytes if vector => 12,
+            Type::MutableAllocation if owner => 25,
             _ => return None,
         })
     }
-    let signature = CallablePrototype::read_profile(signature, true)?;
+    let signature = CallablePrototype::read_profile(signature, true, owner)?;
     let mut abi = [0; 18];
-    abi[0] = tag(signature.result, vector)?;
+    abi[0] = tag(signature.result, vector, owner)?;
     for (index, (_, kind)) in signature.parameters.into_iter().flatten().enumerate() {
         abi[1] += 1;
-        abi[index + 2] = tag(kind, vector)?;
+        abi[index + 2] = tag(kind, vector, owner)?;
     }
     Some(abi)
 }
