@@ -29,7 +29,7 @@ def build(directory, name, source, level):
 
 
 def compile_and_run(directory, rust, native, symbols, level):
-    capacity, convert = symbols
+    capacity, convert, stride, signed_read, field_end = symbols
     reference = b"".join(
         emitted_item(native, symbol).replace(symbol.encode(), f"reference_{index}".encode(), 1) + b"\n"
         for index, symbol in enumerate(symbols)
@@ -41,6 +41,36 @@ fn main() {{
             let expected = Ok(i32::from(capacity >= length));
             assert_eq!(reference_0(length, capacity), expected);
             assert_eq!({capacity}(length, capacity), expected);
+        }}
+    }}
+    for index in [i32::MIN, -1, 256, i32::MAX].into_iter().chain(0..=255) {{
+        let expected = Ok(if (0..256).contains(&index) {{ 4 + index * 5 }} else {{ -1 }});
+        assert_eq!(reference_2(index), expected);
+        assert_eq!({stride}(index), expected);
+    }}
+    for input in [&[][..], &[0, 255, 1, 128][..]] {{
+        for offset in [i32::MIN, -1, 0, 1, 2, 3, 4, i32::MAX] {{
+            let expected = Ok(usize::try_from(offset).ok().and_then(|i| input.get(i))
+                              .copied().map(i32::from).unwrap_or(-1));
+            assert_eq!(reference_3(input, offset), expected);
+            assert_eq!({signed_read}(input, offset), expected);
+        }}
+    }}
+    for count in [0u32, 1, 4, 5, 255, 256, 65536, 1 << 24, u32::MAX] {{
+        let mut input = [0u8; 11];
+        input[3..7].copy_from_slice(&count.to_le_bytes());
+        for length in 0..=input.len() {{
+            let input = &input[..length];
+            for start in (0..=12).chain([u64::MAX]) {{
+                let expected = usize::try_from(start).ok().and_then(|offset| input.get(offset..))
+                    .and_then(|remaining| {{
+                        let (prefix, payload) = remaining.split_at_checked(4)?;
+                        let count = u32::from_le_bytes(prefix.try_into().ok()?) as usize;
+                        (count <= payload.len()).then(|| start + 4 + count as u64)
+                    }}).unwrap_or(input.len() as u64 + 1);
+                assert_eq!(reference_4(input, start), Ok(expected));
+                assert_eq!({field_end}(input, start), Ok(expected));
+            }}
         }}
     }}
     for sample in [&[][..], &[0][..], &[0, 255, 1, 128][..]] {{
@@ -71,7 +101,10 @@ def requested_scope(scope):
 
 
 def emission_controls(executable, unit, cases, pin, members, directory, observer, level):
-    scope = {"capacity": "portable", "convert_reserved_output": "linux-x86_64"}
+    scope = {
+        "capacity": "portable", "convert_reserved_output": "linux-x86_64",
+        "stride": "portable", "signed_read": "portable", "field_end": "portable",
+    }
     results = {}
     items = []
     symbols = []
@@ -110,10 +143,15 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
         assert (result.returncode, result.stdout, result.stderr) == (1, b"", b""), label
 
     # The selected emitted item is larger than the handoff argument copies.
-    env = {**os.environ, "LD_PRELOAD": str(observer), "LLMLANG_TEST_DENY_BYTES": str(len(items[0]))}
-    denied = subprocess.run([executable, *normal], capture_output=True, timeout=20, env=env)
-    assert (denied.returncode, denied.stdout, denied.stderr) == (2, b"", b"launcher reservation denied\n"), denied
-    results["output-reservation-denial"] = {"status": 2, "bytes": len(items[0]), "output_bytes": 0}
+    for leaf in ("capacity", "field_end"):
+        member_name = f"{COMPILER}.{leaf}"
+        member = members[member_name]
+        args = ["--emit-package-callable", bundle, pin, member_name, member["implementation"], scope[leaf]]
+        size = len(items[list(scope).index(leaf)])
+        env = {**os.environ, "LD_PRELOAD": str(observer), "LLMLANG_TEST_DENY_BYTES": str(size)}
+        denied = subprocess.run([executable, *args], capture_output=True, timeout=20, env=env)
+        assert (denied.returncode, denied.stdout, denied.stderr) == (2, b"", b"launcher reservation denied\n"), denied
+        results[f"{leaf}-output-reservation-denial"] = {"status": 2, "bytes": size, "output_bytes": 0}
     return results
 
 
@@ -134,7 +172,14 @@ fn main() {
     cases = {
         "shared-multiple-guards": (signature, "{ if a <= b { return b; } if b != a {return 5_i32;} return a; }", 0),
         "overflowing-literal": (signature, "{ return 2147483648_i32; }", 1),
+        "negative-overflowing-literal": (signature, "{ return -2147483649_i32; }", 1),
         "unknown-binding": (signature, "{return other;}", 1),
+        "wrong-index-type": ("(data: ByteSlice, i: I32) -> U8", "{data[i]}", 1),
+        "wrong-index-base": ("(data: USize, i: USize) -> U8", "{data[i]}", 1),
+        "wrong-short-circuit-type": (signature, "{if a || b {return a;} return b;}", 1),
+        "mixed-arithmetic-types": (signature, "{return a + 1;}", 1),
+        "unmatched-index": ("(data: ByteSlice, i: USize) -> I32", "{data[i) as I32}", 1),
+        "wrong-exact-call-pins": (signature, f'{{call("{pin}", "{pin}", a)}}', 1),
         "untyped-literal": (signature, "{return 4;}", 1),
         "bad-type": ("(a: U32, b: I32) -> I32", "{return a;}", 1),
         "missing-terminal-return": (signature, "{ if a > b { return a; } }", 1),
@@ -159,4 +204,21 @@ fn main() {{
 """.encode())
             binary = build(directory, "shared-guard-consumer", consumer, 0)
             assert subprocess.run([binary], capture_output=True, timeout=10, check=True).stdout == b""
+    runtime_cases = {
+        "minimum-signed-literal": (signature, "{-2147483648_i32}", "(0, 0)", "Ok(i32::MIN)"),
+        "checked-addition": (signature, "{a + b}", "(i32::MAX, 1)", "Err(LlmlangError::ArithmeticOverflow)"),
+        "checked-subtraction": (signature, "{a - b}", "(i32::MIN, 1)", "Err(LlmlangError::ArithmeticOverflow)"),
+        "checked-multiplication": (signature, "{a * b}", "(i32::MAX, 2)", "Err(LlmlangError::ArithmeticOverflow)"),
+        "checked-index": ("(data: ByteSlice, i: USize) -> U8", "{data[i]}", "(&[], 0)", "Err(LlmlangError::InvalidInput)"),
+        "short-circuit-index": ("(data: ByteSlice, n: USize) -> Bool",
+                                "{n > 0 || data[n] as USize == 0}", "(&[], 1)", "Ok(true)"),
+    }
+    for label, (prototype, body, args, outcome) in runtime_cases.items():
+        records[label], result = probe(harness, [INTERNAL, pin, prototype, body], directory, label)
+        assert result.returncode == 0 and not result.stderr and result.stdout, label
+        consumer = ERROR_ABI + result.stdout + (
+            f"fn main() {{ assert_eq!(llmlang_source_{pin}{args}, {outcome}); }}".encode()
+        )
+        binary = build(directory, f"{label}-consumer", consumer, 0)
+        assert subprocess.run([binary], capture_output=True, timeout=10, check=True).stdout == b""
     (directory / "syntax-controls.json").write_text(json.dumps(records, sort_keys=True, indent=2) + "\n")

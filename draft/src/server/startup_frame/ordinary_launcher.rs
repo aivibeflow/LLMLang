@@ -316,7 +316,7 @@ impl VisitMut for Restore {
 }
 
 fn check_callable_branch(
-    rust: &mut Block, source: syn::ExprIf, calls: &[ResolvedCall; 12],
+    rust: &mut Block, source: syn::ExprIf, calls: &[ResolvedCall; 12], slice_calls: usize,
 ) -> Result<()> {
     let Some(Stmt::Expr(Expr::If(actual), None)) = rust.stmts.first() else {
         return Err(validation("missing linked bootstrap callable lowering"));
@@ -336,7 +336,7 @@ fn check_callable_branch(
             ("llmlang_allocation_push".into(), parse_quote!(allocation::push)),
             (quote!(<[_]>::len).to_string(), parse_quote!(slice::len)),
         ],
-        [1, 1, 1, 10],
+        [1, 1, 1, slice_calls],
     )?;
     Restore.visit_block_mut(&mut restored);
     let expected: Block = parse_quote!({ #source });
@@ -449,7 +449,10 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
     let mut stock_source = original.clone();
     let mut stock_rust = body.clone();
     if let Some(source) = bootstrap_callable::take(&mut stock_source).map_err(validation)? {
-        check_callable_branch(&mut stock_rust, source, calls)?;
+        if let Some(typed) = source.typed {
+            check_callable_branch(&mut stock_rust, typed, calls, 8)?;
+        }
+        check_callable_branch(&mut stock_rust, source.legacy, calls, 10)?;
     }
     let original_stock = stock_source.clone();
     let profile = bootstrap_source_tokens::take(&mut stock_source).map_err(validation)?;
@@ -634,7 +637,7 @@ pub(crate) fn check_program(
             return Err(validation("ordinary launcher receive window differs from its canonical body"));
         }
         let mut stock = original.clone();
-        let callable = bootstrap_callable::take(&mut stock).map_err(validation)?.is_some();
+        let callable = bootstrap_callable::take(&mut stock).map_err(validation)?.map(|branch| branch.version());
         let profile = bootstrap_source_tokens::take(&mut stock).map_err(validation)?;
         let receive = launcher_receive::check_with_window(
             &stock, &parse_quote!(args), BOOTSTRAP_LENGTH_CONTRACT, window,
@@ -673,13 +676,21 @@ pub(crate) fn check_program(
             "helper_capacity": check_helper_capacity(helper)?,
             "file_exit_order": {"before_stdout": ["input"], "write_exit": ["stdout", "input"]},
         });
-        if callable {
+        if let Some(version) = callable {
+            let typed = version == bootstrap_callable::TYPED_VERSION;
             subject["bootstrap_callable"] = json!({
-                "version": bootstrap_callable::VERSION,
+                "version": version,
                 "inputs": "authenticated_named_body_signature_and_implementation",
-                "grammar": ["i32_guards_and_returns", "owned_byte_allocation_transfer"],
-                "max_input_field": 512, "max_tokens_per_field": 96,
-                "max_output_bytes": 4096, "no_write_before_complete": true,
+                "grammar": if typed {
+                    vec!["typed_immutable_bindings", "ordered_guard_returns", "checked_arithmetic",
+                         "borrowed_byte_index", "owned_byte_allocation_transfer"]
+                } else {
+                    vec!["i32_guards_and_returns", "owned_byte_allocation_transfer"]
+                },
+                "max_input_field": if typed { 2048 } else { 512 },
+                "max_tokens_per_field": if typed { 256 } else { 96 },
+                "max_output_bytes": if typed { 16384 } else { 4096 },
+                "no_write_before_complete": true,
             });
         }
         if let Some(profile) = profile {

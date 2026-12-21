@@ -100,6 +100,8 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0, prev
             for name, before, after in (
                 ("changed-callable-ownership", 'b"into_values"', 'b"copy_values"'),
                 ("changed-callable-bound", "2147483647", "2147483648"),
+                ("changed-typed-checked-read", "InvalidInput", "ArithmeticOverflow"),
+                ("changed-typed-multiply", "checked_mul", "checked_add"),
             ):
                 assert before in candidate
                 refuse_edit(client, workspace, name, operations(signature, candidate.replace(before, after, 1)))

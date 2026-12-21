@@ -619,3 +619,112 @@ one-parameter arithmetic and signed literals, borrowed byte views and
 indexing, exact call references, structural results and the launcher
 ABI. These require shared typed lowering and independent checks before a
 full package emission or Stage 2 link.
+
+## Shared typed expressions in the callable compiler
+
+The `bootstrap-callable/v2` named launcher parses the authenticated
+prototype, binds named parameters and immutable locals, and checks each
+expression's operand and result types before emitting the item. Fixed
+storage holds tokens, operand and operator stacks, and output fragments.
+The grammar preserves precedence and left-to-right short-circuit reads.
+It emits checked addition, subtraction, multiplication and shift counts.
+Shared byte indexing converts the wire `USize` index from `u64` to the
+host index type and checks the access. Function signatures keep that
+wire width. The `_i32` literal range includes `i32::MIN`. Unsuffixed
+decimal tokens have type `USize` and this grammar caps them at
+`u32::MAX`. The affine
+`Allocation<U8>` transfer retains the checked v1 body path.
+
+Each field is limited to 2,048 bytes and 256 tokens. The lexer reserves
+eight untouched lookahead slots. Parameter and total binding counts
+are capped at 16 and 32 respectively. A fragment reduction moves at
+most the initialized prefix, reserves six slots before moving, and
+keeps the original operand order. Only after successful parsing and
+length accounting does the launcher request a fallible allocation of
+up to 16,384 output bytes. Allocation denial returns status 2 before
+opening stdout. The inverse Rust check verifies both named branches
+and their exact I/O calls independently of the producer lowering.
+
+Run `bootstrap_owned_linux_row_e2e.py` with `--callable-body` and the
+previous publication receipt. Then pass the resulting receipt and
+the previous receipt to `bootstrap_package_entry_e2e.py`. The first
+command reauthors the current named launcher from the independently
+restored dependency and helper publications, and verifies the MCP
+apply/verify/commit route. Its File and SQLite builds and the second
+command's File, SQLite, and standalone-seed builds reuse the exact
+new archived publication and its receipt. The earlier v1 archive is
+a separate physical input with its own receipt. The package replay
+recomputes file seals, named digests, member identities and bindings
+from the archive and emits `callable_coverage` in its JSON summary.
+
+The current coverage groups below use the selected signatures and
+named bodies in the package-member replay. Members can require several
+unsupported constructs. Refusing an entire item leaves no Rust output.
+
+| Outcome | Selected members | Next required forms |
+| --- | --- | --- |
+| Typed scalar or borrowed-byte emission | `capacity`, `stride`, `signed_read`, `field_end` | Covered guards, immutable bindings, signed arithmetic, and ordered byte reads |
+| Affine owner transfer | `convert_reserved_output` | Covered allocation-to-vector transfer |
+| Exact calls and scalar control flow | `binary`, `layout`, `operator`, `quoted_pin` | Ordered borrowed arguments, exact implementation and contract binding, explicit match of a call result, byte literals, branches returning a value, range borrows |
+| Scanner | `scan` | Mutable locals, ranked loop, byte patterns and ranges, range borrow |
+| Exclusive byte or allocation arguments | `call_operands`, `operand_guard`, `read_decimal`, `project_helper` | Mutable borrowed prototypes and stores, exact calls, reservation and owner transfer |
+| Structural results | `reserve_output`, `render_reserved` | Structural result ABI, match, error propagation, caller-owned allocation |
+| Frame validator and process I/O | `validator`, `run_frame` | Fixed arrays, loops, exact call outcomes, resource ownership |
+| Projectors and other emitters | `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`, `row_projector` | Byte and array literals, mutable state, slice ranges, exact calls, vector creation and extension, and larger named-body bounds |
+| Stock main | `main` | `LaunchArgs`/`ExitStatus` ABI, complete ordered receive/dispatch and provider closure, larger named-body bound |
+
+The first useful exact-call integration is `layout`. Its existing
+portable `stride` and `signed_read` providers can now be emitted by the
+launcher. The caller still needs typed mutation and loop handling and
+an independently checked call bridge that carries the resolved
+implementation, required contract, signature, and selected scope.
+The first unsupported statement after the count guard is
+`let mut index = 0_i32`. The first `stride` call explicitly matches
+the call result. The two later
+`signed_read` sites consume a value while forwarding a provider error.
+All three sites must retain their evaluation and error behavior.
+
+The v2 reauthoring produced publication
+`1d025a2b1617acdd002ea8385578facc9d74e86c5398063272920fde47a4ef57`,
+main implementation
+`5437b753cb663e28bf884f1fde1e8e4724fcb90ce519752f198b7f47a66e7c04`,
+and BodyHash
+`49adee92f44c87f85b010930d98e9d6f46fc21fe3212ba18a1337f3b1445c88e`.
+The named text is 177,261 UTF-8 bytes and its record digest is
+`2259741a34e77a2d096306723b875c6a5e84b322d58f29312bb952c76c83222a`.
+The physical `functions.dump` SHA-256 for this archived bundle is
+`70f58408e75cdae210f7ed3b23a64d1251652ede6305480602e8451172609099`.
+The older v1 control restored under its own publication and function
+archive seal
+`04e8682116e076fc9a54a6d4451238fc78e282513621a9ec64f56d3cad107343`.
+Neither physical seal serves as a semantic publication identifier.
+
+| Emitted member | Scope | Rust bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `capacity` | Portable | 218 | `81e1f32e8313ecc0abfe233fb2b0aa8ef4b1b41761d9d5f99dfc927dae89ce42` |
+| `convert_reserved_output` | Linux x86-64 | 203 | `68820634e7de1b0bac430ec3977b53aa379c5259032f5102b915f112fd8e0502` |
+| `stride` | Portable | 367 | `4534ae87b4a7e702821004db88bb6cb2286d0e1200ce76b70c502c5083cd37ea` |
+| `signed_read` | Portable | 419 | `6bef948ec026b791c85383b3db996330c4677cf543f094dbedd021c6fd6e669d` |
+| `field_end` | Portable | 2,050 | `ee82b04dd769b75d19ff828ccdd494086f487c45790145256f8466ff7b1d75ba` |
+
+The cold package builds at O0 and O3 checked 145 archive files,
+including the declared transitive dependencies. File, SQLite and
+standalone Stage 0 agreed on the linked Rust SHA-256
+`fb94aa277a4ce5878e8dd1027ba98530f228b6c2b591d8e9b0eacb7c58783346`.
+The emitted functions linked and ran against separately lowered
+native references and direct expected outcomes. The consumer checked
+all 256 valid stride offsets and the outside bounds, empty and
+populated signed reads with extreme offsets, truncated field headers,
+payload overrun and unsigned start bounds. The field oracle uses
+`u32::from_le_bytes` and checked slice splitting. It is independent of
+the emitter's shift and offset expressions.
+
+The callable entry emitted five of the 35 selected bodies. The other
+30 members, an incorrect member pin or scope, wrong package version,
+changed provider, malformed index and changed archived source all
+returned 1 with empty stdout. The 218- and 2,050-byte output reservation
+denials returned 2 with empty stdout. The isolated parser controls
+also tested the minimum signed literal, checked arithmetic overflow,
+out-of-bounds byte access and short-circuit skipping of an invalid read.
+The ordinary package compilation invocation still returned 1 with
+empty stdout. There is no Stage 2 compiler from this block.

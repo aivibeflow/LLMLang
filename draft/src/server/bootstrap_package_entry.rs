@@ -172,9 +172,11 @@ pub(super) fn attach(
         .join(",\n");
     let function_dump = format!("{}/functions.dump", program.name);
     let signature_dump = format!("{}/function_signatures.dump", program.name);
-    let callable = output.ordinary_launchers.subjects[entry]["subject"]["bootstrap_callable"]
-        ["version"]
-        == llmlang_spg::canonical_ast::bootstrap_callable::VERSION;
+    use llmlang_spg::canonical_ast::bootstrap_callable::{TYPED_VERSION, VERSION};
+    let callable = matches!(
+        output.ordinary_launchers.subjects[entry]["subject"]["bootstrap_callable"]["version"].as_str(),
+        Some(VERSION | TYPED_VERSION)
+    );
     let old = super::startup_frame::ordinary_launcher::native_main(callable)
         .into_token_stream()
         .to_string();

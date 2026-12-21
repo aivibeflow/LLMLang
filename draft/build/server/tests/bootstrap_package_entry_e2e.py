@@ -276,8 +276,22 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
                 syntax_controls(seeded.stdout, folder)
         assert result == file[0]["results"]
         print(f"Stage 1 O{level}: admitted exact bundle and refused mutations", flush=True)
+    measured = file[0]["results"].get("owned-emission", {})
+    coverage = {}
+    for name, subject in file[0]["entry"]["members"].items():
+        leaf = name.removeprefix(f"{COMPILER}.")
+        if leaf not in measured:
+            continue
+        named = archived[subject["implementation"]][-1].encode()
+        result = measured[leaf]
+        coverage[name] = {
+            "implementation": subject["implementation"], "scope": subject["scope"],
+            "named_bytes": len(named), "calls": len(subject["calls"]),
+            "status": result["status"], "rust_bytes": result["stdout_size"],
+            "rust_sha256": result["stdout_sha256"] if result["status"] == 0 else None,
+        }
     (output / "package-entry.json").write_text(json.dumps({
-        "file": file, "sqlite": sqlite, "stage2_linked": False,
+        "file": file, "sqlite": sqlite, "callable_coverage": coverage, "stage2_linked": False,
     }, sort_keys=True, indent=2) + "\n")
 
 

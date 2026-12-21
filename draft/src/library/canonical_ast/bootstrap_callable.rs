@@ -5,6 +5,7 @@ use quote::ToTokens;
 use syn::{parse_quote, Block, Expr, ExprIf, Stmt};
 
 pub const VERSION: &str = "bootstrap-callable/v1";
+pub const TYPED_VERSION: &str = "bootstrap-callable/v2";
 pub const INTERNAL: &[u8] = b"--internal-bootstrap-callable-v1";
 
 fn statement() -> Stmt {
@@ -197,17 +198,39 @@ pub fn authored(source: &str) -> Result<String> {
     }
     super::bootstrap_launcher::ordinary_launch_window(&block)?;
     block.stmts.insert(0, statement());
+    block.stmts.insert(0, super::bootstrap_callable_typed::statement());
     Ok(block.to_token_stream().to_string())
 }
 
-pub fn take(block: &mut Block) -> Result<Option<ExprIf>> {
+pub struct Callable {
+    pub typed: Option<ExprIf>,
+    pub legacy: ExprIf,
+}
+
+impl Callable {
+    pub fn version(&self) -> &'static str {
+        if self.typed.is_some() { TYPED_VERSION } else { VERSION }
+    }
+}
+
+pub fn take(block: &mut Block) -> Result<Option<Callable>> {
+    let typed = take_branch(block, "typed_callable_implementation", super::bootstrap_callable_typed::statement)?;
+    let legacy = take_branch(block, "callable_implementation", statement)?;
+    match legacy {
+        Some(legacy) => Ok(Some(Callable { typed, legacy })),
+        None if typed.is_some() => Err(invalid("missing bootstrap allocation-transfer grammar")),
+        None => Ok(None),
+    }
+}
+
+fn take_branch(block: &mut Block, marker: &str, statement: fn() -> Stmt) -> Result<Option<ExprIf>> {
     let Some(Stmt::Expr(Expr::If(branch), None)) = block.stmts.first() else {
         return Ok(None);
     };
     let Some(Stmt::Local(first)) = branch.then_branch.stmts.first() else {
         return Ok(None);
     };
-    if !matches!(&first.pat, syn::Pat::Ident(ident) if ident.ident == "callable_implementation") {
+    if !matches!(&first.pat, syn::Pat::Ident(ident) if ident.ident == marker) {
         return Ok(None);
     }
     if block.stmts[0].to_token_stream().to_string() != statement().to_token_stream().to_string() {
