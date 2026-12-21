@@ -583,8 +583,8 @@ fn main() {{
         prototype = '(dest: "&mut Allocation<U8>", input: ByteSlice) -> Bool'
         source = "{ stdlib::append_bytes(dest, input) }"
         bindings = b"stdlibappend_bytes"
-        ticket = b"\x01" + pin.encode() * 2 + bytes([5, 2, 25, 4]) + bytes(14)
-        ticket += bytes([6, 12]) + bindings + bytes(94 - len(bindings))
+        ticket = b"\x01" + pin.encode() * 2 + bytes([5, 2, 25, 4]) + b" " * 14
+        ticket += bytes([6, 12]) + bindings + b" " * (94 - len(bindings))
         for label, body, selected in [
             ("wrong-qualified-name", source.replace("append_bytes", "write_bytes"), ticket),
             ("wrong-exclusive-argument", source.replace("dest, input", "input, input"), ticket),
