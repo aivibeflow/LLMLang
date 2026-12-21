@@ -3326,6 +3326,7 @@ pub(super) struct Output {
     pub stdio_forwards: BTreeMap<String, Value>,
     pub ordinary_validator: super::frame_validator::ordinary_output::CheckedOutput,
     pub reserved_renderers: super::frame_validator::ordinary_output::CheckedOutput,
+    pub ordinary_frames: super::frame_validator::ordinary_output::CheckedOutput,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
@@ -3464,6 +3465,12 @@ fn lower_body(
         let (body, call) = super::startup_frame::reserved_output::lower(package, row, bindings, target)?;
         pending.insert(call.callee_impl_hash.clone());
         return Ok((body, BTreeSet::from([call])));
+    }
+    if super::startup_frame::ordinary_output::covers(row) {
+        let (body, calls) = super::startup_frame::ordinary_output::lower(package, row, bindings, target)?;
+        requirements.requires_std = true;
+        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, calls));
     }
     if let Some(graph) = exact_graph {
         if let Some(body) = super::native_region::lower_exact_static(package, graph, row)? {
@@ -5610,6 +5617,7 @@ pub(super) fn lower(
         stdio_forwards,
         ordinary_validator,
         reserved_renderers,
+        ordinary_frames: Default::default(),
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,
@@ -5762,6 +5770,8 @@ pub(super) fn compile(
     output.ordinary_validator.check_input(output.source.as_bytes(), target)?;
     output.reserved_renderers.check_input(output.source.as_bytes(), target)
         .map_err(|_| validation("Rust compiler input changed after reserved renderer linkage check"))?;
+    output.ordinary_frames.check_input(output.source.as_bytes(), target)
+        .map_err(|_| validation("Rust compiler input changed after ordinary frame linkage check"))?;
     fs::write(&source, &output.source)?;
     let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
     let mut compiler = Command::new(&rustc);

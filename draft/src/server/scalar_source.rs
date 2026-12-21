@@ -239,6 +239,11 @@ pub(super) fn is_overflow_option(package: &Package, row: &Value) -> bool {
 pub(super) fn proof_signature(
     package: &Package, row: &Value,
 ) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
+    if super::startup_frame::ordinary_output::covers(row) {
+        return Err(llmlang_spg::Error::Invalid(
+            "ordinary run_frame uses checked linked resource verification".into(),
+        ));
+    }
     if llmlang_spg::canonical_ast::dependent_call::scoped_abi_reference(&row["canonical_body"]).is_some() {
         return Err(llmlang_spg::Error::Invalid("scoped ABI calls use the reviewed native boundary".into()));
     }

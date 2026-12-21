@@ -1583,7 +1583,9 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, function.canonical_body, provided,
             (arch, os), function.named_text);
     }
-    super::startup_frame::check_requirements(owner, package, parsed, source, provided, (arch, os))?;
+    if let Some((named, body)) = super::startup_frame::check_requirements(owner, package, parsed, source, provided, (arch, os))? {
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+    }
     if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
         let named_text = super::unified_source::named_primitive(source, provided)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(named_text));
@@ -3677,6 +3679,11 @@ pub(super) fn check_definition_identities(package: &Package) -> Result<()> {
 }
 
 pub(crate) fn check_identities(owner: &str, package: &Package, selection: &Selection) -> Result<()> {
+    if owner != llmlang_spg::canonical_ast::ordinary_run_frame::OWNER
+        && package.tables["functions"].values().any(super::startup_frame::ordinary_output::covers)
+    {
+        return Err(invalid("ordinary run_frame requires its exact publication owner"));
+    }
     if owner != super::startup_frame::reserved_output::OWNER
         && package.tables["functions"].values().any(super::startup_frame::reserved_output::covers)
     {

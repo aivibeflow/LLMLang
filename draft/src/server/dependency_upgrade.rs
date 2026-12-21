@@ -777,6 +777,24 @@ impl Gate<'_> {
                             &check,
                         ))?;
                         check["verification_context_hash"] = json!(context);
+                        if super::startup_frame::ordinary_output::covers(row) {
+                            use llmlang_spg::canonical_ast::ordinary_run_frame as frame;
+                            let expected = frame::IO.iter().position(|name| *name == call.qualified_interface)
+                                .map(|index| frame::IO_IMPLEMENTATIONS[index]);
+                            let selection = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
+                            if Some(implementation) != expected || version != frame::STDLIB
+                                || selection != frame::STDLIB_INPUTS || target != native::LINUX_X86_64
+                                || binding.pin.interface_hash != call.required_interface_hash
+                                || binding.pin.required_contract_hash != call.required_contract_hash
+                                || function["provided_contract_hash"] != call.required_contract_hash
+                            {
+                                return Err(validation("ordinary frame requires its unchanged proved I/O publication"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_exact_contract");
+                            check["provider_inputs_hash"] = json!(selection);
+                            return Ok(());
+                        }
                         if missing_caller_proof {
                             check["obligation"] = json!("caller_precondition");
                             return Err(ServerError::new("UnsupportedProfile",

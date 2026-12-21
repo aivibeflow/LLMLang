@@ -24,6 +24,7 @@ pub(super) use renderer_source::author_reserved;
 mod renderer_successful_length;
 mod renderer_typed_native;
 pub(super) mod reserved_output;
+pub(super) mod ordinary_output;
 mod window_proof;
 pub(super) mod launcher_receive;
 #[cfg(test)]
@@ -352,8 +353,29 @@ pub(super) fn check_requirements(
     source: &str,
     provided: &str,
     target: native::Target<'_>,
-) -> Result<()> {
+) -> Result<Option<(llmlang_spg::named_function_text::NamedFunctionText, Value)>> {
     renderer_source::check_requirements(owner, package, signature, source, provided, target)?;
+    let Some(report) = frame_source_report(package, signature, source, provided, target)? else {
+        return Ok(None);
+    };
+    if owner == llmlang_spg::canonical_ast::ordinary_run_frame::OWNER
+        && !report["dispatch"]["reserved_storage"].is_null()
+    {
+        let io = serde_json::from_value(report["requirements"].clone())?;
+        let frame = llmlang_spg::canonical_ast::ordinary_run_frame::Frame { io };
+        let named = llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_run_frame(
+            source, signature, &frame,
+        ).map_err(validation)?;
+        return Ok(Some(named));
+    }
+    Err(validation("compiler frame requires verified resource transfer, cleanup and validator/renderer providers")
+        .with_verification(json!({"compiler_frame_io": report})))
+}
+
+fn frame_source_report(
+    package: &Package, signature: &llmlang_spg::FunctionSignature, source: &str,
+    provided: &str, target: native::Target<'_>,
+) -> Result<Option<Value>> {
     let signature = &signature.typed;
     if signature["result"] != "U8"
         || !signature["parameters"]
@@ -361,13 +383,13 @@ pub(super) fn check_requirements(
             .is_some_and(Vec::is_empty)
         || !source.contains("stdin")
     {
-        return Ok(());
+        return Ok(None);
     }
     let Ok(body) = syn::parse_str::<Block>(source) else {
-        return Ok(());
+        return Ok(None);
     };
     if !body.stmts.first().is_some_and(is_stdin_acquisition) {
-        return Ok(());
+        return Ok(None);
     }
     if target != native::LINUX_X86_64 {
         return Err(invalid(
@@ -394,14 +416,13 @@ pub(super) fn check_requirements(
     }
     .to_token_stream()
     .to_string();
-    Err(validation("compiler frame requires verified resource transfer, cleanup and validator/renderer providers")
-        .with_verification(json!({"compiler_frame_io": {
+    Ok(Some(json!({
             "requirements": [acquire, read, stdout, write],
             "stdlib_version": import.version,
             "receive_source": receive_source,
             "dispatch": frame_calls,
             "ownership_source": ownership_source,
-        }})))
+        })))
 }
 
 /// Report provider evidence on a rejected frame proposal without creating an implementation.

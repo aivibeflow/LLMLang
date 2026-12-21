@@ -184,6 +184,53 @@ fn item<'a>(items: &'a [Item], name: &syn::Ident) -> Result<&'a ItemFn> {
     Ok(function)
 }
 
+/// The ordinary record emitter moves an owner's functions into a module
+/// when the same build reaches one of that owner's records. Follow only the
+/// emitted unaliased root re-export, not arbitrary nested definitions.
+pub(super) fn linked_scope<'a>(file: &'a syn::File, name: &syn::Ident) -> Result<&'a [Item]> {
+    let mut references = file.items.iter().filter_map(|item| match item {
+        Item::Use(import) => match &import.tree {
+            syn::UseTree::Path(path) if matches!(path.tree.as_ref(),
+                syn::UseTree::Name(leaf) if leaf.ident == *name) => Some((import, &path.ident)),
+            _ => None,
+        },
+        _ => None,
+    });
+    let Some((import, owner)) = references.next() else { return Ok(&file.items); };
+    if references.next().is_some() || !import.attrs.is_empty() || import.leading_colon.is_some()
+        || owner.to_string().strip_prefix("llmlang_record_owner_")
+            .is_none_or(|index| index.parse::<usize>().is_err())
+        || file.items.iter().any(|item| matches!(item, Item::Fn(function) if function.sig.ident == *name))
+    {
+        return Err(validation("ambiguous ordinary Rust record-owner reference"));
+    }
+    let mut modules = file.items.iter().filter_map(|item| match item {
+        Item::Mod(module) if module.ident == *owner => Some(module),
+        _ => None,
+    });
+    let module = modules.next().filter(|module| modules.next().is_none() && module.attrs.is_empty())
+        .ok_or_else(|| validation("missing linked Rust record owner"))?;
+    let (_, items) = module.content.as_ref().ok_or_else(|| validation("missing inline Rust record owner"))?;
+    Ok(items)
+}
+
+pub(super) fn linked_item<'a>(file: &'a syn::File, name: &syn::Ident) -> Result<&'a ItemFn> {
+    let scope = linked_scope(file, name)?;
+    let function = item(scope, name)?;
+    if !std::ptr::eq(scope, file.items.as_slice()) {
+        let reexport = file.items.iter().find_map(|item| match item {
+            Item::Use(import) if matches!(&import.tree, syn::UseTree::Path(path) if matches!(
+                path.tree.as_ref(), syn::UseTree::Name(leaf) if leaf.ident == *name
+            )) => Some(import),
+            _ => None,
+        }).expect("checked owner reference");
+        if reexport.vis.to_token_stream().to_string() != function.vis.to_token_stream().to_string() {
+            return Err(validation("ordinary Rust record-owner re-export changed visibility"));
+        }
+    }
+    Ok(function)
+}
+
 fn check_provider(package: &Package, file: &syn::File, call: &ResolvedCall) -> Result<String> {
     let row = package.tables["functions"]
         .get(&call.callee_impl_hash)
@@ -198,7 +245,7 @@ fn check_provider(package: &Package, file: &syn::File, call: &ResolvedCall) -> R
         ));
     }
     let symbol = native::source_symbol(&call.callee_impl_hash);
-    let function = item(&file.items, &symbol)?;
+    let function = linked_item(file, &symbol)?;
     let output = rust::identifier(signature["parameters"][0]["name"].as_str())?;
     let input = rust::identifier(signature["parameters"][1]["name"].as_str())?;
     check_provider_item(function, &symbol, &output, &input)?;
@@ -435,7 +482,7 @@ pub(crate) fn check(
             ));
         }
         let symbol = native::source_symbol(implementation);
-        let renderer = item(&file.items, &symbol)?;
+        let renderer = linked_item(&file, &symbol)?;
         let selected_exports = selected
             .iter()
             .filter(|(_, id)| *id == implementation)

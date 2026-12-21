@@ -3069,8 +3069,8 @@ and O0/O3. Missing binding, historical pin, wrong provider and wrong
 contract are rejected. The historical source has six ordered calls to
 the validator and renderer and retains the success/error terminal codes.
 
-Unified Stage 2 remains open. In a cold restore of the current compiler
-and stdlib, authoring the stock launcher reaches the missing exact
+Unified Stage 2 remains open. The initial cold restore of the compiler
+and stdlib refused stock launcher authoring at the missing exact
 unified Linux binding for `bootstrap_rust_compiller.run_frame`. The
 historical implementation `55968948…` supplies no fallback. The real
 provider and remaining launcher continuation require resource acquisition
@@ -3110,11 +3110,10 @@ arms, mode-zero return, mutable 98,305-byte input allocation, exclusive
 suffix, checked cursor updates and shared EOF prefix before asking for
 the frame binding. Its five limit certificates are conditional on the
 selected read result domain. The preflight replays the selected stdin
-acquisition, reader and their exact File and cleanup evidence. It
-records the unresolved qualified `run_frame` edge and refuses an
-explicit archived direct call. The receipt ends at the shared EOF
-prefix. Launcher storage and execution require the remaining command
-continuation and frame provider.
+acquisition, reader and their exact File and cleanup evidence. The
+initial receipt records the unresolved qualified `run_frame` edge and
+refuses an explicit archived direct call. The receipt ends at the
+shared EOF prefix.
 [Launcher receive check](draft/src/server/startup_frame/launcher_receive.rs)
 
 The current launcher and frame replay pins compiler VersionHash
@@ -3159,12 +3158,20 @@ loans through read progress, interruption and EOF. It accounts for
 one input cleanup attempt on reservation denial and on either
 renderer error before stdout acquires an owner. Normal write exits
 release output before input, including errors after a transferred
-prefix. The remaining gate is a checked typed frame record and
-linked ordinary Rust that preserve these File sinks, the exact
-providers and the ordered exits.
-`run_frame`, the selected launcher and U128 remain open.
+prefix. Ordinary MCP apply, verify and commit now accept that exact
+typed `run_frame` together with its Linux binding. The linked Rust
+check follows the actual selected providers, checks the File
+destructor and compares the ordered scopes and exits with the stored
+named source. Cold File and SQLite restores preserve the named record
+and its recomputed hashes. Both build and run the published frame
+export at O0 and O3 with exact single and paired output. Injected
+reservation denial returns status 2 before stdout acquisition and
+emits zero bytes. The stock launcher resolves the Linux frame binding
+and now refuses at the unchecked command continuation after the shared
+EOF prefix. The selected launcher and U128 remain open.
 [Capacity and linked-output checks](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-linked-rust-and-named-records)
 [Reserved frame File ownership](draft/reports/implementation-073-075-renderer-append-reservation.md#reserved-frame-file-ownership-preflight)
+[Ordinary typed frame](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-typed-frame-and-checked-rust)
 
 Fresh File and SQLite catalogs agree on the launcher receive-provider
 query `407f336de0c385a223ec68e5097c545bd962e64558aa3efe4c6d27e5bfb5c650`

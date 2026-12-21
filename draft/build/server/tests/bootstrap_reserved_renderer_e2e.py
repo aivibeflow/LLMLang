@@ -138,36 +138,59 @@ def check_frame_file_paths(ownership):
     return paths
 
 
-def check_frame_and_launcher(client, workspace, tables, owner, evidence):
+def check_frame_rejections(client, workspace, owner, frame):
+    dispatch_refusal = "reserved frame must preserve capacities, ordered owner moves and both failure outcomes"
+    for label, original, replacement, refusal in (
+        ("short-pair", "try_values(329862)", "try_values(164931)", dispatch_refusal),
+        ("lost-renderer-error", "Err(error) => return error", "Err(error) => return 0", dispatch_refusal),
+        ("stdout-on-denial", "None => return 2",
+         "None => { let _ = stdlib::io::stdout(); return 2; }", dispatch_refusal),
+        ("lost-interrupt-retry", "Interrupted) => continue", "Interrupted) => return 0",
+         "frame read must preserve exclusive bounds, progress and outcome order"),
+        ("shared-read-loan", "(& mut input ,", "(& input ,",
+         "frame read must preserve exclusive bounds, progress and outcome order"),
+        ("early-output-cleanup", "match stdlib :: io :: write_all", "drop(stdout); match stdlib :: io :: write_all",
+         "incomplete frame window dispatch"),
+        ("lost-write-error", "Ok (()) => 0 , Err (_) => 2", "Ok (()) => 0 , Err (_) => 0",
+         "frame write must preserve its exclusive file and both exit outcomes"),
+    ):
+        mutated = frame.replace(original, replacement, 1)
+        assert mutated != frame
+        assert expect_refusal(client, workspace, label, mutated, refusal,
+                              functions=owner["functions"]) is None
+    _, signature, launcher = stock_launcher()
+    refuse_edit(client, workspace, "launcher-still-needs-ordinary-frame", [{
+        "op": "put_function", "id": "main", "signature": signature, "canonical_body": launcher,
+        "provided_contract": EMPTY, **TARGET,
+    }], "missing exact unified Linux binding")
+
+
+def stage_frame(client, workspace, tables, owner, evidence):
     workspace, _ = retain_types(client, workspace, tables)
     workspace, _, write = retain_interfaces(client, workspace, tables)
     workspace = apply(client, workspace, "retained-frame-write", [write])
     frame = frame_candidate()
+    check_frame_rejections(client, workspace, owner, frame)
     definition, interface, binding = public_function(COMPILER, "run_frame", "() -> U8", frame)
-    refusal = refuse_edit(
-        client, workspace, "frame-with-reserved-renderer", [
-            {**definition, "provided_contract": EMPTY, **TARGET},
-            {**interface, "public_contract": EMPTY},
-            {**binding, **TARGET},
-        ],
-        "requires verified resource transfer, cleanup and validator/renderer providers",
-    )
-    assert refusal["code"] == "ValidationFailed", refusal
-    report = refusal["verification"]["compiler_frame_io"]
-    dispatch = report["dispatch"]["reserved_storage"]
-    assert dispatch["status"] == "CHECKED_CALLER_SOURCE"
-    assert (dispatch["single_reservation_bytes"], dispatch["paired_reservation_bytes"]) == (164_931, 329_862)
-    assert dispatch["renderer"] == f"{COMPILER}.render_reserved"
-    assert dispatch["renderer_error"] == "forwarded before conversion or output"
-    assert dispatch["renderer_publication"]["output"] == evidence
-    assert report["dispatch"]["validator_publication"]["status"] == "CHECKED_LINKED_RUST"
-    assert report["provider_evidence"]["status"] == "CHECKED_CONDITIONAL"
-    outcomes = report["provider_evidence"]["transfer_outcomes"]
+    staged = apply(client, workspace, "frame-with-reserved-renderer", [
+        {**definition, "provided_contract": EMPTY, **TARGET},
+        {**interface, "public_contract": EMPTY},
+        {**binding, **TARGET},
+    ])
+    implementation = staged["identities"]["run_frame"]
+    verification = verify(client, staged)["report"]["report"]
+    report = verification["ordinary_run_frame"][implementation]
+    assert report["status"] == "CHECKED_LINKED_RUST"
+    subject = report["subject"]
+    assert subject["implementation_hash"] == implementation
+    providers = subject["providers"]
+    assert providers["status"] == "CHECKED_CONDITIONAL"
+    outcomes = providers["transfer_outcomes"]
     assert outcomes["read"]["eof"] == "unchanged"
     assert outcomes["write_all"] == {"interrupted": "retain_transferred",
                                     "error": "return_cause_and_transferred",
                                     "normal_exit": "transferred = length", "termination": "unproved"}
-    ownership = report["ownership"]
+    ownership = subject["ownership"]
     assert ownership["status"] == "CHECKED_CONDITIONAL"
     paths = check_frame_file_paths(ownership)
     assert paths["read_full", 1]["observed"]["reads"] == ["progress"]
@@ -176,11 +199,15 @@ def check_frame_and_launcher(client, workspace, tables, owner, evidence):
     assert paths["write_error", 2]["observed"]["release_attempts"] == ["output", "input"]
     assert paths["write_success", 0]["observed"]["writes"] == ["success"]
     checked = ownership["reserved_dispatch"]
-    assert checked["rust_sha256"] == evidence["subject"]["rust_sha256"]
+    assert checked["rust_sha256"] == subject["rust_sha256"]
+    renderer_pin = evidence["subject"]["implementation_hash"]
+    linked_renderer = verification["ordinary_reserved_renderer"][renderer_pin]
+    assert linked_renderer["subject"]["source_capacity"] == evidence["subject"]["source_capacity"]
+    assert checked["renderer_receipt"] == linked_renderer["digest"]
     append_inputs = evidence["subject"]["source_capacity"]["append"]["binding"]["provider_inputs_hash"]
     assert checked["stdlib_provider_inputs_hash"] == append_inputs
     assert all(call["binding"]["provider_inputs_hash"] == append_inputs
-               for call in report["provider_evidence"]["calls"])
+               for call in providers["calls"])
     for branch, bytes_, sites, failures in (
         ("single", 164_931, ["single"], ["single_renderer_failure"]),
         ("paired", 329_862, ["helper", "caller"], ["paired_helper_renderer_failure",
@@ -202,27 +229,7 @@ def check_frame_and_launcher(client, workspace, tables, owner, evidence):
             assert observed["reads"] == ["eof"] and observed["writes"] == []
             assert observed["acquired"] == observed["release_attempts"] == ["input"]
             assert not path["may_reach_stdout_after_nonempty_check"]
-    dispatch_refusal = "reserved frame must preserve capacities, ordered owner moves and both failure outcomes"
-    for label, original, replacement, refusal in (
-        ("short-pair", "try_values(329862)", "try_values(164931)", dispatch_refusal),
-        ("lost-renderer-error", "Err(error) => return error", "Err(error) => return 0", dispatch_refusal),
-        ("stdout-on-denial", "None => return 2",
-         "None => { let _ = stdlib::io::stdout(); return 2; }", dispatch_refusal),
-        ("lost-interrupt-retry", "Interrupted) => continue", "Interrupted) => return 0",
-         "frame read must preserve exclusive bounds, progress and outcome order"),
-        ("lost-write-error", "Ok (()) => 0 , Err (_) => 2", "Ok (()) => 0 , Err (_) => 0",
-         "frame write must preserve its exclusive file and both exit outcomes"),
-    ):
-        mutated = frame.replace(original, replacement, 1)
-        assert mutated != frame
-        assert expect_refusal(client, workspace, label, mutated, refusal,
-                              functions=owner["functions"]) is None
-    _, signature, launcher = stock_launcher()
-    refuse_edit(client, workspace, "launcher-still-needs-ordinary-frame", [{
-        "op": "put_function", "id": "main", "signature": signature, "canonical_body": launcher,
-        "provided_contract": EMPTY, **TARGET,
-    }], "missing exact unified Linux binding")
-    return report
+    return staged, implementation, report
 
 
 def author(client, root, receipt, source, validator_archive):
@@ -326,7 +333,7 @@ def replay(client, work, root, receipt, published, archive, pins, row, evidence)
     owner = package_tables(client, COMPILER)
     assert inspect(client, pins["render_reserved"]) == row
     tables = package_tables(client, "stdlib")
-    frame_report = check_frame_and_launcher(client, open_workspace(client, COMPILER), tables, owner, evidence)
+    _, _, frame_report = stage_frame(client, open_workspace(client, COMPILER), tables, owner, evidence)
     assert package_tables(client, COMPILER) == owner
     request = {"package_name": COMPILER, "target": "linux-x86_64", "expected_version_hash": published["version_hash"],
                "expected_imports": published["imports"]}
@@ -350,7 +357,7 @@ def replay(client, work, root, receipt, published, archive, pins, row, evidence)
     expected = render(b"LSW\0c\0\0\0\0", False, 255)
     expected = 'b"' + "".join(f"\\x{byte:02x}" for byte in expected) + '"'
     driver = driver.replace("__PAIR_EXPECTED", expected)
-    native = {"frame_ownership_query_hash": frame_report["ownership"]["query_hash"]}
+    native = {"frame_ownership_query_hash": frame_report["subject"]["ownership"]["query_hash"]}
     for level in (0, 3):
         artifact = client.call("build_package", {**request, "optimize": level == 3})
         assert artifact["ordinary_reserved_renderer"][pins["render_reserved"]] == evidence

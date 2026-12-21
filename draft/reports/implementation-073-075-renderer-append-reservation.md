@@ -383,14 +383,85 @@ binding together. Controls for early stdout acquisition, a dropped
 interruption retry, lost write or renderer errors, and an undersized
 paired reservation refuse without changing the workspace or tables.
 
-Ordinary `run_frame` authoring still needs a checked typed frame
-record and matching ordinary Rust. The whole-caller gate must account
-for the actual lexical File sinks, all early returns and the ordered
-output operation in the linked translation unit. The launcher still
-requires the exact Linux `run_frame` binding.
+This preflight ended before ordinary typed authoring. It established
+the source obligations for the File sinks, early returns and ordered
+output operation. The ordinary gate below applies these to the selected
+translation unit and Linux binding.
 
-For the cold package checks, use the combined first-block catalog
-and the guarded named body captured by the existing renderer test.
+### Ordinary typed frame and checked Rust
+
+The ordinary frame record reconstructs the exact named Linux
+`() -> U8` body. Its typed projection pins the four I/O interfaces and
+implementations, the stdlib publication inputs, and the local
+validator and renderer implementations. The dependency walk reaches
+those references directly from the canonical body. The staged record
+round-trips through the ordinary named function codec before emission.
+
+The linked Rust check reverses only the six selected call veneers,
+the three collection operations, the Rust integer type spellings, and
+the checked result wrappers. It then compares the complete body with
+the named source, including statement order, the two File locals, the
+exclusive loans, the explicit early returns and the reservation
+branch before stdout. It also checks the File destructor in the
+emitted record-owner module and replays the ownership and window
+queries against the actual selected providers. The compiler input
+hash binds this receipt to the bytes used by the package build.
+
+MCP applies the definition and Linux binding in one change set, then
+verifies and commits compiler publication
+`910c0d54de332f76d0a0682f11f4fe8ca14cbf0e5020b148b30bc3ec9e05f49c`.
+The `run_frame` implementation hash is
+`4ab921faa91f8dabbe591f36588318301fdde165505218b2084b84de51354bec`.
+The semantic body hash is
+`07a9b17448c552eed22831fb4e24e6ffaa02963f2fa3a3078e00cf4a2ccb43e5`,
+and the separate named-record digest is
+`4e57b3e4640df3befdcf60682ace9530b1aa1c2af7473026ee5935f54df2100d`.
+The checked Rust receipt is
+`297590cf32db9ba309ee72c4c07bf1e7af58fc88fe10695b64082bae8ab2dae3`
+for compiler input SHA-256
+`013af3c00075b1d9f57b4351d795bc318a4d1d5c6e82899986d9327b4dceb5c4`.
+
+Clean File and SQLite restores preserve the entire named row and
+recompute the body and implementation hashes. At O0 and O3, the normal
+package build consumes the checked Rust and exports `run_frame`. A test
+process calls the export directly. It matches 91 single-frame and 178
+paired-frame output bytes from the independent renderer reference. A
+deterministic allocator denial at either reservation size returns
+status 2 with empty stdout. The allocator observes the denial even
+with a read-only stdout descriptor, which tests that the denial
+precedes stdout acquisition. Empty input and a full receive buffer
+return status 1. A directory on stdin and `/dev/full` on stdout
+independently test read and write errors returning status 2. Each
+test process compares its open descriptors around the frame call.
+This check observes descriptor retention and the proof checks lexical
+cleanup attempts. Interrupted read retries are covered by the proof
+and mutation controls. The native tests do not inject kernel `EINTR`.
+
+Six mutations of the actual compiler input are rejected. They change
+the exclusive input loan, the stdout receiver, a renderer error status,
+the reservation-denial status, the interruption exit or the File
+destructor. Both cold catalogs refuse the stock Linux `main` proposal
+with `compiler launcher requires verified command continuation and run_frame`
+after resolving the qualified `run_frame` edge. Its next unchecked part
+starts after the shared `bytes` slice at the `no_callee`/`output`
+continuation. The stock launcher does not build or execute in this replay.
+
+The ordinary frame replay starts with the combined first-block catalog,
+the reserved renderer Git archive and its `renderer.json` receipt.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_ordinary_run_frame_e2e.py \
+  "$daemon" "$first_block" "$renderer_archive" "$renderer_receipt" \
+  --capture-dir "$frame_capture"
+
+LLMLANG_ORDINARY_FRAME_CAPTURE="$frame_capture" \
+  cargo test --locked --features unified-conformance \
+  --manifest-path draft/build/server/Cargo.toml --lib \
+  ordinary_frame_rejects_mutated_compiler_input -- --ignored
+```
+
+For the reserved renderer's cold package checks, use the combined
+first-block catalog and the guarded named body from the renderer test.
 The fixture can import a prior exact validator publication with
 `--validator-archive`.
 

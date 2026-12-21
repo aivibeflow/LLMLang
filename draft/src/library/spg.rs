@@ -674,6 +674,16 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_run_frame::KIND {
                     return Err(invalid("functions: archived bootstrap run_frame is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::ordinary_run_frame::KIND {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.named_text.is_none()
+                    {
+                        return Err(invalid("functions: ordinary run_frame requires a named Linux x86-64 record"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash,
+                        canonical_ast::ordinary_run_frame::SIGNATURE)?;
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::frame_validator_archive::KIND {
                     return Err(invalid("functions: archived frame validator is available only for comparison"));
                 }

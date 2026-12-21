@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
 pub mod ordinary_validator;
+mod ordinary_run_frame;
 mod layout_size;
 mod unit_store;
 pub use unit_store::parameters as unit_simd_store_parameters;
@@ -2080,6 +2081,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.ordinary_run_frame_body(contract)? {
+            return Ok(body);
+        }
         if self.is_ordinary_scoped_syscall() {
             return Ok(serde_json::to_value(ordinary_syscall::wire_body(self)?)?);
         }
