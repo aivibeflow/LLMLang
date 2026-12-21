@@ -544,6 +544,57 @@ python3 -B draft/build/server/tests/bootstrap_stock_launcher_e2e.py \
   "$daemon" "$first_block" "$frame_capture"
 ```
 
+### Bounded launcher and projector recovery
+
+The ordinary stock proposal keeps the guarded argument order and the
+receive and File scopes. The extended command path owns a
+zero-initialized 512-byte array. An argument contributes only after the
+64-byte width check. If `j` is the next argument, the number of
+completed bytes is `(j - 4) * 64`. On a live outer iteration this is at most
+448, and the inner offset is at most 63. The checked sum bounds the last
+write by 511. After all 64 writes, the source advances the completed
+length. Projectors borrow only that prefix. Link construction makes no
+heap reservation. A bad pin returns status 1 before a projection or
+stdout acquisition, with stdin still owned by the command scope.
+The bounded source query is
+`f507d002789d77413578d13b41336236ff4a5811d18c8a21848ae0fced6ae445`.
+
+Four retained ordinary definitions rederive from their archived source
+subjects by substituting the exact current direct edges. Their typed
+signatures and empty provided contracts remain the same.
+
+| Archived subject | Current qualified name | Current implementation |
+| --- | --- | --- |
+| `6f7374de…` | `bootstrap_rust_compiller.command_dispatch` | `751d5c2e…` |
+| `557e374a…` | `bootstrap_rust_compiller.guard_dispatch` | `af212f56…` |
+| `3f6971a5…` | `bootstrap_rust_compiller.row_projector` | `0f6fef16…` |
+| `747fc026…` | `bootstrap_rust_compiller.rewrite_prefix` | `53603c8b…` |
+| `64e3911b…` | `bootstrap_rust_compiller.project_call` | `463cd47a…` |
+
+The ordinary call projector uses the published field reader and binary
+recognizer and the regenerated `call_operands` implementation
+`4c54dcb6…`. MCP applies, verifies and commits those two definitions
+under compiler publication
+`93a1fdc91f3957deaa49b8d19cc79f63b154a0bbfc8bb268ce379b8173d5ac42`.
+The bounded launcher selects the exact current bindings. The historical
+implementation keys identify the source subjects and never select a
+callee on this path.
+
+The sixth subject is `71620684…`. Its proposed `project_helper` uses
+the ordinary validator, reserved renderer and bounded byte append. It
+guards the length calculation before reserving space for the rewritten
+prefix and returns either the completed owner or a status. The caller
+would consume the owner on success and return the status before stdout
+on failure. MCP refuses the owned-result definition with `unsupported
+structural Result payload`. The helper still needs a checked typed body,
+named-record replay and emitted Rust correspondence. The actual stock
+`main` is gated on that provider and whole-launcher admission.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_stock_launcher_closure_e2e.py \
+  "$daemon" "$first_block" "$frame_capture"
+```
+
 ## Reproduce the detached provider observation
 
 Use the `cdaa867f…` selected first-block package capture and an existing

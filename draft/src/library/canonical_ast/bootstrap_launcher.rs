@@ -134,22 +134,84 @@ pub fn comparison_body(calls: &[DirectCall]) -> Result<Value> {
 /// Check each archived statement and operand before projecting the launcher operations.
 pub fn project(source: &str, calls: &[DirectCall]) -> Result<Value> {
     let parsed = syn::parse_str(source).map_err(|_| invalid("invalid archived bootstrap launcher source"))?;
-    check_source(&parsed, &format_ident!("Usize"))?;
+    check_source(&parsed, &format_ident!("Usize"), false)?;
     comparison_body(calls)
 }
 
 /// Match the stock source using the ordinary Linux word type spelling.
 pub fn check_ordinary_source(parsed: &Block) -> Result<()> {
-    check_source(parsed, &format_ident!("USize"))
+    check_source(parsed, &format_ident!("USize"), false)
 }
 
-fn check_source(parsed: &Block, word: &syn::Ident) -> Result<()> {
+pub const LINK_BYTES: u64 = 512;
+pub const LINK_WIDTH: u64 = 64;
+
+/// Match the modern command continuation with owned stack storage and named calls.
+pub fn check_ordinary_bounded_source(parsed: &Block) -> Result<()> {
+    check_source(parsed, &format_ident!("USize"), true)
+}
+
+/// The ordinary interface names in first occurrence order.
+pub const COMMAND_INTERFACES: [&str; 6] = [
+    "bootstrap_rust_compiller.command_dispatch", "bootstrap_rust_compiller.guard_dispatch",
+    "bootstrap_rust_compiller.row_projector", "bootstrap_rust_compiller.rewrite_prefix",
+    "bootstrap_rust_compiller.project_helper", "bootstrap_rust_compiller.project_call",
+];
+
+fn check_source(parsed: &Block, word: &syn::Ident, bounded: bool) -> Result<()> {
     let outcome = format_ident!("Constant_{READ_OUTCOME}");
     let error = format_ident!("Constant_{IO_ERROR}");
     let portable_field =
         syn::LitByteStr::new(PORTABLE_FIELD.as_bytes(), proc_macro2::Span::call_site());
     let portable_join =
         syn::LitByteStr::new(PORTABLE_JOIN.as_bytes(), proc_macro2::Span::call_site());
+    let width = proc_macro2::Literal::u64_unsuffixed(LINK_WIDTH);
+    let capacity = proc_macro2::Literal::u64_unsuffixed(LINK_BYTES);
+    let (storage, append, links) = if bounded {
+        (quote::quote! { let mut links = [0_u8; #capacity]; let mut written: #word = 0; },
+         quote::quote! {
+             let mut offset: #word = 0;
+             while offset < #width {
+                 links[written + offset] = pin[offset];
+                 offset += 1;
+             }
+             written += #width;
+         }, quote::quote! { &links[..written] })
+    } else {
+        (quote::quote! { let mut links = stdlib::to_vec(b""); },
+         quote::quote! { stdlib::extend_from_slice(links, pin); }, quote::quote! { &links[..] })
+    };
+    let projector_references = command_projectors();
+    let [combined, guard, row, span, helper, project_call] = projector_references
+        .each_ref().map(|reference| reference.impl_hash.as_str());
+    let operands = [
+        quote::quote! { bytes, &args[1][..], &args[2][..], &args[3][..], #links, mode == 11 || portable_leaf },
+        quote::quote! { bytes, &args[1][..], &args[2][..], &args[3][..], #links },
+        quote::quote! { bytes, &args[1][..], &args[2][..], &args[3][..], source_mode, #links },
+        quote::quote! { &projected[..], &args[1][..], &args[2][..] },
+        quote::quote! { &projected[..], &args[1][..], &args[2][..] },
+        quote::quote! { bytes },
+        quote::quote! { bytes, &args[1][..], &args[2][..], &args[3][..], 0_u8, b"" },
+    ];
+    let [combined, guard, row, span, helper, project_call, row_short] = [combined, guard, row, span, helper, project_call, row]
+        .into_iter().zip(COMMAND_INTERFACES.into_iter().chain([COMMAND_INTERFACES[2]]))
+        .zip(operands).map(|((pin, name), args)| -> Result<_> {
+            if bounded {
+                let path: syn::Path = syn::parse_str(&name.replace('.', "::"))
+                    .map_err(|error| invalid(error.to_string()))?;
+                Ok(quote::quote!(#path(#args)))
+            } else {
+                Ok(quote::quote!(call(#pin, #EMPTY, #args)))
+            }
+        }).collect::<Result<Vec<_>>>()?.try_into()
+        .map_err(|_| invalid("wrong number of stock launcher call sites"))?;
+    let helper = if bounded {
+        quote::quote! {
+            match #helper { Ok(owner) => allocation::into_values(owner), Err(status) => return status, }
+        }
+    } else {
+        helper
+    };
     let expected: Block = parse_quote!({
         let mode: U8 = match slice::len(args) {
             0 => 0,
@@ -185,38 +247,38 @@ fn check_source(parsed: &Block, word: &syn::Ident) -> Result<()> {
         let bytes = &buffer[..used];
         let no_callee = 255_u8;
         let output = if mode >= 4 {
-            let mut links = stdlib::to_vec(b"");
+            #storage
             let mut argument: #word = 4;
             let argc = slice::len(args);
             while argument < argc {
                 let pin = &args[argument][..];
-                if slice::len(pin) != 64 { return 1; }
-                stdlib::extend_from_slice(links, pin);
+                if slice::len(pin) != #width { return 1; }
+                #append
                 argument += 1;
             }
             let source_mode = match mode { 8 => 4_u8, 7 => 3_u8, 6 => 2_u8, _ => 1_u8 };
             let portable_leaf = mode == 9 && (&args[1][..] == #portable_field || &args[1][..] == #portable_join);
             let projected = if mode == 10 || mode == 11 || portable_leaf {
-                call(#COMBINED, #EMPTY, bytes, &args[1][..], &args[2][..], &args[3][..], &links[..], mode == 11 || portable_leaf)
+                #combined
             } else if mode == 9 {
-                call(#GUARD_DISPATCH, #EMPTY, bytes, &args[1][..], &args[2][..], &args[3][..], &links[..])
+                #guard
             } else {
-                call(#ROW_PROJECTOR, #EMPTY, bytes, &args[1][..], &args[2][..], &args[3][..], source_mode, &links[..])
+                #row
             };
             if mode == 5 {
-                call(#SPAN_HELPER, #EMPTY, &projected[..], &args[1][..], &args[2][..])
+                #span
             } else {
                 projected
             }
         } else if mode == 2 || mode == 3 {
-            let projected = call(#ROW_PROJECTOR, #EMPTY, bytes, &args[1][..], &args[2][..], &args[3][..], 0_u8, b"");
+            let projected = #row_short;
             if mode == 3 {
-                call(#HELPER, #EMPTY, &projected[..], &args[1][..], &args[2][..])
+                #helper
             } else {
                 projected
             }
         } else {
-            call(#CALL_PROJECTOR, #EMPTY, bytes)
+            #project_call
         };
         if slice::len(&output[..]) == 0 { return 1; }
         let mut stdout = match stdlib::io::stdout() { Ok(file) => file, Err(_) => return 2, };

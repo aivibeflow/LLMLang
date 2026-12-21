@@ -3169,16 +3169,21 @@ reservation denial returns status 2 before stdout acquisition and
 emits zero bytes. The stock launcher resolves the Linux frame binding
 and reaches the command continuation after the shared EOF prefix. The
 ordinary proposal checks ordered command guards, argument windows, the
-link loop and lexical File exits. Successful link construction has an
-exact per-mode length of up to 512 bytes. The selected append still
-requires a writable-capacity or returning-reservation proof. All six
-literal command projector identities are absent from the ordinary frame
-publication. The stock launcher and U128 remain open. The clean Stage 2
-self-build remains a separate gate.
+link loop and lexical File exits. The ordinary bounded proposal owns a
+512-byte array and passes only the completed prefix to the selected
+named command projectors. It keeps link construction free of heap
+allocation. Four already published projector definitions rederive from
+their archived source subjects under current ordinary pins. The call
+projector and its operand writer publish from the same compiler owner.
+The remaining mode-three helper must publish a checked owned-result body
+that forwards rendering and reservation errors. Its ordinary proposal
+refuses at the structural Result payload gate. The stock launcher and
+U128 remain open. The clean Stage 2 self-build remains a separate gate.
 [Capacity and linked-output checks](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-linked-rust-and-named-records)
 [Reserved frame File ownership](draft/reports/implementation-073-075-renderer-append-reservation.md#reserved-frame-file-ownership-preflight)
 [Ordinary typed frame](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-typed-frame-and-checked-rust)
 [Stock launcher command continuation](draft/reports/implementation-073-075-renderer-append-reservation.md#stock-launcher-command-continuation)
+[Bounded launcher and projector recovery](draft/reports/implementation-073-075-renderer-append-reservation.md#bounded-launcher-and-projector-recovery)
 
 Fresh File and SQLite catalogs agree on the launcher receive-provider
 query `407f336de0c385a223ec68e5097c545bd962e64558aa3efe4c6d27e5bfb5c650`

@@ -11,7 +11,10 @@ use crate::{
     unified_source,
 };
 use llmlang_spg::{
-    canonical_ast::{bootstrap_launcher, DirectCall, PackageCall},
+    canonical_ast::{
+        bootstrap_launcher::{self, COMMAND_INTERFACES, LINK_BYTES, LINK_WIDTH},
+        DirectCall, PackageCall,
+    },
     unified_imports::{self, ImportType},
 };
 use quote::ToTokens;
@@ -19,7 +22,15 @@ use serde_json::{json, Value};
 
 const FRAME_NAME: &str = "bootstrap_rust_compiller.run_frame";
 const FRAME: &str = "4ab921faa91f8dabbe591f36588318301fdde165505218b2084b84de51354bec";
-const LINK_WIDTH: u64 = 64;
+// Current named publications of the exact subjects, in source occurrence order.
+const PROJECTORS: [Option<&str>; 6] = [
+    Some("751d5c2e563021d635ce056751537a8ae2e5561a8f46fa8a1a62982809fc2ea2"),
+    Some("af212f56789c72f6e8c65621d0b55ede1725badee6d8de46361f5841ab86b1e7"),
+    Some("0f6fef16013b0935e6f0cd3e4f325a41957f0f8c88e83fcc2d909f5376172996"),
+    Some("53603c8b3b5586b354dfd49bed9b9080e03f4d3daff7bbdaa3c42390abaf8a1d"),
+    None,
+    Some("463cd47a290b3f657aa697aee265e5895444e0c08e374afdc8bf074c36e9843f"),
+];
 const VECTORS: [&str; 2] = ["stdlib.to_vec", "stdlib.extend_from_slice"];
 const STDIO: [&str; 4] = [
     "stdlib.io.stdin",
@@ -37,9 +48,12 @@ pub(super) fn check(package: &Package, source: &syn::Block) -> Result<Value> {
             "stock launcher requires the checked ordinary Linux run_frame binding",
         ));
     }
-    bootstrap_launcher::check_ordinary_source(source).map_err(|_| {
-        validation("stock launcher changed ordered command dispatch, ownership or exits")
-    })?;
+    let bounded = bootstrap_launcher::check_ordinary_bounded_source(source).is_ok();
+    if !bounded {
+        bootstrap_launcher::check_ordinary_source(source).map_err(|_| {
+            validation("stock launcher changed ordered command dispatch, ownership or exits")
+        })?;
+    }
 
     let projectors = bootstrap_launcher::command_projectors()
         .into_iter()
@@ -67,14 +81,14 @@ pub(super) fn check(package: &Package, source: &syn::Block) -> Result<Value> {
             json!({"reference": reference, "branch": branch, "status": status})
         })
         .collect::<Vec<_>>();
-    let vectors = VECTORS.map(|name| {
+    let vectors = VECTORS.into_iter().filter(|_| !bounded).map(|name| {
         match changes::pinned_package_requirement(package, "stdlib", name) {
             Ok(requirement) => json!({"name": name, "requirement": requirement}),
             Err(error) => {
                 json!({"name": name, "status": "UNRESOLVED_REQUIREMENT", "message": error.message})
             }
         }
-    });
+    }).collect::<Vec<_>>();
     let io = STDIO
         .into_iter()
         .map(|name| changes::pinned_package_requirement(package, "stdlib", name))
@@ -96,11 +110,113 @@ pub(super) fn check(package: &Package, source: &syn::Block) -> Result<Value> {
         },
         "result": {"malformed_or_empty": 1, "io_error": 2, "write_success": 0},
     });
+    if bounded {
+        report["link_storage"] = check_link_storage(&report["modes"])?;
+        report["projectors"] = json!(COMMAND_INTERFACES
+            .into_iter()
+            .zip(PROJECTORS)
+            .zip(bootstrap_launcher::command_projectors())
+            .map(|((name, pin), source)| named_projector(package, name, pin, &source))
+            .collect::<Vec<_>>());
+    }
     report["query_hash"] = json!(hash(&(
         "llmlang-stock-launcher-command-source/v1",
         &report
     ))?);
     Ok(report)
+}
+
+fn check_link_storage(modes: &Value) -> Result<Value> {
+    let rows = modes
+        .as_array()
+        .ok_or_else(|| validation("missing command modes"))?;
+    let capacity = i128::from(LINK_BYTES);
+    let width = i128::from(LINK_WIDTH);
+    let bound = |coefficients, upper| Inequality {
+        coefficients,
+        upper,
+    };
+    for row in rows {
+        let bytes = row["link_bytes_on_success"]
+            .as_u64()
+            .ok_or_else(|| validation("missing command link bound"))?;
+        if bytes == 0 {
+            continue;
+        }
+        // Variables are written, offset and next_written. A live outer
+        // iteration has one whole pin left. The inner loop reads offsets
+        // 0..64 and writes exactly written..written+64 before publishing
+        // that prefix by advancing written.
+        let premises = [
+            bound([1, 0, 0], i128::from(bytes) - width),
+            bound([0, 1, 0], width - 1),
+            bound([-1, 0, 0], 0),
+            bound([0, -1, 0], 0),
+            bound([-1, 0, 1], width),
+        ];
+        if !implies(&premises, &[0, 1], bound([1, 1, 0], capacity - 1))
+            || !implies(&premises, &[2, 3], bound([-1, -1, 0], 0))
+            || !implies(&premises, &[0, 4], bound([0, 0, 1], capacity))
+        {
+            return Err(validation(
+                "stock launcher link write escapes its owned storage",
+            ));
+        }
+    }
+    Ok(json!({
+        "status": "CHECKED_BOUNDED_SOURCE", "capacity": LINK_BYTES, "pin_bytes": LINK_WIDTH,
+        "initialization": "owned zero-initialized byte array", "allocation": "none in link construction",
+        "published_view": "only the prefix after complete pins", "bad_pin_status": 1,
+    }))
+}
+
+fn named_projector(package: &Package, name: &str, pin: Option<&str>, source: &DirectCall) -> Value {
+    let check = || -> Result<Value> {
+        let pin =
+            pin.ok_or_else(|| validation("missing current named projector implementation"))?;
+        let matches = package.tables["bindings"]
+            .values()
+            .filter_map(|row| {
+                let interface =
+                    package.tables["interfaces"].get(row["interface_hash"].as_str()?)?;
+                (interface["name"] == name
+                    && llmlang_spg::target_scope(row).ok()? == native::LINUX_X86_64)
+                    .then_some((row, interface))
+            })
+            .collect::<Vec<_>>();
+        let [(binding, interface)] = matches.as_slice() else {
+            return Err(validation(
+                "missing or ambiguous exact Linux projector binding",
+            ));
+        };
+        let row = package.tables["functions"]
+            .get(pin)
+            .ok_or_else(|| validation("missing exact current projector row"))?;
+        if binding["impl_hash"] != pin
+            || interface["public_contract_hash"] != source.required_contract_hash
+            || row["provided_contract_hash"] != source.required_contract_hash
+            || row["function_signature_hash"] != interface["function_signature_hash"]
+            || row["named_text"].is_null()
+            || !unified_source::is_unified_row(package, row)
+            || llmlang_spg::target_scope(row).ok() != Some(native::LINUX_X86_64)
+        {
+            return Err(validation(
+                "stock launcher changed the exact named projector subject",
+            ));
+        }
+        Ok(
+            json!({"name": name, "implementation_hash": pin, "interface_hash": binding["interface_hash"],
+            "required_contract_hash": source.required_contract_hash, "status": "EXACT_NAMED_ROW"}),
+        )
+    };
+    match check() {
+        Ok(mut row) => {
+            row["archived_subject"] = json!(source.impl_hash);
+            row
+        }
+        Err(error) => json!({"name": name, "archived_subject": source.impl_hash,
+            "expected_implementation": pin, "status": "UNRESOLVED", "message": error.message}),
+    }
 }
 
 /// The closed source matcher fixes these exact argc/mode pairs, the initial
@@ -191,10 +307,32 @@ pub(super) fn with_publication(server: &Server, owner: &Program, report: &mut Va
         .map(|site| evidence(replay_vector(server, owner, site)))
         .collect::<Vec<_>>();
     report["vector_providers"] = json!(selected);
+    let bounded = !report["link_storage"].is_null();
+    if bounded {
+        check_projector_publications(server, owner, report);
+    }
+    let expected = if bounded {
+        "CHECKED_NAMED_PUBLICATION"
+    } else {
+        "EXACT_ROW_PRESENT"
+    };
+    report["first_unresolved_projector"] = report["projectors"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|site| site["status"] != expected)
+        .cloned()
+        .unwrap_or(Value::Null);
     report["first_unresolved_command_path"] = if report["frame_publication"]["status"]
         != "CHECKED_LINKED_RUST"
     {
         json!({"path": "/body/statements/1", "obligation": "exact published run_frame"})
+    } else if bounded {
+        if report["first_unresolved_projector"].is_null() {
+            json!({"obligation": "whole-launcher verification, named storage and emitted Rust"})
+        } else {
+            json!({"obligation": "exact ordinary projector publication", "provider": report["first_unresolved_projector"]["name"]})
+        }
     } else if report["vector_providers"][0]["status"] != "CHECKED_CONDITIONAL" {
         json!({"path": "/body/statements/9/initializer/then/0/initializer", "obligation": "exact stdlib.to_vec provider"})
     } else if report["vector_providers"][1]["status"] != "CHECKED_CONDITIONAL" {
@@ -205,13 +343,43 @@ pub(super) fn with_publication(server: &Server, owner: &Program, report: &mut Va
             "obligation": "checked reservation or sufficient writable capacity for each link append and observable allocation error",
         })
     };
-    report["first_unresolved_projector"] = report["projectors"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .find(|site| site["status"] != "EXACT_ROW_PRESENT")
-        .cloned()
-        .unwrap_or(Value::Null);
+}
+
+fn check_projector_publications(server: &Server, owner: &Program, report: &mut Value) {
+    let Ok(Some((_, active))) = server.active_unified(&owner.name) else {
+        return;
+    };
+    let Ok(catalog) = Server::native_catalog(active) else {
+        return;
+    };
+    let Some(projectors) = report["projectors"].as_array_mut() else {
+        return;
+    };
+    for projector in projectors {
+        if projector["status"] != "EXACT_NAMED_ROW" {
+            continue;
+        }
+        let Some(name) = projector["name"].as_str() else {
+            continue;
+        };
+        let Some(binding) = catalog.get(name) else {
+            continue;
+        };
+        let Ok((scope, pin)) = binding.select(native::LINUX_X86_64, &active.tables["functions"])
+        else {
+            continue;
+        };
+        if scope == native::LINUX_X86_64
+            && projector["implementation_hash"] == pin
+            && projector["interface_hash"] == binding.pin.interface_hash
+            && projector["required_contract_hash"] == binding.pin.required_contract_hash
+            && owner.tables["functions"].get(pin) == active.tables["functions"].get(pin)
+            && owner.tables["imports"] == active.tables["imports"]
+        {
+            projector["status"] = json!("CHECKED_NAMED_PUBLICATION");
+            projector["binding"] = json!(binding.pin);
+        }
+    }
 }
 
 fn evidence(result: Result<Value>) -> Value {
@@ -363,6 +531,8 @@ mod tests {
             assert_eq!(remaining, 0);
         }
         assert!(check_link_loop(3).is_err());
+        assert!(check_link_storage(&json!(modes)).is_ok());
+        assert!(check_link_storage(&json!([{"link_bytes_on_success": 576}])).is_err());
         Ok(())
     }
 }
