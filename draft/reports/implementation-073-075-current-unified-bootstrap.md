@@ -776,14 +776,14 @@ status without diagnostic output.
 | `binary` | Portable | 1,603 | Emits and links |
 | `call_operands` | Portable | 4,167 | Emits and links |
 | `capacity` | Portable | 58 | Emits and links |
-| `command_dispatch` | Linux x86-64 | 3,585 | Direct call to a vector-result provider with no admitted ticket |
+| `command_dispatch` | Linux x86-64 | 3,585 | No vector-result ticket for exact `command_full` provider `1bfedc85…` |
 | `command_full` | Linux x86-64 | 8,269 | 8,192-byte input-field bound |
 | `command_leaf` | Linux x86-64 | 90,153 | 8,192-byte input-field bound |
 | `command_multi` | Linux x86-64 | 123,350 | 8,192-byte input-field bound |
 | `convert_reserved_output` | Linux x86-64 | 38 | Emits and links |
 | `emit_join` | Linux x86-64 | 5,086 | 1,024-token lexer bound |
-| `emit_offset` | Linux x86-64 | 4,991 | Direct call to a vector-result provider with no admitted ticket |
-| `emit_read` | Linux x86-64 | 2,347 | Direct call to a vector-result provider with no admitted ticket |
+| `emit_offset` | Linux x86-64 | 4,991 | Exclusive reborrow of the fixed byte array `&mut limit[..]` |
+| `emit_read` | Linux x86-64 | 2,347 | Exclusive reborrow of the fixed byte array `&mut value[..]` |
 | `emit_validator` | Linux x86-64 | 8,150 | Versioned vector creation and provider ABI |
 | `field_end` | Portable | 347 | Emits and links |
 | `guard_dispatch` | Linux x86-64 | 1,576 | Explicit same-width `USize` cast in a fixed-array initializer |
@@ -799,7 +799,7 @@ status without diagnostic output.
 | `render_reserved` | Linux x86-64 | 14,664 | 8,192-byte input-field bound |
 | `reserve_output` | Linux x86-64 | 158 | Emits and links |
 | `rewrite_launcher` | Linux x86-64 | 5,279 | Versioned vector creation and provider ABI |
-| `rewrite_prefix` | Linux x86-64 | 446 | Versioned vector creation through the total `ByteVec` ABI |
+| `rewrite_prefix` | Linux x86-64 | 446 | Open-start byte range `&source[..width]`, followed by the total `ByteVec` ABI |
 | `rewrite_renderer` | Linux x86-64 | 13,270 | 8,192-byte input-field bound |
 | `row_projector` | Linux x86-64 | 4,486 | Explicit same-width `USize` cast in a fixed-array initializer |
 | `run_frame` | Linux x86-64 | 2,574 | `stdlib::io::stdin` nested result, exact binding, and File ownership |
@@ -885,3 +885,10 @@ a valid first item followed by a refused item produces no stdout.
 Denying the 32,768-byte reservation for a two-item batch produces no
 stdout and returns status 2. The normal whole-package invocation
 still returns status 1 with empty stdout. No Stage 2 compiler was linked.
+
+The emitted portable items also passed 3,840 `layout` cases and all
+256 following-byte classifications for `scan` at each of O0 and O3.
+The `layout` oracle evaluates the frame length rule independently;
+the `scan` oracle checks the ASCII word classes and high bytes.
+The probe used the exact emitted callable items from the cold package
+builds.
