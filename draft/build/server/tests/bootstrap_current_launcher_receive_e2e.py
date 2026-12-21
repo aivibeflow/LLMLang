@@ -15,6 +15,7 @@ from bootstrap_first_block_validator_leaves_e2e import STDLIB, restore
 from bootstrap_ordinary_validator_boundary_e2e import (
     IMPLEMENTATION, author, checked_subject, named_row, refuse_edit, witness,
 )
+from mcp_e2e import local
 from unified_duplicates_e2e import session
 from unified_first_block_e2e import open_workspace, package_tables
 from unified_size_spelling_e2e import apply
@@ -71,7 +72,44 @@ def launcher_probe(client, workspace, publication, interfaces, records, tables):
     return identity, evidence
 
 
-def cold(client, work, root, receipt, published, row, evidence):
+def renderer_probe(client, workspace, tables, source):
+    name = "stdlib.to_vec"
+    interface, = (row for row in tables["interfaces"].values() if row["name"] == name)
+    contract = interface["publicContractHash"]
+    signature = tables["function_signatures"][interface["functionSignatureHash"]]["functionSignatureContent"]
+    rules = [{"kind": row["kind"], "predicate": row["predicate"]["expression"]}
+             for row in tables["contract_rules"].values() if row["contractHash"] == contract]
+    workspace = apply(client, workspace, "retained-clone", [
+        {"op": "put_contract", "id": "clone_contract", "rules": rules},
+        {"op": "put_interface", "id": "clone", "name": name,
+         "signature": signature, "public_contract": local("clone_contract")},
+    ])
+    assert workspace["identities"] == {"clone_contract": contract, "clone": interface["interfaceHash"]}
+    edit = {"op": "put_function", "id": "renderer",
+            "signature": "(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec",
+            "canonical_body": source, "provided_contract": EMPTY, **TARGET}
+    error = refuse_edit(client, workspace, "guarded-renderer-without-capacity", [edit],
+                        "guarded renderer requires allocation and whole-body verification")
+    report = error["verification"]["guarded_renderer"]
+    assert report["body_hash"] == "18400befa664def4887f32158bb9fa020392c85ce1a53b5d4faf75ee945cc291"
+    assert report["stdlib_version"] == STDLIB
+    assert report["allocation_failure"]["preallocated_output"] == "NO_CALLER_OUTPUT_PARAMETER"
+    evidence = report["provider_evidence"]
+    assert evidence["status"] == "CHECKED_CONDITIONAL", evidence
+    lengths = evidence["successful_return_lengths"]
+    assert lengths["initial_clone_maximum_bytes"] == 51
+    assert lengths["append_maximum_bytes"] == 164_880
+    assert lengths["one_output_maximum_bytes"] == 164_931
+    assert lengths["zero_length_early_returns"] == 6
+    sites = lengths["append_contributions"]
+    assert len(sites) == len({site["path"] for site in sites}) == 96
+    additional = sum(site["maximum_executions"] * site["maximum_slice_bytes"] for site in sites)
+    assert additional + lengths["initial_clone_maximum_bytes"] == 164_931
+    assert 2 * (additional + lengths["initial_clone_maximum_bytes"]) == 329_862 < (1 << 63) - 1
+    return evidence["query_hash"]
+
+
+def cold(client, work, root, receipt, published, row, evidence, renderer_source):
     assert not client.call("inspect_spg", {})["packages"]
     archive = Path(published["package_path"])
     restore(client, root, receipt, owner=(archive, published))
@@ -122,6 +160,24 @@ def cold(client, work, root, receipt, published, row, evidence):
     assert blocker["provider"] == "renderer"
     assert blocker["reference"] == {"impl_hash": RENDERER, "required_contract_hash": EMPTY}
     assert "reservation failure" in blocker["obligation"]
+    capacity = blocker["caller_preallocation"]
+    assert capacity["status"] == "NOT_ESTABLISHED"
+    assert "no writable output" in capacity["renderer_output"]
+    assert "no checked spare capacity" in capacity["paired_append"]
+    altered_write, edits = re.subn(
+        r'(stdlib\s*::\s*io\s*::\s*write_all\s*\(\s*&\s*mut\s+stdout\s*,\s*&\s*output\s*\[)\.\.',
+        r'\g<1>..1', bound,
+    )
+    assert edits == 1
+    assert expect_refusal(client, workspace, "frame-with-changed-output-length", altered_write,
+                          "frame write must preserve its exclusive file and both exit outcomes",
+                          functions=owner["functions"]) is None
+    append_site = "stdlib :: extend_from_slice (module , & caller [..])"
+    assert bound.count(append_site) == 1
+    altered_append = bound.replace(append_site, "stdlib :: extend_from_slice (module , & caller [..1])")
+    assert expect_refusal(client, workspace, "frame-with-changed-append-length", altered_append,
+                          "frame dispatch must preserve both validation guards, render operands and the final append",
+                          functions=owner["functions"]) is None
     assert package_tables(client, COMPILER) == owner
 
     builds = {}
@@ -133,17 +189,22 @@ def cold(client, work, root, receipt, published, row, evidence):
         assert checked_subject(artifact["ordinary_frame_validator"]) == evidence
         assert f"{COMPILER}.run_frame" not in artifact["exports"] and f"{COMPILER}.main" not in artifact["exports"]
         builds[f"O{level}"] = witness(work, artifact, level)
-    return {"launcher": launcher, "receive_queries": queries, "renderer": blocker, "validator_builds": builds}
+    result = {"launcher": launcher, "receive_queries": queries, "renderer": blocker, "validator_builds": builds}
+    if renderer_source is not None:
+        result["guarded_renderer_query"] = renderer_probe(client, workspace, tables, renderer_source)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("catalog", type=Path, help="first-block receipt with combined stdlib and 26-row owner")
+    parser.add_argument("--guarded-renderer-source", type=Path, help="exact named body from the renderer test")
     args = parser.parse_args()
     if not __debug__:
         parser.error("the replay requires Python assertions")
     root, server = args.catalog.resolve(strict=True), args.server.resolve(strict=True)
+    renderer_source = args.guarded_renderer_source.read_text() if args.guarded_renderer_source else None
     receipt = json.loads((root / "replay.json").read_text())
     assert receipt["schema"] == "llmlang-first-block-regeneration/v1" and receipt["target"] == TARGET
     with TemporaryDirectory(prefix="ordinary-launcher-receive-") as temp:
@@ -157,7 +218,7 @@ def main():
         def replay(backend):
             state = work / backend
             with session(server, state, backend, shutdown_timeout=60) as client:
-                observed = cold(client, state, root, receipt, published, row, evidence)
+                observed = cold(client, state, root, receipt, published, row, evidence, renderer_source)
             print(f"Checked launcher and frame refusal through {backend}", flush=True)
             return backend, observed
 

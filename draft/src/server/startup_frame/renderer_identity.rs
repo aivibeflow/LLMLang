@@ -1,11 +1,9 @@
 //! Compare the archived renderer and check its exact active vector dependencies.
 
 use super::{
-    renderer_safety_comparison,
+    renderer_safety_comparison, renderer_successful_length,
     renderer_source::{retained_references, verified_vector_links, VerifiedVectorLink},
 };
-#[path = "renderer_successful_length.rs"]
-mod renderer_successful_length;
 #[cfg(all(target_arch = "x86_64", target_os = "linux"))]
 #[path = "renderer_joint_preflight.rs"]
 mod renderer_joint_preflight;
@@ -417,6 +415,10 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
         &signature,
         renderer.references.clone(),
     )?;
+    if let Some(path) = std::env::var_os("LLMLANG_GUARDED_RENDERER_TEST_SOURCE") {
+        // Supply the exact named body to the separate MCP refusal fixture.
+        std::fs::write(path, &named.text)?;
+    }
     let references = [&renderer.references[0], &renderer.references[1]];
     let receipts = [&links[0].call, &links[1].call];
     let safety = renderer_safety_comparison::check(&guarded.body, references, receipts)?;
@@ -461,10 +463,12 @@ fn active_frame_renderer_vector_links_use_verified_current_publications() -> Res
     let report = &verification["guarded_renderer"];
     assert_eq!(report["body_hash"], guarded.body.body_hash().map_err(validation)?);
     assert_eq!(report["allocation_failure"]["status"], "OPEN");
+    assert_eq!(report["allocation_failure"]["preallocated_output"], "NO_CALLER_OUTPUT_PARAMETER");
     assert!(report.get("_candidate").is_none());
     let evidence = &report["provider_evidence"];
     assert_eq!(evidence["status"], "CHECKED_CONDITIONAL", "{evidence}");
     assert_eq!(evidence["local_safety"]["query_hash"], query_hash);
+    assert_eq!(evidence["successful_return_lengths"], lengths["single"]["lengths"]);
     assert_eq!(evidence["registered_clone_trap"]["boundary"]["status"], "ASSUMED");
     assert_eq!(evidence["append_failure_effect"], "OPEN");
 

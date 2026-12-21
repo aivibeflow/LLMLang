@@ -96,16 +96,11 @@ checks the registered `builtin.trap` in the clone provider. That
 registration covers the explicit trap edge and is specific to that
 edge.
 
-The next contract decision is whether the checked Linux x86-64
-renderer may admit an explicit non-returning allocation outcome at the
-exact append reservation edge, or must expose a recoverable outcome or
-establish a checked premise that rules denial out at each call site.
-The decision needs to specify the effect and its contract identity, how
-the renderer and frame caller account for it, and which runtime evidence
-is required. Bounded byte counts alone establish arithmetic bounds.
-They cannot establish that the allocator can satisfy a request. The
-ordinary renderer still needs whole-body verification and admission of
-its durable named text.
+At this checkpoint the reservation-failure outcome was still open.
+The subsequent [caller capacity policy](#caller-provided-output-capacity)
+requires verified capacity or explicit recoverable failure. Bounded
+byte counts establish arithmetic bounds. The ordinary renderer still
+needs whole-body verification and admission of its durable named text.
 
 ### Reproduce the ordinary replay
 
@@ -119,6 +114,122 @@ checks and child observations as JSON.
 python3 -B tools/bootstrap/regenerate_linux_io.py "$daemon" "$linux_io"
 python3 -B draft/build/server/tests/renderer_append_publication_e2e.py \
   "$daemon" "$linux_io" "$rustc" > ordinary-append.json
+```
+
+## Caller-provided output capacity
+
+The selected policy allows a renderer to rely on preallocated output
+when the ordinary caller proves writable reserved capacity before
+entry. Where no sufficient capacity can be proved and growth is
+required, a denied reservation returns an explicit error to the caller
+and leaves no partial generated product available for publication.
+The current Linux path has no caller-provided capacity. Its
+signature is `(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec`.
+Each of the three source call sites passes those three operands. The
+working output is a new vector initialized by cloning a nonempty header.
+The selected clone uses `allocation::values(slice::len(input))`, which
+lowers to a fresh Rust `Vec::with_capacity` for that length. The exact
+U8 append calls reserve the source length and push each cloned byte.
+The registered trap is the clone's explicit failed-push edge. The
+creation of the vector and a growing append are separate allocation
+edges. The existing 49-to-98-byte growth receipt supplies a concrete
+counterexample to allocation-free execution of the exact guarded path.
+
+```mermaid
+flowchart LR
+  A["Frame, helper flag, arity"] --> B["Renderer creates its output"]
+  B --> C["Renderer appends to its own vector"]
+  C --> D["Caller receives an owned vector"]
+  D --> E["Paired path appends the second output"]
+  D --> F["Single path writes the output slice"]
+  E --> G["Paired path writes the combined slice"]
+```
+
+The [ordinary guarded-source diagnostic](../src/server/startup_frame/renderer_source.rs)
+replays the typed safety sites and exact clone and append providers
+before deriving the following upper bounds for the guarded body. The
+initial clone contributes at most 51 bytes. The checker charges all 96
+append sites, conservatively summing even alternatives and multiplying
+nested sites by their checked loop bounds. The append subtotal is
+164,880 bytes. Prefix-preserving appends are nondecreasing in length,
+so 164,931 bounds every successful prefix of a single rendered output.
+Six early returns yield empty vectors. For a paired output, count the
+first result's existing length and the entire second result, giving at
+most `164931 + 164931 = 329862` bytes. Both sums fit Linux x86-64
+`USize` and Rust's `isize::MAX` byte vector ceiling. The exact frame
+sends the initialized output slice through `write_all`. It adds no NUL
+terminator.
+
+For a future writable destination with existing initialized length
+`L` and reserved capacity `C`, the sufficient entry condition is
+`L <= C <= isize::MAX` and `B <= C - L`, where `B` bounds the
+additional bytes for the selected path. Subtraction after checking
+`L <= C` avoids overflow. After using `k` bytes, maintaining
+`k <= B` and `len = L + k` leaves room for the remaining `B - k`
+bytes. A paired append into the first output uses its actual length as
+`L` and needs room for the second result's length. This arithmetic
+requires exclusive, writable storage on entry and all writes to use
+that storage. It supplies neither a reservation nor evidence about a
+reservation failure upstream.
+
+The ordinary frame diagnostic reports the missing writable argument
+and the unproved spare capacity of the helper's returned vector. A
+capacity precondition on the current signature cannot establish either
+fact. To use the capacity bound, the next renderer path needs a named
+source and typed body that consume or borrow the checked output owner,
+account for the header and every subsequent append in that owner, and
+return the complete output only after successful rendering. The
+ordinary frame and launcher still need to forward the explicit error
+through their output and resource-cleanup paths. The renderer,
+`run_frame`, and launcher publication gates remain closed.
+
+### Ordinary fallible reservation and bounded append
+
+An independently published Linux component uses the existing
+`allocation::try_values` intrinsic. The closed named body returns the
+new empty allocation on success and forwards the caller's error value
+on denial. Its checking and lowering revalidate the exact source,
+typed body, Linux binding and unshadowed intrinsic. The hosted
+implementation calls Rust `try_reserve_exact` before any data is
+written. Oversize requests return the same explicit error without an
+allocator call. The component keeps this pre-entry allocation outcome
+separate from the renderer's old growth behavior.
+
+The MCP test authors, verifies, commits and cold-restores package
+`1a82f14fbac3386c287e6b76917e5c4da9cdf1b03b699794ed84d2d19a9e87d4`
+with reservation implementation
+`d76e3e42bcb0518d5fa97510f27077ffafefca48a4af637a819123b3b6019f46`.
+The controls replace the fallible operation, error value, capacity
+operand or failure branch. Each refusal preserves the workspace and
+tables. The fixture reuses the verified bounded append and owned
+conversion. Its O0 and O3 callers on File and SQLite observe allocation
+denial returning the supplied error with no output owner. On a returning
+reservation, two appends fill the 329,862-byte output without any
+allocation requests after reservation. A further append returns false
+and preserves the complete initialized bytes. All four builds consume
+generated Rust with SHA-256
+`fb827580f5f1f5d8d453c568c0f372d453acba238ab1d0585f1fa7fafe0ee6ff`.
+These are component cases at the ordinary native export and supply
+no execution result for the selected renderer.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_fallible_output_e2e.py "$daemon"
+```
+
+To replay both refusals, use the absolute path to a server test binary
+built with `unified-conformance` and the combined Linux first-block
+catalog. The test derives the guarded named source and supplies it to
+the ordinary MCP fixture. The latter restores independent File and
+SQLite catalogs, requires atomic source refusals, and builds the
+separately published validator at O0 and O3.
+
+```sh
+LLMLANG_ACTIVE_RENDERER_PACKAGES="$first_block/packages" \
+LLMLANG_GUARDED_RENDERER_TEST_SOURCE="$guarded_source" \
+  "$server_test" --ignored --exact \
+    startup_frame::renderer_identity::active_frame_renderer_vector_links_use_verified_current_publications
+python3 -B draft/build/server/tests/bootstrap_current_launcher_receive_e2e.py \
+  "$daemon" "$first_block" --guarded-renderer-source "$guarded_source"
 ```
 
 ## Reproduce the detached provider observation

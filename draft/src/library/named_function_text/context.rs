@@ -6,6 +6,7 @@ use syn::{Block, Ident, Pat};
 pub(super) enum Context {
     Move(Ident),
     Utf8Transfer(Ident),
+    ByteReservation { capacity: Ident, failure: Ident },
     Append { output: Ident, input: Ident },
     Range(Vec<Ident>),
     Scan { input: Ident, mixed: Ident },
@@ -19,6 +20,9 @@ impl Context {
         }
         if let Some(input) = super::utf8_transfer::parameter(signature)? {
             return Ok(Some(Self::Utf8Transfer(input)));
+        }
+        if let Some((capacity, failure)) = super::byte_reservation::parameters(signature) {
+            return Ok(Some(Self::ByteReservation { capacity: ident(capacity)?, failure: ident(failure)? }));
         }
         let Some((parameters, result)) = signature.strip_prefix('(').and_then(|text| text.split_once(") -> "))
             else { return Ok(None) };
@@ -65,6 +69,7 @@ impl Context {
     pub(super) fn body(&self, block: &Block) -> Result<ScalarBody> {
         match self {
             Self::Utf8Transfer(input) => super::utf8_transfer::project(block, input),
+            Self::ByteReservation { capacity, failure } => super::byte_reservation::project(block, capacity, failure),
             Self::Move(input) => owned::moved(block, input),
             Self::Append { output, input } => owned::append(block, output, input),
             Self::Range(parameters) => match parameters.as_slice() {

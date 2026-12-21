@@ -409,6 +409,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(row["canonical_body"].clone());
     }
     let declaration = package.function_signature(row).map_err(validation)?;
+    if llmlang_spg::named_function_text::byte_reservation_signature(&declaration) {
+        super::byte_reservation::check_row(package, row, &declaration)?;
+        return Ok(json!([]));
+    }
     if llmlang_spg::canonical_ast::utf8_transfer::signature(&declaration) {
         super::utf8_transfer::checked_row(package, row)?;
         return Ok(json!([]));

@@ -3631,6 +3631,13 @@ fn lower_body(
             }), BTreeSet::new()));
         }
         let declaration = package.function_signature(row).map_err(validation)?;
+        if llmlang_spg::named_function_text::byte_reservation_signature(&declaration) {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte reservation implementation"))?;
+            let catalog = bindings.interfaces.get(implementation)
+                .ok_or_else(|| validation("missing byte reservation binding catalog"))?;
+            let body = super::byte_reservation::lower(package, row, &declaration, catalog)?;
+            return Ok((body, BTreeSet::new()));
+        }
         if llmlang_spg::canonical_ast::utf8_transfer::signature(&declaration) {
             let body = super::utf8_transfer::lower(package, row, bindings)?;
             requirements.requires_std = true;

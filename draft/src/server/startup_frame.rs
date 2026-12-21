@@ -20,6 +20,7 @@ mod dispatch_calls;
 mod receive_proof;
 mod renderer_safety_comparison;
 mod renderer_source;
+mod renderer_successful_length;
 mod window_proof;
 pub(super) mod launcher_receive;
 #[cfg(test)]

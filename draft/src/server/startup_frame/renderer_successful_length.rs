@@ -1,17 +1,24 @@
 //! Logical output length of the guarded renderer under successful vector operations.
 
-use super::{renderer_safety_comparison, VerifiedVectorLink};
-use crate::{dependency_upgrade, hash, native, validation, Result};
+#[cfg(test)]
+use super::{renderer_safety_comparison, renderer_source::VerifiedVectorLink};
+use crate::{dependency_upgrade, validation, Result};
+#[cfg(test)]
+use crate::{hash, native};
 use llmlang_spg::canonical_ast::{
     ArgumentRole, CheckedArithmetic, Comparison, Expression as E, LoopDirection, LoopMeasure,
     PackageCall, PackageCallSignature, Place, ScalarBody, ScalarType, Statement as S,
 };
+#[cfg(test)]
 use quote::ToTokens;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+#[cfg(test)]
 use syn::{parse_quote, Stmt};
 
+#[cfg(test)]
 const SAFETY_QUERY: &str = "llmlang-guarded-renderer-local-safety/v1";
+#[cfg(test)]
 const PAIRED_PROVIDER_QUERY: &str = "llmlang-frame-append-provider/v1";
 const OWNER: u32 = 10;
 
@@ -51,6 +58,7 @@ fn binding(id: u32) -> E {
     E::Binding { id }
 }
 
+#[cfg(test)]
 fn checked_digest(domain: &str, evidence: &Value) -> Result<String> {
     let mut preimage = evidence.clone();
     let digest = preimage
@@ -66,6 +74,7 @@ fn checked_digest(domain: &str, evidence: &Value) -> Result<String> {
     Ok(expected)
 }
 
+#[cfg(test)]
 fn matching_safety(expected: &Value, supplied: &Value) -> Result<String> {
     let digest = checked_digest(SAFETY_QUERY, supplied)?;
     if supplied != expected {
@@ -276,7 +285,11 @@ impl Lengths<'_> {
     }
 }
 
-fn derive(body: &ScalarBody, requirements: [&PackageCall; 2], safety: &Value) -> Result<Value> {
+pub(super) fn derive(
+    body: &ScalarBody,
+    requirements: [&PackageCall; 2],
+    safety: &Value,
+) -> Result<Value> {
     let mut checked = BTreeMap::new();
     for row in safety["sites"]
         .as_array()
@@ -356,6 +369,7 @@ fn derive(body: &ScalarBody, requirements: [&PackageCall; 2], safety: &Value) ->
     }))
 }
 
+#[cfg(test)]
 fn verified_vectors(links: &[VerifiedVectorLink; 2]) -> Result<Value> {
     let mut proofs = Vec::new();
     for link in links {
@@ -384,6 +398,7 @@ fn verified_vectors(links: &[VerifiedVectorLink; 2]) -> Result<Value> {
     Ok(json!(proofs))
 }
 
+#[cfg(test)]
 fn paired_proof(
     append_site: &Stmt,
     append_replay: &Value,
@@ -428,6 +443,7 @@ fn paired_proof(
     Ok(report)
 }
 
+#[cfg(test)]
 pub(super) fn check(
     body: &ScalarBody,
     requirements: [&PackageCall; 2],
@@ -471,6 +487,7 @@ pub(super) fn check(
     Ok(json!({"single": single, "paired": paired}))
 }
 
+#[cfg(test)]
 pub(super) fn check_negative_controls(
     body: &ScalarBody,
     requirements: [&PackageCall; 2],

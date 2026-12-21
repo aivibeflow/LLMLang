@@ -27,6 +27,8 @@ mod shared_order;
 mod byte_control;
 mod compound;
 mod byte_copy;
+mod byte_reservation;
+pub use byte_reservation::signature as byte_reservation_signature;
 mod file_acquisition;
 mod file_transfer;
 mod file_write_all;

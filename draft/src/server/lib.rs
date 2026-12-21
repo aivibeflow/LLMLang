@@ -194,6 +194,7 @@ mod owned_byte_vec;
 mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
+mod byte_reservation;
 mod primitive_contracts;
 mod proof_certificates;
 mod proof_derivations;
@@ -2217,6 +2218,11 @@ impl Server {
                     let catalog = catalogs.interfaces.get(implementation)
                         .ok_or_else(|| validation("missing standalone UTF-8 binding catalog"))?;
                     utf8_transfer::check_intrinsic(package, catalog)?;
+                }
+                if llmlang_spg::named_function_text::byte_reservation_signature(&signature) {
+                    let catalog = catalogs.interfaces.get(implementation)
+                        .ok_or_else(|| validation("missing fallible byte reservation binding catalog"))?;
+                    byte_reservation::check_intrinsic(package, catalog)?;
                 }
                 if unified_source::is_vector_clone(row) {
                     unified_source::vector_clone_call(row, &self.dependency_packages(program)?)?;

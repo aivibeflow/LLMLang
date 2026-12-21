@@ -6,7 +6,10 @@ use crate::{
     unified_resolution::RequiredPins, unified_source, Program, Server,
 };
 use llmlang_spg::{
-    canonical_ast::{parse_body_type_annotation, DirectCall, PackageCallSignature},
+    canonical_ast::{
+        parse_body_type_annotation, DirectCall, PackageCallSignature,
+        BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_SCALAR_FRAME_RENDERER,
+    },
     semantic_identity::SemanticFunction,
     unified_imports::{self, ImportType},
 };
@@ -393,5 +396,14 @@ pub(super) fn attach_validator_publication(server: &Server, owner: &Program, dis
             "reference": dispatch["renderer"]["reference"],
             "obligation": "checked ordinary renderer including append reservation failure",
         });
+        if dispatch["renderer"]["reference"]["impl_hash"] == BOOTSTRAP_SCALAR_FRAME_RENDERER
+            && dispatch["renderer"]["reference"]["required_contract_hash"] == BOOTSTRAP_LENGTH_CONTRACT
+        {
+            dispatch["first_unresolved_dispatch_provider"]["caller_preallocation"] = json!({
+                "status": "NOT_ESTABLISHED",
+                "renderer_output": "the exact call returns an owned vector and accepts no writable output",
+                "paired_append": "the destination is the helper's returned vector with no checked spare capacity",
+            });
+        }
     }
 }

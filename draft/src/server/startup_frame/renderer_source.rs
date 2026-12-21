@@ -1,6 +1,6 @@
 //! Source diagnostics for the exact guarded compiler renderer. All paths refuse authoring.
 
-use super::renderer_safety_comparison;
+use super::{renderer_safety_comparison, renderer_successful_length};
 use crate::{
     changes, dependency_upgrade, hash, invalid, native, obligations, primitive_contracts,
     publication, unified_resolution::RequiredPins, unified_source, validation, Package, Program,
@@ -292,6 +292,8 @@ pub(super) fn check_requirements(
                 "provider": "stdlib.extend_from_slice",
                 "operation": "Vec::reserve",
                 "premise": "selected append sequence evidence assumes successful reservation",
+                "preallocated_output": "NO_CALLER_OUTPUT_PARAMETER",
+                "initial_allocation": "the renderer clones its nonempty header into a fresh vector",
             },
             "_candidate": { "scope": scope, "row": row },
         }
@@ -370,23 +372,26 @@ fn replay(server: &Server, owner: &Program, identity: &str, candidate: &Value) -
     let body: AstEnvelope = serde_json::from_value(function.canonical_body)?;
     let links = verified_vector_links(server, owner, &scope.references)?;
     let trap = clone_trap(server, owner, &links)?;
+    let references = [&scope.references[0], &scope.references[1]];
     let safety = renderer_safety_comparison::check(
         &body.body,
-        [&scope.references[0], &scope.references[1]],
+        references,
         [&links[0].call, &links[1].call],
     )?;
+    let lengths = renderer_successful_length::derive(&body.body, references, &safety)?;
     let mut evidence = json!({
         "status": "CHECKED_CONDITIONAL",
         "scope": scope,
         "implementation_hash": identity,
         "body_hash": BODY_HASH,
         "local_safety": safety,
+        "successful_return_lengths": lengths,
         "provider_proofs": [&links[0].proof, &links[1].proof],
         "registered_clone_trap": trap,
         "append_failure_effect": "OPEN",
     });
     evidence["query_hash"] = json!(hash(&(
-        "llmlang-guarded-renderer-source-diagnostic/v1",
+        "llmlang-guarded-renderer-source-diagnostic/v2",
         &evidence
     ))?);
     Ok(evidence)

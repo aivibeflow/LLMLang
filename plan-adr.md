@@ -3129,8 +3129,22 @@ requires a platform binding. The frame diagnostic replays the linked
 validator output from the active compiler publication and checks the
 workspace row, import pins, Linux binding and qualified export. The
 renderer `bcf4453a…` is the first unresolved dispatch provider.
-An ordinary renderer still needs checked append reservation failure.
-The complete `run_frame` row and selected launcher remain unpublished.
+The selected policy permits a preallocated-output premise when the
+ordinary caller proves writable capacity before entry. If sufficient
+capacity cannot be proved and growth is required, a denied reservation
+returns an explicit error without exposing a partial generated product.
+The exact caller passes only frame data, a helper flag and an arity. The renderer
+allocates its own output, and the paired caller appends to a returned
+vector without a spare-capacity fact. The ordinary guarded-source
+diagnostic derives the successful-return byte bound separately.
+An ordinary Linux fallible reservation and bounded append now
+round-trip through File and SQLite. This component returns the
+caller's allocation error and preserves the initialized output on an
+oversize append. A named renderer over the reserved owner and proof of
+its ordinary callers' error propagation remain open.
+The gate stays closed, and the complete `run_frame` row and selected
+launcher remain unpublished.
+[Capacity proof and refusal](draft/reports/implementation-073-075-renderer-append-reservation.md#caller-provided-output-capacity)
 
 Fresh File and SQLite catalogs agree on the launcher receive-provider
 query `407f336de0c385a223ec68e5097c545bd962e64558aa3efe4c6d27e5bfb5c650`
