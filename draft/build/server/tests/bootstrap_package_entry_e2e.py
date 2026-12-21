@@ -17,8 +17,8 @@ from bootstrap_current_unified_boundary_e2e import (
     independent_decoder, probe, record_compiler_inputs, stored_value,
 )
 from bootstrap_first_block_validator_leaves_e2e import DEPENDENCIES, restore
-from bootstrap_stock_launcher_process_e2e import COMPILER, session
-from bootstrap_spg_framing_e2e import MAGIC, frame, frames, literal
+from bootstrap_stock_launcher_process_e2e import COMPILER, execute, session, trace_cleanup
+from bootstrap_spg_framing_e2e import MAGIC, field_bytes, frame, frames, literal
 from stage0_kernel_e2e import link_kernel
 from unified_first_block_e2e import package_tables
 
@@ -125,7 +125,7 @@ def check_members(graph, archived, receipt):
             assert (expected["implementation"], expected["contract"]) in selected, caller
 
 
-def run_controls(executable, cases, pin, members, directory, observer, denied_bytes, owner=False):
+def run_controls(executable, cases, pin, members, directory, observer, denied_bytes, owner=False, hosted=False):
     results = {}
     for name, (bundle, expected) in cases.items():
         args = ["--check-package", bundle, pin]
@@ -137,7 +137,10 @@ def run_controls(executable, cases, pin, members, directory, observer, denied_by
     )
     assert (outcome.returncode, outcome.stdout, outcome.stderr) == (1, b"", b"")
     results["own-package-compile"], outcome = probe(executable, [bundle], directory, "own-package-compile")
-    assert (outcome.returncode, outcome.stdout, outcome.stderr) == (1, b"", b"")
+    if hosted:
+        assert outcome.returncode == 0 and outcome.stdout and not outcome.stderr, outcome
+    else:
+        assert (outcome.returncode, outcome.stdout, outcome.stderr) == (1, b"", b"")
 
     scalar = r"[IU](?:8|16|32|64|Size)"
     ty = rf"(?:{scalar}|Bool|ByteSlice|ByteVec|Allocation<U8>)"
@@ -150,7 +153,8 @@ def run_controls(executable, cases, pin, members, directory, observer, denied_by
         subject_args = [bundle, pin, name, subject["implementation"], requested_scope(subject["scope"])]
         _, accepted = probe(executable, ["--check-package-member", *subject_args], directory, f"member-{name}")
         assert (accepted.returncode, accepted.stdout, accepted.stderr) == (0, b"", b""), name
-        expected = 0 if prototype.fullmatch(subject["signature_text"]) else 1
+        expected = 0 if (prototype.fullmatch(subject["signature_text"])
+                         or hosted and subject["signature_text"] == "(args: LaunchArgs) -> ExitStatus") else 1
         _, decoded = probe(executable, ["--check-package-callable", *subject_args], directory, f"callable-{name}")
         assert (decoded.returncode, decoded.stdout, decoded.stderr) == (expected, b"", b""), name
         typed[name] = expected == 0
@@ -158,7 +162,7 @@ def run_controls(executable, cases, pin, members, directory, observer, denied_by
     cases = {
         "capacity": (0, "(length: I32, capacity: I32) -> I32", ["", ""]),
         "convert_reserved_output": (0, "(owner: Allocation<U8>) -> ByteVec", ["x86_64", "linux"]),
-        "main": (1, "(args: LaunchArgs) -> ExitStatus", ["x86_64", "linux"]),
+        "main": (0 if hosted else 1, "(args: LaunchArgs) -> ExitStatus", ["x86_64", "linux"]),
         "reserve_output": (0, None, ["x86_64", "linux"]),
     }
     for leaf, (status, signature, scope) in cases.items():
@@ -198,7 +202,110 @@ def package_allocation_denial(executable, bundle, observer, denied_bytes):
     return {"status": denied.returncode, "bytes": denied_bytes, "output_bytes": len(denied.stdout)}
 
 
-def replay(server, stage0, catalog, receipt, previous, observer, output):
+def check_prefix_effect(stage1, stage2, bundle, members, observer):
+    layout = members[f"{COMPILER}.layout"]
+    signature = layout["signature"]
+    [arch, os_name] = layout["scope"]
+    body = archived_function_rows(bundle / COMPILER)[layout["implementation"]][-1]
+    fields = (layout["implementation"], body, layout["contract"], signature, arch, os_name,
+              signature, layout["signature_text"])
+    frame_bytes = field_bytes([field.encode() for field in fields])
+    links = [members[f"{COMPILER}.{leaf}"][key] for leaf in ("stride", "signed_read")
+             for key in ("implementation", "contract")]
+    arguments = ["project-span-helper", layout["implementation"], layout["contract"], signature, *links]
+    expected_header = f"fn pinned_{layout['implementation']}_{layout['contract']}(".encode()
+    first = subprocess.run([stage1, *arguments], input=frame_bytes, capture_output=True, timeout=20)
+    assert first.returncode == 0 and not first.stderr and first.stdout.startswith(expected_header), first
+    env = {**os.environ, "LD_PRELOAD": str(observer), "LLMLANG_TEST_DENY_BYTES": str(len(first.stdout)),
+           "LLMLANG_TEST_DENY_RESIZE": "1"}
+    for compiler in (stage1, stage2):
+        healthy = subprocess.run([compiler, *arguments], input=frame_bytes, capture_output=True, timeout=20)
+        assert (healthy.returncode, healthy.stdout, healthy.stderr) == (0, first.stdout, b""), healthy
+        early = subprocess.run([compiler, *arguments], input=frame_bytes[:-1], capture_output=True, timeout=20)
+        assert (early.returncode, early.stdout, early.stderr) == (1, b"", b""), early
+        denied = subprocess.run([compiler, *arguments], input=frame_bytes, capture_output=True, env=env, timeout=20)
+        assert (denied.returncode, denied.stdout, denied.stderr) == (2, b"", b"launcher reservation denied\n"), denied
+    return len(first.stdout)
+
+
+def stage_cycle(level, folder, stage1, linker, entry, seed, cases, observer, denied_bytes):
+    stage2 = folder / "stage2"
+    stage2.mkdir()
+    bundle = cases["exact"][0]
+    emitted = (folder / "own-package-compile.stdout").read_bytes()
+    selected = entry["members"]
+    ordered = sorted(selected)
+    assert emitted == b"".join(
+        (folder / f"emit-{name.removeprefix(f'{COMPILER}.')}.stdout").read_bytes() for name in ordered
+    )
+    receipt = stage2 / "entry.json"
+    receipt.write_text(json.dumps(entry, sort_keys=True))
+    request = [linker, receipt, f"{COMPILER}.main", folder / "stage1.rs"]
+    assert (folder / "stage1.rs").read_bytes() == seed
+    first = folder / f"emit-{ordered[0].removeprefix(f'{COMPILER}.')}.stdout"
+    _, incomplete = probe(linker, [*request[1:], first], stage2, "missing-owned-members")
+    assert incomplete.returncode != 0 and not incomplete.stdout
+    duplicate = stage2 / "duplicate-owned.rs"
+    duplicate.write_bytes(emitted + first.read_bytes())
+    _, refused = probe(linker, [*request[1:], duplicate], stage2, "duplicate-owned-member")
+    assert refused.returncode != 0 and not refused.stdout
+    frame_output = (folder / "emit-run_frame.stdout").read_bytes()
+    mutated = frame_output.replace(b"return Ok(2 )", b"return Ok(1 )", 1)
+    assert mutated != frame_output and emitted.count(frame_output) == 1
+    wrong_rust = stage2 / "wrong-hosted-result.rs"
+    wrong_rust.write_bytes(emitted.replace(frame_output, mutated, 1))
+    _, refused = probe(linker, [*request[1:], wrong_rust], stage2, "changed-hosted-result")
+    assert (refused.returncode, refused.stdout) == (1, b"")
+    assert b"generated hosted source differs" in refused.stderr, refused.stderr
+    _, linked = probe(linker, [*request[1:], folder / "own-package-compile.stdout"], stage2, "linked-rust")
+    assert (linked.returncode, linked.stderr) == (0, b""), linked.stderr
+    executable = link_kernel(stage2, linked.stdout, level=level, short_diagnostics=True)
+    execute(stage1, observer, stage2)
+    execute(executable, observer, stage2)
+    traces = stage2 / "frame-cleanup"
+    traces.mkdir()
+    trace_cleanup(executable, observer, traces, frame=True)
+    resize_observer = stage2 / "allocation_fault.so"
+    subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--crate-type=cdylib",
+                    Path(__file__).with_name("fixtures") / "bootstrap_launcher_reservation_fault.rs",
+                    "-o", resize_observer], check=True, timeout=60)
+    prefix_bytes = check_prefix_effect(stage1, executable, bundle, selected, resize_observer)
+    _, malformed_args = probe(executable, [b"project-call\xff"], stage2, "non-utf8-launch-argument")
+    assert (malformed_args.returncode, malformed_args.stdout, malformed_args.stderr) == (1, b"", b"")
+    for trial in range(2):
+        _, regenerated = probe(executable, [bundle], stage2, f"cross-generation-{trial}")
+        assert (regenerated.returncode, regenerated.stdout, regenerated.stderr) == (0, emitted, b"")
+    for name, (changed, status) in cases.items():
+        if status == 1:
+            _, rejected = probe(executable, [changed], stage2, f"refuse-{name}")
+            assert (rejected.returncode, rejected.stdout, rejected.stderr) == (1, b"", b""), name
+    package_allocation_denial(executable, bundle, observer, denied_bytes)
+    print(f"Stage 2 O{level}: emitted {len(selected)} owned members with identical cross-generation Rust", flush=True)
+    return {"owned_members": len(selected), "rust_sha256": sha256(emitted).hexdigest(),
+            "linked_sha256": sha256(linked.stdout).hexdigest(), "repeat_runs": 2, "prefix_output_bytes": prefix_bytes}
+
+
+def add_physical_seal_control(output, cases, saved, alternate):
+    other = json.loads(alternate.read_bytes())
+    assert saved["main"] == other["main"] and saved["evidence"] == other["evidence"]
+    for key in ("version_hash", "imports"):
+        assert saved["publication"][key] == other["publication"][key]
+    first, second = Path(saved["archive"]), Path(other["archive"])
+    names = {p.name for p in first.iterdir() if p.is_file()}
+    assert names == {p.name for p in second.iterdir() if p.is_file()}
+    changed = {name for name in names if (first / name).read_bytes() != (second / name).read_bytes()}
+    assert changed == {"verification_runs.dump", "verification_runs.index.pb"}, changed
+    assert archived_function_rows(first) == archived_function_rows(second)
+    mixed = output / "same-version-different-physical-seal"
+    shutil.copytree(cases["exact"][0], mixed, copy_function=os.link)
+    for name in changed:
+        path = mixed / COMPILER / name
+        path.unlink()
+        shutil.copy2(second / name, path)
+    cases["changed-physical-seal"] = (mixed, 1)
+
+
+def replay(server, stage0, catalog, receipt, previous, observer, output, alternate=None):
     base = json.loads((catalog / "replay.json").read_bytes())
     saved = json.loads(receipt.read_bytes())
     older = json.loads(previous.read_bytes())
@@ -210,6 +317,8 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
     index["profile"] = PROFILE
     (bundle / INDEX).write_bytes(stored_value(index))
     cases = create_controls(output, bundle, index, Path(older["archive"]))
+    if alternate is not None:
+        add_physical_seal_control(output, cases, saved, alternate)
     independent_pins = {
         path.relative_to(bundle).as_posix(): {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
         for path in bundle.rglob("*") if path.is_file()
@@ -217,7 +326,8 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
     }
     archived = archived_function_rows(archive)
     callable_evidence = saved["evidence"]["subject"].get("bootstrap_callable", {})
-    owner = callable_evidence.get("version") == "bootstrap-callable/v5"
+    hosted = callable_evidence.get("version") == "bootstrap-callable/v6"
+    owner = hosted or callable_evidence.get("version") == "bootstrap-callable/v5"
     raw_lengths = dict(zip(archived, (len(frame) for frame in frames((archive / "functions.dump").read_bytes())), strict=True))
     publication_index = {"package": root, "dependencies": [
         {"package_name": name, **base["publications"][name]} for name in DEPENDENCIES
@@ -255,11 +365,11 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
                 folder.mkdir()
                 denied_bytes = raw_lengths[entry["members"][f"{COMPILER}.capacity"]["implementation"]]
                 results = run_controls(built["artifact"], cases, root["version_hash"], entry["members"],
-                                       folder, observer, denied_bytes, owner)
+                                       folder, observer, denied_bytes, owner, hosted)
                 if entry.get("callable_emission"):
                     unit = (work / f"{entry['rust_sha256']}.rs").read_bytes()
                     results["owned-emission"] = emission_controls(
-                        built["artifact"], unit, cases, root["version_hash"], entry["members"], folder, observer, level, owner,
+                        built["artifact"], unit, cases, root["version_hash"], entry["members"], folder, observer, level, owner, hosted,
                     )
                 evidence.append({"entry": entry, "build": manifest, "results": results})
                 print(f"{store} O{level}: admitted {len(independent_pins)} exact bundle files", flush=True)
@@ -275,20 +385,31 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
     digest = file[0]["entry"]["rust_sha256"]
     for store in ("file", "sqlite"):
         assert (output / store / f"{digest}.rs").read_bytes() == seeded.stdout
+    stages = []
     for level in (0, 3):
         folder = output / f"stage1-o{level}"
         folder.mkdir()
         binary = link_kernel(folder, seeded.stdout, level=level, short_diagnostics=True)
         result = run_controls(binary, cases, root["version_hash"], file[0]["entry"]["members"], folder,
-                              observer, file[0]["results"]["member-allocation-denial"]["bytes"], owner)
+                              observer, file[0]["results"]["member-allocation-denial"]["bytes"], owner, hosted)
         if file[0]["entry"].get("callable_emission"):
             result["owned-emission"] = emission_controls(
-                binary, seeded.stdout, cases, root["version_hash"], file[0]["entry"]["members"], folder, observer, level, owner,
+                binary, seeded.stdout, cases, root["version_hash"], file[0]["entry"]["members"], folder, observer, level, owner, hosted,
             )
             if level == 0:
                 syntax_controls(seeded.stdout, folder, owner)
         assert result == file[0]["results"]
         print(f"Stage 1 O{level}: admitted exact bundle and refused mutations", flush=True)
+        if hosted:
+            stages.append((level, folder, binary))
+    stage2 = {}
+    if hosted:
+        linker = server.parent / "examples" / "link_bootstrap_owned"
+        for level, folder, binary in stages:
+            stage2[str(level)] = stage_cycle(
+                level, folder, binary, linker, file[0]["entry"], seeded.stdout, cases,
+                observer, file[0]["results"]["member-allocation-denial"]["bytes"],
+            )
     measured = file[0]["results"].get("owned-emission", {})
     coverage = {}
     for name, subject in file[0]["entry"]["members"].items():
@@ -304,7 +425,7 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
             "rust_sha256": result["stdout_sha256"] if result["status"] == 0 else None,
         }
     (output / "package-entry.json").write_text(json.dumps({
-        "file": file, "sqlite": sqlite, "callable_coverage": coverage, "stage2_linked": False,
+        "file": file, "sqlite": sqlite, "callable_coverage": coverage, "stage2_linked": bool(stage2), "stage2": stage2,
     }, sort_keys=True, indent=2) + "\n")
 
 
@@ -312,9 +433,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for argument in ("server", "stage0", "catalog", "receipt", "previous", "observer", "output"):
         parser.add_argument(argument, type=Path)
+    parser.add_argument("--alternate", type=Path)
     args = parser.parse_args()
     if not __debug__:
         parser.error("the replay requires Python assertions")
     args.output.mkdir()
     replay(*(getattr(args, key).resolve(strict=True) for key in
-             ("server", "stage0", "catalog", "receipt", "previous", "observer", "output")))
+             ("server", "stage0", "catalog", "receipt", "previous", "observer", "output")),
+           alternate=args.alternate.resolve(strict=True) if args.alternate else None)

@@ -197,7 +197,7 @@ pub fn check_ordinary_launch_source(parsed: &Block) -> Result<()> {
 
 pub fn ordinary_launch_window(parsed: &Block) -> Result<u64> {
     let mut parsed = parsed.clone();
-    let flow = super::bootstrap_callable::take(&mut parsed)?.is_some_and(|branch| branch.flow.is_some() || branch.vector.is_some() || branch.owner.is_some());
+    let flow = super::bootstrap_callable::take(&mut parsed)?.is_some_and(|branch| branch.flow.is_some() || branch.vector.is_some() || branch.owner.is_some() || branch.hosted.is_some());
     let profile = super::bootstrap_source_tokens::take(&mut parsed)?;
     let owned = super::owned_linux_projection::split(&mut parsed)?;
     let word = format_ident!("USize");

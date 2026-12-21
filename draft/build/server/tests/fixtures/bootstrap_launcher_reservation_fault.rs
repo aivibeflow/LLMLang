@@ -7,14 +7,14 @@ use std::{
 
 extern "C" {
     fn __libc_malloc(size: usize) -> *mut c_void;
+    fn __libc_realloc(allocation: *mut c_void, size: usize) -> *mut c_void;
     fn getenv(name: *const c_char) -> *const c_char;
     fn write(fd: c_int, bytes: *const u8, count: usize) -> isize;
 }
 
 static DENIED: AtomicBool = AtomicBool::new(false);
 
-#[no_mangle]
-unsafe extern "C" fn malloc(size: usize) -> *mut c_void {
+unsafe fn deny(size: usize) -> bool {
     let mut cursor = getenv(c"LLMLANG_TEST_DENY_BYTES".as_ptr());
     if !cursor.is_null() {
         let mut target = 0_usize;
@@ -23,7 +23,7 @@ unsafe extern "C" fn malloc(size: usize) -> *mut c_void {
                 .checked_mul(10)
                 .and_then(|n| n.checked_add((digit - b'0').into()))
             else {
-                return __libc_malloc(size);
+                return false;
             };
             target = next;
             cursor = cursor.add(1);
@@ -31,8 +31,22 @@ unsafe extern "C" fn malloc(size: usize) -> *mut c_void {
         if target != 0 && *cursor == 0 && target == size && !DENIED.swap(true, Ordering::Relaxed) {
             let marker = b"launcher reservation denied\n";
             write(2, marker.as_ptr(), marker.len());
-            return std::ptr::null_mut();
+            return true;
         }
     }
-    __libc_malloc(size)
+    false
+}
+
+#[no_mangle]
+unsafe extern "C" fn malloc(size: usize) -> *mut c_void {
+    if deny(size) { std::ptr::null_mut() } else { __libc_malloc(size) }
+}
+
+#[no_mangle]
+unsafe extern "C" fn realloc(allocation: *mut c_void, size: usize) -> *mut c_void {
+    if !getenv(c"LLMLANG_TEST_DENY_RESIZE".as_ptr()).is_null() && deny(size) {
+        std::ptr::null_mut()
+    } else {
+        __libc_realloc(allocation, size)
+    }
 }

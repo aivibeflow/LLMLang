@@ -2649,6 +2649,7 @@ pub(super) fn proof_call_names(
 
 #[derive(Default)]
 struct RuntimeRequirements {
+    checked_bootstrap_prefix: bool,
     builtins: BTreeSet<String>,
     requires_std: bool,
     host_threads: bool,
@@ -3554,9 +3555,33 @@ fn lower_body(
         // applies, so the exact-call admission stays profile-independent.
         if let Some([clone, append]) = super::unified_source::prefix_rewrite(package, row)? {
             let selected = bootstrap_vector_providers(package, row, [clone, append], bindings, target, pending)?;
+            requirements.requires_std = true;
+            if requirements.checked_bootstrap_prefix {
+                return Ok((parse_quote!({
+                    let prefix = b"pub fn scalar";
+                    if source.len() <= prefix.len() || &source[..prefix.len()] != prefix {
+                        return Ok(Vec::new());
+                    }
+                    let suffix = &source[prefix.len()..];
+                    let header = b"fn pinned_";
+                    let separator = b"_";
+                    let size = header.len().checked_add(implementation.len())
+                        .and_then(|size| size.checked_add(separator.len()))
+                        .and_then(|size| size.checked_add(contract.len()))
+                        .and_then(|size| size.checked_add(suffix.len()))
+                        .ok_or(LlmlangError::ArithmeticOverflow)?;
+                    let mut output = Vec::new();
+                    output.try_reserve_exact(size).map_err(|_| LlmlangError::InvalidInput)?;
+                    output.extend_from_slice(header);
+                    output.extend_from_slice(implementation);
+                    output.extend_from_slice(separator);
+                    output.extend_from_slice(contract);
+                    output.extend_from_slice(suffix);
+                    Ok(output)
+                }), selected.into_iter().collect()));
+            }
             let clone = source_symbol(&selected[0].callee_impl_hash);
             let append = source_symbol(&selected[1].callee_impl_hash);
-            requirements.requires_std = true;
             return Ok((parse_quote!({
                 let prefix = b"pub fn scalar";
                 let width = prefix.len();
@@ -4669,6 +4694,11 @@ pub(super) fn lower(
         if export == &main_name {
             let unified = super::unified_source::is_unified_row(package, row);
             let launch = if unified { super::launch_arguments::checked_row(package, row)? } else { None };
+            if unified && super::startup_frame::ordinary_launcher::covers(row) {
+                requirements.checked_bootstrap_prefix =
+                    llmlang_spg::canonical_ast::ordinary_launcher::uses_hosted_abi(&row["canonical_body"])
+                        .map_err(validation)?;
+            }
             let (body, resolved) = if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                 let plan = bindings.stdio_entries.get(implementation)
                     .ok_or_else(|| validation("hosted stdio entry has no replayed evidence"))?;
@@ -5317,7 +5347,8 @@ pub(super) fn lower(
                 && !super::unified_source::is_vector_extend(row)
                 && !super::unified_source::is_vector_push(row)
                 && !super::unified_source::is_vector_clone(row)
-                && super::unified_source::prefix_rewrite(package, row)?.is_none()
+                && (requirements.checked_bootstrap_prefix
+                    || super::unified_source::prefix_rewrite(package, row)?.is_none())
                 && (transfer_comparison || !super::unified_source::is_total_row(package, row)?)
         } else if scalar {
             !super::scalar_source::is_total_source(package, row)

@@ -174,13 +174,15 @@ fn constants() -> [(Ident, Ident); 2] {
 struct Lowering {
     paths: [String; 12],
     symbols: [Ident; 12],
+    checked_prefix: bool,
 }
 
 impl Lowering {
-    fn new(calls: &[ResolvedCall; 12]) -> Self {
+    fn new(calls: &[ResolvedCall; 12], checked_prefix: bool) -> Self {
         Self {
             paths: paths().map(|path| path.to_token_stream().to_string()),
             symbols: calls.each_ref().map(|call| native::source_symbol(&call.callee_impl_hash)),
+            checked_prefix,
         }
     }
 }
@@ -224,7 +226,7 @@ impl VisitMut for Lowering {
                 if let Some(index) = self.paths.iter().position(|path| *path == name) {
                     let symbol = &self.symbols[index];
                     let args = &call.args;
-                    *expr = if index == TOTAL_PREFIX_REWRITE {
+                    *expr = if index == TOTAL_PREFIX_REWRITE && !self.checked_prefix {
                         parse_quote!(#symbol(#args))
                     } else {
                         parse_quote!(#symbol(#args)?)
@@ -264,7 +266,8 @@ pub(crate) fn lower(
         .named_text
         .ok_or_else(|| validation("missing ordinary launcher source"))?;
     let mut body: Block = syn::parse_str(&named.text).map_err(validation)?;
-    Lowering::new(&calls).visit_block_mut(&mut body);
+    let checked_prefix = launch::uses_hosted_abi(&row["canonical_body"]).map_err(validation)?;
+    Lowering::new(&calls, checked_prefix).visit_block_mut(&mut body);
     let Some(Stmt::Expr(Expr::Match(exit), None)) = body.stmts.last_mut() else {
         return Err(validation("ordinary launcher lost its final write match"));
     };
@@ -448,7 +451,12 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
     }
     let mut stock_source = original.clone();
     let mut stock_rust = body.clone();
+    let mut checked_prefix = false;
     if let Some(source) = bootstrap_callable::take(&mut stock_source).map_err(validation)? {
+        if let Some(hosted) = source.hosted {
+            checked_prefix = true;
+            check_callable_branch(&mut stock_rust, hosted, calls, 16)?;
+        }
         if let Some(owner) = source.owner {
             check_callable_branch(&mut stock_rust, owner, calls, 16)?;
         }
@@ -468,7 +476,7 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
     let projections = owned_linux_projection::split(&mut stock_source).map_err(validation)?;
     if profile.is_some() || !projections.is_empty() {
         let mut expected = original_stock.clone();
-        Lowering::new(calls).visit_block_mut(&mut expected);
+        Lowering::new(calls, checked_prefix).visit_block_mut(&mut expected);
         if profile.is_some() {
             check_token_branch(&mut stock_rust, &original_stock)?;
             bootstrap_source_tokens::remove_selectors(&mut expected).map_err(validation)?;
@@ -493,7 +501,7 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
         &stock_rust,
         &bindings,
         [1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1],
-        Some(TOTAL_PREFIX_REWRITE),
+        (!checked_prefix).then_some(TOTAL_PREFIX_REWRITE),
         [
             (
                 "llmlang_allocate_values".into(),
@@ -688,12 +696,15 @@ pub(crate) fn check_program(
         if let Some(version) = callable {
             let typed = version == bootstrap_callable::TYPED_VERSION;
             let flow = version == bootstrap_callable::FLOW_VERSION;
-            let owner = version == bootstrap_callable::OWNER_VERSION;
+            let hosted = version == bootstrap_callable::HOSTED_VERSION;
+            let owner = hosted || version == bootstrap_callable::OWNER_VERSION;
             let vector = owner || version == bootstrap_callable::VECTOR_VERSION;
             subject["bootstrap_callable"] = json!({
                 "version": version,
                 "inputs": "authenticated_named_body_signature_and_implementation",
-                "grammar": if owner {
+                "grammar": if hosted {
+                    vec!["typed_callable_flow", "exact_checked_provider_tickets", "verified_hosted_abi", "sealed_named_body"]
+                } else if owner {
                     vec!["typed_flow_and_borrowed_views", "exact_checked_provider_tickets",
                          "fallible_vector_copy_and_append", "owned_byte_allocation_transfer",
                          "borrowed_reserved_allocation_and_status"]
@@ -710,8 +721,8 @@ pub(crate) fn check_program(
                     vec!["i32_guards_and_returns", "owned_byte_allocation_transfer"]
                 },
                 "max_input_field": if vector { 262144 } else if flow { 8192 } else if typed { 2048 } else { 512 },
-                "max_tokens_per_field": if vector { 4096 } else if flow { 1024 } else if typed { 256 } else { 96 },
-                "max_output_bytes": if vector { 262144 } else if typed || flow { 16384 } else { 4096 },
+                "max_tokens_per_field": if hosted { 24576 } else if vector { 4096 } else if flow { 1024 } else if typed { 256 } else { 96 },
+                "max_output_bytes": if hosted { 393216 } else if vector { 262144 } else if typed || flow { 16384 } else { 4096 },
                 "no_write_before_complete": true,
             });
         }

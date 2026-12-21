@@ -3,23 +3,27 @@ use quote::quote;
 use syn::{parse_quote, Stmt};
 
 pub(super) fn statement() -> Stmt {
-    template(false, false, false)
+    template(false, false, false, false)
 }
 
 pub(super) fn flow_statement() -> Stmt {
-    template(true, false, false)
+    template(true, false, false, false)
 }
 
 pub(super) fn vector_statement() -> Stmt {
-    template(true, true, false)
+    template(true, true, false, false)
 }
 
 pub(super) fn owner_statement() -> Stmt {
-    template(true, true, true)
+    template(true, true, true, false)
 }
 
-fn template(flow: bool, vector: bool, owner: bool) -> Stmt {
-    let marker = if owner { quote!(owner_callable_implementation) } else if vector { quote!(vector_callable_implementation) } else if flow { quote!(flow_callable_implementation) } else { quote!(typed_callable_implementation) };
+pub(super) fn hosted_statement() -> Stmt {
+    template(true, true, true, true)
+}
+
+fn template(flow: bool, vector: bool, owner: bool, hosted: bool) -> Stmt {
+    let marker = if hosted { quote!(hosted_callable_implementation) } else if owner { quote!(owner_callable_implementation) } else if vector { quote!(vector_callable_implementation) } else if flow { quote!(flow_callable_implementation) } else { quote!(typed_callable_implementation) };
     let header = if flow {
         quote!(slice::len(args) >= 5 && &args[0][..] == b"--internal-bootstrap-callable-v1")
     } else {
@@ -27,13 +31,18 @@ fn template(flow: bool, vector: bool, owner: bool) -> Stmt {
             && !(slice::len(&args[2][..]) >= 11
                 && &args[2][slice::len(&args[2][..]) - 11..] == b" -> ByteVec"))
     };
-    let token_limit = syn::Index::from(if vector { 4096usize } else if flow { 1024 } else { 256 });
+    let token_limit = syn::Index::from(if hosted { 24576usize } else if vector { 4096usize } else if flow { 1024 } else { 256 });
     let token_storage = syn::Index::from(token_limit.index as usize + if flow { 16 } else { 8 });
     let field_limit = syn::Index::from(if vector { 262144usize } else if flow { 8192 } else { 2048 });
-    let fragment_limit = syn::Index::from(if vector { 16384usize } else { 4096 });
-    let output_limit = syn::Index::from(if vector { 262144usize } else { 16384 });
+    let fragment_limit = syn::Index::from(if hosted { 65536usize } else if vector { 16384usize } else { 4096 });
+    let output_limit = syn::Index::from(if hosted { 393216usize } else if vector { 262144usize } else { 16384 });
     let ticket_size = syn::Index::from(if vector { 242usize } else { 146 });
-    let ticket_field = if vector { quote! {
+    let ticket_field = if hosted { quote! {
+        if slice::len(&args[frame + 3][..]) == 0 { return 1; }
+        let member_abi = args[frame + 3][0];
+        if member_abi < 1 || member_abi > 3 { return 1; }
+        let authority = &args[frame + 3][1..];
+    } } else if vector { quote! {
         if slice::len(&args[frame + 3][..]) == 0 || args[frame + 3][0] != 1 { return 1; }
         let authority = &args[frame + 3][1..];
     } } else { quote! { let authority = &args[frame + 3][..]; } };
@@ -106,8 +115,12 @@ fn template(flow: bool, vector: bool, owner: bool) -> Stmt {
         }
     } } else { quote!() };
     let minus = if owner { quote!(b'-' => if at < length && input[at] == b'=' { at += 1; },) } else { quote!() };
+    let hosted_compound = if hosted { quote! {
+        b'*' | b'/' | b'%' => if at < length && input[at] == b'=' { at += 1; },
+    } } else { quote!() };
     let extra_punctuation = if flow { quote! {
         #minus
+        #hosted_compound
         b'+' => if at < length && input[at] == b'=' { at += 1; },
         b'.' => {
             if at >= length || input[at] != b'.' { return 1; }
@@ -115,7 +128,7 @@ fn template(flow: bool, vector: bool, owner: bool) -> Stmt {
             if at < length && input[at] == b'=' { at += 1; }
         }
     } } else { quote!() };
-    let simple_punctuation = if owner { quote!(b'*' | b'/' | b';') } else if vector { quote!(b'-' | b'*' | b'/' | b';') } else if flow { quote!(b'-' | b'*' | b';') } else { quote!(b'-' | b'+' | b'*' | b';') };
+    let simple_punctuation = if hosted { quote!(b';') } else if owner { quote!(b'*' | b'/' | b';') } else if vector { quote!(b'-' | b'*' | b'/' | b';') } else if flow { quote!(b'-' | b'*' | b';') } else { quote!(b'-' | b'+' | b'*' | b';') };
     let comparators = if flow { quote! {
         if at < length && (input[at] == b'=' || first == b'=' && input[at] == b'>'
             || (first == b'<' || first == b'>' || first == b'&' || first == b'|') && input[at] == first) {
@@ -290,69 +303,20 @@ fn template(flow: bool, vector: bool, owner: bool) -> Stmt {
     let (block_setup, statement_setup, operand_setup, special_atom, separators, statement_finish, tuple_reset) =
         if flow { flow_grammar(vector, owner) } else { legacy_grammar() };
 
-    let emit = quote! {
-            if slice::len(#subject) != 64 { return 1; }
-            let mut digit: USize = 0;
-            while digit < 64 {
-                match #subject_digit {
-                    b'0'..=b'9' | b'a'..=b'f' => (),
-                    _ => return 1,
-                }
-                digit += 1;
-            }
-            let empty = &b""[..];
-            #setup
-            let inputs = #input_fields;
-            // The extra empty slots are lookahead sentinels. The lexer never writes them.
-            let mut tokens = [[empty; #token_storage]; 2];
-            let mut counts = [0 as USize; 2];
-            let mut stream: USize = 0;
-            while stream < 2 {
-                let input = inputs[stream];
-                let length = slice::len(input);
-                if length > #field_limit { return 1; }
-                let mut at: USize = 0;
-                while at < length {
-                    let start = at;
-                    let first = input[at];
-                    at += 1;
-                    match first {
-                        b' ' | b'\t' | b'\r' | b'\n' => continue,
-                        #quoted_tokens
-                        #extra_punctuation
-                        b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' => {
-                            while at < length {
-                                match input[at] {
-                                    b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' => at += 1,
-                                    _ => break,
-                                }
-                            }
-                        }
-                        b'<' | b'>' | b'=' | b'!' | b'&' | b'|' => {
-                            #comparators
-                        }
-                        b'(' | b')' | b'{' | b'}' | b'[' | b']' | b':' | b',' |
-                        #simple_punctuation => (),
-                        _ => return 1,
-                    }
-                    if counts[stream] == #token_limit { return 1; }
-                    tokens[stream][counts[stream]] = &input[start..at];
-                    counts[stream] += 1;
-                }
-                stream += 1;
-            }
-
+    let typed_pieces = if hosted { quote!() } else { quote!(let mut pieces = [empty; #fragment_limit];) };
+    let typed_used = if hosted { quote!(used = 3;) } else { quote!(let mut used: USize = 3;) };
+    let typed = quote! {
             // Type tags: 1 I32, 2 USize, 3 U8, 4 ByteSlice, 5 Bool.
             let type_names = #type_names;
             let rust_types = #rust_types;
             let mut names = [empty; #local_capacity];
             let mut types = [0 as USize; #local_capacity];
             let mut bindings: USize = 0;
-            let mut pieces = [empty; #fragment_limit];
+            #typed_pieces
             pieces[0] = b"pub fn llmlang_source_";
             pieces[1] = #subject;
             pieces[2] = b"(";
-            let mut used: USize = 3;
+            #typed_used
             let prototype = &tokens[0];
             if prototype[0] != b"(" { return 1; }
             let mut at: USize = 1;
@@ -569,6 +533,69 @@ fn template(flow: bool, vector: bool, owner: bool) -> Stmt {
                 #statement_finish
             }
 
+    };
+    let member_lowering = if hosted {
+        let hosted_member = super::bootstrap_hosted_callable::emit(&subject, &fragment_limit);
+        quote! {
+            let mut pieces = [empty; #fragment_limit];
+            let mut used: USize = 0;
+            if member_abi == 1 { #typed } else { #hosted_member }
+        }
+    } else { typed };
+
+    let emit = quote! {
+            if slice::len(#subject) != 64 { return 1; }
+            let mut digit: USize = 0;
+            while digit < 64 {
+                match #subject_digit {
+                    b'0'..=b'9' | b'a'..=b'f' => (),
+                    _ => return 1,
+                }
+                digit += 1;
+            }
+            let empty = &b""[..];
+            #setup
+            let inputs = #input_fields;
+            // The extra empty slots are lookahead sentinels. The lexer never writes them.
+            let mut tokens = [[empty; #token_storage]; 2];
+            let mut counts = [0 as USize; 2];
+            let mut stream: USize = 0;
+            while stream < 2 {
+                let input = inputs[stream];
+                let length = slice::len(input);
+                if length > #field_limit { return 1; }
+                let mut at: USize = 0;
+                while at < length {
+                    let start = at;
+                    let first = input[at];
+                    at += 1;
+                    match first {
+                        b' ' | b'\t' | b'\r' | b'\n' => continue,
+                        #quoted_tokens
+                        #extra_punctuation
+                        b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' => {
+                            while at < length {
+                                match input[at] {
+                                    b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'_' => at += 1,
+                                    _ => break,
+                                }
+                            }
+                        }
+                        b'<' | b'>' | b'=' | b'!' | b'&' | b'|' => {
+                            #comparators
+                        }
+                        b'(' | b')' | b'{' | b'}' | b'[' | b']' | b':' | b',' |
+                        #simple_punctuation => (),
+                        _ => return 1,
+                    }
+                    if counts[stream] == #token_limit { return 1; }
+                    tokens[stream][counts[stream]] = &input[start..at];
+                    counts[stream] += 1;
+                }
+                stream += 1;
+            }
+
+            #member_lowering
             let mut needed: USize = 0;
             let mut piece: USize = 0;
             while piece < used {

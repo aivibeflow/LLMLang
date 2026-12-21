@@ -226,9 +226,15 @@ def execute(artifact, observer, root):
         assert (run.returncode, run.stderr) == (2, b""), run
 
 
-def trace_cleanup(artifact, observer, directory):
+def trace_cleanup(artifact, observer, directory, *, frame=False):
     """Observe File release order and a single interrupted input read."""
-    args, data, expected = mode_three()
+    if frame:
+        args, data = [], b"LSW\0c\0\0\0\0"
+        expected = render(data, False, 255)
+        denials = (("output", 164931),)
+    else:
+        args, data, expected = mode_three()
+        denials = (("output", 164942 + len(args[1]) + len(args[2])), ("scratch", 164931))
 
     def trace(name, *, extra=(), **process):
         log = directory / f"{name}.strace"
@@ -268,7 +274,7 @@ def trace_cleanup(artifact, observer, directory):
     assert sum(line.startswith(f"read({descriptor},") and "EINTR" in line and "(INJECTED)" in line
                for line in lines) == 1
 
-    for name, size in (("output", 164942 + len(args[1]) + len(args[2])), ("scratch", 164931)):
+    for name, size in denials:
         run, lines, (acquired, descriptor), stdout = trace(
             name, extra=("-E", f"LD_PRELOAD={observer}", "-E", f"LLMLANG_TEST_DENY_BYTES={size}"),
             input=data, capture_output=True,

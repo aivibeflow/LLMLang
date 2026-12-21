@@ -7,6 +7,7 @@ use syn::{parse_quote, Block, Expr, ExprIf, Stmt};
 pub const VERSION: &str = "bootstrap-callable/v1";
 pub const TYPED_VERSION: &str = "bootstrap-callable/v2";
 pub const FLOW_VERSION: &str = "bootstrap-callable/v3";
+pub const HOSTED_VERSION: &str = "bootstrap-callable/v6";
 pub const OWNER_VERSION: &str = "bootstrap-callable/v5";
 pub const VECTOR_VERSION: &str = "bootstrap-callable/v4";
 pub const INTERNAL: &[u8] = b"--internal-bootstrap-callable-v1";
@@ -201,11 +202,12 @@ pub fn authored(source: &str) -> Result<String> {
     }
     super::bootstrap_launcher::use_flow_command_window(&mut block)?;
     block.stmts.insert(0, statement());
-    block.stmts.insert(0, super::bootstrap_callable_typed::owner_statement());
+    block.stmts.insert(0, super::bootstrap_callable_typed::hosted_statement());
     Ok(block.to_token_stream().to_string())
 }
 
 pub struct Callable {
+    pub hosted: Option<ExprIf>,
     pub owner: Option<ExprIf>,
     pub vector: Option<ExprIf>,
     pub typed: Option<ExprIf>,
@@ -215,7 +217,8 @@ pub struct Callable {
 
 impl Callable {
     pub fn version(&self) -> &'static str {
-        if self.owner.is_some() { OWNER_VERSION }
+        if self.hosted.is_some() { HOSTED_VERSION }
+        else if self.owner.is_some() { OWNER_VERSION }
         else if self.vector.is_some() { VECTOR_VERSION }
         else if self.flow.is_some() { FLOW_VERSION }
         else if self.typed.is_some() { TYPED_VERSION }
@@ -224,17 +227,18 @@ impl Callable {
 }
 
 pub fn take(block: &mut Block) -> Result<Option<Callable>> {
+    let hosted = take_branch(block, "hosted_callable_implementation", super::bootstrap_callable_typed::hosted_statement)?;
     let owner = take_branch(block, "owner_callable_implementation", super::bootstrap_callable_typed::owner_statement)?;
     let vector = take_branch(block, "vector_callable_implementation", super::bootstrap_callable_typed::vector_statement)?;
     let flow = take_branch(block, "flow_callable_implementation", super::bootstrap_callable_typed::flow_statement)?;
     let typed = take_branch(block, "typed_callable_implementation", super::bootstrap_callable_typed::statement)?;
     let legacy = take_branch(block, "callable_implementation", statement)?;
-    if [owner.is_some(), vector.is_some(), flow.is_some(), typed.is_some()].into_iter().filter(|present| *present).count() > 1 {
+    if [hosted.is_some(), owner.is_some(), vector.is_some(), flow.is_some(), typed.is_some()].into_iter().filter(|present| *present).count() > 1 {
         return Err(invalid("conflicting bootstrap callable lowering profiles"));
     }
     match legacy {
-        Some(legacy) => Ok(Some(Callable { owner, vector, typed, flow, legacy })),
-        None if typed.is_some() || flow.is_some() || vector.is_some() || owner.is_some() => Err(invalid("missing bootstrap allocation-transfer grammar")),
+        Some(legacy) => Ok(Some(Callable { hosted, owner, vector, typed, flow, legacy })),
+        None if typed.is_some() || flow.is_some() || vector.is_some() || owner.is_some() || hosted.is_some() => Err(invalid("missing bootstrap allocation-transfer grammar")),
         None => Ok(None),
     }
 }

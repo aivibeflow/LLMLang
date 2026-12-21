@@ -80,6 +80,7 @@ pub mod owned_linux_projection;
 pub mod bootstrap_source_tokens;
 pub mod bootstrap_callable;
 mod bootstrap_callable_typed;
+mod bootstrap_hosted_callable;
 pub mod ordinary_launcher;
 pub mod stdio_entry;
 pub mod file_release;

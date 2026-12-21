@@ -168,12 +168,13 @@ pub(super) fn attach(
         })
         .collect::<Vec<_>>()
         .join(",\n");
-    use llmlang_spg::canonical_ast::bootstrap_callable::{FLOW_VERSION, OWNER_VERSION, TYPED_VERSION, VECTOR_VERSION, VERSION};
+    use llmlang_spg::canonical_ast::bootstrap_callable::{FLOW_VERSION, HOSTED_VERSION, OWNER_VERSION, TYPED_VERSION, VECTOR_VERSION, VERSION};
     let callable_version = output.ordinary_launchers.subjects[entry]["subject"]["bootstrap_callable"]["version"].as_str();
-    let owner = callable_version == Some(OWNER_VERSION);
+    let hosted = callable_version == Some(HOSTED_VERSION);
+    let owner = hosted || callable_version == Some(OWNER_VERSION);
     let vector = owner || callable_version == Some(VECTOR_VERSION);
     let combined = owner.then(|| server.combined_package(program)).transpose()?;
-    let member_pins = member_pins(program, output, &temporary.path().join(&program.name), &packages, vector, combined.as_ref())?;
+    let member_pins = member_pins(program, output, &temporary.path().join(&program.name), &packages, vector, combined.as_ref(), hosted)?;
     let members = member_pins
         .iter()
         .map(|member| member.0.to_string())
@@ -181,8 +182,8 @@ pub(super) fn attach(
         .join(",\n");
     let function_dump = format!("{}/functions.dump", program.name);
     let signature_dump = format!("{}/function_signatures.dump", program.name);
-    let callable = matches!(callable_version, Some(VERSION | TYPED_VERSION | FLOW_VERSION | VECTOR_VERSION | OWNER_VERSION));
-    let flow = matches!(callable_version, Some(FLOW_VERSION | VECTOR_VERSION | OWNER_VERSION));
+    let callable = matches!(callable_version, Some(VERSION | TYPED_VERSION | FLOW_VERSION | VECTOR_VERSION | OWNER_VERSION | HOSTED_VERSION));
+    let flow = matches!(callable_version, Some(FLOW_VERSION | VECTOR_VERSION | OWNER_VERSION | HOSTED_VERSION));
     let old = super::startup_frame::ordinary_launcher::native_main(callable)
         .into_token_stream()
         .to_string();
@@ -195,6 +196,14 @@ pub(super) fn attach(
     } else {
         quote!(None)
     };
+    let stock_arguments = if hosted {
+        quote!(match bootstrap_package::stock_arguments(args) {
+            Ok(arguments) => llmlang_main(arguments),
+            Err(status) => status,
+        })
+    } else {
+        quote!(llmlang_main(args.map(OsStringExt::into_vec).collect()))
+    };
     let main = quote! {
         fn main() {
             use std::os::unix::ffi::OsStringExt;
@@ -204,7 +213,7 @@ pub(super) fn attach(
             let status = match outcome {
                 Some(bootstrap_package::Action::Exit(status)) => status,
                 Some(bootstrap_package::Action::Lower(admitted)) => llmlang_main(admitted),
-                None => llmlang_main(args.map(OsStringExt::into_vec).collect()),
+                None => #stock_arguments,
             };
             std::process::exit(status);
         }
@@ -318,6 +327,7 @@ fn member_pins(
     packages: &BTreeMap<&str, &Program>,
     vector: bool,
     combined: Option<&Package>,
+    hosted: bool,
 ) -> Result<Vec<(proc_macro2::TokenStream, String, Value)>> {
     use llmlang_spg::semantic_identity::SemanticFunction;
 
@@ -347,7 +357,21 @@ fn member_pins(
             .calls
             .get(implementation)
             .ok_or_else(|| validation("missing checked bootstrap callable provider selection"))?;
-        let authority = if let Some(unit) = &unit {
+        let hosted_abi = if hosted {
+            checked_hosted_abi(output, implementation, signature_text, calls)?
+        } else { None };
+        let authority = if let Some(abi) = hosted_abi {
+            let mut bytes = vec![abi];
+            for call in calls {
+                let name = call.binding.as_ref().and_then(|binding| binding.interface.name.rsplit_once('.'))
+                    .ok_or_else(|| validation("hosted bootstrap requires a checked qualified provider"))?;
+                let mut tags = [0; 18];
+                tags[0] = 1;
+                bytes.extend(call_ticket(call, tags, Some(name))
+                    .ok_or_else(|| validation("hosted bootstrap provider exceeds ticket bounds"))?);
+            }
+            bytes
+        } else if let Some(unit) = &unit {
             let mut bytes = vec![u8::from(checked.contains(&native::source_symbol(implementation).to_string()))];
             for call in calls {
                 let Some(ticket) = vector_ticket(packages, &checked, call, combined, unit) else { continue; };
@@ -382,6 +406,38 @@ fn member_pins(
     Ok(members)
 }
 
+// The hosted pass consumes source that already has a full ordinary proof.
+// Match the actual Rust unit and every selected edge before issuing an ABI.
+fn checked_hosted_abi(
+    output: &native::Output,
+    implementation: &str,
+    signature: &str,
+    calls: &BTreeSet<crate::obligations::ResolvedCall>,
+) -> Result<Option<u8>> {
+    let Some((abi, receipt)) = output.ordinary_launchers.subjects.get(implementation).map(|r| (3, r))
+        .or_else(|| output.ordinary_frames.subjects.get(implementation).map(|r| (2, r)))
+    else { return Ok(None); };
+    let subject = &receipt["subject"];
+    let checked_calls = subject["calls"].as_array()
+        .ok_or_else(|| validation("missing hosted bootstrap call proof"))?;
+    let actual_calls = serde_json::to_value(calls)?;
+    let actual_calls = actual_calls.as_array().expect("serialized call set");
+    let actual = format!("{:x}", Sha256::digest(output.source.as_bytes()));
+    let signature_matches = if abi == 3 {
+        signature == llmlang_spg::canonical_ast::ordinary_launcher::SIGNATURE
+    } else { signature == llmlang_spg::canonical_ast::ordinary_run_frame::SIGNATURE };
+    if receipt["status"] != "CHECKED_LINKED_RUST"
+        || subject["implementation_hash"] != implementation
+        || subject["rust_sha256"] != actual
+        || actual_calls.len() != checked_calls.len()
+        || actual_calls.iter().any(|call| !checked_calls.contains(call))
+        || !signature_matches
+    {
+        return Err(validation("hosted bootstrap ABI requires the exact linked ordinary proof"));
+    }
+    Ok(Some(abi))
+}
+
 fn callable_signature<'a>(program: &'a Program, implementation: &str) -> Option<&'a str> {
     let signature = program.tables["functions"].get(implementation)?["function_signature_hash"].as_str()?;
     program.tables["function_signatures"].get(signature)?["function_signature_content"].as_str()
@@ -413,7 +469,6 @@ fn vector_ticket(
     let provider = *matches.next()?;
     if matches.next().is_some() { return None; }
     let row = &provider.tables["functions"][implementation];
-    let mut ticket = [0; 242];
     let (abi, qualified) = if provider.name == "stdlib" && crate::unified_source::is_vector_clone(row) {
         let mut abi = [0; 18];
         abi[..3].copy_from_slice(&[13, 1, 4]);
@@ -438,6 +493,15 @@ fn vector_ticket(
         };
         (abi, qualified)
     };
+    call_ticket(call, abi, qualified)
+}
+
+fn call_ticket(
+    call: &crate::obligations::ResolvedCall,
+    abi: [u8; 18],
+    qualified: Option<(&str, &str)>,
+) -> Option<[u8; 242]> {
+    let mut ticket = [0; 242];
     if let Some((module, name)) = qualified {
         if module.is_empty() || name.is_empty() || module.len() + name.len() > 94 { return None; }
         ticket[146] = module.len() as u8;
@@ -446,7 +510,7 @@ fn vector_ticket(
         let offset = 148 + module.len();
         ticket[offset..offset + name.len()].copy_from_slice(name.as_bytes());
     }
-    ticket[..64].copy_from_slice(implementation.as_bytes());
+    ticket[..64].copy_from_slice(call.callee_impl_hash.as_bytes());
     ticket[64..128].copy_from_slice(call.required_contract_hash.as_bytes());
     ticket[128..146].copy_from_slice(&abi);
     Some(ticket)

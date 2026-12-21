@@ -1069,3 +1069,69 @@ lowering, beginning at `match stdlib::io::stdin()`. The total
 checked reservation and transfer it, or an independently reverified
 fallible contract through the existing caller. No Stage 2 executable was
 available for cross-generation emission or acceptance testing.
+
+### Complete hosted package generation and Stage 2
+
+The v6 compiler uses the ordinary launcher and frame proof receipts to
+admit the hosted argument and File result ABIs. The receipts bind the
+exact named records, compiled Rust unit, and selected provider edges.
+The compiler reads the named bodies itself. Its hosted pass handles
+qualified provider calls, checked result propagation, and nominal I/O
+patterns while preserving the lexical scopes that control the File
+lifetimes. The stock argument wrapper retains byte arguments and uses
+fallible reservation for their vector.
+
+The prefix provider keeps its exact named source and selected vector
+requirements. In the v6 seed build, the caller receives a checked
+result and returns status 2 on reservation denial. After the early
+prefix guard, the reserved length is the checked sum of the 10-byte
+header, the implementation length, the one-byte separator, the contract
+length, and the projected suffix length. Each initialized prefix stays
+within that total. The self-emitted implementation instead uses the
+checked vector copy and append operations from the existing callable
+backend. Both routes return before opening stdout if allocation fails.
+
+The ordinary one-argument package command emitted 630,609 bytes of
+Rust from all 35 selected owned bodies. The SHA-256 was
+`d983f86de0529d71ca678a38572a6eb6c27712b2bdf569fec1052717e4415c98`.
+The File and SQLite catalogs and standalone Stage 1 agreed at O0 and O3.
+The separately emitted launcher, frame transaction, and prefix provider
+were 240,094, 3,326, and 1,206 bytes respectively. The package test also
+compares the batch with the concatenated individual products in the
+exact binding order.
+
+The linker checks the original generated build receipt and the complete
+emitted roster. It compares the hosted body and argument ABI against
+the independently checked ordinary Rust, including File scopes and
+checked provider calls. It rejects missing or duplicate owned items
+and a change to a hosted return status. It removes all seed-owned
+definitions and their re-exports before installing the 35 generated
+definitions. The retained Rust supplies the selected dependencies,
+runtime, and package admission wrapper.
+
+The first linked Stage 2 passed the stock and package acceptance
+controls at each optimization level and regenerated the exact Stage 1
+Rust twice. The File trace checks ordinary and interrupted reads,
+early allocation denial before stdout, read and write errors, and the
+order of descriptor release. The prefix command produced 1,075 bytes.
+Denial at that reservation or resize returned status 2 and empty stdout
+in both generations. The package command also refused the substituted
+provider, source, scope, and archive controls with empty stdout.
+
+Independent MCP authorings started from empty catalogs and reproduced
+VersionHash
+`681da5980d1ccc5c06c24ad37bfe37fb7fce4cdd89893a9d287441ee345a6f8d`,
+main implementation
+`5100ffbbcb96479b1df9d64feb303862024843d00ace57f8879140854bff39ae`,
+BodyHash
+`2f73dc6ed247de51410a533fcd161313dccd1964250dd703b0e4f870df2d11f7`,
+and named record digest
+`c7dbfa019660073259bbb7bf98f5b99da95e783897c51d0b9950d3b583148d55`
+for 234,534 named bytes. Clean Git archives
+`8a2f0219f8ca72ce3df96c8a2ed915068a31dfe2` and
+`9deafc8b887e11175c22071ec035126f7784fc80` had the same functions
+dump SHA-256
+`7e9600e9fbd2b2a7dbd60d4cc4cdb46b95ccdfe2eef3a7705bedcaffc888cb59`.
+Their verification-run dump and index were the only differing files.
+An O0 Stage 2 refused the same semantic version with those two physical
+files substituted. The second cold cycle is tracked separately.

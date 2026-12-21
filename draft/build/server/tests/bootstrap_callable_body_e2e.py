@@ -402,7 +402,7 @@ def requested_scope(scope):
     return "portable" if scope == ["", ""] else "linux-x86_64"
 
 
-def emission_controls(executable, unit, cases, pin, members, directory, observer, level, owner=False):
+def emission_controls(executable, unit, cases, pin, members, directory, observer, level, owner=False, hosted=False):
     scope = {
         "capacity": "portable", "convert_reserved_output": "linux-x86_64",
         "stride": "portable", "signed_read": "portable", "field_end": "portable",
@@ -413,6 +413,8 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
     previous = tuple(scope)
     extended = (*VECTOR_MEMBERS, *OWNER_MEMBERS) if owner else VECTOR_MEMBERS
     scope.update((leaf, "linux-x86_64") for leaf in extended)
+    if hosted:
+        scope.update((leaf, "linux-x86_64") for leaf in ("main", "rewrite_prefix", "run_frame"))
     results = {}
     by_name = {}
     items = []

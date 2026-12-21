@@ -27,6 +27,16 @@ pub(super) enum Action {
     Lower(Vec<Vec<u8>>),
 }
 
+pub(super) fn stock_arguments(args: impl Iterator<Item = OsString>) -> Result<Vec<Vec<u8>>, i32> {
+    use std::os::unix::ffi::OsStringExt;
+    let mut values = Vec::new();
+    for arg in args {
+        values.try_reserve(1).map_err(|_| 2)?;
+        values.push(arg.into_vec());
+    }
+    Ok(values)
+}
+
 pub(super) fn check_arguments(
     args: &mut std::iter::Peekable<impl Iterator<Item = OsString>>,
     version: &str,
