@@ -11,10 +11,10 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
 pub(super) const PROOF_GAP: &str =
-    "the frame validator requires whole-body state and provider verification conditions";
+    "the frame validator requires independent correspondence and named publication evidence";
 
-/// Project an exact ordinary validator row before it reaches the scalar verifier.
-/// The derived obligation inputs still require symbolic state and checked evidence.
+/// Check the exact ordinary validator source before the scalar verifier.
+/// Independent correspondence and named publication still require checked evidence.
 pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
     if row["body_hash"] != ORDINARY_BODY_HASH {
         return Ok(());
@@ -41,6 +41,14 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
         return Err(validation("ordinary validator VIR changed the selected call sites or target"));
     }
     let provider_rows = ordinary_vir_preflight::provider_diagnostics(package, &providers);
+    let provider_bodies = providers.iter().map(|provider| {
+        let row = &package.tables["functions"][&provider.callee_impl_hash];
+        Ok(unified_source::decode_row(package, row)?.body)
+    }).collect::<Result<Vec<_>>>()?;
+    let [capacity, layout, stride, reader] = provider_bodies.as_slice() else {
+        return Err(validation("ordinary validator proof requires the four checked providers"));
+    };
+    let source = vir.check_source([capacity, layout, stride, reader]).map_err(validation)?;
     let identity = hash(&(
         "llmlang-ordinary-frame-verification-ir/v1",
         target,
@@ -53,6 +61,7 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
         provider_rows,
         &vir,
     ))?;
+    let source_identity = hash(&("llmlang-validator-source-vcs/v1", &identity, &source))?;
     let mut counts = BTreeMap::new();
     for kind in vir.obligation_kinds() {
         *counts.entry(kind).or_insert(0) += 1;
@@ -69,6 +78,12 @@ pub(in crate) fn require_checked(package: &Package, row: &Value) -> Result<()> {
             "dispatch": vir["dispatch"],
             "bounded_state": vir["bounded_state"],
             "obligation_sites": counts,
+            "source_verification": {
+                "status": "CHECKED_SOURCE",
+                "digest": source_identity,
+                "deductions": source,
+                "remaining": "independent correspondence from named source through verification obligations and emitted code, and named-record admission",
+            },
         },
     })))
 }

@@ -25,6 +25,13 @@ pub struct SourceTotality {
     scope: &'static str,
 }
 
+impl SourceTotality {
+    /// Instantiate the exact source-return relation checked by this witness.
+    pub fn result(&self, count: i32, length: u64) -> i32 {
+        oracle(count, length)
+    }
+}
+
 /// Use the signed reader's exact guard and result classes. The caller only
 /// tests the sign, so each in-range result represents all possible bytes.
 fn readable(offset: i32, length: u64, reader: &ReaderFact) -> Result<bool> {

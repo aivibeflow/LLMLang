@@ -3841,18 +3841,44 @@ loop, and 14 Boolean exits. This inventory provides inputs for VC
 generation. The initial conversion check and the bounded-state result
 retain their own premise scopes.
 
-The next unresolved obligation is to instantiate the first exact
-capacity call at `/body/statements/3/initializer` in the whole-body
-verification state with arguments `(9_i32, narrowed_length)` and retain
-its 0-or-1 result relation to the original slice length. Generation then
-needs to carry this state through the second
-capacity call and the short-circuit reads, preserve provider-return
-facts across the borrowed layout and reader calls, and prove local
-array transfer and preservation on both backedges before checking all
-Boolean exits. The [ordinary verification route](draft/src/server/frame_validator/ordinary_vir.rs)
-refuses while those conditions remain outstanding. The separate
-named-record storage gate continues to require the full proof and
-publication correspondence.
+The [ordinary source checker](draft/src/library/canonical_ast/verification_ir/frame_validator/source_check.rs)
+uses the same typed VIR on the normal MCP authoring route. It covers
+the 64-bit slice extent with four intervals. The over-I32 interval
+returns before narrowing. On the other three intervals it checks both
+ordered capacity calls against their exact scalar source relation.
+Only lengths from 9 through 1284 continue. The checker threads the
+same shared loan and its narrowed length to the exact borrowed layout
+and signed reader calls. It checks all 256 layout continuations and
+32,896 record positions with the current stride and reader rows. The
+layout witness independently compares 331,788 length and count
+classes against its closed-form result.
+
+The checker evaluates the ordered guards and checks conversions,
+arithmetic, reads and local writes on each possible continuation.
+Both owned arrays start initialized, and each element update preserves
+the element type and length. The record induction widens mutable
+scalar state and checks the actual ordered dispatch over that state.
+Both loops keep a stable bound and advance one unit on continuing
+edges, which decreases their bound-minus-counter rank. The outer
+normal exit reaches the final Boolean. The result establishes source
+safety and normal Boolean return under the established well-formed
+shared U8 slice premise. Widening array contents and merging dispatch
+states leaves the exact acceptance relation outside this result.
+The [ordinary verification route](draft/src/server/frame_validator/ordinary_vir.rs)
+binds its deductions to the exact provider rows and the profile-bound
+whole-body VIR identity. The cold MCP replays agree on source-check digest
+`7cabf409a426ff38e6f80d6f2d984bc607d0cccc29b830266fd18f4d48bacb38`.
+
+The next obligation is to independently validate the named source, VIR
+and generated checks against each other, starting at the original
+shared-loan extent and the first ordered capacity edge at
+`/body/statements/3/initializer`. Then check correspondence to ordinary
+emission with exact provider edges and evaluation order through the
+borrowed calls and both loops.
+Ordinary validator assembly is currently test-only. The ordinary
+authoring route still refuses, and the named-record codec retains the
+separate comparison-only gate for borrowed direct calls and byte
+sequence comparisons. U128 remains open.
 
 The portable re-pinned body `5fea4848…` still returns the whole-body
 verification refusal. The named Linux candidate has ImplHash
@@ -3862,6 +3888,11 @@ BodyHash `8ebbc4d8…`, and the same diagnostic named-record digest
 The [whole-body comparison test](draft/src/server/callable_source.rs)
 replayed seven accepted and eleven rejected frames at O0 and O3 under
 the exact four providers. The current blocked receipt
+`22252239c0ab96a5b63d646ac9e3f165c8520bf67ecd1226def081e87f2295bc`
+rechecks the profile-bound source deductions from exact named text
+and binds them to the unchanged body, assembly and provider rows.
+A re-sealed receipt with a stale source-verification digest fails
+replay. The prior blocked receipt
 `a56743da99f0e94e9379e34618781cd4d728dba50c65262db68768dcc735f4af`
 binds the whole-body VIR digest to the same named record and native
 assembly subject. The earlier blocked receipt
@@ -3869,8 +3900,11 @@ assembly subject. The earlier blocked receipt
 records the legacy converter boundary.
 
 Cold File and SQLite restored the exact 26-row owner `2abdc811…` and
-agreed on all five proposals. The checked portable source and the Linux
-named source both returned the whole-body refusal. The stale signed
+agreed on all five proposals. The checked portable source still
+returns the whole-body refusal. The Linux named proposal includes the
+checked source result and refuses on independent correspondence and
+named publication evidence. The separate record codec still refuses.
+The stale signed
 reader pin, changed ordinal guard and portable submission of the
 Linux candidate also refused. Each attempt preserved the workspace
 revision and raw tables. Subsequent verification and commit selected

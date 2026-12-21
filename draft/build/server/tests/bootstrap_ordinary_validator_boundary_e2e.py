@@ -20,7 +20,7 @@ RECORD = "e538d5f69793d0e283a3dc3625f1fa288fecf4eea3c8d63a54f5886965da511f"
 PROOF_GAP = {
     "status": "REFUSED",
     "code": "ValidationFailed",
-    "message": "the frame validator requires whole-body state and provider verification conditions",
+    "message": "the frame validator requires independent correspondence and named publication evidence",
 }
 
 
@@ -148,6 +148,35 @@ def exercise(client, catalog, receipt, owner):
             assert counts["boolean_outcome"] == 14
             assert all(counts[f"loop_{kind}"] == 2
                        for kind in ("initialization", "preservation", "exit", "decrease"))
+            source_vcs = projection["source_verification"]
+            assert source_vcs["status"] == "CHECKED_SOURCE"
+            assert len(source_vcs["digest"]) == 64 and int(source_vcs["digest"], 16)
+            deductions = source_vcs["deductions"]
+            assert deductions["scope"] == "typed source safety and normal Boolean return"
+            assert deductions["premise"] == "well_formed_shared_u8_slice_with_64_bit_usize_extent"
+            assert deductions["entry_partitions"] == [
+                {"length": [0, 8], "continues": False},
+                {"length": [9, 1284], "continues": True},
+                {"length": [1285, 2**31 - 1], "continues": False},
+                {"length": [2**31, 2**64 - 1], "continues": False},
+            ]
+            record_counts = range(1, 257)
+            assert deductions["layout_continuations"] == len(record_counts)
+            assert deductions["record_entries"] == sum(record_counts)
+            assert deductions["layout"]["oracle_cases"] == 258 * 1286
+            assert deductions["source_calls_replayed"] == [
+                "/body/statements/15/condition/left",
+                "/body/statements/23/body/3/initializer",
+                "/body/statements/23/body/6/initializer",
+                "/body/statements/3/initializer",
+                "/body/statements/4/initializer",
+            ]
+            assert deductions["possible_stores"] == [
+                "/body/statements/23/body/22/statements/10/then_branch/0",
+                "/body/statements/23/body/24/then_branch/0/body/0",
+                "/body/statements/23/body/25",
+            ]
+            assert projection["dispatch"]["final_return"] in deductions["possible_returns"]
             assert boundary["proof"] == PROOF_GAP
             assert boundary["storage"]["status"] == "REFUSED" and "comparison-only" in boundary["storage"]["message"]
             assert result["canonical_record_digest"] == RECORD

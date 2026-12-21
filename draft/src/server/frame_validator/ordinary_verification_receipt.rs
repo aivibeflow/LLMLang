@@ -18,7 +18,7 @@ use llmlang_spg::{
 };
 use serde_json::{json, Value};
 
-const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v7";
+const DOMAIN: &str = "llmlang-ordinary-validator-blocked-verification-receipt/v8";
 
 pub(super) struct CheckedStage(Value);
 
@@ -55,8 +55,8 @@ pub(super) fn check_staged(
         ));
     }
 
-    // The named record fits the candidate codec. Its production proof route
-    // must still recognize the actual body before any solver can verify it.
+    // Replay source verification and bind its result to the named record.
+    // Native correspondence and production admission remain separate checks.
     let projection = match unified_source::reference_ir(&fixture, &row) {
         Ok(_) => {
             return Err(validation(
@@ -81,6 +81,14 @@ pub(super) fn check_staged(
         return Err(validation("ordinary validator whole-body VIR lost its entry, calls, loops or returns"));
     }
     llmlang_spg::check_hash(vir["digest"].as_str().unwrap_or_default()).map_err(validation)?;
+    let source = &vir["source_verification"];
+    if source["status"] != "CHECKED_SOURCE"
+        || source["deductions"]["record_entries"] != 32_896
+        || source["deductions"]["layout_continuations"] != 256
+    {
+        return Err(validation("ordinary validator lost its checked source deductions"));
+    }
+    llmlang_spg::check_hash(source["digest"].as_str().unwrap_or_default()).map_err(validation)?;
     let authoring = frame_validator::require_source_verification(
         OWNER,
         package,
@@ -158,8 +166,9 @@ pub(super) fn check_staged(
         "checked_extent_obligation": extent_query,
         "production_policy": {
             "authoring": authoring.message,
-            "proof_status": "MISSING_WHOLE_BODY_PROOF",
+            "proof_status": "MISSING_CORRESPONDENCE_AND_PUBLICATION_EVIDENCE",
             "verification_ir": vir["digest"],
+            "source_vcs": source["digest"],
             "diagnostic_first_unprojected_path":
                 authoring_subject["vir_prefix"]["first_unprojected_statement"],
             "proof_gap": projection.message,
@@ -238,6 +247,7 @@ pub(super) fn check(
         ("/stage/checked_extent_obligation", "another typed extent obligation"),
         ("/stage/production_policy/proof_status", "VERIFIED"),
         ("/stage/production_policy/verification_ir", "stale VIR digest"),
+        ("/stage/production_policy/source_vcs", "stale source verification digest"),
         (
             "/conditional_source/layout_normal_return_query",
             "stale layout proof",
