@@ -272,3 +272,74 @@ rejection.
 The remaining dependency is the compiler-owned package entry and checked
 lowering for every reachable current row. Seed output and scalar
 projection do not establish a Stage 2 compiler.
+
+## Source-derived Linux row emission
+
+This increment starts from `f60a41564744cb5924f2838e3ff494cfc6cf1749`.
+The ordinary launcher admits a checked source-range operation for the
+selected `row_projector` and `command_multi` rows in mode 11. The
+authored branch checks the entire named frame, its `x86_64/linux` fields,
+the requested implementation, contract and signature, and both dependency
+VersionHashes before allocating output. Other requests retain their
+existing command routes.
+
+The recipe copies ranges from the actual request and inserts the
+specific Rust ABI, type, call and error-veneer syntax. Literal interiors
+are outside the rewrite rules. The canonical launcher body stores the
+recipe and its exact output capacity. Publication checks the selected
+local row and provider graph and independently compares the resulting
+Rust item with the ordinary native lowering. The linked-source checker
+also checks the emitted branch and the original portable continuation.
+The process uses one fallible reservation, checks each push, and acquires
+stdout only after the result is complete. On allocation denial it returns
+2 with empty stdout.
+
+The owned launcher uses a 192 KiB receive window plus one sentinel for
+mode 11. Its named source includes both authenticated input frames, so
+the larger window lets the compiler receive its own current launcher
+row in full. The earlier portable receive limits and the stock 128 KiB
+window remain available for the earlier launcher shapes.
+
+The checked publication is
+`009cf2244395af3297a5aecf86fa101537a755397cc1de5fd19fd7b0d57cdab4`.
+Its selected ordinary main is
+`36a81e92f47dadf2b0d36767e9e7f979a035cb251e6439b0116b0a41aeed0673`.
+
+| Current Linux row | Input frame bytes | Copied named-source bytes | Emitted Rust bytes |
+| --- | ---: | ---: | ---: |
+| `row_projector` `0f6fef16013b…` | 4,919 | 2,519 | 5,597 |
+| `command_multi` `b9b0d41bb808…` | 123,786 | 122,635 | 124,920 |
+
+Use the regenerated helper receipt and allocation denial observer from
+the previous recipes. Build the updated daemon, standalone seed and
+named-source authoring tool from the current checkout.
+
+```sh
+CARGO_TARGET_DIR="$checked_target" CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 \
+  CARGO_PROFILE_DEV_OPT_LEVEL=1 cargo build --locked --offline \
+  --manifest-path draft/build/library/Cargo.toml --example owned_linux_launcher
+CARGO_TARGET_DIR="$checked_target" CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 \
+  CARGO_PROFILE_DEV_OPT_LEVEL=1 cargo build --locked --offline \
+  --features unified-conformance --bin llmlang-stage0 --bin llmlang-server \
+  --manifest-path draft/build/server/Cargo.toml
+python3 -B draft/build/server/tests/bootstrap_owned_linux_row_e2e.py \
+  "$checked_target/debug/llmlang-server" "$checked_target/debug/examples/owned_linux_launcher" \
+  "$run/base/catalog" "$run/compiler/helper-receipt.json" \
+  "$run/reservation_fault.so" "$run/owned-linux" \
+  --stage0 "$checked_target/debug/llmlang-stage0"
+```
+
+The replay derives 35 compiler-owned rows and 49 selected bindings from
+the restored catalogs. The File and SQLite cold builds at O0 and O3
+emitted both Linux items byte-for-byte as independently lowered by the
+native backend. Standalone Stage 0 produced the same Rust unit,
+SHA-256 `ad84e73262eaf949ace941eeb5a21b34a2ee3457765cb1f9e9de71d14b948b83`.
+The O0 and O3 executables linked from that unit emitted both rows as
+well. Each process refused changed request pins, source, scope and
+framing, and returned 2 with empty stdout on injected allocation denial.
+
+The next current launcher frame is 157,367 bytes. Mode 11 receives it
+through EOF and returns 1 with empty output at dispatch. The own-package
+directory operand also returns 1 with empty output. These two checked
+projections leave the package entry and complete compiler-owned lowering
+open, so the replay has no Stage 2 link.

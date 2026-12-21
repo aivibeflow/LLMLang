@@ -2,7 +2,7 @@
 
 use super::{
     bootstrap_launcher::{self, COMMAND_INTERFACES, LINK_BYTES, LINK_WIDTH},
-    ordinary_project_helper, ordinary_run_frame as frame, DirectCall, PackageCall,
+    ordinary_project_helper, ordinary_run_frame as frame, owned_linux_projection::{self, Projection}, DirectCall, PackageCall,
     AST_ENCODING_VERSION, BOOTSTRAP_LENGTH_CONTRACT,
 };
 use crate::{invalid, Result};
@@ -43,9 +43,12 @@ pub fn direct_calls() -> [DirectCall; 8] {
     })
 }
 
-pub fn body(io: &[PackageCall; 4], window: u64) -> Result<Value> {
+pub fn body(io: &[PackageCall; 4], window: u64, projections: &[Projection]) -> Result<Value> {
     frame::Frame { io: io.clone() }.canonical_body()?;
-    Ok(json!({"encoding_version": AST_ENCODING_VERSION, "body": {
+    if window == bootstrap_launcher::OWNED_COMMAND_WINDOW && projections.is_empty() {
+        return Err(invalid("owned command window requires an owned Linux projection"));
+    }
+    let mut body = json!({"encoding_version": AST_ENCODING_VERSION, "body": {
         "kind": KIND, "parameters": ["LaunchArgs"], "result": "ExitStatus",
         "stdio": io.iter().zip(frame::IO_IMPLEMENTATIONS).map(|(call, pin)|
             json!({"kind": "package_call", "reference": call, "implementation": pin})).collect::<Vec<_>>(),
@@ -59,12 +62,38 @@ pub fn body(io: &[PackageCall; 4], window: u64) -> Result<Value> {
             "minimum": super::byte_renderer_source::reserved::MAX_ADDITIONAL + ordinary_project_helper::FIXED_BYTES,
             "dynamic_lengths": ["implementation", "contract"], "result": "consume_on_zero_status"},
         "send": {"before_stdout": "nonempty_projection", "file_sinks": ["stdout", "input"], "write_error": 2}
-    }}))
+    }});
+    let mut interfaces = std::collections::BTreeSet::new();
+    let mut recipes = Vec::with_capacity(projections.len());
+    for projection in projections {
+        if projection.frame.len() as u64 >= window {
+            return Err(invalid("owned Linux row exceeds the selected receive window"));
+        }
+        if !interfaces.insert(projection.interface()?) {
+            return Err(invalid("duplicate owned Linux projection"));
+        }
+        recipes.push(projection.canonical_body()?);
+    }
+    if !recipes.is_empty() {
+        body["body"]["owned_linux_projections"] = Value::Array(recipes);
+    }
+    Ok(body)
+}
+
+pub fn projections(ast: &Value) -> Result<Vec<Projection>> {
+    let Some(value) = ast["body"].get("owned_linux_projections") else {
+        return Ok(Vec::new());
+    };
+    let entries = value.as_array().ok_or_else(|| invalid("invalid owned Linux projection list"))?;
+    entries.iter().map(|entry| {
+        serde_json::from_value(entry["projection"].clone()).map_err(Into::into)
+    }).collect()
 }
 
 pub fn receive_window(ast: &Value) -> Result<u64> {
     match ast["body"]["receive"]["limits"][0].as_u64() {
-        Some(window @ (bootstrap_launcher::COMMAND_WINDOW | bootstrap_launcher::LARGE_COMMAND_WINDOW)) => Ok(window),
+        Some(window @ (bootstrap_launcher::COMMAND_WINDOW | bootstrap_launcher::LARGE_COMMAND_WINDOW |
+            bootstrap_launcher::OWNED_COMMAND_WINDOW)) => Ok(window),
         _ => Err(invalid("noncanonical ordinary launcher receive window")),
     }
 }
@@ -77,14 +106,16 @@ pub fn requirements(ast: &Value) -> Result<[PackageCall; 4]> {
     let io = io
         .try_into()
         .map_err(|_| invalid("ordinary launcher requires four I/O references"))?;
-    if body(&io, receive_window(ast)?)? != *ast {
+    if body(&io, receive_window(ast)?, &projections(ast)?)? != *ast {
         return Err(invalid("noncanonical ordinary launcher"));
     }
     Ok(io)
 }
 
 pub(crate) fn project(source: &str, io: &[PackageCall; 4]) -> Result<(String, Value)> {
-    let authored: Block = syn::parse_str(source).map_err(|error| invalid(error.to_string()))?;
+    let mut authored: Block = syn::parse_str(source).map_err(|error| invalid(error.to_string()))?;
+    let named = authored.to_token_stream().to_string();
     let window = bootstrap_launcher::ordinary_launch_window(&authored)?;
-    Ok((authored.to_token_stream().to_string(), body(io, window)?))
+    let projections = owned_linux_projection::split(&mut authored)?;
+    Ok((named, body(io, window, &projections)?))
 }

@@ -148,6 +148,8 @@ pub const LINK_WIDTH: u64 = 64;
 pub const COMMAND_WINDOW: u64 = 98_305;
 /// A 128 KiB framed row plus one sentinel byte for the full-buffer exit.
 pub const LARGE_COMMAND_WINDOW: u64 = 131_073;
+/// The owned route carries two source frames in its named launcher record.
+pub const OWNED_COMMAND_WINDOW: u64 = 196_609;
 
 /// Match the modern command continuation with owned stack storage and named calls.
 pub fn check_ordinary_bounded_source(parsed: &Block) -> Result<()> {
@@ -159,12 +161,21 @@ pub fn check_ordinary_launch_source(parsed: &Block) -> Result<()> {
 }
 
 pub fn ordinary_launch_window(parsed: &Block) -> Result<u64> {
+    let mut parsed = parsed.clone();
+    let owned = super::owned_linux_projection::split(&mut parsed)?;
     let word = format_ident!("USize");
-    if check_source(parsed, &word, LinkForm::CallerOwned, COMMAND_WINDOW).is_ok() {
+    if check_source(&parsed, &word, LinkForm::CallerOwned, COMMAND_WINDOW).is_ok() {
         return Ok(COMMAND_WINDOW);
     }
-    check_source(parsed, &word, LinkForm::CallerOwned, LARGE_COMMAND_WINDOW)?;
-    Ok(LARGE_COMMAND_WINDOW)
+    let large = check_source(&parsed, &word, LinkForm::CallerOwned, LARGE_COMMAND_WINDOW);
+    if large.is_ok() {
+        return Ok(LARGE_COMMAND_WINDOW);
+    }
+    if owned.is_empty() {
+        return large.map(|()| LARGE_COMMAND_WINDOW);
+    }
+    check_source(&parsed, &word, LinkForm::CallerOwned, OWNED_COMMAND_WINDOW)?;
+    Ok(OWNED_COMMAND_WINDOW)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

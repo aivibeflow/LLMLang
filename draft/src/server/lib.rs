@@ -1938,7 +1938,7 @@ impl Server {
             program, package, &bindings, &output, target,
         )?;
         output.ordinary_launchers = startup_frame::ordinary_launcher::check_program(
-            program, package, &bindings, &output, target,
+            self, program, package, &bindings, &output, target,
         )?;
         if let Some(expected) = expected_native {
             if !program.unified {

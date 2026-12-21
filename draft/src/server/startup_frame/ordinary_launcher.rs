@@ -8,11 +8,11 @@ use crate::{
     linear_certificate::{implies, Inequality},
     native,
     obligations::{ResolvedBinding, ResolvedCall},
-    unified_source, validation, Package, Program, Result,
+    unified_source, validation, Package, Program, Result, Server,
 };
 use llmlang_spg::{
     canonical_ast::{
-        bootstrap_launcher, ordinary_launcher as launch, ordinary_run_frame as frame,
+        bootstrap_launcher, ordinary_launcher as launch, ordinary_run_frame as frame, owned_linux_projection,
         BOOTSTRAP_LENGTH_CONTRACT,
     },
     named_function_text::NamedFunctionText,
@@ -100,6 +100,11 @@ pub(crate) fn selected_calls(
             "ordinary launcher requires its unshadowed collection operations",
         ));
     }
+    if !launch::projections(&row["canonical_body"]).map_err(validation)?.is_empty()
+        && !native::collection_operation_is_intrinsic("allocation::push", &package.manifest.language_version, catalog)
+    {
+        return Err(validation("owned Linux projection requires checked allocation push"));
+    }
     let io = launch::requirements(&row["canonical_body"]).map_err(validation)?;
     let mut calls = ordinary_output::selected_io(package, id, &io, bindings, target)?.to_vec();
     for (index, (name, pin)) in launch::SITES.into_iter().enumerate() {
@@ -167,6 +172,15 @@ struct Lowering {
     symbols: [Ident; 12],
 }
 
+impl Lowering {
+    fn new(calls: &[ResolvedCall; 12]) -> Self {
+        Self {
+            paths: paths().map(|path| path.to_token_stream().to_string()),
+            symbols: calls.each_ref().map(|call| native::source_symbol(&call.callee_impl_hash)),
+        }
+    }
+}
+
 impl VisitMut for Lowering {
     fn visit_path_mut(&mut self, path: &mut Path) {
         for (named, rust) in constants() {
@@ -222,6 +236,8 @@ impl VisitMut for Lowering {
                     call.func = Box::new(parse_quote!(llmlang_allocate_values));
                 } else if name == quote!(allocation::into_values).to_string() {
                     call.func = Box::new(parse_quote!(llmlang_allocation_into_values));
+                } else if name == quote!(allocation::push).to_string() {
+                    call.func = Box::new(parse_quote!(llmlang_allocation_push));
                 }
             }
             _ => {}
@@ -244,13 +260,7 @@ pub(crate) fn lower(
         .named_text
         .ok_or_else(|| validation("missing ordinary launcher source"))?;
     let mut body: Block = syn::parse_str(&named.text).map_err(validation)?;
-    Lowering {
-        paths: paths().map(|path| path.to_token_stream().to_string()),
-        symbols: calls
-            .each_ref()
-            .map(|call| native::source_symbol(&call.callee_impl_hash)),
-    }
-    .visit_block_mut(&mut body);
+    Lowering::new(&calls).visit_block_mut(&mut body);
     let Some(Stmt::Expr(Expr::Match(exit), None)) = body.stmts.last_mut() else {
         return Err(validation("ordinary launcher lost its final write match"));
     };
@@ -351,6 +361,20 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
     if item.block.to_token_stream().to_string() != expected_body.to_token_stream().to_string() {
         return Err(invalid());
     }
+    let mut stock_source = original.clone();
+    let mut stock_rust = body.clone();
+    let projections = owned_linux_projection::split(&mut stock_source).map_err(validation)?;
+    if !projections.is_empty() {
+        let mut expected = original.clone();
+        Lowering::new(calls).visit_block_mut(&mut expected);
+        for _ in &projections {
+            let actual = owned_linux_projection::split_rust(&mut stock_rust).map_err(validation)?;
+            let expected = owned_linux_projection::split_rust(&mut expected).map_err(validation)?;
+            if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+                return Err(validation("owned Linux projection differs from its checked source"));
+            }
+        }
+    }
     let bindings: [(ResolvedCall, Path); 12] = calls
         .clone()
         .into_iter()
@@ -359,7 +383,7 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
         .try_into()
         .map_err(|_| invalid())?;
     let mut restored = ordinary_output::inverse::restore(
-        body,
+        &stock_rust,
         &bindings,
         [1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1],
         Some(TOTAL_PREFIX_REWRITE),
@@ -383,10 +407,49 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
     for arm in &mut exit.arms {
         arm.body = Box::new(ordinary_output::inverse::status_value(&arm.body).ok_or_else(invalid)?);
     }
-    if restored.to_token_stream().to_string() != original.to_token_stream().to_string() {
+    if restored.to_token_stream().to_string() != stock_source.to_token_stream().to_string() {
         return Err(invalid());
     }
     Ok(())
+}
+
+fn check_owned_projection(
+    server: &Server, program: &Program, package: &Package, file: &syn::File,
+    projection: &owned_linux_projection::Projection,
+) -> Result<Value> {
+    let fields = projection.fields().map_err(validation)?;
+    let field = |i: usize| &projection.frame[fields[i].clone()];
+    let implementation = std::str::from_utf8(field(0)).map_err(validation)?;
+    let catalog = Server::native_catalog(program)?;
+    let interface = projection.interface().map_err(validation)?;
+    let binding = catalog.get(interface)
+        .ok_or_else(|| validation("missing selected owned Linux projection binding"))?;
+    let (scope, selected) = binding.select(native::LINUX_X86_64, &program.tables["functions"])?;
+    let row = &program.tables["functions"][selected];
+    let named: NamedFunctionText = serde_json::from_value(row["named_text"].clone())?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    if scope != native::LINUX_X86_64 || selected != implementation
+        || named.text.as_bytes() != field(1)
+        || row["provided_contract_hash"].as_str().map(str::as_bytes) != Some(field(2))
+        || row["function_signature_hash"].as_str().map(str::as_bytes) != Some(field(3))
+        || llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?.as_bytes() != field(7)
+    {
+        return Err(validation("owned Linux projection differs from the selected named row"));
+    }
+    crate::bootstrap_command_lowering::check_links(&server.dependency_packages(program)?, &projection.links)?;
+    let source = projection.rust().map_err(validation)?;
+    let projected: syn::ItemFn = syn::parse_str(std::str::from_utf8(&source).map_err(validation)?)
+        .map_err(validation)?;
+    let ordinary = reserved_output::linked_item(file, &native::source_symbol(implementation))?;
+    if projected.to_token_stream().to_string() != ordinary.to_token_stream().to_string() {
+        return Err(validation("owned Linux projection differs from independent row lowering"));
+    }
+    Ok(json!({
+        "interface": interface, "implementation_hash": implementation, "frame_bytes": projection.frame.len(),
+        "copied_source_bytes": projection.source_bytes().map_err(validation)?,
+        "output_bytes": source.len(), "rust_sha256": format!("{:x}", Sha256::digest(&source)),
+        "target": ["x86_64", "linux"], "allocation_denial": 2,
+    }))
 }
 
 fn check_helper_capacity(helper: &Value) -> Result<Value> {
@@ -423,6 +486,7 @@ fn check_helper_capacity(helper: &Value) -> Result<Value> {
 }
 
 pub(crate) fn check_program(
+    server: &Server,
     program: &Program,
     package: &Package,
     bindings: &native::CallBindings,
@@ -483,13 +547,22 @@ pub(crate) fn check_program(
         crate::frame_validator::ordinary_output::check_error_context(&file)?;
         check_rust(&file, &original, &calls)?;
         let sha = format!("{:x}", Sha256::digest(output.source.as_bytes()));
-        let subject = json!({
+        let mut subject = json!({
             "implementation_hash": id, "body_hash": function.body_hash, "named_record_digest": hash(&named)?,
             "rust_sha256": sha, "calls": calls, "receive": receive, "links": links,
             "frame_receipt": frame["digest"], "helper_receipt": helper["digest"],
             "helper_capacity": check_helper_capacity(helper)?,
             "file_exit_order": {"before_stdout": ["input"], "write_exit": ["stdout", "input"]},
         });
+        let projections = launch::projections(&row["canonical_body"]).map_err(validation)?;
+        if !projections.is_empty() {
+            let mut checked = serde_json::Map::new();
+            for projection in projections {
+                checked.insert(projection.interface().map_err(validation)?.to_owned(),
+                    check_owned_projection(server, program, package, &file, &projection)?);
+            }
+            subject["owned_linux_projections"] = Value::Object(checked);
+        }
         checked.subjects.insert(id.clone(), json!({
             "status": "CHECKED_LINKED_RUST", "digest": hash(&("llmlang-ordinary-launcher/v1", &subject))?,
             "subject": subject,
