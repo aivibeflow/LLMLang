@@ -4,14 +4,21 @@ import json
 import os
 import subprocess
 
-from bootstrap_current_unified_boundary_e2e import probe
+from bootstrap_current_unified_boundary_e2e import archived_function_rows, probe
 from bootstrap_scoped_command_projector_e2e import emitted_item
 from bootstrap_stock_launcher_process_e2e import COMPILER
 from mcp_e2e import DRAFT
 
 
 RUNTIME = (DRAFT / "src/server/native_runtime_std.rs").read_bytes()
-ERROR_ABI = b"#[derive(Debug, PartialEq, Eq)] pub enum LlmlangError { ArithmeticOverflow, DivisionByZero, InvalidInput }\n"
+ERROR_ABI = b"#[derive(Debug, PartialEq, Eq)] pub enum LlmlangError { ArithmeticOverflow, DivisionByZero, InvalidInput, AllocationDenied }\n"
+VECTOR_RUNTIME = (DRAFT / "src/server/bootstrap_vector_runtime.rs").read_bytes()
+VECTOR_MEMBERS = (
+    "authenticated_source", "emit_join", "emit_offset", "emit_read", "emit_validator",
+    "rewrite_launcher", "rewrite_renderer", "row_projector", "command_dispatch",
+    "command_full", "command_leaf", "command_multi", "guard_dispatch", "guard_rewrite",
+    "project_call", "validator",
+)
 INTERNAL = "--internal-bootstrap-callable-v1"
 
 
@@ -198,6 +205,142 @@ fn main() {{
         ), denied
 
 
+def compile_vectors(directory, emitted, native, members, level, bundle):
+    """Use the checked emitted symbols for all owned edges in this closed graph."""
+    names = {
+        leaf: f"llmlang_source_{members[f'{COMPILER}.{leaf}']['implementation']}"
+        for leaf in emitted
+    }
+    # Keep independent native references and their dependencies under separate
+    # symbols. Emitted definitions below use only the emitted owned graph.
+    wrapper = b"fn main () { use std :: os :: unix :: ffi :: OsStringExt"
+    assert native.count(wrapper) == 1
+    reference = native.replace(wrapper, wrapper.replace(b"fn main", b"fn reference_main"), 1)
+    error_context = b"pub enum LlmlangError { ArithmeticOverflow , DivisionByZero , InvalidInput }"
+    assert reference.count(error_context) == 1
+    reference = reference.replace(error_context, error_context[:-2] + b" , AllocationDenied }")
+    for leaf, member in sorted(members.items()):
+        leaf = leaf.removeprefix(f"{COMPILER}.")
+        symbol = f"llmlang_source_{member['implementation']}"
+        reference = reference.replace(symbol.encode(), f"reference_{leaf}".encode())
+    owned = b"\n".join(value for value in emitted.values())
+    archived = archived_function_rows(bundle / COMPILER)
+
+    def named_literal(leaf):
+        row = members[f"{COMPILER}.{leaf}"]
+        source = archived[row["implementation"]][-1].encode()
+        return 'b"' + ''.join(f'\\x{byte:02x}' for byte in source) + '"'
+
+    stride = members[f"{COMPILER}.stride"]
+    read = members[f"{COMPILER}.signed_read"]
+    links = (stride["implementation"] + stride["contract"] + read["implementation"] + read["contract"]).encode()
+    compare = rf"""
+use std::alloc::{{GlobalAlloc, Layout, System}};
+use std::sync::atomic::{{AtomicUsize, Ordering}};
+static DENY: AtomicUsize = AtomicUsize::new(0);
+static REFUSED: AtomicUsize = AtomicUsize::new(0);
+struct FaultAllocator;
+impl FaultAllocator {{
+    fn deny(size: usize) -> bool {{
+        if DENY.compare_exchange(size, 0, Ordering::Relaxed, Ordering::Relaxed).is_ok() {{
+            REFUSED.fetch_add(1, Ordering::Relaxed);
+            true
+        }} else {{ false }}
+    }}
+}}
+unsafe impl GlobalAlloc for FaultAllocator {{
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {{
+        if Self::deny(layout.size()) {{ core::ptr::null_mut() }}
+        else {{ unsafe {{ System.alloc(layout) }} }}
+    }}
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {{
+        unsafe {{ System.dealloc(ptr, layout) }}
+    }}
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, size: usize) -> *mut u8 {{
+        if Self::deny(size) {{ core::ptr::null_mut() }}
+        else {{ unsafe {{ System.realloc(ptr, layout, size) }} }}
+    }}
+}}
+#[global_allocator]
+static ALLOCATOR: FaultAllocator = FaultAllocator;
+
+fn main() {{
+    let hint = b"(input: ByteSlice, links: ByteSlice) -> ByteVec";
+    let prefix = b"fn lower_authenticated_source(input: &[u8], links: &[u8]) -> Vec<u8> ";
+    match std::env::args().nth(1).as_deref() {{
+        Some("deny-copy") => {{
+            DENY.store(prefix.len(), Ordering::Relaxed);
+            let failed = {names['authenticated_source']}(b"", hint);
+            assert!(matches!(failed, Err(LlmlangError::AllocationDenied)));
+            assert_eq!(REFUSED.load(Ordering::Relaxed), 1);
+            return;
+        }}
+        Some("deny-append") => {{
+            DENY.store(prefix.len() + 257, Ordering::Relaxed);
+            let failed = {names['authenticated_source']}(&[b'x'; 257], hint);
+            assert!(matches!(failed, Err(LlmlangError::AllocationDenied)));
+            assert_eq!(REFUSED.load(Ordering::Relaxed), 1);
+            return;
+        }}
+        _ => (),
+    }}
+    for (source, wanted) in [
+        (&b""[..], &b""[..]),
+        (&b"{{ slice::len(input) }}"[..], &b"{{ <[_]>::len(input) }}"[..]),
+        (&br#"{{ "slice::len(" }}"#[..], &br#"{{ "slice::len(" }}"#[..]),
+    ] {{
+        let mut expected = prefix.to_vec();
+        expected.extend_from_slice(wanted);
+        assert_eq!(reference_authenticated_source(source, hint), Ok(expected.clone()));
+        assert_eq!({names['authenticated_source']}(source, hint), Ok(expected));
+    }}
+    let pin = [b'0'; 64];
+    for sample in [&b""[..], &b"x"[..], &b"{{ return input[0] as I32; }}"[..]] {{
+        assert_eq!({names['emit_read']}(sample), reference_emit_read(sample));
+        assert_eq!({names['emit_offset']}(sample), reference_emit_offset(sample));
+        assert_eq!({names['emit_join']}(sample, &pin), reference_emit_join(sample, &pin));
+        assert_eq!({names['emit_validator']}(sample, &pin), reference_emit_validator(sample, &pin));
+        assert_eq!({names['rewrite_launcher']}(sample), reference_rewrite_launcher(sample));
+        assert_eq!({names['rewrite_renderer']}(sample), reference_rewrite_renderer(sample));
+        assert_eq!({names['row_projector']}(sample, &pin, &pin, &pin, 4, &pin),
+                   reference_row_projector(sample, &pin, &pin, &pin, 4, &pin));
+        assert_eq!({names['project_call']}(sample), reference_project_call(sample));
+        assert_eq!({names['validator']}(sample, 255), reference_validator(sample, 255));
+        assert_eq!({names['command_dispatch']}(sample, &pin, &pin, &pin, &pin, false),
+                   reference_command_dispatch(sample, &pin, &pin, &pin, &pin, false));
+        assert_eq!({names['command_full']}(sample, &pin, &pin, &pin, &pin),
+                   reference_command_full(sample, &pin, &pin, &pin, &pin));
+        assert_eq!({names['command_leaf']}(sample), reference_command_leaf(sample));
+        assert_eq!({names['command_multi']}(sample, b"", &pin, &pin, &pin, false),
+                   reference_command_multi(sample, b"", &pin, &pin, &pin, false));
+        assert_eq!({names['guard_dispatch']}(sample, &pin, &pin, &pin, &pin),
+                   reference_guard_dispatch(sample, &pin, &pin, &pin, &pin));
+        assert_eq!({names['guard_rewrite']}(sample, b"", &pin, &pin, &pin),
+                   reference_guard_rewrite(sample, b"", &pin, &pin, &pin));
+    }}
+    let named_reader = {named_literal('signed_read')};
+    let named_stride = {named_literal('stride')};
+    let named_layout = {named_literal('layout')};
+    let links = b"{links.decode()}";
+    for (product, reference, prefix) in [
+        ({names['emit_read']}(named_reader), reference_emit_read(named_reader), &b"LSR"[..]),
+        ({names['emit_offset']}(named_stride), reference_emit_offset(named_stride), &b"LSX"[..]),
+        ({names['emit_join']}(named_layout, links), reference_emit_join(named_layout, links), &b"pub fn scalar"[..]),
+    ] {{
+        assert_eq!(product, reference);
+        assert!(product.unwrap().starts_with(prefix));
+    }}
+}}
+""".encode()
+    compiler = build(directory, "vector-consumer",
+                     reference + b"\n" + VECTOR_RUNTIME + b"\n" + owned + b"\n" + compare, level)
+    result = subprocess.run([compiler], capture_output=True, timeout=15)
+    assert (result.returncode, result.stdout, result.stderr) == (0, b"", b""), result
+    for label in ("deny-copy", "deny-append"):
+        denied = subprocess.run([compiler, label], capture_output=True, timeout=15)
+        assert (denied.returncode, denied.stdout, denied.stderr) == (0, b"", b""), denied
+
+
 def requested_scope(scope):
     assert scope in (["", ""], ["x86_64", "linux"])
     return "portable" if scope == ["", ""] else "linux-x86_64"
@@ -211,7 +354,10 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
         "quoted_pin": "portable", "binary": "portable", "read_decimal": "portable",
         "reserve_output": "linux-x86_64", "operand_guard": "portable", "call_operands": "portable",
     }
+    previous = tuple(scope)
+    scope.update((leaf, "linux-x86_64") for leaf in VECTOR_MEMBERS)
     results = {}
+    by_name = {}
     items = []
     symbols = []
     bundle = cases["exact"][0]
@@ -224,10 +370,14 @@ def emission_controls(executable, unit, cases, pin, members, directory, observer
         symbol = f"llmlang_source_{member['implementation']}"
         assert emitted.returncode == 0 and not emitted.stderr and emitted.stdout.startswith(f"pub fn {symbol}(".encode())
         assert b"core::result::Result<" in emitted.stdout
-        symbols.append(symbol)
-        items.append(emitted.stdout)
+        by_name[leaf] = emitted.stdout
+        if leaf in previous:
+            symbols.append(symbol)
+            items.append(emitted.stdout)
 
     compile_and_run(directory, items, unit, symbols, level, observer)
+    closed = {leaf: by_name[leaf] for leaf in (*previous, *VECTOR_MEMBERS)}
+    compile_vectors(directory, closed, unit, members, level, bundle)
     name = f"{COMPILER}.capacity"
     implementation = members[name]["implementation"]
     normal = ["--emit-package-callable", bundle, pin, name, implementation, "portable"]
@@ -280,7 +430,6 @@ fn main() {
         "overflowing-literal": (signature, "{ return 2147483648_i32; }", 1),
         "negative-overflowing-literal": (signature, "{ return -2147483649_i32; }", 1),
         "unknown-binding": (signature, "{return other;}", 1),
-        "shadowed-binding": (signature, "{let b = [0_u8; 2]; return a;}", 1),
         "wrong-index-type": ("(data: ByteSlice, i: I32) -> U8", "{data[i]}", 1),
         "wrong-index-base": ("(data: USize, i: USize) -> U8", "{data[i]}", 1),
         "wrong-short-circuit-type": (signature, "{if a || b {return a;} return b;}", 1),
@@ -296,7 +445,7 @@ fn main() {
     }
     records = {}
     for label, (prototype, body, expected) in cases.items():
-        records[label], result = probe(harness, [INTERNAL, pin, prototype, body, ""], directory, label)
+        records[label], result = probe(harness, [INTERNAL, pin, prototype, body, b"\x01"], directory, label)
         assert result.returncode == expected and not result.stderr, label
         if expected:
             assert not result.stdout, label
@@ -313,6 +462,8 @@ fn main() {{
             assert subprocess.run([binary], capture_output=True, timeout=10, check=True).stdout == b""
     runtime_cases = {
         "minimum-signed-literal": (signature, "{-2147483648_i32}", "(0, 0)", "Ok(i32::MIN)"),
+        "typed-shadowing": (signature, "{let b = [2_u8; 2]; return a + (b[0] as I32);}",
+                            "(5, 99)", "Ok(7)"),
         "checked-addition": (signature, "{a + b}", "(i32::MAX, 1)", "Err(LlmlangError::ArithmeticOverflow)"),
         "checked-subtraction": (signature, "{a - b}", "(i32::MIN, 1)", "Err(LlmlangError::ArithmeticOverflow)"),
         "checked-multiplication": (signature, "{a * b}", "(i32::MAX, 2)", "Err(LlmlangError::ArithmeticOverflow)"),
@@ -327,7 +478,7 @@ fn main() {{
                                 "{n > 0 || data[n] as USize == 0}", "(&[], 1)", "Ok(true)"),
     }
     for label, (prototype, body, args, outcome) in runtime_cases.items():
-        records[label], result = probe(harness, [INTERNAL, pin, prototype, body, ""], directory, label)
+        records[label], result = probe(harness, [INTERNAL, pin, prototype, body, b"\x01"], directory, label)
         assert result.returncode == 0 and not result.stderr and result.stdout, label
         consumer = ERROR_ABI + result.stdout + (
             f"fn main() {{ assert_eq!(llmlang_source_{pin}{args}, {outcome}); }}".encode()
@@ -335,7 +486,7 @@ fn main() {{
         binary = build(directory, f"{label}-consumer", consumer, 0)
         assert subprocess.run([binary], capture_output=True, timeout=10, check=True).stdout == b""
     direct = f'{{ return call("{pin}", "{pin}", a); }}'
-    ticket = pin.encode() * 2 + bytes([1, 1, 1]) + b" " * 15
+    ticket = b"\x01" + pin.encode() * 2 + bytes([1, 1, 1]) + b" " * (15 + 96)
     call_inputs = [
         ("exact-call", direct, ticket, 0),
         ("wrong-call-contract", direct.replace(f', "{pin}"', f', "{"b" * 64}"'), ticket, 1),
@@ -348,8 +499,8 @@ fn main() {{
         records[label], result = probe(harness, [INTERNAL, "c" * 64, signature, body, pins],
                                        directory, label)
         assert (result.returncode, bool(result.stdout), result.stderr) == (expected, not expected, b""), label
-    first = [pin, signature, "{ return a; }", ""]
-    second = ["b" * 64, signature, "{ return b; }", ""]
+    first = [pin, signature, "{ return a; }", b"\x01"]
+    second = ["b" * 64, signature, "{ return b; }", b"\x01"]
     records["complete-batch"], result = probe(harness, [INTERNAL, *first, *second], directory, "complete-batch")
     assert result.returncode == 0 and result.stdout.count(b"pub fn llmlang_source_") == 2
     second[2] = "{ return 2147483648_i32; }"

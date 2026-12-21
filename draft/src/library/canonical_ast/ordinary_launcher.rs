@@ -47,7 +47,7 @@ pub fn body(
     io: &[PackageCall; 4], window: u64, projections: &[Projection], profile: Option<&Profile>, callable: Option<&str>,
 ) -> Result<Value> {
     frame::Frame { io: io.clone() }.canonical_body()?;
-    if (window == bootstrap_launcher::FLOW_COMMAND_WINDOW) != (callable == Some(bootstrap_callable::FLOW_VERSION)) {
+    if (window == bootstrap_launcher::FLOW_COMMAND_WINDOW) != matches!(callable, Some(bootstrap_callable::FLOW_VERSION | bootstrap_callable::VECTOR_VERSION)) {
         return Err(invalid("flow launcher must use its checked receive window"));
     }
     if window == bootstrap_launcher::OWNED_COMMAND_WINDOW && projections.is_empty() && profile.is_none() {
@@ -106,6 +106,7 @@ pub fn callable_version(ast: &Value) -> Result<Option<&str>> {
         Some(version) if *version == bootstrap_callable::VERSION => Ok(Some(bootstrap_callable::VERSION)),
         Some(version) if *version == bootstrap_callable::TYPED_VERSION => Ok(Some(bootstrap_callable::TYPED_VERSION)),
         Some(version) if *version == bootstrap_callable::FLOW_VERSION => Ok(Some(bootstrap_callable::FLOW_VERSION)),
+        Some(version) if *version == bootstrap_callable::VECTOR_VERSION => Ok(Some(bootstrap_callable::VECTOR_VERSION)),
         Some(_) => Err(invalid("unsupported bootstrap callable lowering profile")),
         None => Ok(None),
     }

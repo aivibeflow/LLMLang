@@ -88,8 +88,8 @@ impl<'a> CallablePrototype<'a> {
 // Ticket ABI: result tag, arity, and the 16 parameter slots in source order.
 // Tags are shared with the checked LLMLang grammar. No body tokens or Rust
 // text are carried in this projection.
-pub(super) fn flow_abi(signature: &str) -> Option<[u8; 18]> {
-    fn tag(kind: Type) -> Option<u8> {
+pub(super) fn flow_abi(signature: &str, vector: bool) -> Option<[u8; 18]> {
+    fn tag(kind: Type, vector: bool) -> Option<u8> {
         Some(match kind {
             Type::I32 => 1,
             Type::USize => 2,
@@ -100,15 +100,16 @@ pub(super) fn flow_abi(signature: &str) -> Option<[u8; 18]> {
             Type::MutableBytes => 8,
             Type::OwnedAllocation => 9,
             Type::AllocationResult => 11,
+            Type::OwnedBytes if vector => 12,
             _ => return None,
         })
     }
     let signature = CallablePrototype::read_profile(signature, true)?;
     let mut abi = [0; 18];
-    abi[0] = tag(signature.result)?;
+    abi[0] = tag(signature.result, vector)?;
     for (index, (_, kind)) in signature.parameters.into_iter().flatten().enumerate() {
         abi[1] += 1;
-        abi[index + 2] = tag(kind)?;
+        abi[index + 2] = tag(kind, vector)?;
     }
     Some(abi)
 }

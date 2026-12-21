@@ -892,3 +892,91 @@ The `layout` oracle evaluates the frame length rule independently;
 the `scan` oracle checks the ASCII word classes and high bytes.
 The probe used the exact emitted callable items from the cold package
 builds.
+
+## Checked vector bodies and the remaining launcher boundary
+
+The v4 callable profile adds value-producing conditional chains,
+shared and exclusive slice ranges, checked scalar arithmetic,
+tuple bindings and patterns, nested match arms and guards, and
+iteration over typed shared arrays. It retains the exact v3 named
+statement for reopening the previous archive. The receive window
+remains 262,145 bytes with its full-buffer sentinel. The 262,144-byte
+callable body limit, 4,096 tokens plus sentinels, and 16,384 fragments
+are separate bounds. Whole-package admission still caps the
+authenticated handoff at 1 MiB. The launcher stages at most 262,144
+product bytes per member and requests batch storage through one
+fallible reservation of at most 16 MiB. It opens stdout only after all
+members finish.
+
+The qualified-call tickets use the actual checked provider selection.
+The extended ticket adds the qualified name to the exact implementation,
+required contract, arity and argument/result type tags. The subject flag
+comes from the checked native signature. A provider with the total
+vector ABI stays outside this route. The two versioned stdlib vector
+operations qualify through the selected provider's existing checked
+clone or extend body classifier. The emitted Rust uses shared runtime
+copy and append veneers that call `try_reserve_exact` before extending.
+The emitted caller receives `AllocationDenied` through its checked
+error channel and returns no partial vector.
+
+The following matrix starts from the 35 members in the exact v3
+receipt at `06cdf49b`. The v4 authoring changes the named launcher
+identity. The package receipt records each selected implementation
+and the observed callable status.
+
+| Member group | Members | v4 boundary |
+| --- | --- | --- |
+| Existing scalar, borrowed and owner operations | `binary`, `call_operands`, `capacity`, `convert_reserved_output`, `field_end`, `layout`, `operand_guard`, `operator`, `quoted_pin`, `read_decimal`, `reserve_output`, `scan`, `signed_read`, `stride` | Closed callable graph |
+| Checked vector and validator operations | `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_renderer`, `row_projector`, `validator` | Closed callable graph |
+| Stock launcher | `main` | `LaunchArgs`/`ExitStatus` and the rooted File/command protocol |
+| File transaction | `run_frame` | Selected stdin/read/stdout/write ABI, nested results and explicit File ownership |
+| Allocation transfer and reborrow | `project_helper` | Mutable allocation prototype and checked ownership of reserved/rendered results |
+| Reserved renderer | `render_reserved` | Checked queries and exclusive borrow on an allocation owner, followed by exact no-growth append binding |
+| Total vector provider | `rewrite_prefix` | The existing public Rust ABI returns `Vec<u8>` directly. Its exact caller still needs a checked reservation and affine transfer, or an explicit-error reauthoring with reverified callers |
+
+The normal package invocation passes the complete checked archive
+selection and named bytes to the launcher. A closed callable consumer
+can link all admitted members with the runtime veneers. A Stage 2
+executable still needs the five declined bodies, the exact dependency
+linkage, and verification of the generated launch and error ABI.
+
+Two independent authorings from empty catalogs reproduced v4
+publication `7e071efc75ea96a7078bb9f4e6f52d9c7b96ff3a4383253580d18df39451a528`
+and main implementation
+`99ad4596e56729bfdf9103d6a01ad6fc2f6c73800bff8134fd91ddf4c0629c52`.
+They agreed on 221,881 bytes of named main text, BodyHash
+`dce38c261e6852ed798c3a6b68f43d6408c63e1842504c1544ca97a68974da55`,
+and the named record digest
+`3663d1120c94abbfe8c2adeae8f00ae70768b7dad3bbbbd1ab843c6d23f22525`.
+Their clean Git archives were
+`9a1321dc278e20ab30f96235629f451b25b27984` and
+`c6db20bdc5753941bed807b22bccb77111bacb39`. The function dump SHA-256
+was `59bfa9c0f9cfaf0ce3ea5dc320b8b75d1f7da57a607beb83c0751635abcbabc4`
+in both. The two archives had different verification-run dumps and
+indices. Each O0 store accepted the first exact bundle and rejected
+a bundle that substituted those two files from the second authoring,
+even with the same requested VersionHash.
+
+The cold replay uses the first physical archive for both stores and
+the standalone seed. It compares the unchanged scoped row and large
+command controls on the stock launcher. The closed callable consumer
+links all 30 emitted definitions and keeps the native reference graph
+under separate symbols. It compares valid emitters on the archived
+named reader, stride and layout bodies, checks dispatch and malformed
+inputs, and injects failures in both the vector copy and the later
+reallocation. Both failures reach the checked caller as
+`AllocationDenied`, with no returned vector. Package transport and
+assembly denial controls require empty stdout.
+
+The ordinary mode-five continuation currently calls the total
+`rewrite_prefix` on the completed projection and the two
+`LaunchArgs` slices. Its successful prefix branch needs the checked
+sum of 11 bytes, both argument lengths, and the projected suffix
+length. The existing caller does not reserve and transfer that
+capacity. Treating this call as an ordinary checked vector call would
+change its verified ABI. The renderer already has a distinct
+caller-owned capacity contract, which still needs its ownership
+operations and selected append binding in the emitter. The launcher
+ABI and File transaction remain separate from the closed callable
+graph. The normal package command returned status 1 with empty
+stdout and no Stage 2 was linked.

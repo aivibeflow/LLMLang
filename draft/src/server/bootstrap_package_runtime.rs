@@ -36,6 +36,7 @@ pub(super) fn check_arguments(
     signature_dump: &str,
     callable_route: Option<&[u8]>,
     flow: bool,
+    vector: bool,
 ) -> Option<Action> {
     let single_argument = args.size_hint() == (1, Some(1));
     let selector = args.peek()?.as_bytes();
@@ -102,7 +103,7 @@ pub(super) fn check_arguments(
             flow,
             |prototype, named| {
                 if let Some(route) = callable_route.filter(|_| emit) {
-                    callable_arguments(route, pin, prototype, named, flow).map(Action::Lower)
+                    callable_arguments(route, pin, prototype, named, flow, vector).map(Action::Lower)
                 } else {
                     Ok(Action::Exit(0))
                 }
@@ -163,9 +164,11 @@ fn callable_arguments(
     prototype: &[u8],
     named: &[u8],
     flow: bool,
+    vector: bool,
 ) -> Result<Vec<Vec<u8>>, i32> {
-    let limit = if flow { 8192 } else { 512 };
-    if prototype.len() > 512 || named.len() > limit || pin.authority.len() > 146 * 64 {
+    let (limit, authority_limit) = if vector { (262144, 1 + 242 * 64) }
+        else if flow { (8192, 146 * 64) } else { (512, 146 * 64) };
+    if prototype.len() > 512 || named.len() > limit || pin.authority.len() > authority_limit {
         return Err(1);
     }
     let fields = [route, pin.identity[0].as_bytes(), prototype, named, pin.authority];

@@ -137,7 +137,7 @@ pub(super) fn attach(
         },
     )]);
     let temporary = tempfile::tempdir_in(server.root.join("artifacts"))?;
-    for (name, package) in packages {
+    for (&name, &package) in &packages {
         let directory = temporary.path().join(name);
         llmlang_spg::save(
             &directory,
@@ -168,7 +168,10 @@ pub(super) fn attach(
         })
         .collect::<Vec<_>>()
         .join(",\n");
-    let member_pins = member_pins(program, output, &temporary.path().join(&program.name))?;
+    use llmlang_spg::canonical_ast::bootstrap_callable::{FLOW_VERSION, TYPED_VERSION, VECTOR_VERSION, VERSION};
+    let callable_version = output.ordinary_launchers.subjects[entry]["subject"]["bootstrap_callable"]["version"].as_str();
+    let vector = callable_version == Some(VECTOR_VERSION);
+    let member_pins = member_pins(program, output, &temporary.path().join(&program.name), &packages, vector)?;
     let members = member_pins
         .iter()
         .map(|member| member.0.to_string())
@@ -176,13 +179,8 @@ pub(super) fn attach(
         .join(",\n");
     let function_dump = format!("{}/functions.dump", program.name);
     let signature_dump = format!("{}/function_signatures.dump", program.name);
-    use llmlang_spg::canonical_ast::bootstrap_callable::{FLOW_VERSION, TYPED_VERSION, VERSION};
-    let callable = matches!(
-        output.ordinary_launchers.subjects[entry]["subject"]["bootstrap_callable"]["version"].as_str(),
-        Some(VERSION | TYPED_VERSION | FLOW_VERSION)
-    );
-    let flow = output.ordinary_launchers.subjects[entry]["subject"]["bootstrap_callable"]["version"]
-        == FLOW_VERSION;
+    let callable = matches!(callable_version, Some(VERSION | TYPED_VERSION | FLOW_VERSION | VECTOR_VERSION));
+    let flow = matches!(callable_version, Some(FLOW_VERSION | VECTOR_VERSION));
     let old = super::startup_frame::ordinary_launcher::native_main(callable)
         .into_token_stream()
         .to_string();
@@ -200,7 +198,7 @@ pub(super) fn attach(
             use std::os::unix::ffi::OsStringExt;
             let mut args = std::env::args_os().skip(1).peekable();
             let outcome = bootstrap_package::check_arguments(&mut args, #version, BOOTSTRAP_ARCHIVE_PINS,
-                BOOTSTRAP_MEMBER_PINS, #function_dump, #signature_dump, #route, #flow);
+                BOOTSTRAP_MEMBER_PINS, #function_dump, #signature_dump, #route, #flow, #vector);
             let status = match outcome {
                 Some(bootstrap_package::Action::Exit(status)) => status,
                 Some(bootstrap_package::Action::Lower(admitted)) => llmlang_main(admitted),
@@ -315,6 +313,8 @@ fn member_pins(
     program: &Program,
     output: &native::Output,
     directory: &Path,
+    packages: &BTreeMap<&str, &Program>,
+    vector: bool,
 ) -> Result<Vec<(proc_macro2::TokenStream, String, Value)>> {
     use llmlang_spg::semantic_identity::SemanticFunction;
 
@@ -322,6 +322,7 @@ fn member_pins(
     let signatures = &program.tables["function_signatures"];
     let function_pins = record_pins(directory, "functions", functions)?;
     let signature_pins = record_pins(directory, "function_signatures", signatures)?;
+    let checked = if vector { checked_native_symbols(&output.source)? } else { BTreeSet::new() };
     let mut members = Vec::new();
     for (name, binding) in Server::native_catalog(program)? {
         let (scope, implementation) = binding.select(native::LINUX_X86_64, functions)?;
@@ -342,19 +343,24 @@ fn member_pins(
             .calls
             .get(implementation)
             .ok_or_else(|| validation("missing checked bootstrap callable provider selection"))?;
-        // Flow tickets are restricted to exact, local, direct calls with
-        // checked scalar/borrowed ABI. Interface calls need a separate ticket
-        // carrying their selected binding and provider publication.
-        let mut authority = Vec::new();
-        for call in calls.iter().filter(|call| call.binding.is_none()) {
-            let Some(target) = functions.get(&call.callee_impl_hash) else { continue; };
-            let Some(signature) = target["function_signature_hash"].as_str() else { continue; };
-            let Some(text) = signatures[signature]["function_signature_content"].as_str() else { continue; };
-            let Some(abi) = callable_abi::flow_abi(text) else { continue; };
-            authority.extend(call.callee_impl_hash.as_bytes());
-            authority.extend(call.required_contract_hash.as_bytes());
-            authority.extend(abi);
-        }
+        let authority = if vector {
+            let mut bytes = vec![u8::from(checked.contains(&native::source_symbol(implementation).to_string()))];
+            for call in calls {
+                let Some(ticket) = vector_ticket(packages, &checked, call) else { continue; };
+                bytes.extend(ticket);
+            }
+            bytes
+        } else {
+            let mut bytes = Vec::new();
+            for call in calls.iter().filter(|call| call.binding.is_none()) {
+                let Some(text) = callable_signature(program, &call.callee_impl_hash) else { continue; };
+                let Some(abi) = callable_abi::flow_abi(text, false) else { continue; };
+                bytes.extend(call.callee_impl_hash.as_bytes());
+                bytes.extend(call.required_contract_hash.as_bytes());
+                bytes.extend(abi);
+            }
+            bytes
+        };
         let authority = syn::LitByteStr::new(&authority, proc_macro2::Span::call_site());
         let named_digest: [u8; 32] = Sha256::digest(named.text.as_bytes()).into();
         let function = &function_pins[implementation];
@@ -370,6 +376,65 @@ fn member_pins(
         })));
     }
     Ok(members)
+}
+
+fn callable_signature<'a>(program: &'a Program, implementation: &str) -> Option<&'a str> {
+    let signature = program.tables["functions"].get(implementation)?["function_signature_hash"].as_str()?;
+    program.tables["function_signatures"].get(signature)?["function_signature_content"].as_str()
+}
+
+// The checked native wrapper output is already independently verified. Read
+// only the callable ABI, never a body or a host emitter's translated tokens.
+fn checked_native_symbols(source: &str) -> Result<BTreeSet<String>> {
+    let file = syn::parse_file(source).map_err(validation)?;
+    Ok(file.items.into_iter().filter_map(|item| {
+        let syn::Item::Fn(function) = item else { return None; };
+        let syn::ReturnType::Type(_, ty) = function.sig.output else { return None; };
+        let syn::Type::Path(path) = ty.as_ref() else { return None; };
+        let last = path.path.segments.last()?;
+        let syn::PathArguments::AngleBracketed(arguments) = &last.arguments else { return None; };
+        let syn::GenericArgument::Type(syn::Type::Path(error)) = arguments.args.last()? else { return None; };
+        (last.ident == "Result" && error.path.is_ident("LlmlangError")).then(|| function.sig.ident.to_string())
+    }).collect())
+}
+
+fn vector_ticket(
+    packages: &BTreeMap<&str, &Program>,
+    checked: &BTreeSet<String>,
+    call: &crate::obligations::ResolvedCall,
+) -> Option<[u8; 242]> {
+    let implementation = &call.callee_impl_hash;
+    let mut matches = packages.values().filter(|p| p.tables["functions"].contains_key(implementation));
+    let provider = *matches.next()?;
+    if matches.next().is_some() { return None; }
+    let row = &provider.tables["functions"][implementation];
+    let mut ticket = [0; 242];
+    let (abi, qualified) = if provider.name == "stdlib" && crate::unified_source::is_vector_clone(row) {
+        let mut abi = [0; 18];
+        abi[..3].copy_from_slice(&[13, 1, 4]);
+        (abi, Some(("stdlib", "to_vec")))
+    } else if provider.name == "stdlib" && crate::unified_source::is_vector_extend(row) {
+        let mut abi = [0; 18];
+        abi[..4].copy_from_slice(&[14, 2, 15, 4]);
+        (abi, Some(("stdlib", "extend_from_slice")))
+    } else {
+        if !checked.contains(&native::source_symbol(implementation).to_string()) { return None; }
+        let abi = callable_abi::flow_abi(callable_signature(provider, implementation)?, true)?;
+        let qualified = call.binding.as_ref().map(|binding| binding.interface.name.rsplit_once('.')).flatten();
+        (abi, qualified)
+    };
+    if let Some((module, name)) = qualified {
+        if module.is_empty() || name.is_empty() || module.len() + name.len() > 94 { return None; }
+        ticket[146] = module.len() as u8;
+        ticket[147] = name.len() as u8;
+        ticket[148..148 + module.len()].copy_from_slice(module.as_bytes());
+        let offset = 148 + module.len();
+        ticket[offset..offset + name.len()].copy_from_slice(name.as_bytes());
+    }
+    ticket[..64].copy_from_slice(implementation.as_bytes());
+    ticket[64..128].copy_from_slice(call.required_contract_hash.as_bytes());
+    ticket[128..146].copy_from_slice(&abi);
+    Some(ticket)
 }
 
 #[cfg(test)]
