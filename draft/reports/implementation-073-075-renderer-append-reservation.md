@@ -337,6 +337,58 @@ proposal refuses the missing exact Linux `run_frame` binding. The
 native observations above are from the published renderer and its
 test caller.
 
+### Reserved frame File ownership preflight
+
+The reserved proposal uses its own terminal partition. The preflight
+reopens the exact Linux validator and renderer from the same compiler
+publication and requires the same checked Rust unit and stdlib pin.
+The four I/O calls replay the selected acquisition, read, write-all
+and cleanup evidence for one `File` declaration.
+
+The File model checks that positive progress reaching capacity exits
+after the receiver loan ends. Interruption ends the loan and preserves
+the owner on the retry edge. EOF ends the loan before dispatch.
+Read failure forwards status 2 and reaches the input cleanup sink.
+The writer retains its transferred extent on interruption and can
+report a cause with a transferred prefix on error. The source forwards status 2 on that
+normal error return. Both normal write exits end the output loan and
+attempt output cleanup before input cleanup.
+Cleanup of a duplicate during a failed acquisition belongs to that
+acquisition's receipt. The frame owns a File only after acquisition
+returns an owner.
+
+The reserved continuation checks one reservation per dispatch arm and
+tracks the same allocation through the ordered render calls.
+Reservation denial in either arm forwards status 2. A renderer error
+forwards its status and consumes the allocation. Each of those paths
+reaches the input cleanup sink after EOF, with no stdout acquisition,
+write or conversion. Only successful renderer calls reach conversion
+and the nonempty check. These are conditional source-level ownership
+checks. The selected release operation consumes the descriptor in a
+single attempt, and the proof leaves kernel close success and the
+termination of interrupted I/O unproved.
+
+Cold File and SQLite restore the combined compiler publication
+`eb998e163b80b6225d7105c4356bbf00a9a40bef35bab3dacbe16b5af973187e`
+and agree on the complete 21-path MCP ownership receipt
+`fa790783dfeb26286da33d25780af202196cf81bd577480baa8fa5a0429fdf38`.
+The receipt pins the checked frame source
+`61e9aba70463b220fdfcd5caac5e066fa3fa3a48d2e9d1e39910f7d3dc4cba48`,
+File cleanup
+`d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276`,
+and reserved dispatch query
+`d20a6e56490cf83e93fefd469d16670be8608a13e41c5f322b4d6668e8131006`.
+The atomic authoring request proposes the function and its Linux
+binding together. Controls for early stdout acquisition, a dropped
+interruption retry, lost write or renderer errors, and an undersized
+paired reservation refuse without changing the workspace or tables.
+
+Ordinary `run_frame` authoring still needs a checked typed frame
+record and matching ordinary Rust. The whole-caller gate must account
+for the actual lexical File sinks, all early returns and the ordered
+output operation in the linked translation unit. The launcher still
+requires the exact Linux `run_frame` binding.
+
 For the cold package checks, use the combined first-block catalog
 and the guarded named body captured by the existing renderer test.
 The fixture can import a prior exact validator publication with

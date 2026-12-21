@@ -209,7 +209,7 @@ fn check_send(statements: &[Stmt]) -> Result<()> {
 }
 
 /// Capture the initialized File sinks after all three closed source checks.
-fn ownership_source(statements: &[Stmt], source_hash: &Value, provided: &str) -> Result<frame_io::ActiveSource> {
+fn ownership_source(statements: &[Stmt], dispatch: &Value, provided: &str) -> Result<frame_io::ActiveSource> {
     let [input, buffer, limit, used, _, view, fallback, output, _, stdout, _] = statements else {
         return Err(validation("incomplete frame ownership shape"));
     };
@@ -221,10 +221,11 @@ fn ownership_source(statements: &[Stmt], source_hash: &Value, provided: &str) ->
         return Err(validation("frame ownership requires distinct lexical input and output owners and locals"));
     }
     Ok(frame_io::ActiveSource {
-        source_hash: source_hash.as_str().ok_or_else(|| validation("missing checked frame source hash"))?.into(),
+        source_hash: dispatch["window_source_hash"].as_str().ok_or_else(|| validation("missing checked frame source hash"))?.into(),
         provided_contract: provided.into(),
         input_owner: names[0].to_string(),
         output_owner: names[7].to_string(),
+        reserved: !dispatch["reserved_storage"].is_null(),
     })
 }
 
@@ -377,7 +378,7 @@ pub(super) fn check_requirements(
     let pins = receive_loop(&body.stmts)?;
     let frame_calls = check_frame_windows(package, &body.stmts)?;
     check_send(&body.stmts)?;
-    let ownership_source = ownership_source(&body.stmts, &frame_calls["window_source_hash"], provided)?;
+    let ownership_source = ownership_source(&body.stmts, &frame_calls, provided)?;
     let acquire = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.stdin")?;
     let read = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.read")?;
     let stdout = changes::pinned_package_requirement(package, "stdlib", "stdlib.io.stdout")?;
@@ -418,6 +419,8 @@ pub(super) fn with_io_selection(
     else {
         return error;
     };
+    dispatch_calls::attach_validator_publication(server, owner, &mut report["dispatch"]);
+    reserved_output::attach_publication(server, owner, &mut report["dispatch"]);
     let ownership_source = report.as_object_mut().and_then(|object| object.remove("ownership_source"));
     let evidence = serde_json::from_value(report["requirements"].clone())
         .map_err(validation)
@@ -438,6 +441,7 @@ pub(super) fn with_io_selection(
                 &requirements,
                 receive_source,
                 &ownership_source,
+                &report["dispatch"],
             )
         });
     let (providers, ownership) = match evidence {
@@ -467,8 +471,6 @@ pub(super) fn with_io_selection(
             Err(error) => json!({"status": "REJECTED", "message": error.message}),
         };
     }
-    dispatch_calls::attach_validator_publication(server, owner, &mut report["dispatch"]);
-    reserved_output::attach_publication(server, owner, &mut report["dispatch"]);
     error
 }
 
@@ -480,6 +482,7 @@ fn replay_io(
     requirements: &[PackageCall; 4],
     receive_source: &str,
     ownership_source: &frame_io::ActiveSource,
+    dispatch: &Value,
 ) -> Result<(Value, Result<Value>)> {
     let imports =
         unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
@@ -598,6 +601,17 @@ fn replay_io(
         "write_all_query_hash": written.evidence["query_hash"],
         "write_all_native_query_hash": written.native["query_hash"],
     });
+    if ownership_source.reserved {
+        evidence["transfer_outcomes"] = json!({
+            "read": read_proof.evidence["outcomes"],
+            "write_all": {
+                "interrupted": written.evidence["interrupted"],
+                "error": written.evidence["error"],
+                "normal_exit": written.evidence["normal_exit"],
+                "termination": written.evidence["termination"],
+            },
+        });
+    }
     evidence["query_hash"] = json!(hash(&(
         "llmlang-frame-io-providers/v1",
         requirements,
@@ -609,6 +623,7 @@ fn replay_io(
         calls: &calls,
         acquisitions: [&stdin_proof, &stdout_proof],
         providers: &evidence,
+        dispatch,
     });
     Ok((evidence, ownership))
 }

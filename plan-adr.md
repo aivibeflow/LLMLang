@@ -3154,11 +3154,17 @@ Cold File and SQLite restore its named record and agree at O0 and
 O3 on 644 byte cases, a paired render using the same owner, and a
 denied reservation returning before entry. Both cold catalogs
 resolve the published validator and reserved renderer in the frame
-proposal. The remaining frame gate is ordinary verification and
-lowering of the caller's resource transfer, cleanup and ordered
-error forwarding.
+proposal. The reserved source preflight checks the File receiver
+loans through read progress, interruption and EOF. It accounts for
+one input cleanup attempt on reservation denial and on either
+renderer error before stdout acquires an owner. Normal write exits
+release output before input, including errors after a transferred
+prefix. The remaining gate is a checked typed frame record and
+linked ordinary Rust that preserve these File sinks, the exact
+providers and the ordered exits.
 `run_frame`, the selected launcher and U128 remain open.
 [Capacity and linked-output checks](draft/reports/implementation-073-075-renderer-append-reservation.md#ordinary-linked-rust-and-named-records)
+[Reserved frame File ownership](draft/reports/implementation-073-075-renderer-append-reservation.md#reserved-frame-file-ownership-preflight)
 
 Fresh File and SQLite catalogs agree on the launcher receive-provider
 query `407f336de0c385a223ec68e5097c545bd962e64558aa3efe4c6d27e5bfb5c650`

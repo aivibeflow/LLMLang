@@ -23,6 +23,8 @@ use llmlang_spg::{
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+mod reserved;
+
 #[cfg(test)]
 const ARCHIVED_FRAME: &str = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45";
 const KIND: &str = "LinuxFileDescriptor";
@@ -34,6 +36,8 @@ pub(crate) struct ActiveSource {
     pub provided_contract: String,
     pub input_owner: String,
     pub output_owner: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reserved: bool,
 }
 
 pub(crate) struct ActiveSelection<'a> {
@@ -42,6 +46,7 @@ pub(crate) struct ActiveSelection<'a> {
     pub calls: &'a [ResolvedCall],
     pub acquisitions: [&'a NativeAcquisition; 2],
     pub providers: &'a Value,
+    pub dispatch: &'a Value,
 }
 
 /// Link the ordinary File ownership comparison to the freshly replayed providers.
@@ -52,6 +57,7 @@ pub(crate) fn check_active(source: &ActiveSource, selection: ActiveSelection<'_>
         calls,
         acquisitions: [stdin, stdout],
         providers,
+        dispatch,
     } = selection;
     let bad = || {
         validation(
@@ -163,8 +169,17 @@ pub(crate) fn check_active(source: &ActiveSource, selection: ActiveSelection<'_>
             "acquisition_failures": "internal acquisition cleanup is retained only in its acquisition receipt",
             "outer_error_unwind_termination": "unproved",
         },
-        "paths": checked_paths(None)?,
+        "paths": checked_paths(None, source.reserved)?,
     });
+    if source.reserved {
+        query["reserved_dispatch"] = reserved::check(source, dispatch, calls, &query["paths"])?;
+        query["premises"]["read_loop"] = json!({
+            "progress": "end the exclusive receiver loan before updating the cursor",
+            "full": "successful progress reaches the buffer limit and exits before another loan",
+            "interruption": "end the receiver loan and retry without advancing the cursor",
+            "eof": "end the receiver loan and proceed to dispatch",
+        });
+    }
     query["query_hash"] = json!(hash(&("llmlang-active-frame-ownership/v1", &query))?);
     Ok(query)
 }
@@ -223,6 +238,11 @@ enum Exit {
     PairedEmptyModule,
     PairedEmptyCaller,
     SingleValidatorRefusal,
+    SingleReservationDenial,
+    PairedReservationDenial,
+    SingleRendererFailure,
+    PairedHelperRendererFailure,
+    PairedCallerRendererFailure,
     EmptyOutput,
     StdoutFailure,
     WriteSuccess,
@@ -238,6 +258,7 @@ enum Step {
     Read(Read),
     Write(Write),
     EndLoan(Stream),
+    CursorFull,
     ReleaseAttempt(Stream),
 }
 
@@ -250,7 +271,7 @@ fn read(result: Read) -> [Step; 3] {
 }
 
 /// Build one trace from the matched source partition, including optional loop continuations.
-fn trace(exit: Exit, continued: &[Read]) -> Result<Vec<Step>> {
+fn trace(exit: Exit, continued: &[Read], reserved: bool) -> Result<Vec<Step>> {
     use Exit::*;
     use Step::*;
     use Stream::{Input, Output};
@@ -272,11 +293,15 @@ fn trace(exit: Exit, continued: &[Read]) -> Result<Vec<Step>> {
         steps.extend(read(*result));
     }
     let last = match exit {
+        ReadFull if reserved => self::Read::Progress,
         ReadFull => self::Read::Full,
         ReadError => self::Read::Error,
         _ => self::Read::Eof,
     };
     steps.extend(read(last));
+    if exit == ReadFull && reserved {
+        steps.push(CursorFull);
+    }
     match exit {
         StdoutFailure => steps.push(AcquisitionFailed(Output)),
         WriteSuccess | WriteError => steps.extend([
@@ -303,6 +328,8 @@ struct Observed {
     reads: Vec<Read>,
     writes: Vec<Write>,
     release_attempts: Vec<Stream>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    cursor_full: bool,
 }
 
 /// Replay use/loan/consumption separately. Reverse order is a rule for the
@@ -320,6 +347,7 @@ fn replay(steps: &[Step]) -> Result<Observed> {
         reads: Vec::new(),
         writes: Vec::new(),
         release_attempts: Vec::new(),
+        cursor_full: false,
     };
     for step in steps {
         if !out.release_attempts.is_empty() && !matches!(step, Step::ReleaseAttempt(_)) {
@@ -352,6 +380,7 @@ fn replay(steps: &[Step]) -> Result<Observed> {
             }
             Step::BeginLoan(stream) => {
                 if loan.is_some()
+                    || out.cursor_full
                     || match stream {
                         Stream::Input => out.reads.last().is_some_and(|last| {
                             !matches!(last, Read::Interrupted | Read::Progress)
@@ -394,8 +423,15 @@ fn replay(steps: &[Step]) -> Result<Observed> {
                 checker.exit_scope().map_err(affine_error)?;
                 loan = None;
             }
+            Step::CursorFull => {
+                if loan.is_some() || out.cursor_full || out.reads.last() != Some(&Read::Progress) {
+                    return Err(model_error());
+                }
+                out.cursor_full = true;
+            }
             Step::ReleaseAttempt(stream) => {
-                if !matches!(out.reads.last(), Some(Read::Full | Read::Error | Read::Eof))
+                if (!out.cursor_full
+                    && !matches!(out.reads.last(), Some(Read::Full | Read::Error | Read::Eof)))
                     || (out.acquired.contains(&Stream::Output) && out.writes.len() != 1)
                 {
                     return Err(model_error());
@@ -450,7 +486,7 @@ fn loop_continuations() -> Result<()> {
 }
 
 /// Check ownership on the terminal partition of the already matched frame body.
-fn checked_paths(archive: Option<&Value>) -> Result<Vec<Value>> {
+fn checked_paths(archive: Option<&Value>, reserved: bool) -> Result<Vec<Value>> {
     loop_continuations()?;
     use Exit::*;
     use Stream::{Input, Output};
@@ -458,7 +494,7 @@ fn checked_paths(archive: Option<&Value>) -> Result<Vec<Value>> {
     // from step construction. Dispatch arms share the same input File sink.
     let input = &[Input][..];
     let both = &[Output, Input][..];
-    let cases = [
+    let mut cases = vec![
         (StdinFailure, 2, &[][..]),
         (ReadFull, 1, input),
         (ReadError, 2, input),
@@ -475,6 +511,19 @@ fn checked_paths(archive: Option<&Value>) -> Result<Vec<Value>> {
         (WriteSuccess, 0, both),
         (WriteError, 2, both),
     ];
+    if reserved {
+        cases.retain(|(exit, _, _)| !matches!(exit, PairedEmptyModule | PairedEmptyCaller));
+        cases.extend([
+            (SingleReservationDenial, 2, input),
+            (PairedReservationDenial, 2, input),
+        ]);
+        for exit in [SingleRendererFailure, PairedHelperRendererFailure, PairedCallerRendererFailure] {
+            cases.extend([
+                (exit, llmlang_spg::canonical_ast::byte_renderer_source::reserved::INVALID_FRAME, input),
+                (exit, llmlang_spg::canonical_ast::byte_renderer_source::reserved::INSUFFICIENT_CAPACITY, input),
+            ]);
+        }
+    }
     if let Some(matched) = archive {
         let source_status = [
             ("/body/receive/acquire/error/return", 0),
@@ -498,16 +547,18 @@ fn checked_paths(archive: Option<&Value>) -> Result<Vec<Value>> {
 
     let mut paths = Vec::new();
     for (exit, status, releases) in cases {
-        let steps = trace(exit, &[])?;
+        let steps = trace(exit, &[], reserved)?;
         let observed = replay(&steps)?;
         assert_eq!(observed.release_attempts, releases);
         let last_read = match exit {
             StdinFailure => None,
+            ReadFull if reserved => Some(Read::Progress),
             ReadFull => Some(Read::Full),
             ReadError => Some(Read::Error),
             _ => Some(Read::Eof),
         };
         assert_eq!(observed.reads, last_read.into_iter().collect::<Vec<_>>());
+        assert_eq!(observed.cursor_full, exit == ReadFull && reserved);
         let writes = match exit {
             WriteSuccess => &[Write::Success][..],
             WriteError => &[Write::Error][..],
@@ -522,7 +573,7 @@ fn checked_paths(archive: Option<&Value>) -> Result<Vec<Value>> {
         assert_eq!(observed.failed, failures);
         if exit != StdinFailure {
             let retry = [Read::Interrupted, Read::Progress];
-            let retried = replay(&trace(exit, &retry)?)?;
+            let retried = replay(&trace(exit, &retry, reserved)?)?;
             assert_eq!(retried.reads.get(..2), Some(retry.as_slice()));
             assert_eq!(retried.reads[2..], observed.reads);
             assert_eq!(retried.release_attempts, releases);
@@ -539,7 +590,7 @@ fn checked_paths(archive: Option<&Value>) -> Result<Vec<Value>> {
 #[cfg(test)]
 fn check(source: &str, calls: &[DirectCall]) -> Result<Value> {
     let matched = bootstrap_run_frame::project(source, calls).map_err(validation)?;
-    let paths = checked_paths(Some(&matched))?;
+    let paths = checked_paths(Some(&matched), false)?;
     let mut query = json!({
         "status": "ARCHIVED_CONDITIONAL_MODEL",
         "source_hash": hash(&source)?,
@@ -617,7 +668,7 @@ fn archived_frame_io_ownership_is_conditional_on_lexical_sinks() -> Result<()> {
     stale.swap(0, 1);
     assert!(check(source, &stale).is_err());
 
-    let baseline = trace(Exit::WriteSuccess, &[])?;
+    let baseline = trace(Exit::WriteSuccess, &[], false)?;
     assert!(replay(&baseline).is_ok());
     let release = baseline.len() - 2;
     let mut missing = baseline.clone();
@@ -638,10 +689,24 @@ fn archived_frame_io_ownership_is_conditional_on_lexical_sinks() -> Result<()> {
     let mut loan = baseline;
     loan.remove(release - 1);
     assert!(replay(&loan).is_err());
-    assert!(replay(&trace(Exit::ReadFull, &[])?[..3]).is_err());
+    assert!(replay(&trace(Exit::ReadFull, &[], false)?[..3]).is_err());
     println!(
         "Archived run_frame conditional ownership query {}",
         report["query_hash"]
     );
+    Ok(())
+}
+
+#[test]
+fn reserved_read_full_exits_after_returning_the_receiver() -> Result<()> {
+    let steps = trace(Exit::ReadFull, &[Read::Interrupted], true)?;
+    assert_eq!(replay(&steps)?.reads, [Read::Interrupted, Read::Progress]);
+    let full = steps.iter().position(|step| matches!(step, Step::CursorFull)).unwrap();
+    let mut before_loan_ends = steps.clone();
+    before_loan_ends.swap(full - 1, full);
+    assert!(replay(&before_loan_ends).is_err());
+    let mut retry_after_full = steps;
+    retry_after_full.splice(full + 1..full + 1, read(Read::Eof));
+    assert!(replay(&retry_after_full).is_err());
     Ok(())
 }
