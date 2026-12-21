@@ -61,6 +61,14 @@ def selected_trap(client):
     return pin, tables["functions"][pin]
 
 
+def vector_sources():
+    """Recover the two original generic providers and their contract predicates."""
+    return (
+        ("to_vec", *fixture("to_vec", CLONE), CLONE_RULE),
+        ("extend_from_slice", *fixture("extend_from_slice", ORIGINAL), CONTRACT),
+    )
+
+
 def author_providers(client, *, builtin=None, stdlib_workspace=None):
     original, signature, body = source("builtin", TRAP)
     if builtin is None:
@@ -72,12 +80,8 @@ def author_providers(client, *, builtin=None, stdlib_workspace=None):
     for field in ("functionSignatureHash", "providedContractHash"):
         assert trap_record[field] == original[field], trap_record
 
-    clone_row, clone_signature, clone_body = fixture("to_vec", CLONE)
-    append_row, append_signature, append_body = fixture("extend_from_slice", ORIGINAL)
-    specs = (
-        ("to_vec", clone_row, clone_signature, clone_body, CLONE_RULE),
-        ("extend_from_slice", append_row, append_signature, append_body, CONTRACT),
-    )
+    specs = vector_sources()
+    (_, _, clone_signature, clone_body, _), (_, _, append_signature, append_body, _) = specs
     workspace = apply(client, stdlib_workspace or create(client, "stdlib"), "exact-trap-requirement", [
         {"op": "put_import", "library": "builtin", "type": "native_package", "version": builtin["version_hash"]},
         PLAIN, {"op": "put_interface", "id": "trap", "name": "builtin.trap",
@@ -203,7 +207,7 @@ def header_cases():
     return [(case, expected(case)) for case in cases], count
 
 
-def author_callers(client, provider, specs, pins):
+def author_callers(client, provider, specs, pins, *, check_digest_boundary=True):
     project = create(client, FRAMING)
     slot = {"op": "put_import", "library": "stdlib", "type": "native_package", "version": provider["version_hash"]}
     missing = apply(client, project, "old-stdlib", [{**slot, "version": STDLIB_0942}], succeeds=False)
@@ -216,7 +220,8 @@ def author_callers(client, provider, specs, pins):
              "signature": signature, "public_contract": local(name)},
         ]
     project = apply(client, project, "stdlib-exact-requirements", requirements)
-    try_digest_closure(client, project)
+    if check_digest_boundary:
+        try_digest_closure(client, project)
     header, header_signature, header_body = source(FRAMING, HEADER)
     comparator, comparator_signature, comparator_body = source(FRAMING, COMPARE)
     search, search_signature, search_body = source(FRAMING, SEARCH)

@@ -53,6 +53,12 @@ shipped greeting against the bootstrap stdlib, including all five
 process cases and two stale-pin refusals. It covers 57 named records
 across the selected base and consumer. This extends U124, U126, U127,
 U149 and U150 within that exact package scope.
+The [maintained Linux roster replay](draft/reports/implementation-073-075-readiness.md#maintained-linux-package-roster)
+extends the checked consumer evidence to the selected compiler, the
+four stdio forwards, the Linux network package and a framing slice.
+[Public File.open](draft/reports/implementation-073-075-readiness.md#public-fileopen-boundary-and-current-stdio-consumers)
+still reaches the fixed-output provider and caller gate for stat and
+fstat with the current exact syscall publication.
 
 1. Recheck Required CI against the exact synthetic merge head and its
    `main` parent. Integrate current `main` into the draft branch with a

@@ -202,3 +202,30 @@ python3 -B draft/build/server/tests/bootstrap_current_stdio_preflight_e2e.py \
   "$server" "$run/reviewed-io" --current-catalogs "$run/file/catalog" \
   "$run/sqlite/catalog" --output "$run/stdio"
 ```
+
+## Maintained Linux package roster
+
+The [roster replay](../build/server/tests/current_linux_publication_roster.py)
+enumerates the maintained package and example directories, all checked-in
+function rows, their selected binding names when present, and each
+archive comparison classification. Its current evidence records the
+selected publication and imports, current named-text and semantic
+identities, caller obligation keys, and O0/O3 selection of each exact
+binding. A shared qualified name is a correspondence candidate.
+Semantic equivalence and per-function execution require independent
+evidence. Private rows without a proven correspondence remain visible.
+
+The replay builds the active compiler, its exact dependencies, the four
+stdio forwards, the selected network package, and the shipped greeting.
+It also authors the checked framing slice using the existing exact
+vector providers, then replays framing header, search, byte assembly,
+decimal, UTF-8 and JSON cases in the cold catalog. This publication is
+a slice of the shipped framing package. The catalog entry and the
+remaining executable bodies still require their own acceptance.
+
+```sh
+python3 -B draft/build/server/tests/current_linux_publication_roster.py \
+  "$server" "$run/file/catalog" "$run/sqlite/catalog" \
+  "$first_compiler_receipt" "$second_compiler_receipt" \
+  "$run/stdio" "$run/linux-net" "$run/current-linux-roster.json"
+```
