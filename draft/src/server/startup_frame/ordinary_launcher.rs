@@ -773,6 +773,7 @@ mod source_token_tests {
         let mut emitted = Expr::If(source.clone());
         Lowering { paths: paths().map(|path| path.to_token_stream().to_string()),
             symbols: std::array::from_fn(|index| quote::format_ident!("test_provider_{index}")),
+            checked_prefix: false,
         }.visit_expr_mut(&mut emitted);
         let Expr::If(emitted) = emitted else { unreachable!() };
         assert!(check_emitted_token_branch(&source, &emitted).is_ok());
