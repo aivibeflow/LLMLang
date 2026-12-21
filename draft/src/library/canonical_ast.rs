@@ -78,6 +78,7 @@ pub mod ordinary_run_frame;
 pub mod ordinary_project_helper;
 pub mod owned_linux_projection;
 pub mod bootstrap_source_tokens;
+pub mod bootstrap_callable;
 pub mod ordinary_launcher;
 pub mod stdio_entry;
 pub mod file_release;
@@ -199,7 +200,7 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         ordinary_project_helper::body(&ordinary_project_helper::requirement(ast)?)?
     } else if ast["body"]["kind"] == ordinary_launcher::KIND {
         ordinary_launcher::body(&ordinary_launcher::requirements(ast)?, ordinary_launcher::receive_window(ast)?,
-            &ordinary_launcher::projections(ast)?, ordinary_launcher::token_profile(ast)?.as_ref())?
+            &ordinary_launcher::projections(ast)?, ordinary_launcher::token_profile(ast)?.as_ref(), ordinary_launcher::callable(ast)?)?
     } else if ast["body"]["kind"] == frame_validator_archive::KIND {
         frame_validator_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == "owned_c_string" {

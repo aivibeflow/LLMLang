@@ -32,8 +32,8 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 OWNED_WINDOW = 196_609
 
 
-def source_candidate(tool, source, frames, links, vectors, profile):
-    request = {"source": source, "profile": profile, "projections": [
+def source_candidate(tool, source, frames, links, vectors, profile, callable_body=False):
+    request = {"source": source, "profile": profile, "callable": callable_body, "projections": [
         {"frame": list(frame), "links": list(links), "vectors": list(vectors)} for frame in frames
     ]}
     result = subprocess.run([tool], input=json.dumps(request).encode(), capture_output=True, timeout=20)
@@ -52,7 +52,7 @@ def vector_inputs(stdlib):
     return "".join(pins).encode()
 
 
-def replay(server, tool, catalog, helper_receipt, observer, output, stage0, previous=None):
+def replay(server, tool, catalog, helper_receipt, observer, output, stage0, previous=None, callable_body=False):
     base = json.loads((catalog / "replay.json").read_bytes())
     retained = json.loads(helper_receipt.read_bytes())
     links = tuple(base["publications"][name]["version_hash"] for name in ("builtin", "stdlib"))
@@ -84,7 +84,7 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0, prev
         assert source.count("98305") == 2
         profile = dict(zip(("builtin", "stdlib"), links, strict=True))
         candidate = source_candidate(tool, source.replace("98305", str(WINDOW)),
-                                     [frame for _, frame in rows.values()], "".join(links).encode(), vectors, profile)
+                                     [frame for _, frame in rows.values()], "".join(links).encode(), vectors, profile, callable_body)
         workspace = open_workspace(client, COMPILER)
         assert "byte_index += 1" in candidate
         refuse_edit(client, workspace, "changed-owned-source-copy",
@@ -96,6 +96,13 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0, prev
         ):
             assert first in candidate, first
             refuse_edit(client, workspace, name, operations(signature, candidate.replace(first, changed, 1)))
+        if callable_body:
+            for name, before, after in (
+                ("changed-callable-ownership", 'b"into_values"', 'b"copy_values"'),
+                ("changed-callable-bound", "2147483647", "2147483648"),
+            ):
+                assert before in candidate
+                refuse_edit(client, workspace, name, operations(signature, candidate.replace(before, after, 1)))
         assert package_tables(client, COMPILER) == graph
         staged = apply(client, workspace, "owned-linux-row-launcher", operations(signature, candidate))
         implementation = staged["identities"]["main"]
@@ -262,6 +269,7 @@ if __name__ == "__main__":
         parser.add_argument(option, type=Path)
     parser.add_argument("--stage0", type=Path)
     parser.add_argument("--previous", type=Path, help="previous exact launcher receipt for a cold comparison")
+    parser.add_argument("--callable-body", action="store_true")
     args = parser.parse_args()
     if not __debug__:
         parser.error("the replay requires Python assertions")
@@ -269,4 +277,4 @@ if __name__ == "__main__":
     replay(args.server.resolve(strict=True), args.tool.resolve(strict=True), args.catalog.resolve(strict=True),
            args.helper_receipt.resolve(strict=True), args.observer.resolve(strict=True), args.output.resolve(strict=True),
            (args.stage0 or args.server.with_name("llmlang-stage0")).resolve(strict=True),
-           args.previous.resolve(strict=True) if args.previous else None)
+           args.previous.resolve(strict=True) if args.previous else None, args.callable_body)

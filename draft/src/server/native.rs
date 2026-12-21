@@ -4745,7 +4745,14 @@ pub(super) fn lower(
                 &signature, body, owners.get(implementation).cloned().flatten(),
             )?;
             functions.push(function);
-            main_wrapper = wrapper;
+            main_wrapper = if super::startup_frame::ordinary_launcher::covers(row)
+                && llmlang_spg::canonical_ast::ordinary_launcher::callable(&row["canonical_body"])
+                    .map_err(validation)?
+            {
+                super::startup_frame::ordinary_launcher::native_main(true).into_token_stream()
+            } else {
+                wrapper
+            };
             requirements.requires_std |= requires_std;
         } else if is_syscall_wrapper(package_name, row) {
             let (_, name) = export

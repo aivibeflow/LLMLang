@@ -11,6 +11,7 @@ import shutil
 import subprocess
 
 from bootstrap_checked_unified_seed_e2e import PROFILE, select_bindings
+from bootstrap_callable_body_e2e import emission_controls, requested_scope, syntax_controls
 from bootstrap_current_unified_boundary_e2e import (
     archived_function_rows, bundle_inputs, check_link_selection, check_source_identities,
     independent_decoder, probe, record_compiler_inputs, stored_value,
@@ -121,11 +122,6 @@ def check_members(graph, archived, receipt):
         for callee in callees:
             expected = receipt[f"{COMPILER}.{callee}"]
             assert (expected["implementation"], expected["contract"]) in selected, caller
-
-
-def requested_scope(scope):
-    assert scope in (["", ""], ["x86_64", "linux"])
-    return "portable" if scope == ["", ""] else "linux-x86_64"
 
 
 def run_controls(executable, cases, pin, members, directory, observer, denied_bytes):
@@ -247,6 +243,11 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
                 denied_bytes = raw_lengths[entry["members"][f"{COMPILER}.capacity"]["implementation"]]
                 results = run_controls(built["artifact"], cases, root["version_hash"], entry["members"],
                                        folder, observer, denied_bytes)
+                if entry.get("callable_emission"):
+                    unit = (work / f"{entry['rust_sha256']}.rs").read_bytes()
+                    results["owned-emission"] = emission_controls(
+                        built["artifact"], unit, cases, root["version_hash"], entry["members"], folder, observer, level,
+                    )
                 evidence.append({"entry": entry, "build": manifest, "results": results})
                 print(f"{store} O{level}: admitted {len(independent_pins)} exact bundle files", flush=True)
             return evidence, select_bindings(graph["interfaces"], manifest["bindings"], len(archived))
@@ -265,8 +266,15 @@ def replay(server, stage0, catalog, receipt, previous, observer, output):
         folder = output / f"stage1-o{level}"
         folder.mkdir()
         binary = link_kernel(folder, seeded.stdout, level=level, short_diagnostics=True)
-        assert run_controls(binary, cases, root["version_hash"], file[0]["entry"]["members"], folder,
-                            observer, file[0]["results"]["member-allocation-denial"]["bytes"]) == file[0]["results"]
+        result = run_controls(binary, cases, root["version_hash"], file[0]["entry"]["members"], folder,
+                              observer, file[0]["results"]["member-allocation-denial"]["bytes"])
+        if file[0]["entry"].get("callable_emission"):
+            result["owned-emission"] = emission_controls(
+                binary, seeded.stdout, cases, root["version_hash"], file[0]["entry"]["members"], folder, observer, level,
+            )
+            if level == 0:
+                syntax_controls(seeded.stdout, folder)
+        assert result == file[0]["results"]
         print(f"Stage 1 O{level}: admitted exact bundle and refused mutations", flush=True)
     (output / "package-entry.json").write_text(json.dumps({
         "file": file, "sqlite": sqlite, "stage2_linked": False,

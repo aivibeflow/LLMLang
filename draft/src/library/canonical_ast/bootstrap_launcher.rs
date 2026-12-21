@@ -170,6 +170,7 @@ pub fn check_ordinary_launch_source(parsed: &Block) -> Result<()> {
 
 pub fn ordinary_launch_window(parsed: &Block) -> Result<u64> {
     let mut parsed = parsed.clone();
+    super::bootstrap_callable::take(&mut parsed)?;
     let profile = super::bootstrap_source_tokens::take(&mut parsed)?;
     let owned = super::owned_linux_projection::split(&mut parsed)?;
     let word = format_ident!("USize");

@@ -2,7 +2,7 @@
 
 use super::{
     bootstrap_launcher::{self, COMMAND_INTERFACES, LINK_BYTES, LINK_WIDTH},
-    bootstrap_source_tokens::{self, Profile}, ordinary_project_helper, ordinary_run_frame as frame, owned_linux_projection::{self, Projection}, DirectCall, PackageCall,
+    bootstrap_callable, bootstrap_source_tokens::{self, Profile}, ordinary_project_helper, ordinary_run_frame as frame, owned_linux_projection::{self, Projection}, DirectCall, PackageCall,
     AST_ENCODING_VERSION, BOOTSTRAP_LENGTH_CONTRACT,
 };
 use crate::{invalid, Result};
@@ -44,7 +44,7 @@ pub fn direct_calls() -> [DirectCall; 8] {
 }
 
 pub fn body(
-    io: &[PackageCall; 4], window: u64, projections: &[Projection], profile: Option<&Profile>,
+    io: &[PackageCall; 4], window: u64, projections: &[Projection], profile: Option<&Profile>, callable: bool,
 ) -> Result<Value> {
     frame::Frame { io: io.clone() }.canonical_body()?;
     if window == bootstrap_launcher::OWNED_COMMAND_WINDOW && projections.is_empty() && profile.is_none() {
@@ -85,7 +85,21 @@ pub fn body(
             "version": bootstrap_source_tokens::VERSION, "providers": profile,
         });
     }
+    if callable {
+        if profile.is_none() {
+            return Err(invalid("bootstrap callable lowering requires checked package admission"));
+        }
+        body["body"]["bootstrap_callable"] = json!(bootstrap_callable::VERSION);
+    }
     Ok(body)
+}
+
+pub fn callable(ast: &Value) -> Result<bool> {
+    match ast["body"].get("bootstrap_callable") {
+        Some(version) if *version == bootstrap_callable::VERSION => Ok(true),
+        Some(_) => Err(invalid("unsupported bootstrap callable lowering profile")),
+        None => Ok(false),
+    }
 }
 
 pub fn token_profile(ast: &Value) -> Result<Option<Profile>> {
@@ -123,7 +137,7 @@ pub fn requirements(ast: &Value) -> Result<[PackageCall; 4]> {
     let io = io
         .try_into()
         .map_err(|_| invalid("ordinary launcher requires four I/O references"))?;
-    if body(&io, receive_window(ast)?, &projections(ast)?, token_profile(ast)?.as_ref())? != *ast {
+    if body(&io, receive_window(ast)?, &projections(ast)?, token_profile(ast)?.as_ref(), callable(ast)?)? != *ast {
         return Err(invalid("noncanonical ordinary launcher"));
     }
     Ok(io)
@@ -133,7 +147,8 @@ pub(crate) fn project(source: &str, io: &[PackageCall; 4]) -> Result<(String, Va
     let mut authored: Block = syn::parse_str(source).map_err(|error| invalid(error.to_string()))?;
     let named = authored.to_token_stream().to_string();
     let window = bootstrap_launcher::ordinary_launch_window(&authored)?;
+    let callable = bootstrap_callable::take(&mut authored)?.is_some();
     let profile = bootstrap_source_tokens::take(&mut authored)?;
     let projections = owned_linux_projection::split(&mut authored)?;
-    Ok((named, body(io, window, &projections, profile.as_ref())?))
+    Ok((named, body(io, window, &projections, profile.as_ref(), callable)?))
 }

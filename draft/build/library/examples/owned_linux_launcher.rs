@@ -10,6 +10,8 @@ struct Input {
     source: String,
     projections: Vec<Projection>,
     profile: Option<Profile>,
+    #[serde(default)]
+    callable: bool,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -18,6 +20,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let source = match request.profile {
         Some(profile) => profile.authored(&source)?,
         None => source,
+    };
+    let source = if request.callable {
+        llmlang_spg::canonical_ast::bootstrap_callable::authored(&source)?
+    } else {
+        source
     };
     println!("{source}");
     Ok(())

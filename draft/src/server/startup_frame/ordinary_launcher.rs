@@ -12,7 +12,7 @@ use crate::{
 };
 use llmlang_spg::{
     canonical_ast::{
-        bootstrap_launcher, bootstrap_source_tokens, ordinary_launcher as launch, ordinary_run_frame as frame, owned_linux_projection,
+        bootstrap_callable, bootstrap_launcher, bootstrap_source_tokens, ordinary_launcher as launch, ordinary_run_frame as frame, owned_linux_projection,
         BOOTSTRAP_LENGTH_CONTRACT,
     },
     named_function_text::NamedFunctionText,
@@ -48,6 +48,7 @@ pub(crate) fn author(
     }
     let window = bootstrap_launcher::ordinary_launch_window(body).map_err(validation)?;
     let mut stock = body.clone();
+    bootstrap_callable::take(&mut stock).map_err(validation)?;
     bootstrap_source_tokens::take(&mut stock).map_err(validation)?;
     launcher_receive::check_with_window(&stock, &parse_quote!(args), provided, window)?;
     let stdio = frame::IO.map(|name| changes::pinned_package_requirement(package, "stdlib", name));
@@ -314,6 +315,38 @@ impl VisitMut for Restore {
     }
 }
 
+fn check_callable_branch(
+    rust: &mut Block, source: syn::ExprIf, calls: &[ResolvedCall; 12],
+) -> Result<()> {
+    let Some(Stmt::Expr(Expr::If(actual), None)) = rust.stmts.first() else {
+        return Err(validation("missing linked bootstrap callable lowering"));
+    };
+    let actual: Block = parse_quote!({ #actual });
+    let mut restored = ordinary_output::inverse::restore(
+        &actual,
+        &[
+            (calls[2].clone(), parse_quote!(stdlib::io::stdout)),
+            (calls[3].clone(), parse_quote!(stdlib::io::write_all)),
+        ],
+        [1, 1],
+        None,
+        [
+            ("llmlang_allocate_values".into(), parse_quote!(allocation::try_values)),
+            ("llmlang_allocation_into_values".into(), parse_quote!(allocation::into_values)),
+            ("llmlang_allocation_push".into(), parse_quote!(allocation::push)),
+            (quote!(<[_]>::len).to_string(), parse_quote!(slice::len)),
+        ],
+        [1, 1, 1, 10],
+    )?;
+    Restore.visit_block_mut(&mut restored);
+    let expected: Block = parse_quote!({ #source });
+    if restored.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(validation("bootstrap callable Rust changed its checked source"));
+    }
+    rust.stmts.remove(0);
+    Ok(())
+}
+
 fn check_token_branch(rust: &mut Block, original: &Block) -> Result<()> {
     let mut original = original.clone();
     let source = owned_linux_projection::split_rust(&mut original).map_err(validation)?;
@@ -344,6 +377,29 @@ fn check_emitted_token_branch(source: &syn::ExprIf, actual: &syn::ExprIf) -> Res
     Ok(())
 }
 
+pub(crate) fn native_main(callable: bool) -> syn::ItemFn {
+    if callable {
+        let marker = std::str::from_utf8(bootstrap_callable::INTERNAL).expect("ASCII internal route");
+        parse_quote! {
+            fn main() {
+                use std::os::unix::ffi::OsStringExt;
+                let mut args = std::env::args_os().skip(1).peekable();
+                if args.peek().is_some_and(|first| first == std::ffi::OsStr::new(#marker)) {
+                    std::process::exit(1);
+                }
+                std::process::exit(llmlang_main(args.map(OsStringExt::into_vec).collect()));
+            }
+        }
+    } else {
+        parse_quote! {
+            fn main() {
+                std::process::exit(llmlang_main(std::env::args_os().skip(1)
+                    .map(std::os::unix::ffi::OsStringExt::into_vec).collect()));
+            }
+        }
+    }
+}
+
 fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) -> Result<()> {
     let invalid = || {
         validation("ordinary launcher Rust changed its arguments, scopes, checked calls or status")
@@ -363,12 +419,8 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
             _ => None,
         })
         .collect::<Vec<_>>();
-    let expected_main: syn::ItemFn = parse_quote! {
-        fn main() {
-            std::process::exit(llmlang_main(std::env::args_os().skip(1)
-                .map(std::os::unix::ffi::OsStringExt::into_vec).collect()));
-        }
-    };
+    let callable = bootstrap_callable::take(&mut original.clone()).map_err(validation)?.is_some();
+    let expected_main = native_main(callable);
     if !matches!(wrappers.as_slice(), [main] if main.to_token_stream().to_string() == expected_main.to_token_stream().to_string())
     {
         return Err(invalid());
@@ -396,13 +448,17 @@ fn check_rust(file: &syn::File, original: &Block, calls: &[ResolvedCall; 12]) ->
     }
     let mut stock_source = original.clone();
     let mut stock_rust = body.clone();
+    if let Some(source) = bootstrap_callable::take(&mut stock_source).map_err(validation)? {
+        check_callable_branch(&mut stock_rust, source, calls)?;
+    }
+    let original_stock = stock_source.clone();
     let profile = bootstrap_source_tokens::take(&mut stock_source).map_err(validation)?;
     let projections = owned_linux_projection::split(&mut stock_source).map_err(validation)?;
     if profile.is_some() || !projections.is_empty() {
-        let mut expected = original.clone();
+        let mut expected = original_stock.clone();
         Lowering::new(calls).visit_block_mut(&mut expected);
         if profile.is_some() {
-            check_token_branch(&mut stock_rust, original)?;
+            check_token_branch(&mut stock_rust, &original_stock)?;
             bootstrap_source_tokens::remove_selectors(&mut expected).map_err(validation)?;
             owned_linux_projection::split_rust(&mut expected).map_err(validation)?;
         }
@@ -578,6 +634,7 @@ pub(crate) fn check_program(
             return Err(validation("ordinary launcher receive window differs from its canonical body"));
         }
         let mut stock = original.clone();
+        let callable = bootstrap_callable::take(&mut stock).map_err(validation)?.is_some();
         let profile = bootstrap_source_tokens::take(&mut stock).map_err(validation)?;
         let receive = launcher_receive::check_with_window(
             &stock, &parse_quote!(args), BOOTSTRAP_LENGTH_CONTRACT, window,
@@ -616,6 +673,15 @@ pub(crate) fn check_program(
             "helper_capacity": check_helper_capacity(helper)?,
             "file_exit_order": {"before_stdout": ["input"], "write_exit": ["stdout", "input"]},
         });
+        if callable {
+            subject["bootstrap_callable"] = json!({
+                "version": bootstrap_callable::VERSION,
+                "inputs": "authenticated_named_body_signature_and_implementation",
+                "grammar": ["i32_guards_and_returns", "owned_byte_allocation_transfer"],
+                "max_input_field": 512, "max_tokens_per_field": 96,
+                "max_output_bytes": 4096, "no_write_before_complete": true,
+            });
+        }
         if let Some(profile) = profile {
             let links = profile.links().map_err(validation)?;
             crate::bootstrap_command_lowering::check_links(&server.dependency_packages(program)?, links.as_bytes())?;

@@ -18,6 +18,11 @@ pub(super) struct FilePin {
 const PATH_BYTES: usize = 384;
 pub(super) const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
 
+pub(super) enum Action {
+    Exit(i32),
+    Lower(Vec<Vec<u8>>),
+}
+
 pub(super) fn check_arguments(
     args: &mut std::iter::Peekable<impl Iterator<Item = OsString>>,
     version: &str,
@@ -25,53 +30,93 @@ pub(super) fn check_arguments(
     members: &[MemberPin],
     function_dump: &str,
     signature_dump: &str,
-) -> Option<i32> {
+    callable_route: Option<&[u8]>,
+) -> Option<Action> {
     let selector = args.peek()?.as_bytes();
-    let (member_mode, typed) = match selector {
-        b"--check-package" => (false, false),
-        b"--check-package-member" => (true, false),
-        b"--check-package-callable" => (true, true),
+    if callable_route == Some(selector) {
+        return Some(Action::Exit(1));
+    }
+    let (member_mode, typed, emit) = match selector {
+        b"--check-package" => (false, false, false),
+        b"--check-package-member" => (true, false, false),
+        b"--check-package-callable" => (true, true, false),
+        b"--emit-package-callable" if callable_route.is_some() => (true, true, true),
         _ => return None,
     };
+    let refused = Some(Action::Exit(1));
     args.next();
     let (Some(directory), Some(supplied)) = (args.next(), args.next()) else {
-        return Some(1);
+        return refused;
     };
     let root = directory.as_bytes();
     if supplied != version || root.is_empty() {
-        return Some(1);
+        return refused;
     }
     let member = if member_mode {
         let (Some(name), Some(implementation), Some(scope)) =
             (args.next(), args.next(), args.next())
         else {
-            return Some(1);
+            return refused;
         };
         let requested = match scope.as_bytes() {
             b"portable" => ["", ""],
             b"linux-x86_64" => ["x86_64", "linux"],
-            _ => return Some(1),
+            _ => return refused,
         };
         let Some(member) = members.iter().find(|member| {
             name == member.name
                 && implementation == member.identity[0]
                 && member.identity[4..] == requested
         }) else {
-            return Some(1);
+            return refused;
         };
         Some(member)
     } else {
         None
     };
     if args.next().is_some() || files.iter().any(|pin| check_file(root, pin).is_err()) {
-        return Some(1);
+        return refused;
     }
     Some(match member {
-        Some(pin) => admit_member(root, pin, function_dump, signature_dump, typed)
-            .err()
-            .unwrap_or(0),
-        None => 0,
+        Some(pin) => admit_member(
+            root,
+            pin,
+            function_dump,
+            signature_dump,
+            typed,
+            |prototype, named| {
+                if let Some(route) = callable_route.filter(|_| emit) {
+                    callable_arguments(route, pin, prototype, named).map(Action::Lower)
+                } else {
+                    Ok(Action::Exit(0))
+                }
+            },
+        )
+        .unwrap_or_else(Action::Exit),
+        None => Action::Exit(0),
     })
+}
+
+// Transport only. Source tokens, validation of body syntax, and emission
+// belong to the selected named launcher.
+fn callable_arguments(
+    route: &[u8],
+    pin: &MemberPin,
+    prototype: &[u8],
+    named: &[u8],
+) -> Result<Vec<Vec<u8>>, i32> {
+    if prototype.len() > 512 || named.len() > 512 {
+        return Err(1);
+    }
+    let mut args = Vec::new();
+    args.try_reserve_exact(4).map_err(|_| 2)?;
+    for field in [route, pin.identity[0].as_bytes(), prototype, named] {
+        let mut bytes = Vec::new();
+        bytes.try_reserve_exact(field.len()).map_err(|_| 2)?;
+        bytes.extend_from_slice(field);
+        args.push(bytes);
+    }
+    Ok(args)
 }
 
 fn refused() -> io::Error {

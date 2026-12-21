@@ -9,7 +9,7 @@ use std::fs::{self, File};
 use std::io;
 use std::path::Path;
 
-use quote::quote;
+use quote::{quote, ToTokens};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -172,20 +172,33 @@ pub(super) fn attach(
         .join(",\n");
     let function_dump = format!("{}/functions.dump", program.name);
     let signature_dump = format!("{}/function_signatures.dump", program.name);
-    let old = quote! {
-        fn main() {
-            std::process::exit(llmlang_main(std::env::args_os().skip(1)
-                .map(std::os::unix::ffi::OsStringExt::into_vec).collect()));
-        }
-    }
-    .to_string();
+    let callable = output.ordinary_launchers.subjects[entry]["subject"]["bootstrap_callable"]
+        ["version"]
+        == llmlang_spg::canonical_ast::bootstrap_callable::VERSION;
+    let old = super::startup_frame::ordinary_launcher::native_main(callable)
+        .into_token_stream()
+        .to_string();
+    let route = if callable {
+        let route = syn::LitByteStr::new(
+            llmlang_spg::canonical_ast::bootstrap_callable::INTERNAL,
+            proc_macro2::Span::call_site(),
+        );
+        quote!(Some(#route))
+    } else {
+        quote!(None)
+    };
     let main = quote! {
         fn main() {
             use std::os::unix::ffi::OsStringExt;
             let mut args = std::env::args_os().skip(1).peekable();
             let outcome = bootstrap_package::check_arguments(&mut args, #version, BOOTSTRAP_ARCHIVE_PINS,
-                BOOTSTRAP_MEMBER_PINS, #function_dump, #signature_dump);
-            std::process::exit(outcome.unwrap_or_else(|| llmlang_main(args.map(OsStringExt::into_vec).collect())));
+                BOOTSTRAP_MEMBER_PINS, #function_dump, #signature_dump, #route);
+            let status = match outcome {
+                Some(bootstrap_package::Action::Exit(status)) => status,
+                Some(bootstrap_package::Action::Lower(admitted)) => llmlang_main(admitted),
+                None => llmlang_main(args.map(OsStringExt::into_vec).collect()),
+            };
+            std::process::exit(status);
         }
     }.to_string();
     let main = format!(
@@ -216,7 +229,7 @@ pub(super) fn attach(
     output.source = linked;
     output.bootstrap_package_entry = Some(adapter);
     Ok(Some(json!({
-        "version": "checked-archive-v1", "bundle": index,
+        "version": "checked-archive-v1", "bundle": index, "callable_emission": callable,
         "files": files.iter().map(|(path, pin)| (path, json!({
             "bytes": pin.size, "sha256": format!("{:x}", sha2::digest::Output::<Sha256>::from(pin.digest)),
         }))).collect::<BTreeMap<_, _>>(),

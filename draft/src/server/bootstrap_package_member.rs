@@ -97,13 +97,14 @@ impl<'a> CallablePrototype<'a> {
     }
 }
 
-fn admit_member(
+fn admit_member<T>(
     root: &[u8],
     pin: &MemberPin,
     function_dump: &str,
     signature_dump: &str,
     require_prototype: bool,
-) -> Result<(), i32> {
+    receive: impl FnOnce(&[u8], &[u8]) -> Result<T, i32>,
+) -> Result<T, i32> {
     let function = read_record(root, function_dump, &pin.function)?;
     let signature = read_record(root, signature_dump, &pin.signature)?;
     let decode = || {
@@ -125,9 +126,10 @@ fn admit_member(
         if require_prototype {
             CallablePrototype::read(std::str::from_utf8(declared[1]?).ok()?)?;
         }
-        Some(())
+        Some((declared[1]?, named))
     };
-    decode().ok_or(1)
+    let (prototype, named) = decode().ok_or(1)?;
+    receive(prototype, named)
 }
 
 fn read_record(root: &[u8], name: &str, pin: &RecordPin) -> Result<Vec<u8>, i32> {

@@ -529,3 +529,93 @@ loan for `project_helper`, and structural allocation-or-status results
 for `render_reserved` and `reserve_output`. The direct package
 compilation invocation still refuses. The archive checks and prototype
 decodes leave U128, Stage 2 and U147 open.
+
+## Compiler-owned callable body emission
+
+The checked Linux launcher supports an explicit callable emission request.
+
+```text
+<compiler> --emit-package-callable <bundle-directory> <root-version> <qualified-interface> <implementation> <scope>
+```
+
+The hosted adapter uses the same package, scope, callable identity and
+physical record checks as archive admission. It forwards the exact
+prototype and named body to the selected launcher with the verified
+implementation pin. The transport uses fallible reservations.
+The internal selector is available through this handoff. A direct
+command-line attempt to use it returns 1.
+
+The named launcher tokenizes and checks both input fields, resolves
+parameter uses to their declared slots, and assembles the Rust item.
+The I32 grammar accepts two value parameters, ordered comparison guards
+with immediate returns and a terminal return. Returns may read either
+parameter or use a nonnegative decimal I32 literal within range.
+The owned byte grammar accepts one `Allocation<U8>` parameter and one
+consuming `allocation::into_values` expression. The Rust wrapper uses the
+resolved implementation symbol and the existing checked result and
+allocation ABI. Both grammar rules operate on the admitted body syntax.
+
+The ordinary proof gate checks the exact named launcher shape and
+independently inverts the linked collection, return and File I/O
+veneers. It checks the same pinned stdout and write providers as the
+ordinary launcher. Each input field is bounded by 512 bytes and 96
+tokens. The cursor advances only over input or a checked token
+sequence. A guard adds eight output pieces after checking that the
+initialized count is at most 118 in a 128-slot array. Decimal
+accumulation reads at most ten digits before the I32 range check.
+The output length is checked against 4,096 bytes before reserving
+space. The copy loops consume this reservation once, then acquire
+stdout. Syntax, type, ownership and archive refusals return 1.
+Allocation denial returns 2 before any product is written.
+
+Run the owned Linux launcher replay with `--callable-body` to author
+and publish the named bootstrap compiler with this profile.
+Then pass its `receipt.json` to the checked package-entry replay above.
+The callable replay compiles the Rust emitted by the selected process
+with the ordinary allocation runtime, compares its behavior with the
+independently lowered native item and checks the expected comparison,
+byte contents and ownership transfer. The isolated syntax probe runs
+the same named emitter against multiple guards and malformed, mistyped
+and invalid ownership inputs.
+
+The named launcher publication is
+`87e714165b82f0d16642e006f64db09bf6900cdad7ccd6a5579ee1699b694c19`
+with selected main
+`4f16e394b94c197581d08ac3eea42fb4efac73b8fc0c39394b64f2ecf0f0652e`.
+The four cold File and SQLite builds at O0 and O3 and the standalone
+seed agree on Rust SHA-256
+`4a47ff09f611dd9571b193fbb322045131d153faba3c073460d68d8a9361870d`.
+Both executables linked from the standalone seed and all four MCP
+builds emit identical callable items.
+
+| Member | Scope | Rust bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `capacity` | Portable | 197 | `493e0ab16ca03d9f6e1e42c54071e455d7d3d2f01cd569b74fc8eda3b561a044` |
+| `convert_reserved_output` | Linux x86-64 | 203 | `68820634e7de1b0bac430ec3977b53aa379c5259032f5102b915f112fd8e0502` |
+
+The consumer exercises 25 I32 input pairs, including both integer
+extrema, and transfers empty and nonempty allocated byte vectors.
+The denial observer refuses the 197-byte emission reservation in the
+launcher. The command returns 2 with empty stdout. The package pin,
+scope, provider, malformed archive and changed-source controls
+return 1 with empty stdout. The isolated emitter additionally
+refuses an unknown binding, an untyped or overflowing literal, a
+missing final return, a wrong parameter type, a borrowed owner and
+a second transfer. Its multiple-guard control links and runs.
+
+The emission route refuses the other 33 selected members. The portable
+members are `binary`, `call_operands`, `field_end`, `layout`,
+`operand_guard`, `operator`, `quoted_pin`, `read_decimal`, `scan`,
+`signed_read` and `stride`. The Linux members are
+`authenticated_source`, `command_dispatch`, `command_full`,
+`command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`,
+`emit_validator`, `guard_dispatch`, `guard_rewrite`, `main`,
+`project_call`, `project_helper`, `render_reserved`, `reserve_output`,
+`rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`,
+`row_projector`, `run_frame` and `validator`.
+
+Plain package compilation still refuses. The next body slices include
+one-parameter arithmetic and signed literals, borrowed byte views and
+indexing, exact call references, structural results and the launcher
+ABI. These require shared typed lowering and independent checks before a
+full package emission or Stage 2 link.
