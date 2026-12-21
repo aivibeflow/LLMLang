@@ -4392,6 +4392,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         Expression::ByteString { .. } => Err(invalid("a byte string requires a shared byte vector argument")),
         Expression::PackageCall { reference, signature, arguments } => {
             reference.validate()?;
+            let bounded = matches!(signature, PackageCallSignature::BoundedAppend { .. });
             let PackageCallSignature::Scalar(signature) = signature else {
                 // Only these calls adapt a byte string to a full shared view.
                 // check_instance checks each role, including the receiver.
@@ -4400,7 +4401,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                     Expression::Integer { ty: ScalarType::U8, .. } | Expression::Index { .. }
                         if reference.qualified_interface == "stdlib.push_value" => expr_type(arg, active, next),
                     Expression::RangeSlice { base, start, end }
-                        if reference.qualified_interface == "stdlib.extend_from_slice"
+                        if (bounded || reference.qualified_interface == "stdlib.extend_from_slice")
                         && matches!(base.as_ref(), Expression::Binding { .. })
                         && (end.is_some() || matches!(start.as_ref(), Expression::Binding { .. })) =>
                     {
@@ -4416,7 +4417,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                             role: BorrowRole::Shared,
                         }),
                     Expression::ArrayLiteral { length: 5, elements }
-                        if reference.qualified_interface == "stdlib.extend_from_slice"
+                        if (bounded || reference.qualified_interface == "stdlib.extend_from_slice")
                             && (next.checked_call_projector || elements.iter().all(|element| match element {
                                 Expression::Integer { ty: ScalarType::U8, .. } => true,
                                 Expression::Index { base, index } => {
@@ -4442,6 +4443,9 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 }).collect::<Result<Vec<_>>>()?;
                 return signature.check_instance(reference, &actual);
             };
+            if reference.qualified_interface == "stdlib.append_bytes" {
+                return Err(invalid("bounded byte append cannot carry a scalar signature"));
+            }
             if matches!(reference.qualified_interface.as_str(), "stdlib.to_vec" | "stdlib.extend_from_slice" | "stdlib.push_value")
                 && PackageCallSignature::byte_vector(reference).is_ok()
             {

@@ -7,6 +7,7 @@ use crate::{
 };
 use llmlang_spg::{
     canonical_ast::{
+        byte_renderer_source::reserved,
         parse_body_type_annotation, DirectCall, PackageCallSignature,
         BOOTSTRAP_LENGTH_CONTRACT, BOOTSTRAP_SCALAR_FRAME_RENDERER,
     },
@@ -59,6 +60,12 @@ pub(super) fn check(
     single: &Expr,
     names: [&Ident; 5],
 ) -> Result<Value> {
+    if paired.iter().any(|statement| {
+        initializer(statement).is_some_and(|(_, value)| matches!(value,
+            Expr::Call(call) if path_is(&call.func, "allocation::try_values")))
+    }) {
+        return check_reserved(package, paired, single, names);
+    }
     let [caller, helper, whole, arity, fallback] = names;
     let [Stmt::Expr(Expr::If(validated), _), rendered_module, rendered_caller, _, append, _] =
         paired
@@ -169,6 +176,70 @@ pub(super) fn check(
         "renderer": provider(package, &renderer, &["ByteSlice", "Bool", "U8"], "ByteVec", false)?,
         "append": APPEND,
         "append_source_hash": hash(&append.to_token_stream().to_string())?,
+    }))
+}
+
+/// Check the ordered source of the future ordinary caller. Publication stays
+/// closed until these source edges have checked target bindings and lowering.
+fn check_reserved(
+    package: &Package, paired: &[Stmt], single: &Expr, names: [&Ident; 5],
+) -> Result<Value> {
+    let [caller, helper, whole, arity, fallback] = names;
+    let bound = |bytes: u64| syn::LitInt::new(&bytes.to_string(), proc_macro2::Span::call_site());
+    let single_size = bound(reserved::MAX_ADDITIONAL);
+    let paired_bytes = reserved::MAX_ADDITIONAL.checked_mul(2)
+        .filter(|size| *size <= i64::MAX as u64)
+        .ok_or_else(|| validation("paired reserve exceeds the Linux byte allocation limit"))?;
+    let paired_size = bound(paired_bytes);
+    let expected_paired: Block = parse_quote!({
+        if !bootstrap_rust_compiller::validator(#helper, #fallback)
+            || !bootstrap_rust_compiller::validator(#caller, #arity) { return 1; }
+        let reservation: Option<Allocation<U8>> = allocation::try_values(#paired_size);
+        let destination = match reservation { Some(owner) => owner, None => return 2 };
+        let destination = match bootstrap_rust_compiller::render_reserved(#helper, true, #fallback, destination) {
+            Ok(owner) => owner, Err(error) => return error,
+        };
+        let destination = match bootstrap_rust_compiller::render_reserved(#caller, false, #arity, destination) {
+            Ok(owner) => owner, Err(error) => return error,
+        };
+        allocation::into_values(destination)
+    });
+    let expected_single: Expr = parse_quote!({
+        if !bootstrap_rust_compiller::validator(#whole, #fallback) { return 1; }
+        let reservation: Option<Allocation<U8>> = allocation::try_values(#single_size);
+        let destination = match reservation { Some(owner) => owner, None => return 2 };
+        let destination = match bootstrap_rust_compiller::render_reserved(#whole, false, #fallback, destination) {
+            Ok(owner) => owner, Err(error) => return error,
+        };
+        allocation::into_values(destination)
+    });
+    if expected_paired.stmts.iter().map(|stmt| stmt.to_token_stream().to_string())
+        .ne(paired.iter().map(|stmt| stmt.to_token_stream().to_string()))
+        || expected_single.to_token_stream().to_string() != single.to_token_stream().to_string()
+    {
+        return Err(validation("reserved frame must preserve capacities, ordered owner moves and both failure outcomes"));
+    }
+    let validator = match validator_binding(package) {
+        Ok((reference, interface)) => {
+            let mut value = provider(package, &reference, &["ByteSlice", "U8"], "Bool", true)?;
+            value["interface_hash"] = json!(interface);
+            value
+        }
+        Err(error) if error.message == "frame dispatch requires the exact selected Linux validator binding" =>
+            json!({"status": "MISSING_UNIFIED_PROVIDER", "name": VALIDATOR}),
+        Err(error) => return Err(error),
+    };
+    Ok(json!({
+        "validator": validator,
+        "reserved_storage": {
+            "status": "CHECKED_CALLER_SOURCE",
+            "single_reservation_bytes": reserved::MAX_ADDITIONAL,
+            "paired_reservation_bytes": paired_bytes,
+            "reservation_failure_status": 2,
+            "renderer": "bootstrap_rust_compiller.render_reserved",
+            "renderer_error": "forwarded before conversion or output",
+            "remaining": "exact Linux renderer binding and ordinary caller verification and emission",
+        },
     }))
 }
 

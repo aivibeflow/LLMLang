@@ -300,6 +300,11 @@ pub(super) fn prove_bootstrap_vector_provider(
         "stdlib.to_vec" => unified_source::is_vector_clone(row),
         "stdlib.extend_from_slice" => unified_source::is_vector_extend(row),
         "stdlib.push_value" => unified_source::is_vector_push(row),
+        "stdlib.append_bytes" => {
+            let signature = provider.package().function_signature(row).map_err(validation)?.typed;
+            super::bounded_byte_append::covers(&signature)
+                && super::bounded_byte_append::row_byte(&provider.package(), row, &signature)?.is_none()
+        }
         _ => false,
     };
     if public != call.required_contract_hash || row["provided_contract_hash"] != public || !valid_provider {
@@ -309,7 +314,9 @@ pub(super) fn prove_bootstrap_vector_provider(
     let dependencies = server.dependency_packages(provider)?;
     let package = server.combine_selected(provider, &dependencies)?;
     let signature = package.function_signature(row).map_err(validation)?;
-    if unified_source::is_vector_push(row) {
+    if call.qualified_interface == "stdlib.append_bytes" {
+        super::bounded_byte_append::check_contract(&package, public, &signature.typed)?;
+    } else if unified_source::is_vector_push(row) {
         unified_source::check_vector_push_contract(&package, public, &signature.typed)?;
     } else {
         unified_source::check_vector_contract(&package, public, &signature.typed, unified_source::is_vector_clone(row))?;

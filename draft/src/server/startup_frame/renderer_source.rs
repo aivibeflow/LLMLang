@@ -8,7 +8,7 @@ use crate::{
 };
 use llmlang_spg::{
     canonical_ast::{
-        byte_renderer_source::SIGNATURE, AstEnvelope, PackageCall, PackageCallSignature,
+        byte_renderer_source::{reserved, SIGNATURE}, AstEnvelope, PackageCall, PackageCallSignature,
         BOOTSTRAP_LENGTH_CONTRACT,
     },
     named_function_text::NamedFunctionText,
@@ -247,6 +247,11 @@ pub(super) fn check_requirements(
     provided: &str,
     target: native::Target<'_>,
 ) -> Result<()> {
+    if owner == OWNER && llmlang_spg::function_signature_text(&signature.typed)
+        .is_ok_and(|text| text == reserved::SIGNATURE)
+    {
+        return check_reserved_requirements(package, signature, source, provided, target);
+    }
     if owner != OWNER
         || !llmlang_spg::function_signature_text(&signature.typed)
             .is_ok_and(|text| text == SIGNATURE)
@@ -300,6 +305,119 @@ pub(super) fn check_requirements(
     })))
 }
 
+fn check_reserved_requirements(
+    package: &Package, signature: &FunctionSignature, source: &str, provided: &str, target: native::Target<'_>,
+) -> Result<()> {
+    if target != TARGET || provided != BOOTSTRAP_LENGTH_CONTRACT {
+        return Err(invalid("reserved renderer requires explicit Linux x86-64 scope and the exact provided contract"));
+    }
+    let scope = Scope::read(package)?;
+    let [clone, append] = scope.references.clone();
+    let bounded = changes::pinned_package_requirement(package, "stdlib", "stdlib.append_bytes")?;
+    let signature_hash = package.clone().stage_function_signature(&signature.typed).map_err(validation)?;
+    let (named, body, reference) =
+        NamedFunctionText::from_reserved_renderer(source, signature, [clone, append, bounded]).map_err(validation)?;
+    if reference.body.body_hash().map_err(validation)? != BODY_HASH {
+        return Err(invalid("reserved renderer differs from the exact guarded control and byte expressions"));
+    }
+    let mut function = SemanticFunction::new(&signature_hash, serde_json::to_value(body)?, provided, target.0, target.1)
+        .map_err(validation)?;
+    function.named_text = Some(named);
+    let row = function.to_row().map_err(validation)?;
+    match llmlang_spg::unified_record_proto_json(&package.manifest, "functions", &function.impl_hash, &row) {
+        Err(error) if error.to_string() == "functions: reserved renderer requires checked ordinary emission" => {}
+        _ => return Err(validation("the reserved renderer storage gate changed")),
+    }
+    Err(invalid("reserved renderer requires checked ordinary emission").with_verification(json!({
+        "reserved_renderer": {
+            "status": "REQUIRES_ORDINARY_EMISSION",
+            "body_hash": function.body_hash,
+            "implementation_hash": function.impl_hash,
+            "_candidate": row,
+        },
+    })))
+}
+
+fn replay_reserved(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<Value> {
+    if owner.name != OWNER { return Err(validation("wrong reserved renderer owner")); }
+    let package = owner.package();
+    let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    if function.provided_contract_hash != BOOTSTRAP_LENGTH_CONTRACT || llmlang_spg::target_scope(row).map_err(validation)? != TARGET {
+        return Err(validation("reserved renderer proof scope changed"));
+    }
+    let declared = llmlang_spg::resolve_function_signature(&package.manifest, &function.function_signature_hash, reserved::SIGNATURE)
+        .map_err(validation)?;
+    let scope = Scope::read(&package)?;
+    let [clone, append] = scope.references.clone();
+    let bounded = changes::pinned_package_requirement(&package, "stdlib", "stdlib.append_bytes")?;
+    let named = function.named_text.ok_or_else(|| validation("missing reserved renderer source"))?;
+    let (printed, body, reference) =
+        NamedFunctionText::from_reserved_renderer(&named.text, &declared, [clone, append, bounded.clone()]).map_err(validation)?;
+    if printed != named || serde_json::to_value(&body)? != function.canonical_body {
+        return Err(validation("reserved renderer named replay changed its typed writes"));
+    }
+    let mut calls = Vec::new();
+    dependency_upgrade::sites(&function.canonical_body, "", &mut calls)?;
+    let checked_write = |path: &str| {
+        let Some(statement) = path.strip_suffix("/condition/operand")
+            .and_then(|path| function.canonical_body.pointer(path)) else { return false; };
+        statement["kind"] == "if"
+            && statement["condition"]["kind"] == "logical_not"
+            && statement["else_branch"] == json!([])
+            && statement["then_branch"] == json!([{
+                "kind": "return",
+                "value": {"kind": "err", "operand": {
+                    "kind": "integer", "ty": "u8", "value": reserved::INSUFFICIENT_CAPACITY.to_string(),
+                }},
+            }])
+            && statement["condition"]["operand"]["arguments"][0] == json!({"kind": "binding", "id": 3})
+    };
+    if calls.len() != 97 || calls.iter().any(|(path, call)| call != &bounded || !checked_write(path)) {
+        return Err(validation("reserved renderer must use its exact bounded provider at all 97 writes"));
+    }
+    let links = verified_vector_links(server, owner, &scope.references)?;
+    let requirements = [&scope.references[0], &scope.references[1]];
+    let safety = renderer_safety_comparison::check(&reference.body, requirements, [&links[0].call, &links[1].call])?;
+    let lengths = renderer_successful_length::derive(&reference.body, requirements, &safety)?;
+    if lengths["one_output_maximum_bytes"] != reserved::MAX_ADDITIONAL {
+        return Err(validation("reserved renderer preflight differs from the proved output bound"));
+    }
+    let provider = select_stdlib(server, owner)?;
+    let selected = publication::select_package_binding(provider, &bounded, "stdlib.append_bytes", TARGET)?;
+    if selected.interface_hash != bounded.required_interface_hash {
+        return Err(validation("reserved renderer append interface pin changed"));
+    }
+    let mut proof = json!({});
+    dependency_upgrade::prove_bootstrap_vector_provider(
+        server, owner, &bounded, provider, selected.implementation_hash, &bounded.required_contract_hash, &mut proof,
+    )?;
+    if proof["assumptions"] != json!([]) {
+        return Err(validation("reserved renderer append requires unconditional sequence proof"));
+    }
+    let paired = reserved::MAX_ADDITIONAL.checked_mul(2).filter(|bound| *bound <= i64::MAX as u64)
+        .ok_or_else(|| validation("reserved paired output exceeds the Linux byte allocation limit"))?;
+    let binding = selected.resolved_dependent_binding(TARGET, &provider.publication_inputs()?)?;
+    let mut evidence = json!({
+        "status": "CHECKED_SOURCE_CAPACITY",
+        "body_hash": function.body_hash,
+        "reference_safety_query": safety["query_hash"],
+        "reference_lengths": lengths,
+        "append_query_paths": calls.into_iter().map(|(path, _)| path).collect::<Vec<_>>(),
+        "append": {
+            "reference": bounded,
+            "implementation": selected.implementation_hash,
+            "binding": binding,
+            "proof": proof,
+        },
+        "required_spare_bytes": reserved::MAX_ADDITIONAL,
+        "paired_reservation_bytes_from_empty": paired,
+        "terminator_bytes": 0,
+        "errors": {"invalid_frame": reserved::INVALID_FRAME, "insufficient_capacity": reserved::INSUFFICIENT_CAPACITY},
+    });
+    evidence["query_hash"] = json!(hash(&("llmlang-reserved-renderer-source-capacity/v1", &evidence))?);
+    Ok(evidence)
+}
+
 fn check_identity(
     package: &Package,
     scope: &Scope,
@@ -334,6 +452,19 @@ fn check_identity(
 }
 
 pub(super) fn with_provider_selection(server: &Server, owner: &Program, error: &mut ServerError) {
+    if let Some(report) = error.verification.as_deref_mut()
+        .and_then(|report| report.get_mut("reserved_renderer")).and_then(Value::as_object_mut)
+    {
+        let result = report.remove("_candidate")
+            .zip(report.get("implementation_hash").and_then(Value::as_str))
+            .ok_or_else(|| validation("missing reserved renderer candidate"))
+            .and_then(|(candidate, identity)| replay_reserved(server, owner, identity, &candidate));
+        report.insert("source_evidence".into(), match result {
+            Ok(value) => value,
+            Err(error) => json!({"status": "REJECTED", "message": error.message}),
+        });
+        return;
+    }
     let Some(report) = error
         .verification
         .as_deref_mut()

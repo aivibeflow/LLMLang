@@ -14,6 +14,7 @@ use serde_json::Value;
 #[serde(untagged, deny_unknown_fields)]
 pub enum PackageCallSignature {
     Scalar(ScalarCallSignature),
+    BoundedAppend { bounded_append: BoundedAppend },
     /// Positional buffer dependencies for the returning-call comparison.
     Dependent {
         dependent_parameters: Vec<BodyType>,
@@ -32,6 +33,10 @@ pub enum PackageCallSignature {
     },
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BoundedAppend { Bytes }
+
 /// Interpret a call operand as a native word without exposing buffer addresses as values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
@@ -45,6 +50,26 @@ pub enum AbiOperand {
 }
 
 impl PackageCallSignature {
+    pub fn bounded_byte_append(reference: &PackageCall) -> Result<Self> {
+        reference.validate()?;
+        let name = "stdlib.append_bytes";
+        let manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let declaration = crate::resolve_function_signature(&manifest, &reference.function_signature_hash,
+            r#"(output: "&mut Allocation<U8>", input: Sequence<U8>) -> Bool"#)?;
+        if reference.package_slot != "stdlib" || reference.qualified_interface != name
+            || reference.required_interface_hash != crate::semantic_identity::interface_hash(
+                name, &reference.required_contract_hash, &reference.function_signature_hash)?
+            || declaration.typed["result"] != "Bool"
+        {
+            return Err(invalid("inconsistent bounded byte append requirement"));
+        }
+        Ok(Self::BoundedAppend { bounded_append: BoundedAppend::Bytes })
+    }
+
     /// Derive the closed U8 instance from an already resolved requirement.
     /// Authorization of the slot and the selected provider stays with the
     /// caller's catalog. Neither the version nor its implementation is a
@@ -110,6 +135,15 @@ impl PackageCallSignature {
     }
 
     pub(super) fn check_instance(&self, reference: &PackageCall, actual: &[BodyType]) -> Result<BodyType> {
+        if matches!(self, Self::BoundedAppend { .. }) {
+            let owner = super::utf8_transfer::owner_type();
+            if *self == Self::bounded_byte_append(reference)?
+                && matches!(actual, [destination, source] if *destination == owner && super::direct_call::shared_bytes(source))
+            {
+                return Ok(BodyType::Scalar(ScalarType::Bool));
+            }
+            return Err(invalid("bounded byte append requires an owned allocation and shared byte slice"));
+        }
         let Self::Specialized {
             parameters,
             argument_roles,
@@ -157,7 +191,8 @@ impl PackageCallSignature {
 pub(crate) fn contains_specialization(value: &Value) -> bool {
     match value {
         Value::Object(fields) => {
-            (value["kind"] == "package_call" && value["signature"].get("type_arguments").is_some())
+            (value["kind"] == "package_call" && (value["signature"].get("type_arguments").is_some()
+                || value["signature"].get("bounded_append").is_some()))
                 || fields.values().any(contains_specialization)
         }
         Value::Array(items) => items.iter().any(contains_specialization),

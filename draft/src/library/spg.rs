@@ -640,6 +640,9 @@ fn check_semantic_record(
                     return Err(invalid("functions: row key does not match primary key columns"));
                 }
                 function.validate()?;
+                if function.named_text.as_ref().is_some_and(|text| text.is_reserved_renderer()) {
+                    return Err(invalid("functions: reserved renderer requires checked ordinary emission"));
+                }
                 if function.named_text.as_ref().is_some_and(|text| text.counted_renderer_signature().is_some()) {
                     return Err(invalid("functions: counted renderer is available only for comparison"));
                 }

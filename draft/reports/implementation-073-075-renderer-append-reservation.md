@@ -216,6 +216,66 @@ no execution result for the selected renderer.
 python3 -B draft/build/server/tests/bootstrap_fallible_output_e2e.py "$daemon"
 ```
 
+### Named renderer with a caller-owned allocation
+
+The reserved renderer takes ownership of an initialized allocation. Its
+first check requires `capacity - len >= 164931`. The header and each
+of the 96 subsequent write sites call the exact bounded byte append
+provider. A capacity error returns an error value without returning the
+owner. The old empty-output exits likewise return a frame error and
+dispose of the private owner. The successful exit returns the owner
+with its earlier initialized bytes and the rendered suffix.
+
+The named source projects to a distinct typed body. Its checked
+translation to the guarded reference preserves the byte operands, the
+loop induction and the order of branches and writes. The source gate
+replays the earlier bound and the selected append provider's
+implementation and refinement proofs. On each successful path, the
+sum of append extents visited so far plus the maximum remaining extent
+is at most 164,931 bytes. Subtracting the current initialized length
+from the allocation limit includes the caller's existing prefix and
+avoids an overflowing length addition. The earlier proof that the
+bounded append checks the available extent before writing applies at
+each of the 97 typed call sites.
+
+The frame source preflight checks one fallible reservation after the
+single validator guard or after both paired validator guards.
+Starting with an empty owner reserved for 329,862 bytes, the first
+renderer can use at most 164,931 bytes. The second therefore still has
+at least 164,931 bytes available on entry. Both renders move the same
+owner in order. The source forwards a render error before conversion
+or stdout and uses the existing resource-failure status on reservation
+denial. Conversion takes place only after the last success. The
+initialized output slice has no terminator. These source and capacity
+checks leave actual caller bindings, native emission and the
+end-to-end allocation-denial behavior open.
+
+The ordinary storage gate still refuses the reserved renderer pending
+checked emitted Rust for the owned entry, each bounded append, the
+two error exits and the final move. The frame and launcher remain
+unpublished. Cold File and SQLite agree on candidate implementation
+`1b4ef29e82a580d1f096778decf430a9c8011187ef8543dcf5e7883bbd6e320a`,
+BodyHash `4295f0bf14bbebb64ee9fef329dbab1a2842bf999cac707d015ed9af985e7f98`
+and proof query
+`de04287c7c795f6c13bb22cb314616e576c9310f8dcb68425a84e363864336fd`.
+The append binding selects
+`c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a`.
+Eleven ordinary MCP proposals per catalog refuse atomically,
+including controls for a smaller reservation, changed owner or
+provider, ignored error, early partial success, changed bytes and
+incorrect paired capacity or error forwarding. The first refusal
+prevents the candidate from reaching commit, restore as a published
+row, or an ordinary O0/O3 frame execution.
+
+For the cold source checks, use the combined first-block
+catalog and the guarded named body captured by the existing renderer
+test.
+
+```sh
+python3 -B draft/build/server/tests/bootstrap_reserved_renderer_e2e.py \
+  "$daemon" "$first_block" "$guarded_source"
+```
+
 To replay both refusals, use the absolute path to a server test binary
 built with `unified-conformance` and the combined Linux first-block
 catalog. The test derives the guarded named source and supplies it to

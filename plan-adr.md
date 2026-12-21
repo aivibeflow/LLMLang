@@ -3140,10 +3140,15 @@ diagnostic derives the successful-return byte bound separately.
 An ordinary Linux fallible reservation and bounded append now
 round-trip through File and SQLite. This component returns the
 caller's allocation error and preserves the initialized output on an
-oversize append. A named renderer over the reserved owner and proof of
-its ordinary callers' error propagation remain open.
-The gate stays closed, and the complete `run_frame` row and selected
-launcher remain unpublished.
+oversize append.
+The reserved renderer now has a separate named, typed candidate with
+one owned destination and 97 checked bounded writes. The source
+preflight checks the 164,931-byte single-frame requirement. The new
+frame proposal reserves 329,862 bytes for a pair, moves the same owner
+through both render calls and forwards a failure before writing.
+The first unresolved renderer gate is correspondence with actual
+ordinary emitted Rust and its selected bounded append. Renderer,
+`run_frame` and launcher publication remain open.
 [Capacity proof and refusal](draft/reports/implementation-073-075-renderer-append-reservation.md#caller-provided-output-capacity)
 
 Fresh File and SQLite catalogs agree on the launcher receive-provider

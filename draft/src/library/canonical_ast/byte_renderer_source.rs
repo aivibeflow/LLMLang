@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use syn::{BinOp, Block, Expr, ExprIf, ExprPath, Lit, Pat, Stmt};
 
 pub const SIGNATURE: &str = "(input: ByteSlice, helper: Bool, callee_arity: U8) -> ByteVec";
+pub mod reserved;
 
 #[derive(Clone, Copy)]
 pub enum SizeSpelling {
@@ -43,6 +44,16 @@ pub fn project(
     }
     PackageCallSignature::byte_vector(clone)?;
     PackageCallSignature::byte_vector(append)?;
+    let (parameters, result, statements) = read(syntax, clone, append, spelling)?;
+    Ok(AstEnvelope {
+        encoding_version: AST_ENCODING_VERSION,
+        body: ScalarBody::normalize(&parameters, result, &statements)?,
+    })
+}
+
+type RendererSource = ([(String, BodyType); 3], BodyType, Vec<S>);
+
+fn read(syntax: &Block, clone: &PackageCall, append: &PackageCall, spelling: SizeSpelling) -> Result<RendererSource> {
     let parameters = [
         (
             "input".into(),
@@ -75,10 +86,7 @@ pub fn project(
             "renderer text does not use both vector requirements",
         ));
     }
-    Ok(AstEnvelope {
-        encoding_version: AST_ENCODING_VERSION,
-        body: ScalarBody::normalize(&parameters, result, &statements)?,
-    })
+    Ok((parameters, result, statements))
 }
 
 fn expression_error(error: bx::ProjectionError<Error>) -> Error {
