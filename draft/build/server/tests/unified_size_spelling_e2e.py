@@ -133,8 +133,15 @@ def check_frontend(client):
         assert reason in error["message"], (key, error)
     old_api = {"op": "put_interface", "id": "api", "name": f"{PACKAGE}.old",
                "signature": "() -> Usize", "public_contract": local("plain")}
-    error = apply(client, workspace, "old-interface", [plain, old_api], succeeds=False)
-    assert "require USize" in error["message"], error
+    for index, signature in enumerate([
+        "() -> Usize", "() -> Option<Usize>", "(x: Sequence<usize>) -> USize",
+        "(x: MutPtr<Usize>) -> USize", '(x: "[Usize; 2]") -> USize',
+        '(x: {"result":["USize","Usize"]}) -> USize', "() -> Option<ISize>",
+        "(x: Sequence<Isize>) -> U64", "() -> Option<USIZE>",
+    ]):
+        error = apply(client, workspace, f"old-interface-{index}",
+                      [plain, {**old_api, "signature": signature}], succeeds=False)
+        assert ("ISize" if "isize" in signature.lower() else "require USize") in error["message"], (signature, error)
     assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["revision"] == 0
 
     operations = [plain]

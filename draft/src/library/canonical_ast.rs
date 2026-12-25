@@ -1160,6 +1160,21 @@ pub fn parse_body_type_annotation_in(name: &str, variables: &[String]) -> Result
     BodyType::from_annotation_in(name, variables)
 }
 
+/// Project an active LLMLang type into the v1 body type. Keep the
+/// historical parser strict and preserve its existing wire preimages.
+pub fn parse_unified_body_type_annotation_in(name: &str, variables: &[String]) -> Result<BodyType> {
+    use crate::signature::size::{size_descriptor, Direction};
+    BodyType::from_annotation_in(&size_descriptor(name, Direction::ActiveSource)?, variables)
+}
+
+impl BodyType {
+    /// Render an annotation for active source, including nested payloads.
+    pub fn unified_annotation(&self) -> Result<String> {
+        use crate::signature::size::{size_descriptor, Direction};
+        size_descriptor(&self.annotation_name(), Direction::HistoricalSource)
+    }
+}
+
 /// The CamelCase annotation names of the scalar types, used inside sum
 /// payload spellings.
 fn scalar_annotation_name(ty: ScalarType) -> &'static str {

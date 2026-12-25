@@ -1409,14 +1409,8 @@ fn authored_signature(
         |name| Ok(structures[name].clone()),
         |name| Ok(constants[name].clone()),
     ).map_err(|error| invalid(error.to_string()))?;
-    if package.is_unified_profile()
-        && (parsed.typed["result"] == "Usize"
-            || parsed.typed["parameters"].as_array().into_iter().flatten()
-                .any(|parameter| parameter["type"] == "Usize"))
-    {
-        return Err(invalid("unified scalar signatures require USize"));
-    }
     if package.is_unified_profile() {
+        parsed.check_unified_size_types().map_err(|error| invalid(error.to_string()))?;
         parsed.dependent_byte_buffers().map_err(|error| invalid(error.to_string()))?;
     }
     Ok(parsed)

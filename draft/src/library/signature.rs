@@ -1,5 +1,7 @@
 //! Canonical function signature text and its language-versioned identity.
 
+pub(crate) mod size;
+
 use super::{invalid, Manifest, Package, Result};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -996,7 +998,9 @@ impl Package {
         let text = function_signature_text(typed)?;
         check_signature_types(&self.manifest, typed)?;
         if self.is_unified_profile() {
-            FunctionSignature { typed: typed.clone() }.dependent_byte_buffers()?;
+            let signature = FunctionSignature { typed: typed.clone() };
+            signature.dependent_byte_buffers()?;
+            signature.check_unified_size_types()?;
         }
         let hash = digest(&self.manifest, &text);
         let rows = self

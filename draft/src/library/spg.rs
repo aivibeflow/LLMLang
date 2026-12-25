@@ -621,7 +621,9 @@ fn check_semantic_record(
             "function_signatures" => {
                 let text = row["function_signature_content"].as_str()
                     .ok_or_else(|| invalid("missing function signature content"))?;
-                resolve_function_signature(manifest, key, text)?.dependent_byte_buffers()?;
+                let signature = resolve_function_signature(manifest, key, text)?;
+                signature.dependent_byte_buffers()?;
+                signature.check_unified_size_types()?;
                 return Ok(());
             }
             "functions" => {

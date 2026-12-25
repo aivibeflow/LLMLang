@@ -1,7 +1,7 @@
 //! Derived verification terms for immutable entry byte loans.
 
 use super::{
-    parse_body_type_annotation, AstEnvelope, BodyType, BorrowRole, Expression, ScalarBody,
+    parse_unified_body_type_annotation_in, AstEnvelope, BodyType, BorrowRole, Expression, ScalarBody,
     ScalarCallableForm, ScalarCallableKind, ScalarType, Statement,
 };
 use crate::{function_signature_text, invalid, CallableKind, FunctionSignature, Result};
@@ -66,13 +66,7 @@ pub fn project_entry_slice_length(
     body.validate()?;
     let parameters = signature.typed["parameters"].as_array().ok_or_else(fail)?;
     let read_type = |value: &serde_json::Value| {
-        let annotation = match value.as_str().ok_or_else(fail)? {
-            "USize" => "Usize",
-            "Option<USize>" => "Option<Usize>",
-            "Usize" | "Option<Usize>" => return Err(fail()),
-            other => other,
-        };
-        parse_body_type_annotation(annotation)
+        parse_unified_body_type_annotation_in(value.as_str().ok_or_else(fail)?, &[])
     };
     if parameters.len() != body.body.parameters.len()
         || read_type(&signature.typed["result"])? != body.body.result

@@ -79,7 +79,8 @@ pub(super) fn project_callable_source(
     signature: llmlang_spg::FunctionSignature,
     source: &str,
 ) -> Result<canonical::ScalarBody> {
-    project_body(package, signature, source, &BTreeMap::new(), false, "Usize")
+    let spelling = if package.is_unified_profile() { "USize" } else { "Usize" };
+    project_body(package, signature, source, &BTreeMap::new(), false, spelling)
 }
 
 /// The caller supplies only exact requirements resolved for its dependency
@@ -206,6 +207,13 @@ fn project_body_with_syntax(
     // general matches, for-over-iterator traversals, reference spellings
     // and the unadmitted operations their real bodies call.
     let type_parameters = declared_type_parameters(&signature.typed)?;
+    let active = package.is_unified_profile() && size_cast == "USize";
+    let parse_type = if active {
+        signature.check_unified_size_types().map_err(validation)?;
+        canonical::parse_unified_body_type_annotation_in
+    } else {
+        parse_body_type_annotation_in
+    };
     if signature.typed.get("safety").is_some() {
         return Err(validation("explicit callable safety is outside this projection"));
     }
@@ -256,7 +264,7 @@ fn project_body_with_syntax(
         let (ty, callback) = if callbacks.contains(name) {
             let spelling = parameter["type"].as_str()
                 .ok_or_else(|| validation(format!("unsupported parameter type for {name}")))?;
-            let resolved = parse_callable_spelling(spelling, name, &type_parameters)?;
+            let resolved = parse_callable_spelling(spelling, name, &type_parameters, active)?;
             (BodyType::Callable {
                 mutable: resolved.mutable,
                 input: Box::new(resolved.input.clone()),
@@ -280,26 +288,14 @@ fn project_body_with_syntax(
                 _ => None,
             };
             let spelling = expanded.as_deref().unwrap_or(spelling);
-            let spelling = match (package.is_unified_profile(), size_cast, spelling) {
-                (true, "USize", "USize") => "Usize",
-                (true, "USize", "Usize") => return Err(validation("active parameters require USize")),
-                _ => spelling,
-            };
-            (parse_body_type_annotation_in(spelling, &type_parameters).map_err(validation)?, None)
+            (parse_type(spelling, &type_parameters).map_err(validation)?, None)
         };
         parameters.push((name.to_owned(), ty.clone()));
         slots.insert(name.to_owned(), Slot { ty, mutable: false, callback });
     }
     let spelling = signature.typed["result"].as_str()
         .ok_or_else(|| validation("unsupported result type in the callable-source projection"))?;
-    let spelling = match (package.is_unified_profile(), size_cast, spelling) {
-        (true, "USize", "USize") => "Usize",
-        (true, "USize", "Option<USize>") => "Option<Usize>",
-        (true, "USize", "Usize" | "Option<Usize>") =>
-            return Err(validation("active result types require USize")),
-        _ => spelling,
-    };
-    let result = parse_body_type_annotation_in(spelling, &type_parameters).map_err(validation)?;
+    let result = parse_type(spelling, &type_parameters).map_err(validation)?;
     let syntax = parse()?;
     let mut lower = Lower {
         archived_simd_words,
@@ -365,7 +361,7 @@ fn shared_block_load(parameter: &Value, result: &Value, parse: impl FnOnce() -> 
 /// surfaces (`Callable<T,Option<U>>` — the real and_then shape) resolve
 /// through the declared variables.
 fn parse_callable_spelling(
-    spelling: &str, name: &str, variables: &[String],
+    spelling: &str, name: &str, variables: &[String], active: bool,
 ) -> Result<CallableParameter> {
     let (mutable, rest) = if let Some(rest) = spelling.strip_prefix("CallableMut<") {
         (true, rest)
@@ -402,8 +398,9 @@ fn parse_callable_spelling(
             "callback parameter {name} requires concrete input and result spellings"
         )));
     }
-    let input = parse_body_type_annotation_in(input, variables).map_err(validation)?;
-    let result = parse_body_type_annotation_in(result, variables).map_err(validation)?;
+    let parse = if active { canonical::parse_unified_body_type_annotation_in } else { parse_body_type_annotation_in };
+    let input = parse(input, variables).map_err(validation)?;
+    let result = parse(result, variables).map_err(validation)?;
     Ok(CallableParameter { input, result, mutable })
 }
 
@@ -1450,12 +1447,11 @@ impl Lower<'_> {
             .replace(" ,", ",")
             .replace(" ;", ";")
             .replace("& mut", "&mut");
-        let spelling = match (self.bootstrap_comparison, self.size_cast, spelling.as_str()) {
-            (true, "USize", "USize") => "Usize",
-            (true, "USize", "Usize") => return Err(validation("active local annotations require USize")),
-            _ => &spelling,
-        };
-        parse_body_type_annotation_in(spelling, &self.type_parameters).map_err(validation)
+        if self.size_cast == "USize" && (self.package.is_unified_profile() || self.bootstrap_comparison) {
+            canonical::parse_unified_body_type_annotation_in(&spelling, &self.type_parameters).map_err(validation)
+        } else {
+            parse_body_type_annotation_in(&spelling, &self.type_parameters).map_err(validation)
+        }
     }
 
     fn expr(&mut self, expr: &Expr) -> Result<(AuthoredExpression, BodyType)> {
@@ -1920,7 +1916,7 @@ impl Lower<'_> {
             Expr::Lit(literal) => self.literal(literal)?,
             Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
-                    if p.qself.is_none() && p.path.is_ident("Usize"))
+                    if p.qself.is_none() && p.path.is_ident(self.size_cast))
                 && matches!(unparenthesized(&cast.expr), Expr::Lit(syn::ExprLit {
                     attrs, lit: Lit::Int(n)
                 }) if attrs.is_empty() && n.suffix().is_empty() && n.base10_digits() == "0") =>
@@ -2374,17 +2370,22 @@ impl Lower<'_> {
         if signature.typed.get("type_parameters").is_some() {
             return Err(diagnostic(call.span(), "generic direct callees are outside this projection"));
         }
+        let parse_type = |text: &str| if self.package.is_unified_profile() {
+            canonical::parse_unified_body_type_annotation_in(text, &[])
+        } else {
+            canonical::parse_body_type_annotation(text)
+        };
         let mut parameters = Vec::new();
         for parameter in signature.typed["parameters"].as_array()
             .ok_or_else(|| validation("missing callee parameters"))?
         {
             let spelling = parameter["type"].as_str()
                 .ok_or_else(|| validation("unsupported callee parameter type"))?;
-            parameters.push(canonical::parse_body_type_annotation(spelling).map_err(validation)?);
+            parameters.push(parse_type(spelling).map_err(validation)?);
         }
         let result_spelling = signature.typed["result"].as_str()
             .ok_or_else(|| validation("unsupported callee result type"))?;
-        let result = canonical::parse_body_type_annotation(result_spelling).map_err(validation)?;
+        let result = parse_type(result_spelling).map_err(validation)?;
         let arguments: Vec<_> = call.args.iter().collect();
         if arguments.len() != parameters.len() {
             return Err(diagnostic(call.span(), "interface call argument count mismatch"));
