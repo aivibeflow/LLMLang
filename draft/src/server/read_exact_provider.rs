@@ -10,14 +10,18 @@ const COMBINED: &str = llmlang_spg::canonical_ast::ordinary_run_frame::OPEN_STDL
 #[test]
 #[ignore = "requires LLMLANG_FILE_CATALOG from regenerate_linux_catalog.py"]
 fn combined_linux_read_exact_returns() -> Result<()> {
-    let root =
-        PathBuf::from(std::env::var_os("LLMLANG_FILE_CATALOG").expect("set LLMLANG_FILE_CATALOG"));
+    let temp = tempfile::tempdir()?;
+    let mut server = Server::open(&temp.path().join("state"))?;
+    let bytes = restore(&mut server, "LLMLANG_FILE_CATALOG", COMBINED)?;
+    check_loop(&server, bytes)
+}
+
+pub(super) fn restore(server: &mut Server, variable: &str, stdlib: &str) -> Result<Vec<u8>> {
+    let root = PathBuf::from(std::env::var_os(variable).expect(variable));
     let bytes = std::fs::read(root.join("replay.json"))?;
     let report: Value = serde_json::from_slice(&bytes)?;
     assert_eq!(report["schema"], "llmlang-first-block-regeneration/v1");
     assert_eq!(report["target"], json!({"arch":"x86_64","os":"linux"}));
-    let temp = tempfile::tempdir()?;
-    let mut server = Server::open(&temp.path().join("state"))?;
     for (name, version, imports) in [
         ("builtin", BUILTIN, json!({})),
         (
@@ -27,7 +31,7 @@ fn combined_linux_read_exact_returns() -> Result<()> {
         ),
         (
             "stdlib",
-            COMBINED,
+            stdlib,
             json!({"builtin:native_package":BUILTIN,"syscalls:native_package":SYSCALLS}),
         ),
     ] {
@@ -47,7 +51,7 @@ fn combined_linux_read_exact_returns() -> Result<()> {
         assert_eq!(selected["version_hash"], version);
         assert_eq!(selected["imports"], imports);
     }
-    check_loop(&server, bytes)
+    Ok(bytes)
 }
 
 // An arbitrary byte i in a live allocation. The caller lends [base+p,base+n).

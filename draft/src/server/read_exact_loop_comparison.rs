@@ -14,6 +14,8 @@ mod staged_plan;
 mod prefix_partition;
 #[path = "read_exact_provider.rs"]
 mod provider;
+#[path = "numeric_provider_examples.rs"]
+mod numeric_provider_examples;
 
 use crate::{
     hash, native, native_record, publication, read_prefix, syscall_contracts::ByteCountResult,
