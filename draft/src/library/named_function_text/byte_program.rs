@@ -66,17 +66,32 @@ impl NamedFunctionText {
 
     fn is_record(&self) -> bool {
         self.scalar_signature.as_deref().is_some_and(|text| {
-            text.contains(": ByteSlice")
-                && records::prototype(text).is_ok()
-                && (matches!(
-                    self.scalar_references.first(),
-                    Some(ScalarReference::RecordDirect { .. })
-                ) || (self.scalar_references.is_empty()
-                    && inputs(text, self.package_references.len()).is_none()
-                    && (self.package_references.is_empty()
-                        && text.ends_with(") -> U64")
-                        && text.contains(", ")
-                        || self.package_references.len() == 3)))
+            if records::prototype(text).is_err() {
+                return false;
+            }
+            if matches!(
+                self.scalar_references.first(),
+                Some(ScalarReference::RecordDirect { .. })
+            ) {
+                return true;
+            }
+            if !self.scalar_references.is_empty() {
+                return false;
+            }
+            if let Some((input, output, writable)) = inputs(text, self.package_references.len()) {
+                // Keep the original portable transform identity whenever its
+                // narrower grammar can represent the same named program.
+                return writable
+                    && compound::parse(&self.text).is_ok_and(|block| {
+                        byte_program::project(&block, &input, &output, true).is_err()
+                            && self.replay_record().is_ok()
+                    });
+            }
+            if !self.package_references.is_empty() {
+                return self.package_references[0].qualified_interface == "stdlib.to_vec"
+                    && !self.vector_concat().is_ok_and(|body| body.is_some());
+            }
+            self.replay_record().is_ok()
         })
     }
 

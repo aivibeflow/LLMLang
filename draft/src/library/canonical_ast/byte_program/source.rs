@@ -68,6 +68,8 @@ impl Scope<'_> {
             .map(|(e, t)| {
                 if records::tag(t)? == "Sequence<U8>" {
                     Ok(Argument::Shared(self.bytes(e)?))
+                } else if records::tag(t)? == "MutSequence<U8>" {
+                    Ok(Argument::Exclusive(self.view(e, true)?))
                 } else {
                     Ok(Argument::Value(self.expr(e, Some(records::scalar(t)?))?))
                 }
@@ -107,7 +109,7 @@ impl Scope<'_> {
             E::Shared(call) => {
                 records::scalar(&call.signature.result).expect("checked scalar result")
             }
-            E::CompareBytes(..) => Word::Bool,
+            E::CompareBytes(..) | E::Order(..) => Word::Bool,
             E::Read(i) | E::Index(i, _) => self.0[*i].1,
             E::Number(t, _) | E::Cast(t, _) => *t,
             E::Length(_) => Word::Usize,
@@ -303,6 +305,19 @@ impl Scope<'_> {
             }
             Expr::Binary(b) if b.attrs.is_empty() => {
                 let op = b.op.to_token_stream().to_string();
+                if literal(&b.right).is_ok_and(|n| n == 0)
+                    && self.1.is_some()
+                    && matches!(op.as_str(), "<" | ">" | "<=" | ">=" | "==" | "!=")
+                {
+                    if let Expr::Call(call) = plain(&b.left) {
+                        if call.func.to_token_stream().to_string() == "call" {
+                            let order = self.shared(call)?;
+                            if records::tag(&order.signature.result)? == "i32" {
+                                return Ok(E::Order(op, Box::new(order)));
+                            }
+                        }
+                    }
+                }
                 let (left, right) = if literal(&b.left).is_ok() {
                     let right = self.expr(&b.right, expected)?;
                     (self.expr(&b.left, Some(self.ty(&right)))?, right)
@@ -456,9 +471,13 @@ impl Scope<'_> {
             {
                 Ok(Op::Break)
             }
-            Stmt::Expr(Expr::Return(r), Some(_)) if self.1.is_some() && r.attrs.is_empty() => Ok(
-                Op::Return(self.expr(r.expr.as_deref().ok_or_else(unsupported)?, self.2)?),
-            ),
+            Stmt::Expr(Expr::Return(r), Some(_)) if self.1.is_some() && r.attrs.is_empty() => {
+                let expr = r.expr.as_deref().ok_or_else(unsupported)?;
+                if let Some(bytes) = self.copy(expr)? {
+                    return Ok(Op::ReturnCopyIf(E::Number(Word::Bool, 1), bytes));
+                }
+                Ok(Op::Return(self.expr(expr, self.2)?))
+            }
             Stmt::Expr(Expr::If(i), None)
                 if self.1.is_some()
                     && i.attrs.is_empty()
@@ -611,7 +630,10 @@ pub(super) fn record(
         .into_iter()
         .zip(&sig.parameters)
         .map(|(name, ty)| {
-            let word = if records::tag(ty)? == "Sequence<U8>" {
+            let word = if matches!(
+                records::tag(ty)?.as_str(),
+                "Sequence<U8>" | "MutSequence<U8>"
+            ) {
                 Word::U8
             } else {
                 records::scalar(ty)?

@@ -1,0 +1,209 @@
+"""Assemble the dispatch graph in dependency order and check the rebuilt helpers via MCP."""
+
+import argparse
+from contextlib import contextmanager
+import json
+import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from byte_record_sources import PINS as RECORDS, active
+from framing_dispatch_graph import COMMAND, DIRECT, LAUNCH, PACKAGE, inventory, selected
+from framing_dispatch_sources import PINS, prepare
+from framing_dispatch_witness import archive, witness
+from mcp_e2e import TestSession, connect_http
+from mcp_test_daemon import daemon
+from unified_file_buffer_e2e import EMPTY, OLD_OPTIONS, READ, WRITE, check_bindings, retain_open
+from unified_first_block_e2e import package_tables
+from unified_framing_vector_e2e import (
+    BUILD, FRAMING, PLAIN, apply, create, digest, function, clean_git_package, public_function,
+    publish, verify,
+)
+from unified_record_program_e2e import linux_providers
+
+PORTABLE = {"a80b", "b137", "1d23", "9923", "39f1"}
+ROOTS = {COMMAND, LAUNCH}
+
+
+def inputs(key, pins, options):
+    if key in RECORDS:
+        original, sig, body = active(key, {k: v for k, v in pins.items() if k in RECORDS})
+    else:
+        original, sig, body = prepare(key, pins)
+    assert original["providedContractHash"] == EMPTY
+    assert {p for p, _ in DIRECT.findall(body)} == {pins[p[:4]] for p, _ in DIRECT.findall(original["canonicalBody"])}
+    assert all(rule == EMPTY for _, rule in DIRECT.findall(body))
+    return sig, body.replace(OLD_OPTIONS, options)
+
+
+def name(key):
+    if PINS[key] in (READ, WRITE):
+        return "read_file" if PINS[key] == READ else "write_bytes"
+    return "helper_" + key
+
+
+def check_edges(tables, report):
+    providers = report["active_providers"]
+    required = set()
+    for pin, row in tables["functions"].items():
+        text = row["canonicalBody"]
+        required.update((pin, target, contract) for target, contract in DIRECT.findall(text))
+        for path in PACKAGE.findall(text):
+            provider = providers[re.sub(r"\s*::\s*", ".", path)]
+            required.add((pin, provider["implHash"], provider["requiredContractHash"]))
+    resolved = {(r["callerImplHash"], r["calleeImplHash"], r["callerRequiredContractHash"])
+                for r in tables["verification_obligations"].values() if r["kind"] == "call_compatibility"}
+    assert required == resolved, required ^ resolved
+    report["active_edges"] = sorted(resolved)
+    print("resolved", len(resolved), "active obligations", flush=True)
+
+
+def root_controls(client, workspace, pins, options, report):
+    # Keep unresolved entry points visible. Historical command bytes are
+    # never staged as an active implementation for the launcher.
+    refusals = {}
+    for key in ("4ed2", "2285"):
+        known = dict(pins)
+        if key == "2285":
+            known["4ed2"] = COMMAND
+        sig, text = inputs(key, known, options)
+        error = apply(client, workspace, "root-" + key,
+                      [PLAIN, *function("dispatch_" + key, sig, text)], succeeds=False)
+        assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
+        refusals[PINS[key]] = error
+        print("unadmitted", key, error["message"][:180], flush=True)
+    report["unadmitted"] = refusals
+
+
+def author(client, catalog, report, expected):
+    base, requirements, selected_vectors = linux_providers(client, catalog)
+    workspace = apply(client, create(client, FRAMING), "provider", requirements)
+    tables = package_tables(client, "stdlib")
+    workspace, options = retain_open(client, workspace, tables)
+    report["active_providers"] = {
+        n: selected({k: list(tables[k].values()) for k in ("functions", "interfaces", "bindings")}, n, base[-1]["version_hash"])
+        for n in report["providers"]
+    }
+    pending = [p[:4] for p in report["order"] if p not in ROOTS]
+    remaining = {key: {r["calleeImplHash"][:4] for r in report["edges"]
+                       if r["callerImplHash"] == PINS[key] and r["calleeImplHash"] in report["functions"]}
+                 for key in pending}
+    pins = {}
+    while pending:
+        available = dict(pins)
+        changes = [PLAIN]
+        batch = []
+        for key in pending:
+            if not remaining[key] <= available.keys():
+                continue
+            sig, body = inputs(key, available, options)
+            label = name(key)
+            ops = public_function(FRAMING, label, sig, body) if key in PORTABLE else function(label, sig, body)
+            # A literal implementation pin is not a local ID dependency.
+            # Give same-batch callees earlier local IDs in the ready queue.
+            local_id = f"row_{len(batch):03d}"
+            ops[0]["id"] = ops[2]["implementation"]["local"] = local_id
+            changes.extend(ops)
+            batch.append((key, local_id))
+            if key in expected:
+                available[key] = expected[key]
+        assert batch
+        print("staging", [key for key, _ in batch], flush=True)
+        workspace = apply(client, workspace, "dispatch-" + batch[0][0], changes)
+        for key, local_id in batch:
+            pin = workspace["identities"][local_id]
+            if key in expected:
+                assert pin == expected[key], key
+            pins[key] = pin
+            pending.remove(key)
+            print("OK", key, pin, flush=True)
+        if any(key == "9e61" for key, _ in batch):
+            sig, body = inputs("9e61", pins, options)
+            for label, decl, mutant in (
+                ("stale", sig, body.replace(pins["9923"], PINS["9923"])),
+                ("callee", sig, body.replace(pins["9923"], pins["a80b"])),
+                ("shared", sig.replace('"&mut [U8]"', 'ByteSlice'), body),
+            ):
+                assert (decl, mutant) != (sig, body)
+                err = apply(client, workspace, "reject-" + label,
+                            [PLAIN, *function("bad", decl, mutant)], succeeds=False)
+                assert err["code"] in ("InvalidArguments", "ValidationFailed"), err
+    assert len(pins) == 53
+    root_controls(client, workspace, pins, options, report)
+    print("verifying", len(pins), flush=True)
+    report["active_pins"] = pins
+    result = verify(client, workspace)
+    assert result["report"]["report"]["file_buffer_native_source"] == "CHECKED_CONDITIONAL"
+    framing = publish(client, workspace)
+    print("published", framing["version_hash"], flush=True)
+    tables = package_tables(client, FRAMING)
+    records = tables["functions"]
+    check_edges(tables, report)
+    assert set(records) == set(pins.values())
+    report["active_bodies"] = {}
+    for key, pin in pins.items():
+        row = records[pin]
+        assert row["providedContractHash"] == EMPTY and row["canonicalTextVersion"] == 1
+        assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"])
+        spec = dict(body_hash=row["bodyHash"], function_signature_hash=row["functionSignatureHash"],
+                    provided_contract_hash=EMPTY)
+        if key not in PORTABLE:
+            spec.update(arch="x86_64", os="linux")
+        assert pin == digest("llmlang-implementation/v2", spec)
+        _, text = inputs(key, pins, options)
+        assert set(DIRECT.findall(row["canonicalBody"])) == set(DIRECT.findall(text)), key
+        if row["semanticBody"]["body"].get("program", {}).get("record"):
+            pattern = r"\blet\s+(?:mut\s+)?(\w+)"
+            assert re.findall(pattern, text) == re.findall(pattern, row["canonicalBody"]), key
+        report["active_bodies"][key] = spec
+    built = client.call("build_package", {**BUILD, "optimize": False, "package_name": FRAMING,
+                                         "expected_version_hash": framing["version_hash"]})
+    receipt = built["build_inputs"]
+    check_bindings(client, receipt)
+    assert set(selected_vectors.values()) <= {r["impl_hash"] for r in receipt["bindings"]}
+    report.update(version=framing["version_hash"], generated_source=receipt["generated_source_sha256"])
+    print("compiled", report["generated_source"], flush=True)
+    return (*base, framing), tables, receipt
+
+
+@contextmanager
+def graph_session(server, state, store):
+    with daemon(server, "--state-store", store, "--state-dir", state, shutdown_timeout=180) as (url, token):
+        with connect_http(url, token=token, timeout=900) as connected:
+            yield TestSession(connected, state)
+
+
+def exercise(server, catalog, stage0, work, output, expected=None):
+    report = inventory()
+    historical = archive(stage0, work)
+    with graph_session(server, work / "author", "file") as client:
+        packages, tables, receipt = author(client, catalog, report, expected or {})
+        checkouts = [(p, clean_git_package(work / p["package_name"], p)) for p in packages]
+    with graph_session(server, work / "cold", "sqlite") as client:
+        for package, path in checkouts:
+            restored = client.call("import_package", {"path": str(path)})
+            assert restored["version_hash"] == package["version_hash"]
+        recovered = package_tables(client, FRAMING)
+        assert recovered["functions"] == tables["functions"]
+        check_edges(recovered, report)
+        built = client.call("build_package", {**BUILD, "package_name": FRAMING, "optimize": False,
+                                             "expected_build_inputs": receipt})
+        assert built["build_inputs"] == receipt
+        witness(work, built, historical)
+        print("recovered and executed", report["version"], flush=True)
+    if output:
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("server", type=Path)
+    parser.add_argument("catalog", type=Path)
+    parser.add_argument("stage0", type=Path)
+    parser.add_argument("--prior", type=Path, help="Batch callers using a previous report and recheck every supplied pin")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    with TemporaryDirectory() as tmp:
+        exercise(args.server.resolve(strict=True), args.catalog.resolve(strict=True),
+                 args.stage0.resolve(strict=True), Path(tmp), args.output,
+                 json.loads(args.prior.read_bytes())["active_pins"] if args.prior else None)

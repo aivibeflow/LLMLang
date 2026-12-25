@@ -449,7 +449,7 @@ def exercise_renderer_choice(server, work):
     print("Renderer choices publication", published["version_hash"], "clone", pins["to_vec"])
 
 
-def historical_sources(stage0, work, *, record_pins=None):
+def historical_sources(stage0, work, *, record_pins=None, wrappers=""):
     bundle = work / "bundle"
     index = prepare_bundle(bundle, DRAFT / "packages" / FRAMING)
     entry = next(row for row in rows(FRAMING, "interfaces") if row["name"] == f"{FRAMING}.main")
@@ -461,7 +461,6 @@ def historical_sources(stage0, work, *, record_pins=None):
     generated = emit(stage0, bundle, index, "--binding-selection", selection)
     assert generated.returncode == 0, generated.stderr.decode()
     path = work / "archive.rs"
-    wrappers = ""
     if record_pins:
         for key, name, arguments, operands in (
             ("b287", "constant", "a: &[u8], b: &[u8], c: bool", "a,b,c"),
@@ -476,7 +475,7 @@ pub fn path_material(a: &[u8], b: &[u8]) -> Vec<u8> {{ llmlang_source_{PATH}(a, 
 pub fn content_material(a: &[u8], b: &[u8]) -> Vec<u8> {{ llmlang_source_{CONTENT}(a, b) }}
 """.encode())
     artifacts = {}
-    for level in ((0,) if record_pins else (0, 3)):
+    for level in ((0,) if wrappers else (0, 3)):
         library = work / f"libllmlang_archived_o{level}.rlib"
         compiled = subprocess.run([
             os.environ.get("RUSTC", "rustc"), "--edition=2021", "--crate-name", "llmlang_archived",

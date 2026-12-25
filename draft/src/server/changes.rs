@@ -1918,7 +1918,7 @@ pub(super) fn put_unified_function(
         ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
-    // Only read-only, Linux-targeted byte programs can select local
+    // Only Linux-targeted byte record programs can select local
     // platform bindings. Keep existing dedicated forms on their own route.
     if (arch, os) == native::LINUX_X86_64 && provided == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
         && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s|
@@ -1928,16 +1928,9 @@ pub(super) fn put_unified_function(
         let syntax: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let tokens = syntax.to_token_stream();
         if NamedFunctionText::from_source_tokens(tokens).is_err() {
-            let mut refs = Vec::new();
-            if parsed.typed["result"] == "ByteVec" {
-                for name in ["stdlib.to_vec", "stdlib.extend_from_slice", "stdlib.push_value"] {
-                    let Ok(requirement) = pinned_package_requirement(package, "stdlib", name) else {
-                        refs.clear();
-                        break;
-                    };
-                    refs.push(requirement);
-                }
-            }
+            let refs = llmlang_spg::canonical_ast::byte_program::records::vector_operations(&syntax)
+                .into_iter().map(|name| pinned_package_requirement(package, "stdlib", name))
+                .collect::<Result<Vec<_>>>()?;
             if let Ok((text, body)) = NamedFunctionText::from_byte_record(package, parsed, source, refs) {
                 super::unified_source::byte_program_calls(package, &body)?;
                 return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));

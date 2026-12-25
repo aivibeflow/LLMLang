@@ -397,6 +397,34 @@ statuses and descriptor counts across repeated calls after cold import.
 | Reader | `55587ba6b58db6d332908f1da4f18f91251d09c562fc2ab1ece18ad2e74375c3` | `cc5337169421b6e16457646ea438c3bdbe2378d58b1f0de59bb39f89a1e87944` |
 | Writer | `4b741ecf4fce02339194368fea54515e45b3e0cb342469ad7393e05fbd74e787` | `64c672df44d88490d01f521e3ae9e7ff9ea112cbe3aaf42416ee5ce3539fcb20` |
 
+The [dispatcher inventory](draft/build/server/tests/framing_dispatch_graph.py)
+resolves each literal implementation and contract against the archived
+functions, then resolves the eight imported interfaces against the
+manifest's stdlib version and target. Its 856 call sites match all 233
+distinct compatibility obligations. The inventory includes both roots
+and the 53 other functions. A historical match says nothing about current
+admission.
+
+The [active dependency replay](draft/build/server/tests/unified_framing_dispatch_e2e.py)
+takes the unified server, Linux open catalog and stage0 executable. It
+uses [active inputs](draft/build/server/tests/framing_dispatch_sources.py)
+with explicit bounds on decoded windows and counted loops. Each body
+retains the direct calls it needs, with the selected active implementation
+and exact contract. The test derives each layer's pins via MCP. The
+optional `--output` report can serve as `--prior` to batch a later run.
+A batched run checks each implementation returned by the server against
+its prior pin. The [native witness](draft/build/server/tests/framing_dispatch_witness.py)
+compares nested renderers, field spans, packed indexes, label writes
+and overlapping decompression against independently emitted stage0 code.
+
+The [exclusive transfer probe](draft/build/server/tests/unified_framing_transfer_e2e.py)
+calls the reader and decompressor from a single checked function.
+An exclusive argument can be reborrowed for one initializer. It cannot
+alias a shared argument, enter a guard or index, or escape in the result.
+The caller retains the two direct pins. The reader owns the open and read
+bindings. The probe checks truncated input, saturated buffers, missing
+files, output sentinels and descriptor counts.
+
 Neither helper stages with the vector requirements alone. The command
 body also calls open, read, stdin, stdout and write_all directly. Both
 dispatchers still require active control flow and checked direct calls

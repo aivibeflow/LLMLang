@@ -18,13 +18,21 @@ pub(super) struct Fact {
 impl Checker {
     pub(in super::super) fn record(signature: &RecordCallSignature) -> Result<Self> {
         validate(signature)?;
+        if tag(&signature.result)? == "i32" {
+            return Err(invalid(
+                "signed byte order is only admitted as an exact call",
+            ));
+        }
         let mut checker = Self::new(false);
         checker.slots.clear();
         checker.result = scalar(&signature.result).ok();
         checker.record = true;
         for ty in &signature.parameters {
-            let mut slot = if tag(ty)? == "Sequence<U8>" {
-                Self::shared()
+            let mut slot = if matches!(tag(ty)?.as_str(), "Sequence<U8>" | "MutSequence<U8>") {
+                Slot {
+                    mutable: tag(ty)? == "MutSequence<U8>",
+                    ..Self::shared()
+                }
             } else {
                 Slot::scalar(Info::full(scalar(ty)?), false)
             };
@@ -75,7 +83,7 @@ impl Checker {
                         });
                     }
                 }
-                E::Length(b) if !self.slot(*b)?.owner => self.facts.push(Fact {
+                E::Length(b) => self.facts.push(Fact {
                     left: *a,
                     right: *b,
                     length: true,
@@ -120,6 +128,12 @@ impl Checker {
     }
 
     pub(super) fn call(&self, c: &Call) -> Result<TokenStream> {
+        self.emit_call(c, false)
+    }
+
+    // A mutable call is only an initializer. It cannot be embedded in
+    // an index, guard or nested argument and then repeated by a proof.
+    pub(super) fn emit_call(&self, c: &Call, initializer: bool) -> Result<TokenStream> {
         c.reference.validate()?;
         validate(&c.signature)?;
         if !self.record
@@ -128,9 +142,37 @@ impl Checker {
         {
             return Err(invalid("bad shared byte call"));
         }
+        let output = c.arguments.iter().find_map(|a| match a {
+            Argument::Exclusive(id) => Some(*id),
+            _ => None,
+        });
+        if let Some(id) = output {
+            self.buffer(id)?;
+            let slot = self.slot(id)?;
+            if !initializer
+                || !slot.mutable
+                || slot.owner
+                || c.arguments.iter().any(|a| {
+                    matches!(
+                        a, Argument::Shared(Bytes::Buffer(i) | Bytes::Slice(i, ..)) if *i == id
+                    )
+                })
+            {
+                return Err(invalid("expected disjoint exclusive byte output"));
+            }
+        }
         let mut args = vec![];
+        let mut bindings = vec![];
         for (arg, ty) in c.arguments.iter().zip(&c.signature.parameters) {
-            args.push(match arg {
+            if let Argument::Exclusive(i) = arg {
+                if tag(ty)? != "MutSequence<U8>" {
+                    return Err(invalid("wrong exclusive byte argument"));
+                }
+                let dst = name(*i);
+                args.push(quote!(&mut #dst[..]));
+                continue;
+            }
+            let expr = match arg {
                 Argument::Shared(b) if tag(ty)? == "Sequence<U8>" => self.bytes(b)?,
                 Argument::Value(e) => {
                     let (t, x) = self.expr(e)?;
@@ -138,10 +180,22 @@ impl Checker {
                     t
                 }
                 _ => return Err(invalid("wrong shared byte argument")),
-            });
+            };
+            if output.is_some() {
+                // Finish all non-escaping reads before the exclusive reborrow.
+                let temp = quote::format_ident!("llmlang_byte_arg_{}", args.len());
+                bindings.push(quote!(let #temp = #expr;));
+                args.push(quote!(#temp));
+            } else {
+                args.push(expr);
+            }
         }
         let f = quote::format_ident!("llmlang_source_{}", c.reference.impl_hash);
-        Ok(quote!(#f(#(#args),*)?))
+        if output.is_some() {
+            Ok(quote!({ #(#bindings)* #f(#(#args),*)? }))
+        } else {
+            Ok(quote!(#f(#(#args),*)?))
+        }
     }
 
     pub(super) fn returned(&self, e: &E) -> Result<TokenStream> {
@@ -159,7 +213,11 @@ impl Checker {
     }
 
     pub(in super::super) fn finish(&self, e: &E) -> Result<TokenStream> {
-        if self.vectors.is_some() && !self.used.into_iter().all(|used| used) {
+        if self
+            .vectors
+            .as_ref()
+            .is_some_and(|symbols| symbols.each_ref().map(Option::is_some) != self.used)
+        {
             return Err(invalid("unused vector requirement"));
         }
         self.returned(e)
@@ -218,6 +276,9 @@ impl Checker {
                 }
                 let dest = self.owner(*i)?;
                 let value = self.call(c)?;
+                // A grow-only append preserves every lower bound on the length.
+                // Replacement can shrink the buffer and invalidates the relation.
+                self.forget(*i);
                 self.slots[*i].length = Self::shared().length;
                 Ok(quote!(#dest=#value;))
             }
