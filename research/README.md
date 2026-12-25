@@ -98,6 +98,8 @@ The [competing Git child replay](toolchain-and-collaboration/RT-19/ADVANCED-HEAD
 
 The [dirty-view import replay](toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md) distinguishes committed, indexed and physically imported package generations across restart.
 
+The [consumed provider edit study](formal-verification/RT-33/VCG-EDIT-PHASE-01/REPORT.md) compares ordinary incremental verification and rebuilds for linked calls, composed invariants and native loop edits.
+
 The [required scheduling replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md) checks ordinary migration leaves and records a reproducible resource limit.
 
 The [TCP cancelled offload replay](runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md) records transport arrival and worker consumption after a native executor cancellation acknowledgment.

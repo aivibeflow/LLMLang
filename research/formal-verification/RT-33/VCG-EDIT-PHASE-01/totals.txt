@@ -1,0 +1,26 @@
+observer sum ns, bytes, counts {'wall': 57855176639, 'generator': 1218214317, 'body_encoding': 1226999, 'composition_encoding': 1042956, 'solver': 31021628061, 'bpl': 131933, 'smt': 16080, 'verdicts_hits': 160, 'verdicts_misses': 138, 'generation_hits': 424, 'generation_misses': 163}
+RSS KiB min median max [28196, 32582.0, 34776]
+first edit minus fresh ns min median max [-901999543, -203839073.5, -103686724]
+repeat edit minus fresh ns min median max [-1519775, 36606328.0, 297210469]
+stock sum ns, bytes, counts {'wall': 138616739614, 'generator': 2961219310, 'solver': 76484018947, 'bpl': 0, 'smt': 0, 'verdicts_hits': 160, 'verdicts_misses': 138, 'generation_hits': 424, 'generation_misses': 163}
+RSS KiB min median max [28436, 32634.0, 34824]
+first edit minus fresh ns min median max [-2531170583, -220443973.0, 1343091661]
+repeat edit minus fresh ns min median max [-546253496, 27275291.0, 773031425]
+pp-observer sum ns, bytes, counts {'wall': 92495339386, 'generator': 2039532826, 'body_encoding': 1013771, 'composition_encoding': 1318412, 'solver': 50397606120, 'bpl': 131933, 'smt': 16080, 'verdicts_hits': 160, 'verdicts_misses': 138, 'generation_hits': 424, 'generation_misses': 163}
+RSS KiB min median max [51128, 93672.0, 106260]
+first edit minus fresh ns min median max [-1558447509, -371395898.5, -61103898]
+repeat edit minus fresh ns min median max [-192745099, -2181484.0, 141158368]
+main/3/base/first 1855.743 50.5992 0.0275 1084.2851 102904
+main/3/base/repeat 343.7407 0.3669 - - 67504
+main/3/edit/first 1944.3792 41.1543 0.0202 1383.9732 106260
+main/3/edit/repeat 1594.1041 0.3381 - 1151.6822 105592
+main/3/fresh/first 2005.4831 50.8329 0.0319 1145.7599 102564
+main/3/fresh/repeat 1452.9458 0.2187 - 1071.7713 104304
+pp-stock sum ns, bytes, counts {'wall': 141714425472, 'generator': 3319034881, 'solver': 77831700300, 'bpl': 0, 'smt': 0, 'verdicts_hits': 160, 'verdicts_misses': 138, 'generation_hits': 424, 'generation_misses': 163}
+RSS KiB min median max [51612, 91898.0, 107100]
+first edit minus fresh ns min median max [-2311708761, -469260892.0, 53650400]
+repeat edit minus fresh ns min median max [-156278017, 14293554.0, 209164652]
+why3 total ns 20969936863 bytes 4962 peak KiB 41832 median ns {'generation_ns': 39005.0, 'encoding_ns': 15132.5, 'command_ns': 341296068.5, 'total_ns': 341892494.5}
+z3 total ns 886965676 bytes 5466 peak KiB 30720 median ns {'generation_ns': 39271.5, 'encoding_ns': 15688.0, 'command_ns': 14501503.0, 'total_ns': 15079233.5}
+construct total ns 815618 check ns min median max [2979, 4126.5, 36509]
+reuse total ns 383453 check ns min median max [2600, 3629.5, 10434]
