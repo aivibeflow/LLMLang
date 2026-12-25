@@ -253,7 +253,8 @@
         "r48": "research/research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md",
         "r49": "research/research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md",
         "r50": "research/research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md",
-        "r51": "research/research-management/RT-00/RT-00-COMPILER-RESIDUAL.md"
+        "r51": "research/research-management/RT-00/RT-00-COMPILER-RESIDUAL.md",
+        "r52": "research/research-management/RT-00/RT-00-EMBEDDED.md"
       },
       "criteria": [
         {
@@ -318,7 +319,8 @@
             "r48",
             "r49",
             "r50",
-            "r51"
+            "r51",
+            "r52"
           ]
         },
         {
@@ -355,7 +357,8 @@
             "r48",
             "r49",
             "r50",
-            "r51"
+            "r51",
+            "r52"
           ]
         }
       ]
