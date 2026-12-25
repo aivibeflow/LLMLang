@@ -3986,8 +3986,14 @@ fn lower_body_inner(
             }
         }
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
-        let body = super::scalar_source::compile(&ir)?;
         let signature = package.function_signature(row).map_err(validation)?;
+        let body = if signature.callable_kind() == llmlang_spg::CallableKind::Async {
+            let mut envelope = super::unified_source::decode_row(package, row)?;
+            let polls = super::unified_computation::project(package, row, &mut envelope)?;
+            super::scalar_source::compile_with_polls(&ir, polls)?
+        } else {
+            super::scalar_source::compile(&ir)?
+        };
         let body = if super::unified_source::is_total_row(package, row)? {
             // Total scalar entry points return the value directly. The
             // ordinary scalar emitter internally carries LlmlangError, as

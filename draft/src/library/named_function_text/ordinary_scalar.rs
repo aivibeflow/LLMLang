@@ -256,9 +256,9 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
     Ok(ast)
 }
 
-type PackagePaths<'a> = BTreeMap<String, &'a PackageCall>;
+pub(super) type PackagePaths<'a> = BTreeMap<String, &'a PackageCall>;
 
-fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<Value>> {
+pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<Value>> {
     block.stmts.iter().map(|statement| {
         match statement {
             Stmt::Local(local) => {

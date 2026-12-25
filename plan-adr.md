@@ -1551,6 +1551,64 @@ bounds, division by zero and the signed minimum divided by minus one. The
 [balance transfer](draft/examples/0010-balance-transfer/functions.json) fixture
 also requires exact U64 literals, subtraction and ordered early exits.
 
+### Direct computation calls and completion views (005, 018)
+
+The unified conformance profile exercises a closed scalar subset of
+[ADR-053](draft/adr/053-threads-coroutines-and-local-storage.md) in
+edition `2.5.8.1.1`. A synchronous identity and a cold async identity
+have different BodyHashes. The [named replay](draft/src/library/named_function_text/computation.rs)
+retains source bindings and reconstructs each immediate direct await in
+an immutable initializer or a return. The independent callable projection
+must produce the same typed AST. An async result cannot pass as a scalar
+before polling. This check applies to each occurrence, including two
+uses with identical implementation and contract pins.
+
+The [graph check](draft/src/library/graph/scheduling/computations.rs)
+walks the exact portable call tree, including arguments and synchronous
+helpers. At a poll, the provider runs inline and the caller conservatively
+has both coroutine wait and switch effects. Only concrete scalar operations
+with classified effects enter this tree. An opaque provider, a different
+signature or required contract, or a missing poll fails admission.
+The intrinsic exclusion of `thread_block` applies at every coroutine
+root. [ADR-070](draft/adr/070-scheduling-effect-contracts.md) public mask
+rules still require an adopting profile. The implementation does not
+admit new fiber or heavy executor policies.
+
+The [result projection](draft/src/server/unified_computation.rs) supplies
+the ordinary verifier with the scalar result and checked error channel
+of each inline computation. The native compiler retains the exact
+statement position, implementation and contract for each poll and emits
+the await before error propagation. The [MCP test](draft/build/server/tests/unified_computation_e2e.py)
+verified seven bodies and public refinements with inhabited domains,
+six distinct call edges and no missing obligations. A wrong result
+produced a confirmed source counterexample with argument 1 and return
+value 0. Commit failed. Nine authoring controls cover missing or stale
+pins, activation kinds, unsupported effects and cold value escape.
+The successful VersionHash is
+`32e8da5254105b0f4ff0db06725d965637f34c7cf3502bfef58ca1bca142b83d`.
+After restart the O0 Linux x86-64 library ran on the local task executor.
+The consumer checked repeated awaits, both I64 limits, comparison,
+successful increment, overflow propagation, aliased control refusal
+and cleanup observed after terminal readiness.
+
+The [completion test](draft/build/server/tests/completion_wait_e2e.py)
+uses the existing hosted task ABI separately. Completion views observe
+terminal publication without taking the result. The executable checks
+pending timeout, untimed readiness, ready fast and forced-yield waits,
+a cancelled waiter and the executor's two returned outcomes. The MCP
+workspace records nine assumed primitive boundaries. Both stackless and
+stackful callers reject a blocking wait directly and through two named
+synchronous helpers. Returning a borrowed completion view also fails.
+Run both Python tests from `draft/build/server` with the built
+`target/debug/llmlang-server` as the positional argument and optionally
+`--evidence FILE`.
+
+The unified subset has no general future storage, affine result handle,
+task-control borrow, indirect invocation or stackful activation. The
+hosted test supplies execution evidence for those specific completion
+operations only. Neither test proves scheduler progress, the runtime
+memory model or compiler correspondence. Both builds remain `unchecked`.
+
 ## Bootstrap byte vector comparison (018)
 
 The private helper `987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c`

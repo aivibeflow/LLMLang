@@ -23,7 +23,8 @@
 //! predicates over the current byte. Ordered range matches over a bound U8
 //! value use the same scalar branches. The scalar IR does not cover general
 //! matches, sums, records, floats, logical operators, truncating word casts, SIMD,
-//! assembly, callbacks, closures or awaits in this increment. A unified
+//! assembly, callbacks or closures. The closed async subset projects normal
+//! outcomes after graph admission and preserves polls for native emission. A unified
 //! foreign declaration is not lowered at all: it stays an opaque body in
 //! the historical foreign machinery (U-FN-10). Registered primitive wrappers
 //! are checked and lowered directly against their typed registration.
@@ -1013,8 +1014,12 @@ pub(super) fn proof_ir(package: &Package, row: &Value) -> Result<Value> {
 /// The scalar IR of one unified row: the exact converter output every
 /// compiler and verification lowering for the row consumes.
 pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
-    check_named_scalar_references(package, row)?;
-    let envelope = decode_row(package, row)?;
+    let mut envelope = decode_row(package, row)?;
+    if envelope.body.callable_kind == llmlang_spg::canonical_ast::ScalarCallableKind::Async {
+        super::unified_computation::project(package, row, &mut envelope)?;
+    } else {
+        check_named_scalar_references(package, row)?;
+    }
     let parameters = binding_names(package, row)?;
     if envelope.body.parameters == [BodyType::Scalar(ScalarType::Usize)]
         && envelope.body.result == BodyType::Scalar(ScalarType::Usize)

@@ -1,4 +1,5 @@
 //! Staged ADR-070 verification over typed call boundaries.
+mod computations;
 
 use super::super::{
     check_hash, signature::resolve_linked_signature, CallableKind, FunctionSignature, Result,
