@@ -82,7 +82,7 @@ The [compiled delivery comparison](research-management/planning-and-synthesis/CO
 
 The [typed question review](research-management/planning-and-synthesis/QUESTION-REVIEW.md) gives conditional choices and distinguishing tests for all 29 LL questions.
 
-The [vector compatibility study](research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md) maps dependencies for four bundles and distinguishes bounded interactions from unresolved pairs.
+The [vector compatibility study](research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md) maps dependencies for four bundles and distinguishes bounded interactions from unresolved pairs. The [optional presence follow-up](research-management/planning-and-synthesis/VECTOR-INTERACTIONS-02/REPORT.md) tests two encodings through a typed scalar caller and records 18 scoped interactions.
 
 The [normalized specification space](research-management/planning-and-synthesis/NORMALIZED-SPECIFICATION-SPACE.md) enumerates 59 language decisions across 112 axes and records why combinations are excluded or withheld. Surviving the finite screen leaves production compatibility unresolved.
 

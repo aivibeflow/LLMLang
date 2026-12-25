@@ -4818,6 +4818,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Descriptor transfer through an ordinary LLMLang owner](research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md)
   - [Checked read composition: arithmetic, effects, ownership and logical quota](research/research-management/planning-and-synthesis/CHECKED-READ-VECTOR-JOINS.md)
   - [Which normalized choices have actually been tested together?](research/research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md)
+  - [Can a typed caller preserve omitted, null and zero across two encodings?](research/research-management/planning-and-synthesis/VECTOR-INTERACTIONS-02/REPORT.md)
 - **synthesis-specification-space** (completed) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)
