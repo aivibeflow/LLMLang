@@ -1010,7 +1010,7 @@ impl NamedFunctionText {
     pub fn from_record_constructor(
         source: &str, signature: &FunctionSignature, type_hash: String,
     ) -> Result<(Self, AstEnvelope)> {
-        let syntax = compound::parse(source)?;
+        let syntax = record_constructor::syntax(source)?;
         let signature = crate::function_signature_text(&signature.typed)?;
         let text = Self {
             version: TEXT_VERSION,

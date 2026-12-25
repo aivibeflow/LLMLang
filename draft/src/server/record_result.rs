@@ -205,16 +205,18 @@ pub(super) fn job(
     {
         return Ok(None);
     }
+    let named = function["named_text"]["record_constructor_type_hash"].is_string();
     let declaration = native_record::declaration(package, record)?;
     if !declaration.parents.is_empty()
         || declaration.variants.is_some()
         || declaration.cleanup.is_some()
         || declaration.resource.is_some()
-        || declaration.contract_hash.is_some()
+        || (!named && declaration.contract_hash.is_some())
     {
         return Ok(None);
     }
-    let named = function["named_text"]["record_constructor_type_hash"].is_string();
+    // For a named constructor, checked_row requires the exact state model.
+    // The planner schedules the invariant and result jobs independently.
     if named {
         super::structural_result::checked_row(package, function)?;
     }

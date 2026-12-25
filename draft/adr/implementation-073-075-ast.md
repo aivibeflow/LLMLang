@@ -36,6 +36,39 @@ A closed versioned AST must distinguish ordered statements/expressions, exact ty
 
 Parameter bindings use ordered signature positions. Local IDs are monotonically assigned in deterministic lexical traversal, initializer before declaration. A lexical environment stack maps source names to IDs; innermost matching binding wins. Exiting scope removes its bindings; never recycle IDs within a function. Captures must preserve the identity of the outer binding and mode; closures and pattern binding need their own validated traversal before admission. Binding spellings are absent from this semantic hash projection. The storage renderer instead receives the name-preserving AST and keeps its spellings. Branch bodies are ordered, not sets. Never reorder operands or infer equivalence. Types are validated using the existing edition registry and exact type pins. Do not equate name normalization with changing historical FunctionSignatureHash rules.
 
+### Flat record construction with invariants (005, 008, 009, 011, 012, 014)
+
+The unified callable-effects constructor uses the existing version 1
+`RecordLiteral`, `Let`, `Binding`, and `Return` nodes. The signature pins
+the structure declaration. The literal pins its exact record type, derived
+from the Linux x86-64 SysV layout. Check that the stored layout, member
+names and member types agree with that declaration before admitting the
+body. Every field occurs once. The initialization list retains source
+order even when that differs from storage order.
+
+A flat constructor with a structure invariant accepts fixed-width integer
+and Boolean parameters, literals, and immutable scalar copies. Evaluate
+each initializer before introducing its fresh binding. Expand a field
+shorthand to the corresponding variable read. Resolve lexical references
+to binding numbers. Validate signed magnitudes before narrowing, including
+the signed minimum. I64 keeps its dedicated literal node. A final record
+binding is consumed once by the return. The constructor can also return
+the literal directly. These are distinct statement trees. Neither form
+admits cleanup, resource acquisition, suspension, mutation or aliases.
+
+Replay named text and compare the typed body, result pin, declaration and
+layout on admission. For the [ADR-026](026-structure-contracts-and-invariant-verification.md)
+construction check, translate each typed field value to a constant or the
+original parameter it copies. Two copies of one parameter share a solver
+variable. Never assume that a newly constructed record satisfies its
+invariant. Check all applicable write and operation-exit invariants on
+the complete literal with static compatibility. Retain the structure,
+contract, rule, type and layout pins in the proof evidence. A function
+contract may be empty or use the existing unsigned `record_result`
+fragment where both models apply. Require the result proof and the state
+proof independently. Other state expressions and deferred boundaries
+remain outside this implementation.
+
 ### AST nesting budget (014, 018)
 
 Ordinary logical record values retain the 24-edge implementation limit.

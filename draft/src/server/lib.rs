@@ -3173,6 +3173,17 @@ impl Server {
                             });
                             match body {
                                 state_verification::Body::Construction(construction) => {
+                                    // The replayed constructor includes an exact layout type.
+                                    // Keep both pins in the state job, report and reuse key.
+                                    if let Some(pin) = package.tables["functions"][hash]["named_text"]
+                                        ["record_constructor_type_hash"].as_str()
+                                    {
+                                        let layout = package.tables["structure_types"].get(pin)
+                                            .and_then(|row| row["layout_hash"].as_str())
+                                            .ok_or_else(|| validation("missing invariant constructor layout"))?;
+                                        job["type_hash"] = json!(pin);
+                                        job["layout_hash"] = json!(layout);
+                                    }
                                     job["construction"] = construction;
                                     state_construction_jobs.push(job);
                                 }
