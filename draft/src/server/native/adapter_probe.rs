@@ -317,6 +317,14 @@ fn exercise_io(
         let dependency = dependencies.iter().find(|row| row["caller_impl_hash"] == evidence["implementation_hash"])
             .expect("dependency check for ordinary transfer");
         assert_eq!(dependency["assumptions"], json!([evidence["primitive_contract_hash"]]));
+        if let Some(transfer) = evidence["correspondence"].get("conditional_transfer") {
+            let checked = &dependency["loan_frame"];
+            assert_eq!(checked["transfer"], *transfer);
+            assert_eq!(checked["catalog_digest"], evidence["correspondence"]["catalog_digest"]);
+            assert_eq!(checked["entry_loan"]["buffer_parameter"], transfer["buffer_parameter"]);
+            assert_eq!(checked["entry_loan"]["extent_parameter"], transfer["count_parameter"]);
+            assert_eq!(checked["transfer"]["successful_read_frame"].is_object(), transfer["requires_writable_buffer"]);
+        }
         assert_eq!(dependency["implementation_proof"]["correspondence_query_hash"], evidence["correspondence"]["query_hash"]);
         assert!(!report["no_behavioral_obligations"].as_array().expect("unproved implementations")
             .contains(&evidence["implementation_hash"]));
@@ -1680,9 +1688,11 @@ fn emit_file_cleanup_probe(
     let functions = [caller, acquire, check_language_failure].map(|item: syn::ItemFn| native_record::Function {
         owner: Some("stdlib".into()), name: item.sig.ident.clone(), public: false, item,
     }).into();
-    let implementation = rust["caller_impl_hash"].as_str().expect("checked cleanup identity");
-    assert_eq!(caller_symbol, super::source_symbol(implementation));
-    let cleanups = BTreeMap::from([(pin.to_owned(), implementation.to_owned())]);
+    let cleanup = rust["caller_impl_hash"].as_str().ok_or_else(|| validation("missing checked cleanup identity"))?;
+    if rust["record_impl_hash"] != pin || caller_symbol != source_symbol(cleanup) {
+        return Err(validation("probe cleanup differs from the checked File owner"));
+    }
+    let cleanups = BTreeMap::from([(pin.to_owned(), cleanup.to_owned())]);
     let (source, requires_state_verification) = native_record::emit(package, reachable, functions, &cleanups)?;
     assert!(!requires_state_verification);
     assert!(source.contains(rust["rust_source"]["helper"].as_str().expect("checked helper source")));

@@ -87,8 +87,20 @@ pub(super) struct UnifiedMetadata {
     pub(super) selection: Selection,
 }
 
+impl Program {
+    pub(super) fn feature_index(&self) -> Result<llmlang_spg::capabilities::FunctionFeatures> {
+        let ids = self.tables["functions"].keys().cloned().collect::<Vec<_>>();
+        llmlang_spg::capabilities::FunctionFeatures::new(
+            self.name.clone(), Server::unified_version_hash(self)?.to_owned(),
+            hash(&("adr-076/v1", llmlang_spg::capabilities::NAMES))?,
+            dependency_upgrade::effects::projection(self, &ids)?,
+        ).map_err(validation)
+    }
+}
+
 pub(super) fn write_package_metadata(directory: &Path, program: &Program) -> Result<()> {
     if program.unified {
+        write_object(&directory.join(llmlang_spg::capabilities::INDEX_FILE), &program.feature_index()?)?;
         write_object(
             &directory.join("package.pb"),
             &UnifiedMetadata {
@@ -138,7 +150,7 @@ pub(super) fn write_object(path: &Path, value: &impl Serialize) -> Result<()> {
         .ok_or_else(|| invalid("missing parent directory"))?;
     let mut temp = tempfile::NamedTempFile::new_in(parent)?;
     let bytes = encode_object(value)?;
-    if path.file_name().is_some_and(|name| name == "package.pb")
+    if path.file_name().is_some_and(|name| name == "package.pb" || name == llmlang_spg::capabilities::INDEX_FILE)
         && bytes.len() > llmlang_spg::MAX_METADATA
     {
         return Err(validation("metadata exceeds byte limit"));

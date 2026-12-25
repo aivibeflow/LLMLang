@@ -1618,14 +1618,14 @@ do not block regeneration of current development packages.
 | 072 | Preserve the exactness of direct ImplHash calls when updating dependencies. Do not replace a direct call with an implementation found by name. | An unavailable direct ImplHash is an error. | DONE | Replacing a provider and repinning the slot preserves the entire local function table, direct callee and retained interface. Absent and provider-only direct hashes fail atomically. Historical cross-package conversion remains outside this surface. [graph_validation.rs](draft/src/server/graph_validation.rs) `unified_provider_replacement_never_substitutes_a_direct_pin` | 071 | server/changes.rs, obligations, verification, native resolver and receipt context |
 | 073 | Compare the fixed caller signature with the selected interface prototype at dependency load. | INTERFACES stores a required function_signature_hash and hashes it into InterfaceHash. Bindings match it exactly. Loading rejects a mismatch even when the public contract is unchanged. | DONE | Dependency loading rejects swapped prototype pins even under a shared contract and leaves the prior workspace pin intact. [graph_validation.rs](draft/src/server/graph_validation.rs) `dependency_declared_signature_mismatch_rejects_and_upgrade_keeps_pin` [graph_validation.rs](draft/src/server/graph_validation.rs) `unified_shared_contract_distinct_signatures_resolve_and_reject_swapped_pins` | 072 | server/changes.rs, obligations, verification, native resolver and receipt context |
 | 074 | Check type, structure layout and ABI compatibility when the provider version changes. Account for target-specific selections. | A layout or ABI incompatibility blocks the dependency update. | PARTIAL | Target checks compare supported signatures and reject unsupported aggregates. [Checked callbacks](draft/src/server/dependency_upgrade/callbacks.rs) follow exact helper pins and platform scopes. Cross-version aggregate layout and ABI compatibility remain unproved. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `check_owner` [structure_layout.rs](draft/src/library/structure_layout.rs) | 073 | server/changes.rs, obligations, verification, native resolver and receipt context |
-| 075 | Check compatibility of effects, ownership, borrowing, resource obligations and all other applicable contract properties. | Weakened required guarantees and newly introduced prohibited effects are rejected. | PARTIAL | The gate admits scalar preconditions, postconditions and error guards. [Callback helpers](draft/src/server/dependency_upgrade/callbacks.rs) reject unsupported effects transitively. Compatibility rules for effects, ownership, loans and resource obligations remain open. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `scalar_contract` | 074 | server/changes.rs, obligations, verification, native resolver and receipt context |
+| 075 | Check compatibility of effects, ownership, borrowing, resource obligations and all other applicable contract properties. | Weakened required guarantees and newly introduced prohibited effects are rejected. | PARTIAL | The gate admits scalar preconditions, postconditions and error guards. [Selected scalar effects](#selected-scalar-effects-and-conditional-memory-frames) and exact conditional Linux byte-transfer loans and frames are checked. General effect and ownership refinement remains open. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `scalar_contract` | 074 | server/changes.rs, obligations, verification, native resolver and receipt context |
 | 076 | Generate caller-specific contract refinement obligations. Prove that RequiredPre implies NewPublicPre and that RequiredPre together with NewPublicPost implies RequiredPost, accounting for states, outcomes and effects. | Formal verification detects strengthened preconditions and weakened required postconditions. | PARTIAL | Solver cases reject stronger preconditions, weaker postconditions and new error outcomes. [Checked applications](draft/src/server/publication/callback_tests.rs) reuse the scalar implication query. General state and effect obligations remain open. [boogie_lower.rs](draft/src/server/boogie_lower.rs) `dependency_refinement` [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `refinement_quantifies_inputs_and_normal_and_error_outcomes` | 075 | server/changes.rs, obligations, verification, native resolver and receipt context |
 | 077 | Separately check the selected implementation's conformance to its own provided contract and refinement of the new public interface contract. | Formal compatibility between the new interface and the old requirement is insufficient on its own. The implementation is also proved correct. | PARTIAL | Admission independently requires provider evidence and public contract refinement. The [callback gate](draft/src/server/dependency_upgrade/callbacks.rs) also proves the wrapper against its retained requirement. Non-scalar provider proofs remain unsupported. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `prove_provider` [provider_admission.rs](draft/src/server/provider_admission.rs) `verified_exact_provider` | 076 | server/changes.rs, obligations, verification, native resolver and receipt context |
 | 078 | Integrate the new obligations with existing Lean, SMT and other applicable verification backends. Do not accept a missing proof, unsupported case or inconclusive result as success. | Every mandatory refinement obligation is either proved or blocks the update. | PARTIAL | The scalar gate and callback implication checks require conclusive Boogie and Z3 evidence for different contract IR. Lean and other applicable proof families remain unintegrated. [boogie_verify.rs](draft/src/server/boogie_verify.rs) `dependency_refinement` [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `prove` | 077 | server/changes.rs, obligations, verification, native resolver and receipt context |
 | 079 | Compute the transitive affected closure when package pins change. Include internal callers, callbacks, types, layouts, contracts, lifecycle and proof dependencies. | No affected guarantee goes unchecked. | PARTIAL | The gate visits affected providers and incoming call sites on same-version replacement. Checked forwarding edges use semantic call references. General callback, layout, lifecycle and proof dependencies still lack full coverage. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `check` [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `sites` | 078 | server/changes.rs, obligations, verification, native resolver and receipt context |
 | 080 | Validate dependency updates across all supported target bindings of the importing package. Do not limit validation to the current host or build target. | An incompatibility on any supported platform blocks the full workspace update. | PARTIAL | Validation catches a missing macOS binding on Linux and a transitive callback helper outside its platform. Target coverage remains limited to admitted call families. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `caller_targets` [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `missing_non_host_binding_and_unproved_body_each_block_publication` | 079 | server/changes.rs, obligations, verification, native resolver and receipt context |
-| 081 | Separate the premises of contract-only proofs from provider conformance, binding and closed verification. For concrete checks bind provider version, pins, interface, contracts, ImplHash, target and assumptions. | A compatible implementation change preserves a proof using only the same retained caller requirement. The replacement still requires its own body and binding checks. | PARTIAL | [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `compatible_body_replacement_reuses_only_the_contract_based_caller_proof` and [verification_runs.rs](draft/src/server/verification_runs.rs) cover scalar queries. The checked callback repin fixture checks context separation. Other backends and nonempty assumptions remain open. | 080 | server/changes.rs, obligations, verification, native resolver and receipt context |
-| 082 | Check whether existing verification certificates and receipts still apply after a dependency changes. Reuse proofs only after establishing applicability to the exact new context. | Stale or inapplicable proofs are not accepted automatically. | PARTIAL | Build rejects stale dependency receipts and rechecks provider evidence on caller cache hits. The exact callback repin checks changed provider inputs. Cross-backend applicability remains incomplete. [lib.rs](draft/src/server/lib.rs) `unified_build_replays_only_the_exact_active_dependency_receipt` [provider_admission.rs](draft/src/server/provider_admission.rs) `portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit` | 081 | server/changes.rs, obligations, verification, native resolver and receipt context |
+| 081 | Separate the premises of contract-only proofs from provider conformance, binding and closed verification. For concrete checks bind provider version, pins, interface, contracts, ImplHash, target and assumptions. | A compatible implementation change preserves a proof using only the same retained caller requirement. The replacement still requires its own body and binding checks. | PARTIAL | [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `compatible_body_replacement_reuses_only_the_contract_based_caller_proof` and [verification_runs.rs](draft/src/server/verification_runs.rs) cover scalar queries. The [v3 context](#selected-scalar-effects-and-conditional-memory-frames) also records the applied assumptions and source or transfer evidence. Other backends and general assumption reuse remain open. | 080 | server/changes.rs, obligations, verification, native resolver and receipt context |
+| 082 | Check whether existing verification certificates and receipts still apply after a dependency changes. Reuse proofs only after establishing applicability to the exact new context. | Stale or inapplicable proofs are not accepted automatically. | PARTIAL | Build rejects stale dependency receipts and rechecks provider evidence on caller cache hits. The exact callback repin checks changed provider inputs. Restoring a scalar provider restores its source feature set and proof context. Cross-backend applicability remains incomplete. [lib.rs](draft/src/server/lib.rs) `unified_build_replays_only_the_exact_active_dependency_receipt` [provider_admission.rs](draft/src/server/provider_admission.rs) `portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit` | 081 | server/changes.rs, obligations, verification, native resolver and receipt context |
 | 083 | Implement one production dependency compatibility gate shared by `verify` and `workspace.commit`. Do not maintain two implementations of the compatibility rules that can diverge. | Both APIs use the same obligations, checks and acceptance criteria. | DONE | Verify and commit check the same semantic inputs. Recording evidence leaves those inputs unchanged. [lib.rs](draft/src/server/lib.rs) `verify_revision` [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `check` | 082 | server/lib.rs, workspace verification/commit, diagnostics and transactional tests |
 | 084 | Integrate the dependency compatibility gate into `verify`. Return results, proofs and actionable diagnostics without publishing the candidate workspace. | Verify checks the new context without changing the committed publication. | DONE | Preview reports candidate identity, per-site checks, proofs and failures while keeping the active provider unchanged. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `rechecking_provider_runs_preserves_its_inputs_and_validates_incoming_calls` [lib.rs](draft/src/server/lib.rs) `verify_revision` | 083 | server/lib.rs, workspace verification/commit, diagnostics and transactional tests |
 | 085 | Integrate the dependency compatibility gate into `workspace.commit` as a mandatory blocking step before saving and publishing the committed publication. | Any incompatibility or missing mandatory proof blocks the commit. | DONE | Commit reruns the gate before persistence and blocks publication on a missing target binding or unproved body. [lib.rs](draft/src/server/lib.rs) `commit` [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `missing_non_host_binding_and_unproved_body_each_block_publication` | 084 | server/lib.rs, workspace verification/commit, diagnostics and transactional tests |
@@ -1633,7 +1633,7 @@ do not block regeneration of current development packages.
 | 087 | Roll back atomically when the dependency compatibility gate fails. Retain the candidate workspace for correction and leave the previous committed publication unchanged. | An unsuccessful commit publishes no partial changes. | DONE | A weakened guarantee fails both APIs, preserves the committed catalog and exact rows, and leaves the candidate editable. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `compatible_upgrade_preserves_caller_and_incompatible_repin_rolls_back` | 086 | server/lib.rs, workspace verification/commit, diagnostics and transactional tests |
 | 088 | Provide structured diagnostics for dependency upgrades. Include the package slot, old and new versions, caller, call site, target, required and candidate contract identities, and undischarged obligations. | The agent has enough information to fix the error independently. | DONE | Early graph errors, verification and commit identify the owner, slot, prior selection when known, candidate, site, target, contracts and failed obligation. A missing prior selection stays null. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `retired_provider_reports_the_verified_selection_without_substituting_the_live_one` [graph_validation.rs](draft/src/server/graph_validation.rs) | 087 | server/lib.rs, workspace verification/commit, diagnostics and transactional tests |
 | 089 | Add integration tests for a compatible interface revision, a strengthened precondition, a weakened postcondition, an incompatible effect, a missing interface, a missing proof and an incompatibility on a non-host target. | Verify and workspace.commit give consistent results in all scenarios. | DONE | Both entry points check compatible revisions, strengthened requirements, weakened guarantees, effects, missing interfaces, unavailable proofs, counterexamples and non-host targets. [dependency_upgrade.rs](draft/src/server/dependency_upgrade.rs) `unavailable_caller_precondition_proof_blocks_verify_and_commit` `both_apis_reject_stronger_preconditions_changed_effects_and_missing_interfaces` | 088 | server/lib.rs, workspace verification/commit, diagnostics and transactional tests |
-| 090 | Test changing a candidate after verify, changing a selected implementation, reusing applicable proofs and rolling back a failed commit. | Stale receipts and changed contexts cannot bypass the verification gate. | PARTIAL | Tests cover stale transitive inputs, provider rechecks and rollback. [Callback repinning](draft/src/server/dependency_upgrade.rs) also checks the new provider context. Positive and negative proof reuse cases across backends remain incomplete. [lib.rs](draft/src/server/lib.rs) `unified_replacement_invalidates_verified_and_replayed_transitive_inputs` [provider_admission.rs](draft/src/server/provider_admission.rs) `portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit` | 089 | server/lib.rs, workspace verification/commit, diagnostics and transactional tests |
+| 090 | Test changing a candidate after verify, changing a selected implementation, reusing applicable proofs and rolling back a failed commit. | Stale receipts and changed contexts cannot bypass the verification gate. | PARTIAL | Tests cover stale transitive inputs, provider rechecks, rollback and [feature recovery](#selected-scalar-effects-and-conditional-memory-frames). [Callback repinning](draft/src/server/dependency_upgrade.rs) also checks the new provider context. Positive and negative proof reuse cases across backends remain incomplete. [lib.rs](draft/src/server/lib.rs) `unified_replacement_invalidates_verified_and_replayed_transitive_inputs` [provider_admission.rs](draft/src/server/provider_admission.rs) `portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit` | 089 | server/lib.rs, workspace verification/commit, diagnostics and transactional tests |
 | 091 | **ADR-074.** Integrate BodyIndex and FunctionIndex with production SPG and the package catalog. Index only valid FUNCTIONS rows for the new profile. | Build the index from the actual catalog, not manually prepared test data. | DONE | Catalog indexing decodes valid unified function rows, rejects conflicts and excludes historical functions. [lib.rs](draft/src/server/lib.rs) `index_unified_program` [lib.rs](draft/src/server/lib.rs) `body_index_tracks_only_unified_functions` | 030,034–036 | library/semantic_identity.rs; server catalog, changes, MCP diagnostics and authorization |
 | 092 | Rebuild the BodyHash → Set of ImplHash index deterministically after a restart, package import and SPG recovery. | The rebuilt index is identical to the pre-restart index. | DONE | Reopening and reversing import order produce identical indexes. Recovery exercises both sides of the directory exchange with file and SQLite storage. [lib.rs](draft/src/server/lib.rs) `body_index_rebuilds_identically_after_reopen` [lib.rs](draft/src/server/lib.rs) `body_index_rebuild_is_independent_of_import_order` [lib.rs](draft/src/server/lib.rs) `unified_recovery_handles_both_sides_of_the_directory_exchange` | 091 | library/semantic_identity.rs; server catalog, changes, MCP diagnostics and authorization |
 | 093 | Integrate BodyIndex with the workspace and staged ChangeSet. Include functions created earlier in the same ChangeSet. | Detect duplicates within a transaction before commit. | DONE | The server checks proposals in authored order after validation. A same-batch exact duplicate survives normalization as a second proposal while both bindings share a single stored function. [lib.rs](draft/src/server/lib.rs) `staged_duplicate_diagnostics` [lib.rs](draft/src/server/lib.rs) `body_index_exact_proposals_survive_normalization_and_request_replay` | 092 | library/semantic_identity.rs; server catalog, changes, MCP diagnostics and authorization |
@@ -9823,6 +9823,207 @@ The [proof projection](draft/src/server/unified_source.rs) requires the
 unconstrained consumer to do exactly one forwarding invocation. It preserves
 the selected target contract. The reference graph keeps both call edges.
 Native callback lowering and execution require separate evidence.
+
+#### Selected scalar effects and conditional memory frames
+
+The [source analysis](draft/src/server/dependency_upgrade/effects.rs)
+uses the checked scalar IR, exact provider selection and retained signatures.
+It walks local calls and pinned package imports for each selected target.
+A checked callback contributes a distinct consumer occurrence for each
+wrapper. Two wrappers sharing a consumer can forward different targets.
+Sorted breadth-first traversal gives a shortest path to each reported
+feature. The evidence covers 64-bit types including intermediates,
+recursive edges and checked indirect calls. Unsupported bodies, foreign
+operations, unsafe calls, unknown helpers and incompatible scopes fail.
+The [scheduling walk](draft/src/library/graph/scheduling.rs) checks
+inline boundaries for the five ADR-070 exclusions in that typed source
+fragment. It makes no scheduling claim about generated helpers or the
+runtime. The [current codec](draft/src/library/record.rs) still rejects a
+scheduling clause without an adopting repository profile.
+
+Each passing dependency check binds its selected implementation, target,
+contracts, imports, provider inputs, proof and assumptions in the v3
+verification context. The scalar query cache remains separate. The
+[replacement test](draft/src/server/dependency_upgrade.rs)
+`exact_source_features_follow_provider_and_recovery` adds a 64-bit
+intermediate behind an unchanged I32 interface. Verification sees the
+new requirement and a different concrete context. A false provider then
+fails and restoration of the original provider restores the original
+context. The compatible replacement test separately checks modular
+caller proof reuse.
+
+The [loan check](draft/src/server/dependency_upgrade/loans.rs) reconstructs
+the entry loan from the resolved signature of the ordinary Linux wrapper.
+It compares buffer and count positions and shared read or exclusive write
+access with the [replayed transfer](draft/src/server/dependent_syscall.rs).
+A successful read must preserve the suffix beginning at the returned count.
+The result range cannot prove this frame. The evidence binds the approved
+catalog and correspondence query. The native File route separately checks
+the parameter substitution and outcomes under the selected primitive
+assumption. Arbitrary aliasing, mutable state, asynchronous loans and
+general resource refinement remain outside these checks.
+
+When a caller retains the declaration of an imported resource, the
+[semantic traversal](draft/src/server/publication/semantic.rs) resolves
+its cleanup in the exact pinned owner. It checks the retained declaration
+against that owner and requires one matching ABI layout, receiver,
+operation binding and contract. The resulting semantic edge includes
+the cleanup's own dependencies in the target walk. It adds no explicit
+call to the importer. The [historical vector](draft/src/server/syscall_projection/closure.rs)
+has invalid lengths for the unified edition. Its test compares individual
+provider requirements separately and requires production admission to
+refuse the vector. Comparison-only adapters cannot supply a passing
+dependency report. The ordinary wrappers derive their own membership
+from the graph before the test validates their call obligations.
+
+The [owned close checker](draft/src/server/native_resource/affine/owned_close.rs)
+compares the explicit release requirement with implicit cleanup before
+resolving it, then checks both selected bindings. The
+[cleanup test](draft/src/server/publication/cleanup_tests.rs) mutates
+the owner version, platform and retained declaration independently.
+The [Linux replay](draft/src/server/native/adapter_probe.rs) checks the
+loan and frame in MCP verification output, exercises explicit and
+automatic release, and builds and runs the restored hello-world package.
+Its synthetic dependent forwarding case checks the reviewed comparison
+separately and requires the ordinary publication graph to reject it.
+
+Focused checks from `draft/` passed with 37 graph, 35 membership, scheduling
+and wire tests, 76 server library tests and one MCP schema test. These commands reproduce the scope.
+
+```sh
+cargo test --manifest-path build/library/Cargo.toml --test graph
+cargo test --manifest-path build/library/Cargo.toml --lib -- graph_membership scheduling:: only_features function_features
+cargo test --manifest-path build/server/Cargo.toml --lib -- --include-ignored publication:: tests::publication_projection unified_build_conflicting unified_dependency_cycle unified_transitive_resolution unified_linux_build unified_mcp_cycle unified_import_slot unified_transitive_foreign aggregate_import unified_two_target_vertical checked_callback ordinary_cleanup native_static static_variable dependency_upgrade:: unified_build_replays_only_the_exact_active_dependency_receipt unified_replacement_invalidates_verified_and_replayed_transitive_inputs portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit exact_read_and_write_boundaries all_shipped_syscall_consumers_agree_with_the_registered_boundaries forwarding_reports_provider_pins forwarding_reports_exact_provider ordinary_dependent_calls_check_exact_prototypes unified_vertical_path_runs_a_minimal_package
+cargo test --manifest-path build/server/Cargo.toml --bin llmlang-server only_features
+cargo check --manifest-path build/server/Cargo.toml --bin llmlang-server
+cargo build --locked --manifest-path build/server/Cargo.toml --bin llmlang-server --features unified-conformance
+python3 -B build/server/tests/capability_eligibility.py build/server/target/debug/llmlang-server
+```
+
+#### ADR-076 callable limits and verification contexts
+
+The [unified rule codec](draft/src/library/record.rs) carries a present
+list of [registered names](draft/src/library/capabilities.rs) including
+the explicit empty list. [MCP change sets](draft/src/server/changes.rs)
+sort authored names before hashing. Duplicate names, duplicate clauses,
+unknown spellings, noncanonical stored order and historical encodings
+of the rule fail admission. An unattached declaration has no executable
+proof. The apply receipt keeps a derived direct summary for each proposed
+unified implementation, with a context digest, feature names or null,
+status and diagnostics. This projection stays outside function and version
+identity. Unsupported bodies have incomplete summaries.
+
+The [verification gate](draft/src/server/dependency_upgrade/effects.rs)
+rederives typed source requirements for each restricted implementation,
+selected public binding, local requirement and pinned package call.
+An applicable allowlist checks the actual reachable set independently
+of any other declaration. A shortest path identifies a forbidden feature.
+For the synchronous Linux x86-64 scalar fragment, the checker replays
+native lowering at that root, checks emitted calls against the exact
+source edges, excludes additional runtime requirements and native imports,
+and compiles the restricted library using the normal Rust backend.
+The context commits to the textual registry, edition, root, contract,
+selected providers and links, compiler identity, target and generated
+source. The target build rechecks selected limits and records the resulting
+contexts for expected-input replay.
+
+The [boundary check](draft/src/server/dependency_upgrade/loans.rs)
+resolves the caller, selected public and implementation signatures. It
+requires exact callable kind, safety, parameter modes, result and entry
+loans before invoking the applicable conformance proof. The separate
+conditional transfer check still requires its approved frame and catalog.
+No general subtyping rule for aliasing, moves or resource release follows
+from equality of the typed boundaries.
+
+The MCP tests under `only_features` cover rule identity and refusal,
+an empty public limit with a wider retained requirement, a changed provider
+introducing I64 behind an unchanged I32 interface, recovery, unsupported
+machine selection and exact build receipt replay. The wire test checks
+presence, storage order, historical refusal and round trips.
+
+Unified [publication](draft/src/server/publication_storage.rs) writes
+`function_features.pb` inside the staged package. This secondary SPG
+index uses the deterministic Protobuf object codec and the existing
+metadata size limit. It leaves the closed authoritative table set and
+publication identities unchanged. The server reconstructs the index
+from canonical data on import, restart, inspection and target build.
+Missing indexes on older packages are reconstructible. If present, the
+file must be regular and match the derivation byte for byte. The
+[inspection query](draft/src/server/inspection.rs) accepts
+`table = "function_features"` and an optional
+`impl_hash:analysis_context_digest` key. A complete empty set and an
+incomplete analysis have different representations.
+
+The [selected graph](draft/src/server/publication.rs) records exact
+owners, imports, selected functions and declarations, interface bindings,
+proof requirements, lowered links and initialization order. It associates
+direct summaries with the selected implementations and includes known
+lifecycle requirements. The bound callback consumer contributes
+`lang.indirect_call`. Each target's inventory excludes implementations
+selected only for another target. The inventory reports known features
+even when some classifications remain incomplete. The build receipt
+binds the graph digest. Dependency checks bind direct analysis contexts
+including specialized callback occurrences.
+
+For a restricted scalar library the checker asks the selected Rust
+compiler for its exact target configuration and checks architecture,
+OS, byte order and word width. The checked ABI, compiler configuration,
+available scalar names and empty hardware grant list enter the proof
+context. The Linux x86-64 path was exercised. The macOS AArch64 branch
+requires a matching host and remains untested on that host. Ordinary
+userspace has no registered approval for raw MMIO, port I/O or interrupt
+access. A hardware name in an allowlist cannot supply authorization.
+
+The persistent index test changes a stored feature set and checks refusal
+on inspection, build, import and restart. Restoration and import into a
+fresh catalog recover identical bytes and publication identity. Separate
+tests cover registry order, callback selection, approval refusal and stale
+build receipt replay.
+
+The optional [discovery filter](draft/src/server/parameter_discovery.rs)
+accepts `runtime_profile = "auto"` with an exact target on a unified scope.
+`only_features` is an optional additional upper bound, including the
+empty set. Unfiltered discovery retains the original parameter query.
+Filtered matches are public scalar bindings only. The checker validates
+published indexes against the selected versions, resolves each root and
+its package calls, enforces selected limits, checks body and refinement
+evidence, and compiles that root. A callback consumer or an incomplete
+direct summary cannot qualify. Each result exposes required names and
+digests for the selected graph and verification context. Pagination also
+binds the scope, filter and ordered results. This path rechecks candidates
+on each page. It has no separate eligibility verdict cache.
+
+The [MCP tests](draft/src/server/dependency_upgrade.rs) cover stale
+revisions and cursors, profile refusal and a compatible provider upgrade
+that changes the required features of both provider and caller. The
+[HTTP test](draft/build/server/tests/capability_eligibility.py) checks
+published discovery and exact build inputs. It mutates the on-disk
+index, checks that a false postcondition disqualifies only its own
+binding, and runs the selected executable with exit status 7.
+The conformance build enables these unified HTTP cases. The production
+server continues to enforce AG-3. The legacy import case omits
+the sidecar and checks reconstructed bytes and version. A present stale
+index, including a previous classifier context, is rejected.
+
+The zero-argument Linux x86-64 hosted entry path checks the exact
+`main` binding, selected initialization order and typed static images.
+Its evidence includes `lang.static.package`, I64 and U64 requirements
+from the body or initializer as applicable. The verifier projects the
+entry body to I32 while retaining the authored ExitStatus identity.
+The checker uses the normal native emitter and compiler. It checks
+runtime requirements again on the combined emission unit. A different artifact kind, pinned heavy loop
+or independent runtime cannot reuse this scalar profile. Known graph
+features also include stackless and stackful callable declarations.
+Recording such a requirement does not authorize its execution.
+
+ADR-076 still lacks exhaustive operation classification, indirect-call
+lowering evidence, recursive stack bounds, hardware grants, and general
+state or domain limits. Compiling a selected root does not establish
+exhaustive machine or runtime conformance. The independent Linux profile
+still uses ordinary freestanding startup. ADR-032 leaves direct-entry
+profiles open.
+
+#### Static storage and cleanup
 
 The [static emitter](draft/src/server/native_static.rs) takes the selected
 owner order and reuses the admission reader to recover typed literal values.

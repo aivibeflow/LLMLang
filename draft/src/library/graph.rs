@@ -49,6 +49,7 @@ macro_rules! rows {
         impl Row {
             fn parse(profile: WireProfile, table: &str, value: Value) -> Result<Self> {
                 if table == "contract_rules" {
+                    super::capabilities::check_rule(&value, profile == WireProfile::Unified)?;
                     super::record::validate_staged_scheduling_rule(&value)?;
                 }
                 if profile == WireProfile::Unified {
@@ -72,6 +73,7 @@ macro_rules! rows {
             fn parse_unified(table: &str, value: Value) -> Result<Self> {
                 let row = |error: serde_json::Error| invalid(format!("{table}: {error}"));
                 Ok(match table {
+                    "contract_rules" => Self::ContractRule(serde_json::from_value(value).map_err(row)?),
                     "imports" => Self::UnifiedImport(serde_json::from_value(value).map_err(row)?),
                     "interfaces" => Self::UnifiedInterface(serde_json::from_value(value).map_err(row)?),
                     "functions" => Self::UnifiedFunction(serde_json::from_value(value).map_err(row)?),
@@ -107,7 +109,7 @@ rows! {
     },
     "contract_rules" => ContractRule {
         contract_hash: String, rule_hash: String, kind: String,
-        error_label: Option<String>, predicate: Option<Value>, check_boundary: Option<Value>,
+        error_label: Option<String>, predicate: Option<Value>, check_boundary: Option<Value>, allowed_features: Option<Vec<String>>,
     },
     "bindings" => Binding { version_hash: String, interface_hash: String, arch: String, os: String, impl_hash: String },
     "structures" / V15 => Structure {
@@ -921,9 +923,20 @@ impl Graph {
     fn check_staged_scheduling_rules(&self) -> Result<()> {
         use super::record::{SCHEDULING_EFFECTS_PROFILE_REQUIRED, SCHEDULING_EFFECTS_RULE};
 
+        let mut limited = BTreeSet::new();
         let mut contracts = BTreeSet::new();
         for index in self.by_table.get("contract_rules").into_iter().flat_map(|rows| rows.values()) {
             let Row::ContractRule(rule) = &self.objects[*index].row else { unreachable!("contract rule table") };
+            if rule.allowed_features.is_some() {
+                let contract = self.get("contracts", &[&rule.contract_hash])
+                    .ok_or_else(|| invalid("missing only_features contract"))?;
+                if !matches!(&contract.object().row, Row::Contract(row) if row.contract_kind == "function") {
+                    return Err(invalid("only_features requires an admitted function boundary"));
+                }
+                if !limited.insert(&rule.contract_hash) {
+                    return Err(invalid("duplicate only_features clause"));
+                }
+            }
             if rule.kind != SCHEDULING_EFFECTS_RULE {
                 continue;
             }

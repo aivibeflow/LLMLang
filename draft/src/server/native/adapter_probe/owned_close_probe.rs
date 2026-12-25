@@ -157,11 +157,11 @@ pub(super) fn check_mcp(
     let refused = derive(server, owner, rebound)
         .err()
         .expect("changed close interface must fail replay");
-    // The owner pin is checked before resolving either cleanup binding.
+    // Compare the retained close requirement with cleanup before provider lookup.
     assert_eq!(refused.code, "ValidationFailed");
     assert_eq!(
         refused.message,
-        "comparison differs from its retained owner requirement"
+        "owned close and File cleanup select different close bindings"
     );
 
     let scope = json!({"workspace_id": workspace, "expected_revision": staged["revision"]});

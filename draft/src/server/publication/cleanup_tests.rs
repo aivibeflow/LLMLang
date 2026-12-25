@@ -202,5 +202,71 @@ fn mcp_structure_root_reaches_cleanup_and_its_pinned_provider() -> Result<()> {
         .err()
         .unwrap();
     assert!(error.message.contains("missing owner cleanup"), "{error}");
+
+    // A retained record has the provider's layout and operation. A matching
+    // spelling without the exact owner publication or declaration cannot bind.
+    server
+        .state
+        .snapshots
+        .insert(crate::unified_key(&program.name), program.clone());
+    let mut consumer = program.clone();
+    consumer.name = "consumer".into();
+    consumer.tables.insert(
+        "imports".into(),
+        unified_imports::to_rows(
+            &[Import {
+                library: program.name.clone(),
+                kind: unified_imports::ImportType::NativePackage,
+                version: Some(Server::unified_version_hash(program)?.to_owned()),
+            }],
+            true,
+        )
+        .map_err(validation)?,
+    );
+    let resolve = |owner: &Program, target| {
+        let mut required = crate::unified_resolution::RequiredPins::default();
+        required.path.push(owner.name.clone());
+        let call = semantic::retained_cleanup(
+            &server,
+            owner,
+            &mut required,
+            target,
+            pin,
+            "stdlib.File",
+            "dispose",
+        )?;
+        if let Some(error) = required.missing {
+            return Err(error);
+        }
+        call.ok_or_else(|| validation("missing retained operation"))
+    };
+    assert_eq!(resolve(&consumer, linux)?.required_interface_hash, api);
+    assert!(resolve(&consumer, crate::native::MACOS_AARCH64)
+        .unwrap_err()
+        .message
+        .contains("missing retained layout"));
+    let mut stale = consumer.clone();
+    stale
+        .tables
+        .get_mut("imports")
+        .unwrap()
+        .values_mut()
+        .next()
+        .unwrap()["version"] = json!("af".repeat(32));
+    assert_eq!(
+        resolve(&stale, linux).unwrap_err().code,
+        "MissingDependency"
+    );
+    let mut forged = consumer;
+    forged
+        .tables
+        .get_mut("structures")
+        .unwrap()
+        .get_mut(pin)
+        .unwrap()["canonical_declaration"]["cleanup"] = json!("renamed");
+    assert!(resolve(&forged, linux)
+        .unwrap_err()
+        .message
+        .contains("retained cleanup declaration differs"));
     Ok(())
 }

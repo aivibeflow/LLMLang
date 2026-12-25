@@ -114,6 +114,8 @@ impl Table {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Rule {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    allowed_features: Option<Vec<String>>,
     kind: RuleKind,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     error_label: Option<String>,
@@ -138,6 +140,7 @@ enum LayoutOption {
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 enum RuleKind {
+    OnlyFeatures,
     Requires,
     Ensures,
     ErrorDeclaration,
@@ -484,6 +487,16 @@ fn hash(domain: &str, value: &Value) -> Result<String> {
 }
 
 fn canonical_rule(rule: &Rule) -> Result<Value> {
+    match (&rule.allowed_features, rule.kind) {
+        (Some(names), RuleKind::OnlyFeatures) if rule.predicate.is_none() && rule.error_label.is_none() => {
+            let mut names = names.clone();
+            names.sort();
+            llmlang_spg::capabilities::validate(&names).map_err(invalid)?;
+            return Ok(json!({"kind":"only_features","allowed_features":names}));
+        }
+        (Some(_), _) | (_, RuleKind::OnlyFeatures) => return Err(invalid("only_features requires just allowed_features")),
+        _ => {}
+    }
     let label = rule.error_label.as_deref();
     if let Some(label) = label {
         require_text(label, "error label")?;
@@ -2532,6 +2545,9 @@ fn put(
         } => {
             check_edit(baseline, Table::Contracts, previous, expected_hash)?;
             let mut canonical = BTreeMap::new();
+            if rules.iter().filter(|r| matches!(r.kind, RuleKind::OnlyFeatures)).count() > 1 {
+                return Err(invalid("duplicate only_features clause"));
+            }
             for rule in rules {
                 let content = canonical_rule(rule)?;
                 let identity = rule_identity(&content)?;

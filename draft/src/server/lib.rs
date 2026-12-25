@@ -948,6 +948,10 @@ impl Server {
             .ok_or_else(|| conflict("revision exhausted"))?;
         let mut result = view(id, &workspace);
         result["identities"] = json!(changes.identities);
+        let features = dependency_upgrade::effects::projection(&workspace.program,&changes.proposed_functions)?;
+        if !features.is_empty() {
+            result["function_features"] = json!(features);
+        }
         result["affected_functions"] = json!(changes.affected_functions);
         result["diagnostics"] = json!(diagnostics);
         workspace.requests.insert(
@@ -3526,9 +3530,8 @@ impl Server {
             let (body, premises) = if let Some(plan) = layout_sizes.get(hash) {
                 plan.proof_body()
             } else if unified_source::is_unified_row(package, row) {
-                // A unified hosted main has no scalar proof signature; like
-                // the historical path, the main row stays out of the scalar
-                // program.
+                // Only entries with an admitted body projection participate
+                // in the scalar verifier. Keep the original signature pins.
                 match scalar_source::proof_signature(package, row) {
                     Ok(_) => {
                         let body = unified_source::proof_ir(package, row)?;
@@ -4480,6 +4483,7 @@ impl Server {
                 Ok(id)
             })?
         } else {
+            program.feature_index()?.check_stored(path).map_err(validation)?;
             catalog_key(&program)?
         };
         Ok((program, id))
@@ -4753,11 +4757,23 @@ impl Server {
         let dependencies;
         let mut receipt = json!([]);
         let mut selected_bindings = json!([]);
+        let mut feature_contexts = BTreeSet::new();
+        let mut capability_graph = Value::Null;
         let (mut package, selected) = if program.unified {
             publication::check_revision(self, program)?;
             changes::check_identities(&program.name, &program.package(), &program.selection)?;
             let members = publication::target_members(self, program, target, c_shared)?;
             dependencies = self.selected_providers(&members)?;
+            for owner in std::iter::once(program).chain(dependencies.values().copied()) {
+                feature_contexts.extend(dependency_upgrade::effects::check_limits(self,owner,Some((target,&members)))?);
+            }
+            if !feature_contexts.is_empty()
+                && (args.runtime_profile != RuntimeProfile::Auto || c_shared || pinned_heavy_loop.is_some())
+            {
+                return Err(ServerError::new("UnsupportedProfile",
+                    "only_features evidence requires the default native scalar artifact and runtime"));
+            }
+            capability_graph = members.capability_graph(self, program, target, true)?;
             receipt = members.receipt();
             selected_bindings = members.selected_bindings();
             (self.combine_selected(program, &dependencies)?, Some((&dependencies, members)))
@@ -4780,6 +4796,9 @@ impl Server {
             None,
         )?;
         let package_entry = bootstrap_package_entry::attach(self, program, &mut output)?;
+        if !feature_contexts.is_empty() {
+            dependency_upgrade::effects::check_runtime(&output, program.selection.entry_point.is_some())?;
+        }
         let native_receipt = unified_native::receipt(&output)?;
         let build_inputs = if program.unified {
             if target == native::LINUX_I686 && (output.words.is_empty() || !output.imports.is_empty()
@@ -4790,6 +4809,10 @@ impl Server {
                 &output.source, pinned_heavy_loop)?;
             if !output.words.is_empty() {
                 inputs["word_receipts"] = json!(output.words);
+            }
+            inputs["capability_graph_digest"] = capability_graph["digest"].clone();
+            if !feature_contexts.is_empty() {
+                inputs["feature_contexts"] = json!(feature_contexts);
             }
             if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
                 return Err(ServerError::new("MissingDependency",
@@ -8750,7 +8773,7 @@ mod tests {
         assert_eq!(built["build_inputs"], rebuilt["build_inputs"]);
         assert_eq!(built["resolved_dependencies"], rebuilt["resolved_dependencies"]);
         for field in ["rustc", "generated_source_sha256", "language_version",
-            "language_component_registry_digest", "target", "runtime_profile"]
+            "language_component_registry_digest", "target", "runtime_profile", "capability_graph_digest"]
         {
             let mut forged = exact.clone();
             forged["expected_build_inputs"][field] = json!("changed");

@@ -52,6 +52,28 @@ fn dependency_site(verified: bool) -> Value {
         &[],
         false,
     );
+    let primitive = record(
+        &[
+            ("backend", json!({"const":"primitive_registry"})),
+            ("primitive_contract_hash", string()),
+            ("correspondence_query_hash", digest()),
+        ],
+        &["correspondence_query_hash"],
+        false,
+    );
+    let transfer = record(
+        &[
+            (
+                "backend",
+                json!({"enum":["checked_file_read","checked_file_write"]}),
+            ),
+            ("status", json!({"const":"CHECKED_CONDITIONAL"})),
+            ("source_query_hash", digest()),
+            ("native_query_hash", digest()),
+        ],
+        &[],
+        false,
+    );
     let mut site = record(
         &[
             ("package_slot", string()),
@@ -82,9 +104,28 @@ fn dependency_site(verified: bool) -> Value {
             ("obligation", string()),
             (
                 "refinement_proof",
-                json!({"oneOf":[{"const":"identical_scalar_contract_ir"}, query]}),
+                json!({"oneOf":[{"enum":["identical_scalar_contract_ir","identical_empty_contract","exact_required_contract"]}, query]}),
             ),
-            ("implementation_proof", implementation),
+            ("implementation_proof", json!({"oneOf":[implementation, primitive, transfer]})),
+            ("callable_boundary_hash", digest()),
+            ("feature_context", digest()),
+            ("source_effects", record(&[
+                ("features", array(string())),
+                ("feature_paths", dictionary(array(string()))),
+                ("registry_digest", digest()),
+                ("analysis_contexts", dictionary(digest())),
+                ("startup_graph", digest()),
+                ("inline_calls", dictionary(array(string()))),
+                ("publication_inputs", dictionary(publication_inputs())),
+                ("scheduling_scope", json!({"const":"typed_scalar_source"})),
+                ("excluded_source_effects", array(string())),
+            ], &["startup_graph"], false)),
+            ("loan_frame", record(&[
+                ("entry_loan", json!({"type":"object"})),
+                ("transfer", json!({"type":"object"})),
+                ("catalog_digest", digest()),
+                ("correspondence_query_hash", digest()),
+            ], &[], false)),
         ],
         &[
             "candidate_function_signature_hash",
@@ -94,6 +135,10 @@ fn dependency_site(verified: bool) -> Value {
             "verification_context_hash",
             "refinement_proof",
             "implementation_proof",
+            "callable_boundary_hash",
+            "feature_context",
+            "source_effects",
+            "loan_frame",
         ],
         false,
     );
@@ -130,6 +175,7 @@ pub(super) fn dependency_upgrade() -> Value {
     record(
         &[
             ("ok", json!({"type":"boolean"})),
+            ("feature_contexts", array(digest())),
             ("providers", dictionary(publication_inputs())),
             ("checks", array(json!({"$ref":"#/$defs/DependencyCheck"}))),
             (
@@ -138,7 +184,7 @@ pub(super) fn dependency_upgrade() -> Value {
             ),
             ("message", string()),
         ],
-        &["message"],
+        &["message","feature_contexts"],
         false,
     )
 }
@@ -436,6 +482,7 @@ pub(super) fn build_inputs() -> Value {
             ("language_component_registry_digest", digest()),
             ("rustc", string()),
             ("generated_source_sha256", digest()),
+            ("capability_graph_digest", digest()),
             ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
             ("runtime_profile", json!({"enum": ["auto", "independent"]})),
             ("optimize", json!({"type": "boolean"})),
@@ -443,8 +490,9 @@ pub(super) fn build_inputs() -> Value {
             ("pinned_heavy_quantum_ns", nullable(json!({"type": "integer"}))),
             ("pinned_heavy_policy", nullable(string())),
             ("word_receipts", dictionary(json!({"type":"object"}))),
+            ("feature_contexts", array(digest())),
         ],
-        &["word_receipts"],
+        &["feature_contexts", "word_receipts"],
         false,
     );
     inputs["description"] = json!("Repeat the same build request with the complete build_inputs object as expected_build_inputs to check all inputs for equality.");

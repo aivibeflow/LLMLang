@@ -158,7 +158,9 @@ pub(super) fn clauses(rules: &[&Value], params: &[Pair<'_>], result: &str) -> Re
                 "state contract check boundaries are outside the scalar profile",
             ));
         }
-        if kind == "conversion_check" {
+        // Static bounds are checked over selected executable roots by
+        // dependency_upgrade, independently of the value-level VC.
+        if matches!(kind, "conversion_check" | "only_features") {
             continue;
         }
         if let ("error_declaration", Some(label), true) =

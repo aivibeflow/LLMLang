@@ -15,6 +15,7 @@ pub(super) struct Selection {
 pub(super) struct Edges {
     pub(super) functions: BTreeSet<String>,
     pub(super) packages: BTreeSet<PackageCall>,
+    pub(super) retained_cleanups: BTreeSet<(String, String, String)>,
     pub(super) bindings: BTreeSet<(String, String)>,
 }
 
@@ -29,7 +30,6 @@ impl Selection {
         target: (&str, &str),
         root: Option<&str>,
         interface: Option<&str>,
-        required: &mut super::super::unified_resolution::RequiredPins,
     ) -> Result<Edges> {
         let mut edges = Edges::default();
         if !owner.unified {
@@ -98,6 +98,15 @@ impl Selection {
                     self.lifecycle_features.insert("lang.static.package");
                 }
                 Row::UnifiedFunction(function) => {
+                    let signature = owner.package()
+                        .function_signature(&owner.tables["functions"][hash])
+                        .map_err(validation)?;
+                    use llmlang_spg::CallableKind;
+                    match signature.callable_kind() {
+                        CallableKind::Async => { self.lifecycle_features.insert("lang.task_stackless"); }
+                        CallableKind::Suspending => { self.lifecycle_features.insert("lang.task_stackful"); }
+                        CallableKind::Synchronous => {}
+                    }
                     if llmlang_spg::checked_callback::invokes_callback(&function.canonical_body) {
                         if target != ("", "") && profile.is_none() {
                             return Err(validation(format!(
@@ -105,10 +114,6 @@ impl Selection {
                             )));
                         }
                         self.lifecycle_features.insert("lang.indirect_call");
-                        let signature = owner
-                            .package()
-                            .function_signature(&owner.tables["functions"][hash])
-                            .map_err(validation)?;
                         for kind in [
                             &signature.typed["parameters"][0]["type"],
                             &signature.typed["result"],
@@ -194,35 +199,16 @@ impl Selection {
                     }
                     if let Some(operation) = record.canonical_declaration["cleanup"].as_str() {
                         self.lifecycle_features.insert("lang.cleanup");
-                        // Consumers retain nominal declarations for type checking.
-                        // Resolve their cleanup under the declaring package's exact
-                        // pin and traverse it as a lifecycle edge in that context.
-                        if let Some((slot, _)) = name.split_once('.').filter(|(slot, _)| *slot != owner.name) {
-                            let import = unified_imports::from_rows(&owner.tables["imports"], false)
-                                .map_err(validation)?.into_iter()
-                                .find(|row| row.library == slot && row.kind == unified_imports::ImportType::NativePackage
-                                    && row.version.is_some())
-                                .ok_or_else(|| validation(format!("missing pinned cleanup owner for {name}")))?;
-                            let Some((_, provider)) = required.select(server, owner, &import)? else {
-                                // Defer a missing dependency until all conflicting pins are known.
-                                continue;
-                            };
-                            if provider.tables["structures"].get(hash).is_none_or(|row|
-                                row["canonical_declaration"] != record.canonical_declaration)
-                            {
-                                return Err(validation(format!("different cleanup declaration for {name}")));
-                            }
-                            let (interface, _) = cleanup(provider, hash, name, operation, target)?;
-                            let api = &provider.tables["interfaces"][&interface];
-                            let reference = PackageCall {
-                                package_slot: slot.into(),
-                                qualified_interface: format!("{name}.{operation}"),
-                                required_contract_hash: string(api, "public_contract_hash")?.into(),
-                                function_signature_hash: string(api, "function_signature_hash")?.into(),
-                                required_interface_hash: interface,
-                            };
-                            reference.validate().map_err(validation)?;
-                            edges.packages.insert(reference);
+                        if name.rsplit_once('.').map(|(namespace, _)| namespace)
+                            != Some(owner.name.as_str())
+                        {
+                            // A retained signature declaration does not move
+                            // ownership of the destructor into the importer.
+                            edges.retained_cleanups.insert((
+                                hash.clone(),
+                                name.into(),
+                                operation.into(),
+                            ));
                         } else {
                             let (interface, implementation) =
                                 cleanup(owner, hash, name, operation, target)?;
@@ -284,6 +270,83 @@ impl Selection {
         }
         Ok(order)
     }
+}
+
+/// Resolve a retained nominal declaration through its exact namespace slot.
+/// The importer owns no cleanup implementation or runtime call pin here.
+/// Returning a semantic requirement makes normal provider traversal include
+/// the selected destructor, its dependencies, statics and receipts.
+pub(super) fn retained_cleanup(
+    server: &Server,
+    owner: &Program,
+    required: &mut crate::unified_resolution::RequiredPins,
+    target: (&str, &str),
+    hash: &str,
+    name: &str,
+    operation: &str,
+) -> Result<Option<PackageCall>> {
+    let (slot, _) = name
+        .rsplit_once('.')
+        .ok_or_else(|| validation("unqualified cleanup owner"))?;
+    let imports =
+        unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+    let import =
+        unified_imports::resolve_import(&imports, slot, unified_imports::ImportType::NativePackage)
+            .map_err(validation)?;
+    if import.version.is_none() {
+        return Err(validation(
+            "retained cleanup requires an exact native package pin",
+        ));
+    }
+    let Some((_, provider)) = required.select(server, owner, import)? else {
+        return Ok(None);
+    };
+    let declaration = owner.tables["structures"]
+        .get(hash)
+        .ok_or_else(|| validation("missing retained cleanup declaration"))?;
+    if provider.name != slot
+        || provider.tables["structures"].get(hash) != Some(declaration)
+        || declaration["canonical_declaration"]["name"] != name
+        || declaration["canonical_declaration"]["cleanup"] != operation
+    {
+        return Err(validation(format!(
+            "retained cleanup declaration differs from {slot} at {hash}"
+        )));
+    }
+    let graph = publication_view(server, provider)?;
+    let profile = TargetAbiProfile::for_native_target(target).map_err(validation)?;
+    let mut bindings = graph.objects().filter_map(|node| match &node.object().row {
+        Row::ExactStructureBinding(row)
+            if row.structure_name == name && row.target_abi_profile == profile =>
+        {
+            Some(row)
+        }
+        _ => None,
+    });
+    let selected = bindings
+        .next()
+        .ok_or_else(|| validation(format!("missing retained layout for {name}")))?;
+    if bindings.next().is_some()
+        || selected.version_hash != Server::unified_version_hash(provider)?
+        || graph
+            .exact_structure_type(&selected.type_hash)
+            .is_none_or(|(_, layout)| layout.declaration_hash() != hash)
+    {
+        return Err(validation(format!(
+            "ambiguous or stale retained cleanup layout for {name}"
+        )));
+    }
+    let (interface, _) = cleanup(provider, hash, name, operation, target)?;
+    let public = &provider.tables["interfaces"][&interface];
+    let call = PackageCall {
+        package_slot: slot.into(),
+        qualified_interface: format!("{name}.{operation}"),
+        required_interface_hash: interface,
+        function_signature_hash: string(public, "function_signature_hash")?.into(),
+        required_contract_hash: string(public, "public_contract_hash")?.into(),
+    };
+    call.validate().map_err(validation)?;
+    Ok(Some(call))
 }
 
 /// Resolve the declaration's operation under its owner's exact selected version.

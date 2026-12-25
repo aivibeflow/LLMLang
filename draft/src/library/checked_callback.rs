@@ -314,7 +314,7 @@ fn scalar_rules(graph: &Graph, hash: &str) -> Result<bool> {
         };
         if !matches!(
             rule.kind.as_str(),
-            "requires" | "ensures" | "error_declaration" | "error_guard"
+            "requires" | "ensures" | "error_declaration" | "error_guard" | "only_features"
         ) || rule.check_boundary.is_some()
         {
             return Err(invalid("unsupported callback effect or state rule"));

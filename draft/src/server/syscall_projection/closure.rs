@@ -138,7 +138,7 @@ fn replay_approved_transfers(
     let premises = syscall_contracts::projection::check_approved_transfer_models(
         &linked, &roots, &reachable, &primitives, &calls,
     )?;
-    replay_ordinary_transfer_obligations(&server, &program, &linked, &calls)?;
+    replay_ordinary_transfer_obligations(&server, &program, &linked, &calls).map_err(|e|validation(format!("ordinary wrapper replay: {e}")))?;
     Ok((program, premises))
 }
 

@@ -415,6 +415,8 @@ message StateField {
   MemberType kind = 2;
 }
 
+message FeatureNames { repeated string names = 1; }
+
 message ContractRuleRecord {
   reserved 1;
   reserved "key";
@@ -424,6 +426,7 @@ message ContractRuleRecord {
   optional string error_label = 5;
   RulePredicate predicate = 6;
   optional string check_boundary = 7;
+  FeatureNames allowed_features = 8;
 }
 
 message RulePredicate {
