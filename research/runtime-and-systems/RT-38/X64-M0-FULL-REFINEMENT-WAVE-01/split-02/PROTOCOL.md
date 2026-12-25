@@ -35,3 +35,23 @@ A terminal OOM refutes sufficiency for that run. Even on success require
 the original independent design checks and the [four-object inspection](../split-01/witness)
 with dependencies, oracle, initialization and skip review before considering
 c3. Never accept a layout check, missing verdict or unresolved admission.
+
+## Separate continuation after the terminal OOM
+
+At 49fcba6efaec1c3f3e5132b700cafa8eb10fa04b the initial trial is
+closed. Test if [additional parents](followup/cuts.json) between
+Levity and Design can finish Bits_R and preserve a later reusable
+boundary. State requests both immediate imports of Bits_R. The
+subsequent cuts separate dependency groups around expensive standalone
+Refine commands such as CSpace1_R in [attempt 03](../attempt-03/replay.log).
+Use the same resolver, independent exact edge closure and five refusals.
+Require byte-identical snapshots of the five completed heaps and databases,
+strict settings and inputs, and a dry run listing only the new sessions
+plus Design, CBaseRefine and CRefine. Reuse the same source paths and
+overlay directory. Preserve the failed Design artifacts before launch.
+Only replace the generated overlay ROOT. Repeat the same strict CRefine
+entry point with a 7,500 second maximum (combined proof commands under
+six hours). Stop on the first new OOM, deadline or unresolved failure.
+Require an actual successful saved parent covering Bits_R with a zero
+database verdict and exact theory traces to count the boundary. Preserve
+partial progress separately. All original admission requirements stand.
