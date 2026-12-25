@@ -18,7 +18,9 @@ The [research-management review](research-management/RT-00/RT-00-MANAGEMENT-RESI
 
 The [toolchain and collaboration audit](research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md) covers 341 claim groups and records ten historical digest differences.
 
-The [runtime and systems audit](research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md) reviews 230 claim groups and retains 117 unresolved fields. Other directions retain 401 documents, 32,960 outstanding lines and 1,600 supporting candidates.
+The [runtime and systems audit](research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md) reviews 230 claim groups and retains 117 unresolved fields.
+
+The [semantic representation audit](research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md) reviews 152 claim groups. Eight Dafny output digests remain unverified. Other directions retain 249 documents, 19,624 outstanding lines and 1,239 supporting candidates.
 
 The [claim inventory](research-management/RT-00/RT-00-CLAIM-INVENTORY.md) distinguishes file coverage from semantic review across 10,466 files at the pinned revision. The [caller migration study](toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md) shows how verified publication can omit a requested caller or add an unrequested one. The [matched recovery study](toolchain-and-collaboration/RT-24/CHAIN-HEAD-01/REPORT.md) follows the omitted wrapper through nine interruption points.
 

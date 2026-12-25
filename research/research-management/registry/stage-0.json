@@ -251,7 +251,8 @@
         "r46": "research/research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md",
         "r47": "research/research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md",
         "r48": "research/research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md",
-        "r49": "research/research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md"
+        "r49": "research/research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md",
+        "r50": "research/research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md"
       },
       "criteria": [
         {
@@ -314,7 +315,8 @@
             "r46",
             "r47",
             "r48",
-            "r49"
+            "r49",
+            "r50"
           ]
         },
         {
@@ -349,7 +351,8 @@
             "r46",
             "r47",
             "r48",
-            "r49"
+            "r49",
+            "r50"
           ]
         }
       ]
