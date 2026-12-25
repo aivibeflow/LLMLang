@@ -157,3 +157,29 @@ x86-64 build produced 151 exports, with F16C available on this host.
 The guarded float, FP8 and SIMD native oracles all passed. This exercise
 replayed the build-required proofs. It did not rerun a full platform
 matrix or grant approval to any hardware premise.
+
+## Combined runtime replay at 6557af6e
+
+The [combined packet](implementation-073-075-libm-simd-6557af6e.json)
+records a fresh extended family run at
+`6557af6e90490cec91a7253ab3844a0f729c4a74`. The earlier packet above
+and the separate rounder timings retain their original scope.
+An initial concurrent run reached 365 verified checks but timed out on
+a body during commit. It supplied no publication evidence. The fresh
+run verified 170 checks before the deadline, then verified all 365 on
+the same revision and committed `PARTIALLY_VERIFIED`. All 131 pins,
+the version, the 11 rows without behavioral obligations and the
+hardware contract contents matched the previous packet.
+
+Independent recomputation over the 16 ordered runtime sources gave
+`sha256:5fc4c86bf6952a14f575138c8543673bf7292728df31952af311ce2d5095db0d`.
+The merged changes to `native.rs` and `c_abi.rs` changed all 21 premise
+identities. Recomputing each hash from its domain, target, implementation,
+runtime digest, language version, registry digest and contract matched
+the new packet. All 13 register assembly and eight CPU feature premises
+remain `ASSUMED` and require review. The three outstanding functions
+remain outside the admitted set. U128 arithmetic remains refused.
+
+Cold recovery reproduced all 131 functions and built 151 Linux x86-64
+exports. The guarded float, FP8 and SIMD oracles passed with F16C
+available, including the 65,536 EXTRQ control pairs.
