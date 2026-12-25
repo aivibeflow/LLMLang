@@ -46,6 +46,9 @@ def trials(client, writer, r):
                m.interface("updated", "score", "required")]
         ops.extend(bind(local("updated"), ids[name], (a, o), ids.get(prev))
                    for a, o, name, prev in rows)
+        if i == 3:
+            ops.append({"op": "put_export", "interface": local("updated"),
+                        "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_score"}})
         work = edit(writer, r, v + "_change", old, ops)
         api = work["identities"]["updated"]
         inspect(client, r, v + "_before", work)

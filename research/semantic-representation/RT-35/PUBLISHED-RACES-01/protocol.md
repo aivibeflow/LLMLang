@@ -9,3 +9,7 @@ Use the sibling LOCAL-DISCOVERY-DEPENDENCY-01/protocol.json fixtures (edition, t
 3. Independently enumerate matching rows on the exact version and qualified interface, compare specificity, signature, literal, provided and required contracts and full hashes. Check policy consequences against final SPGs, verified refinements, consumer edges and native returns. Check maintained dispatch and live schemas for a selection-consuming conditional write. Mutate evidence for omissions, duplicates, wrong subjects, stale requests and changed outcomes.
 
 Expect stale and wrong writes refused without drift, incompatible publication blocked, ambiguous discovery missing score and tied build blocked. A compatible explicit override may publish even when fresh discovery abstains or prefers 43. Any discrepancy refutes that prediction. A combined maintained operation must be exercised before closure. Separate research client decisions from server guarantees. Leave c2 open if absent.
+
+## Export amendment
+
+Both complete runs at 5f69a15306a750b8c77c1f3dc28a6286e16cc295 (initial-*.json.gz) hit InvalidArguments before target resolution because the provider had no C export. Add a Linux SysV score export to v3 only and repeat both full schedules from a clean worktree. Require AmbiguousBinding with both axes for a discriminating build refusal. Keep all other predictions and budgets.
