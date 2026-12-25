@@ -1,0 +1,167 @@
+{
+  "CDCL": [
+    0,
+    [
+      "'Cdcl.traceSound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.phase' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.minimize' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.progress' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.jumpEquivalent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.deleteLearned' depends on axioms: [propext, Quot.sound]",
+      "'Cdcl.exactCDCL' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.checked' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.restart_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "804ade60ae2b5dfc42704b8361eb4c4d6159338f5decb6c7c3f7503c9d906068",
+    0,
+    [
+      "replaying CDCL"
+    ]
+  ],
+  "Certificates": [
+    0,
+    [
+      "'Certificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Certificate.exported' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "c4029a440ce56cb84dc130161a6b754ad01307bbe6663443b63723d5f13f62ba",
+    0,
+    [
+      "replaying Certificates"
+    ]
+  ],
+  "Scheduled": [
+    0,
+    [
+      "'Scheduled.assign' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.priority' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.conflictSpec' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.models' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.poolPreserved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.descent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.exactFast' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.dpllAgreement' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.cdclAgreement' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.acceptedFast' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.certifiedEvents' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "d80ddad7115f42af15ef21bd05617b26fb548397480478f279a0b097bc2fe1c6",
+    0,
+    [
+      "replaying Scheduled"
+    ]
+  ],
+  "Search": [
+    0,
+    [
+      "'Sat.exactDPLL' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.complete' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.accepted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.checker_spec' depends on axioms: [propext, Quot.sound]",
+      "'Sat.backjump' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.afterJump' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.sameVerdict' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.preserves' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.refutation' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "2659306b27e9da1d29a5bb10a2780fc7e14e334149d020be2e3d44f491f2f91c",
+    0,
+    [
+      "replaying Search"
+    ]
+  ],
+  "Watches": [
+    0,
+    [
+      "'Cdcl.watchEquivalent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.unitAgreement' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "ae79f8156fea0231c56928d4366ef0c0d2b181378d7b2c13beffed8ee476b1d9",
+    0,
+    [
+      "replaying Watches"
+    ]
+  ],
+  "deletion": [
+    "91d7cdc1af6e82a4531b72da1ef18c19eae38262c68debbb30c6c74e4f882c50",
+    1,
+    [
+      "Wrong.lean:123:67: error: `simp` made no progress",
+      "'Scheduled.assign' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.priority' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.conflictSpec' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.models' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.poolPreserved' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.descent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.exactFast' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.dpllAgreement' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.cdclAgreement' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.acceptedFast' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.certifiedEvents' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ]
+  ],
+  "descent": [
+    "1c8b9298c837df58818b4186e0b66daa79ed9200bc3260ba1c936335a7b240a2",
+    1,
+    [
+      "Wrong.lean:216:14: error: Type mismatch",
+      "  descent (cutSafe cut (Eq.mpr (id (congrArg (fun _a => Safe d _a) (Eq.symm he))) free))",
+      "has type",
+      "  (pool (install d (i :: cut.retained))).length < (pool d).length",
+      "but is expected to have type",
+      "  0 < 0",
+      "'Scheduled.assign' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.priority' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.conflictSpec' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.models' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.poolPreserved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.descent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.exactFast' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.dpllAgreement' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.cdclAgreement' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.acceptedFast' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.certifiedEvents' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ]
+  ],
+  "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+  "priority": [
+    "cf7ab39672f73c7cb5535a5e21bd741d0cbaa179ddb4e3bf57fe88eef7508db9",
+    1,
+    [
+      "Wrong.lean:55:13: error: unsolved goals",
+      "case cons.true",
+      "n : Nat",
+      "r : Row n",
+      "l : Lit n",
+      "t : List (Lit n)",
+      "e : isUnit (l :: t) = true",
+      "\u22a2 False",
+      "'Scheduled.assign' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.priority' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.conflictSpec' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.sweep' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.models' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.poolPreserved' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.descent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Scheduled.exactFast' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.dpllAgreement' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.cdclAgreement' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.acceptedFast' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Scheduled.certifiedEvents' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ]
+  ],
+  "protocol": "468841c37bc953d4afc3a7e1686ab821306dd6fc",
+  "sources": {
+    "CDCL": "8fa39332da38f1a7c99d236dfc7cfe83156d8e1e1f1132cadbcd51c55ab456aa",
+    "Certificates": "694590660338f82ec4c71d95af5953bd2dfd8f4305576ddd582d4b6d74a4d3d1",
+    "Main": "11e7a6ce2adc7cd76701ca0baabb39211f04a6d4c8905f2533873bfabe2abf56",
+    "Scheduled": "3b971d2226f730e71e0dc0dd65efb914a0c090711c296f035a5064a70e53a6d8",
+    "Search": "cf12e9000bcc52ea43d36ba5e0dbd02c9796f7baf8ccca0167e6493ac2fe647f",
+    "Watches": "148bb7e5a3997ea6da0b4908cfe476eae2036dace88ab853107547feb1e5b86a"
+  }
+}

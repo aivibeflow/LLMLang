@@ -958,7 +958,8 @@
         "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md",
         "r3": "research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md",
         "r4": "research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md",
-        "r5": "research/formal-verification/RT-33/SAT-CDCL-01/REPORT.md"
+        "r5": "research/formal-verification/RT-33/SAT-CDCL-01/REPORT.md",
+        "r6": "research/formal-verification/RT-33/SAT-OPT-01/REPORT.md"
       },
       "criteria": [
         {
@@ -981,7 +982,8 @@
             "r2",
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6"
           ]
         },
         {
