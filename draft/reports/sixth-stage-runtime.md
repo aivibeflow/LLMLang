@@ -35,3 +35,5 @@ CARGO_PROFILE_TEST_DEBUG=0 cargo test --offline --locked --manifest-path draft/b
 ```
 
 Publication already uses the field model for checked imported record transformations. The build replay attempted scalar refinement when the provider offered a changed public contract. The correction requires the precise package call in the checked application and the record operand. It revalidates the layout closure, contract implication and implementation, then binds both proof receipts and the selected pin to the target and capability graph. Other requirements retain the scalar path.
+
+**Focused repair result.** With the selected callback correction, the two failing tests and the imported record refusal test all passed (3 passed, 756 filtered out, 161.79 seconds). The positive tests exercise their own static-first and shared-first policies and O0/O3 witnesses with stale resolution controls. Only those three library tests ran again after the Rust edit. The MCP ledger describes the original stage and the separate U149 recheck. A conformance build and integration checks on the final source remain for the shared writer.

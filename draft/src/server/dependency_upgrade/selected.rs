@@ -37,6 +37,35 @@ pub(crate) fn build_refinements(
             continue;
         }
 
+        // A checked aggregate callback has a field model, not a scalar
+        // signature. Replay both proofs on the exact edge matched in
+        // publication::visit_requirements and bind them to this build.
+        use llmlang_spg::checked_callback::{record_operand, Application, Target};
+        if let Some(row) = owner.tables["functions"].get(body) {
+            if matches!(
+                Application::from_body(&row["canonical_body"]).map_err(validation)?,
+                Some(Application { target: Target::PackageCall(edge), .. }) if &edge == call
+            ) && record_operand(&owner.package().function_signature(row).map_err(validation)?.typed).is_some() {
+                let function = provider.tables["functions"].get(implementation)
+                    .ok_or_else(|| validation("missing selected record callback"))?;
+                let proof = callbacks::records::selection(
+                    &owner.package(), &provider.package(), call, function, public,
+                )?;
+                contexts.insert(hash(&(
+                    "llmlang-selected-record-callback/v1",
+                    target,
+                    graph_digest,
+                    caller,
+                    body,
+                    call,
+                    implementation,
+                    &selected.pin,
+                    &proof["refinement_proof"],
+                    &proof["implementation_proof"],
+                ))?);
+                continue;
+            }
+        }
         let mut evidence = json!({});
         prove_requirement(owner, call, provider, implementation, public, &mut evidence)?;
         let key = (&provider.name, implementation, public.clone());
