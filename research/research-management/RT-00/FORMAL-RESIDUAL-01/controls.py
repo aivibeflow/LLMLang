@@ -193,6 +193,7 @@ def transitions(files):
 def finite(read):
     rows = read('CONTRACT-CNL-FULL-FORM-MUTATIONS-01/evidence.json')['records']
     assert len(rows)==7992
+    semantics(read('CONTRACT-CNL-FULL-FORM-MUTATIONS-01/evidence.json'))
     assert sum(r.get('round_trip') is True and r['exact_roster_refused'] for r in rows)==7792
     changed = Counter(r['axis'] for r in rows if r.get('changed_observations'))
     assert changed == {'insertion':4608,'omission-nonempty':78,'role':80,'quantifier':80,
@@ -302,3 +303,67 @@ def issuers(read):
             assert row['local_status']=='VERIFIED'
             assert row['terminal_status']==('UnsupportedProfile' if version=='2' else 'VERIFIED')
             assert row['publication']==('UnsupportedProfile' if version=='2' else 'published')
+
+
+def semantics(data):
+    """Derive three-valued outcomes with bitsets over the retained 64 observations."""
+    domain = data['domain']
+    assert len(domain)==64
+    all_bits = (1<<64)-1
+
+    def holds(record,pred,arg):
+        if pred=='indexed-result':
+            values=record[arg]
+            i=record['index']
+            return (values[i] if 0<=i<len(values) else None)==record['result']
+        if pred=='preserve-array':
+            return record['pre']==record['post']
+        if pred=='release-once':
+            states={}
+            for action,item in record['trace']:
+                if action=='acquire' and item not in states:
+                    states[item]='live'
+                elif action=='release' and states.get(item)=='live':
+                    states[item]='closed'
+                else:
+                    return False
+            return 'live' not in states.values()
+        if pred=='service-opportunity':
+            return any(record['opportunities'][:int(arg)])
+        assert pred=='service-completion'
+        return record['tick'] is not None and 1<=record['tick']<=int(arg)
+
+    masks={}
+    def verdict(clauses):
+        admitted=required=all_bits
+        witnesses=[]
+        for term in clauses:
+            atom=term['predicate'],term['argument']
+            if atom not in masks:
+                masks[atom]=sum(1<<i for i,o in enumerate(domain) if holds(o,*atom))
+            truth=masks[atom] ^ (all_bits if term['polarity']=='negate' else 0)
+            if term['role']=='assume':
+                admitted &= truth
+            elif term['quantifier']=='every':
+                required &= truth
+            else:
+                witnesses.append(truth)
+        passed=admitted & required if all(mask & admitted for mask in witnesses) else 0
+        return passed,admitted ^ passed
+
+    for row in data['records']:
+        candidate=row['candidate']
+        if 'parse_refusal' in row:
+            assert row['render_refusal'] and (not candidate or any(
+                term['role']=='assume' and term['quantifier']=='some' for term in candidate))
+            continue
+        baseline=[row['original']]
+        if row['axis']=='omission-nonempty':
+            baseline+=candidate
+        old_yes,old_no=verdict(baseline)
+        new_yes,new_no=verdict(candidate)
+        changed=(old_yes ^ new_yes) | (old_no ^ new_no)
+        assert row['changed_observations']==changed.bit_count()
+        assert row['first_observation']==((changed & -changed).bit_length()-1 if changed else None)
+        assert row['refuted_observations_admitted']==(old_no & new_yes).bit_count()
+    assert len(masks)==10

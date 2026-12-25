@@ -209,6 +209,8 @@ def mutations(data,rows,files):
         refuses(test,edited)
     corrupt(controls.finite,'CONTRACT-CNL-FULL-FORM-MUTATIONS-01/evidence.json',
             lambda x:x['records'].pop())
+    corrupt(controls.finite,'CONTRACT-CNL-FULL-FORM-MUTATIONS-01/evidence.json',
+            lambda x:x['records'][0].update(first_observation=0))
     corrupt(controls.logos,'RT-07/LOGOS-NATIVE-AXIOM-ORIGINS-01/origins.json.gz',
             lambda x:x['declarations'].popitem())
     corrupt(controls.recovery,'RT-07/SOLVER-SESSION-RECOVERY-01/evidence.json',
@@ -236,5 +238,5 @@ if __name__=='__main__':
     table(files)
     history(data,files,current,bool(sys.argv[1:]))
     mutations(data,rows,files)
-    print('445 groups, 66 previous receipts, 1307 artifacts, 19 mutations passed')
+    print('445 groups, 66 previous receipts, 1307 artifacts, 20 mutations passed')
     print('original 3db116db tree checked' if sys.argv[1:] else 'content checks only for 3db116db')
