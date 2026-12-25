@@ -445,7 +445,10 @@ files, output sentinels and descriptor counts.
 
 The [checked stream projection](draft/src/library/canonical_ast/dispatch.rs)
 and [binding selection](draft/src/server/stream_dispatch.rs) admit both
-roots in an active Linux x86-64 graph. The command takes a USize count
+roots in an active Linux x86-64 graph. The historical command has empty
+target fields. Its active counterpart explicitly selects Linux x86-64
+because it invokes scoped File providers. The original unscoped proposal
+remains refused. The command takes a USize count
 and seven ByteSlices and returns I32. Its active input makes the U8
 type of `wire_mode` explicit. Named source keeps local identifiers.
 The anonymous projection records lexical slots, typed subtrees,
@@ -464,6 +467,9 @@ The entry iterates four members and forwards the command status.
 
 The 55-function publication has VersionHash
 `91dceef42881c658133b83646c35a354a0094ea74d5818e18cc1a3239c082b39`.
+The File O0 build and cold SQLite rebuild matched all build inputs,
+including generated-source SHA-256
+`bb04522f4939c651917e401a2f11afd3fb27f3f5ef9d9a2abd0d9a4bb2a83de3`.
 All 147 compatibility obligations and 86 distinct generic dependencies
 match the active calls. The 109 package sites cover 100 vector requirements
 and nine File requirements. The read compatibility runs for the reader
