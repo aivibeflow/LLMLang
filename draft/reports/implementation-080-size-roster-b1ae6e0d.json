@@ -1,0 +1,117 @@
+{
+  "active": {
+    "0001-hello-world": {
+      "implementations": 1,
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version_hash": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc"
+    },
+    "bootstrap_rust_compiller": {
+      "implementations": 22,
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version_hash": "541f84604c3b8b59224e12db9caf9afd6948a46c0d0fcc87f44a651bcb188eb7"
+    },
+    "bootstrap_scalar_stdio": {
+      "implementations": 4,
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version_hash": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7"
+    },
+    "bootstrap_spg_framing": {
+      "implementations": 8,
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version_hash": "aab26d5b48021f5b6f527a2bcbd2e817d20b7a2ce3bb57255fe133a97d65999c"
+    },
+    "builtin": {
+      "implementations": 4,
+      "imports": {},
+      "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+    },
+    "libm": {
+      "implementations": 3,
+      "imports": {},
+      "version_hash": "4a4b8fb1f6bb62726da766c8abd4ba73b14d651591dccf3d29a2e4f8ed4d3279"
+    },
+    "linux_net": {
+      "implementations": 2,
+      "imports": {},
+      "version_hash": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091"
+    },
+    "stdlib": {
+      "implementations": 25,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "version_hash": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+    },
+    "syscalls": {
+      "implementations": 9,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    }
+  },
+  "historical_manifest_sha256": "9098d3d35212aa9bb66fcf055d684a446b547f92663c22d0fb722d1c673d1084",
+  "historical_refusals": {
+    "llmlang-server: ValidationFailed: function 00bc4640f1dd9fccd2440d7d7896606d5b505c82aed5d0cd376eea6493dbc5e8 uses the F8E4M3FN type surface, which the canonical AST does not admit": [
+      "libm"
+    ],
+    "llmlang-server: ValidationFailed: legacy structure family has no exact projection for structures": [
+      "0008-syscall-tcp-echo"
+    ],
+    "llmlang-server: ValidationFailed: package syscalls is matched by toolchain literal syscall catalog 83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04": [
+      "0001-hello-world",
+      "0002-echo",
+      "0003-calculator",
+      "0004-syscall-echo",
+      "0005-syscall-copy",
+      "0006-syscall-pipe-poll",
+      "0007-syscall-child",
+      "0009-syscall-hello-world",
+      "0010-balance-transfer",
+      "bootstrap_rust_compiller",
+      "bootstrap_scalar_stdio",
+      "bootstrap_spg_framing",
+      "libc",
+      "stdlib",
+      "syscalls"
+    ]
+  },
+  "kind": "llmlang-size-closure-summary/v1",
+  "native_artifacts": "unchecked",
+  "offline_publications": {
+    "builtin": {
+      "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f": {
+        "imports": {},
+        "package": "builtin",
+        "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      }
+    },
+    "darwin_io": {
+      "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7": {
+        "imports": {
+          "System:shared_library_only": null
+        },
+        "package": "darwin_io",
+        "version_hash": "a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c"
+      }
+    }
+  },
+  "optimization": "O0",
+  "receipt_sha256": {
+    "declarations.json": "2dc363b2563e1555e4e385a484641339c2bb0448760ceb5408b7e43d49490ac3",
+    "linux.json": "78a785180a67733d2f7017bcfd133ec17642db66a4cb43077d91965f9160d263",
+    "migration.json": "0d4dc97ad09d1bdea578fbd0435757a83e94c94f663cbb43714703a4304c7a07",
+    "syscalls.json": "811ac2259324a028c541a7f4ed1f4760782c5b27966ce0ad3d0017c0cfd3c92f"
+  },
+  "server_sha256": "c4d3c6b24912ab7a897e6a035ed5a6548f8a0a777476daa4033378c0c35ba5de",
+  "target": "linux-x86_64"
+}

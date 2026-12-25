@@ -10,14 +10,14 @@ import regenerate_linux_catalog as linux
 recipe = linux.recipe
 compiler = linux.roster.COMPILER
 providers = ("builtin", "syscalls", "stdlib")
-index = size.DRAFT / "reports/implementation-080-size-roster.json"
+index = size.DRAFT / "reports/implementation-080-size-roster-b1ae6e0d.json"
 
 
 BASE_FILES = {
-    "builtin": "357f2fd07e1096e35d5b85581243c7ba4d34fc336cc2da9f6613b0fa80183803",
-    "syscalls": "fed30bcdfa742c581194cb3b74ba822b28fc7c32bab56b3f862c6cbd08c3b26c",
-    "stdlib": "ce2fb743ec39440a0586248269fd79da09c913001add603f81a35b2db4ff046b",
-    compiler: "22683f516832e49ee6f01a8c010eb1daeb1ef9fbfb8466dd25400dc30b6893be",
+    "builtin": "b7dd62ab253841b8a3df161d8dee55b2122b532bd5d6f203e39ae9ce87773c0e",
+    "syscalls": "382298f0097f01a40280f68806a6462087ced0a5c12d8500ad9e9a27765e2f98",
+    "stdlib": "45e4aedd896b027cf8df770c869e51072d3d1c6c3b08dbd74ebf0ea59f5bf03c",
+    compiler: "9edbae80c2751b45b694248947ca5954a575347c0566f6055c847af148a975bb",
 }
 
 
@@ -80,7 +80,7 @@ def floats(binary, work, store):
     work.mkdir()
     with recipe.session(binary, work / "author", store) as client:
         packet = work / "libm.json"
-        records = families.author(client, additional=families.families(), packet=packet, extended=True)
+        records = families.author(client, additional=families.families(), packet=packet, extended=True, lanes=True)
         assert len(records) == 131
         doc = size.read(packet)
         assert doc["status"] == "PARTIALLY_VERIFIED"
@@ -90,8 +90,8 @@ def floats(binary, work, store):
 
 
 def retain_floats(work):
-    path = work / "author/packages/libm/@unified"
-    clone = recipe.clean_git_package(work / "git", {"package_name": "libm", "package_path": path})
+    path = work / "author/packages/builtin/@unified"
+    clone = recipe.clean_git_package(work / "git", {"package_name": "builtin", "package_path": path})
     assert size.io.archive_files(clone) == size.io.archive_files(path)
 
 
@@ -100,7 +100,10 @@ def dispatch(binary, base, work, store, pins=None):
     work.mkdir()
     report = frames.inventory()
     with frames.graph_session(binary, work / "author", store) as client:
-        packages, _, receipt = frames.author(client, base / "catalog", report, pins or {})
+        # The U149 comparison is the 53-export helper library. The
+        # independently tested command and launcher are executable roots.
+        packages, _, receipt = frames.author(client, base / "catalog", report, pins or {}, executable=False)
+        assert len(report["active_pins"]) == 53
         assert not pins or pins == report["active_pins"]
         archive = recipe.clean_git_package(work / "git", packages[-1])
         assert size.io.archive_files(archive) == size.io.archive_files(Path(packages[-1]["package_path"]))
@@ -133,7 +136,7 @@ def selected(base, work, group):
         item = size.read(work / "catalog/replay.json")["publications"]["stdlib"]
         path = work / "catalog/packages/stdlib/@unified"
         assert size.io.archive_files(path) == item["archive_files"]
-        assert item["version_hash"] == OPTION and item["imports"] == {}
+        assert item["version_hash"] == GENERIC_VERSION and item["imports"] == {}
         return {"stdlib": pub("stdlib", path, item)}, ["stdlib"], size.read(work / "refusals.json")
     if group != "floats":
         known = size.read(index)["active"]
@@ -165,11 +168,11 @@ def selected(base, work, group):
         return graph, list(helpers.GROUPS), {}
     assert group == "floats"
     receipt = size.read(work / "libm.json")
-    prior = size.read(size.DRAFT / "reports/implementation-073-075-libm-simd-6557af6e.json")
-    for key in ("version", "implementations", "no_behavioral_obligations", "floating_checks"):
+    prior = size.read(size.DRAFT / "reports/implementation-073-075-libm-lane-3e3f6860.json")
+    for key in ("version", "implementations", "no_behavioral_obligations", "floating_checks", "lane_checks", "lane_contracts"):
         assert receipt[key] == prior[key], key
-    graph["libm"] = pub("libm", work / "git/checkout/libm", {"version_hash": receipt["version"], "imports": {}})
-    return graph, ["libm"], receipt
+    graph["builtin"] = pub("builtin", work / "git/checkout/builtin", {"version_hash": receipt["version"], "imports": {}})
+    return graph, ["builtin"], receipt
 
 
 def refuse(client, item, **changes):
@@ -200,7 +203,7 @@ def check_rows(client, item, built):
 
 def build_floats(client, item, expected):
     """Repeat only an identical request with strictly progressing deadline-only failures."""
-    args = dict(package_name="libm", target="linux-x86_64", optimize=False, expected_imports=item["imports"],
+    args = dict(package_name=item["package_name"], target="linux-x86_64", optimize=False, expected_imports=item["imports"],
                 expected_version_hash=item["version_hash"])
     if expected is not None:
         args["expected_build_inputs"] = expected
@@ -293,6 +296,7 @@ def recover(binary, base, work, group, store, stage0, expected=None):
                 frames.witness(local, built, frames.archive(stage0, local))
             elif group == "generics":
                 import subprocess
+                assert set(row["implementations"]) == set(GENERIC_PINS.values())
                 symbol = built["exports"]["stdlib.ok"]
                 check = size.io.compile_witness(local, built, "O0", "option", f"""
 use restored::{symbol} as ok;
@@ -318,13 +322,27 @@ fn main() {{
     return result
 
 
-OPTION = "476e51335a062e34dd6b6b07b67350c3e7ed30f437568e4a4ada3377d068f128"
-GENERIC = {
-    "iter_mut": "Iterator<Exclusive<T>>", "filter": "Iterator<T>", "zip": "Iterator<Pair<T,U>>",
-    "next": "Option<T>", "iter": "Iterator<Shared<T>>", "position": "Option<USize>",
-    "and_then": "Option<U>", "split": "Iterator<Sequence<T>>", "position_iter": "Option<USize>",
-    "is_empty": "Sequence<T>", "join": "ByteVec",
-    "checked_add": None, "checked_sub": None, "checked_mul": None,
+GENERIC_VERSION = "745a08e817c75d226429067f57302be3652ae533e863a24d24254a36787d7f2c"
+GENERIC_PINS = {
+    "checked_add": "5e8596840885d783aabd722139fbbac0769392def749da160ba89a3e110ddb49",
+    "checked_mul": "39330e8a8a93210c7da6d20e7f3aecb619b44f92d197d0a2a0ad3eeef5d1ef3b",
+    "checked_sub": "b5e37518b6721d88d14f71a0b5123437ecd00a7e9fa54be38d3adfdd395eab43",
+    "filter": "d06f1afad62b988c217bd955dfff8f5a9c9c5ea0e6a8ce1f59ac21ba60c05abc",
+    "is_empty": "2c44de07399afa3c9970e7befdcbed51069b8403ae1d7062407a2e49eeb11d90",
+    "iter": "5ecd24bdd0b10bca494c39e2a66fbd719fd63e87b55913e16c600b395e4d934f",
+    "iter_mut": "a09c356c24cb7f23035d7b307b4c654c096fe21b052e35650d2231280eb66333",
+    "next": "1eda5da52fce5accec677611290fdbdfe6ddb45040b5ed2d3ba64d56065949ac",
+    "ok": "6e9922db409a09f8bfaccd7f7f1932b0553e9e388f60bf96f31aa54695984353",
+    "position": "34f8dc74f48460e75a09a18d07ecc15231b1cfdff4f487ae95959d1fbb34d715",
+    "split": "2d9ba7bbb0dadb2442456445f754abce47fde3272fbba3a44e297916297ca2dc",
+    "zip": "cd15f9cc9ed2f8b17890de9654d0fbc00ba4c86c3efe296ebc17abf8d659f992",
+}
+# These checks use the original contracts. A strengthened sequence provider
+# is a different publication even when it has the same interface name.
+GENERIC_REFUSALS = {
+    "and_then": ("ValidationFailed", "missing exact sequence provider postcondition"),
+    "position_iter": ("InvalidArguments", "the unified profile does not admit the Option<USize> type"),
+    "join": ("InvalidArguments", "the unified profile does not admit the ByteVec type"),
 }
 
 
@@ -344,7 +362,7 @@ def generics(binary, work, store):
                 continue
             original = row["implHash"]
             names = {b["name"] for b in sources[original]["interfaces"]}
-            if not names & {"stdlib." + n for n in (*GENERIC, "ok")}:
+            if not names & {"stdlib." + n for n in (*GENERIC_PINS, *GENERIC_REFUSALS)}:
                 continue
             name, = names
             role = name.removeprefix("stdlib.")
@@ -362,21 +380,19 @@ def generics(binary, work, store):
             fn, api, bind = io.public_function("stdlib", role, signature, source)
             fn["provided_contract"] = api["public_contract"] = io.local("rule")
             changes = [{"op": "put_contract", "id": "rule", "rules": rules}, fn, api, bind]
-            if role == "ok":
+            if role in GENERIC_PINS:
                 workspace = io.apply(client, workspace, role, changes)
                 assert workspace["identities"]["rule"] == row["providedContractHash"]
-                assert workspace["identities"]["ok"] == "6e9922db409a09f8bfaccd7f7f1932b0553e9e388f60bf96f31aa54695984353"
+                assert workspace["identities"][role] == GENERIC_PINS[role], role
             else:
                 result = io.apply(client, workspace, role, changes, succeeds=False)
-                kind = GENERIC[role]
-                reason = (f"the unified profile does not admit the {kind} type" if kind else
-                          "total and overflow-option unified bodies are outside this increment")
-                assert result["code"] == "InvalidArguments" and result["message"] == reason, result
+                code, reason = GENERIC_REFUSALS[role]
+                assert result["code"] == code and result["message"] == reason, result
                 refusals[role] = {"original": original, "reason": reason}
-        assert refusals.keys() == GENERIC.keys()
-        assert verify(client, workspace)["report"]["report"]["status"] == "NO_OBLIGATIONS"
+        assert refusals.keys() == GENERIC_REFUSALS.keys()
+        assert verify(client, workspace)["report"]["report"]["status"] == "VERIFIED"
         pub = io.publish(client, workspace)
-        assert pub["version_hash"] == OPTION and pub["imports"] == {}
+        assert pub["version_hash"] == GENERIC_VERSION and pub["imports"] == {}
         recipe.export_catalog(work, [pub])
         size.save(work / "refusals.json", refusals)
 
@@ -389,7 +405,7 @@ def controls(binary, base, work):
     with recipe.session(binary, work / "libm") as client:
         families.refusals(client)
     darwin.check(binary, work)
-    # A reviewed write transfer alone cannot certify the raw executable.
+    # The ordinary provider needs a qualified call and an exact loop proof.
     name = "0009-syscall-hello-world"
     root = size.DRAFT / "examples" / name
     row, = size.read(root / "functions.json")
@@ -412,12 +428,18 @@ def controls(binary, base, work):
         assert first["identities"]["write"] == "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5"
         body = row["canonicalBody"].replace("as Usize", "as USize")
         assert body.count("unsafe { write(") == body.count("as USize") == 1
-        for label, text in [("original", body), ("qualified", body.replace("unsafe { write(", "unsafe { syscalls::write("))]:
-            result = io.apply(client, first, label, [
-                {"op": "put_function", "id": "main", "signature": proto["functionSignatureContent"],
-                 "canonical_body": text, "provided_contract": row["providedContractHash"], **io.TARGET}
-            ], succeeds=False)
-            assert result["code"] == "ValidationFailed" and result["message"] == "unsupported scalar signature type"
+        result = io.apply(client, first, "original", [
+            {"op": "put_function", "id": "main", "signature": proto["functionSignatureContent"],
+             "canonical_body": body, "provided_contract": row["providedContractHash"], **io.TARGET}
+        ], succeeds=False)
+        assert result["code"] == "ValidationFailed" and result["message"] == (
+            "invalid literal write loop binding, suffix, retry or progress"), result
+    import check_linux_raw_write as raw
+    with recipe.session(binary, work / "qualified") as client:
+        raw.providers(client, base / "catalog")
+        # Checks the exact implementation, conditional provider proof and
+        # refusal of mutated length, progress, retry, spelling and target.
+        raw.author(client)
 
 
 GROUPS = ("generics", "arithmetic", "dispatch", "launcher", "floats")
@@ -436,7 +458,7 @@ def runtime_premises(packet, inputs, stored):
     root = size.DRAFT / "src/server"
     runtime = identity(["llmlang-primitive-runtime/v3", *((root / (name + ".rs")).read_text() for name in names)])
     schemas = {"register_asm": "llmlang-register-asm-boundary/v1", "cpu_supports": "llmlang-cpu-supports-boundary/v1"}
-    original = size.read(size.DRAFT / "reports/implementation-073-075-libm-simd-6557af6e.json")
+    original = size.read(size.DRAFT / "reports/implementation-073-075-libm-lane-3e3f6860.json")
     facts = {(b["implementation_hash"], b["primitive"]): b["primitive_contract"] for b in original["boundaries"]}
     assert len(facts) == len(packet["boundaries"]) == 21
     assert inputs["language_version"] == packet["language_version"]
@@ -458,7 +480,7 @@ def summary(previous, root):
     assert len(baseline) == 9 and sum(map(len, baseline.values())) == 78
     linked = baseline.copy()
     variants = {}
-    result = {"schema": "llmlang-size-expansion/v1", "baseline": size.digest(index),
+    result = {"schema": "llmlang-size-expansion/v2", "baseline": size.digest(index),
               "target": "linux-x86_64", "optimization": "O0", "artifacts": "unchecked",
               "historical_counts": {n: len(p["historical_rows"]) for n, p in prior.items()},
               "profiles": {}}
@@ -487,7 +509,13 @@ def summary(previous, root):
         for name, row in replay.items():
             pins = set(row["implementations"])
             assert len(pins) == len(row["implementations"])
-            if name == "stdlib":
+            if group == "floats":
+                # Raw instructions belong to builtin. This isolated version
+                # cannot replace the four providers pinned by the Linux graph.
+                assert name == "builtin" and len(pins) == 131
+                assert row["version_hash"] != size.read(index)["active"]["builtin"]["version_hash"]
+                variants[group] = pins
+            elif name == "stdlib":
                 variants[group] = pins
             else:
                 linked[name] = pins
@@ -505,7 +533,7 @@ def summary(previous, root):
                 subject = {"main": main["evidence"]}
                 assert subject["main"]["status"] == "CHECKED_LINKED_RUST"
                 assert semantics(base / "leaves/archive/checkout" / compiler) == (
-                    "788687154e3b6e41c273001db2ccb0543272ae3265ded08eb1d8ece7b9ed7542")
+                    "95e3d61f4b4a0c3074f6ebc6c611390eca4c998b99b8d2824e586993413a53d9")
                 assert size.read(base / "leaves/receipt.json")["publication"]["version_hash"] == recipe.OPEN_COMPONENT
                 for name, version in stages.items():
                     record = size.read(root / (group + store) / (name + "-receipt.json"))
@@ -524,9 +552,9 @@ def summary(previous, root):
             result["generic_refusals"] = receipt
         elif group == "dispatch":
             other = size.read(root / "dispatchfile/frame.json")
-            for key in ("unadmitted", "active_pins", "active_bodies", "active_providers"):
+            for key in ("active_pins", "active_bodies", "active_providers"):
                 assert receipt["report"][key] == other["report"][key], key
-            result["framing_refusals"] = receipt["report"]["unadmitted"]
+            result["framing_scope"] = "helpers-only"
         elif group == "floats":
             assert receipt == size.read(root / "floatsfile/libm.json")
             assert set(receipt["implementations"]) <= prior["libm"]["historical_rows"].keys()
@@ -535,9 +563,9 @@ def summary(previous, root):
             assert len(result["assumed_primitives"]) == 21 and len(result["unpublished_libm"]) == 3
             result["float_evidence_sha256"] = fingerprint(receipt)
             result["primitive_runtime"] = runtime_premises(
-                receipt, replay["libm"]["build_inputs"], linux.roster.archived_function_rows(graph["libm"]["package_path"]))
+                receipt, replay["builtin"]["build_inputs"], linux.roster.archived_function_rows(graph["builtin"]["package_path"]))
     assert baseline["stdlib"] < variants["arithmetic"] and baseline[compiler] <= linked[compiler]
-    assert baseline["libm"] <= linked["libm"]
+    assert baseline["libm"] == linked["libm"]
     assert baseline[linux.roster.FRAMING] - linked[linux.roster.FRAMING] == {
         "e49ff811de323276d9ac539a1c7c016a83a1ed545b39e2853d744836a512fea6"}
     for n, pins in linked.items():
@@ -547,6 +575,7 @@ def summary(previous, root):
                 assert size.read(index)["active"][dep.removesuffix(":native_package")]["version_hash"] == pin
     union = {name: pins | linked[name] for name, pins in baseline.items()} | {
         name: pins for name, pins in linked.items() if name not in baseline}
+    union["builtin"].update(variants.pop("floats"))
     union["stdlib"].update(*variants.values())
     result["linux_counts"] = {name: {"base": len(baseline.get(name, ())), "compatible": len(linked[name]),
                                      "across_profiles": len(pins)} for name, pins in union.items()}
