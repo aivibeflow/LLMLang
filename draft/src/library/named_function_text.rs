@@ -42,6 +42,7 @@ mod bootstrap_stdio_forward;
 mod file_release;
 mod file_close;
 mod file_seek;
+mod file_open;
 mod c_string;
 pub use file_close::file_close_signature;
 mod owned;
@@ -2127,6 +2128,9 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if let Some(body) = self.file_close_body()? {
+            return Ok(body);
+        }
+        if let Some(body) = self.file_open_body()? {
             return Ok(body);
         }
         if let Some(body) = self.file_seek_body()? {

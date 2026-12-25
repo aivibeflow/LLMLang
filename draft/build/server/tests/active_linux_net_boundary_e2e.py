@@ -68,7 +68,7 @@ def size_operations(body, rules, *, arch="x86_64", os="linux"):
     ]
 
 
-def check_backend(binary, directory, backend, constructor_replay, selection_refusal, proof_case):
+def check_backend(binary, directory, backend, constructor_replay, selection_refusal, proof_case, *, levels=(0, 3)):
     with session(binary, directory, backend) as client:
         workspace = create(client, PACKAGE)
         declaration, = (item for item in operations() if item["op"] == "put_structure")
@@ -210,7 +210,7 @@ def check_backend(binary, directory, backend, constructor_replay, selection_refu
             assert version == CONSTRUCTOR_ONLY
         if size is not None:
             assert premise["owner_version_hash"] == version
-        receipts = {level: build(client, version, level, size)["build_inputs"] for level in (0, 3)}
+        receipts = {level: build(client, version, level, size)["build_inputs"] for level in levels}
         snapshot = clean_git_package(directory / "active-linux-net-git", publication)
 
     with session(binary, directory / "cold", backend) as client:
@@ -232,7 +232,7 @@ fn main() {{
     }}
 }}
 """)
-    print(f"{backend}: cold O0/O3 replay matched all 65,536 ports at {version}")
+    print(f"{backend}: cold {list(receipts)} replay matched all 65,536 ports at {version}")
     return {"version_hash": version, "archive": snapshot, "build_inputs": receipts,
             "layout": premise if size is not None else None}
 

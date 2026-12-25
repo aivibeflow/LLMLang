@@ -1,17 +1,44 @@
-use super::{NamedFunctionText, TEXT_VERSION};
+use super::{NamedFunctionText, ScalarReference, TEXT_VERSION};
 use crate::{
     canonical_ast::{ordinary_launcher as launcher, PackageCall, BOOTSTRAP_LENGTH_CONTRACT},
     invalid, FunctionSignature, Result,
 };
 use serde_json::Value;
 
+/// The old launcher used implicit, fixed local subjects. Record the new
+/// subjects in command order with the existing typed direct-call wire form.
+fn projectors() -> Result<Vec<ScalarReference>> {
+    use crate::canonical_ast::{parse_body_type_annotation as ty, RecordCallSignature};
+    let bytes = ty("ByteSlice")?;
+    let vector = ty("Vector<U8>")?;
+    let mut command = vec![bytes.clone(); 5];
+    command.push(ty("Bool")?);
+    let guard = vec![bytes; 5];
+    let mut row = guard.clone();
+    row.insert(4, ty("U8")?);
+    Ok(launcher::direct_calls(true)
+        .into_iter()
+        .skip(2)
+        .take(3)
+        .zip([command, guard, row])
+        .map(|(reference, parameters)| ScalarReference::RecordDirect {
+            reference,
+            signature: RecordCallSignature {
+                parameters,
+                result: vector.clone(),
+            },
+        })
+        .collect())
+}
+
 impl NamedFunctionText {
     pub fn from_ordinary_launcher(
         source: &str,
         signature: &FunctionSignature,
         io: [PackageCall; 4],
+        open: bool,
     ) -> Result<(Self, Value)> {
-        let (text, body) = launcher::project(source, &io)?;
+        let (text, body) = launcher::project(source, &io, open)?;
         let named = Self {
             version: TEXT_VERSION,
             text,
@@ -20,7 +47,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: io.to_vec(),
             scalar_signature: Some(launcher::SIGNATURE.into()),
-            scalar_references: Vec::new(),
+            scalar_references: if open { projectors()? } else { Vec::new() },
             record_field_type: None,
             record_constructor_type_hash: None,
         };
@@ -44,14 +71,14 @@ impl NamedFunctionText {
             || self.primitive_reference.is_some()
             || self.adapter_reference.is_some()
             || self.vector_clone_trap.is_some()
-            || !self.scalar_references.is_empty()
+            || (!self.scalar_references.is_empty() && self.scalar_references != projectors()?)
             || self.record_field_type.is_some()
             || self.record_constructor_type_hash.is_some()
             || contract != BOOTSTRAP_LENGTH_CONTRACT
         {
             return Err(invalid("invalid named ordinary launcher metadata"));
         }
-        let (named, body) = launcher::project(&self.text, io)?;
+        let (named, body) = launcher::project(&self.text, io, !self.scalar_references.is_empty())?;
         if named != self.text {
             return Err(invalid("noncanonical ordinary launcher source"));
         }

@@ -17,6 +17,7 @@ pub(super) fn parameter_type(ty: &BodyType) -> Result<Type> {
     match ty {
         BodyType::DependentBytes { role: BorrowRole::Shared, .. } => Ok(parse_quote!(&[u8])),
         BodyType::DependentBytes { role: BorrowRole::Exclusive, .. } => Ok(parse_quote!(&mut [u8])),
+        BodyType::ScopedStatOutput => Ok(parse_quote!(&mut [u64; 18])),
         BodyType::ScopedCString => Ok(parse_quote!(&core::ffi::CStr)),
         BodyType::Scalar(ScalarType::Usize) => Ok(parse_quote!(u64)),
         BodyType::Scalar(kind) => {
@@ -91,6 +92,10 @@ fn emit_scoped_abi(
         (AbiOperand::SignExtendI32, Expression::Binding { id }) => {
             let value = parameter(*id)?;
             quote!(#value as isize as usize)
+        }
+        (AbiOperand::StatOutputAddress, Expression::Binding { id }) => {
+            let value = parameter(*id)?;
+            quote!(#value.as_mut_ptr().cast::<u8>() as usize)
         }
         (AbiOperand::CStringAddress, Expression::Binding { id }) => {
             let value = parameter(*id)?;

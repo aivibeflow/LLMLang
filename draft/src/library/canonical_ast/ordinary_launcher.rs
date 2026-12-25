@@ -36,17 +36,42 @@ pub const SITES: [(&str, &str); 8] = [
     (COMMAND_INTERFACES[5], PROJECTORS[5]),
 ];
 
-pub fn direct_calls() -> [DirectCall; 8] {
-    SITES.map(|(_, pin)| DirectCall {
+/// These three subjects embed or transitively call the new publication-pair
+/// guards. They must move together, including in the named wire record.
+pub const OPEN_FRAME: &str = "4296a69dc0c13a45dd76d10b4af223a6fe37f1f699b86d57bfa832ee35920867";
+pub const OPEN_PROJECTORS: [&str; 3] = [
+    "7310bf498ca3c3220e4cfceb4887d46d3cb95d862882ee43ba807fbe04a3de80",
+    "eea2a76ee385419bdaee9b5cf323bb28d4f7f1905cf3308d14e5c98b5d0f982e",
+    "5d727dccac8afe3e18d159ba970215031d362f477dc8fa7a0e15b31b2eecec50",
+];
+
+pub fn sites(open: bool) -> [(&'static str, &'static str); 8] {
+    let mut sites = SITES;
+    if open {
+        sites[0].1 = OPEN_FRAME;
+        for (site, pin) in sites[2..5].iter_mut().zip(OPEN_PROJECTORS) {
+            site.1 = pin;
+        }
+    }
+    sites
+}
+
+pub fn uses_open_catalog(ast: &Value) -> bool {
+    ast["body"]["local_calls"][2]["reference"]["impl_hash"] == OPEN_PROJECTORS[0]
+}
+
+pub fn direct_calls(open: bool) -> [DirectCall; 8] {
+    sites(open).map(|(_, pin)| DirectCall {
         impl_hash: pin.into(),
         required_contract_hash: BOOTSTRAP_LENGTH_CONTRACT.into(),
     })
 }
 
 pub fn body(
+    open: bool,
     io: &[PackageCall; 4], window: u64, projections: &[Projection], profile: Option<&Profile>, callable: Option<&str>,
 ) -> Result<Value> {
-    frame::Frame { io: io.clone() }.canonical_body()?;
+    frame::Frame { open, io: io.clone() }.canonical_body()?;
     if (window == bootstrap_launcher::FLOW_COMMAND_WINDOW) != matches!(callable, Some(bootstrap_callable::FLOW_VERSION | bootstrap_callable::VECTOR_VERSION | bootstrap_callable::OWNER_VERSION | bootstrap_callable::HOSTED_VERSION)) {
         return Err(invalid("flow launcher must use its checked receive window"));
     }
@@ -57,7 +82,7 @@ pub fn body(
         "kind": KIND, "parameters": ["LaunchArgs"], "result": "ExitStatus",
         "stdio": io.iter().zip(frame::IO_IMPLEMENTATIONS).map(|(call, pin)|
             json!({"kind": "package_call", "reference": call, "implementation": pin})).collect::<Vec<_>>(),
-        "local_calls": direct_calls().iter().zip(SITES).map(|(call, (name, _))|
+        "local_calls": direct_calls(open).iter().zip(sites(open)).map(|(call, (name, _))|
             json!({"kind": "direct_call", "reference": call, "interface": name})).collect::<Vec<_>>(),
         "ordered_argument_dispatch": "stock_linux_command_guards",
         "receive": {"owner": frame::FILE, "limits": [window, 16385, 12289, 8193, 1285],
@@ -153,18 +178,43 @@ pub fn requirements(ast: &Value) -> Result<[PackageCall; 4]> {
     let io = io
         .try_into()
         .map_err(|_| invalid("ordinary launcher requires four I/O references"))?;
-    if body(&io, receive_window(ast)?, &projections(ast)?, token_profile(ast)?.as_ref(), callable_version(ast)?)? != *ast {
+    if body(uses_open_catalog(ast), &io, receive_window(ast)?, &projections(ast)?, token_profile(ast)?.as_ref(), callable_version(ast)?)? != *ast {
         return Err(invalid("noncanonical ordinary launcher"));
     }
     Ok(io)
 }
 
-pub(crate) fn project(source: &str, io: &[PackageCall; 4]) -> Result<(String, Value)> {
+pub(crate) fn project(source: &str, io: &[PackageCall; 4], open: bool) -> Result<(String, Value)> {
     let mut authored: Block = syn::parse_str(source).map_err(|error| invalid(error.to_string()))?;
     let named = authored.to_token_stream().to_string();
     let window = bootstrap_launcher::ordinary_launch_window(&authored)?;
     let callable = bootstrap_callable::take(&mut authored)?.map(|branch| branch.version());
     let profile = bootstrap_source_tokens::take(&mut authored)?;
     let projections = owned_linux_projection::split(&mut authored)?;
-    Ok((named, body(io, window, &projections, profile.as_ref(), callable)?))
+    Ok((named, body(open, io, window, &projections, profile.as_ref(), callable)?))
+}
+
+#[test]
+fn ordinary_launcher_rejects_mixed_catalogs() {
+    let io = frame::IO.map(|name| PackageCall {
+        package_slot: "stdlib".into(),
+        qualified_interface: name.into(),
+        required_interface_hash: "1".repeat(64),
+        required_contract_hash: "2".repeat(64),
+        function_signature_hash: "3".repeat(64),
+    });
+    for open in [true, false] {
+        let launcher = body(open, &io, bootstrap_launcher::COMMAND_WINDOW, &[], None, None).unwrap();
+        assert_eq!(requirements(&launcher).unwrap(), io);
+        for index in [0, 2, 3, 4] {
+            let mut mixed = launcher.clone();
+            mixed["body"]["local_calls"][index]["reference"] = json!(direct_calls(!open)[index]);
+            assert!(requirements(&mixed).is_err());
+        }
+        let frame = frame::Frame { open, io: io.clone() };
+        let mut mixed = frame.canonical_body().unwrap();
+        assert_eq!(frame::Frame::from_body(&mixed).unwrap().open, open);
+        mixed["body"]["stdlib"]["provider_inputs_hash"] = json!(frame::provider(!open).1);
+        assert!(frame::Frame::from_body(&mixed).is_err());
+    }
 }

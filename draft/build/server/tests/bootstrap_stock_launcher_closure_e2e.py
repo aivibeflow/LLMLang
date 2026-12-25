@@ -57,7 +57,7 @@ def function(name, signature, body, *, target=None):
     return [{**definition, **scope}, interface, {**binding, **scope}]
 
 
-def author(client):
+def author(client, *, renderer_links=None):
     original = package_tables(client, COMPILER)
     references = {old: selected(original, name) for name, old in REFERENCES.items()}
     workspace = open_workspace(client, COMPILER)
@@ -65,6 +65,9 @@ def author(client):
     edits = [PLAIN]
     for name in ("command_dispatch", "guard_dispatch", "row_projector", "rewrite_prefix"):
         _, signature, body = named_body(PROJECTORS[name], references)
+        if name == "row_projector" and renderer_links is not None:
+            from unified_stdlib_vector_e2e import current_renderer_source
+            body = current_renderer_source(body, renderer_links)
         retained[name] = selected(original, name)
         edits.append(function(name, signature, body, target=TARGET)[0])
     _, _, body = named_body(CALLER, references)

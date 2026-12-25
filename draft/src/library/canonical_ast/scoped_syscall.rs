@@ -35,6 +35,9 @@ pub enum Operand {
     SignedI64 {
         parameter: u8,
     },
+    StatOutputAddress {
+        parameter: u8,
+    },
     CStringAddress {
         parameter: u8,
     },
@@ -80,6 +83,10 @@ pub fn ordinary_body(
             Operand::SignedI64 { parameter } => Expression::Binding {
                 id: u32::from(parameter),
             },
+            Operand::StatOutputAddress { parameter } => {
+                *adaptation = AbiOperand::StatOutputAddress;
+                Expression::Binding { id: u32::from(parameter) }
+            }
             Operand::CStringAddress { parameter } => {
                 *adaptation = AbiOperand::CStringAddress;
                 Expression::Binding {
@@ -149,7 +156,7 @@ pub fn project_operands(tail: &SyscallTail, signature: &FunctionSignature) -> Re
     } else if tail.fallback.is_some()
         || !matches!(
             (tail.number, tail.args.len()),
-            (2, 3) | (3, 1) | (8, 3) | (72, 3) | (257, 4)
+            (2, 3) | (3, 1) | (4 | 5, 2) | (8, 3) | (72, 3) | (257, 4)
         )
         || (seek && tail.main != "builtin::syscall")
     {
@@ -180,6 +187,7 @@ pub fn project_operands(tail: &SyscallTail, signature: &FunctionSignature) -> Re
             }
         } else {
             match parameters[parameter]["type"].as_str() {
+                Some("MutPtr<stat>") if matches!(tail.number, 4 | 5) => Operand::StatOutputAddress { parameter: slot },
                 Some("CString") => Operand::CStringAddress { parameter: slot },
                 Some("I32") => Operand::SignedI32 { parameter: slot },
                 Some("I64") if seek => Operand::SignedI64 { parameter: slot },

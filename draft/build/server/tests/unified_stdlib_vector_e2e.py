@@ -401,7 +401,7 @@ def author_link_emitters(client, quoted_pin):
     return package, results
 
 
-def close_available_projector_dependencies(client, offset, read, rewrites, *, size_boundary=None):
+def close_available_projector_dependencies(client, offset, read, rewrites, *, size_boundary=None, renderer_links=None):
     workspace = client.call("open_workspace", {"package_name": COMPILER})
     raw = client.call("inspect_spg", {"package_name": COMPILER, "mode": "raw"})["tables"]["functions"]
     scanner, = (pin for pin, row in raw.items() if row.get("bodyHash") ==
@@ -453,6 +453,12 @@ def close_available_projector_dependencies(client, offset, read, rewrites, *, si
         assert changed != source
         error = apply(client, dependencies, label, projector(changed), succeeds=False)
         assert error["code"] in ("InvalidArguments", "ValidationFailed", "MissingDependency"), error
+    if renderer_links is not None:
+        assert size_boundary is None
+        source = current_renderer_source(source, renderer_links)
+        stale = source.replace(renderer_links.decode(), "0" * 128)
+        rejected = apply(client, dependencies, "stale-renderer-guard", projector(stale), succeeds=False)
+        assert "command guard links differ from the resolved publications" in rejected["message"], rejected
     staged = apply(client, dependencies, "original-row-projector", projector(source))
     verify(client, staged)
     committed = publish(client, staged)
@@ -472,6 +478,13 @@ def close_available_projector_dependencies(client, offset, read, rewrites, *, si
     assert edges == {field_pin, guard_pin, offset, read, *(record[0] for record in rewrites.values())}
     print(f"row projector {pin}, BodyHash {row['bodyHash']}, version {committed['version_hash']}", flush=True)
     return committed, pin, row
+
+
+def current_renderer_source(source, links):
+    """Replace just the renderer's original 128-byte dependency pair."""
+    assert re.fullmatch(rb"[0-9a-f]{128}", links) and links != ARCHIVED_RENDERER_LINKS
+    assert source.count(ARCHIVED_RENDERER_LINKS.decode()) == 1
+    return source.replace(ARCHIVED_RENDERER_LINKS.decode(), links.decode())
 
 
 def author_current_renderer_guard(client, builtin, stdlib, projector):
@@ -1060,34 +1073,35 @@ pub fn row_projector(input: &[u8], implementation: &[u8], contract: &[u8], signa
     return artifact
 
 
-def execute_source_rewrites(work, artifact, level, historical=None):
-    def reference(input_bytes, operands, replacements, quote_sensitive):
-        data = bytearray()
-        at = 0
-        while at < len(input_bytes):
-            if quote_sensitive and input_bytes[at] in (34, 39):
-                bound = at
-                quote = input_bytes[at]
-                bound += 1
-                while input_bytes[bound] != quote:
-                    bound += 2 if input_bytes[bound] == 92 else 1
-                data.extend(input_bytes[at:bound + 1])
-                at = bound + 1
-                continue
-            for search, replacement in zip(operands, replacements):
-                if input_bytes.startswith(search, at):
-                    data.extend(replacement)
-                    at += len(search)
-                    break
-            else:
-                data.append(input_bytes[at])
-                at += 1
-        return data
+def rewrite_reference(input_bytes, operands, replacements, quote_sensitive):
+    data = bytearray()
+    at = 0
+    while at < len(input_bytes):
+        if quote_sensitive and input_bytes[at] in (34, 39):
+            bound = at
+            quote = input_bytes[at]
+            bound += 1
+            while input_bytes[bound] != quote:
+                bound += 2 if input_bytes[bound] == 92 else 1
+            data.extend(input_bytes[at:bound + 1])
+            at = bound + 1
+            continue
+        for search, replacement in zip(operands, replacements):
+            if input_bytes.startswith(search, at):
+                data.extend(replacement)
+                at += len(search)
+                break
+        else:
+            data.append(input_bytes[at])
+            at += 1
+    return data
 
+
+def execute_source_rewrites(work, artifact, level, historical=None):
     cases = []
     for name, pin in SOURCE_REWRITES.items():
         _, original, prefix, operands, replacements = rewrite_fixture(pin)
-        output = prefix + reference(original, operands, replacements, name == "rewrite_renderer")
+        output = prefix + rewrite_reference(original, operands, replacements, name == "rewrite_renderer")
         if name == "rewrite_launcher":
             assert len(output) == 2343
         else:

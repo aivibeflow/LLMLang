@@ -142,9 +142,9 @@ The retained Stage 2 binaries independently re-emitted the exact
 The separate [open acquisition replay](../build/server/tests/active_linux_open_acquisition_e2e.py)
 passed the O0/O3 cases for descriptor flags, cleanup and path refusal
 from File and SQLite. This path uses the checked acquisition helper.
-The current standard library's public `stdlib.io.open` is still
-absent from that selected build. Linux metadata and the full
-applicable syscall and standard library package rosters remain open.
+That acquisition build omitted public `stdlib.io.open`. The following
+replay adds it to a new selection. The full applicable syscall and
+standard library package rosters remain open.
 
 ```sh
 python3 -B draft/build/server/tests/active_linux_net_boundary_e2e.py \
@@ -169,18 +169,51 @@ describe the narrowly scoped 144-byte exclusive output premise and the
 success-only mode read. [ADR-059](../adr/059-linux-syscall-result-domains.md)
 requires approval for the exact selected wrapper and catalog digest.
 
-File and SQLite restored the current `builtin` and `syscalls`
-publications, staged the exact unbound Linux LP64 stat layout, and tried
-both proposals against that selected package. The lexical and layout
-diagnostic returned `REFUSED_MISSING_ACTIVE_PROVIDER_PREMISE` for
-numbers 4 and 5. All rejected requests left the workspace revision,
-tables, and active catalog intact. The result identifies the first
-provider gate for public File.open. The remaining implementation
-requires a caller-owned fixed output on the ordinary wrapper, exact
-provider and copy-frame approval, and an ordinary whole-body check
-that composes the pathname, descriptor and cleanup continuations.
-The earlier private acquisition evidence remains scoped to the
-approved `openat` and `close` route.
+The earlier File and SQLite refusal test keeps its original selection.
+It reports `REFUSED_MISSING_ACTIVE_PROVIDER_PREMISE` for 4 and 5
+without changing the workspace or catalog. That selection lacks the
+two new ordinary wrappers.
+
+The [focused replay](../build/server/tests/active_linux_metadata_e2e.py)
+authors nine wrappers and the public export by HTTP MCP apply, verify
+and commit. The [metadata packet](implementation-073-075-linux-metadata-review.json)
+pins the raw binding, both source projections, effects and copy frame.
+Only the two matching ordinary wrappers use catalog
+`9509ef568203da09957cbd5e9ca5b19bd6c4f572d9e7be47e0308eca92be36f5`.
+The general registry is unchanged. Evidence remains conditional on
+native Linux x86-64 and no return interposition. Independent review
+and approval of the candidate premises remain open.
+
+Each loan covers one fresh, aligned 18-word array. The native check
+replays the wrapper operands and the caller's success-only read of
+the four mode bytes at offset 24. The caller retains the owned
+C-string conversion, File disposal and original error mapping.
+The test checks adjacent canaries on success and failure, rejects
+changed callers and stale imports, and observes stable descriptor
+counts through 32 rounds of directory and Unix socket refusals.
+
+| Focused File/O0 publication | VersionHash |
+| --- | --- |
+| syscalls | `e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d` |
+| stdlib with seek and open | `4f67ee52a86c5c669f179e414d4fac096ccd9e4a3d524f5cfd06ac0db61bcde0` |
+| 0001-hello-world | `6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc` |
+| bootstrap_scalar_stdio | `f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7` |
+
+A fresh File store imported clean Git exports of builtin and all
+four rows. O0 build receipts matched and the restored exports passed
+the native metadata, open, seek, greeting and four stdio checks.
+The combined File/SQLite × O0/O3 matrix and whole catalog remain
+for the final candidate. Reproduce the focused run from the repo root.
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml \
+  --features unified-conformance --bin llmlang-server
+python3 -B tools/check_linux_metadata.py
+python3 -B draft/build/server/tests/active_linux_metadata_e2e.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
+### Earlier stdio selection
 
 All four shipped `bootstrap_scalar_stdio` functions were authored
 from their named source on each independently restored exact
@@ -228,4 +261,92 @@ python3 -B draft/build/server/tests/current_linux_publication_roster.py \
   "$server" "$run/file/catalog" "$run/sqlite/catalog" \
   "$first_compiler_receipt" "$second_compiler_receipt" \
   "$run/stdio" "$run/linux-net" "$run/current-linux-roster.json"
+```
+
+## Combined Linux File providers and consumers
+
+The [Linux catalog recipe](../../tools/bootstrap/regenerate_linux_catalog.py)
+selects the four builtin bodies, nine syscall bodies and 25 stdlib
+bodies together. The exact syscall publication is
+`e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d`.
+The stdlib publication is
+`8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918`.
+Its native provider inputs hash is
+`fd789f91b7e8f37ce589cd3778f971edbdef96ae3c48d2f1ab46bb10ab125889`.
+This selection combines the vector and renderer providers with the
+public File.open and File.seek paths. Both metadata premises remain
+conditional. The recipe checks the exact import slots separately from
+the smaller graph of dependencies actually reached by each build.
+
+Focused Linux File/O0 replay selected 56 named rows across eight
+publications, including the greeting, four stdio forwards, eight framing
+functions, two network functions and three libm SIMD stores. The recipe
+checks the exact versions and counts in `SELECTION`. The native checks
+include the greeting process cases, stdio forwards, network byte order,
+framing assembly, search and decimal cases and the 65,812-sample UTF-8
+and JSON oracle. The three libm rows also passed 768 native store checks with
+sentinel values on both sides of the destination.
+
+A fresh File/O0 replay through `--check-compiler` selected all 91
+named rows in the nine publications. The 35 compiler rows use version
+`2ef59756066084b94e0c534c9cb961df8762e9b61eb4b03215f57f47e8c3ed49`.
+The main implementation is
+`019eca657c6538021cc7325042122657c199139e5bb14f9f8932a8b59e9da1fc`.
+The linked Rust SHA-256 is
+`ca2141619407068437180e22b4ad507aaac5ab90dcd08575e0087fb2ed43e4f1`.
+The launcher check covers all 49 reachable bindings, the recorded
+linked proof, process status and output, and the 10,698-byte
+`project-emitter` result with the exact builtin and stdlib pair. Stale,
+swapped and short pairs failed closed. Frame and helper traces checked
+interrupted reads, reservation denial, read and write errors and File
+release order. The renderer retained the 164,931 and 329,862 byte
+reservation bounds. The original U128 publication remains selectable.
+
+These are focused checks. During development MCP resumed from the
+committed renderer in a fresh session after correcting decimal writer
+classification of typed frame and launcher calls. All intermediate
+version and import pins were checked against their receipts. The final
+combined recipe has not been rerun from an empty authoring directory.
+The default server library suite passed with 649 passing and 27 ignored.
+[Required CI 51795903348](https://github.com/aivibeflow/LLMLang/actions/runs/51795903348)
+passed on the fixture-only predecessor `06df08147036fdba7c67b091c308fbb24fcd4a41`.
+The package changes require their own CI result.
+
+The generated `roster.json` retains the full 20-package source inventory
+and separates historical rows from selected implementations. The
+694 archived rows include 21 Darwin rows. Matching interface names do
+not establish equivalent implementations. Remaining work includes the
+other Linux syscall wrappers and their ABI and memory premises, libc,
+the other 131 libm rows, generic stdlib and iterator bodies, read_exact
+on returning errors, the remaining framing and compiler bodies and
+examples 0002 through 0010. Of the 131 remaining libm rows, 129 failed ordinary
+MCP authoring on unsupported types. The scalar front end refused the
+bitwise operator in `simd_extrq_u64` and the mutable local in
+`simd_crc32c_u32`. Neither body has been replaced with a fallback. The File/SQLite × O0/O3 matrix, independent historical
+and typed replay review and U147 remain open. Darwin native validation
+is deferred.
+
+Run from the repository root in a fresh directory on Linux x86-64 with
+the native test dependencies, including strace. Each output directory
+must be new. Keep the guarded renderer tied to this exact base.
+
+```sh
+run=$(mktemp -d)
+manifest=draft/build/server/Cargo.toml
+server="$PWD/draft/build/server/target/release/llmlang-server"
+recipe=draft/build/server/tests/bootstrap_current_unified_regenerate.py
+catalog=tools/bootstrap/regenerate_linux_catalog.py
+CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=128 \
+  CARGO_PROFILE_RELEASE_LTO=off cargo build --locked --release \
+  --features unified-conformance --manifest-path "$manifest" --bin llmlang-server
+python3 -B "$recipe" base --linux-open "$server" "$run/base"
+python3 -B "$catalog" "$server" "$run/base/catalog" "$run/consumers"
+python3 -B "$catalog" "$server" "$run/consumers/catalog" "$run/check" --check-consumers
+LLMLANG_ACTIVE_RENDERER_PACKAGES="$run/base/catalog/packages" \
+  LLMLANG_GUARDED_RENDERER_TEST_SOURCE="$run/guarded.txt" \
+  cargo test --locked --features unified-conformance --lib --manifest-path "$manifest" \
+  active_frame_renderer_vector_links_use_verified_current_publications -- --ignored
+python3 -B "$recipe" compiler "$server" "$run/compiler" "$run/base" "$run/guarded.txt"
+python3 -B "$catalog" "$server" "$run/consumers/catalog" "$run/replay" \
+  --check-compiler "$run/compiler/receipt.json"
 ```

@@ -813,6 +813,14 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::file_seek::KIND {
                     return Err(invalid("functions: archived File seek is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::file_open_active::KIND {
+                    use canonical_ast::file_open_active as open;
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.provided_contract_hash != open::EMPTY || function.named_text.is_none()
+                    { return Err(invalid("File open requires exact named Linux scope and contract")); }
+                    resolve_function_signature(manifest, &function.function_signature_hash, &open::signature())?;
+                }
                 canonical_ast::file_seek_active::check_admission(manifest, &function)?;
                 if canonical_ast::bootstrap_stdio_forward::ordinary(&function.canonical_body).is_some() {
                     let forward = canonical_ast::bootstrap_stdio_forward::Forward::from_body(&function.canonical_body)?;
@@ -1100,6 +1108,9 @@ fn check_local_rows(package: &Package) -> Result<()> {
             }
             if let Some(close) = canonical_ast::owned_file_close_requirement(&row["canonical_body"])? {
                 canonical_ast::file_close::check_archive(package, key, &close)?;
+            }
+            if row["canonical_body"]["body"]["kind"] == canonical_ast::file_open_active::KIND {
+                canonical_ast::file_open_active::check_archive(package, key, row)?;
             }
             if row["canonical_body"]["body"]["kind"] == canonical_ast::file_seek_active::KIND {
                 canonical_ast::file_seek_active::check_archive(package, key, row)?;

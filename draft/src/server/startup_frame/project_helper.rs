@@ -91,6 +91,7 @@ pub(crate) fn selected_calls(
     let provider = package.tables["functions"]
         .get(helper::APPEND_PIN)
         .ok_or_else(|| validation("missing exact project_helper append row"))?;
+    let (version, inputs) = frame::provider(binding.interface.version_hash == frame::OPEN_STDLIB);
     if ![
         "slice::len",
         "allocation::try_values",
@@ -105,8 +106,8 @@ pub(crate) fn selected_calls(
         || binding.interface.name != helper::APPEND
         || binding.interface.interface_hash != reference.required_interface_hash
         || binding.interface.required_contract_hash != reference.required_contract_hash
-        || binding.interface.version_hash != frame::STDLIB
-        || binding.provider_inputs_hash.as_deref() != Some(frame::STDLIB_INPUTS)
+        || binding.interface.version_hash != version
+        || binding.provider_inputs_hash.as_deref() != Some(inputs)
         || (binding.binding_arch.as_str(), binding.binding_os.as_str()) != target
         || provider["function_signature_hash"] != reference.function_signature_hash
         || provider["provided_contract_hash"] != reference.required_contract_hash

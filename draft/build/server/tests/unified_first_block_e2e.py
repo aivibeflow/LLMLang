@@ -287,14 +287,15 @@ def author_stdlib(client):
     return package
 
 
-def author_compiler(client, stdlib, vectors, dependency_links):
+def author_compiler(client, stdlib, vectors, dependency_links, *, current_renderer=False):
     _, prefix = author_prefix(client, stdlib, [(name, signature, predicate)
                                                 for name, _, signature, _, predicate in vectors])
     _, offset, _ = author_offset_emitter(client, prefix)
     _, read, _, quoted, _ = author_read_emitter(client)
     _, rewrites = author_source_rewrites(client)
     _, links = author_link_emitters(client, quoted)
-    close_available_projector_dependencies(client, offset, read, rewrites | links)
+    close_available_projector_dependencies(client, offset, read, rewrites | links,
+                                           renderer_links=dependency_links if current_renderer else None)
     public = tables(client)
     scanner_hash = "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63"
     scanner, = (pin for pin, row in public["functions"].items() if row["bodyHash"] == scanner_hash)

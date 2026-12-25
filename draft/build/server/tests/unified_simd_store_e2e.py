@@ -144,7 +144,7 @@ def check_native(work, captured, built, rustc, level):
     subprocess.run([executable], check=True, timeout=10)
 
 
-def exercise(server, work, store):
+def capture_compiler(work):
     rustc = shutil.which(os.environ.get("RUSTC", "rustc"))
     assert rustc
     captured = work / "captured.rs"
@@ -159,6 +159,11 @@ if source.name == "package.rs":
 os.execv({rustc!r}, [{rustc!r}, *sys.argv[1:]])
 """, encoding="utf-8")
     wrapper.chmod(0o700)
+    return wrapper, captured, rustc
+
+
+def exercise(server, work, store):
+    wrapper, captured, rustc = capture_compiler(work)
     shipped = original()
     with session(server, work / "author", store) as client:
         package, identities = author(client, shipped)

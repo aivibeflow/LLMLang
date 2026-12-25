@@ -57,8 +57,15 @@ The [maintained Linux roster replay](draft/reports/implementation-073-075-readin
 extends the checked consumer evidence to the selected compiler, the
 four stdio forwards, the Linux network package and a framing slice.
 [Public File.open](draft/reports/implementation-073-075-readiness.md#public-fileopen-boundary-and-current-stdio-consumers)
-still reaches the fixed-output provider and caller gate for stat and
-fstat with the current exact syscall publication.
+now passes a focused Linux File/O0 replay with caller-owned stat and
+fstat outputs, the greeting and four stdio forwards. The two metadata
+premises remain conditional. The combined cold matrix, remaining
+package roster and full catalog review are still open.
+The [combined Linux replay](draft/reports/implementation-073-075-readiness.md#combined-linux-file-providers-and-consumers)
+checks exact provider versions, imports and 91 selected named rows
+across nine publications, including the compiler, File and vector
+providers, greeting, stdio, framing, network and SIMD stores. The full historical inventory remains separate
+from the current named-body evidence.
 
 1. Recheck Required CI against the exact synthetic merge head and its
    `main` parent. Integrate current `main` into the draft branch with a

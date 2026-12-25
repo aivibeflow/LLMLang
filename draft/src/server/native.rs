@@ -463,6 +463,7 @@ pub(super) struct CallBindings {
     pub file_cleanups: BTreeMap<String, super::native_resource::stdio_shape::NativeRelease>,
     pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
     pub file_closes: BTreeMap<String, super::native_resource::affine::owned_close::NativeClose>,
+    pub file_opens: BTreeMap<String, super::file_open_native::Plan>,
     pub file_seeks: BTreeMap<String, super::file_seek_native::admission::AdmissionInput>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
@@ -3325,6 +3326,7 @@ pub(super) struct Output {
     pub exports: Value,
     pub calls: CallsByCaller,
     pub file_closes: BTreeMap<String, Value>,
+    pub file_opens: BTreeMap<String, Value>,
     pub file_seeks: BTreeMap<String, Value>,
     pub stdio_forwards: BTreeMap<String, Value>,
     pub ordinary_validator: super::frame_validator::ordinary_output::CheckedOutput,
@@ -4885,6 +4887,38 @@ pub(super) fn lower(
             continue;
         }
         let row = &package.tables["functions"][&implementation];
+        if row["canonical_body"]["body"]["kind"] == "file_open" {
+            use llmlang_spg::canonical_ast::file_open_active as open;
+            let plan = bindings.file_opens.get(&implementation)
+                .ok_or_else(|| validation("missing File open plan"))?;
+            let cleanup = bindings.file_cleanups.get(&plan.cleanup)
+                .ok_or_else(|| validation("missing File open cleanup"))?;
+            if target != LINUX_X86_64 || cleanup.raw != plan.raw
+                || cleanup_provider(package, bindings, owners, open::FILE, target)? != plan.cleanup
+                || owners.get(&implementation) != owners.get(open::PATH)
+                || owners.get(&implementation) != owners.get(&plan.cleanup)
+            {
+                return Err(validation("File open resource selection changed"));
+            }
+            for (reference, call) in &plan.providers {
+                let key = (implementation.clone(), reference.clone());
+                if bindings.package_links.get(&key) != Some(&call.callee_impl_hash)
+                    || bindings.dependent_bindings.get(&key) != call.binding.as_ref()
+                { return Err(validation("File open syscall selection changed")); }
+            }
+            records.add_signature(&package.function_signature(row).map_err(validation)?.typed);
+            records.add_checked_release(&cleanup.layout)?;
+            records.add_foreign_layouts(&BTreeMap::from([(open::OPTIONS.into(), plan.options.clone())]))?;
+            checked_arithmetic = true;
+            requirements.requires_std = true;
+            functions.push(native_record::Function {
+                owner: owners.get(&implementation).cloned().flatten(), name: plan.item.sig.ident.clone(),
+                public: public_sources.contains(&implementation), item: plan.item.clone(),
+            });
+            pending.extend(plan.calls.iter().map(|c| c.callee_impl_hash.clone()));
+            resolved_calls.insert(implementation, plan.calls.clone());
+            continue;
+        }
         if let Some(reference) =
             llmlang_spg::canonical_ast::file_seek_active::requirement(&row["canonical_body"])
                 .map_err(validation)?
@@ -5577,6 +5611,7 @@ pub(super) fn lower(
     let mut file_closes = BTreeMap::new();
     let mut emitted_seeks = bindings.file_seeks.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    let mut file_opens = BTreeMap::new();
     let mut file_seeks = BTreeMap::new();
     let mut stdio_forwards = BTreeMap::new();
     let mut emitted_stdio_forwards = bindings.stdio_forwards.iter().filter(|(id, _)| emitted.contains(*id)).peekable();
@@ -5621,6 +5656,14 @@ pub(super) fn lower(
                 return Err(validation("assembled owned close differs from its cleanup or primitive call"));
             }
             file_closes.insert(implementation.clone(), plan.check_assembled(&file, public_sources.contains(implementation))?);
+        }
+        for (id, plan) in bindings.file_opens.iter().filter(|(id, _)| emitted.contains(*id)) {
+            if cleanups.get(llmlang_spg::canonical_ast::file_open_active::FILE) != Some(&plan.cleanup)
+                || resolved_calls.get(id) != Some(&plan.calls)
+                || plan.providers.iter().any(|(_, call)| resolved_calls.get(&call.callee_impl_hash)
+                    != Some(&BTreeSet::from([plan.raw.clone()])))
+            { return Err(validation("assembled File open changed primitive or cleanup")); }
+            file_opens.insert(id.clone(), plan.check_assembled(&file)?);
         }
         for (implementation, admission) in emitted_seeks {
             let plan = admission.native_plan();
@@ -5717,6 +5760,7 @@ pub(super) fn lower(
         exports: json!(symbols),
         calls: resolved_calls,
         file_closes,
+        file_opens,
         file_seeks,
         stdio_forwards,
         ordinary_validator,

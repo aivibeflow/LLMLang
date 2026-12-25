@@ -1610,7 +1610,7 @@ pub(super) fn put_unified_function(
     use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
     let dependent = !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty();
     if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
-        if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 2 | 3 | 8 | 72 | 257)) {
+        if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 2 | 3 | 4 | 5 | 8 | 72 | 257)) {
             let (ast, named) = project_unified_scoped_syscall(package, parsed, &tail, (arch, os))?;
             return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(named));
         }
@@ -1810,6 +1810,16 @@ pub(super) fn put_unified_function(
             let reference = pinned_package_requirement(package, "syscalls", "syscalls.write")?;
             let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_transfer(source, parsed, reference)
                 .map_err(crate::validation)?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+        }
+        if owner == "stdlib" && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?
+            == llmlang_spg::canonical_ast::file_open_active::signature()
+        {
+            let calls = ["syscalls.openat", "syscalls.stat", "syscalls.fstat"].into_iter()
+                .map(|name| pinned_package_requirement(package, "syscalls", name)).collect::<Result<Vec<_>>>()?;
+            let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_open(
+                source, parsed, calls,
+            ).map_err(crate::validation)?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }
         if owner == "stdlib" && super::file_seek_diagnostic::covers(&parsed.typed, source) {

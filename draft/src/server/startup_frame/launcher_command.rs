@@ -21,7 +21,7 @@ use quote::ToTokens;
 use serde_json::{json, Value};
 
 const FRAME_NAME: &str = "bootstrap_rust_compiller.run_frame";
-const FRAME: &str = "4ab921faa91f8dabbe591f36588318301fdde165505218b2084b84de51354bec";
+
 // Current named publications of the exact subjects, in source occurrence order.
 const PROJECTORS: [Option<&str>; 6] = [
     Some("751d5c2e563021d635ce056751537a8ae2e5561a8f46fa8a1a62982809fc2ea2"),
@@ -41,8 +41,10 @@ const STDIO: [&str; 4] = [
 
 pub(super) fn check(package: &Package, source: &syn::Block) -> Result<Value> {
     let (frame, interface) = launch_arguments::qualified_frame(package, FRAME_NAME)?;
-    if frame.impl_hash != FRAME
-        || !crate::startup_frame::ordinary_output::covers(&package.tables["functions"][FRAME])
+    let open = crate::startup_frame::ordinary_launcher::open_catalog(package)?;
+    let expected = llmlang_spg::canonical_ast::ordinary_launcher::sites(open)[0].1;
+    if frame.impl_hash != expected
+        || !crate::startup_frame::ordinary_output::covers(&package.tables["functions"][expected])
     {
         return Err(validation(
             "stock launcher requires the checked ordinary Linux run_frame binding",
@@ -113,9 +115,15 @@ pub(super) fn check(package: &Package, source: &syn::Block) -> Result<Value> {
     if bounded {
         report["link_storage"] = check_link_storage(&report["modes"])?;
         report["file_scope"]["helper_error"] = json!(["input"]);
+        let mut pins = PROJECTORS;
+        if open {
+            for (slot, pin) in pins.iter_mut().zip(llmlang_spg::canonical_ast::ordinary_launcher::OPEN_PROJECTORS) {
+                *slot = Some(pin);
+            }
+        }
         report["projectors"] = json!(COMMAND_INTERFACES
             .into_iter()
-            .zip(PROJECTORS)
+            .zip(pins)
             .zip(bootstrap_launcher::command_projectors())
             .map(|((name, pin), source)| named_projector(package, name, pin, &source))
             .collect::<Vec<_>>());

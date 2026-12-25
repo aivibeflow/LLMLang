@@ -232,12 +232,12 @@ def stage_frame(client, workspace, tables, owner, evidence):
     return staged, implementation, report
 
 
-def author(client, root, receipt, source, validator_archive):
+def author(client, root, receipt, source, validator_archive, *, stdlib=STDLIB, validator_version=COMPILER_VERSION):
     if validator_archive is None:
         author_validator(client, root, receipt, None)
     else:
         restore(client, root, receipt, owner=(validator_archive, {
-            "version_hash": COMPILER_VERSION, "imports": {"stdlib:native_package": STDLIB},
+            "version_hash": validator_version, "imports": {"stdlib:native_package": stdlib},
         }))
     print("Restored the exact published validator and its stdlib inputs", flush=True)
     tables = package_tables(client, "stdlib")
@@ -300,7 +300,7 @@ def author(client, root, receipt, source, validator_archive):
     selected = interfaces["stdlib.append_bytes"]
     assert append["reference"]["required_interface_hash"] == selected["interfaceHash"]
     assert append["reference"]["required_contract_hash"] == selected["publicContractHash"]
-    assert append["binding"]["interface"]["version_hash"] == STDLIB
+    assert append["binding"]["interface"]["version_hash"] == stdlib
     assert any(row["interfaceHash"] == selected["interfaceHash"] and row["implHash"] == append["implementation"]
                for row in tables["bindings"].values())
     checks = append["proof"]["implementation_proof"]["checks"]

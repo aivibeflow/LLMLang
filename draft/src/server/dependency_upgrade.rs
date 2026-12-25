@@ -786,8 +786,14 @@ impl Gate<'_> {
                             let expected = frame::IO.iter().position(|name| *name == call.qualified_interface)
                                 .map(|index| frame::IO_IMPLEMENTATIONS[index]);
                             let selection = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
-                            if Some(implementation) != expected || version != frame::STDLIB
-                                || selection != frame::STDLIB_INPUTS || target != native::LINUX_X86_64
+                            let open = if super::startup_frame::ordinary_output::covers(row) {
+                                frame::Frame::from_body(&row["canonical_body"]).map_err(validation)?.open
+                            } else {
+                                llmlang_spg::canonical_ast::ordinary_launcher::uses_open_catalog(&row["canonical_body"])
+                            };
+                            let (selected_version, selected_inputs) = frame::provider(open);
+                            if Some(implementation) != expected || version != selected_version
+                                || selection != selected_inputs || target != native::LINUX_X86_64
                                 || binding.pin.interface_hash != call.required_interface_hash
                                 || binding.pin.required_contract_hash != call.required_contract_hash
                                 || function["provided_contract_hash"] != call.required_contract_hash
@@ -909,6 +915,28 @@ impl Gate<'_> {
                                 "obligation_hash": plan.obligation()?.0, "cleanup_impl_hash": plan.cleanup,
                             });
                             check["assumptions"] = json!([format!("sha256:{}", plan.assumption()?)]);
+                            return Ok(());
+                        }
+                        if row["canonical_body"]["body"]["kind"] == "file_open" {
+                            let plan = file_open_native::derive(self.server, owner, caller, row, true)?;
+                            let selected = publication::select_package_binding(provider, &call, &call.qualified_interface, target)?;
+                            let resolved = obligations::ResolvedCall {
+                                callee_impl_hash: selected.implementation_hash.into(),
+                                required_contract_hash: call.required_contract_hash.clone(),
+                                binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
+                            };
+                            let role = call.qualified_interface.strip_prefix("syscalls.")
+                                .ok_or_else(|| validation("wrong File open package"))?;
+                            if target != native::LINUX_X86_64 || path != format!("/canonical_body/body/{role}")
+                                || !plan.providers.contains(&(call.clone(), resolved))
+                            { return Err(validation("changed File open site or selection")); }
+                            let premise = &plan.evidence["providers"][role];
+                            let digest = premise["catalog_digest"].as_str().ok_or_else(|| validation("missing File open assumption"))?;
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({"backend":"checked_file_open",
+                                "status":"CHECKED_CONDITIONAL", "query_hash":plan.evidence["query_hash"]});
+                            check["assumptions"] = json!([format!("sha256:{digest}")]);
                             return Ok(());
                         }
                         if row["canonical_body"]["body"]["kind"] == "file_seek" {

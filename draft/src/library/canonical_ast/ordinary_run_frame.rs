@@ -21,6 +21,13 @@ pub const IO: [&str; 4] = [
 ];
 pub const STDLIB: &str = "036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28";
 pub const STDLIB_INPUTS: &str = "f96fa2af4b7fdcbda29cafb36d94abf20dcf075e66a90c8c1f54807f8c03ad73";
+pub const OPEN_STDLIB: &str = "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918";
+pub const OPEN_INPUTS: &str = "fd789f91b7e8f37ce589cd3778f971edbdef96ae3c48d2f1ab46bb10ab125889";
+
+pub fn provider(open: bool) -> (&'static str, &'static str) {
+    if open { (OPEN_STDLIB, OPEN_INPUTS) } else { (STDLIB, STDLIB_INPUTS) }
+}
+
 pub const IO_IMPLEMENTATIONS: [&str; 4] = [
     "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d",
     "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
@@ -43,6 +50,7 @@ pub const DISPATCH: [(&str, &str, &str); 2] = [
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Frame {
+    pub open: bool,
     pub io: [PackageCall; 4],
 }
 
@@ -61,6 +69,7 @@ impl Frame {
                 return Err(invalid("invalid ordered ordinary frame I/O reference"));
             }
         }
+        let (version, inputs) = provider(self.open);
         let [stdin, read, stdout, write] = &self.io;
         let [validator, renderer] = Self::direct_calls();
         let single = super::byte_renderer_source::reserved::MAX_ADDITIONAL;
@@ -68,7 +77,7 @@ impl Frame {
         Ok(json!({"encoding_version": AST_ENCODING_VERSION, "body": {
             "kind": KIND, "parameters": [], "result": "U8",
             "file": {"struct_impl_hash": FILE},
-            "stdlib": {"version_hash": STDLIB, "provider_inputs_hash": STDLIB_INPUTS},
+            "stdlib": {"version_hash": version, "provider_inputs_hash": inputs},
             "receive": {
                 "acquire": package_call(stdin, IO_IMPLEMENTATIONS[0]), "receiver": "exclusive",
                 "read": package_call(read, IO_IMPLEMENTATIONS[1]),
@@ -96,6 +105,7 @@ impl Frame {
     pub fn from_body(ast: &Value) -> Result<Self> {
         let body = &ast["body"];
         let frame = Self {
+            open: body["stdlib"]["version_hash"] == OPEN_STDLIB,
             io: [
                 serde_json::from_value(body["receive"]["acquire"]["reference"].clone())?,
                 serde_json::from_value(body["receive"]["read"]["reference"].clone())?,

@@ -1,4 +1,5 @@
 //! Scoped result domains for exact Linux syscall wrappers.
+pub(super) mod metadata;
 #[cfg(test)]
 pub(crate) mod projection;
 

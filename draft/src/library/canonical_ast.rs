@@ -73,6 +73,7 @@ pub(crate) mod file_read_exact_candidate;
 pub mod file_open;
 pub mod file_seek;
 pub mod file_seek_active;
+pub mod file_open_active;
 pub mod bootstrap_stdio;
 pub mod bootstrap_stdio_forward;
 pub mod bootstrap_launcher;
@@ -204,7 +205,7 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     } else if ast["body"]["kind"] == ordinary_project_helper::KIND {
         ordinary_project_helper::body(&ordinary_project_helper::requirement(ast)?)?
     } else if ast["body"]["kind"] == ordinary_launcher::KIND {
-        ordinary_launcher::body(&ordinary_launcher::requirements(ast)?, ordinary_launcher::receive_window(ast)?,
+        ordinary_launcher::body(ordinary_launcher::uses_open_catalog(ast), &ordinary_launcher::requirements(ast)?, ordinary_launcher::receive_window(ast)?,
             &ordinary_launcher::projections(ast)?, ordinary_launcher::token_profile(ast)?.as_ref(), ordinary_launcher::callable_version(ast)?)?
     } else if ast["body"]["kind"] == frame_validator_archive::KIND {
         frame_validator_archive::canonical_body(ast)?
@@ -280,6 +281,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_open::canonical_body(ast)?
     } else if ast["body"]["kind"] == file_seek::KIND {
         file_seek::canonical_body(ast)?
+    } else if ast["body"]["kind"] == file_open_active::KIND {
+        file_open_active::canonical_body(ast)?
     } else if ast["body"]["kind"] == file_seek_active::KIND {
         file_seek_active::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_stdio::KIND {
@@ -428,6 +431,8 @@ pub enum BodyType {
     DependentBytes { extent_parameter: u32, role: BorrowRole },
     /// A borrowed NUL-terminated string available only to a scoped ABI call.
     ScopedCString,
+    /// Whole exclusive Linux x86-64 stat output, 18 initialized U64 words.
+    ScopedStatOutput,
     /// The affine owner surfaces of the allocation family (increment 2,
     /// owner decision, 2026-12-12): `Allocation<U8>` and `Vector<U8>`. The
     /// element must be the byte scalar in this increment — non-byte owner
@@ -591,7 +596,7 @@ impl BodyType {
         match self {
             Self::Scalar(ty) => Some(ty),
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::Array { .. } | Self::Vector { .. }
+            | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
@@ -602,7 +607,7 @@ impl BodyType {
         match self {
             Self::Float(ty) => Some(ty),
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::Array { .. } | Self::Vector { .. }
+            | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
@@ -625,7 +630,7 @@ impl BodyType {
         match self {
             Self::Sequence { element, role } => Some((*element, role)),
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
-            | Self::Result(_, _) | Self::DependentBytes { .. } | Self::ScopedCString | Self::Array { .. } | Self::Vector { .. }
+            | Self::Result(_, _) | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
@@ -667,7 +672,7 @@ impl BodyType {
             Self::Scalar(ty) => WordType::from_scalar(ty),
             Self::U128 => Some(WordType::U128),
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
-            | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::Array { .. } | Self::Vector { .. }
+            | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
@@ -716,6 +721,7 @@ impl BodyType {
             "Utf8" => return Ok(Self::Utf8),
             "&mut Text" => return Ok(Self::MutText),
             "LaunchArgs" => return Ok(Self::LaunchArgs),
+            "ScopedStatOutput" => return Ok(Self::ScopedStatOutput),
             "ScopedCString" => return Ok(Self::ScopedCString),
             "Unit" => return Ok(Self::Unit),
             "AbiResult" => return Ok(Self::AbiResult),
@@ -844,6 +850,7 @@ impl BodyType {
             Self::Utf8 => "Utf8".to_owned(),
             Self::MutText => "&mut Text".to_owned(),
             Self::LaunchArgs => "LaunchArgs".to_owned(),
+            Self::ScopedStatOutput => "ScopedStatOutput".to_owned(),
             Self::ScopedCString => "ScopedCString".to_owned(),
             Self::CheckedScalarError => "CheckedScalarError".to_owned(),
             Self::Unit => "Unit".to_owned(),
@@ -888,7 +895,7 @@ impl BodyType {
             Self::Result(ok, err) => {
                 Some(format!("Result<{}, {}>", ok.annotation_name(), err.annotation_name()))
             }
-        Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString
+        Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
         | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
@@ -1481,7 +1488,7 @@ impl Serialize for BodyType {
             )),
             // The unit payload carries no value; its spelling is exact.
             Self::Unit => serializer.serialize_str("Unit"),
-            Self::DependentBytes { .. } | Self::ScopedCString | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
+            Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
             // The type variable serializes under its canonical spelling:
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
@@ -5945,6 +5952,7 @@ fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
         BodyType::Utf8 | BodyType::MutText | BodyType::Text => Err(invalid("text types require a checked text body")),
         BodyType::LaunchArgs => Err(invalid("LaunchArgs is restricted to ordinary startup dispatch")),
         BodyType::DependentBytes { .. } => Err(invalid("dependent buffers are restricted to returning package calls")),
+        BodyType::ScopedStatOutput => Err(invalid("stat output requires an exact returning ABI call")),
         BodyType::ScopedCString => Err(invalid("scoped CString requires an exact returning ABI call")),
         BodyType::CheckedScalarError => Err(invalid("checked error payloads are inferred only at an outcome match")),
         BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {
@@ -7751,8 +7759,8 @@ impl ScalarBody {
         if self.callable_form == ScalarCallableForm::FixedIntegerOption {
             return fixed_integer_comparison::validate(self);
         }
-        if self.parameters.iter().any(|ty| matches!(ty, BodyType::DependentBytes { .. } | BodyType::ScopedCString))
-            || self.result == BodyType::ScopedCString
+        if self.parameters.iter().any(|ty| matches!(ty, BodyType::DependentBytes { .. } | BodyType::ScopedCString | BodyType::ScopedStatOutput))
+            || matches!(self.result, BodyType::ScopedCString | BodyType::ScopedStatOutput)
             || matches!(self.statements.as_slice(), [Statement::Return { value: Expression::PackageCall {
                 signature: PackageCallSignature::ScopedAbi { .. }, ..
             } }])
