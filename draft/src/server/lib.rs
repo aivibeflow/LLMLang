@@ -3874,8 +3874,11 @@ impl Server {
     fn verify_revision(&self, args: &RevisionInput) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
         let workspace = self.checked_workspace(args)?;
-        self.check_workspace_base(workspace)?;
         let program = &workspace.program;
+        // Verification persists evidence. A draft restored from a different
+        // daemon build cannot authorize new proof or history writes.
+        require_profile(program.unified, &program.manifest.language_version)?;
+        self.check_workspace_base(workspace)?;
         let package = self.validate(program)
             .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
         // The same closure check runs again on the final stamped candidate.
@@ -4885,6 +4888,10 @@ impl Server {
             if path.try_exists()? {
                 let (published, id) = Self::load_snapshot(&path)?;
                 if id == pending.catalog_key && published.same_stored_program(program) {
+                    // Finishing a switched publication has the same admission
+                    // requirements as its writer. Keep the journal intact for
+                    // an eligible daemon if this build can only inspect it.
+                    require_profile(program.unified, &program.manifest.language_version)?;
                     self.revalidate_catalog(&pending.state)?;
                     let index = Self::rebuild_body_index(&pending.state.snapshots)?;
                     self.store(pending.state)?;
