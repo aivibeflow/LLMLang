@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import secrets
 import shlex
 import shutil
 import sys
@@ -22,6 +23,9 @@ send = helpers["send"]
 sys.path.insert(0, "draft/build/server/tests")
 from mcp_e2e import apply_request, local, scope, server, stop_suite_daemon
 
+matched = "--matched" in sys.argv
+token = secrets.token_urlsafe(32)
+launch = runpy.run_path(str(HERE.parent / "F32-VERIFIER-CATALOG-RESTART-01/check.py"))["matched_daemon"]
 binary = Path("draft/build/server/target/debug/llmlang-server").resolve()
 solver = Path(shutil.which(os.environ.get("Z3", "z3"))).resolve()
 extras = dict(capabilities=["smtlib"], evidence="checked-proof", timeout_ms=0,
@@ -39,9 +43,15 @@ def start(stack, base, label, kind, shared):
     if label not in ("heldA", "timeoutA"):
         (home / "release").touch()
     env = dict(Z3=str(wrapper), LLMLANG_NOTICE_TEST=str(home), LLMLANG_NOTICE_Z3=str(solver))
-    stack.callback(stop_suite_daemon, state)
+
     with patch.dict(os.environ, env):
-        client = stack.enter_context(server(binary, state, state_store="sqlite"))
+        if matched:
+            os.environ.pop("LLMLANG_NOTICE_TEST")
+            client, pid = stack.enter_context(launch(binary, state, "sqlite", token))
+            (root / str(pid)).symlink_to(home)
+        else:
+            stack.callback(stop_suite_daemon, state)
+            client = stack.enter_context(server(binary, state, state_store="sqlite"))
     stack.callback((home / "release").touch)
     if "tools" not in data:
         data["init"] = client.client.server
@@ -106,10 +116,16 @@ def run(base, kind):
         pending.result()
         row["notice"] = [notice, ack.result()]
         held()
+        if matched:
+            reader, _, _ = start(stack, base, "readerA", kind, shared)
+            reader()
         for tool in ("verify_workspace", "commit_workspace"):
             held(tool, expected_revision=0)
             for key, value in extras.items():
                 wrong(tool, **{key: value})
+            if matched:
+                for option in (True, False, "false"):
+                    wrong(tool, run_process_cases=option)
         if kind == "F32":
             timeout, _, _ = start(stack, base, "timeoutA", kind, None)
             timeout()
@@ -120,6 +136,8 @@ with TemporaryDirectory() as scratch:
     root = Path(scratch)
     wrapper = root / "z3"
     wrapper.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-B", str(PRIOR / "backend.py")]) + ' "$@"\n')
+    if matched:
+        wrapper.write_text(wrapper.read_text().replace("exec ", 'export LLMLANG_NOTICE_TEST="$(dirname "$0")/$PPID"\nexec '))
     wrapper.chmod(0o700)
     for kind in ("F8E4M3FN", "F8E5M2", "F16", "F32", "F64"):
         print(kind, file=sys.stderr)
