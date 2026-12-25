@@ -977,7 +977,7 @@
         {
           "id": "c2",
           "test": "Verify learning, backtracking and optimizations. Independently check produced models and refutations.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
             "r3",

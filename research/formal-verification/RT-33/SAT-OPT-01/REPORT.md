@@ -166,3 +166,37 @@ python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["counts"])' "$ou
 The audit requires byte-identical proof receipts, the same complete
 non-clock observations and independently valid fresh costs. The final
 line prints `{'evicted_learned': 17, 'learned': 91, 'sat': 353, 'unsat': 420}`.
+
+## C2 verdict for the executable reference
+
+The [registered criterion](../../../research-management/registry/stage-2.json)
+is met for the proved optimization policies. The previous remote checkpoint
+`dea2bb36f04674db064e20008e491e16a61c008f` contains the evidence with
+c2 still open. The documented command from that clean checkout reproduced
+all five module receipts and all non-clock observations. Incorporate
+the evidence checkpoint in the integration branch before this verdict.
+C1 remains unchanged and c3 remains open.
+
+```research-verdict
+{
+  "study": "smt-13-19-sat-search",
+  "criterion": "c2",
+  "protocol": {
+    "commit": "468841c37bc953d4afc3a7e1686ab821306dd6fc",
+    "path": "research/formal-verification/RT-33/SAT-OPT-01/protocol.md"
+  },
+  "observations": [
+    "research/formal-verification/RT-33/SAT-OPT-01/receipt/raw.jsonl.gz",
+    "research/formal-verification/RT-33/SAT-OPT-01/receipt/binding.json",
+    "research/formal-verification/RT-33/SAT-OPT-01/receipt/proof.json",
+    "research/formal-verification/RT-33/SAT-OPT-01/development.jsonl.gz",
+    "research/formal-verification/RT-33/SAT-OPT-01/costs.json"
+  ],
+  "independent_check": "research/formal-verification/RT-33/SAT-OPT-01/audit.py",
+  "controls": "All signed requests ran through all three routes. Kernel checks rejected incorrect priority, deletion and descent. The independent replay rejected altered requests, models, learned clauses, refutations, prefixes and installed state.",
+  "paired_analysis": "One median of three paired timing differences per formula. The reported resampling range describes sensitivity to input composition. Correctness is proved independently of timings.",
+  "cost": "Each collection includes 9276 timed calls including warm-up. Measured watched cost was 88.672 ms versus 39.560 ms for CDCL and 27.387 ms for DPLL.",
+  "outcome": "The optimized Lean solver preserves model semantics and strict progress across learned subsumption, certifies its jumps and agrees with both references. Independent validation accepted complete models and refutations.",
+  "limitations": "This covers the typed Lean reference, watched residual row scheduling and subsumption deletion. Native incremental cancellation, other eviction policies and production compilation remain outside the proof."
+}
+```
