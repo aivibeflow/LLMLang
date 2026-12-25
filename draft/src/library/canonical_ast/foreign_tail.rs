@@ -1,7 +1,7 @@
 //! A synchronous unsafe package call with by-value parameters and an
 //! unchanged return. No pointer dereference, invocation or capture occurs
 //! in this fragment. The callee type is resolved from the retained pin.
-use super::{PackageCall, AST_ENCODING_VERSION};
+use super::{DirectCall, PackageCall, AST_ENCODING_VERSION};
 use crate::{invalid, CallableKind, FunctionSignature, Result, CALLABLE_EFFECTS_LANGUAGE_VERSION as VERSION};
 use serde_json::{json, Value};
 
@@ -13,6 +13,8 @@ pub struct Tail {
     pub parameters: Vec<Value>,
     pub arguments: Vec<usize>,
     pub result: Value,
+    /// A noncapturing C entry thunk calling one exact checked application.
+    pub callback: Option<(usize, DirectCall)>,
 }
 
 fn aggregate_or_pointer(ty: &Value) -> bool {
@@ -38,13 +40,21 @@ impl Tail {
             &call.qualified_interface, &call.required_contract_hash, &call.function_signature_hash,
         )? || !call.qualified_interface.starts_with(&format!("{}.", call.package_slot))
             || slots.into_iter().ne(0..self.parameters.len())
-            || !self.parameters.iter().chain([&self.result]).any(aggregate_or_pointer)
+            || (self.callback.is_none() && !self.parameters.iter().chain([&self.result]).any(aggregate_or_pointer))
             || !self.parameters.iter().chain([&self.result]).all(|ty|
                 aggregate_or_pointer(ty) || ty.as_str().and_then(crate::c_scalar_type).is_some())
         {
             return Err(invalid("invalid typed foreign tail or retained interface"));
         }
-        let arguments = self.arguments.iter().map(|index| json!({"kind":"binding","id":index})).collect::<Vec<_>>();
+        let mut arguments = self.arguments.iter().map(|index| json!({"kind":"binding","id":index})).collect::<Vec<_>>();
+        if let Some((index, reference)) = &self.callback {
+            reference.validate()?;
+            if *index > arguments.len() || reference.required_contract_hash != call.required_contract_hash {
+                return Err(invalid("invalid checked C callback position or contract"));
+            }
+            arguments.insert(*index, json!({"kind":"c_function","convention":"C",
+                "body":{"kind":"direct_call","reference":reference,"arguments":[{"kind":"binding","id":0}]}}));
+        }
         Ok(json!({"encoding_version":AST_ENCODING_VERSION,"body":{
             "kind":KIND, "parameter_types":self.parameters, "return_type":self.result,
             "call":{"kind":"package_call","reference":call,"arguments":arguments}
@@ -53,13 +63,24 @@ impl Tail {
 
     pub fn decode(ast: &Value) -> Result<Self> {
         let body = &ast["body"];
+        let mut arguments = Vec::new();
+        let mut callback = None;
+        for (index, arg) in body["call"]["arguments"].as_array()
+            .ok_or_else(|| invalid("missing foreign arguments"))?.iter().enumerate()
+        {
+            if arg["kind"] == "c_function" {
+                if callback.is_some() { return Err(invalid("duplicate callback thunk")); }
+                callback = Some((index, serde_json::from_value(arg["body"]["reference"].clone())?));
+            } else {
+                arguments.push(serde_json::from_value(arg["id"].clone())?);
+            }
+        }
         let tail = Self {
             reference: serde_json::from_value(body["call"]["reference"].clone())?,
             parameters: serde_json::from_value(body["parameter_types"].clone())?,
             result: body["return_type"].clone(),
-            arguments: body["call"]["arguments"].as_array()
-                .ok_or_else(|| invalid("missing foreign arguments"))?.iter()
-                .map(|arg| serde_json::from_value(arg["id"].clone())).collect::<serde_json::Result<_>>()?,
+            arguments,
+            callback,
         };
         if tail.body()? != *ast {
             return Err(invalid("noncanonical typed foreign call"));
@@ -70,13 +91,43 @@ impl Tail {
     pub fn check_types(&self, caller: &FunctionSignature, callee: &FunctionSignature) -> Result<()> {
         let parameters = |sig: &FunctionSignature| sig.typed["parameters"].as_array().into_iter()
             .flatten().map(|param| param["type"].clone()).collect::<Vec<_>>();
-        if !candidate(caller) || !candidate(callee) || [caller, callee].iter().any(|s|
+        let mut expected = parameters(callee);
+        if let Some((index, _)) = &self.callback {
+            if expected.get(*index).and_then(Value::as_str)
+                .and_then(|s| crate::c_function_type(VERSION, s)).is_none()
+            {
+                return Err(invalid("C callback requires a function pointer operand"));
+            }
+            expected.remove(*index);
+        }
+        if caller.typed["safety"] != "unsafe" || !candidate(callee) || [caller, callee].iter().any(|s|
             s.callable_kind() != CallableKind::Synchronous || s.typed.get("type_parameters").is_some())
             || self.parameters != parameters(caller)
             || self.result != caller.typed["result"] || self.result != callee.typed["result"]
-            || !self.arguments.iter().map(|&i| self.parameters.get(i)).eq(parameters(callee).iter().map(Some))
+            || !self.arguments.iter().map(|&i| self.parameters.get(i)).eq(expected.iter().map(Some))
         {
             return Err(invalid("typed foreign arguments or result differ from the exact prototype"));
+        }
+        Ok(())
+    }
+
+    pub fn check_callback(&self, package: &crate::Package, required: &FunctionSignature) -> Result<()> {
+        let Some((index, reference)) = &self.callback else { return Ok(()) };
+        let row = package.tables["functions"].get(&reference.impl_hash)
+            .ok_or_else(|| invalid("missing checked C callback application"))?;
+        let signature = package.function_signature(row)?.typed;
+        let spelling = required.typed["parameters"][*index]["type"].as_str().unwrap_or_default();
+        let (inputs, result) = crate::c_function_type(VERSION, spelling)
+            .ok_or_else(|| invalid("invalid C callback operand"))?;
+        if crate::checked_callback::Application::from_body(&row["canonical_body"])?.is_none()
+            || crate::target_scope(row)? != ("", "")
+            || row["provided_contract_hash"] != reference.required_contract_hash
+            || signature.as_object().map(|s| s.len()) != Some(2)
+            || signature["parameters"].as_array().map(Vec::len) != Some(1)
+            || inputs.len() != 1 || signature["parameters"][0]["type"] != inputs[0]
+            || signature["result"] != result
+        {
+            return Err(invalid("C callback requires an exact portable checked application and ABI"));
         }
         Ok(())
     }
@@ -103,17 +154,20 @@ pub(crate) fn check_archive(package: &crate::Package, key: &str, row: &Value) ->
         .ok_or_else(|| invalid("missing retained foreign interface"))?;
     let imports = crate::unified_imports::from_rows(&package.tables["imports"], true)?;
     let import = crate::unified_imports::resolve_import(&imports, &call.package_slot, crate::unified_imports::ImportType::NativePackage)?;
-    let mut edges = package.tables["verification_obligations"].values().filter(|edge|
-        edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == key);
+    let edges = package.tables["verification_obligations"].values().filter(|edge|
+        edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == key).collect::<Vec<_>>();
     if import.version.is_none() || interface["function_signature_hash"] != call.function_signature_hash
         || interface["public_contract_hash"] != call.required_contract_hash
         || interface["name"] != call.qualified_interface
-        || !edges.next().is_some_and(|edge| edge["caller_required_contract_hash"] == call.required_contract_hash)
-        || edges.next().is_some()
+        || edges.len() != 1 + usize::from(tail.callback.is_some())
+        || edges.iter().any(|edge| edge["caller_required_contract_hash"] != call.required_contract_hash)
+        || tail.callback.as_ref().is_some_and(|(_, cb)| !edges.iter().any(|edge| edge["callee_impl_hash"] == cb.impl_hash))
     {
-        return Err(invalid("foreign tail requires the exact retained interface and one selected edge"));
+        return Err(invalid("foreign tail requires the exact retained interface and exact selected edges"));
     }
-    tail.check_types(&package.function_signature(row)?, &package.function_signature(interface)?)
+    let required = package.function_signature(interface)?;
+    tail.check_types(&package.function_signature(row)?, &required)?;
+    tail.check_callback(package, &required)
 }
 
 #[cfg(test)]
@@ -135,6 +189,7 @@ mod tests {
             },
             parameters: vec![json!("CMutPtr<I32>"), json!("CMutPtr<I32>")],
             arguments: vec![1, 0],
+            callback: None,
             result: json!("CMutPtr<I32>"),
         };
         let mut ast = tail.body().unwrap();

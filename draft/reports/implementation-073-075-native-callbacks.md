@@ -48,3 +48,29 @@ cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed
 The follow-up library run passed 26 tests with 355 filtered out. The server run passed 34 tests with 648 filtered out. Both had zero failures and zero ignored tests. The wrong retained pointer prototype failed during graph membership validation, before native lowering.
 
 The C implementation, pointer validity and callback behavior remain external assumptions. This path does not invoke an indirect target in LLMLang. It does not admit arbitrary expressions, ownership transfer, dereferencing, lifetime or nonempty contract proofs. Closed indirect sets, lifecycle roots, other profiles, Darwin execution and the combined cold run remain separate obligations.
+
+## Closed callback applications at the native boundary
+
+Merge `648b2660` has parents `3335a9cb27e119a99fba61bca8f86d03b4a1eecb` and `3a3580bfd84b42a1d916612d191e935eac256cf1`. The second parent supplies the graph's exact checked application and startup support. This integration uses the graph's existing target and contract checks.
+
+A new explicit source operand introduces a C entry point for one exact, portable checked application. In the example the two strings stand for the application's implementation and required contract digests.
+
+```rust
+{ return unsafe { vendor::adapt(CFunction(|v| call("application_hash", "contract_hash", v)), n) }; }
+```
+
+The closure takes a single value, passes it unchanged, captures nothing and cannot retain a borrow. Its entry point has the lifetime of the loaded native artifact. The adapter takes its ABI from the exact retained foreign parameter. A checked error terminates the process as for a C export. Remaining operands still have to use every caller parameter exactly once. There is no implicit conversion from a general checked callable to a C pointer.
+
+[Native lowering](../src/server/native/checked_callback.rs) emits the application, consumer and selected scalar target. The consumer invokes the passed function pointer with the checked result channel. The C adapter calls the application. The checked consumer remains ineligible as a standalone entry. The graph retains both original edges and the indirect-call feature. A package target must resolve through the selected owner's exact interface, version, input hash and target-specific binding. The conditional foreign check includes the adapter's direct obligation, application body and callback slot ABI. Provider resolution and checking of the selected bytes remain independent of application identity.
+
+The [MCP tests](../src/server/foreign_tail_tests.rs) exercise C clients against Linux static and shared providers. A provider invokes the adapter through a pointer, updates an integer and returns the same pointer. The C client calls the returned pointer again after the original call has finished. The aggregate case passes and returns a record by value. An imported checked target returns 42 while a same-signature local decoy returns 13. The other scalar case passes 0 and 255 to a C provider whose callback returns 1000. This checks a U8 argument and an I32 result on the same function pointer. Tests also reject missing or mistyped targets, a scalar function substituted for an application, altered contract pins, captures, an incompatible C callback type, record policy and layout changes, and stale nested ABI evidence.
+
+```sh
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --lib -- abi_contract native_candidates foreign_tail checked_callback
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --test graph -- callback
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed_foreign_tail unified_callback_export unified_shared_provider_is_bound unified_foreign_declaration unified_native:: unified_build_receipt_records unified_archive_staging unified_transitive_foreign linux_shared_imports abi_evidence_is_canonical a_foreign_declaration_migrates dependency_upgrade::tests checked_callback native_static_mcp
+```
+
+The integrated run passed 26 library unit tests, 3 graph integration tests and 41 server tests. The corresponding filtered counts were 355, 34 and 653. No tests failed or were ignored. The server suite includes the startup diamond control, all three closed callback cases and the earlier direct foreign and provider-selection controls.
+
+The graph tests cover the 81 scalar input/result shapes. Native cross-language evidence here is for I32 → I32 and U8 → I32 callbacks on Linux x86-64 GNU with C convention. The record and data pointer cross the surrounding foreign call. They are outside the checked unary callback signature. Captures, multiple generated callbacks per call, arbitrary expression evaluation, borrowed or owning record transfer, pointer dereference, proof of external behavior, general contract implication, Darwin execution and the combined cold matrix remain outside this check.

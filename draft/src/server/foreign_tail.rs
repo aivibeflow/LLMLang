@@ -7,7 +7,7 @@ use llmlang_spg::{abi_contract::foreign_layouts, canonical_ast::{foreign_tail::{
     named_function_text::NamedFunctionText, semantic_identity::SemanticFunction,
     unified_imports::{self, ForeignDeclaration}, FunctionSignature, LINUX_X86_64_C_ABI};
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn covers(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == foreign_tail::KIND
@@ -31,6 +31,7 @@ fn check_requirement(package: &Package, caller: &FunctionSignature, tail: &Tail,
         return Err(validation("foreign tail requires an explicit unsafe prototype and identical contract"));
     }
     tail.check_types(caller, &required).map_err(validation)?;
+    tail.check_callback(package, &required).map_err(validation)?;
     Ok(())
 }
 
@@ -91,7 +92,7 @@ fn selected(package: &Package, tail: &Tail, edge: &ResolvedCall, target: native:
 
 pub(super) fn lower(
     package: &Package, row: &Value, bindings: &native::CallBindings, target: native::Target<'_>,
-) -> Result<(syn::Block, ResolvedCall)> {
+) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     let tail = checked(package, row)?;
     let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing foreign caller identity"))?;
     let key = (caller.to_owned(), tail.reference.clone());
@@ -103,12 +104,35 @@ pub(super) fn lower(
     selected(package, &tail, &edge, target)?;
     let symbol = native::source_symbol(&edge.callee_impl_hash);
     let signature = package.function_signature(row).map_err(validation)?;
-    let args = tail.arguments.iter().map(|&index| {
+    let mut args = tail.arguments.iter().map(|&index| {
         let name = signature.typed["parameters"][index]["name"].as_str()
             .ok_or_else(|| validation("missing foreign parameter name"))?;
-        syn::parse_str::<syn::Ident>(name).map_err(validation)
-    }).collect::<Result<Vec<_>>>()?;
-    Ok((syn::parse_quote!({ unsafe { #symbol(#(#args),*) } }), edge))
+        let name = syn::parse_str::<syn::Ident>(name).map_err(validation)?;
+        Ok(syn::parse_quote!(#name))
+    }).collect::<Result<Vec<syn::Expr>>>()?;
+    let mut edges = BTreeSet::from([edge]);
+    if let Some((index, pin)) = &tail.callback {
+        let app = &package.tables["functions"][&pin.impl_hash];
+        let typed = package.function_signature(app).map_err(validation)?.typed;
+        let version = &package.manifest.language_version;
+        let input = native::library_type(version, &typed["parameters"][0]["type"], true)?;
+        let result = native::library_type(version, &typed["result"], false)?;
+        let application = native::source_symbol(&pin.impl_hash);
+        // Like a C export, this noncapturing entry has static code lifetime
+        // and terminates on a checked error. No Rust unwind crosses the ABI.
+        args.insert(*index, syn::parse_quote!({
+            unsafe extern "C" fn invoke(value: #input) -> #result {
+                match #application(value) {
+                    Ok(result) => result,
+                    Err(_) => std::process::abort(),
+                }
+            }
+            Some(invoke)
+        }));
+        edges.insert(ResolvedCall { callee_impl_hash:pin.impl_hash.clone(),
+            required_contract_hash:pin.required_contract_hash.clone(), binding:None });
+    }
+    Ok((syn::parse_quote!({ unsafe { #symbol(#(#args),*) } }), edges))
 }
 
 /// Recompute the caller-owned obligation, the provider's own selection and
@@ -148,6 +172,27 @@ pub(super) fn verify(
     receipt.owners = BTreeMap::from([(provider.name.clone(), version.into())]);
     receipt.check_callbacks(&import, &package.manifest.language_version,
         &package.function_signature(function).map_err(validation)?)?;
+    let mut callback = Value::Null;
+    if let Some((index, pin)) = &tail.callback {
+        let application = &owner.tables["functions"][&pin.impl_hash];
+        let typed = owner.function_signature(application).map_err(validation)?.typed;
+        let slot = receipt.contract.callbacks.iter().find(|slot|
+            slot.slot == llmlang_spg::abi_contract::CallbackSlot::Parameter(*index))
+            .ok_or_else(|| validation("missing selected C callback ABI"))?;
+        let spelling = format!("CFunction<{},{}>",
+            typed["parameters"][0]["type"].as_str().ok_or_else(|| validation("invalid input"))?,
+            typed["result"].as_str().ok_or_else(|| validation("invalid result"))?);
+        llmlang_spg::abi_contract::check_callback_boundary(&slot.contract, LINUX_X86_64_C_ABI,
+            "C", &owner.manifest.language_version, &spelling).map_err(validation)?;
+        let local = ResolvedCall { callee_impl_hash:pin.impl_hash.clone(),
+            required_contract_hash:pin.required_contract_hash.clone(), binding:None };
+        let (key, row) = obligations::compatibility_row(&owner.manifest, caller, contract, contract, &local)?;
+        if owner.tables["verification_obligations"].get(&key) != Some(&row) {
+            return Err(validation("missing checked callback obligation"));
+        }
+        callback = json!({"obligation_hash":key,"application":pin,"abi":slot,
+            "body":application["canonical_body"]["body"]});
+    }
     let layouts = foreign_layouts(&owner.tables, LINUX_X86_64_C_ABI,
         tail.parameters.iter().chain([&tail.result])).map_err(validation)?;
     if layouts.exact != receipt.layouts {
@@ -165,8 +210,8 @@ pub(super) fn verify(
     super::c_abi::stage_imports(&imports, &resolutions, Some(&server.root), scratch.path(), target)?;
     unified_native::stage_selected_shared(&resolutions, scratch.path())?;
     Ok(json!({"backend":"typed_unsafe_package_tail","status":"CHECKED_CONDITIONAL",
-        "obligation_hash":id,"native_resolution":receipt,
-        "query_hash":hash(&("llmlang-foreign-tail/v1",caller, &tail.arguments,&edge,&receipt))?}))
+        "obligation_hash":id,"native_resolution":receipt,"checked_callback":callback,
+        "query_hash":hash(&("llmlang-foreign-tail/v1",caller, &tail.arguments,&edge,&receipt,&callback))?}))
 }
 
 /// A caller may retain a public by-value declaration only when the exact

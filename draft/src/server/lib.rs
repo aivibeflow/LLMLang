@@ -2400,8 +2400,9 @@ impl Server {
                 package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
             };
             for caller in tails {
-                let (_, edge) = foreign_tail::lower(package, &program.tables["functions"][caller], &bindings, target)?;
-                if calls.insert(caller.into(), BTreeSet::from([edge])).is_some() {
+                let (_, edges) = foreign_tail::lower(package, &program.tables["functions"][caller], &bindings, target)?;
+                let direct = edges.iter().filter(|edge| edge.binding.is_none()).cloned().collect::<BTreeSet<_>>();
+                if calls.insert(caller.into(), edges).unwrap_or_default() != direct {
                     return Err(validation("unexpected additional calls in foreign tail"));
                 }
             }

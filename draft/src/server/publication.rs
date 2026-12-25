@@ -735,6 +735,7 @@ fn visit_requirements(
                 || super::startup_frame::project_helper::covers(function)
                 || super::startup_frame::ordinary_launcher::covers(function)
                 || super::foreign_tail::covers(function)
+                || function["canonical_body"]["body"]["kind"] == "checked_apply"
                 || super::native::dependent_tail::is_body(&function["canonical_body"])
                 || llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&function["canonical_body"]).is_some()
                 || matches!(function["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "stdio_entry"))

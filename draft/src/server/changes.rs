@@ -1637,7 +1637,8 @@ pub(super) fn put_unified_function(
             "dependent_buffer_forwarding": report,
         })));
     }
-    if llmlang_spg::canonical_ast::foreign_tail::candidate(parsed)
+    if (llmlang_spg::canonical_ast::foreign_tail::candidate(parsed)
+        || (parsed.typed["safety"] == "unsafe" && source.contains("CFunction")))
         && super::scalar_source::has_qualified_calls(source)
     {
         let (named, body) = super::foreign_tail::author(package, parsed, source, provided, (arch, os))?;

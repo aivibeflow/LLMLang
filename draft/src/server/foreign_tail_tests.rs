@@ -3,24 +3,53 @@ use std::process::Command;
 
 #[test]
 fn typed_foreign_tail_references() {
-    exercise(false, false)
+    exercise(Case::Function)
 }
 
 #[test]
 fn typed_foreign_tail_aggregates() {
-    exercise(true, false)
+    exercise(Case::Record)
 }
 
 #[test]
 fn typed_foreign_tail_data_pointer_return() {
-    exercise(false, true)
+    exercise(Case::Pointer)
 }
 
-fn exercise(record: bool, data: bool) {
+#[test]
+fn typed_foreign_tail_closed_callback() {
+    exercise(Case::Closed)
+}
+
+#[test]
+fn typed_foreign_tail_closed_record_callback() {
+    exercise(Case::ClosedRecord)
+}
+
+#[test]
+fn typed_foreign_tail_closed_mixed_width() {
+    exercise(Case::MixedWidth)
+}
+
+enum Case { Function, Record, Pointer, Closed, ClosedRecord, MixedWidth }
+
+fn exercise(case: Case) {
+    let record = matches!(case, Case::Record | Case::ClosedRecord);
+    let data = matches!(case, Case::Pointer);
+    let mixed = matches!(case, Case::MixedWidth);
+    let closed = matches!(case, Case::Closed | Case::ClosedRecord | Case::MixedWidth);
+    let input = if mixed { "U8" } else { "I32" };
+    let imported = closed && record;
     let fixtures = tempfile::tempdir().unwrap();
     let source = fixtures.path().join("provider.c");
     let object = fixtures.path().join("provider.o");
-    fs::write(&source, if record {
+    fs::write(&source, if mixed {
+        "int adapt(int (*f)(unsigned char), unsigned char n) { return f(n) + n; }"
+    } else if closed && record {
+        "typedef struct { int x, y; } Pair; Pair adapt(int (*f)(int), Pair p) { return (Pair){f(p.y),p.x}; }"
+    } else if closed {
+        "typedef int (*Fn)(int); Fn adapt(Fn f, int *p) { if (p) *p = f(*p ^ 1); return f; }"
+    } else if record {
         "typedef struct { int x, y; } Pair; Pair adapt(Pair p, int k) { return (Pair){p.y + k, p.x}; }"
     } else if data {
         "const int *adapt(const int *x, int k) { return k ? x : 0; }"
@@ -59,16 +88,76 @@ fn exercise(record: bool, data: bool) {
             } else {
                 json!({"op":"put_import","library":"vendor","type":"native_package","version":version})
             });
-            let setup = server.call("apply_change_set",json!({
+            if imported {
+                ops.push(json!({"op":"put_interface","id":"compute","name":"vendor.compute",
+                    "signature":"(value: I32) -> I32","public_contract":{"local":"plain"}}));
+                if owner == "vendor" {
+                    ops.extend([
+                        json!({"op":"put_function","id":"compute_impl","signature":"(value: I32) -> I32",
+                            "canonical_body":"{ return 42i32; }","provided_contract":{"local":"plain"}}),
+                        json!({"op":"bind","interface":{"local":"compute"},"implementation":{"local":"compute_impl"},
+                            "expected_implementation":null}),
+                    ]);
+                }
+            }
+            let mut setup = server.call("apply_change_set",json!({
                 "workspace_id":id,"expected_revision":0,"idempotency_key":"setup","operations":ops
             })).unwrap();
-            let contract = &setup["identities"]["plain"];
+            let plain = setup["identities"]["plain"].clone();
+            let contract = &plain;
+            let mut application = String::new();
+            let mut leaf = String::new();
+            if closed && owner == "client" {
+                let pin = plain.as_str().unwrap();
+                let scalar = match case {
+                    Case::ClosedRecord => "{ return 13i32; }",
+                    Case::MixedWidth => "{ return 1000i32; }",
+                    _ => "{ return value; }",
+                };
+                let defs = server.call("apply_change_set", json!({
+                    "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":"callbacks",
+                    "operations":[
+                        {"op":"put_function","id":"leaf","signature":format!("(value: {input}) -> I32"),
+                            "canonical_body":scalar,"provided_contract":plain},
+                        {"op":"put_function","id":"consume",
+                            "signature":format!(r#"(x: {input}, cb: Callable<(value: {input}) -> I32, "{pin}">) -> I32"#),
+                            "canonical_body":"{ cb(x) }","provided_contract":plain}
+                    ]
+                })).unwrap();
+                leaf = defs["identities"]["leaf"].as_str().unwrap().into();
+                let consumer = defs["identities"]["consume"].as_str().unwrap();
+                let bind = |target: &str| json!({"op":"put_function","id":"application","signature":format!("(x: {input}) -> I32"),
+                    "canonical_body":format!(r#"{{ call("{consumer}", "{pin}", x, |v| call("{target}", "{pin}", v)) }}"#),
+                    "provided_contract":plain});
+                for (key,target) in [("missing", "ab".repeat(32)), ("wrong",consumer.into())] {
+                    assert!(server.call("apply_change_set",json!({
+                        "workspace_id":id,"expected_revision":defs["revision"],"idempotency_key":key,"operations":[bind(&target)]
+                    })).is_err());
+                }
+                let mut wrapper = bind(&leaf);
+                if imported {
+                    wrapper["canonical_body"] = json!(format!(r#"{{ call("{consumer}", "{pin}", x, |v| vendor::compute(v)) }}"#));
+                }
+                setup = server.call("apply_change_set",json!({
+                    "workspace_id":id,"expected_revision":defs["revision"],"idempotency_key":"checked","operations":[wrapper]
+                })).unwrap();
+                application = setup["identities"]["application"].as_str().unwrap().into();
+            }
             let (foreign, local) = if record {
                 if owner == "vendor" { pair = setup["identities"]["pair"].clone(); }
                 let pin = &pair;
                 tag = format!("llmlang_record_{}", pin.as_str().unwrap());
                 let ty = json!({"struct_impl_hash":pin});
-                (format!("unsafe (x: {ty}, k: I32) -> {ty}"), format!("unsafe (n: I32, arg: {ty}) -> {ty}"))
+                if closed {
+                    (format!("unsafe (x: CFunction<I32,I32>, p: {ty}) -> {ty}"), format!("unsafe (n: {ty}) -> {ty}"))
+                } else {
+                    (format!("unsafe (x: {ty}, k: I32) -> {ty}"), format!("unsafe (n: I32, arg: {ty}) -> {ty}"))
+                }
+            } else if mixed {
+                ("unsafe (x: CFunction<U8,I32>, k: U8) -> I32".into(), "unsafe (n: U8) -> I32".into())
+            } else if closed {
+                ("unsafe (x: CFunction<I32,I32>, p: CMutPtr<I32>) -> CFunction<I32,I32>".into(),
+                    "unsafe (n: CMutPtr<I32>) -> CFunction<I32,I32>".into())
             } else if data {
                 ("unsafe (x: CConstPtr<I32>, k: I32) -> CConstPtr<I32>".into(),
                     "unsafe (n: I32, arg: CConstPtr<I32>) -> CConstPtr<I32>".into())
@@ -81,7 +170,12 @@ fn exercise(record: bool, data: bool) {
                 (&foreign, json!({"foreign":{"library":"foreign_tail_fixture","type":policy,"symbol":"adapt","callingConvention":"C"}}))
             } else {
                 ops.push(json!({"op":"put_interface","id":"retained","name":"vendor.adapt","signature":foreign,"public_contract":contract}));
-                (&local, json!("{ return unsafe { vendor::adapt(arg, n) }; }"))
+                if closed {
+                    let pin = plain.as_str().unwrap();
+                    (&local, json!(format!(r#"{{ return unsafe {{ vendor::adapt(CFunction(|v| call("{application}", "{pin}", v)), n) }}; }}"#)))
+                } else {
+                    (&local, json!("{ return unsafe { vendor::adapt(arg, n) }; }"))
+                }
             };
             ops.extend([
                 json!({"op":"put_function","id":"wrapper","signature":signature,"canonical_body":body,
@@ -91,9 +185,44 @@ fn exercise(record: bool, data: bool) {
                     "expected_implementation":null,"arch":"x86_64","os":"linux"}),
             ]);
             if owner == "client" {
-                if record { ops.extend(definitions); }
+                if record {
+                    ops.extend(definitions);
+                    let mut incompatible = ops.clone();
+                    incompatible[5]["fields"] = json!([{"name":"x","options":[{"byte_order":"net"}]}]);
+                    let error = server.call("apply_change_set", json!({
+                        "workspace_id":id,"expected_revision":setup["revision"],
+                        "idempotency_key":"incompatible_layout","operations":incompatible
+                    })).unwrap_err();
+                    assert!(error.message.contains("byte order") || error.message.contains("layout"), "{error}");
+                    let mut owned = ops.clone();
+                    owned[4]["copy_policy"] = json!("forbidden");
+                    assert!(server.call("apply_change_set", json!({
+                        "workspace_id":id,"expected_revision":setup["revision"],
+                        "idempotency_key":"incompatible_ownership","operations":owned
+                    })).is_err());
+                }
                 ops.push(json!({"op":"put_export","interface":{"local":"api"},
                     "declaration":{"abi":"linux-x86_64-sysv","symbol":"llmlang_c_adapt"}}));
+                if closed {
+                    let mut wrong = ops.clone();
+                    wrong[0]["signature"] = json!(foreign.replacen(&format!("CFunction<{input},I32>"), "CFunction<U32,I32>", 1));
+                    let error = server.call("apply_change_set", json!({
+                        "workspace_id":id,"expected_revision":setup["revision"],
+                        "idempotency_key":"callback_abi","operations":wrong
+                    })).unwrap_err();
+                    assert!(error.message.contains("checked application and ABI"), "{error}");
+                    for (key, from, to) in [
+                        ("not_application", application.as_str(), leaf.as_str()),
+                        ("capture", ", v)", ", n)"),
+                        ("bad_pin", plain.as_str().unwrap(), leaf.as_str()),
+                    ] {
+                        let mut changed = ops.clone();
+                        changed[1]["canonical_body"] = json!(body.as_str().unwrap().replace(from,to));
+                        assert!(server.call("apply_change_set",json!({
+                            "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":key,"operations":changed
+                        })).is_err(), "{key}");
+                    }
+                }
                 if data {
                     // Both caller and retained interface agree locally. Only
                     // the pinned provider can show that the binding is wrong.
@@ -152,7 +281,20 @@ fn exercise(record: bool, data: bool) {
             let report = server.call("verify_workspace",scope.clone()).unwrap();
             assert_eq!(report["report"]["ok"], true,"{report}");
             if owner == "client" {
-                verified = report["dependency_upgrade"]["checks"][0]["implementation_proof"]["native_resolution"].clone();
+                let checks = report["dependency_upgrade"]["checks"].as_array().unwrap();
+                let implementation = &checks.iter().find(|c| c["qualified_interface"] == "vendor.adapt")
+                    .unwrap()["implementation_proof"];
+                verified = implementation["native_resolution"].clone();
+                if closed {
+                    let proof = &implementation["checked_callback"];
+                    assert_eq!(proof["application"]["impl_hash"], application);
+                    if imported {
+                        assert_eq!(proof["body"]["callback"]["reference"]["qualified_interface"], "vendor.compute");
+                        assert!(checks.iter().any(|c| c["qualified_interface"] == "vendor.compute" && c["status"] == "VERIFIED"));
+                    } else {
+                        assert_eq!(proof["body"]["callback"]["reference"]["impl_hash"], leaf);
+                    }
+                }
                 assert_eq!(verified["linkage"], linkage,"{report}");
                 // Changing availability after verify would silently select
                 // the opposite form if commit compared package pins alone.
@@ -180,6 +322,11 @@ fn exercise(record: bool, data: bool) {
         let built = server.call("build_package", args.clone()).unwrap();
         assert_eq!(built["native_resolutions"][0]["owners"]["vendor"],version);
         assert_eq!(built["native_resolutions"][0]["contract"]["calling_convention"],"C");
+        if closed {
+            let mut stale = args.clone();
+            stale["expected_native_resolutions"][0]["contract"]["callbacks"][0]["contract"]["calling_convention"] = json!("stdcall");
+            assert_eq!(server.call("build_package", stale).unwrap_err().code, "MissingDependency");
+        }
         if record {
             let mut stale = args.clone();
             stale["expected_native_resolutions"][0]["layouts"] = json!({});
@@ -189,7 +336,13 @@ fn exercise(record: bool, data: bool) {
         assert_eq!(server.call("build_package",args).unwrap_err().code,"MissingDependency");
         let client = fixtures.path().join("client.c");
         let binary = fixtures.path().join("client");
-        fs::write(&client, if record {
+        fs::write(&client, if mixed {
+            "int main(void){return llmlang_c_adapt(255)!=1255 || llmlang_c_adapt(0)!=1000;}".into()
+        } else if closed && record {
+            format!("int main(void) {{ struct {tag} p = {{17,30}}; struct {tag} r = llmlang_c_adapt(p); return r.llmlang_field_x != 42 || r.llmlang_field_y != 17; }}")
+        } else if closed {
+            "int main(void){ int x=21; int (*f)(int)=llmlang_c_adapt(&x); return x!=20 || !f || f(4)!=4 || f(-7)!=-7 || llmlang_c_adapt(0)!=f; }".into()
+        } else if record {
             format!("int main(void) {{ struct {tag} p = {{17, 30}}; struct {tag} r = llmlang_c_adapt(12,p); return r.llmlang_field_x != 42 || r.llmlang_field_y != 17; }}")
         } else if data {
             "int main(void){ int x=42; return llmlang_c_adapt(1,&x)!=&x || llmlang_c_adapt(0,&x)!=0; }".into()

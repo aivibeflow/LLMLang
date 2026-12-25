@@ -322,7 +322,13 @@ pub(super) fn prefix_rewrite(
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::foreign_tail::covers(row) {
-        return Ok(json!({"package_call": super::foreign_tail::checked(package, row)?.reference}));
+        let tail = super::foreign_tail::checked(package, row)?;
+        let external = json!({"package_call":tail.reference});
+        if let Some((_, pin)) = tail.callback {
+            return Ok(json!([external, {"callee_impl_hash":pin.impl_hash,
+                "required_contract_hash":pin.required_contract_hash}]));
+        }
+        return Ok(external);
     }
     use llmlang_spg::checked_callback::{self as checked, Application, Target};
     let ast = &row["canonical_body"];

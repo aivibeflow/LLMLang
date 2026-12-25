@@ -11,6 +11,7 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod direct_await;
+mod checked_callback;
 pub(super) mod dependent_tail;
 pub(super) mod fixed_output_address;
 mod hosted_main;
@@ -3515,9 +3516,13 @@ fn lower_body(
 
     if super::unified_source::is_unified_row(package, row) {
         if super::foreign_tail::covers(row) {
-            let (body, edge) = super::foreign_tail::lower(package, row, bindings, target)?;
-            pending.insert(edge.callee_impl_hash.clone());
-            return Ok((body, BTreeSet::from([edge])));
+            let (body, edges) = super::foreign_tail::lower(package, row, bindings, target)?;
+            pending.extend(edges.iter().map(|edge| edge.callee_impl_hash.clone()));
+            return Ok((body, edges));
+        }
+        if let Some((body, edges)) = checked_callback::lower(package, row, bindings, target)? {
+            pending.extend(edges.iter().map(|edge| edge.callee_impl_hash.clone()));
+            return Ok((body, edges));
         }
         if super::layout_size::covers(row) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing native layout size identity"))?;
@@ -5332,6 +5337,8 @@ pub(super) fn lower(
             .enumerate()
             .map(|(index, parameter)| {
                 let kind = match (slice_item, index) {
+                    (_, 1) if unified && llmlang_spg::checked_callback::invokes_callback(&row["canonical_body"]) =>
+                        checked_callback::parameter(version, &signature)?,
                     _ if dependent_prototype.is_some() => {
                         let prototype = dependent_prototype.as_ref().expect("checked dependent prototype");
                         dependent_tail::parameter_type(&prototype.parameters[index])?
