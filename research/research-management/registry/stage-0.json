@@ -244,7 +244,8 @@
         "r39": "research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md",
         "r40": "research/research-management/RT-00/RT-00-RT30-TRANSLATION-CLAIM-AUDIT.md",
         "r41": "research/research-management/RT-00/RT-00-RT13-FFI-CLAIM-FAMILY-AUDIT.md",
-        "r42": "research/research-management/RT-00/RT-00-CLAIM-INVENTORY.md"
+        "r42": "research/research-management/RT-00/RT-00-CLAIM-INVENTORY.md",
+        "r43": "research/research-management/RT-00/RT-00-FORMAL-CLAIMS.md"
       },
       "criteria": [
         {
@@ -300,7 +301,8 @@
             "r39",
             "r40",
             "r41",
-            "r42"
+            "r42",
+            "r43"
           ]
         },
         {
@@ -328,7 +330,8 @@
             "r39",
             "r40",
             "r41",
-            "r42"
+            "r42",
+            "r43"
           ]
         }
       ]
