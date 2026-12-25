@@ -50,6 +50,8 @@
 
 - [Checked I64 increment](RT-33/CHECKED-INCREMENT-01/REPORT.md) proves the reference successor and overflow cases and compares 41 verification and publication calls. Only the disposable overlay required complete Lean evidence. Production correspondence, persistent checked receipts and V7 remain open.
 
+- [Graph-derived theory interfaces](RT-33/RT-33-SMT-GRAPH-COVER.md) check two ordinary embedded paths and 11 finite state, array and function observations in a research extension.
+
 - [Typed sessions and stale evidence](RT-33/TYPED-INTEGRATION-01/REPORT.md) compares both publication orders with fresh Boolean runs and measures four false cache hits under altered solver status.
 
 - [Incremental SAT cancellation](RT-33/SAT-INCREMENTAL-01/REPORT.md) checks fresh and retained evidence across analysis, discharge and pop in a compiled research worker.
