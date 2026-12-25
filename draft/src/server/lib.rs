@@ -66,6 +66,8 @@ mod exact_import_tests;
 #[cfg(test)]
 mod float_oracle;
 #[cfg(test)]
+mod named_catalog;
+#[cfg(test)]
 mod float_channels_tests;
 #[cfg(test)]
 mod native_projection;

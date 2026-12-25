@@ -33,6 +33,19 @@ fn block(body: &Block, depth: usize) -> Result<String> {
 }
 
 fn name(path: &Path) -> Result<String> {
+    if path.leading_colon.is_none() && path.segments.len() == 1 {
+        let segment = &path.segments[0];
+        if let syn::PathArguments::AngleBracketed(args) = &segment.arguments {
+            if !args.args.is_empty() {
+                let names = args.args.iter().map(|arg| match arg {
+                    syn::GenericArgument::Type(Type::Path(ty)) if ty.qself.is_none() => name(&ty.path),
+                    _ => Err(invalid("expected a named type argument")),
+                }).collect::<Result<Vec<_>>>()?;
+                let separator = if args.colon2_token.is_some() { "::" } else { "" };
+                return Ok(format!("{}{separator}<{}>", segment.ident, names.join(", ")));
+            }
+        }
+    }
     if path.leading_colon.is_some() || path.segments.iter().any(|part| !part.arguments.is_empty()) {
         return Err(invalid("expected a plain compound body path"));
     }
@@ -43,6 +56,14 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
     match statement {
         Stmt::Local(local) if local.attrs.is_empty() => {
             let (pat, annotation) = match &local.pat {
+                Pat::Type(typed) if typed.attrs.is_empty() && matches!(&*typed.ty, Type::Tuple(_)) => {
+                    let Type::Tuple(types) = typed.ty.as_ref() else { unreachable!() };
+                    let items = types.elems.iter().map(|item| match item {
+                        Type::Path(ty) if ty.qself.is_none() => name(&ty.path),
+                        _ => Err(invalid("expected a named tuple type")),
+                    }).collect::<Result<Vec<_>>>()?;
+                    (typed.pat.as_ref(), format!(": {}", tuple(&items)))
+                }
                 Pat::Type(typed) if typed.attrs.is_empty() => {
                     let Type::Path(ty) = typed.ty.as_ref() else { return Err(invalid("expected a named compound type")); };
                     if ty.qself.is_some() {
@@ -65,14 +86,13 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
                 }
                 pat => (pat, String::new()),
             };
-            let Pat::Ident(binding) = pat else { return Err(invalid("expected a named compound binding")); };
-            if !binding.attrs.is_empty() || binding.by_ref.is_some() || binding.subpat.is_some() {
-                return Err(invalid("expected a plain compound binding"));
-            }
-            let init = local.init.as_ref().filter(|init| init.diverge.is_none())
-                .ok_or_else(|| invalid("missing compound initializer"))?;
-            let mode = if binding.mutability.is_some() { "mut " } else { "" };
-            Ok(format!("let {mode}{}{annotation} = {};", binding.ident, expr(&init.expr, depth)?))
+            let init = local.init.as_ref().ok_or_else(|| invalid("missing compound initializer"))?;
+            let binding = pattern(pat)?;
+            let diverge = match &init.diverge {
+                None => String::new(),
+                Some((_, otherwise)) => format!(" else {}", expr(otherwise, depth)?),
+            };
+            Ok(format!("let {binding}{annotation} = {}{diverge};", expr(&init.expr, depth)?))
         }
         Stmt::Expr(Expr::While(loop_), None) if loop_.attrs.is_empty() && loop_.label.is_none() =>
             Ok(format!("while {} {}", expr(&loop_.cond, depth)?, block(&loop_.body, depth)?)),
@@ -98,9 +118,8 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
         }
         Stmt::Expr(Expr::Assign(update), Some(_)) if update.attrs.is_empty() =>
             Ok(format!("{} = {};", expr(&update.left, depth)?, expr(&update.right, depth)?)),
-        Stmt::Expr(Expr::Binary(update), Some(_))
-            if update.attrs.is_empty() && matches!(update.op, BinOp::AddAssign(_)) =>
-            Ok(format!("{} += {};", expr(&update.left, depth)?, expr(&update.right, depth)?)),
+        Stmt::Expr(value @ (Expr::Break(_) | Expr::Continue(_) | Expr::Binary(_) | Expr::Unsafe(_)), Some(_)) =>
+            Ok(format!("{};", expr(value, depth)?)),
         Stmt::Expr(Expr::Call(call), Some(_)) => Ok(format!("{};", expr(&Expr::Call(call.clone()), depth)?)),
         Stmt::Expr(value, None) => expr(value, depth),
         _ => Err(invalid("unsupported named compound statement")),
@@ -109,6 +128,30 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
 
 fn expr(expr_: &Expr, depth: usize) -> Result<String> {
     match expr_ {
+        Expr::Unsafe(value) if value.attrs.is_empty() => Ok(format!("unsafe {}", block(&value.block, depth)?)),
+        Expr::Loop(value) if value.attrs.is_empty() => {
+            let label = value.label.as_ref().map(|label| format!("{}: ", label.name)).unwrap_or_default();
+            Ok(format!("{label}loop {}", block(&value.body, depth)?))
+        }
+        Expr::Break(value) if value.attrs.is_empty() => {
+            let label = value.label.as_ref().map(|name| format!(" {name}")).unwrap_or_default();
+            let result = value.expr.as_ref().map(|v| expr(v, depth).map(|v| format!(" {v}"))).transpose()?.unwrap_or_default();
+            Ok(format!("break{label}{result}"))
+        }
+        Expr::Continue(value) if value.attrs.is_empty() =>
+            Ok(value.label.as_ref().map(|name| format!("continue {name}")).unwrap_or_else(|| "continue".into())),
+        Expr::Closure(value) if value.attrs.is_empty() && value.lifetimes.is_none()
+            && value.constness.is_none() && value.movability.is_none() && value.asyncness.is_none()
+            && matches!(value.output, syn::ReturnType::Default) => {
+            let args = value.inputs.iter().map(pattern).collect::<Result<Vec<_>>>()?;
+            let capture = if value.capture.is_some() { "move " } else { "" };
+            Ok(format!("{capture}|{}| {}", args.join(", "), expr(&value.body, depth)?))
+        }
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::Float(value) }) if attrs.is_empty() => Ok(value.to_string()),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::CStr(value) }) if attrs.is_empty() && value.suffix().is_empty() =>
+            Ok(value.token().to_string()),
+        Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Neg(_)) =>
+            Ok(format!("-{}", expr(&value.expr, depth)?)),
         Expr::Path(value) if value.attrs.is_empty() && value.qself.is_none() => name(&value.path),
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(value) }) if attrs.is_empty() => Ok(value.to_string()),
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::Bool(value) }) if attrs.is_empty() => Ok(value.value.to_string()),
@@ -120,7 +163,10 @@ fn expr(expr_: &Expr, depth: usize) -> Result<String> {
             Ok(proc_macro2::Literal::byte_string(&value.value()).to_string()),
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::Str(value) }) if attrs.is_empty() && value.suffix().is_empty() =>
             Ok(proc_macro2::Literal::string(&value.value()).to_string()),
-        Expr::Block(value) if value.attrs.is_empty() && value.label.is_none() => block(&value.block, depth),
+        Expr::Block(value) if value.attrs.is_empty() => {
+            let label = value.label.as_ref().map(|label| format!("{}: ", label.name)).unwrap_or_default();
+            Ok(format!("{label}{}", block(&value.block, depth)?))
+        }
         Expr::If(value) if value.attrs.is_empty() => {
             let condition = expr(&value.cond, depth)?;
             let then = block(&value.then_branch, depth)?;
@@ -172,8 +218,9 @@ fn expr(expr_: &Expr, depth: usize) -> Result<String> {
             Ok(format!("{}({})", expr(&value.func, depth)?, operands.join(", ")))
         }
         Expr::Field(value) if value.attrs.is_empty() => {
-            let syn::Member::Named(member) = &value.member else {
-                return Err(invalid("expected a named compound field"));
+            let member = match &value.member {
+                syn::Member::Named(field) => field.to_string(),
+                syn::Member::Unnamed(index) => index.index.to_string(),
             };
             Ok(format!("{}.{member}", expr(&value.base, depth)?))
         }
@@ -182,8 +229,14 @@ fn expr(expr_: &Expr, depth: usize) -> Result<String> {
                 let syn::Member::Named(member) = &field.member else {
                     return Err(invalid("expected a named record initializer"));
                 };
-                if !field.attrs.is_empty() || field.colon_token.is_none() {
-                    return Err(invalid("expected an explicit record initializer"));
+                if !field.attrs.is_empty() {
+                    return Err(invalid("unexpected record field attributes"));
+                }
+                if field.colon_token.is_none() {
+                    if expr(&field.expr, depth)? != member.to_string() {
+                        return Err(invalid("inconsistent record shorthand"));
+                    }
+                    return Ok(member.to_string());
                 }
                 Ok(format!("{member}: {}", expr(&field.expr, depth)?))
             }).collect::<Result<Vec<_>>>()?;
@@ -225,6 +278,16 @@ fn expr(expr_: &Expr, depth: usize) -> Result<String> {
                 BinOp::Add(_) => "+",
                 BinOp::Sub(_) => "-",
                 BinOp::Mul(_) => "*",
+                BinOp::AddAssign(_) => "+=",
+                BinOp::SubAssign(_) => "-=",
+                BinOp::DivAssign(_) => "/=",
+                BinOp::Rem(_) => "%",
+                BinOp::BitAnd(_) => "&",
+                BinOp::BitOr(_) => "|",
+                BinOp::BitXor(_) => "^",
+                BinOp::Shl(_) => "<<",
+                BinOp::Shr(_) => ">>",
+                BinOp::BitOrAssign(_) => "|=",
                 BinOp::Div(_) => "/",
                 BinOp::And(_) => "&&",
                 BinOp::Or(_) => "||",
@@ -244,11 +307,32 @@ fn expr(expr_: &Expr, depth: usize) -> Result<String> {
 
 fn pattern(value: &Pat) -> Result<String> {
     match value {
-        Pat::Ident(binding) if binding.attrs.is_empty() && binding.by_ref.is_none()
-            && binding.mutability.is_none() && binding.subpat.is_none() => Ok(binding.ident.to_string()),
+        Pat::Ident(binding) if binding.attrs.is_empty() && binding.by_ref.is_none() => {
+            let mode = if binding.mutability.is_some() { "mut " } else { "" };
+            let sub = binding.subpat.as_ref().map(|(_, pat)| pattern(pat).map(|p| format!(" @ {p}")))
+                .transpose()?.unwrap_or_default();
+            Ok(format!("{mode}{}{sub}", binding.ident))
+        }
+        Pat::Paren(value) if value.attrs.is_empty() => Ok(format!("({})", pattern(&value.pat)?)),
+        Pat::Slice(slice) if slice.attrs.is_empty() => {
+            let items = slice.elems.iter().map(pattern).collect::<Result<Vec<_>>>()?;
+            Ok(format!("[{}]", items.join(", ")))
+        }
+        Pat::Rest(rest) if rest.attrs.is_empty() => Ok("..".into()),
+        Pat::Reference(reference) if reference.attrs.is_empty() && reference.mutability.is_none() =>
+            Ok(format!("&{}", pattern(&reference.pat)?)),
+        Pat::Path(path) if path.attrs.is_empty() && path.qself.is_none() => name(&path.path),
+        Pat::Range(range) if range.attrs.is_empty() && matches!(range.limits, syn::RangeLimits::Closed(_)) => {
+            let (Some(start), Some(end)) = (&range.start, &range.end) else {
+                return Err(invalid("expected closed pattern bounds"));
+            };
+            Ok(format!("{}..={}", expr(start, 0)?, expr(end, 0)?))
+        }
         Pat::Wild(wildcard) if wildcard.attrs.is_empty() => Ok("_".into()),
         Pat::Lit(value) if value.attrs.is_empty() => match &value.lit {
             Lit::Int(value) => Ok(value.to_string()),
+            Lit::ByteStr(value) if value.suffix().is_empty() =>
+                Ok(proc_macro2::Literal::byte_string(&value.value()).to_string()),
             Lit::Bool(value) => Ok(value.value.to_string()),
             Lit::Byte(value) if value.suffix().is_empty() =>
                 Ok(proc_macro2::Literal::byte_character(value.value()).to_string()),

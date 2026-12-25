@@ -764,6 +764,9 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_collection::KIND {
                     return Err(invalid("functions: archived framing collection is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::framing_identity_archive::KIND {
+                    return Err(invalid("functions: archived identity builder is available only for comparison"));
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_structure_shape_archive::KIND {
                     return Err(invalid("functions: archived structure shape builder is available only for comparison"));
                 }

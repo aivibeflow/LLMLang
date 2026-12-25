@@ -46,6 +46,7 @@ pub mod framing_spans;
 pub mod framing_digest_match_archive;
 pub mod framing_hex_key_archive;
 pub mod framing_structure_shape_archive;
+pub mod framing_identity_archive;
 pub mod framing_stdout;
 pub mod framing_read_file;
 pub mod frame_validator;
@@ -251,6 +252,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         framing_digest_match_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_hex_key_archive::KIND {
         framing_hex_key_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == framing_identity_archive::KIND {
+        framing_identity_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_structure_shape_archive::KIND {
         framing_structure_shape_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_stdout::KIND {

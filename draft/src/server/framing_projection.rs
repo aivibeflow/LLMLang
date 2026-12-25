@@ -377,3 +377,41 @@ fn changed_bounds_alphabet_case_or_call_edges_are_rejected() -> Result<()> {
     assert!(check_edges(&package, &output.calls).is_err());
     Ok(())
 }
+
+/// Replay the unresolved historical callers without changing the archived
+/// package or claiming a semantic body projection for a resolved edge set.
+#[test]
+fn named_framing_gap_references_match_stored_obligations() -> Result<()> {
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let bootstrap = lower_entry(OWNER, &package)?;
+    for (id, count) in [
+        ("22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d", 7),
+        ("4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc", 32),
+        ("ac8883388387438586d43ffdf1d6ab50231e77fefd8ca85e1fad7252c553d65c", 4),
+        ("b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9", 0),
+        ("b287925062b745c4d4f740d8f0e40c9a8d2299cfa66fd24a1ceb0371e59851d8", 8),
+        ("b8c5dde532656b215296d3a723dc23e79da411f3a7c0120250274e8c43185498", 6),
+        ("dcba8f545356617dc53d8d631976fdd9ccb253e58e0bc81ba1e3c11504fd0e34", 9),
+        ("fec6b6e4fc4d076f9e72daa5041ebb57e326df4a528ab3c55953ac160fcf7aef", 7),
+    ] {
+        let row = &package.tables["functions"][id];
+        let signature = package.function_signature(row).map_err(validation)?;
+        let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+        assert_eq!(row["provided_contract_hash"], CONTRACT);
+        assert_eq!(changes::function_identity(&signature.typed, &row["canonical_body"], CONTRACT, scope)?, id);
+        let source = row["canonical_body"].as_str().unwrap();
+        let mut candidate = row.clone();
+        candidate["canonical_body"] = super::named_catalog::round_trip(id, source).into();
+        let resolve = |row| native::resolved_calls(OWNER, &bootstrap.linked, row, &bootstrap.bindings);
+        let expected = resolve(row)?;
+        assert_eq!(resolve(&candidate)?, expected, "{id}");
+        assert_eq!(expected.len(), count, "{id}");
+        let stored = package.tables["verification_obligations"].iter()
+            .filter(|(_, edge)| edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == id)
+            .map(|(key, edge)| (key.clone(), edge.clone()))
+            .collect();
+        let calls = BTreeMap::from([(id.to_owned(), expected)]);
+        assert_eq!(obligations::rows(&bootstrap.linked, &calls)?, stored, "{id}");
+    }
+    Ok(())
+}

@@ -247,6 +247,55 @@ Git at O0/O3. This covers returned plain records with unsigned arithmetic fields
 and one local ownership transfer. Nested, resource-bearing and general record
 constructors remain open.
 
+#### Named catalog replay (018, 150)
+
+Run these checks from the repository root. The catalog test authenticates
+the original inventory and prints separate counts for the named replay.
+
+```sh
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- \
+    --nocapture every_shipped_row named_framing_gap archived_identity_named five_archived_float named_body_text
+python3 -B draft/build/server/tests/framing_identity_reference.py
+python3 -B tools/check_unified_coverage.py
+```
+
+The [catalog test](draft/src/server/float_oracle.rs) visits all 694 rows.
+The [compound printer](draft/src/library/named_function_text/compound.rs)
+renders 326 original syntax trees. The [syscall reader](draft/src/server/syscall_projection.rs)
+handles the other 358 executable bodies, including five that use `type`
+as a parameter. The [syntax check](draft/src/server/named_catalog.rs)
+preserves identifiers, expression grouping, literal values and reference
+order through a second parse and print. The syscall check compares the
+typed adapter, BodyHash and ImplHash after replay. The ten declarations
+still require their own ABI evidence.
+
+Of the 671 historical pairs, 528 reproduce the matched BodyHash from
+printed text. These comprise the 358 syscall adapters, 124 rows checked
+by the general classifier and 46 with a matching callable projection.
+The remaining 143 pairs retain their historical comparison and pass the
+named syntax check only in this audit. The classifier reproduces the eight
+missing projections and five historical refusals separately.
+
+The [framing reference check](draft/src/server/framing_projection.rs)
+re-resolves the eight historical gaps from named text and compares all
+73 call obligations with the package records. The [identity builder](draft/src/server/framing_structure_shape_archive_comparison.rs)
+also compares the emitted native function, original source and reprinted
+body under the original three vector references and raw digest pin.
+The [independent encoding](draft/build/server/tests/framing_identity_reference.py)
+pairs implementation `ac8883388387438586d43ffdf1d6ab50231e77fefd8ca85e1fad7252c553d65c`
+with BodyHash `16fba1fe7a9431349118c54c5786eb3bf66cd260363d0f64db1165a118d5ca74`.
+The comparison representation must fail storage and both graph readers.
+The [server and stage0 replay](draft/build/server/tests/unified_framing_vector_e2e.py)
+still refuses raw digest `b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9`
+as an unsupported named byte sequence body. The caller comparison makes
+no claim about digest correctness.
+
+Keep the historical inventory at 671 matched pairs. The additional
+comparison above is separate evidence. The other seven framing bodies,
+the [five historical float refusals](draft/src/server/libm_archive_refusals.rs)
+and the remaining named storage paths stay open. A syntax match alone
+does not establish typed equivalence, proof, publication or native replay.
+
 ### Implementation batches
 
 Complete batch 1 through authoring, verification, publication, cold restore

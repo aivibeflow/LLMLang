@@ -427,6 +427,13 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
         })?;
         let projected = candidate(&provider, &typed, field(row, "canonical_body")?)
             .map_err(|error| validation(format!("{} ({id}): {error}", witness.syscall)))?;
+        let named: SyscallTail = syn::parse_str(field(row, "canonical_body")?).map_err(validation)?;
+        let rendered = named.render_named();
+        let replay: SyscallTail = syn::parse_str(&rendered).map_err(validation)?;
+        assert_eq!(replay.render_named(), rendered, "{id}");
+        let restored = candidate(&provider, &typed, &rendered)?;
+        assert_eq!(restored, projected, "{id}");
+        let (_, replay_function) = compare_identity(row, &expected, &restored)?;
         if matches!(witness.syscall.as_str(), "read" | "write") {
             assert_eq!(witness.outcome["kind"], "byte_count");
             assert_eq!(witness.outcome["buffer_parameter"], typed["parameters"][1]["name"]);
@@ -519,6 +526,8 @@ fn evaluate_inner(package: &Package, controls: bool) -> Result<Evidence> {
             .map_err(|error| validation(format!("{} ({id}): {error}", witness.syscall)))?;
         let (old_hash, function) = compare_identity(row, &expected, &projected)
             .map_err(|error| validation(format!("{} ({id}): {error}", witness.syscall)))?;
+        assert_eq!(replay_function.body_hash, function.body_hash, "{id}");
+        assert_eq!(replay_function.impl_hash, function.impl_hash, "{id}");
         hashes.insert(id.clone(), (old_hash, function.body_hash.clone()));
         identities.insert(
             id.clone(),
