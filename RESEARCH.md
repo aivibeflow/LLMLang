@@ -4173,6 +4173,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Projected provider replacement, iterator progress, and the recursion boundary](research/formal-verification/RT-33/RT-33-VCG-MODULAR-WAVE.md)
   - [RT-33 — Countdown termination support and missing obligation history](research/formal-verification/RT-33/RT-33-VCG-TERMINATION-ADMISSION.md)
   - [RT-33 — ordinary two-member recursion admission and its acyclic control](research/formal-verification/RT-33/VCG-MUTUAL-ADMISSION-01/REPORT.md)
+  - [RT-33 • Same-verdict changes to projected calls](research/formal-verification/RT-33/VCG-MODULAR-REBIND-01/REPORT.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4360,6 +4361,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Verified provider rebinding on a move-only receiver](research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md)
   - [RT-04 ordinary owned handoff contract matrix](research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md)
   - [RT-04: static managed publication and typed provider compatibility](research/language-design/RT-04/MANAGED-COMPATIBILITY-BOUNDARY-01/REPORT.md)
+  - [RT-04 · Calling an exact provider inside an owned handoff](research/language-design/RT-04/OWNED-PINNED-CALL-01/REPORT.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
