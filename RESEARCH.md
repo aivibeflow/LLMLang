@@ -4592,6 +4592,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 explicit exit for the two ordinary dev controls](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md)
   - [Paired dev readiness preflight — blocked before inference](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/PREFLIGHT.md)
   - [Development-only byte comparison](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/DEV-PROMPT-DIFF.md)
+  - [AGENT-MARKER-PAIR-01 • prospective public release split](research/language-design/RT-01/AGENT-MARKER-PAIR-01/PROTOCOL.md)
+  - [RT-01 paired public marker edits through MCP and sed](research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md)
 - **contract-author-and-auditor-trials** (partial) — Evaluate contract authors and auditors separately against frozen implementations.
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)
