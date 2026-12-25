@@ -78,3 +78,14 @@ receipts and preregister amendments before repeating. Independently
 recompute counts, verify absolute rosters and mutate omission, duplicate,
 wire, subject, frame, artifact and verdict. No timing generalization or
 proof of compiler, ELF, ABI, OS, arbitrary solver or production policy.
+
+## Path correction before native measurement
+
+The first attempt at 1ce30eb69d3f567e0c4ec382c8961d484e00dcd3
+completed the compiled Lean batch and stopped before opening MCP.
+The historical propagation filename was replaced by
+`LLMLANG-LRAT-ORDERED-01/propagate.body.json`. Use its canonicalBody
+with the historical helper's strip operation. SHA-256
+`6155d8e617d7670ce5beabaf61dc350a7e860d4fea5ed93d1341c0754ed4e708`
+matches the native trace receipt exactly. Preserve the partial receipt
+and repeat the entire collection, unchanged fixtures and limits.

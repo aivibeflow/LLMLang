@@ -117,7 +117,8 @@ def collect(a, r, work):
     assert not process.returncode and len(r["responses"]) == len(wires), r["stderr"]
     native = runpy.run_path(str(D / "LLMLANG-LRAT-NATIVE-TRACE-01/check.py"))
     elf = runpy.run_path(str(D / "LLMLANG-LRAT-MASK-01/check.py"))["elf_identity"]
-    propagate = (D / "LLMLANG-LRAT-ORDERED-01/propagate.llmlang").read_text()
+    propagate = json.loads((D / "LLMLANG-LRAT-ORDERED-01/propagate.body.json").read_text())["canonicalBody"]
+    assert sha256(propagate.strip().encode()).hexdigest() == "6155d8e617d7670ce5beabaf61dc350a7e860d4fea5ed93d1341c0754ed4e708"
     try:
         with m.server(a.server, work / "daemon", timeout=90) as client:
             live = Observe(client, r)
