@@ -5456,8 +5456,10 @@ pub(super) fn lower(
                     }
                 }
                 let name: syn::Ident = syn::parse_str(name).map_err(validation)?;
-                let mutable = parameter["type"].as_str()
-                    .is_some_and(mutable_callable_type)
+                let owned_update = row["canonical_body"]["body"]["kind"]
+                    == llmlang_spg::named_function_text::record_mutation::KIND
+                    && parameter["type"]["struct_impl_hash"].is_string();
+                let mutable = (owned_update || parameter["type"].as_str().is_some_and(mutable_callable_type))
                     .then(|| quote!(mut));
                 Ok(quote!(#mutable #name: #kind))
             })

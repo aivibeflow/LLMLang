@@ -69,6 +69,35 @@ fragment where both models apply. Require the result proof and the state
 proof independently. Other state expressions and deferred boundaries
 remain outside this implementation.
 
+### Flat record mutation with static contracts (005, 008, 009, 011, 012, 014, 018)
+
+The version 1 `record_mutation` body retains ordered parameter types,
+including each declaration pin and passing mode, a sequence of scalar
+bindings and writes, and the result type and return operand. Number
+parameters before immutable locals. A field read or write identifies a
+parameter slot and one named field. Reconstruct the body from canonical
+named text on replay. Require the exact Linux x86-64 SysV layout for
+each parameter before using its fields. Reject aggregate aliases, method
+calls, borrowed results, shadowing and writes through shared parameters.
+An owned input must transfer directly to the same result type. There is
+at most one such input. A body with only borrows and scalar parameters
+can return a scalar or complete with Unit.
+
+This profile has no calls, suspension, shared publication or early exit.
+Apply [ADR-026](026-structure-contracts-and-invariant-verification.md)
+to each input's entry state. A slot has its own logical fields even when
+two parameters refer to the same declaration. Save scalar locals at the
+point of the read. For each write check that argument's write invariants
+and transitions against its immediately preceding and following states.
+At operation exit check each written argument against its original and
+final states. An unchanged shared input supplies entry facts. Record the
+slot, declaration, type, layout, contract and rule in the proof evidence.
+The existing unsigned `record_result` proof can separately check a moved
+result when each field's final write copies a scalar parameter directly.
+The implementation rejects records requiring resource cleanup, parents,
+nested aggregates or runtime checks. It does not model calls through
+projected loans or concurrent observations.
+
 ### AST nesting budget (014, 018)
 
 Ordinary logical record values retain the 24-edge implementation limit.

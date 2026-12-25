@@ -205,7 +205,8 @@ pub(super) fn job(
     {
         return Ok(None);
     }
-    let named = function["named_text"]["record_constructor_type_hash"].is_string();
+    let mutation = function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND;
+    let named = mutation || function["named_text"]["record_constructor_type_hash"].is_string();
     let declaration = native_record::declaration(package, record)?;
     if !declaration.parents.is_empty()
         || declaration.variants.is_some()
@@ -220,30 +221,42 @@ pub(super) fn job(
     if named {
         super::structural_result::checked_row(package, function)?;
     }
-    let source = if named { &function["named_text"]["text"] } else { &function["canonical_body"] };
-    let Some(block) = source.as_str()
-        .and_then(|text| syn::parse_str::<Block>(text).ok())
-    else {
-        return Ok(None);
-    };
-    let literal = if named {
-        llmlang_spg::named_function_text::record_constructor_literal(&block)
-    } else if let [Stmt::Expr(Expr::Struct(literal), None)] = block.stmts.as_slice() {
-        Some(literal)
+    let members = if mutation {
+        let body = serde_json::from_value(function["canonical_body"]["body"].clone())?;
+        super::record_mutation::result_fields(&body, &typed, package)?
     } else {
-        None
+        let source = if named { &function["named_text"]["text"] } else { &function["canonical_body"] };
+        let Some(block) = source.as_str()
+            .and_then(|text| syn::parse_str::<Block>(text).ok())
+        else {
+            return Ok(None);
+        };
+        let literal = if named {
+            llmlang_spg::named_function_text::record_constructor_literal(&block)
+        } else if let [Stmt::Expr(Expr::Struct(literal), None)] = block.stmts.as_slice() {
+            Some(literal)
+        } else {
+            None
+        };
+        let Some(literal) = literal else {
+            return Ok(None);
+        };
+        if literal.qself.is_some()
+            || literal.rest.is_some()
+            || !literal.attrs.is_empty()
+            || native_record::exact_path(&literal.path).as_deref() != Some(record)
+            || literal.fields.len() != declaration.fields.len()
+        {
+            return Ok(None);
+        }
+        let mut members = Vec::new();
+        for member in &literal.fields {
+            let Member::Named(name) = &member.member else { return Ok(None) };
+            if !member.attrs.is_empty() { return Ok(None); }
+            members.push((name.to_string(), member.expr.clone()));
+        }
+        members
     };
-    let Some(literal) = literal else {
-        return Ok(None);
-    };
-    if literal.qself.is_some()
-        || literal.rest.is_some()
-        || !literal.attrs.is_empty()
-        || native_record::exact_path(&literal.path).as_deref() != Some(record)
-        || literal.fields.len() != declaration.fields.len()
-    {
-        return Ok(None);
-    }
     if claim.len() != declaration.fields.len() {
         return Err(validation("record_result must specify every field"));
     }
@@ -255,6 +268,9 @@ pub(super) fn job(
         .iter()
         .enumerate()
     {
+        if mutation && llmlang_spg::structure::receiver_type(&parameter["type"]).is_some() {
+            continue;
+        }
         let Some(bits) = parameter["type"].as_str().and_then(width) else {
             return Ok(None);
         };
@@ -271,14 +287,7 @@ pub(super) fn job(
     let mut proof = Vec::new();
     let mut results = BTreeMap::new();
     let mut expected = BTreeMap::new();
-    for (index, member) in literal.fields.iter().enumerate() {
-        let Member::Named(name) = &member.member else {
-            return Ok(None);
-        };
-        if !member.attrs.is_empty() {
-            return Ok(None);
-        }
-        let name = name.to_string();
+    for (index, (name, expr)) in members.into_iter().enumerate() {
         let Some(field) = declaration.fields.iter().find(|field| field.name == name) else {
             return Ok(None);
         };
@@ -293,7 +302,7 @@ pub(super) fn job(
             bits,
             safe_arithmetic: Some(&mut proof),
         })
-        .term(&member.expr) else {
+        .term(&expr) else {
             return Ok(None);
         };
         let expected_expr = claim.get(&name).ok_or_else(|| {

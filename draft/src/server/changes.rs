@@ -1774,6 +1774,10 @@ pub(super) fn put_unified_function(
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if llmlang_spg::named_function_text::record_mutation::candidate(&parsed.typed, source) {
+        let (text, ast, _, _) = super::record_mutation::project(package, parsed, provided, source, (arch, os))?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     if parsed.typed["result"] == "Unit" {
         let (text, body) = llmlang_spg::named_function_text::NamedFunctionText::from_unit_simd_store(
             &package.manifest.language_version, parsed, source,

@@ -940,11 +940,20 @@ fn evaluate_mutation(
     solver: &mut Solver,
     deadline: Instant,
 ) -> Result<Vec<Value>> {
-    let record = text(&job["struct_impl_hash"])?;
-    let declaration = &structures[record]["canonical_declaration"];
     let mutation = &job["mutation"];
+    let fields = match mutation.get("record_fields") {
+        Some(fields) => fields,
+        None => &structures[text(&job["struct_impl_hash"])?]["canonical_declaration"]["fields"],
+    };
+    let lookup = |values: &BTreeMap<String, String>, rule: &Value, operand: &Value| {
+        let field = first_field(operand)?;
+        match rule["parameter_index"].as_u64() {
+            Some(i) => value_at(values, &format!("p{i}_{field}")),
+            None => value_at(values, field),
+        }
+    };
     let mut script = String::new();
-    let before = list(&declaration["fields"])?
+    let before = list(fields)?
         .iter()
         .enumerate()
         .map(|(index, field)| {
@@ -962,7 +971,7 @@ fn evaluate_mutation(
     let rules = list(&job["rules"])?;
     for rule in rules.iter().filter(|rule| rule["kind"] == "invariant") {
         let invariant = term(&rule["predicate"], &mut |operand| {
-            value_at(&before, first_field(operand)?)
+            lookup(&before, rule, operand)
         })?;
         writeln!(script, "(assert {invariant})").unwrap();
     }
@@ -988,6 +997,17 @@ fn evaluate_mutation(
             }
         }) {
             let mut result = base_result(job, rule, "structure_mutation");
+            if let Some(i) = rule["parameter_index"].as_u64() {
+                // Shared inputs contribute entry facts. Only writes to this
+                // argument trigger its write and operation-exit obligations.
+                let prefix = format!("p{i}_");
+                if !writes.iter().any(|w| w[0].as_str().is_some_and(|f| f.starts_with(&prefix))) {
+                    continue;
+                }
+                for key in ["parameter_index", "struct_impl_hash", "type_hash", "layout_hash", "contract_hash"] {
+                    result[key] = rule[key].clone();
+                }
+            }
             result["rule_kind"] = rule["kind"].clone();
             result["write"] = if let [write] = writes {
                 write.clone()
@@ -1026,7 +1046,7 @@ fn evaluate_mutation(
                         } else {
                             new
                         };
-                        value_at(values, first_field(operand)?)
+                        lookup(values, rule, operand)
                     })?;
                     prove(
                         solver,

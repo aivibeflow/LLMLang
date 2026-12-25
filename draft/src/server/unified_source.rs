@@ -640,6 +640,9 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
+        return Ok(false);
+    }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
         return Ok(false);
     }

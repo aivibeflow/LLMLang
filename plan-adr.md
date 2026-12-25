@@ -1602,6 +1602,50 @@ python3 -B build/server/tests/unified_invariant_constructor.py build/server/targ
 python3 -B build/server/tests/unified_decimal_suffix_e2e.py build/server/target/debug/llmlang-server
 ```
 
+## Unified record mutation (005, 008, 009, 011, 012, 014, 018)
+
+The [mutation projection](draft/src/library/named_function_text/record_mutation.rs)
+and [admission checks](draft/src/server/record_mutation.rs) extend the
+[constructor profile](#unified-invariant-constructors-005-008-009-011-012-014-018).
+The [implementation notes](draft/adr/implementation-073-075-ast.md#flat-record-mutation-with-static-contracts-005-008-009-011-012-014-018)
+describe the supported fields, borrows, moves and check boundaries.
+
+The [HTTP MCP exercise](draft/build/server/tests/unified_record_mutation.py)
+checks replacement, swap, final ownership transfer, Unit completion,
+static transitions and unsigned result claims. It rebinds an already
+verified provider to an invalid update and checks that verification and
+commit refuse the new implementation. It also rejects stale binding and
+parent pins, missing layouts and types, implicit parent conversion,
+aliases, shared writes and borrowed returns. A write violation followed
+by repair fails at the offending step. Separate counterexamples break
+the exit invariant, old-state transition and result mapping.
+
+The solver proves the supported source obligations under valid input
+states and the signature's access permissions. Separate native tests
+observe signed extremes after cold file and SQLite import, and an owned
+unsigned update at O0 and O3. Native compile failures check a conflicting
+borrow and use after transfer. They establish behavior at the Rust call
+boundary only. The earlier 100 focused checks, two new codec tests and
+the constructor, mutation and shipped decimal scripts exercise this
+conformance slice. The historical decimal BodyHash above is unchanged.
+
+Run the commands above plus the following from `draft/`.
+
+```sh
+python3 -B build/server/tests/unified_record_mutation.py build/server/target/debug/llmlang-server
+```
+
+All seven rows remain partial. General selected parent composition,
+implicit cleanup, caller-side loan analysis, runtime invariants,
+concurrent effects and cross-target lowering remain outside this slice.
+The production gate and combined matrix remain separate.
+
+A separate selection probe found that a legacy `bind_structure` accepted
+in a unified change set did not supply a current selection to the next
+change set. Unified publication stamps exact structure types. The tests
+above rely on explicit declaration and layout pins and do not claim
+general structure binding persistence.
+
 ## Bootstrap byte vector comparison (018)
 
 The private helper `987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c`

@@ -308,7 +308,7 @@ pub(super) fn project_constructor(
     ))
 }
 
-fn record_layout(
+pub(super) fn record_layout(
     package: &Package,
     pin: &str,
     operation: &str,
@@ -433,6 +433,9 @@ pub(super) struct CheckedRow {
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
+    if row["canonical_body"]["body"]["kind"] == named_function_text::record_mutation::KIND {
+        return Ok(Some(super::record_mutation::checked(package, row)?.0));
+    }
     if row["named_text"]["record_constructor_type_hash"].is_string() {
         let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
         let provided = row["provided_contract_hash"].as_str()

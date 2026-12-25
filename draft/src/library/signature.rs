@@ -397,7 +397,7 @@ pub fn parse_authored_function_signature_with_constants(
     Ok(FunctionSignature { typed })
 }
 
-fn decode_signature(text: &str) -> Result<Value> {
+pub(crate) fn decode_signature(text: &str) -> Result<Value> {
     let (text, safety) = if let Some(rest) = text.strip_prefix("safe ") {
         (rest, Some("safe"))
     } else if let Some(rest) = text.strip_prefix("unsafe ") {

@@ -38,7 +38,9 @@ pub(super) fn check(
 }
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<[syn::Ident; 2]>> {
-    if !unified_source::is_unified_row(package, row) {
+    if !unified_source::is_unified_row(package, row)
+        || row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND
+    {
         return Ok(None);
     }
     let typed = package.function_signature(row).map_err(validation)?.typed;

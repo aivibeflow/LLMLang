@@ -275,6 +275,7 @@ mod write_all;
 mod stdio_entry;
 mod record_result;
 mod structural_result;
+mod record_mutation;
 mod decimal_write;
 mod decimal_text;
 mod record_source;
@@ -3134,6 +3135,14 @@ impl Server {
                     }
                     if !checks.is_empty() {
                         state_checks.insert(hash);
+                        let row = &package.tables["functions"][hash];
+                        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
+                            let (_, mut job) = record_mutation::checked(package, row)?;
+                            job["implementation_hash"] = json!(hash);
+                            state_mutation_jobs.push(job);
+                            modeled.push((hash, checks));
+                            continue;
+                        }
                         if let Some(jobs) = state_verification::composed_construction(
                             package, hash, &checks, &rules_by_contract,
                         )? {
