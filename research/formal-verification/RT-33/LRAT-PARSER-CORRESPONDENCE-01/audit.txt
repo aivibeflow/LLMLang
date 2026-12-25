@@ -1,0 +1,7 @@
+wire Counter({'trace refusal': 1536, 'accepted': 90, 'decode refusal': 61})
+prior differences [('wrong-tag', True, False), ('proof-tail-3', True, False)]
+native per profile Counter({0: 1532, 1: 86})
+context Counter({'mutation refusal': 1184, 'original refusal': 152, 'model': 32, 'proof': 8})
+axioms Counter({'[propext, Classical.choice, Quot.sound]': 17, '[propext]': 8})
+partial Lean batch reproduced
+rejected omit duplicate query proof revision premise model word verdict native elf snapshot strict axiom
