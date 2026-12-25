@@ -35,10 +35,10 @@ pub(crate) fn covers(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == launch::KIND
 }
 
-pub(super) fn open_catalog(package: &Package) -> Result<bool> {
+pub(super) fn selected_catalog(package: &Package) -> Result<frame::Catalog> {
     use llmlang_spg::unified_imports::{from_rows, selected_package_version};
     let imports = from_rows(&package.tables["imports"], false).map_err(validation)?;
-    Ok(selected_package_version(&imports, "stdlib").map_err(validation)? == frame::OPEN_STDLIB)
+    frame::Catalog::for_version(selected_package_version(&imports, "stdlib").map_err(validation)?).map_err(validation)
 }
 
 pub(crate) fn author(
@@ -63,7 +63,7 @@ pub(crate) fn author(
         &body.to_token_stream().to_string(),
         signature,
         [stdin?, read?, stdout?, write?],
-        open_catalog(package)?,
+        selected_catalog(package)?,
     )
     .map_err(validation)
 }
@@ -74,7 +74,8 @@ pub(crate) fn reference_ir(row: &Value) -> Result<Value> {
         .iter()
         .map(|call| json!({"package_call": call}))
         .collect::<Vec<_>>();
-    refs.extend(launch::direct_calls(launch::uses_open_catalog(&row["canonical_body"])).map(|call| json!({
+    let selection = launch::catalog(&row["canonical_body"]).map_err(validation)?;
+    refs.extend(launch::direct_calls(selection).map(|call| json!({
         "callee_impl_hash": call.impl_hash, "required_contract_hash": call.required_contract_hash,
     })));
     Ok(json!(refs))
@@ -117,8 +118,9 @@ pub(crate) fn selected_calls(
         return Err(validation("bootstrap projection requires checked allocation push"));
     }
     let io = launch::requirements(&row["canonical_body"]).map_err(validation)?;
-    let mut calls = ordinary_output::selected_io(package, id, &io, bindings, target, launch::uses_open_catalog(&row["canonical_body"]))?.to_vec();
-    for (index, (name, pin)) in launch::sites(launch::uses_open_catalog(&row["canonical_body"])).into_iter().enumerate() {
+    let selection = launch::catalog(&row["canonical_body"]).map_err(validation)?;
+    let mut calls = ordinary_output::selected_io(package, id, &io, bindings, target, selection)?.to_vec();
+    for (index, (name, pin)) in launch::sites(selection).into_iter().enumerate() {
         let selected = catalog
             .get(name)
             .ok_or_else(|| validation(format!("missing exact launcher binding {name}")))?;
@@ -651,7 +653,7 @@ pub(crate) fn check_program(
             ));
         }
         let row = &program.tables["functions"][id];
-        if launch::uses_open_catalog(&row["canonical_body"]) != open_catalog(&program.package())? {
+        if launch::catalog(&row["canonical_body"]).map_err(validation)? != selected_catalog(&program.package())? {
             return Err(validation("launcher projectors do not match the selected stdlib"));
         }
         let function = NamedFunctionText::reopen_ordinary_run_frame(id, row).map_err(validation)?;

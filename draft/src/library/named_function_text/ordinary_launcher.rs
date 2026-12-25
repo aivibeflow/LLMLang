@@ -1,13 +1,13 @@
 use super::{NamedFunctionText, ScalarReference, TEXT_VERSION};
 use crate::{
-    canonical_ast::{ordinary_launcher as launcher, PackageCall, BOOTSTRAP_LENGTH_CONTRACT},
+    canonical_ast::{ordinary_launcher as launcher, ordinary_run_frame::Catalog, PackageCall, BOOTSTRAP_LENGTH_CONTRACT},
     invalid, FunctionSignature, Result,
 };
 use serde_json::Value;
 
 /// The old launcher used implicit, fixed local subjects. Record the new
 /// subjects in command order with the existing typed direct-call wire form.
-fn projectors() -> Result<Vec<ScalarReference>> {
+fn projectors(catalog: Catalog) -> Result<Vec<ScalarReference>> {
     use crate::canonical_ast::{parse_body_type_annotation as ty, RecordCallSignature};
     let bytes = ty("ByteSlice")?;
     let vector = ty("Vector<U8>")?;
@@ -16,7 +16,7 @@ fn projectors() -> Result<Vec<ScalarReference>> {
     let guard = vec![bytes; 5];
     let mut row = guard.clone();
     row.insert(4, ty("U8")?);
-    Ok(launcher::direct_calls(true)
+    Ok(launcher::direct_calls(catalog)
         .into_iter()
         .skip(2)
         .take(3)
@@ -36,9 +36,9 @@ impl NamedFunctionText {
         source: &str,
         signature: &FunctionSignature,
         io: [PackageCall; 4],
-        open: bool,
+        catalog: Catalog,
     ) -> Result<(Self, Value)> {
-        let (text, body) = launcher::project(source, &io, open)?;
+        let (text, body) = launcher::project(source, &io, catalog)?;
         let named = Self {
             version: TEXT_VERSION,
             text,
@@ -47,7 +47,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: io.to_vec(),
             scalar_signature: Some(launcher::SIGNATURE.into()),
-            scalar_references: if open { projectors()? } else { Vec::new() },
+            scalar_references: if catalog != Catalog::Original { projectors(catalog)? } else { Vec::new() },
             record_field_type: None,
             record_constructor_type_hash: None,
         };
@@ -71,14 +71,22 @@ impl NamedFunctionText {
             || self.primitive_reference.is_some()
             || self.adapter_reference.is_some()
             || self.vector_clone_trap.is_some()
-            || (!self.scalar_references.is_empty() && self.scalar_references != projectors()?)
             || self.record_field_type.is_some()
             || self.record_constructor_type_hash.is_some()
             || contract != BOOTSTRAP_LENGTH_CONTRACT
         {
             return Err(invalid("invalid named ordinary launcher metadata"));
         }
-        let (named, body) = launcher::project(&self.text, io, !self.scalar_references.is_empty())?;
+        let catalog = if self.scalar_references.is_empty() {
+            Catalog::Original
+        } else if self.scalar_references == projectors(Catalog::FileOpen)? {
+            Catalog::FileOpen
+        } else if self.scalar_references == projectors(Catalog::Numeric)? {
+            Catalog::Numeric
+        } else {
+            return Err(invalid("unknown ordinary launcher projectors"));
+        };
+        let (named, body) = launcher::project(&self.text, io, catalog)?;
         if named != self.text {
             return Err(invalid("noncanonical ordinary launcher source"));
         }

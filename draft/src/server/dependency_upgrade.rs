@@ -783,12 +783,12 @@ impl Gate<'_> {
                             let expected = frame::IO.iter().position(|name| *name == call.qualified_interface)
                                 .map(|index| frame::IO_IMPLEMENTATIONS[index]);
                             let selection = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
-                            let open = if super::startup_frame::ordinary_output::covers(row) {
-                                frame::Frame::from_body(&row["canonical_body"]).map_err(validation)?.open
+                            let catalog = if super::startup_frame::ordinary_output::covers(row) {
+                                frame::Frame::from_body(&row["canonical_body"]).map_err(validation)?.catalog
                             } else {
-                                llmlang_spg::canonical_ast::ordinary_launcher::uses_open_catalog(&row["canonical_body"])
+                                llmlang_spg::canonical_ast::ordinary_launcher::catalog(&row["canonical_body"]).map_err(validation)?
                             };
-                            let (selected_version, selected_inputs) = frame::provider(open);
+                            let (selected_version, selected_inputs) = catalog.provider();
                             if Some(implementation) != expected || version != selected_version
                                 || selection != selected_inputs || target != native::LINUX_X86_64
                                 || binding.pin.interface_hash != call.required_interface_hash

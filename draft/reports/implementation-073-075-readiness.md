@@ -512,3 +512,149 @@ python3 -B tools/bootstrap/check_linux_arithmetic.py "$server" "$run/base/catalo
 LLMLANG_NUMERIC_CATALOG="$numeric/run/catalog" cargo test --locked --manifest-path "$manifest" \
   --features unified-conformance --lib numeric_provider_examples -- --ignored --nocapture
 ```
+
+### Linux adoption after the numeric provider publication
+
+The shared predecessor `81c4b515f2ae9f721c5a551f331aa8c1010a30c7`
+passed [Required CI 51805154482](https://github.com/aivibeflow/LLMLang/actions/runs/51805154482)
+with 20 successful jobs and two skips. This evidence applies to the predecessor only.
+
+#### Portable stdlib candidate
+
+The ordinary MCP recipe [check_linux_result.py](../../tools/bootstrap/check_linux_result.py)
+starts with the 27-row numeric graph. It preserves the existing Linux
+`stdlib.result_ok` and adds the shipped generic `stdlib.ok` under its
+original name, signature and empty contract. The two negative edits discard
+a success payload and bind an error payload in its place. Both failed.
+The 28-row publication was
+`f3714d34494b63bd0785eb13a39258d708346bf041bbc5ab9d8f99645aa6c2fd`.
+
+The portable `push_value` and `append_bytes` pair verified both body
+conformance and public refinement in isolation at
+`81c7733ac30cc66e020314caf22ad7268d17189058118de761bf7b46f1b8fddc`.
+Adding their bindings to the same interfaces yielded 30 rows at
+`c9abb7f3fb74babb399e5ccdeae4be9d7e88b5e8ba5a8b92f99297cb43014f2f`.
+Cold File/O0 from a clean Git export reproduced the provider graph,
+semantic bodies, signatures and contract hashes. The two existing
+Linux-specific bindings still win on Linux. The public `ok` export
+preserved the payload allocation and dropped each non-copy value once.
+The isolated native push exercised all byte values and preserved the
+addresses and order of two boxed payloads. The combined candidate remains
+`PARTIALLY_VERIFIED` and is separate from the 27-row compiler selection.
+
+#### Read return evidence
+
+On the 27-row graph the named loop replay, return layout, private Linux
+O0/O3 comparison, staged obligations and seven return paths passed.
+One conditional packet had query hash
+`361f53bb75a0517efad15a648224a0fb3213c068172c93d2e447951225483dac`.
+It includes the local regeneration receipt in its evidence chain.
+The 18 existing solver queries still require explicit premises for
+outside-loan preservation. Twelve additional satisfiable cases cover
+progress, EOF, EINTR and EIO. For each outcome, the prefix contract
+allows a retained pointer with every observed byte unchanged, and permits
+counterexamples in either allocation margin without retention. These
+models show what the specification leaves open. They make no claim about
+observed kernel writes. The all-return footprint, absence of deferred
+access and interference assumptions remain external obligations.
+`read_exact` is still excluded from publication.
+
+#### Remaining public consumers
+
+Ordinary Linux MCP staging used the nine selected syscall declarations
+for raw consumers and retained File types and stdio interfaces for the
+portable process examples. All 20 public libc bodies and all nine main
+bodies from 0002 through 0010 were refused. For 0002, 0003 and 0010 the
+9, 27 and 14 process cases respectively reconstructed their exact public
+contract hashes before the body refusals. These are contract counts,
+not passed process cases.
+
+| Consumer | Missing compiler or library support | External dependencies |
+| --- | --- | --- |
+| libc.errno_message | The shipped ByteVec result is refused before the diagnostic allocation and append proof. | The selected numeric graph already provides the private diagnostic's arithmetic and byte operations. |
+| libc C wrappers and errno | C pointer signatures, task-local errno, raw pointer stores and wrapper calls lack ordinary support. Thread creation and join also require the callback and lifetime path. | Task-local storage and thread runtime contracts, plus additional syscall approvals for dup, dup3, fchmod, fsync, truncate, ftruncate, pipe2, pread64 and pwrite64. |
+| 0002 | LaunchArgs accepts a narrower dispatch. The join capacity loop, separator handling and borrowed sequence are missing. | Existing Linux stdout and write_all are selected. |
+| 0003 and 0010 | The hosted stdio and argv projections reject these mains. Generic checked arithmetic refuses the overflow-option body, and iterator, sequence and option/callback shapes remain unavailable. | No new syscall proposal supplies these missing language features. |
+| 0004 and 0005 | The raw transfer loop and copy argv branch fail staging. Both need the public diagnostic, exact slice and path loans and cleanup. | Read, write, openat and close are in the selected syscall set. |
+| 0006 through 0008 | Mutable buffer, raw process and socket control flows remain unsupported. | Respectively pipe2 and poll, fork/execve/exit/wait4, and socket/bind/getsockname/listen/connect/accept remain outside the selection. |
+| 0009 | The ordinary frontend refuses the raw write loop even with the exact writer prototype. Its signed retry, suffix loan and partial progress still need linked verification. | No additional syscall proposal is needed for write. |
+
+The 349 proposals and the 358-row comparison remain outside this approval
+decision. No historical publication was rewritten.
+
+#### Linux compiler and consumer selection
+
+The ordinary frame and launcher distinguish three exact stdlib graphs.
+The original and File.open records keep their existing encodings. The
+numeric frame records the six typed validator and renderer calls in source
+order. Replay checks the references and signatures, provider inputs and
+ordered local subjects. Library tests rejected each individual frame or
+projector substitution from either other graph and unknown frame and
+stdlib hashes. Both 8-package selections rejected mutations of every
+VersionHash and every declared import pin.
+
+Two base generations agreed on the four publication hashes, imports and
+136 archive files outside verification-run history. Both published the
+same 22-row base and 26-row validator providers. Independent numeric
+consumer assembly and fresh ordinary generation agreed on 272 such
+files across eight packages. The maintained generator ran File.open and
+File.seek, five greeting cases, the four stdio forwards, 65,812 framing
+samples, and all 65,536 port values. The separate three-row SIMD store
+selection does not cover the other libm functions.
+
+Earlier scratch artifacts from before the primitive runtime changed
+were also tested. The current daemon refused stale call obligations for
+the greeting and stdio forwards. Fresh MCP generation against File.open
+preserved all eight package versions and import sets. The only non-run
+file changes were the two obligation tables and their indexes. The old
+launcher receipt also differed in nested proof digests despite identical
+generated Rust. Reauthoring from the selected File.open helper preserved
+the main and helper rows, compiler VersionHash and all compiler files
+except verification-run history. The replacement receipt passed strict
+equality, launcher and frame cleanup checks and cold File/O0 replay of
+nine packages and 91 named rows. No archive was edited. Changes to the
+sources included by `primitive_contracts::resolve`, including `native.rs`,
+require fresh dependent proof evidence for the combined candidate.
+
+Use the same conformance server, manifest and numeric output directory
+as above. The portable candidate uses a separate store.
+
+```sh
+recipe=draft/build/server/tests/bootstrap_current_unified_regenerate.py
+python3 -B tools/bootstrap/check_linux_result.py "$server" "$numeric/run/catalog" "$numeric/portable"
+python3 -B "$recipe" numeric-base "$server" "$numeric/base" "$numeric/run/catalog"
+LLMLANG_ACTIVE_RENDERER_PACKAGES="$numeric/base/catalog/packages" \
+  LLMLANG_GUARDED_RENDERER_TEST_SOURCE="$numeric/guarded.txt" \
+  cargo test --locked --manifest-path "$manifest" --features unified-conformance --lib \
+  active_frame_renderer_vector_links_use_verified_current_publications -- --ignored
+python3 -B "$recipe" compiler "$server" "$numeric/compiler" "$numeric/base" "$numeric/guarded.txt"
+python3 -B tools/bootstrap/regenerate_linux_catalog.py "$server" "$numeric/base/catalog" "$numeric/public"
+python3 -B tools/bootstrap/regenerate_linux_catalog.py "$server" "$numeric/public/catalog" "$numeric/cold" \
+  --check-compiler "$numeric/compiler/receipt.json"
+LLMLANG_NUMERIC_CATALOG="$numeric/base/catalog" LLMLANG_READ_EXACT_FRAME_REVIEW="$numeric/frame-review.json" \
+  cargo test --locked --manifest-path "$manifest" --features unified-conformance --lib \
+  read_exact_loop_comparison::provider -- --include-ignored --skip combined_linux_read_exact_returns --nocapture
+```
+
+The numeric launcher published at
+`2f6eb5424d525c91e264a6bd3a6a562bcef086f04d1fd019167ac82bd6f3e59d`.
+Its main implementation is
+`c953c5c069f2ab176d1020b3bcb56c0209ae2ba253e8ba8a927778e5e3d496ce`.
+The File/O0 launcher proof matched the authoring proof and the generated
+Rust SHA-256 `c3bf03e8170312f3959c32009fd9d108f28b659af13c760457e8798fe5796ddc`.
+The compiler was authored through ordinary MCP with the maintained
+phase functions to measure the new pins. The maintained cold entry point
+then checked all six saved publications against the pinned selections.
+It rejected 13 independent receipt mutations in a separate control run.
+The cold run checked 49 selected compiler bindings, the 10,698-byte
+renderer output, stale publication pairs, reservation failures, I/O exits,
+and both frame and launcher cleanup traces. It also checked 768 SIMD stores.
+
+The roster contains 93 versioned named rows across nine publications.
+It covers 4 builtin, 9 syscalls, 27 stdlib, 35 compiler, 4 stdio, 8
+framing, 2 network, 3 SIMD and one greeting row. The portable candidate
+does not increase that count. The 694 historical rows remain a separate
+inventory. These results do not complete the public libc, examples or
+foreign frame gates. Required CI on the integrated candidate, the final
+cold matrix, U128 replay and independent U147 review remain outstanding.
+Darwin native confirmation remains deferred.

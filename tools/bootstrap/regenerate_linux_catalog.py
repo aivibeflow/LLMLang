@@ -36,12 +36,20 @@ SELECTION = {
 }
 
 
+def selection(stdlib):
+    if stdlib == recipe.NUMERIC_STDLIB:
+        return {**SELECTION, "stdlib": (stdlib, 27, ("builtin", "syscalls"))}
+    assert stdlib == recipe.OPEN_STDLIB
+    return SELECTION
+
+
 def check_selection(graph):
-    assert graph.keys() == SELECTION.keys()
-    for name, (pin, _, providers) in SELECTION.items():
+    expected = selection(graph["stdlib"]["version_hash"])
+    assert graph.keys() == expected.keys()
+    for name, (pin, _, providers) in expected.items():
         assert graph[name]["version_hash"] == pin, name
         assert graph[name]["imports"] == {
-            provider + ":native_package": SELECTION[provider][0] for provider in providers
+            provider + ":native_package": expected[provider][0] for provider in providers
         }, name
 
 
@@ -53,7 +61,7 @@ def check_native_inputs(active):
         network.PACKAGE: set(),
         simd.PACKAGE: set(),
     }
-    for name, (_, count, _) in SELECTION.items():
+    for name, (_, count, _) in selection(active["stdlib"]["version_hash"]).items():
         rows = active[name]["rows"]
         assert len(rows) == count and all(
             row["versioned_named_text"] and row["selected_as_binding"] == ["O0"] for row in rows.values()
@@ -72,7 +80,8 @@ def check_native_inputs(active):
 def consumers(server, catalog, work):
     graph = roster.publication_graph(catalog)
     del graph[roster.COMPILER]
-    assert graph["stdlib"]["version_hash"] == recipe.OPEN_STDLIB
+    stdlib = graph["stdlib"]["version_hash"]
+    assert stdlib in recipe.SELECTED
     assert graph["syscalls"]["version_hash"] == recipe.OPEN_SYSCALLS
     net = network.check_backend(server, work / "network", "file", True, False, "equality", levels=(0,))
     graph[network.PACKAGE] = dict(
@@ -106,7 +115,7 @@ def consumers(server, catalog, work):
         roster.observe_framing(work, roster.io.build(client, framing, False), 0, "file")
         print("Ran framing", framing["version_hash"], flush=True)
         for item in (hello, forwards, framing):
-            assert item["imports"] == {"stdlib:native_package": recipe.OPEN_STDLIB}
+            assert item["imports"] == {"stdlib:native_package": stdlib}
             graph[item["package_name"]] = item
         shipped = simd.original()
         stores, pins = simd.author(client, shipped)
@@ -143,8 +152,11 @@ def check(server, catalog, compiler, work):
     if compiler is not None:
         receipt = roster.read_json(compiler)
         graph[roster.COMPILER] = {**receipt["publication"], "package_path": Path(receipt["archive"])}
-        assert graph[roster.COMPILER]["version_hash"] == recipe.OPEN_VERSION
-        assert graph[roster.COMPILER]["imports"] == {"stdlib:native_package": recipe.OPEN_STDLIB}
+        stdlib = graph["stdlib"]["version_hash"]
+        if stdlib == recipe.NUMERIC_STDLIB:
+            recipe.check_compiler_receipts(compiler.parent, stdlib)
+        assert graph[roster.COMPILER]["version_hash"] == recipe.SELECTED[stdlib].version
+        assert graph[roster.COMPILER]["imports"] == {"stdlib:native_package": stdlib}
     check_stores(server, work, graph[simd.PACKAGE])
     source = roster.source_roster()
     active = {}
@@ -194,6 +206,7 @@ def check_renderer_command(executable, graph):
     for pair, status, output in (
         ((builtin, stdlib), 0, expected),
         ((builtin, recipe.leaves.STDLIB), 1, b""),
+        *[((builtin, other), 1, b"") for other in recipe.SELECTED if other != stdlib],
         ((stdlib, builtin), 1, b""),
         ((builtin, stdlib[:-1]), 1, b""),
     ):
@@ -208,7 +221,9 @@ def check_renderer_command(executable, graph):
 def observe_compiler(client, graph, receipt, artifact, work):
     compiler = graph[roster.COMPILER]
     deps = [graph[name] for name in ("builtin", "syscalls", "stdlib")]
-    assert compiler["imports"] == {"stdlib:native_package": recipe.OPEN_STDLIB}
+    stdlib = graph["stdlib"]["version_hash"]
+    assert compiler["version_hash"] == recipe.SELECTED[stdlib].version
+    assert compiler["imports"] == {"stdlib:native_package": stdlib}
     inputs = artifact["build_inputs"]
     check_link_selection(
         inputs,

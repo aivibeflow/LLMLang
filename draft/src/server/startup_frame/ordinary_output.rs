@@ -61,16 +61,16 @@ pub(crate) fn selected_calls(
         .interfaces
         .get(id)
         .ok_or_else(|| validation("missing ordinary frame catalog"))?;
-    let mut calls = selected_io(package, id, &frame.io, bindings, target, frame.open)?.to_vec();
+    let mut calls = selected_io(package, id, &frame.io, bindings, target, frame.catalog)?.to_vec();
     calls.extend(selected_dispatch(package, catalog, target)?);
     calls.try_into().map_err(|_| validation("ordinary frame requires six exact calls"))
 }
 
 pub(super) fn selected_io(
     package: &Package, id: &str, io: &[PackageCall; 4], bindings: &native::CallBindings,
-    target: native::Target<'_>, open: bool,
+    target: native::Target<'_>, catalog: frame::Catalog,
 ) -> Result<[ResolvedCall; 4]> {
-    let (version, inputs) = frame::provider(open);
+    let (version, inputs) = catalog.provider();
     let mut calls = Vec::new();
     for (requirement, expected) in io.iter().zip(frame::IO_IMPLEMENTATIONS) {
         let key = (id.into(), requirement.clone());

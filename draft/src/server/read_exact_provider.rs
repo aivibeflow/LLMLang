@@ -170,3 +170,45 @@ fn all_return_frames_require_separate_foreign_premises() -> Result<()> {
     assert_eq!(obligations()?.as_object().unwrap().len(), 18);
     Ok(())
 }
+
+#[test]
+#[ignore = "requires LLMLANG_NUMERIC_CATALOG from check_linux_arithmetic.py"]
+fn numeric_linux_read_exact_returns() -> Result<()> {
+    let temp = tempfile::tempdir()?;
+    let mut server = Server::open(&temp.path().join("state"))?;
+    let bytes = restore(
+        &mut server,
+        "LLMLANG_NUMERIC_CATALOG",
+        llmlang_spg::canonical_ast::ordinary_run_frame::NUMERIC_STDLIB,
+    )?;
+    check_loop(&server, bytes)
+}
+
+// No observable mutation is needed to refute an inference of nonretention.
+// In particular a model with a retained pointer and no deferred write satisfies
+// the prefix rule even if every observed byte is unchanged. Also distinguish
+// both allocation margins from the previously transferred prefix.
+#[test]
+fn unchanged_bytes_do_not_establish_foreign_release() -> Result<()> {
+    use crate::z3_solver::{Outcome, Solver};
+    use std::time::{Duration, Instant};
+    let mut solver = Solver::spawn()?;
+    for outcome in ["(> r 0)", "(= r 0)", "(= r (- 4))", "(= r (- 5))"] {
+        for counterexample in [
+            "(and retained (not immediate) (not deferred) (= before after later))",
+            "(and (< i base) (not retained) (distinct before later))",
+            "(and (>= i hi) (not retained) (distinct before later))",
+        ] {
+            let query =
+                format!("{STEP}\n(assert (and {outcome} (not interference) {counterexample}))");
+            assert!(
+                matches!(
+                    solver.check(&query, &[], false, Instant::now() + Duration::from_secs(5))?,
+                    Outcome::Sat(_)
+                ),
+                "{outcome}: {counterexample}"
+            );
+        }
+    }
+    Ok(())
+}
