@@ -747,24 +747,96 @@ python3 -B tools/bootstrap/check_linux_checked_integer.py "$server" "$numeric/ex
   --catalog "$numeric/portable/catalog"
 ```
 
+#### Recoverable byte outputs and 0002 on Linux x86-64
+
+The archived plain ByteVec functions still use the fatal allocation
+policy of `allocation::values`. The following are new publications.
+They leave the historical signatures, functions and archives intact.
+
+| Public function | ImplHash | ContractHash |
+| --- | --- | --- |
+| libc.errno_message | `18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250` | `28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14` |
+| stdlib.join | `e2af93e4b2559c61ff7f959174427179a8333d53bc9da6f03710cea4288d9b64` | `c8d4672d8c5786e2d87cb1b8828d99ea7b0ce0a416ab53b67f41874e3ddc4dae` |
+| 0002-echo.main | `9fa81e123f985371de779b22cbad6603a2e9487a3f063e1966f9b0ed1ef4ef26` | `a7d4d998efa0c355cecdf63998637af06e7fbdedd6f1a9d74187a1c131b3b5cd` |
+
+* The single-function libc publication
+  `e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023`
+  writes the signed decimal diagnostic to an exclusive caller buffer.
+  `writes_errno_message(errno, dst)` requires the initialized length
+  and unchanged suffix on success. Insufficient space returns zero
+  before any destination store. A 43-byte destination always suffices.
+  The 19-byte digit scratch is on the stack, including for I64 minimum.
+* The 35-function stdlib
+  `dabed8955d13840a7f6db0cbdd4929b6554ca43ad03da80134588afb1f946944`
+  extends the 34-function publication above with unchanged imports.
+  `joins_reserved_bytes(values, separator, spare)` uses a shared input,
+  checks the complete sum before reservation and returns an initialized
+  owner with at least `spare` free slots. Empty segments count for
+  separator placement. Errors 1, 2 and 3 denote size overflow, reservation
+  refusal and a failed bounded push. No error returns a partial owner.
+* 0002-echo `1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0`
+  pins that stdlib, borrows LaunchArgs and requests one extra byte.
+  The newline is pushed before stdout acquisition. Only the initialized
+  prefix enters write_all. Allocation failure exits 1 without output.
+  The hosted runtime still constructs argv before the language entry.
+  A device failure during write_all can leave a partial external write.
+
+Both providers use closed named bodies, exact target and intrinsic checks
+and verified body and public sequence obligations. The solver checks
+the reservation and copy step at arbitrary segment boundaries, digit
+bounds, frame and returned range. The byte order and failure branches
+also rely on the exact source templates and native lowering. The echo
+entry retains CHECKED_CONDITIONAL stdout and write_all assumptions.
+Verification ran all nine original process cases. The new entry uses
+their public contract as its provided contract too.
+
+The independent Git and File/O0 checks exercised 5,400 diagnostic
+buffer cases with sentinels and no heap allocation, 3,840 joins with
+all byte separators, size overflow and forced reservation refusal.
+The isolated join witness adds an owner conversion export solely for
+observation at `54ff6f838ddafd030c06288689715cfe573c4b31e91c47340f55638f09688086`.
+The cold echo process preserved empty and non-UTF-8 arguments. Injecting
+a denial at the exact 2,053-byte reservation gave exit 1, empty stdout
+and the allocator marker. Mutations of sizes, digit construction, separator,
+failure handling, initialized range, target and empty contracts failed staging.
+The existing two-provider 0001 path also passed its five process cases
+via `bootstrap_current_dependency_e2e.author_hello` against the same
+35-function stdlib, yielding
+`6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc`.
+
+The library suite passed 381 tests. The focused hosted main and dependency
+upgrade run passed 13 with two fixture-dependent tests ignored. A wider
+server run overlapped a test binary rebuild and four tests that relaunch
+the executable failed. All four and the concurrent transaction test
+passed together on the stable binary. This is focused local evidence.
+No green required CI or combined matrix is claimed for this extension.
+
+Use the preceding 34-function checkout and the same conformance server.
+
+```sh
+python3 -B tools/bootstrap/check_linux_byte_output.py "$server" "$numeric/byte-output"
+python3 -B tools/bootstrap/check_linux_echo.py "$server" "$numeric/portable/catalog" \
+  "$numeric/extended/checkout/stdlib" "$numeric/echo"
+```
+
 #### Remaining consumer gates
 
-The [allocation rules](../docs/lang.md) give `allocation::values` the
-host's fatal allocation policy. Both `libc.errno_message` and
-`stdlib.join` use that operation and return a plain ByteVec. The exact
-capacity argument alone cannot establish recovery on allocation denial.
-A fallible path must reserve before writing, propagate failure through
-the caller and preserve each successful byte postcondition. The existing
-`allocation::try_values` returns an optional owner. Silently replacing a
-denied allocation with an empty vector would break both postconditions.
-No recovery or publication is claimed for either operation here.
+0003 still needs fallible record growth, position, split, filter and next.
+It shares zip, iter_mut and the checked-option callback with 0010, which
+also needs shared iteration, journal and balance publication and bounded
+report assembly. The four checked arithmetic and sequence providers above
+do not supply those operations. Neither hosted main has a current publication.
 
-0002 still needs checked join and newline capacity, argv borrowing and
-hosted output. 0003 and 0010 still need process entry support and the
-iterator, callback and option dependencies, including the split and
-filter chain for 0003 and zip over exclusive and shared iterators for
-0010. 0004 and 0005 depend on the diagnostic and additional transfer,
-argv, path and cleanup support. The static literal loan in 0009 does
-not prove a frame for mutable read buffers. The earlier external
-obligations, provider approval boundaries and final integration gates
-are unchanged.
+0004 and 0005 can now use the bounded diagnostic, but the raw read loop
+still needs exact partial transfer and retry checks plus a loan that ends
+on every return. The selected read prefix contract does not establish
+foreign nonretention. 0005 also needs fallible NUL-terminated paths, dual
+openat loans and close checks for each acquisition and error branch.
+No additional syscall, comparison or general foreign premise is approved.
+
+The compiler remains pinned to the numeric graph. Named frame replay
+selects that graph by the six typed dispatch sites. The extended graph
+has the same dispatch and different provider inputs. A distinct replayable
+selection and regeneration of the frame, projectors and launcher are
+required before repinning. The combined cold matrix, self-build replay,
+Darwin confirmation and independent review remain outstanding.

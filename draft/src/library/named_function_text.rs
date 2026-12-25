@@ -99,7 +99,7 @@ pub use launch_arguments::launch_args_parameter;
 use launch_arguments::LaunchArguments;
 use byte_control::ByteControl;
 
-const TEXT_VERSION: u32 = 1;
+pub(crate) const TEXT_VERSION: u32 = 1;
 const SYSCALL_TAIL: &str = "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }";
 const SYSCALL: &str = "builtin__syscall";
 const PRIMITIVE_TAILS: [(&str, &str, &str); 4] = [
@@ -2087,10 +2087,21 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(op) = self.scalar_signature.as_deref().and_then(crate::canonical_ast::byte_output::Operation::recognize) {
+            if let Ok(named) = op.named(&self.text) {
+                if *self != named {
+                    return Err(invalid("changed bounded output envelope"));
+                }
+                return Ok(op.body());
+            }
+        }
         if let Some(body) = self.ordinary_run_frame_body(contract)? {
             return Ok(body);
         }
         if let Some(body) = self.ordinary_project_helper_body(contract)? {
+            return Ok(body);
+        }
+        if let Some(body) = self.stdio_entry_body()? {
             return Ok(body);
         }
         if let Some(body) = self.ordinary_launcher_body(contract)? {
@@ -2118,9 +2129,6 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if let Some(body) = self.file_write_all_body()? {
-            return Ok(body);
-        }
-        if let Some(body) = self.stdio_entry_body()? {
             return Ok(body);
         }
         if let Some(body) = self.file_close_body()? {
@@ -2285,6 +2293,7 @@ impl NamedFunctionText {
         }
         if let Some(expected) = &self.scalar_signature {
             let actual = if ordinary_validator::recognizes(self)
+                || crate::canonical_ast::byte_output::Operation::recognize(expected).is_some()
                 || expected == sequence_empty::PROTOTYPE
                 || expected == checked_integer::SIGNATURE
                 || unit_store::is_signature(expected)

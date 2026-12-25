@@ -321,6 +321,15 @@ pub(super) fn prove_bootstrap_vector_provider(
     } else {
         unified_source::check_vector_contract(&package, public, &signature.typed, unified_source::is_vector_clone(row))?;
     }
+    prove_sequence_provider(server, provider, implementation, public, evidence)
+}
+
+/// Replay both sequence obligations against the exact selected provider.
+fn prove_sequence_provider(
+    server: &Server, provider: &Program, implementation: &str, public: &str, evidence: &mut Value,
+) -> Result<()> {
+    let dependencies = server.dependency_packages(provider)?;
+    let package = server.combine_selected(provider, &dependencies)?;
     let roots = BTreeSet::from([implementation]);
     let plan = server.prepare_selected_backend(
         "verify", provider, &package, Some(&roots), &dependencies, false,
@@ -888,6 +897,7 @@ impl Gate<'_> {
                         }
                         if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                             let (index, role) = match path.as_str() {
+                                "/canonical_body/body/join" if row["canonical_body"]["body"]["join"].is_object() => (2, "join"),
                                 "/canonical_body/body/stdout" => (0, "stdout"),
                                 "/canonical_body/body/write" => (1, "write_all"),
                                 _ => return Err(validation("unrecognized hosted stdio call site")),
@@ -904,6 +914,10 @@ impl Gate<'_> {
                                 return Err(validation("hosted stdio replay selected a different provider"));
                             }
                             check["obligation"] = json!("dependency_compatibility");
+                            if role == "join" {
+                                return prove_sequence_provider(self.server, provider, implementation,
+                                    &call.required_contract_hash, &mut check);
+                            }
                             check["refinement_proof"] = json!("identical_empty_contract");
                             check["implementation_proof"] = json!({
                                 "backend": "checked_hosted_stdio", "status": "CHECKED_CONDITIONAL",

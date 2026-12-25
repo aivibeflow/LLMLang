@@ -1,4 +1,4 @@
-//! Recover a hosted stdio entry from its named text and two requirements.
+//! Recover a hosted stdio entry from its named text and exact requirements.
 
 use super::{NamedFunctionText, TEXT_VERSION};
 use crate::{
@@ -8,6 +8,43 @@ use crate::{
 use serde_json::Value;
 
 impl NamedFunctionText {
+    pub fn from_echo(
+        source: &str,
+        [stdout, write, join]: [PackageCall; 3],
+    ) -> Result<(Self, Value)> {
+        use quote::ToTokens;
+        let canonical = |s: &str| {
+            syn::parse_str::<syn::Block>(s)
+                .map(|b| b.to_token_stream().to_string())
+                .map_err(|_| invalid("invalid echo entry"))
+        };
+        let text = canonical(source)?;
+        if text != canonical(&crate::canonical_ast::byte_output::template("echo")?)? {
+            return Err(invalid("changed reserved echo body"));
+        }
+        let entry = stdio_entry::StdioEntry {
+            stdout: stdout.clone(),
+            write: write.clone(),
+            join: Some(join.clone()),
+            bytes: vec![10],
+        };
+        Ok((
+            Self {
+                version: TEXT_VERSION,
+                text,
+                primitive_reference: None,
+                adapter_reference: None,
+                vector_clone_trap: None,
+                package_references: vec![stdout, write, join],
+                scalar_signature: Some(entry.prototype().into()),
+                scalar_references: Vec::new(),
+                record_field_type: None,
+                record_constructor_type_hash: None,
+            },
+            entry.canonical_body()?,
+        ))
+    }
+
     /// Preserve the authored File local, exact byte literal and interface requirements.
     pub fn from_stdio_entry(
         source: &str,
@@ -71,6 +108,23 @@ impl NamedFunctionText {
 
     /// Recheck source and ordered references before deriving the canonical entry.
     pub(super) fn stdio_entry_body(&self) -> Result<Option<Value>> {
+        if self.scalar_signature.as_deref() == Some("(args: LaunchArgs) -> ExitStatus")
+            && self
+                .package_references
+                .iter()
+                .any(|call| call.qualified_interface == "stdlib.join")
+        {
+            let calls = self
+                .package_references
+                .clone()
+                .try_into()
+                .map_err(|_| invalid("expected stdout, write_all and join"))?;
+            let (named, body) = Self::from_echo(&self.text, calls)?;
+            if named != *self {
+                return Err(invalid("changed named echo entry"));
+            }
+            return Ok(Some(body));
+        }
         let raw = matches!(self.package_references.as_slice(), [call] if call.qualified_interface == "syscalls.write")
             && self.text.contains("while");
         if self.scalar_signature.as_deref() != Some("() -> ExitStatus")

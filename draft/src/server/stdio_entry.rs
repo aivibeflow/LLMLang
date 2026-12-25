@@ -101,10 +101,10 @@ pub(super) fn check_requirements(package: &Package, entry: &StdioEntry) -> Resul
     Ok(())
 }
 
-/// Checked hosted caller and its two exact package edges.
+/// Checked hosted caller and its exact package edges.
 pub(super) struct Plan {
     pub entry: StdioEntry,
-    pub calls: [ResolvedCall; 2],
+    pub calls: Vec<ResolvedCall>,
     pub evidence: Value,
     item: ItemFn,
 }
@@ -146,6 +146,9 @@ impl Plan {
     /// Return the verified body through the ordinary hosted Toolchain error channel.
     pub(super) fn body(&self) -> Block {
         let body = &self.item.block;
+        if self.entry.join.is_some() {
+            return parse_quote!({ (|| -> core::result::Result<i32, LlmlangError> #body)().unwrap_or(1) });
+        }
         parse_quote!({ (|| -> core::result::Result<i32, LlmlangError> #body)().unwrap() })
     }
 
@@ -155,7 +158,38 @@ impl Plan {
         source: &syn::File,
         wrapper: &proc_macro2::TokenStream,
     ) -> Result<()> {
-        check_main(source, wrapper, self.body())
+        if self.entry.join.is_none() {
+            return check_main(source, wrapper, self.body());
+        }
+        // Reconstruct from the selected calls independently of echo_item.
+        // Compare after assembly so dropped error arms, changed ownership,
+        // capacity reads or an early stdout acquisition cannot pass.
+        let [acquire, write, join] = self.calls.as_slice() else {
+            return Err(validation("missing reserved echo call"));
+        };
+        let expected = syn::parse_str::<Block>(&format!(
+            r#"{{
+                (|| -> core::result::Result<i32, LlmlangError> {{
+                    let mut output = match llmlang_source_{join}(&args, b' ', 1u64)? {{
+                        Ok(owner) => owner,
+                        Err(_) => return Ok(1),
+                    }};
+                    if crate::llmlang_allocation_push(&mut output, b'\n').is_err() {{ return Ok(1); }}
+                    let mut stream = match llmlang_source_{acquire}()? {{
+                        Ok(file) => file,
+                        Err(_) => return Ok(1),
+                    }};
+                    match llmlang_source_{write}(&mut stream, crate::llmlang_allocation_prefix(&output))? {{
+                        Ok(()) => Ok(0),
+                        Err(_) => Ok(1),
+                    }}
+                }})().unwrap_or(1)
+            }}"#,
+            join = join.callee_impl_hash,
+            acquire = acquire.callee_impl_hash,
+            write = write.callee_impl_hash,
+        )).map_err(validation)?;
+        check_hosted_main(source, wrapper, expected, true)
     }
 }
 
@@ -163,6 +197,15 @@ pub(super) fn check_main(
     source: &syn::File,
     wrapper: &proc_macro2::TokenStream,
     body: Block,
+) -> Result<()> {
+    check_hosted_main(source, wrapper, body, false)
+}
+
+fn check_hosted_main(
+    source: &syn::File,
+    wrapper: &proc_macro2::TokenStream,
+    body: Block,
+    argv: bool,
 ) -> Result<()> {
     let owned_items = source
         .items
@@ -181,15 +224,34 @@ pub(super) fn check_main(
             _ => None,
         });
 
-    let expected: [ItemFn; 2] = [
-        parse_quote!(fn llmlang_main() -> ExitStatus #body),
-        parse_quote!(pub(crate) fn llmlang_main() -> ExitStatus #body),
-    ];
-    let expected_wrapper: ItemFn = parse_quote!(
-        fn main() {
-            std::process::exit(llmlang_main());
-        }
-    );
+    let expected: [ItemFn; 2] = if argv {
+        [
+            parse_quote!(fn llmlang_main(args: LaunchArgs) -> ExitStatus #body),
+            parse_quote!(pub(crate) fn llmlang_main(args: LaunchArgs) -> ExitStatus #body),
+        ]
+    } else {
+        [
+            parse_quote!(fn llmlang_main() -> ExitStatus #body),
+            parse_quote!(pub(crate) fn llmlang_main() -> ExitStatus #body),
+        ]
+    };
+    let expected_wrapper: ItemFn = if argv {
+        let args: syn::Expr = parse_quote!(std::env::args_os()
+            .skip(1)
+            .map(std::os::unix::ffi::OsStringExt::into_vec)
+            .collect());
+        parse_quote!(
+            fn main() {
+                std::process::exit(llmlang_main(#args));
+            }
+        )
+    } else {
+        parse_quote!(
+            fn main() {
+                std::process::exit(llmlang_main());
+            }
+        )
+    };
     if !mains.next().is_some_and(|main| {
         let actual = main.to_token_stream().to_string();
         expected
@@ -216,7 +278,7 @@ pub(super) fn derive(
     check(server, owner, &candidate)
 }
 
-/// Recheck both stored edges against the selected owner and emitted caller query.
+/// Recheck stored edges against the selected owner and emitted caller query.
 pub(super) fn replay(
     server: &Server,
     owner: &Program,
@@ -258,7 +320,7 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
     llmlang_spg::resolve_function_signature(
         &package.manifest,
         &candidate.function_signature_hash,
-        "() -> ExitStatus",
+        entry.prototype(),
     )
     .map_err(validation)?;
     check_requirements(&package, &entry)?;
@@ -325,8 +387,7 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
     let written = write_all::replay(server, provider, write.implementation_hash, write_row)?;
     let inputs = provider.publication_inputs()?;
     let [acquire_id, write_id] = [stdout.implementation_hash, write.implementation_hash];
-    let item = native_comparison(&entry, acquire_id, write_id)?;
-    let calls = [
+    let mut calls = vec![
         ResolvedCall {
             callee_impl_hash: acquire_id.into(),
             required_contract_hash: entry.stdout.required_contract_hash.clone(),
@@ -349,6 +410,46 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
             "native_query_hash": written.native["query_hash"],
             "catalog_digest": written.evidence["writer_premise"]["catalog_digest"]},
     });
+    let item = if let Some(join) = &entry.join {
+        changes::exact_package_requirement_admission(&package)(join).map_err(validation)?;
+        let selected = publication::select_package_binding(provider, join, "stdlib.join", target)?;
+        let id = selected.implementation_hash;
+        let row = &provider.tables["functions"][id];
+        let op = super::byte_output::Operation::Join;
+        if selected.interface_hash != join.required_interface_hash
+            || row["provided_contract_hash"] != join.required_contract_hash
+        {
+            return Err(validation(
+                "echo requires exact reserved join interface and contract",
+            ));
+        }
+        super::byte_output::check(&selected_package, row, op)?;
+        let catalog = Server::native_catalog(owner)?;
+        if !["allocation::prefix", "allocation::push"]
+            .iter()
+            .all(|name| {
+                native::collection_operation_is_intrinsic(
+                    name,
+                    &owner.manifest.language_version,
+                    &catalog,
+                )
+            })
+        {
+            return Err(validation(
+                "echo requires intrinsic push and initialized prefix",
+            ));
+        }
+        calls.push(ResolvedCall {
+            callee_impl_hash: id.into(),
+            required_contract_hash: join.required_contract_hash.clone(),
+            binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
+        });
+        evidence["join"] = json!({"implementation":id,"binding":calls[2].binding,"spare":1,
+            "rule":op.predicate(),"conditions_hash":hash(&super::byte_output::conditions(op))?});
+        echo_item(acquire_id, write_id, id)?
+    } else {
+        native_comparison(&entry, acquire_id, write_id)?
+    };
     evidence["query_hash"] = json!(hash(&(
         "llmlang-hosted-stdio-source/v1",
         &owner.manifest.language_version,
@@ -365,6 +466,34 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
         calls,
         evidence,
         item,
+    })
+}
+
+/// Borrow the launch data for one preflight and fill. Both error channels leave
+/// before stdout acquisition. Only the initialized prefix crosses write_all.
+fn echo_item(stdout: &str, write: &str, join: &str) -> Result<ItemFn> {
+    for pin in [stdout, write, join] {
+        llmlang_spg::check_hash(pin).map_err(validation)?;
+    }
+    let acquire = native::source_symbol(stdout);
+    let write = native::source_symbol(write);
+    let join = native::source_symbol(join);
+    Ok(parse_quote! {
+        pub(crate) fn checked_echo(args: LaunchArgs) -> core::result::Result<i32, LlmlangError> {
+            let mut output = match #join(&args, b' ', 1u64)? {
+                Ok(owner) => owner,
+                Err(_) => return Ok(1),
+            };
+            if crate::llmlang_allocation_push(&mut output, b'\n').is_err() { return Ok(1); }
+            let mut stream = match #acquire()? {
+                Ok(file) => file,
+                Err(_) => return Ok(1),
+            };
+            match #write(&mut stream, crate::llmlang_allocation_prefix(&output))? {
+                Ok(()) => Ok(0),
+                Err(_) => Ok(1),
+            }
+        }
     })
 }
 

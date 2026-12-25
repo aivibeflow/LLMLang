@@ -827,6 +827,14 @@ fn check_semantic_record(
                 {
                     return Err(invalid("functions: checked C-string requires exact named Linux x86-64 source"));
                 }
+                if let Some(op) = canonical_ast::byte_output::Operation::decode(&function.canonical_body) {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.named_text.is_none() {
+                        return Err(invalid("bounded output requires exact named Linux x86-64 source"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash, op.prototype())?;
+                }
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
                 if matches!(function.canonical_body["body"]["kind"].as_str(), Some("stdio_entry" | "literal_write_loop")) {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -835,7 +843,10 @@ fn check_semantic_record(
                     {
                         return Err(invalid("hosted stdio entry requires exact named Linux x86-64 source"));
                     }
-                    resolve_function_signature(manifest, &function.function_signature_hash, "() -> ExitStatus")?;
+                    let prototype = if function.canonical_body["body"]["kind"] == "stdio_entry" {
+                        canonical_ast::stdio_entry::StdioEntry::from_body(&function.canonical_body)?.prototype()
+                    } else { "() -> ExitStatus" };
+                    resolve_function_signature(manifest, &function.function_signature_hash, prototype)?;
                 }
                 if function.canonical_body["body"]["kind"] == "file_write_all"
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION

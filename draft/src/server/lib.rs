@@ -198,6 +198,7 @@ mod owned_byte_vec;
 mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
+mod byte_output;
 mod byte_reservation;
 mod primitive_contracts;
 mod proof_certificates;
@@ -1438,6 +1439,13 @@ impl Server {
                     return Err(validation("File transfer requires its exact Linux contract and ordinary binding"));
                 }
             }
+            if let Some(op) = byte_output::Operation::decode(&function["canonical_body"]) {
+                if name != op.name() || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some() {
+                    return Err(validation("bounded output requires the exact ordinary Linux binding"));
+                }
+            }
             if owned_c_string::covers(function)
                 && (name != "stdlib.cstring_from_bytes" || program.name != "stdlib"
                     || interface["public_contract_hash"] != function["provided_contract_hash"]
@@ -1672,6 +1680,7 @@ impl Server {
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
         for (implementation, row) in resources {
             let expected = match row["canonical_body"]["body"]["kind"].as_str() {
+                Some("stdio_entry") if row["canonical_body"]["body"]["join"].is_object() => 3,
                 Some("stdio_entry") => 2,
                 Some("file_open") if output.file_opens.contains_key(implementation) => 4,
                 Some("file_open") => return Err(validation("missing checked assembled File open")),
@@ -2320,6 +2329,10 @@ impl Server {
                     let catalog = catalogs.interfaces.get(implementation)
                         .ok_or_else(|| validation("missing standalone UTF-8 binding catalog"))?;
                     utf8_transfer::check_intrinsic(package, catalog)?;
+                }
+                if let Some(op) = byte_output::Operation::decode(&row["canonical_body"]) {
+                    let catalog = catalogs.interfaces.get(implementation).ok_or_else(|| validation("missing bounded output catalog"))?;
+                    byte_output::intrinsics(package, catalog, op)?;
                 }
                 if llmlang_spg::named_function_text::byte_reservation_signature(&signature) {
                     let catalog = catalogs.interfaces.get(implementation)

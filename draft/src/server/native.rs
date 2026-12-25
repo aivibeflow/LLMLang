@@ -3704,6 +3704,14 @@ fn lower_body(
             }), BTreeSet::new()));
         }
         let declaration = package.function_signature(row).map_err(validation)?;
+        if let Some(op) = super::byte_output::Operation::decode(&row["canonical_body"]) {
+            super::byte_output::check(package, row, op)?;
+            let catalog = row["impl_hash"].as_str().and_then(|id| bindings.interfaces.get(id))
+                .ok_or_else(|| validation("missing bounded output catalog"))?;
+            super::byte_output::intrinsics(package, catalog, op)?;
+            requirements.requires_std = true;
+            return Ok((super::byte_output::lower(op), BTreeSet::new()));
+        }
         if llmlang_spg::named_function_text::byte_reservation_signature(&declaration) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte reservation implementation"))?;
             let catalog = bindings.interfaces.get(implementation)
@@ -4741,7 +4749,7 @@ pub(super) fn lower(
                 if target != LINUX_X86_64 {
                     return Err(validation("hosted stdio entry requires Linux x86-64"));
                 }
-                for (reference, call) in [&plan.entry.stdout, &plan.entry.write].into_iter().zip(&plan.calls) {
+                for (reference, call) in [&plan.entry.stdout, &plan.entry.write].into_iter().chain(plan.entry.join.iter()).zip(&plan.calls) {
                     let site = (implementation.clone(), reference.clone());
                     if bindings.package_links.get(&site) != Some(&call.callee_impl_hash)
                         || bindings.dependent_bindings.get(&site) != call.binding.as_ref()
@@ -4751,7 +4759,7 @@ pub(super) fn lower(
                     pending.insert(call.callee_impl_hash.clone());
                 }
                 requirements.requires_std = true;
-                (plan.body(), BTreeSet::from(plan.calls.clone()))
+                (plan.body(), plan.calls.iter().cloned().collect::<BTreeSet<_>>())
             } else if let Some((parameter, dispatch)) = launch {
                 if target != LINUX_X86_64 || !bindings.interfaces.get(implementation).is_some_and(|catalog| {
                     slice_len_is_intrinsic(&package.manifest.language_version, catalog)
@@ -5727,8 +5735,7 @@ pub(super) fn lower(
             plan.check_assembled(&file, &main_wrapper)?;
         }
         if let Some(plan) = stdio_entry {
-            if !emitted.contains(&plan.calls[0].callee_impl_hash)
-                || !emitted.contains(&plan.calls[1].callee_impl_hash)
+            if plan.calls.iter().any(|call| !emitted.contains(&call.callee_impl_hash))
             {
                 return Err(validation("hosted stdio entry is missing its selected providers"));
             }

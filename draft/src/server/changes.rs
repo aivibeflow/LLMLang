@@ -1555,6 +1555,16 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
+    if source.contains("join") && source.contains("write_all")
+        && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "(args: LaunchArgs) -> ExitStatus"
+    {
+        let stdout = pinned_package_requirement(package, "stdlib", "stdlib.io.stdout")?;
+        let write = pinned_package_requirement(package, "stdlib", "stdlib.io.write_all")?;
+        let join = pinned_package_requirement(package, "stdlib", "stdlib.join")?;
+        let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_echo(source, [stdout, write, join])
+            .map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+    }
     if source.contains("stdout") && source.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
     {
@@ -1731,6 +1741,17 @@ pub(super) fn put_unified_function(
                 "required_release": reference,
                 "ownership": ownership,
             }})));
+    }
+    if matches!(owner, "libc" | "stdlib") {
+        let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        if let Some(op) = super::byte_output::Operation::recognize(&prototype) {
+            if !op.name().starts_with(&format!("{owner}.")) {
+                return Err(invalid("wrong bounded output owner"));
+            }
+            super::byte_output::check_contract(package, op, provided, (arch, os))?;
+            let text = op.named(source).map_err(crate::validation)?;
+            return stage_unified_function(package, parsed, op.body(), provided, (arch, os), Some(text));
+        }
     }
     if llmlang_spg::named_function_text::byte_reservation_signature(parsed) {
         super::byte_reservation::check_contract(package, provided, (arch, os))?;
