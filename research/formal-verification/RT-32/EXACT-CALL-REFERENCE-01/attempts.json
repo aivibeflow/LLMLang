@@ -1,0 +1,1502 @@
+{
+  "bindings": [
+    {
+      "arch": "",
+      "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+      "os": "",
+      "versionHash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+    },
+    {
+      "arch": "",
+      "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+      "os": "",
+      "versionHash": "8ec56a985fb44fa8ebae56c5c7eb2b601f2e1ef29f98f8faaba144f85ff9df9b"
+    }
+  ],
+  "chains": {
+    "A/A/clear/2030": [
+      "valid",
+      [
+        0,
+        "leaf.pem: OK\n"
+      ]
+    ],
+    "A/A/clear/2031": [
+      "expiry",
+      [
+        2,
+        "CN=RT32 test only A leaf\nerror 10 at 0 depth lookup: certificate has expired\nerror leaf.pem: verification failed\n"
+      ]
+    ],
+    "A/A/revoked/2030": [
+      "revoked",
+      [
+        2,
+        "CN=RT32 test only A leaf\nerror 23 at 0 depth lookup: certificate revoked\nerror leaf.pem: verification failed\n"
+      ]
+    ],
+    "A/B/clear/2030": [
+      "issuer",
+      [
+        2,
+        "CN=RT32 test only A leaf\nerror 20 at 0 depth lookup: unable to get local issuer certificate\nerror leaf.pem: verification failed\n"
+      ]
+    ],
+    "B/B/clear/2030": [
+      "valid",
+      [
+        0,
+        "leaf.pem: OK\n"
+      ]
+    ],
+    "B/B/missing/2030": [
+      "missing",
+      [
+        2,
+        "CN=RT32 test only B leaf\nerror 3 at 0 depth lookup: unable to get certificate CRL\nerror leaf.pem: verification failed\n"
+      ]
+    ]
+  },
+  "rows": [
+    {
+      "complete": true,
+      "crl": "clear",
+      "matched": [
+        "value",
+        "error"
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        "value"
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        "error"
+      ],
+      "offered": [
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        "value",
+        "value"
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        "value",
+        "error",
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ],
+        [
+          "A",
+          "extra"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [],
+      "offered": [],
+      "phase": "current",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ],
+        [
+          "A",
+          "extra"
+        ]
+      ],
+      "phase": "current",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [],
+      "offered": [],
+      "phase": "current",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 0,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 0,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 0,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 0,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ],
+        [
+          "A",
+          "extra"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 0,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [],
+      "offered": [],
+      "phase": "expired",
+      "root": "A",
+      "target": 0,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 1,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 1,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 1,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 1,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ],
+        [
+          "A",
+          "extra"
+        ]
+      ],
+      "phase": "expired",
+      "root": "A",
+      "target": 1,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [],
+      "offered": [],
+      "phase": "expired",
+      "root": "A",
+      "target": 1,
+      "year": 2031
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ],
+        [
+          "A",
+          "extra"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [],
+      "offered": [],
+      "phase": "rotated",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ],
+        [
+          "A",
+          "extra"
+        ]
+      ],
+      "phase": "rotated",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [],
+      "offered": [],
+      "phase": "rotated",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null,
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ],
+        [
+          "A",
+          "extra"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [],
+      "offered": [],
+      "phase": "revoked",
+      "root": "A",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "error"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "value"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [
+        null,
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "A",
+          "error"
+        ],
+        [
+          "A",
+          "extra"
+        ]
+      ],
+      "phase": "revoked",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "revoked",
+      "matched": [],
+      "offered": [],
+      "phase": "revoked",
+      "root": "A",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": true,
+      "crl": "clear",
+      "matched": [
+        "value",
+        "error"
+      ],
+      "offered": [
+        [
+          "B",
+          "value"
+        ],
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        "value"
+      ],
+      "offered": [
+        [
+          "B",
+          "value"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        "error"
+      ],
+      "offered": [
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        "value",
+        "value"
+      ],
+      "offered": [
+        [
+          "B",
+          "value"
+        ],
+        [
+          "B",
+          "value"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        "value",
+        "error",
+        null
+      ],
+      "offered": [
+        [
+          "B",
+          "value"
+        ],
+        [
+          "B",
+          "error"
+        ],
+        [
+          "B",
+          "extra"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [],
+      "offered": [],
+      "phase": "fresh",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "B",
+          "value"
+        ],
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "B",
+          "value"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null
+      ],
+      "offered": [
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "B",
+          "value"
+        ],
+        [
+          "B",
+          "value"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "B",
+          "value"
+        ],
+        [
+          "B",
+          "error"
+        ],
+        [
+          "B",
+          "extra"
+        ]
+      ],
+      "phase": "fresh",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [],
+      "offered": [],
+      "phase": "fresh",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": true,
+      "crl": "clear",
+      "matched": [
+        "value",
+        "error"
+      ],
+      "offered": [
+        [
+          "B",
+          "value-new"
+        ],
+        [
+          "B",
+          "error-new"
+        ]
+      ],
+      "phase": "rebound",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        "error"
+      ],
+      "offered": [
+        [
+          "B",
+          "value-query"
+        ],
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "wrong-query",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        "error"
+      ],
+      "offered": [
+        [
+          "B",
+          "value-subject"
+        ],
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "wrong-subject",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        "error"
+      ],
+      "offered": [
+        [
+          "B",
+          "value-bad"
+        ],
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "corrupt",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        "error"
+      ],
+      "offered": [
+        [
+          "B",
+          "value-roster"
+        ],
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "changed-set",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "missing",
+      "matched": [
+        null,
+        null
+      ],
+      "offered": [
+        [
+          "B",
+          "value"
+        ],
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "missing-list",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        null,
+        "error"
+      ],
+      "offered": [
+        [
+          "A",
+          "value"
+        ],
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "mixed",
+      "root": "B",
+      "target": 0,
+      "year": 2030
+    },
+    {
+      "complete": false,
+      "crl": "clear",
+      "matched": [
+        "value",
+        null
+      ],
+      "offered": [
+        [
+          "B",
+          "value-new"
+        ],
+        [
+          "B",
+          "error"
+        ]
+      ],
+      "phase": "partial-rebind",
+      "root": "B",
+      "target": 1,
+      "year": 2030
+    }
+  ],
+  "scope": {
+    "consumed": [
+      "value",
+      "error"
+    ],
+    "domain": "RT32 isolated test only",
+    "edge": {
+      "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+      "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+    },
+    "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+    "proof": {
+      "checks": {
+        "changed": [
+          1,
+          "Test.lean:10:0: error: Not a definitional equality: the left-hand side\n  provider.fst\nis not definitionally equal to the right-hand side\n  42\nTest.lean:10:35: error: Type mismatch\n  rfl\nhas type\n  ?m.7 = ?m.7\nbut is expected to have type\n  provider.fst = 42\n'modular' does not depend on any axioms\n'value' depends on axioms: [sorryAx]\n'error' does not depend on any axioms\n'composed' depends on axioms: [sorryAx]\n"
+        ],
+        "exact": [
+          0,
+          "'modular' does not depend on any axioms\n'value' does not depend on any axioms\n'error' does not depend on any axioms\n'composed' does not depend on any axioms\n"
+        ],
+        "no_error": [
+          1,
+          "Test.lean:6:38: error: Type mismatch\n  rfl\nhas type\n  ?m.15 = ?m.15\nbut is expected to have type\n  caller (42, 1) = (42, 0)\n"
+        ],
+        "no_value": [
+          1,
+          "Test.lean:6:38: error: Type mismatch\n  rfl\nhas type\n  ?m.15 = ?m.15\nbut is expected to have type\n  caller (43, 0) = (42, 0)\n"
+        ]
+      },
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "source": "def provider : Int \u00d7 Int := (42, 0)\nnoncomputable def caller (p : Int \u00d7 Int) : Int \u00d7 Int :=\n  Int.rec (motive := fun _ => Int \u00d7 Int)\n    (fun n => Nat.rec (motive := fun _ => Int \u00d7 Int) (p.1, 0) (fun _ _ => (0, p.2)) n)\n    (fun _ => (0, p.2)) p.2\ntheorem modular (p : Int \u00d7 Int) (v : p.1 = 42) (e : p.2 = 0) :\n    caller p = (42, 0) := by\n  have hp : p = (42, 0) := Eq.trans (congrArg (fun a => (a, p.2)) v) (congrArg (Prod.mk (42 : Int)) e)\n  exact Eq.trans (congrArg caller hp) rfl\ntheorem value : provider.1 = 42 := rfl\ntheorem error : provider.2 = 0 := rfl\ntheorem composed : caller provider = (42, 0) := modular provider value error\n#print axioms modular\n#print axioms value\n#print axioms error\n#print axioms composed\n"
+    },
+    "query": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+    "symbols": [
+      "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+      "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36"
+    ]
+  },
+  "signatures": {
+    "A/error": [
+      true,
+      [
+        0,
+        "Signature Verified Successfully\n"
+      ]
+    ],
+    "A/value": [
+      true,
+      [
+        0,
+        "Signature Verified Successfully\n"
+      ]
+    ],
+    "B/error": [
+      true,
+      [
+        0,
+        "Signature Verified Successfully\n"
+      ]
+    ],
+    "B/error-new": [
+      true,
+      [
+        0,
+        "Signature Verified Successfully\n"
+      ]
+    ],
+    "B/value": [
+      true,
+      [
+        0,
+        "Signature Verified Successfully\n"
+      ]
+    ],
+    "B/value-bad": [
+      false,
+      [
+        1,
+        "Signature Verification Failure\n4087B882467F0000:error:030000EA:digital envelope routines:EVP_DigestVerify:provider signature failure:../crypto/evp/m_sigver.c:781:ED25519 digest_verify:\n"
+      ]
+    ],
+    "B/value-new": [
+      true,
+      [
+        0,
+        "Signature Verified Successfully\n"
+      ]
+    ],
+    "B/value-query": [
+      true,
+      [
+        0,
+        "Signature Verified Successfully\n"
+      ]
+    ],
+    "B/value-roster": [
+      true,
+      [
+        0,
+        "Signature Verified Successfully\n"
+      ]
+    ],
+    "B/value-subject": [
+      true,
+      [
+        0,
+        "Signature Verified Successfully\n"
+      ]
+    ]
+  }
+}
