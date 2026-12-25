@@ -213,6 +213,8 @@ fn expr(expr_: &Expr, depth: usize) -> Result<String> {
                 Ok(format!("match {selector} {{ {} }}", arms.join(", ")))
             }
         }
+        Expr::Await(wait) if wait.attrs.is_empty() && matches!(wait.base.as_ref(), Expr::Call(_) | Expr::Path(_)) =>
+            Ok(format!("{}.await", expr(&wait.base, depth)?)),
         Expr::Call(value) if value.attrs.is_empty() => {
             let operands = value.args.iter().map(|value| expr(value, depth)).collect::<Result<Vec<_>>>()?;
             Ok(format!("{}({})", expr(&value.func, depth)?, operands.join(", ")))

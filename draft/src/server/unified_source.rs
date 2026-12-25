@@ -23,7 +23,8 @@
 //! predicates over the current byte. Ordered range matches over a bound U8
 //! value use the same scalar branches. The scalar IR does not cover general
 //! matches, sums, records, floats, logical operators, truncating word casts, SIMD,
-//! assembly, callbacks, closures or awaits in this increment. A unified
+//! assembly, callbacks or closures. The closed async subset projects normal
+//! outcomes after graph admission and preserves polls for native emission. A unified
 //! foreign declaration is not lowered at all: it stays an opaque body in
 //! the historical foreign machinery (U-FN-10). Registered primitive wrappers
 //! are checked and lowered directly against their typed registration.
@@ -1101,11 +1102,22 @@ pub(super) fn proof_ir(package: &Package, row: &Value) -> Result<Value> {
 }
 
 
-/// The scalar IR of one unified row: the exact converter output every
-/// compiler and verification lowering for the row consumes.
+/// Scalar result projection. For stored computations, evaluate captures
+/// at construction and check the provider at the unique consuming poll.
 pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
-    check_named_scalar_references(package, row)?;
-    let envelope = decode_row(package, row)?;
+    lower_scalar_ir(package, row, false)
+}
+
+/// Native emission uses the original statement positions together with
+/// the activation map. Both projections begin with the same typed AST.
+pub(super) fn lower_scalar_ir(package: &Package, row: &Value, native: bool) -> Result<Value> {
+    let mut envelope = decode_row(package, row)?;
+    let polls = if envelope.body.callable_kind == llmlang_spg::canonical_ast::ScalarCallableKind::Async {
+        super::unified_computation::project(package, row, &mut envelope)?
+    } else {
+        check_named_scalar_references(package, row)?;
+        Default::default()
+    };
     let parameters = binding_names(package, row)?;
     if envelope.body.parameters == [BodyType::Scalar(ScalarType::Usize)]
         && envelope.body.result == BodyType::Scalar(ScalarType::Usize)
@@ -1131,7 +1143,11 @@ pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
             }
         }
     }
-    Ok(json!(statement_list(&envelope.body.statements, &parameters)?))
+    let steps = statement_list(&envelope.body.statements, &parameters)?;
+    if native || polls.is_empty() {
+        return Ok(Value::Array(steps));
+    }
+    super::unified_computation::proof_steps(steps, polls, &parameters)
 }
 
 /// Detect package references before lowering. The proof backend needs

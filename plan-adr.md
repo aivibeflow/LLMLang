@@ -1974,6 +1974,104 @@ python3 -B build/server/tests/active_linux_net_boundary_e2e.py build/server/targ
 python3 -B build/server/tests/active_linux_stat_layout_e2e.py build/server/target/debug/llmlang-server
 ```
 
+### Direct computation calls and completion views (005, 018)
+
+The unified conformance profile exercises a closed scalar subset of
+[ADR-053](draft/adr/053-threads-coroutines-and-local-storage.md) in
+edition `2.5.8.1.1`. A synchronous identity and a cold async identity
+have different BodyHashes. The [named replay](draft/src/library/named_function_text/computation.rs)
+retains source bindings and reconstructs each immediate direct await in
+an immutable initializer or a return. The independent callable projection
+must produce the same typed AST. An async result cannot pass as a scalar
+before polling. This check applies to each occurrence, including two
+uses with identical implementation and contract pins.
+
+The [graph check](draft/src/library/graph/scheduling/computations.rs)
+walks the exact portable call tree, including arguments and synchronous
+helpers. At a poll, the provider runs inline and the caller conservatively
+has both coroutine wait and switch effects. Only concrete scalar operations
+with classified effects enter this tree. An opaque provider, a different
+signature or required contract, or a missing poll fails admission.
+The intrinsic exclusion of `thread_block` applies at every coroutine
+root. [ADR-070](draft/adr/070-scheduling-effect-contracts.md) public mask
+rules still require an adopting profile. The implementation does not
+admit new fiber or heavy executor policies.
+
+The [result projection](draft/src/server/unified_computation.rs) supplies
+the ordinary verifier with the scalar result and checked error channel
+of each inline computation. The native compiler retains the exact
+statement position, implementation and contract for each poll and emits
+the await before error propagation. The [MCP test](draft/build/server/tests/unified_computation_e2e.py)
+initially verified seven bodies and public refinements with inhabited domains,
+six distinct call edges and no missing obligations. A wrong result
+produced a confirmed source counterexample with argument 1 and return
+value 0. Commit failed. Nine authoring controls cover missing or stale
+pins, activation kinds, unsupported effects and cold value escape.
+The successful VersionHash is
+`32e8da5254105b0f4ff0db06725d965637f34c7cf3502bfef58ca1bca142b83d`.
+After restart the O0 Linux x86-64 library ran on the local task executor.
+The consumer checked repeated awaits, both I64 limits, comparison,
+successful increment, overflow propagation, aliased control refusal
+and cleanup observed after terminal readiness.
+
+The [completion test](draft/build/server/tests/completion_wait_e2e.py)
+uses the existing hosted task ABI separately. Completion views observe
+terminal publication without taking the result. The executable checks
+pending timeout, untimed readiness, ready fast and forced-yield waits,
+a cancelled waiter and the executor's two returned outcomes. The MCP
+workspace records nine assumed primitive boundaries. Both stackless and
+stackful callers reject a blocking wait directly and through two named
+synchronous helpers. Returning a borrowed completion view also fails.
+Run both Python tests from `draft/build/server` with the built
+`target/debug/llmlang-server` as the positional argument and optionally
+`--evidence FILE`.
+
+### Stored computations and hosted activation (005, 018)
+
+The extended computation test publishes VersionHash
+`cc2bccd952e0af527bb270f1dcef6cb3679aa66f15c37115e7d2cde9ff7271fc`.
+It verifies ten bodies and ten refinements with eleven exact edges,
+inhabited domains and no missing obligations. Seventeen authoring
+refusals include duplicate consumption, lost futures, scalar use before
+activation and stale contracts. Returning zero after a stored poll
+violates the identity contract for input one and blocks commit.
+
+An async call returns a cold computation. An immutable inferred local
+can hold this value across intervening work. The [ownership check](draft/src/library/canonical_ast/cold.rs)
+requires one later poll of each such binding. The graph records the
+deferred target and activates it inline at the consuming statement.
+The verifier snapshots arguments at construction and imports the
+provider result at that poll. The native library returns futures that
+the consumer can pass through another function and poll after a yield.
+The test checks reverse polling order and overflow during both argument
+evaluation and provider execution.
+
+The [hosted activation test](draft/build/server/tests/activation_e2e.py)
+uses the established task ABI. Run it with the same arguments as the
+completion test. Fresh servers build both committed applications.
+
+* The scoped movable join runs at O0 and O3. Cancelling a waiter leaves
+  the child result available. The report records 19 assumed boundaries.
+* The O0 fiber application exercises stackful timeout, ready and forced
+  waits, cross-executor cancellation, terminal observation and repeated
+  result take. Its report is `PARTIALLY_VERIFIED` with 37 assumed boundary
+  rows across 35 primitive names. The blocking executor entry points
+  remain separate from coroutine wait operations.
+
+The [runtime](draft/src/server/native_local_tasks.rs) consumes the
+receipt only after terminal readiness. A transfer publisher can still
+hold its sender at that instant. A second take reports an already joined
+handle even if the sender remains alive. Focused tests hold cleanup
+open, cancel timed observers and check the surviving result.
+
+The unified scalar subset still excludes first-class future parameters,
+synchronous future factories, escaping captures, control-flow joins,
+affine task handles and stackful activation. The hosted ABI supplies the
+latter two operations within its existing scope and executor constraints.
+The runs do not prove scheduler progress, the runtime memory model,
+primitive implementations or compiler correspondence. All native builds
+remain `unchecked`.
+
 ## Bootstrap byte vector comparison (018)
 
 The private helper `987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c`

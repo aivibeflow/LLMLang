@@ -681,6 +681,18 @@ impl Lower<'_> {
                             Pat::Ident(binding) if binding.mutability.is_some()),
                         _ => false,
                     };
+                    let ty = match (&value, ty) {
+                        (AuthoredExpression::DirectCall { reference, .. }, BodyType::Scalar(result))
+                            if self.callable_kind == ScalarCallableKind::Async
+                                && direct_callee(self.package, &reference.impl_hash, &reference.required_contract_hash)?.kind
+                                    == llmlang_spg::CallableKind::Async => {
+                            if mutable || matches!(&local.pat, Pat::Type(_)) {
+                                return Err(diagnostic(local.span(), "a cold binding requires immutable inference"));
+                            }
+                            BodyType::Computation(result)
+                        }
+                        (_, ty) => ty,
+                    };
                     self.declare(&name, Slot { ty: ty.clone(), mutable, callback: None });
                     statements.push(AuthoredStatement::Let { name, ty, initializer: value });
                 }
@@ -2684,6 +2696,14 @@ impl Lower<'_> {
         // suspending bodies park through their providers instead.
         if self.callable_kind != ScalarCallableKind::Async {
             return Err(diagnostic(awaited.span(), "await requires an async function body"));
+        }
+        if let Expr::Path(path) = unparenthesized(&awaited.base) {
+            let name = self.binding_path(path)?;
+            let Some(Slot { ty: BodyType::Computation(result), mutable:false, .. }) = self.slot(&name) else {
+                return Err(diagnostic(awaited.span(), "await requires a live cold computation"));
+            };
+            return Ok((AuthoredExpression::Await {operand: Box::new(AuthoredExpression::Name(name))},
+                BodyType::Scalar(*result)));
         }
         let Expr::Call(call) = unparenthesized(&awaited.base) else {
             return Err(diagnostic(awaited.base.span(),

@@ -269,6 +269,9 @@ pub(super) fn proof_signature(
     if super::unified_source::is_unified_row(package, row)
         && matches!(super::unified_source::primitive_name(row), Ok(None))
     {
+        if row["canonical_body"]["body"]["callable_kind"] == "async" {
+            return super::unified_computation::result_signature(signature);
+        }
         // The selected entry and its startup are checked separately by
         // check_limits. Preserve the normal body/refinement VCs here.
         if signature.typed["result"] == "ExitStatus"
@@ -1125,10 +1128,33 @@ pub(super) fn exact_hash(expr: Option<&Expr>, span: Span, role: &str) -> Result<
 
 /// Emit Rust for the same checked operations supplied to the verifier.
 pub(super) fn compile(body: &Value) -> Result<Block> {
+    compile_with_polls(body, BTreeMap::new())
+}
+
+/// Await only the exact top-level call at its checked AST statement.
+/// Arguments are evaluated normally before polling the resulting future.
+pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computation::Polls) -> Result<Block> {
     use proc_macro2::TokenStream;
     use quote::quote;
 
     fn operand(value: &Value) -> Result<TokenStream> {
+        expression(value, None)
+    }
+
+    fn expression(value: &Value, poll: Option<super::unified_computation::Activation>) -> Result<TokenStream> {
+        use super::unified_computation::Activation::*;
+        if let Some(Resume(id)) = poll {
+            if *value != serde_json::json!(["var",format!("v{id}")]) {
+                return Err(validation("native resume changed its binding"));
+            }
+            let future = operand(value)?;
+            return Ok(quote!(#future.await?));
+        }
+        if let Some(Immediate(pin) | Construct(pin)) = &poll {
+            if value["callee_impl_hash"] != pin.impl_hash || value["required_contract_hash"] != pin.required_contract_hash {
+                return Err(validation("native await changed its exact call"));
+            }
+        }
         if value.is_object() {
             if value.get("package_call").is_some() {
                 return Err(validation("package calls require resolved provider compatibility"));
@@ -1143,7 +1169,11 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
                 .iter()
                 .map(operand)
                 .collect::<Result<Vec<_>>>()?;
-            return Ok(quote!(#symbol(#(#arguments),*)?));
+            if matches!(poll, Some(Construct(_))) {
+                return Ok(quote!(#symbol(#(#arguments),*)));
+            }
+            let wait = poll.map(|_| quote!(.await));
+            return Ok(quote!(#symbol(#(#arguments),*)#wait?));
         }
         match value.as_array().map(Vec::as_slice) {
             Some([tag, target, mode, _, _, value]) if tag == "integer_conversion" => {
@@ -1213,18 +1243,19 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
         .map_err(validation)
     }
 
-    fn statements(body: &Value) -> Result<Vec<TokenStream>> {
+    fn statements(body: &Value, polls: &mut super::unified_computation::Polls) -> Result<Vec<TokenStream>> {
         body.as_array()
             .ok_or_else(|| validation("missing checked body"))?
             .iter()
-            .map(|stmt| match stmt.as_array().map(Vec::as_slice) {
+            .enumerate()
+            .map(|(index, stmt)| match stmt.as_array().map(Vec::as_slice) {
                 Some([tag, name, value]) if tag == "let" => {
                     let name = local_name(name)?;
-                    let value = operand(value)?;
+                    let value = expression(value, polls.remove(&index))?;
                     Ok(quote!(let #name = #value;))
                 }
                 Some([tag, value]) if tag == "return" => {
-                    let value = operand(value)?;
+                    let value = expression(value, polls.remove(&index))?;
                     Ok(quote!(return Ok(#value);))
                 }
                 Some([tag, name]) if tag == "fail" => {
@@ -1238,8 +1269,8 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
                 }
                 Some([tag, condition, yes, no]) if tag == "if" => {
                     let condition = operand(condition)?;
-                    let yes = statements(yes)?;
-                    let no = statements(no)?;
+                    let yes = statements(yes, &mut BTreeMap::new())?;
+                    let no = statements(no, &mut BTreeMap::new())?;
                     Ok(quote!(if #condition { #(#yes)* } else { #(#no)* }))
                 }
                 _ => Err(validation("invalid checked statement")),
@@ -1247,7 +1278,10 @@ pub(super) fn compile(body: &Value) -> Result<Block> {
             .collect()
     }
 
-    let statements = statements(body)?;
+    let statements = statements(body, &mut polls)?;
+    if !polls.is_empty() {
+        return Err(validation("lost an await in native lowering"));
+    }
     syn::parse2(quote!({ #(#statements)* })).map_err(validation)
 }
 

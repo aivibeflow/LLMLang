@@ -226,6 +226,7 @@ mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
 mod unified_source;
+mod unified_computation;
 mod word_verification;
 mod unified_float;
 mod unified_simd;
@@ -2395,8 +2396,12 @@ impl Server {
                 {
                     return Err(validation("calls to unsafe functions require an unsafe block"));
                 }
-                if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous {
-                    return Err(validation("checked scalar calls require a synchronous function"));
+                if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+                    && !(call.binding.is_none() && signature.callable_kind() == llmlang_spg::CallableKind::Async
+                        && unified_computation::awaits(package, &program.tables["functions"][caller],
+                            &call.callee_impl_hash, &call.required_contract_hash)?)
+                {
+                    return Err(validation("checked scalar calls require a synchronous function or an exact direct await"));
                 }
                 if primitive_contracts::operation(callee, native::LINUX_X86_64)?.is_some() {
                     return Err(validation("source builtins require an interface binding"));

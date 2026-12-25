@@ -1553,6 +1553,14 @@ pub(super) fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    if parsed.callable_kind() == llmlang_spg::CallableKind::Async {
+        check_exact_function_contract(package, provided)?;
+        let (ast, text) = super::unified_computation::author(package, parsed, source)?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
+    if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {
+        return Err(invalid("stackful suspension requires an admitted fiber boundary"));
+    }
     if let Some(body) = checked_callback::project(package, &parsed.typed, source)? {
         let named = llmlang_spg::named_function_text::NamedFunctionText::from_checked_forward(source, parsed, &body)
             .map_err(crate::validation)?;

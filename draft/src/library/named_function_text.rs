@@ -14,6 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
+mod computation;
 pub mod floating;
 pub mod ordinary_validator;
 mod file_buffer;
@@ -2295,6 +2296,7 @@ impl NamedFunctionText {
             if let Some(body) = self.portable_total(signature, contract)? {
                 return Ok(body);
             }
+            if signature.starts_with("async (") { return computation::replay(signature, &self.text, &self.scalar_references); }
             return ordinary_scalar::replay(signature, &self.text, &self.scalar_references);
         }
         if !self.scalar_references.is_empty() {
@@ -2399,7 +2401,7 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if self.checked_forward() || self.is_byte_program() || ordinary_validator::recognizes(self)
+            let actual = if expected.starts_with("async (") || self.checked_forward() || self.is_byte_program() || ordinary_validator::recognizes(self)
                 || crate::canonical_ast::dispatch::candidate(expected)
                 || unit_store::is_signature(expected) || simd::recognizes(expected, &self.text)
                 || crate::canonical_ast::byte_output::Operation::recognize(expected).is_some()
