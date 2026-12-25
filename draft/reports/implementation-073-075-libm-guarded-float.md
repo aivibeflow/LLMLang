@@ -59,6 +59,7 @@ Run from `draft/build/server` with the repository solver environment.
 ```sh
 cargo test --features unified-conformance --lib -- archived_float guarded_float archived_f16c published_float_rows equivalent_float_rows floating_projection_separates --include-ignored --nocapture
 cargo build --features unified-conformance --bin llmlang-server
+python3 -B tests/libm_f16c_detector.py
 python3 -B tests/libm_guarded_float_e2e.py target/debug/llmlang-server
 python3 -B tests/unified_guarded_float_e2e.py target/debug/llmlang-server /tmp/guarded-evidence.json
 python3 -B tests/unified_archived_body_boundaries_e2e.py target/debug/llmlang-server
@@ -157,6 +158,15 @@ of [ADR-051](../adr/051-verify-sse-intrinsics.md).
 | Square root | The guarded path excludes negative nonzero inputs and NaNs. The low lane must implement VCVTPH2PS, SQRTSS and nearest-even VCVTPS2PH in order. |
 | Floating environment | Narrowing and square root save MXCSR, load 0x1f80 and restore the saved word. The emitted instruction sequence and register constraints must preserve that behavior. |
 
+The [detector model](../build/server/tests/libm_f16c_detector.py)
+compiles the shipped detector and cache with only the CPUID and XGETBV
+imports replaced. The 128 cases cross leaf availability, independent
+XSAVE, OSXSAVE, AVX and F16C bits and both XCR0 state bits. They also
+assert the absence of unsupported queries and check that cached reads
+do not repeat detection. All 128 simulated cases passed. The model does
+not execute CPUID or XGETBV and makes no claim that a particular host
+or OS actually reported any simulated combination.
+
 Each hardware root has one capability and one assembly assumption.
 The two rounders have neither. These six assumptions keep the focused
 package partially verified. Verified software domains include both
@@ -214,3 +224,61 @@ with every floating check verified. No timeout is counted as a proof.
 The refusal checks submit the archived signatures, source, target and
 provided contract. No comparison-only helper or manually admitted row is
 used in the active package.
+
+### Reproduction on the isolated branch
+
+Run these additional targeted commands from `draft/build/server`.
+
+```sh
+python3 -B tests/unified_libm_families_e2e.py target/debug/llmlang-server /tmp/libm-small.json --extended --skip-wide-sqrt
+python3 -B tests/unified_libm_families_e2e.py target/debug/llmlang-server /tmp/libm-extended.json --extended
+```
+
+The 105-implementation extended replay verified 346 checks and published
+`84b68436137721caff57645dd61d678aafa1895fc0f577d7271d970d7bee666d`.
+It recovered 129 exports. The native harness passed all 2,048 FP8
+comparisons, every binary16 input, narrowing midpoint checks and the
+binary32 and binary64 rounding controls. Only the three Unit stores
+have no behavioral obligations. The six assumptions are identical to
+the focused evidence packet.
+
+The control with 111 implementations and the existing contracts on
+the additional rows verified 262 checks and committed
+`7d91b1179428daa5c3b3360a81ba8826d72096ad9b3f0102a1c585693bbca72b`.
+Its restart exceeded the HTTP test helper's ten-second startup allowance.
+The helper now accepts an optional readiness timeout, with the default
+unchanged. Only the family recovery test requests 120 seconds.
+This changes no verification or solver limit.
+
+### Extended publication
+
+The [family evidence](implementation-073-075-libm-family-evidence.json)
+records unified version
+`835c030f33b9e61f955d53fbbebbc5e2794c3ad914e2ea2ccd6b102926372849`.
+The run retained all 18 implementation pins and all six external
+premise hashes from the focused version. The initial verification
+deadline left 341 verified checks. The next request on the same
+revision produced 363 verified floating checks, including body checks
+on all 108 floating implementations. Commit succeeded. The recovered
+package has 111 functions, 137 target bindings and 133 exports. The
+Linux x86-64 build passed both the guarded numeric harness and the
+independent FP8 oracle.
+
+This covers 108 of the 131 remaining implementations plus the three
+existing SIMD stores. Its status is `PARTIALLY_VERIFIED`. The external
+assumptions apply to F16C capability detection and instruction
+correspondence in each of the three hardware providers. The separate
+list of functions without behavioral obligations contains exactly
+`simd_store_u8x16`, `simd_store_i16x8` and `simd_store_i32x4`.
+No proof for a store, for an excluded implementation or for an
+unobservable computed NaN payload is implied by the floating checks.
+These temporary unified publications leave all historical packages
+unchanged.
+
+For an additional recovery check, a separate temporary store received
+only the committed `packages` directory and `state.pb`. It received no
+proof-cache directory, artifact or endpoint. The server reopened those
+records, and the harness recomputed all 111 body and implementation
+identities, compared the five guarded sources with the packet and built
+all 133 exports. Both numeric harnesses passed again. This exercised
+the build's required proofs. The full cold matrix remains deferred.

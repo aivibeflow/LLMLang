@@ -9,7 +9,7 @@ import tempfile
 
 
 @contextmanager
-def daemon(executable, *args, env=None, shutdown_timeout=10):
+def daemon(executable, *args, env=None, shutdown_timeout=10, startup_timeout=10):
     token = secrets.token_urlsafe(32)
     env = {**(os.environ if env is None else env), "LLMLANG_MCP_TOKEN": token}
     command = [executable, "--daemon", "--listen", "127.0.0.1:0", *args]
@@ -19,7 +19,7 @@ def daemon(executable, *args, env=None, shutdown_timeout=10):
             try:
                 with selectors.DefaultSelector() as selector:
                     selector.register(process.stderr, selectors.EVENT_READ)
-                    assert selector.select(10), "Daemon did not report readiness"
+                    assert selector.select(startup_timeout), "Daemon did not report readiness"
                     startup = process.stderr.readline().strip()
                 prefix = "llmlang-server: listening on "
                 assert startup.startswith(prefix), startup

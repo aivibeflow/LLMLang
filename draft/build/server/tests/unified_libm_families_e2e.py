@@ -110,7 +110,10 @@ def exercise(binary, packet, extended=False, wide=True):
     with TemporaryDirectory() as temp:
         state = Path(temp)
         for recovery in (False, True):
-            with daemon(binary, "--state-store", "file", "--state-dir", state) as (url, token):
+            # Reconstructing the nested restoring-square-root programs in
+            # a debug build can take longer than the small-test startup limit.
+            with daemon(binary, "--state-store", "file", "--state-dir", state,
+                        startup_timeout=120 if recovery else 10) as (url, token):
                 with connect_http(url, token=token, timeout=900) as conn:
                     client = TestSession(conn, state)
                     if not recovery:
