@@ -7,7 +7,7 @@ All four failed after adding an independent finite-domain check. The
 actual solvers returned SAT on all four underlying queries. No solver
 disagreed with the oracle in either matched matrix.
 
-**c4 awaits independent review. c3 remains open.** The research
+**c4 meets the bounded comparison test. c3 remains open.** The research
 interface supports negotiation and real cancellation on its declared
 routes. An ordinary LLMLang caller still lacks this interface. No result
 changes [ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md),
@@ -248,3 +248,18 @@ cvc5 warm faster 12 median paired ms 6.977
 The second collection reproduced the acceptance counts and counterexamples.
 The comparison does not cover authenticated storage, other theories, all
 interleavings or a maintained parallel scheduler. The study stays partial.
+
+```research-verdict
+{
+  "study": "smt-32-37-integration",
+  "criterion": "c4",
+  "protocol": {"commit": "b9d531b6f88bd662a4a143e74a6ac180bb6762b7", "path": "research/formal-verification/RT-33/TYPED-INTEGRATION-01/protocol.md"},
+  "observations": ["research/formal-verification/RT-33/TYPED-INTEGRATION-01/run1.jsonl.gz", "research/formal-verification/RT-33/TYPED-INTEGRATION-01/run2.jsonl.gz", "research/formal-verification/RT-33/TYPED-INTEGRATION-01/original-negative.gz", "research/formal-verification/RT-33/TYPED-INTEGRATION-01/strengthened-negative.gz"],
+  "independent_check": "research/formal-verification/RT-33/TYPED-INTEGRATION-01/audit_integration.py",
+  "controls": "Per policy all 48 stale publications and 108 damaged entries refused. Separate altered-status test exposed four false original hits.",
+  "paired_analysis": "48 cold and warm pairs, six writer races and 210 independent fresh checks per policy. Zero actual solver disagreements across the Boolean roster.",
+  "cost": "6.266 and 5.525 seconds per matrix, 0.721 and 0.609 seconds for the negative controls. Paired timing table includes every program and backend.",
+  "outcome": "Both completion orders preserved revision isolation. A recomputed checksum admitted false external status in four of four controls. Finite rechecking refused all four.",
+  "limitations": "Closed Boolean workload and research SQLite coordinator. External negative status is not a proof. No ordinary service or product admission claim."
+}
+```

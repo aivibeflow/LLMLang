@@ -1121,7 +1121,7 @@
         {
           "id": "c4",
           "test": "Compare cache reuse and parallel execution with fresh isolated runs under stale-context and race controls. Report coverage, disagreements, false admissions, costs and evidence levels against independent expectations.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r4",
             "r7",
