@@ -39,6 +39,7 @@ pub use language_version::{
 };
 mod simd_type;
 pub use simd_type::{is_simd_constructor, simd_type, SimdType};
+pub mod checked_callback;
 mod signature;
 pub use signature::{managed_option_type, managed_read_type, ManagedReadType};
 pub use signature::{

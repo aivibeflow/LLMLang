@@ -205,7 +205,11 @@ pub fn selected_manifest_from_graph(
     // admitted row fails closed: an unreachable selection never becomes a
     // member.
     if let Some(entry) = &selection.entry_point {
-        seed(graph, &mut visited, &mut queue, "functions", entry, "entry point")?;
+        let root = resolve(graph, "functions", entry, "entry point")?;
+        if matches!(&root.object().row, Row::UnifiedFunction(f) if crate::checked_callback::invokes_callback(&f.canonical_body)) {
+            return Err(invalid("unbounded callback entry point"));
+        }
+        visit(&mut visited, &mut queue, root);
     }
     for binding in &selection.bindings {
         let implementation = resolve(graph, "functions", &binding.impl_hash, "selected binding")?;
@@ -216,6 +220,9 @@ pub fn selected_manifest_from_graph(
             (&interface.object().row, &implementation.object().row)
         {
             revision.check_implementation(function)?;
+            if crate::checked_callback::invokes_callback(&function.canonical_body) {
+                return Err(invalid("unbounded callback binding"));
+            }
         }
         visit(&mut visited, &mut queue, implementation);
         visit(&mut visited, &mut queue, interface);
@@ -303,7 +310,7 @@ pub fn selected_manifest_from_graph(
                 // (callers, exposing interfaces, obligations) must not widen
                 // the member set.
                 for (relation, source) in node.incoming() {
-                    if relation == Relation::OwningContract {
+                    if relation == Relation::OwningContract && matches!(source.object().row, Row::ContractRule(_)) {
                         visit(&mut visited, &mut queue, source);
                     }
                 }

@@ -323,6 +323,37 @@ pub fn exact_declaration_row(
     Ok(row)
 }
 
+/// Postorder representation of an admitted closed static literal. Record
+/// members are consumed in physical order, parents before fields.
+#[derive(Clone, Debug)]
+pub enum StaticPart {
+    Scalar { kind: String, literal: String },
+    Record { declaration: String, members: usize },
+}
+
+impl crate::Graph {
+    /// Replay the same typed reader as admission without re-parsing source
+    /// in the backend or resolving any structure by its display name.
+    pub fn static_literals(&self) -> Result<BTreeMap<String, Vec<StaticPart>>> {
+        let mut result = BTreeMap::new();
+        let mut declarations = BTreeMap::new();
+        for node in self.objects() {
+            if let crate::Row::ExactStructure(row) = &node.object().row {
+                declarations.insert(row.struct_impl_hash.as_str(), serde_json::from_value(row.canonical_declaration.clone())?);
+            }
+        }
+        for node in self.objects() {
+            if let crate::Row::StaticVariable(row) = &node.object().row {
+                let mut parts = Vec::new();
+                validate_static_initializer(&declarations, &row.struct_impl_hash, &row.canonical_initializer,
+                    |part| parts.push(part))?;
+                result.insert(row.static_variable_hash.clone(), parts);
+            }
+        }
+        Ok(result)
+    }
+}
+
 /// Match an ADR-062 initializer against the exact declaration, following
 /// each nested pin rather than looking up potentially ambiguous type names.
 /// Consume the canonical spelling directly, so no expression parser can
@@ -331,6 +362,7 @@ fn validate_static_initializer(
     declarations: &BTreeMap<&str, Declaration>,
     structure: &str,
     mut input: &str,
+    mut emit: impl FnMut(StaticPart),
 ) -> Result<()> {
     fn consume(input: &mut &str, expected: &str) -> Result<()> {
         *input = input.strip_prefix(expected).ok_or_else(|| {
@@ -350,10 +382,12 @@ fn validate_static_initializer(
             }
             consume(&mut input, declaration.name.rsplit('.').next().unwrap())?;
             consume(&mut input, " { ")?;
-        } else if index == declaration.parents.len() + declaration.fields.len() {
+        }
+        if index == declaration.parents.len() + declaration.fields.len() {
+            emit(StaticPart::Record { declaration: pin.to_owned(), members: index });
             consume(&mut input, " }")?;
             continue;
-        } else {
+        } else if index > 0 {
             consume(&mut input, ", ")?;
         }
         pending.push((pin, index + 1));
@@ -381,6 +415,7 @@ fn validate_static_initializer(
                 };
                 super::constant::validate_literal(kind, &value)
                     .map_err(|error| invalid(format!("static initializer for {}: {error}", field.name)))?;
+                emit(StaticPart::Scalar { kind: kind.clone(), literal: literal.into() });
                 input = rest;
             }
         }
@@ -485,6 +520,7 @@ fn admit_structure_rows(tables: &Tables, unified: bool) -> Result<BTreeMap<Strin
                 &declarations,
                 row["struct_impl_hash"].as_str().ok_or_else(|| invalid("missing static structure pin"))?,
                 row["canonical_initializer"].as_str().ok_or_else(|| invalid("missing static initializer"))?,
+                |_| {},
             )?;
         }
     }

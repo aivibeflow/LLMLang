@@ -499,7 +499,9 @@ fn close_selection(server: &Server, caller: &Program, request: &Value) -> Result
     )]) {
         return Err(validation("File release verification references differ from the exact retained call"));
     }
-    let mut members = publication::verification_members(server, &proposed, target, &BTreeSet::from([candidate.impl_hash.as_str()]))?;
+    let mut members = publication::verification_requirement(
+        server, caller, &proposed, target, &candidate.impl_hash, &reference,
+    )?;
     let key = (candidate.impl_hash.clone(), reference.clone());
     let close = members.links.remove(&key).ok_or_else(|| validation("missing linked File release"))?;
     let binding = members.dependent_bindings.remove(&key)

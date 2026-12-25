@@ -324,6 +324,29 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::foreign_tail::covers(row) {
         return Ok(json!({"package_call": super::foreign_tail::checked(package, row)?.reference}));
     }
+    use llmlang_spg::checked_callback::{self as checked, Application, Target};
+    let ast = &row["canonical_body"];
+    if let Some(application) = Application::from_body(ast).map_err(validation)? {
+        // The binding site owns both references. Preserve their requirements
+        // for invalidation and obligation derivation, independently of ABI.
+        let direct = |call: llmlang_spg::canonical_ast::DirectCall| json!({
+            "callee_impl_hash":call.impl_hash, "required_contract_hash":call.required_contract_hash
+        });
+        let target = match application.target {
+            Target::DirectCall(call) => direct(call),
+            Target::PackageCall(call) => json!({"package_call":call}),
+        };
+        return Ok(json!([direct(application.consumer), target]));
+    }
+    if checked::invokes_callback(ast) {
+        let signature = package.function_signature(row).map_err(validation)?;
+        if let Some(pin) = checked::requirement(&signature.typed["parameters"][1]["type"]).map_err(validation)? {
+            if checked::consumer_body(&signature.typed).map_err(validation)? == *ast {
+                return Ok(json!({"checked_callback":pin}));
+            }
+        }
+        return Err(validation("unresolved callback parameter"));
+    }
     if super::startup_frame::ordinary_launcher::covers(row) {
         return super::startup_frame::ordinary_launcher::reference_ir(row);
     }
@@ -553,6 +576,9 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if super::foreign_tail::covers(row) { return Ok(false); }
+    if llmlang_spg::checked_callback::Application::from_body(&row["canonical_body"]).map_err(validation)?.is_some() {
+        return Ok(false);
+    }
     if super::startup_frame::ordinary_output::covers(row)
         || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row)
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
@@ -879,6 +905,39 @@ fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
     }
     Ok(())
 }
+
+/// Proof projection only, after graph admission. The consumer is exactly
+/// cb(x) and the noncapturing adapter forwards exactly x. Keep both original
+/// edges in reference_ir. No native compiler path accepts this substitution.
+pub(super) fn proof_ir(package: &Package, row: &Value) -> Result<Value> {
+    use llmlang_spg::checked_callback::{self as checked, Application, Target};
+    let Some(app) = Application::from_body(&row["canonical_body"]).map_err(validation)? else {
+        return scalar_ir(package, row);
+    };
+    let consumer = package.tables["functions"].get(&app.consumer.impl_hash)
+        .ok_or_else(||validation("missing checked callback consumer"))?;
+    let typed = package.function_signature(consumer).map_err(validation)?.typed;
+    if consumer["canonical_body"] != checked::consumer_body(&typed).map_err(validation)?
+        || consumer["provided_contract_hash"] != app.consumer.required_contract_hash
+        || package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == app.consumer.required_contract_hash)
+    {
+        return Err(validation("callback proof requires an unconstrained forwarding consumer"));
+    }
+    let pin = checked::requirement(&typed["parameters"][1]["type"]).map_err(validation)?
+        .ok_or_else(||validation("missing callback proof requirement"))?;
+    let mut call = match app.target {
+        Target::DirectCall(reference) if reference.required_contract_hash == pin.required_contract_hash =>
+            json!({"callee_impl_hash":reference.impl_hash,"required_contract_hash":reference.required_contract_hash}),
+        Target::PackageCall(reference) if reference.required_contract_hash == pin.required_contract_hash
+            && reference.function_signature_hash == pin.signature_hash => json!({"package_call":reference}),
+        _ => return Err(validation("callback proof requirement mismatch")),
+    };
+    let args = binding_names(package, row)?;
+    let [arg] = args.as_slice() else {return Err(validation("callback proof expects one argument"));};
+    call["arguments"] = json!([["var",arg]]);
+    Ok(json!([["return",call]]))
+}
+
 
 /// The scalar IR of one unified row: the exact converter output every
 /// compiler and verification lowering for the row consumes.
