@@ -549,6 +549,25 @@ python3 -B draft/build/server/tests/unified_historical_framing_e2e.py draft/buil
 python3 -B tools/check_unified_coverage.py --require-complete
 ```
 
+The [five-row readiness map](draft/build/server/tests/fixtures/framing_readiness.json)
+pairs those remaining historical gaps with existing implementations in
+publication `f405fb93` from the [55-function replay](draft/build/server/tests/unified_framing_dispatch_e2e.py)
+with `--refusals`. Original source rows have no stored BodyHash. Each
+active counterpart passed body conformance, public refinement and call
+refinement. The 62 historical calls correspond to 47 active call
+obligations and 15 separately checked vector dependencies. Both File
+open contracts are empty, but signature and interface hashes differ.
+The historical provider cannot satisfy the active requirement.
+
+With a 66-byte zero record, empty fields and false enum flag, the
+historical constant renderer reads index 8 through its first span
+call. The active guard returns an empty vector for fewer than 24 field
+bytes. This witness follows the source directly. The active rule checks
+the window end, and both structure readers check cursor bounds in
+counted loops. The native controls replay selected-fields and successful
+and failed resolution on the active executable. None establishes
+historical equality. All five remain open for AG-2 and AG-3.
+
 #### Active framing contracts and verification limits
 
 Pass `--refusals` to the command above to author a new 55-function
