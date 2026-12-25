@@ -220,6 +220,7 @@ pub(super) fn comparison(
     let caller_contract = crate::changes::contract_identity(&package.manifest, "function", &Value::Null, rules.keys())?;
     package.tables.get_mut("contracts").expect("contract table").insert(caller_contract.clone(), json!({
         "contract_hash": caller_contract, "contract_kind": "function",
+        "user_request_texts": [], "review_records": [],
     }));
     for (rule_hash, mut rule) in rules {
         rule["rule_hash"] = json!(rule_hash);
@@ -280,20 +281,42 @@ pub(super) fn comparison(
         tables: candidate.tables, selection: Default::default(), unified: true };
     server.state.snapshots.insert(unified_key(&provider.name), provider.clone());
     let roots = BTreeSet::from([caller.impl_hash.as_str()]);
-    let members = crate::publication::verification_members(server, &program, LINUX_X86_64, &roots)?;
+    // The conditional caller cannot supply an active publication root.
+    // Replay the same resolver and obligation generator on its exact pins,
+    // independently of the lowering that emits the two native calls.
+    let refusal = "dependent package-call bodies require checked extent, outcome and frame evidence";
+    let rejected = crate::publication::verification_members(server, &program, LINUX_X86_64, &roots)
+        .err().expect("comparison entered active verification");
+    assert!(rejected.message.contains(refusal), "{rejected}");
+    let dependencies = server.resolve_unified_dependencies(&program)?;
+    let selected = dependencies.get(&unified_key(&provider.name))
+        .ok_or_else(|| validation("missing transfer comparison provider"))?;
+    assert_eq!(Server::unified_version_hash(selected)?, provider_version);
+    let (direct, sites) = crate::obligations::from_ir(&program.package())?;
+    assert!(direct.values().all(BTreeSet::is_empty));
+    assert_eq!(sites, BTreeMap::from([(caller.impl_hash.clone(), links.keys().cloned().collect())]));
+    let mut bindings = CallBindings {
+        byte_transfer_comparisons: primitive_calls,
+        ..CallBindings::default()
+    };
+    for reference in &sites[&caller.impl_hash] {
+        let binding = crate::publication::select_package_binding(
+            selected, reference, &reference.qualified_interface, LINUX_X86_64,
+        )?;
+        assert_eq!(binding.interface_hash, reference.required_interface_hash);
+        assert_eq!(binding.implementation_hash, links[reference]);
+        let key = (caller.impl_hash.clone(), reference.clone());
+        bindings.package_links.insert(key.clone(), binding.implementation_hash.into());
+        bindings.dependent_bindings.insert(key,
+            binding.resolved_dependent_binding(LINUX_X86_64, &selected.publication_inputs()?)?);
+    }
     let mut repinned = program.clone();
     repinned.tables.insert("imports".into(), unified_imports::to_rows(&[Import {
         library: provider.name.clone(), kind: ImportType::NativePackage, version: Some("ff".repeat(32)),
     }], true).map_err(validation)?);
-    let refused = crate::publication::verification_members(server, &repinned, LINUX_X86_64, &roots)
+    let refused = server.resolve_unified_dependencies(&repinned)
         .err().expect("repinned wrapper unavailable");
     assert_eq!(refused.code, "MissingDependency");
-    let bindings = CallBindings {
-        package_links: members.links,
-        dependent_bindings: members.dependent_bindings,
-        byte_transfer_comparisons: primitive_calls,
-        ..CallBindings::default()
-    };
     package.tables.get_mut("functions").expect("function table").insert(caller.impl_hash.clone(), row.clone());
     let lower = |bindings: &CallBindings, target| super::super::dependent_tail::lower(&package, &row, bindings, target);
     let projection = super::super::dependent_tail::resolve(&package, &row, &bindings, LINUX_X86_64)?;
@@ -310,7 +333,10 @@ pub(super) fn comparison(
     let entry = extent::entry_loans(&projection.signature).map_err(validation)?;
     let (_, emitted) = lower(&bindings, LINUX_X86_64)?;
     let obligations = crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), emitted.clone())]))?;
-    assert_eq!(server.call_rows(&program, &package)?, obligations);
+    let rejected = server.call_rows(&program, &package).expect_err("comparison granted active obligations");
+    assert!(rejected.message.contains(refusal), "{rejected}");
+    let calls = super::super::dependent_tail::resolved_calls(&package, &row, &bindings, LINUX_X86_64)?;
+    assert_eq!(crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), calls)]))?, obligations);
     let mut observed_sites = Vec::new();
     let mut checked_sites = Vec::new();
     for (ordinal, (arguments, requires)) in [

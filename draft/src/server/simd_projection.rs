@@ -478,8 +478,10 @@ fn libm_size_cast_restamp_preserves_bodies_and_leaves_unified_admission_closed()
                  "arch":row["arch"],"os":row["os"],"provided_contract":{"local":"plain"}},
             ],
         })).unwrap_err();
-        assert_eq!(refused.code, "InvalidArguments");
-        assert_eq!(refused.message, "the unified profile does not admit the Vector<I32,4> type");
+        // The SIMD profile now recognizes the vector signature. Restamping
+        // only its index casts still fails exact operation reconstruction.
+        assert_eq!(refused.code, "ValidationFailed", "{refused}");
+        assert_eq!(refused.message, "unsupported SIMD signature, guard or operation");
         println!("{name} {body_hash} {}", binding.pin.interface_hash);
     }
     let unchanged = server.call("inspect_workspace", serde_json::json!({

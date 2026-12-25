@@ -245,6 +245,12 @@ fn exercise_io(
         .find(|(_, row)| row["canonical_body"]["body"]["result"] == "i64")
         .ok_or_else(|| validation("missing restored raw I64 wrapper"))?;
     let builtin_impl = builtin_impl.clone();
+    let comparison_directory = crate::tests::private_state_directory();
+    let mut comparison_server = Server::open_with_store(comparison_directory.path(), crate::StateStore::File)?;
+    comparison_server.call("import_package", json!({"path": archive}))?;
+    let dependent = dependent_tail::comparison(
+        &mut comparison_server, transfer_provider, version, &builtin_impl, io, premises,
+    )?;
     let named = &syscall["named_text"];
     assert_eq!(named["version"], 1);
     assert_eq!(named["text"], "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }");
@@ -424,12 +430,6 @@ fn exercise_io(
     let close_symbol = super::source_symbol(close);
     let IoAdapter { symbol: read, wrapper: read_wrapper, .. } = &io["read"];
     let IoAdapter { symbol: write, wrapper: write_wrapper, .. } = &io["write"];
-    let comparison_directory = crate::tests::private_state_directory();
-    let mut comparison_server = Server::open_with_store(comparison_directory.path(), crate::StateStore::File)?;
-    comparison_server.call("import_package", json!({"path": archive}))?;
-    let dependent = dependent_tail::comparison(
-        &mut comparison_server, transfer_provider, version, &builtin_impl, io, premises,
-    )?;
     let dependent_source = &dependent.source;
     let [read_site, write_site] = dependent.sites.each_ref().map(|site| &site.query_hash);
     let source = directory.path().join("io-probe.rs");
@@ -851,6 +851,7 @@ fn check_file_cleanup_provider(
     assert_eq!(file_layout.geometry().size, 8);
     assert_eq!(file_layout.geometry().alignment, 4);
     let access = prepared["identities"]["access"].as_str().expect("File access enum identity");
+    assert_eq!(rust["caller_impl_hash"], cleanup);
     let (source, symbol) = emit_file_cleanup_probe(&package, access, &file_layout, rust)?;
     let mut linked = server.combined_package(&workspace.program)?;
     let (native, _) = server.native_output_for(&workspace.program, &mut linked, LINUX_X86_64, false,
@@ -1679,7 +1680,10 @@ fn emit_file_cleanup_probe(
     let functions = [caller, acquire, check_language_failure].map(|item: syn::ItemFn| native_record::Function {
         owner: Some("stdlib".into()), name: item.sig.ident.clone(), public: false, item,
     }).into();
-    let (source, requires_state_verification) = native_record::emit(package, reachable, functions, &BTreeMap::new())?;
+    let implementation = rust["caller_impl_hash"].as_str().expect("checked cleanup identity");
+    assert_eq!(caller_symbol, super::source_symbol(implementation));
+    let cleanups = BTreeMap::from([(pin.to_owned(), implementation.to_owned())]);
+    let (source, requires_state_verification) = native_record::emit(package, reachable, functions, &cleanups)?;
     assert!(!requires_state_verification);
     assert!(source.contains(rust["rust_source"]["helper"].as_str().expect("checked helper source")));
     Ok((source, caller_symbol))

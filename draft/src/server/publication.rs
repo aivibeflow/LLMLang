@@ -682,6 +682,50 @@ pub(super) fn verification_requirement(
     Ok(members)
 }
 
+/// Replay historical adapter sites against the real provider graph. The
+/// comparison rows cannot be publication roots, even after restamping the
+/// transfer length. Keep this separate from active graph admission.
+#[cfg(test)]
+pub(super) fn compare_syscall_sites(
+    server: &Server, program: &Program, target: (&str, &str), roots: &BTreeSet<&str>,
+) -> Result<ClosureMembers> {
+    if !program.unified || program.name != "syscalls" || program.tables["imports"].len() != 1 {
+        return Err(validation("expected the syscall comparison package"));
+    }
+    let mut members = ClosureMembers::default();
+    members.required.path.push(program.name.clone());
+    let mut walked = BTreeSet::new();
+    let package = program.package();
+    for &root in roots {
+        let row = program.tables["functions"].get(root)
+            .ok_or_else(|| validation("missing adapter comparison root"))?;
+        let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(root, row)
+            .map_err(validation)?;
+        let body = &function.canonical_body["body"];
+        if body["kind"] != "syscall_adapter"
+            || !llmlang_spg::target_matches((&function.arch, &function.os), target)
+        {
+            return Err(validation("expected a target-compatible comparison adapter"));
+        }
+        let mut sites = BTreeSet::new();
+        for (_, call) in unified_source::adapter_calls(body)? {
+            if call.package_slot != "builtin" || call != super::changes::pinned_package_requirement(
+                &package, "builtin", &call.qualified_interface,
+            )? {
+                return Err(validation("adapter differs from its retained builtin requirement"));
+            }
+            sites.insert(call);
+        }
+        visit_requirements(server, program, &program.name, root, target,
+            &mut walked, &mut members, &sites, &BTreeSet::new())?;
+    }
+    if let Some(error) = members.required.missing.take() {
+        return Err(error);
+    }
+    members.initialization = members.semantic.finish()?;
+    Ok(members)
+}
+
 /// Resolve each package edge in its own retained slot before walking the
 /// selected provider. Only executable sites produce lowering links.
 fn visit_requirements(

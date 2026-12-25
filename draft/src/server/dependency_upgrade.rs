@@ -682,13 +682,24 @@ impl Gate<'_> {
         if pins.is_empty() {
             return Ok(());
         }
+        self.check_sites(owner, selected, incoming_only, before, pins, caller_targets(owner)?)
+    }
+
+    fn check_sites(
+        &mut self,
+        owner: &Program,
+        selected: &BTreeMap<&str, &Program>,
+        incoming_only: bool,
+        before: BTreeMap<String, Option<String>>,
+        pins: BTreeMap<String, Option<String>>,
+        targets: BTreeMap<String, BTreeSet<native::Target<'static>>>,
+    ) -> Result<()> {
         let guarded: BTreeSet<_> = owner.tables["contract_rules"]
             .values()
             .filter(|rule| rule["kind"] == "requires")
             .filter_map(|rule| rule["contract_hash"].as_str())
             .collect();
         let owner_package = owner.package();
-        let targets = caller_targets(owner)?;
         let mut catalogs = BTreeMap::new();
         for (caller, row) in &owner.tables["functions"] {
             let mut calls = Vec::new();
@@ -1140,6 +1151,36 @@ impl Gate<'_> {
         }
         Ok(())
     }
+}
+
+/// Exercise the rejection diagnostics for a comparison-only catalog.
+/// Each adapter has one explicit target and no local call edges. Active
+/// dependency checks must reject the historical graph before this point.
+#[cfg(test)]
+pub(super) fn compare_syscall_rejections(server: &Server, owner: &Program) -> Result<Vec<Value>> {
+    let dependencies = server.resolve_unified_dependencies(owner)?;
+    let provider = dependencies.get(&unified_key("builtin"))
+        .ok_or_else(|| validation("missing comparison builtin"))?;
+    let mut targets = BTreeMap::new();
+    for (id, row) in &owner.tables["functions"] {
+        if row["canonical_body"]["body"]["kind"] != "syscall_adapter"
+            || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+        {
+            return Err(validation("expected scoped Linux syscall adapters"));
+        }
+        targets.insert(id.clone(), BTreeSet::from([native::LINUX_X86_64]));
+    }
+    let selected = BTreeMap::from([("builtin", *provider)]);
+    let mut gate = Gate {
+        server, previous_inputs: None, previous_providers: &Value::Null,
+        providers: json!({"builtin": provider.publication_inputs()?}),
+        proofs: BTreeMap::new(), checks: Vec::new(), failures: Vec::new(),
+    };
+    gate.check_owner(provider, None, &selected, false)?;
+    gate.check_sites(owner, &selected, false, BTreeMap::new(), native_pins(owner)?, targets)?;
+    assert!(gate.checks.is_empty());
+    assert!(!gate.failures.is_empty());
+    Ok(gate.failures)
 }
 
 pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Result<Option<Value>> {

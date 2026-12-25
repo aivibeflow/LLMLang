@@ -116,7 +116,7 @@ fn replay_approved_transfers(
     let mut linked = server.combine_selected(&program, &dependencies)?;
     server.authorize_call_membership(&program, &linked)?;
     let roots = program.tables["functions"].keys().map(String::as_str).collect::<BTreeSet<_>>();
-    let members = publication::verification_members(&server, &program, TARGET, &roots)?;
+    let members = publication::compare_syscall_sites(&server, &program, TARGET, &roots)?;
     let mut calls = CallsByCaller::new();
     for (caller, row) in &program.tables["functions"] {
         let call = crate::dependent_syscall::Call::from_comparison(&linked, row)?;
@@ -174,7 +174,13 @@ fn replay_ordinary_transfer_obligations(
         .retain(|_, row| !row["contract_hash"].as_str().is_some_and(|hash| boundary_contracts.contains(hash)));
     ordinary.tables.get_mut("contracts").expect("contract table")
         .retain(|key, _| !boundary_contracts.contains(key));
-    stamp_transfer_comparison(&mut ordinary)?;
+    // Ordinary read/write callers reach builtin.syscall, not the trap
+    // retained for historical signal returns. Stamp only the graph closure
+    // of their active bindings and keep the comparison catalog separate.
+    let bindings = transfer_bindings(&mut ordinary)?;
+    changes::stamp_unified_selection("syscalls", &mut ordinary, None,
+        bindings.into_iter().map(|b| (b.interface_hash, b.arch, b.os, b.impl_hash)),
+    ).map_err(validation)?;
     let mut program = Program { tables: ordinary.tables, manifest: ordinary.manifest, ..comparison.clone() };
     let dependencies = server.resolve_unified_dependencies(&program)?;
     let linked_ordinary = server.combine_selected(&program, &dependencies)?;
@@ -190,8 +196,8 @@ fn replay_ordinary_transfer_obligations(
 
 /// Derive a comparison-only publication with the two approved active
 /// wrapper bindings and their retained primitive requirements.
-fn stamp_transfer_comparison(package: &mut Package) -> Result<()> {
-    use llmlang_spg::selected_manifest::{ContractRequest, FunctionBinding, SelectedManifest};
+fn transfer_bindings(package: &mut Package) -> Result<Vec<llmlang_spg::selected_manifest::FunctionBinding>> {
+    use llmlang_spg::selected_manifest::FunctionBinding;
     let mut bindings = Vec::new();
     let mut interfaces = BTreeMap::new();
     for (implementation, row) in &package.tables["functions"] {
@@ -215,6 +221,12 @@ fn stamp_transfer_comparison(package: &mut Package) -> Result<()> {
         });
     }
     package.tables.get_mut("interfaces").expect("interface table").extend(interfaces);
+    Ok(bindings)
+}
+
+fn stamp_transfer_comparison(package: &mut Package) -> Result<()> {
+    use llmlang_spg::selected_manifest::{ContractRequest, SelectedManifest};
+    let bindings = transfer_bindings(package)?;
     let manifest = SelectedManifest {
         profile: package.manifest.language_version.clone(),
         implementations: package.tables["functions"].keys().cloned().collect(),
@@ -429,7 +441,7 @@ pub(super) fn replay(
         .keys()
         .map(String::as_str)
         .collect::<BTreeSet<_>>();
-    let members = publication::verification_members(&server, &program, TARGET, &roots)?;
+    let members = publication::compare_syscall_sites(&server, &program, TARGET, &roots)?;
     let (direct, packages) = obligations::from_ir(&program.package())?;
     let classified: BTreeSet<_> = packages
         .into_iter()
@@ -464,7 +476,21 @@ pub(super) fn replay(
                 Ok(functions[key].impl_hash.as_str())
             })
             .collect::<Result<BTreeSet<_>>>()?;
-        let ordinary = publication::target_members(&server, &program, TARGET, false)?;
+        // Select the historical bindings independently of the archived IDs.
+        // Active publication and verification must still reject the old extent.
+        for result in [
+            publication::target_members(&server, &program, TARGET, false),
+            publication::verification_members(&server, &program, TARGET, &roots),
+        ] {
+            let error = result.err().expect("historical comparison entered active publication");
+            assert!(error.message.contains("dependent byte buffer length requires one USize parameter"), "{error}");
+        }
+        let catalog = Server::native_catalog(&program)?;
+        let selected = catalog.values()
+            .map(|binding| binding.select(TARGET, &program.tables["functions"]).map(|(_, pin)| pin))
+            .collect::<Result<BTreeSet<_>>>()?;
+        assert_eq!(selected, bound);
+        let ordinary = publication::compare_syscall_sites(&server, &program, TARGET, &selected)?;
         assert_eq!(bound.len(), 355);
         assert_eq!(ordinary.links.len(), bound.len());
         assert!(ordinary
@@ -473,19 +499,14 @@ pub(super) fn replay(
             .all(|((caller, call), pin)| bound.contains(caller.as_str())
                 && call.qualified_interface == "builtin.syscall"
                 && pin == &provider.selected["builtin.syscall"]));
-        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-        native::adapter_probe::compile_bound(
-            source, functions, converted, &ordinary.links, &conversion.archive, &_transfer_provider, &_premises,
-        )?;
         // All sites reach the scalar gate, which cannot prove either
         // primitive. The separate assumption replay does not grant a proof.
-        let gate = dependency_upgrade::check(&server, &program, "")?.unwrap();
-        assert_eq!(gate["ok"], false);
-        assert_eq!(gate["checks"], json!([]));
-        let failures = gate["failures"].as_array().unwrap();
+        let refused = dependency_upgrade::check(&server, &program, "").unwrap_err();
+        assert!(refused.message.contains("dependent byte buffer length requires one USize parameter"), "{refused}");
+        let failures = dependency_upgrade::compare_syscall_rejections(&server, &program)?;
         assert_eq!(failures.len(), 359);
         let mut pending = members.links.clone();
-        for failure in failures {
+        for failure in &failures {
             let caller = field(failure, "caller_impl_hash")?;
             let name = field(failure, "qualified_interface")?;
             let reference = &provider.references[name];
@@ -519,6 +540,11 @@ pub(super) fn replay(
             assert_eq!(failure["assumptions"], json!([]));
         }
         assert!(pending.is_empty());
+        #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+        native::adapter_probe::compile_bound(
+            source, functions, converted, &ordinary.links, &conversion.archive, &_transfer_provider, &_premises,
+        )?;
+
         // The comparison retains historical prototypes. Unified record
         // admission rejects those dependent extents before it checks the
         // bodies. Restamping the prototypes cannot remove the catalog gate.
@@ -532,7 +558,7 @@ pub(super) fn replay(
                 .unwrap_err();
             assert!(error.to_string().contains("dedicated syscall adapter is comparison-only"), "{error}");
         }
-        assert!(publication::verification_members(
+        assert!(publication::compare_syscall_sites(
             &server,
             &program,
             native::MACOS_AARCH64,
@@ -549,7 +575,7 @@ pub(super) fn replay(
             .unwrap();
         import["version"] = json!("00".repeat(32));
         assert!(server.resolve_unified_dependencies(&stale).is_err());
-        assert!(publication::verification_members(&server, &stale, TARGET, &roots).is_err());
+        assert!(publication::compare_syscall_sites(&server, &stale, TARGET, &roots).is_err());
         let mut lost = members;
         lost.links
             .retain(|(_, call), _| call.qualified_interface != "builtin.trap");
