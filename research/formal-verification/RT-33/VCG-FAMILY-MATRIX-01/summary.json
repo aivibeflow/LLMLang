@@ -1,0 +1,847 @@
+{
+  "controls": {
+    "admitted": 1,
+    "evidence": 10,
+    "hits": 1,
+    "solves": 17
+  },
+  "matrix": {
+    "counts": {
+      "boogie-cold": {
+        "diagnostic": 20,
+        "false_accept": 0,
+        "false_reject": 0,
+        "unexpected": 0,
+        "valid": 16
+      },
+      "boogie-warm": {
+        "changed": 0,
+        "diagnostic": 20,
+        "false_accept": 0,
+        "false_reject": 0,
+        "unexpected": 0,
+        "valid": 16
+      },
+      "why3-cold": {
+        "false_accept": 0,
+        "false_reject": 0,
+        "unexpected": 0,
+        "unknown-sat": 20,
+        "valid": 16
+      },
+      "why3-warm": {
+        "changed": 0,
+        "false_accept": 0,
+        "false_reject": 0,
+        "unexpected": 0,
+        "unknown-sat": 20,
+        "valid": 16
+      },
+      "z3-cold": {
+        "false_accept": 0,
+        "false_reject": 0,
+        "invalid": 20,
+        "unexpected": 0,
+        "valid": 16
+      },
+      "z3-warm": {
+        "changed": 0,
+        "false_accept": 0,
+        "false_reject": 0,
+        "invalid": 20,
+        "unexpected": 0,
+        "valid": 16
+      }
+    },
+    "families": {
+      "composition": 7,
+      "control": 9,
+      "deployment": 2,
+      "generation": 3,
+      "local": 15
+    },
+    "mutations": 756,
+    "stats": {
+      "boogie-cold": {
+        "command_ns": {
+          "max": 1785129827,
+          "median": 824569996.5,
+          "min": 474559699,
+          "n": 36
+        },
+        "encoding_ns": {
+          "max": 248455,
+          "median": 14339.5,
+          "min": 9045,
+          "n": 36
+        },
+        "generation_ns": {
+          "max": 974353,
+          "median": 37018.0,
+          "min": 22458,
+          "n": 36
+        },
+        "peak_kib": {
+          "max": 48520,
+          "median": 48056.0,
+          "min": 47120,
+          "n": 36
+        },
+        "size": {
+          "max": 101,
+          "median": 70.5,
+          "min": 69,
+          "n": 36
+        },
+        "total_ns": {
+          "max": 1785583121,
+          "median": 825485892.0,
+          "min": 475100755,
+          "n": 36
+        }
+      },
+      "boogie-warm": {
+        "command_ns": {
+          "max": 1409851889,
+          "median": 741350463.0,
+          "min": 485794073,
+          "n": 36
+        },
+        "encoding_ns": {
+          "max": 470776,
+          "median": 20933.5,
+          "min": 15539,
+          "n": 36
+        },
+        "generation_ns": {
+          "max": 332372,
+          "median": 73712.0,
+          "min": 42064,
+          "n": 36
+        },
+        "peak_kib": {
+          "max": 48516,
+          "median": 48004.0,
+          "min": 47088,
+          "n": 36
+        },
+        "size": {
+          "max": 101,
+          "median": 70.5,
+          "min": 69,
+          "n": 36
+        },
+        "total_ns": {
+          "max": 1410926491,
+          "median": 742311403.0,
+          "min": 487029993,
+          "n": 36
+        }
+      },
+      "why3-cold": {
+        "command_ns": {
+          "max": 894886592,
+          "median": 495952946.5,
+          "min": 340526442,
+          "n": 36
+        },
+        "encoding_ns": {
+          "max": 122778,
+          "median": 20339.5,
+          "min": 15495,
+          "n": 36
+        },
+        "generation_ns": {
+          "max": 448995,
+          "median": 59648.0,
+          "min": 34024,
+          "n": 36
+        },
+        "peak_kib": {
+          "max": 41792,
+          "median": 41560.0,
+          "min": 41488,
+          "n": 36
+        },
+        "size": {
+          "max": 115,
+          "median": 85.5,
+          "min": 84,
+          "n": 36
+        },
+        "total_ns": {
+          "max": 896412461,
+          "median": 497300296.5,
+          "min": 341100622,
+          "n": 36
+        }
+      },
+      "why3-warm": {
+        "command_ns": {
+          "max": 938276284,
+          "median": 574694284.5,
+          "min": 337604145,
+          "n": 36
+        },
+        "encoding_ns": {
+          "max": 179159,
+          "median": 19498.5,
+          "min": 14493,
+          "n": 36
+        },
+        "generation_ns": {
+          "max": 305978,
+          "median": 60733.0,
+          "min": 34233,
+          "n": 36
+        },
+        "peak_kib": {
+          "max": 41836,
+          "median": 41554.0,
+          "min": 41492,
+          "n": 36
+        },
+        "size": {
+          "max": 115,
+          "median": 85.5,
+          "min": 84,
+          "n": 36
+        },
+        "total_ns": {
+          "max": 939753884,
+          "median": 575519232.0,
+          "min": 338524121,
+          "n": 36
+        }
+      },
+      "z3-cold": {
+        "command_ns": {
+          "max": 65544584,
+          "median": 29197762.0,
+          "min": 12241427,
+          "n": 36
+        },
+        "encoding_ns": {
+          "max": 162323,
+          "median": 19758.0,
+          "min": 14250,
+          "n": 36
+        },
+        "generation_ns": {
+          "max": 6393753,
+          "median": 59633.5,
+          "min": 38273,
+          "n": 36
+        },
+        "peak_kib": {
+          "max": 32896,
+          "median": 32896.0,
+          "min": 32896,
+          "n": 36
+        },
+        "size": {
+          "max": 115,
+          "median": 97.0,
+          "min": 93,
+          "n": 36
+        },
+        "total_ns": {
+          "max": 76873593,
+          "median": 30553942.5,
+          "min": 12943591,
+          "n": 36
+        }
+      },
+      "z3-warm": {
+        "command_ns": {
+          "max": 56386173,
+          "median": 24519091.0,
+          "min": 11927488,
+          "n": 36
+        },
+        "encoding_ns": {
+          "max": 149194,
+          "median": 15746.5,
+          "min": 10523,
+          "n": 36
+        },
+        "generation_ns": {
+          "max": 343825,
+          "median": 41737.0,
+          "min": 26831,
+          "n": 36
+        },
+        "peak_kib": {
+          "max": 32896,
+          "median": 32896.0,
+          "min": 32896,
+          "n": 36
+        },
+        "size": {
+          "max": 115,
+          "median": 97.0,
+          "min": 93,
+          "n": 36
+        },
+        "total_ns": {
+          "max": 56990580,
+          "median": 25034569.5,
+          "min": 12493875,
+          "n": 36
+        }
+      }
+    },
+    "witnesses": {
+      "assert": [],
+      "assert_bad": [
+        0
+      ],
+      "assume_positive": [],
+      "assume_weak": [
+        0
+      ],
+      "branch_assignment": [],
+      "branch_bad": [
+        0
+      ],
+      "changed_callee": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "dead_branch": [],
+      "decrease": [],
+      "divisor": [],
+      "divisor_bad": [
+        0
+      ],
+      "error_split": [],
+      "exit": [],
+      "exit_bad": [
+        1
+      ],
+      "foreign_without_premise": [
+        0
+      ],
+      "frame": [],
+      "impossible_viability": [
+        0
+      ],
+      "init": [],
+      "init_bad": [
+        0
+      ],
+      "live_branch": [
+        0
+      ],
+      "missing_error": [
+        0
+      ],
+      "narrow": [],
+      "narrow_bad": [
+        256
+      ],
+      "numeric_u8": [
+        255
+      ],
+      "omitted_frame_free_post": [
+        1,
+        2,
+        3
+      ],
+      "partial_stutter": [],
+      "preserve": [],
+      "preserve_bad": [
+        1
+      ],
+      "provider": [],
+      "strict": [
+        0
+      ],
+      "stronger_pre": [
+        0
+      ],
+      "stutter": [
+        1,
+        2,
+        3
+      ],
+      "tray": [],
+      "u8_add": [],
+      "u8_overflow": [
+        255
+      ],
+      "wrong_provider": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "probe": {
+    "arms": {
+      "negative": {
+        "cold": {
+          "carcara_check_ns": null,
+          "carcara_peak_kib": null,
+          "construction_encoding_ns": {
+            "max": 165381,
+            "median": 102918.0,
+            "min": 84996,
+            "n": 6
+          },
+          "cvc5_export_ns": null,
+          "cvc5_peak_kib": null,
+          "daemon_hwm_kib": {
+            "max": 33200,
+            "median": 32982.0,
+            "min": 32944,
+            "n": 6
+          },
+          "generation_ns": {
+            "max": 88710805,
+            "median": 70465282.0,
+            "min": 51379156,
+            "n": 6
+          },
+          "outer_ns": {
+            "max": 4162423184,
+            "median": 3745789003.5,
+            "min": 1975015365,
+            "n": 6
+          },
+          "z3_hwm_kib": {
+            "max": 24404,
+            "median": 24398.0,
+            "min": 24396,
+            "n": 6
+          },
+          "z3_rpc_ns": {
+            "max": 126650197,
+            "median": 82242847.5,
+            "min": 53707547,
+            "n": 6
+          }
+        },
+        "warm": {
+          "carcara_check_ns": null,
+          "carcara_peak_kib": null,
+          "construction_encoding_ns": {
+            "max": 193747,
+            "median": 116020.0,
+            "min": 61918,
+            "n": 6
+          },
+          "cvc5_export_ns": null,
+          "cvc5_peak_kib": null,
+          "daemon_hwm_kib": {
+            "max": 33300,
+            "median": 33064.0,
+            "min": 33028,
+            "n": 6
+          },
+          "generation_ns": null,
+          "outer_ns": {
+            "max": 141534754,
+            "median": 69815415.5,
+            "min": 51253199,
+            "n": 6
+          },
+          "z3_hwm_kib": {
+            "max": 24528,
+            "median": 24522.0,
+            "min": 24520,
+            "n": 6
+          },
+          "z3_rpc_ns": {
+            "max": 43028667,
+            "median": 13516018.5,
+            "min": 8339880,
+            "n": 6
+          }
+        }
+      },
+      "positive": {
+        "cold": {
+          "carcara_check_ns": {
+            "max": 55382432,
+            "median": 30361021.5,
+            "min": 16197108,
+            "n": 6
+          },
+          "carcara_peak_kib": {
+            "max": 5764,
+            "median": 5684.0,
+            "min": 5684,
+            "n": 6
+          },
+          "construction_encoding_ns": {
+            "max": 97278,
+            "median": 94522.5,
+            "min": 79221,
+            "n": 6
+          },
+          "cvc5_export_ns": {
+            "max": 119412230,
+            "median": 27262938.0,
+            "min": 16868083,
+            "n": 6
+          },
+          "cvc5_peak_kib": {
+            "max": 7040,
+            "median": 7040.0,
+            "min": 7040,
+            "n": 6
+          },
+          "daemon_hwm_kib": {
+            "max": 33180,
+            "median": 33116.0,
+            "min": 33116,
+            "n": 6
+          },
+          "generation_ns": {
+            "max": 100950923,
+            "median": 56741471.5,
+            "min": 34786501,
+            "n": 6
+          },
+          "outer_ns": {
+            "max": 4840516057,
+            "median": 4305921022.0,
+            "min": 2867907764,
+            "n": 6
+          },
+          "z3_hwm_kib": {
+            "max": 23512,
+            "median": 23508.0,
+            "min": 23508,
+            "n": 6
+          },
+          "z3_rpc_ns": {
+            "max": 105230140,
+            "median": 58437044.5,
+            "min": 52467595,
+            "n": 6
+          }
+        },
+        "warm": {
+          "carcara_check_ns": {
+            "max": 55915597,
+            "median": 22113586.0,
+            "min": 10769960,
+            "n": 6
+          },
+          "carcara_peak_kib": {
+            "max": 5688,
+            "median": 5684.0,
+            "min": 5684,
+            "n": 6
+          },
+          "construction_encoding_ns": {
+            "max": 119976,
+            "median": 90333.5,
+            "min": 68691,
+            "n": 6
+          },
+          "cvc5_export_ns": null,
+          "cvc5_peak_kib": null,
+          "daemon_hwm_kib": {
+            "max": 33232,
+            "median": 33166.0,
+            "min": 33164,
+            "n": 6
+          },
+          "generation_ns": null,
+          "outer_ns": {
+            "max": 464059126,
+            "median": 332198554.0,
+            "min": 190349540,
+            "n": 6
+          },
+          "z3_hwm_kib": {
+            "max": 23512,
+            "median": 23508.0,
+            "min": 23508,
+            "n": 6
+          },
+          "z3_rpc_ns": null
+        }
+      }
+    },
+    "cpu": 0,
+    "qualification": {
+      "accepted": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "valid\n"
+      },
+      "changed": {
+        "exit": 1,
+        "stderr": "error: could not match term to any of the original problem premises: (not (>= arg_0 0))\n  --> in file proof.alethe\n  note: checking failed on step a2 with rule assume\n\n",
+        "stdout": "invalid\n"
+      },
+      "changed_refused": true,
+      "exact_valid": true,
+      "negative": {
+        "compatibility_bytes": 203,
+        "construction_bytes": 99,
+        "failures": [
+          0
+        ],
+        "obligation": "2964003d0478ee2f6c7d0210950b750d09c55c58e79f1f0f00ccd685d380c579",
+        "proof": null,
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n(check-sat)\n(exit)\n",
+        "semantic_key": "1d1dbe9e92ec086fe7568fd965d41ee98e29c6fdcbe2ce5d668a6cb165d1e473",
+        "transport_frame_bytes": [
+          406,
+          301
+        ],
+        "transport_prefix_bytes": [
+          303,
+          200
+        ]
+      },
+      "positive": {
+        "compatibility_bytes": 204,
+        "construction_bytes": 100,
+        "failures": [],
+        "obligation": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "semantic_key": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "transport_frame_bytes": [
+          407,
+          244
+        ],
+        "transport_prefix_bytes": [
+          304,
+          201
+        ]
+      }
+    }
+  },
+  "stock": {
+    "arms": {
+      "negative": {
+        "cold": {
+          "carcara_check_ns": null,
+          "carcara_peak_kib": null,
+          "construction_encoding_ns": null,
+          "cvc5_export_ns": null,
+          "cvc5_peak_kib": null,
+          "daemon_hwm_kib": {
+            "max": 33692,
+            "median": 33442.0,
+            "min": 33436,
+            "n": 6
+          },
+          "generation_ns": {
+            "max": 69492253,
+            "median": 50385845.0,
+            "min": 33428822,
+            "n": 6
+          },
+          "outer_ns": {
+            "max": 2569132383,
+            "median": 885788569.0,
+            "min": 599822795,
+            "n": 6
+          },
+          "z3_hwm_kib": {
+            "max": 24404,
+            "median": 24400.0,
+            "min": 24392,
+            "n": 6
+          },
+          "z3_rpc_ns": {
+            "max": 74428086,
+            "median": 48090889.0,
+            "min": 24852286,
+            "n": 6
+          }
+        },
+        "warm": {
+          "carcara_check_ns": null,
+          "carcara_peak_kib": null,
+          "construction_encoding_ns": null,
+          "cvc5_export_ns": null,
+          "cvc5_peak_kib": null,
+          "daemon_hwm_kib": {
+            "max": 33792,
+            "median": 33524.0,
+            "min": 33520,
+            "n": 6
+          },
+          "generation_ns": null,
+          "outer_ns": {
+            "max": 45853467,
+            "median": 26671552.5,
+            "min": 25330242,
+            "n": 6
+          },
+          "z3_hwm_kib": {
+            "max": 24528,
+            "median": 24524.0,
+            "min": 24520,
+            "n": 6
+          },
+          "z3_rpc_ns": {
+            "max": 25385734,
+            "median": 5629263.0,
+            "min": 5118474,
+            "n": 6
+          }
+        }
+      },
+      "positive": {
+        "cold": {
+          "carcara_check_ns": {
+            "max": 34721460,
+            "median": 12265037.5,
+            "min": 6664660,
+            "n": 6
+          },
+          "carcara_peak_kib": {
+            "max": 5684,
+            "median": 5684.0,
+            "min": 5684,
+            "n": 6
+          },
+          "construction_encoding_ns": null,
+          "cvc5_export_ns": {
+            "max": 21807070,
+            "median": 16190962.5,
+            "min": 14906595,
+            "n": 6
+          },
+          "cvc5_peak_kib": {
+            "max": 7040,
+            "median": 7040.0,
+            "min": 7040,
+            "n": 6
+          },
+          "daemon_hwm_kib": {
+            "max": 33788,
+            "median": 33536.0,
+            "min": 33532,
+            "n": 6
+          },
+          "generation_ns": {
+            "max": 90599787,
+            "median": 47261858.0,
+            "min": 32716903,
+            "n": 6
+          },
+          "outer_ns": {
+            "max": 3436175658,
+            "median": 1472137923.0,
+            "min": 1142135835,
+            "n": 6
+          },
+          "z3_hwm_kib": {
+            "max": 23512,
+            "median": 23508.0,
+            "min": 23504,
+            "n": 6
+          },
+          "z3_rpc_ns": {
+            "max": 47827550,
+            "median": 34004356.5,
+            "min": 27541784,
+            "n": 6
+          }
+        },
+        "warm": {
+          "carcara_check_ns": {
+            "max": 13597042,
+            "median": 9968007.0,
+            "min": 5663222,
+            "n": 6
+          },
+          "carcara_peak_kib": {
+            "max": 5684,
+            "median": 5684.0,
+            "min": 5684,
+            "n": 6
+          },
+          "construction_encoding_ns": null,
+          "cvc5_export_ns": null,
+          "cvc5_peak_kib": null,
+          "daemon_hwm_kib": {
+            "max": 33856,
+            "median": 33588.0,
+            "min": 33580,
+            "n": 6
+          },
+          "generation_ns": null,
+          "outer_ns": {
+            "max": 247462049,
+            "median": 149985864.0,
+            "min": 92808880,
+            "n": 6
+          },
+          "z3_hwm_kib": {
+            "max": 23512,
+            "median": 23508.0,
+            "min": 23504,
+            "n": 6
+          },
+          "z3_rpc_ns": null
+        }
+      }
+    },
+    "cpu": 0,
+    "qualification": {
+      "accepted": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "valid\n"
+      },
+      "changed": {
+        "exit": 1,
+        "stderr": "error: could not match term to any of the original problem premises: (not (>= arg_0 0))\n  --> in file proof.alethe\n  note: checking failed on step a2 with rule assume\n\n",
+        "stdout": "invalid\n"
+      },
+      "changed_refused": true,
+      "exact_valid": true,
+      "negative": {
+        "compatibility_bytes": 203,
+        "construction_bytes": 99,
+        "failures": [
+          0
+        ],
+        "obligation": "2964003d0478ee2f6c7d0210950b750d09c55c58e79f1f0f00ccd685d380c579",
+        "proof": null,
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n(check-sat)\n(exit)\n",
+        "semantic_key": "1d1dbe9e92ec086fe7568fd965d41ee98e29c6fdcbe2ce5d668a6cb165d1e473",
+        "transport_frame_bytes": [
+          406,
+          301
+        ],
+        "transport_prefix_bytes": [
+          303,
+          200
+        ]
+      },
+      "positive": {
+        "compatibility_bytes": 204,
+        "construction_bytes": 100,
+        "failures": [],
+        "obligation": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "semantic_key": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "transport_frame_bytes": [
+          407,
+          244
+        ],
+        "transport_prefix_bytes": [
+          304,
+          201
+        ]
+      }
+    }
+  }
+}
