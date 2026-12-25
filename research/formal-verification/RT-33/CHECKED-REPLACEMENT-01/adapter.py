@@ -34,7 +34,7 @@ def review(p, r):
     for key in ["contracts", "contract_rules"]:
         need(t[key] == a[key], "REQUIREMENTS_REVIEW")
     union = a["functions"] | old["tables"]["functions"]
-    need(t["functions"] in [union, a["functions"]])
+    need(t["functions"] == union)
     need((p | {"tables": t | {"functions": a["functions"]}}) == new)
     reviewed = gate.HERE / "review.json"
     need(sha(reviewed) == "f51ddd7913602fa6339b639b84c8e4c69b41761e033add7cb31fe44969588456")
@@ -51,23 +51,30 @@ def review(p, r):
         and not r["calls"]
         and not r["primitive_boundaries"]
         and not r["no_behavioral_obligations"]
-        and len(r["checks"]) == 1
+        and len(r["checks"]) == len(union) == 2
     )
-    c = r["checks"][0]
-    need(
-        c["body"] == c["refinement"] == "verified"
-        and all(c["domains"][k]["status"] == "inhabited" for k in ["public", "provided"])
-    )
+    names = {c["function"] for c in r["checks"]}
+    need(len(names) == 2 and names == set(r["identities"]))
+    for c in r["checks"]:
+        need(
+            c["body"] == c["refinement"] == "verified"
+            and all(c["domains"][k]["status"] == "inhabited" for k in ["public", "provided"])
+        )
     need(
         r["identities"]
         == {
-            c["function"]: dict(
-                implementation_hash=impl,
-                provided_contract_hash=contract,
-                required_or_public_contract_hash=contract,
-            )
+            "function_014ea723aba733a40bb64c0632e3eda2d9482bf3d500757887f2dd1cd7473254": {
+                "implementation_hash": "1f1ab7d2af1b54ffacdf62e3e7f3c99cec89fe512aea3dae9846081d62c2fca8",
+                "provided_contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+                "required_or_public_contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+            },
+            "function_a1c93462989bf74941f0c1fbd30852770e741d0367a986c38f8b423d9b259564": {
+                "implementation_hash": "61591658228102deb8d711781eaf599aa8d7b4d68d066edf7cc51cc1dfcf1a2b",
+                "provided_contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+                "required_or_public_contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+            },
         }
-        and r["contract_ir"] == {impl: approved["ir"]},
+        and r["contract_ir"] == {key: approved["ir"] for key in union},
         "REQUIREMENTS_REVIEW",
     )
     # Explicit one-case bridge from the pinned typed expression to the prior Lean grammar.

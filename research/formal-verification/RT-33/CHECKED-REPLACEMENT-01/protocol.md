@@ -94,3 +94,14 @@ Use a separate daemon and move aside the generated artifact directory
 while stopped before each cold read. No change to the live package or
 state files outside the server. Use [run.py](run.py) for the ordered
 operations, with [build.py](build.py) for three binaries.
+
+## Retained implementation amendment
+
+At 5ace2964621987ccc41e9ab9b41eb47934951635 the
+[first collection](first.json.gz) completed File stock and stopped at
+the first File overlay request. Unified verification checks both the
+retained original and selected direct implementation. The single-body
+review returned UNSUPPORTED_PROFILE. Require exactly the two frozen
+records, exact backend name to implementation mappings, both verified
+body and refinement pairs, four inhabited domains and both reviewed IR
+objects. Keep the selected version and proof unchanged. Repeat all arms.
