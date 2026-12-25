@@ -35,7 +35,7 @@ def save(path, obj):
 def check_evidence(provider, evidence):
     # The reviewed record is explicit input. Never extrapolate to another
     # snapshot, ABI, import key or policy, even if the library name matches.
-    assert digest(evidence) == "526a04ccb5b2d56a9f8baf32b89e11e90a85915d8e7c12d0b22958db38a5f77d"
+    assert digest(evidence) == "9e887c53dc9141e08c11dc2e1df92ceca538fe566f383ea1932d4105f40a1542"
     document = read(evidence)
     abi, = document["abi_proofs"]
     system, = document["system_linkages"]
