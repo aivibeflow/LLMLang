@@ -104,6 +104,8 @@ The [T12 sealed recovery preflight](language-design/RT-01/RT-01-T12-SEALED-RECOV
 
 The [ordinary caller omission study](toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md) checks exact graph, selected export and entry identities under controlled omitted operations.
 
+The [SAT scheduling study](formal-verification/RT-33/SAT-OPT-01/REPORT.md) checks watched propagation and learned clause deletion in the Lean reference and compares costs on 773 finite formulas.
+
 The [RT-03 cleanup study](language-design/RT-03/RT03-TYPED-CANCEL-UNWIND-01/findings.md) follows a returned owner through cancellation and nested cleanup failure. The [RT-33 paired benchmark](formal-verification/RT-33/VCG-FAMILY-MATRIX-01/REPORT.md) compares three command-line projections and measures ordinary construction verification separately.
 
 The [backend route study](formal-verification/RT-33/RT-33-BACKEND-ROUTES.md) compares seeded and fresh verification across 44 paired previews per seed and checks imported package evidence.
