@@ -211,7 +211,8 @@ def producers(files,pins):
     known.update({k:v[1] for k,v in pins.items()})
     inventory={r[1] for r in map(json.loads,git('show',PRE+':'+INVENTORY).splitlines())
                if r[4]=='artifact-pending' and not r[1].startswith(ROOT)}
-    external=set()
+    external={'research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-006-bank-withdrawal.md',
+              'research/formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json'}
     for path,b in files.items():
         if path.endswith('/evidence.json'):
             receipt=json.loads(b)
@@ -243,7 +244,7 @@ def producers(files,pins):
                     continue
                 name={'runner_sha256':'run.py','protocol_sha256':'protocol.json'}.get(label,label)
                 local=posixpath.normpath(posixpath.join(ROOT,posixpath.dirname(path),name))
-                target=next((k for k in (name,local) if k in known),None)
+                target=next((k for k in (name,local,'research/'+name,receipt.get('source') if label=='source_sha256' else None) if isinstance(k,str) and k in known),None)
                 matches=sorted(by_hash[h])
                 historical=next((k for k in (name,local) if archive.get(k)==h),None)
                 if historical:

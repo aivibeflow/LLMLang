@@ -218,8 +218,8 @@ def history(data,files,current,full):
             assert known[path]!=h
     assert len(old)==36
     rows=data['producers']
-    assert Counter(r[4] for r in rows)=={'path-match':374,'bytes-only':33,'archived-template':25,
-                                        'archived-script':17,'unresolved':106}
+    assert Counter(r[4] for r in rows)=={'path-match':378,'bytes-only':31,'archived-template':25,
+                                        'archived-script':17,'unresolved':104}
     assert {r[5] for r in rows if r[4].startswith('archived-')}==old.keys()
     for path,field,name,h,status,target,matches in rows:
         field_value=json.loads(files[path])[field]
@@ -236,7 +236,7 @@ def history(data,files,current,full):
 if __name__=='__main__':
     assert sys.argv[1:] in ([],['--original'])
     ledger=(HERE/'ledger.json').read_bytes()
-    assert sha(ledger)=='be08f7ac5c64f84087ae92d0ccfc96c3a486dc68d6d942fe42e6a2d721dfea2f'
+    assert sha(ledger)=='20e85cfae326df43466906e3998ee6f12d3e3498cc81a56a503e73e746b171e2'
     data=json.loads(ledger)
     rows=[r for r in map(json.loads,original('CLAIM-INVENTORY-01/inventory.jsonl').splitlines())
           if r[1].startswith(ROOT) and (r[8] or r[4]=='artifact-pending')]

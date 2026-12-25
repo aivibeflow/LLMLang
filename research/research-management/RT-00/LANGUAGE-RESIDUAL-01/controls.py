@@ -5,6 +5,14 @@ from itertools import product
 import json
 
 CHECKED = {
+    "31.1":"Recompute partition sizes from four shadow prerequisites and five remaining gates",
+    "50.2":"Check original bytes of 23 templates and distinguish archived scripts",
+    "121.1":"Sum action breakdown and compare raw count",
+    "122.1":"Sum action breakdown and compare raw count",
+    "155.1":"Sum action breakdown and compare raw count",
+    "157.1":"Reconcile 3408 raw rows with 2448 state-changing edges",
+    "158.1":"Derive 1840 excess nonstuttering rows relative to distinct pairs",
+    "164.1":"Rejoin both seeds by case and slot and check replies, token counts and verdicts",
     '4.1':'Recount initial strict and generated decisions against format and exact bytes',
     '4.2':'Recount actual shared calls and final per-route results',
     '137.1':'Sum the three projection counters in each archived seed, no ELF execution',
@@ -199,6 +207,45 @@ def syntax(read,files):
 
 
 def run(read,files):
-    for control in formats,requirements,routes,contracts:
+    for control in workload,formats,requirements,routes,contracts:
         control(read)
     syntax(read,files)
+
+
+def workload(read):
+    adoption=read('RT-01/ADOPTION-READINESS-01/evidence.json')
+    assert adoption['total_profiles']==3**9
+    assert adoption['profiles']=={'canary-candidate':1,'effect-free-shadow-candidate':3**5-1,
+                                  'study-only':3**9-3**5}
+    for package,states,edges,excess in [
+        ('T31-FIFO-MUTEX',1423,2034,0),('T32-BOUNDED-FIFO',287,366,0),
+        ('T52-GENERATION-QUEUE',980,1452,0),('T54-DISTRIBUTED-PAYMENT',960,2448,960)]:
+        obj=read('RT-01/'+package+'-01/evidence.json')
+        graph=obj.get('reference',obj.get('graph'))
+        assert graph['states']==states and graph['edges']==edges
+        assert sum(graph.get('actions',graph.get('by_action')).values())==edges
+        assert graph.get('edge_rows',graph.get('rows'))-edges==excess
+    graph=read('RT-01/T55-SCHEDULER-REFINEMENT-01/evidence.json')['graph']
+    assert graph['raw_edges']-graph['unlabeled_stutters']==9992
+    assert 9992-graph['state_changing_edges']==1840
+    for seed in ['37','91']:
+        obj=read('RT-01/SGLANG-LIVE-FACTORIAL-01/recovery/raw/heldout-'+seed+'.json.gz')
+        assert str(obj['seed'])==seed
+        tasks=obj['records']
+        assert set(tasks)=={'held-birch','held-iris','held-elm'}
+        for mask,n in [('free',432),('schema',266)]:
+            total=0
+            for name,record in tasks.items():
+                fork,independent=[record[p+'/'+mask]['rows'] for p in ('fork','independent')]
+                assert len(fork)==len(independent)==2
+                for x,y in zip(fork,independent):
+                    for k in ('reply_hex','generated_ids_including_eos','prompt_sha256','verdict'):
+                        assert x[k]==y[k]
+                    assert bytes.fromhex(x['reply_hex'])==x['reply'].encode()
+                    assert (x['verdict']=='accepted')==(mask=='schema')
+                    if mask=='schema':
+                        assert x['stop']=='eos' and json.loads(x['reply'])['task']==name
+                    else:
+                        assert len(x['generated_ids_including_eos'])==x['budget']==72
+                    total+=len(x['generated_ids_including_eos'])
+            assert total==n

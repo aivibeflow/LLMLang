@@ -1269,7 +1269,8 @@
               38,
               "c888d329bf1c9322fba856c115ce886789de342b3b54d880f24b84e841afccb1"
             ]
-          ]
+          ],
+          "independent_scope": "Recompute partition sizes from four shadow prerequisites and five remaining gates"
         }
       ]
     },
@@ -1891,7 +1892,8 @@
               95,
               "9034da924409cb2147988bd6f32116f0771770dee561c4d422dbd11f332a1dbd"
             ]
-          ]
+          ],
+          "independent_scope": "Check original bytes of 23 templates and distinguish archived scripts"
         }
       ]
     },
@@ -4037,7 +4039,8 @@
               40,
               "cc3f64eab15691c1d2a9b4bd1179a82d9b7a94083bae6fa1442ca74c571c8f89"
             ]
-          ]
+          ],
+          "independent_scope": "Sum action breakdown and compare raw count"
         }
       ]
     },
@@ -4066,7 +4069,8 @@
               41,
               "a1e71474ca3ff18f40a63a6c9d2c4d298eed6bf912911a26637ec23595e1d441"
             ]
-          ]
+          ],
+          "independent_scope": "Sum action breakdown and compare raw count"
         }
       ]
     },
@@ -5038,7 +5042,8 @@
               46,
               "262b26e9a695454162d0e87c7029ea3c75d2784318828e330cf7b9a85ff871e8"
             ]
-          ]
+          ],
+          "independent_scope": "Sum action breakdown and compare raw count"
         }
       ]
     },
@@ -5096,7 +5101,8 @@
               54,
               "323724b980d6f2da9a97adc3cd368664f5679d1283a51a6f00052be3c7cdcf38"
             ]
-          ]
+          ],
+          "independent_scope": "Reconcile 3408 raw rows with 2448 state-changing edges"
         }
       ]
     },
@@ -5125,7 +5131,8 @@
               55,
               "0f5df484120c9c355af392d2d2a16d4614382f74c0beea5902428150b8495ee9"
             ]
-          ]
+          ],
+          "independent_scope": "Derive 1840 excess nonstuttering rows relative to distinct pairs"
         }
       ]
     },
@@ -5323,7 +5330,8 @@
               48,
               "a0cdd0356c82f54cb3621d3ab41296a41b5c8b6a04a9c211c9088ed470bb6f2f"
             ]
-          ]
+          ],
+          "independent_scope": "Rejoin both seeds by case and slot and check replies, token counts and verdicts"
         },
         {
           "id": "164.2",
@@ -25851,6 +25859,10 @@
       "66a719e6c11f925c9c871d8d5f734b3dee23245c",
       "385a6fe2ffd5267a45760a1f9b460ec4a97bb1434faeff27a7cbe60283c58ea1"
     ],
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-006-bank-withdrawal.md": [
+      "67c65600266ca07e16fde36d91a865ea0e0f2c7b",
+      "bf1145a5f701334e6a38981de28e3e457722feaae7d8c45bdca94839160a9823"
+    ],
     "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/Search.lean": [
       "2fa78735603ed715ce2aa98ee1493e448f2ea7fe",
       "12309a82efb4beca1bc38e3a2122d8b927a173090e4903e4fd6c6e9d89a12fc6"
@@ -25862,6 +25874,10 @@
     "research/formal-verification/RT-07/DAFNY-P03-ORDERED-PASSES-01/Passes.lean": [
       "25454da92b421823652f8c2216bcc083def95aed",
       "49df1775ba6195802cdb53b66cf22557d5c1ea3c29d6f2f305bd47421eb5afa2"
+    ],
+    "research/formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json": [
+      "1d00050aa26710f14033158966fdf770928f1313",
+      "5114232b42d656c7184d3a4727a97af790e57e72c4e3feffa1295b25cd9d0f7f"
     ],
     "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": [
       "e5cabc1eb91b9628b65789a0e225703428a28e31",
@@ -30449,9 +30465,11 @@
       "source_sha256",
       "source_sha256",
       "bf1145a5f701334e6a38981de28e3e457722feaae7d8c45bdca94839160a9823",
-      "unresolved",
-      null,
-      []
+      "path-match",
+      "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-006-bank-withdrawal.md",
+      [
+        "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-006-bank-withdrawal.md"
+      ]
     ],
     [
       "RT-03/DIFFERENCE-CERTIFICATE-01/evidence.json",
@@ -30832,17 +30850,19 @@
       "source_sha256",
       "formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json",
       "5114232b42d656c7184d3a4727a97af790e57e72c4e3feffa1295b25cd9d0f7f",
-      "unresolved",
-      null,
-      []
+      "path-match",
+      "research/formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json",
+      [
+        "research/formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json"
+      ]
     ],
     [
       "RT-04/CLEANUP-IDENTITY-01/evidence.json",
       "source_sha256",
       "language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
       "3b935372e142bc9f7a0ab4acd109d9b518e23bfe5aeec99469abe25bd4fe900a",
-      "bytes-only",
-      null,
+      "path-match",
+      "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
       [
         "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py"
       ]
@@ -30852,8 +30872,8 @@
       "source_sha256",
       "language-design/RT-04/owned-contract-replay/results.json",
       "af5b4ef377c707f9f604a75f70d0ee41a517b8da7fb3334a0cb3b5ac8314b044",
-      "bytes-only",
-      null,
+      "path-match",
+      "research/language-design/RT-04/owned-contract-replay/results.json",
       [
         "research/language-design/RT-04/owned-contract-replay/results.json"
       ]

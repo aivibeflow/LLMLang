@@ -247,7 +247,8 @@
         "r42": "research/research-management/RT-00/RT-00-CLAIM-INVENTORY.md",
         "r43": "research/research-management/RT-00/RT-00-FORMAL-CLAIMS.md",
         "r44": "research/research-management/RT-00/RT-00-RT33-RESIDUAL.md",
-        "r45": "research/research-management/RT-00/RT-00-FORMAL-RESIDUAL.md"
+        "r45": "research/research-management/RT-00/RT-00-FORMAL-RESIDUAL.md",
+        "r46": "research/research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md"
       },
       "criteria": [
         {
@@ -306,7 +307,8 @@
             "r42",
             "r43",
             "r44",
-            "r45"
+            "r45",
+            "r46"
           ]
         },
         {
@@ -337,7 +339,8 @@
             "r42",
             "r43",
             "r44",
-            "r45"
+            "r45",
+            "r46"
           ]
         }
       ]
