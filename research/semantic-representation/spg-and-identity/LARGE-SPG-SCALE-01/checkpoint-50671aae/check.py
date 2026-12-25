@@ -34,7 +34,7 @@ def check_arm(row, n, proof, tools):
         assert 0 < t["stages_ns"][key] <= end - marker["start_ns"]
         start, peak = t["heap_bytes"][key]
         assert 0 <= start <= peak
-    assert [r["operation"] for r in row["cache"]] == ["verify_workspace"]*2 + ["commit_workspace"]
+    assert [r["operation"] for r in row["cache"]] == ["verify_workspace"]*2 + ["commit_workspace", "build_verification"]
     if proof:
         ensure_proof(t, p, bytes.fromhex(row["mapping_hex"]), n, tools)
         for body in p["proof_audit"]["body_checks"].values():
