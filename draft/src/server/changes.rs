@@ -1577,6 +1577,16 @@ pub(super) fn put_unified_function(
         super::stdio_entry::check_requirements(package, &operation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
+    if (arch, os) == native::LINUX_X86_64
+        && llmlang_spg::function_signature_text(&parsed.typed)
+            .is_ok_and(|s| llmlang_spg::canonical_ast::dispatch::candidate(&s))
+        && (llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_none()
+            || super::stream_dispatch::calls_command(source))
+    {
+        let sig = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        let (named, canonical) = super::stream_dispatch::author(package, &sig, source, provided)?;
+        return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
+    }
     if llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));

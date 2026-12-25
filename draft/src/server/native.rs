@@ -3505,6 +3505,12 @@ fn lower_body_inner(
         pending.insert(call.callee_impl_hash.clone());
         return Ok((body, BTreeSet::from([call])));
     }
+    if super::stream_dispatch::covers(row) {
+        let (body, calls) = super::stream_dispatch::lower(package, row, bindings, target)?;
+        requirements.requires_std = true;
+        pending.extend(calls.iter().map(|c|c.callee_impl_hash.clone()));
+        return Ok((body, calls));
+    }
     if super::file_buffer::covers(row) {
         let (body, calls) = super::file_buffer::lower(package, row, bindings, target)?;
         requirements.requires_std = true;
@@ -5601,17 +5607,35 @@ pub(super) fn lower(
     };
     #[cfg(not(test))]
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;
-    let buffers: Vec<_> = emitted.iter().filter(|id|
+    let mut buffers: Vec<_> = emitted.iter().filter(|id|
         super::file_buffer::covers(&package.tables["functions"][*id])).collect();
+    // A hosted entry is resolved directly and is absent from the pending queue.
+    let streams: Vec<_> = resolved_calls.keys().filter(|id|
+        super::stream_dispatch::covers(&package.tables["functions"][*id])).collect();
+    let record_source = if streams.is_empty() {
+        record_source
+    } else {
+        buffers.extend(streams);
+        super::stream_dispatch::diagnostic_lines(&record_source)?
+    };
     if !buffers.is_empty() {
         let cleanup = cleanups.get(llmlang_spg::canonical_ast::ordinary_run_frame::FILE)
             .ok_or_else(|| validation("missing selected File buffer cleanup"))?;
         let file = syn::parse_file(&record_source).map_err(validation)?;
         super::startup_frame::ordinary_output::check_drop(&file, cleanup)?;
         for id in buffers {
-            let item = super::startup_frame::reserved_output::linked_item(&file, &source_symbol(id))?;
             let row = &package.tables["functions"][id];
-            let (expected, calls) = super::file_buffer::lower(package, row, bindings, target)?;
+            let symbol = if llmlang_spg::canonical_ast::dispatch::launch(&row["canonical_body"]) {
+                format_ident!("llmlang_main")
+            } else {
+                source_symbol(id)
+            };
+            let item = super::startup_frame::reserved_output::linked_item(&file, &symbol)?;
+            let (expected, calls) = if super::stream_dispatch::covers(row) {
+                super::stream_dispatch::lower(package, row, bindings, target)?
+            } else {
+                super::file_buffer::lower(package, row, bindings, target)?
+            };
             if item.block.to_token_stream().to_string() != expected.to_token_stream().to_string()
                 || resolved_calls.get(id) != Some(&calls)
                 || !calls.iter().all(|call| emitted.contains(&call.callee_impl_hash))

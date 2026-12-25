@@ -16,6 +16,7 @@ pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
 pub mod ordinary_validator;
 mod file_buffer;
+mod dispatch;
 mod ordinary_run_frame;
 mod ordinary_project_helper;
 mod ordinary_launcher;
@@ -2086,6 +2087,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.dispatch_body(contract)? {
+            return Ok(body);
+        }
         if let Some(body) = self.file_buffer_body(contract)? {
             return Ok(body);
         }
@@ -2284,6 +2288,7 @@ impl NamedFunctionText {
         }
         if let Some(expected) = &self.scalar_signature {
             let actual = if self.is_byte_program() || ordinary_validator::recognizes(self)
+                || crate::canonical_ast::dispatch::candidate(expected)
                 || unit_store::is_signature(expected)
                 || !self.package_references.is_empty()
                 || self.owned_text_body()?.is_some()

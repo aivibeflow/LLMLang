@@ -74,6 +74,7 @@ pub mod file_open;
 pub mod file_seek;
 pub mod file_seek_active;
 pub mod file_buffer;
+pub mod dispatch;
 pub mod file_open_active;
 pub mod bootstrap_stdio;
 pub mod bootstrap_stdio_forward;
@@ -201,6 +202,9 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         bootstrap_launcher::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_run_frame::KIND {
         bootstrap_run_frame::canonical_body(ast)?
+    } else if ast["body"]["kind"] == dispatch::KIND {
+        dispatch::decode(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == file_buffer::KIND {
         let (sig,calls) = file_buffer::decode(ast)?;
         file_buffer::project(sig, &calls)?

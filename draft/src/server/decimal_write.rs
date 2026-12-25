@@ -23,6 +23,7 @@ pub(super) fn applies(row: &Value) -> bool {
     // Byte programs and startup dispatch also use typed direct calls.
     // Their own projections check the complete ordered reference lists.
     row["canonical_body"]["body"]["kind"] != llmlang_spg::canonical_ast::byte_program::KIND
+        && !super::stream_dispatch::covers(row)
         && !super::startup_frame::ordinary_output::covers(row)
         && !super::startup_frame::ordinary_launcher::covers(row)
         && !super::decimal_text::applies(row)

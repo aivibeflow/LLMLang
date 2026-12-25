@@ -443,18 +443,52 @@ The caller retains the two direct pins. The reader owns the open and read
 bindings. The probe checks truncated input, saturated buffers, missing
 files, output sentinels and descriptor counts.
 
-Neither helper stages with the vector requirements alone. The command
-body also calls open, read, stdin, stdout and write_all directly. Both
-dispatchers still require active control flow and checked direct calls
-across their full helper closures. The eight-argument signed command
-has no admitted byte program prototype. It opens an index and then
-streams from a second File or stdin, retries interrupted reads and
-maps errors differently during export. Its 1,052,704-byte compressed
-and 1,048,576-byte raw buffers exceed the checked local-array budget.
-The launch source uses multiple guarded argument slices, a four-member
-bundle loop and status forwarding outside the ordered LaunchArgs grammar.
-Its command pin stays unresolved. The scoped helper publications do
-not close either dispatcher or change the historical comparison count.
+The [checked stream projection](draft/src/library/canonical_ast/dispatch.rs)
+and [binding selection](draft/src/server/stream_dispatch.rs) admit both
+roots in an active Linux x86-64 graph. The command takes a USize count
+and seven ByteSlices and returns I32. Its active input makes the U8
+type of `wire_mode` explicit. Named source keeps local identifiers.
+The anonymous projection records lexical slots, typed subtrees,
+provider requirements and direct pins. Storage and native lowering
+replay the named tree against that projection. The command reserves
+the 1,052,704-byte compressed buffer and 1,048,576-byte output on the
+heap under a four MiB aggregate fixed-buffer limit. Reads borrow the
+File and a checked mutable window. The generated program retains
+interrupted-read retry, export-specific failures and scope cleanup.
+The entry iterates four members and forwards the command status.
+
+| Historical root | Active implementation | Active BodyHash |
+| --- | --- | --- |
+| Command `4ed2e20c` | `63e2cffd3879c2321aec760c413b42e2beb5ebdb1985236cf6e8de47fb3b3ebf` | `3d7eddb03364ae7861aaa29aa49bb47c8490e0bc3f2ac1d9f64dfffdf781b1c0` |
+| Launch `22859e6a` | `123d87d4b78f7ef71dbbe1e1d3e5e6933ac1c00209686ee28f727613e60359ed` | `987ba4c8cc7f4e148f9105080ce0e84041c45a4532be0b7747b92bc4ad1cf708` |
+
+The 55-function publication has VersionHash
+`91dceef42881c658133b83646c35a354a0094ea74d5818e18cc1a3239c082b39`.
+All 147 compatibility obligations and 86 distinct generic dependencies
+match the active calls. The 109 package sites cover 100 vector requirements
+and nine File requirements. The read compatibility runs for the reader
+and command are `PROVED_UNDER_ASSUMPTION`. Workspace verification remains
+`PARTIALLY_VERIFIED` with 51 functions lacking behavioral obligations.
+The ordinary build response labels the artifact `unchecked`.
+The [executable controls](draft/build/server/tests/framing_dispatch_roots.py)
+compare output and status with a separate stage0 executable. They cover
+valid and malformed frames, insufficient capacity, pin mismatches,
+restricted descriptor availability and field export from each member.
+These active identities leave the eight historical comparison rows open.
+
+For a reproducible bundle, extract the four historical package directories
+from the same commit. The replay uses a separate temporary checkout for
+cold SQLite import. Use `--helpers-only` for the earlier library witness.
+
+```sh
+bundle=$(mktemp -d)
+git archive 5b1f6a97edac5af38715d53ee8def26f4e804163 \
+  draft/packages/builtin draft/packages/syscalls draft/packages/stdlib \
+  draft/packages/bootstrap_scalar | tar -x -C "$bundle" --strip-components=2
+python3 -B draft/build/server/tests/unified_framing_dispatch_e2e.py \
+  "$server" "$linux_open_catalog" "$stage0" --bundle "$bundle" --output "$report"
+```
+
 The unified scalar entry also rejects all five libm prototypes before
 body checks, including the controls with uppercase signed casts.
 

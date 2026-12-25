@@ -34,6 +34,25 @@ pub(super) fn selected_calls(
             "incorrect File buffer target or length operation",
         ));
     }
+    select_io(package, row, bindings, target, calls)
+}
+
+pub(super) fn select_io(
+    package: &Package,
+    row: &Value,
+    bindings: &native::CallBindings,
+    target: native::Target<'_>,
+    calls: impl IntoIterator<Item = llmlang_spg::canonical_ast::PackageCall>,
+) -> Result<BTreeSet<ResolvedCall>> {
+    let id = row["impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing File caller"))?;
+    if target != native::LINUX_X86_64
+        || llmlang_spg::target_scope(row).map_err(validation)? != target
+        || row["provided_contract_hash"] != open::EMPTY
+    {
+        return Err(validation("incorrect scoped File target"));
+    }
     calls
         .into_iter()
         .map(|call| {
