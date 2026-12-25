@@ -1,5 +1,6 @@
 # Language design, requirements and contracts
 
+- [Active Ticket transfer](RT-04/ACTIVE-OWNED-PROVIDER-01/REPORT.md) compares direct owned calls and shared reborrows under two provider selections and checks the copy policy on emitted clients.
 - [Owned provider rebinding](RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact receiver invariants, retained call pins and new provider-induced ordered state changes.
 - [Pinned Toolchain Agent Workflow](RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md) checks actual structured and text submissions with generic and witness-guided repair on a bounded T01/T02 cohort.
 - [T11 Sealed Expiry Preflight](RT-01/RT-01-T11-SEALED-EXPIRY.md) checks ten private policy changes covering exact expiry, order and timing boundary observations.

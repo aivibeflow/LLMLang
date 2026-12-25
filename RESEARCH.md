@@ -4401,6 +4401,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 ordinary owned handoff contract matrix](research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md)
   - [RT-04: static managed publication and typed provider compatibility](research/language-design/RT-04/MANAGED-COMPATIBILITY-BOUNDARY-01/REPORT.md)
   - [RT-04 · Calling an exact provider inside an owned handoff](research/language-design/RT-04/OWNED-PINNED-CALL-01/REPORT.md)
+  - [RT-04 · Owned Ticket transfer across active provider selections](research/language-design/RT-04/ACTIVE-OWNED-PROVIDER-01/REPORT.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
