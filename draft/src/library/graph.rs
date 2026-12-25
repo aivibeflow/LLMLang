@@ -994,6 +994,7 @@ impl Graph {
             }
             _ => {}
         }
+        if self.unified { self.static_constructions()?; }
         self.incoming.resize_with(self.objects.len(), Vec::new);
         let mut bound_names = BTreeMap::new();
         let mut obligation_calls = Vec::new();

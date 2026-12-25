@@ -201,6 +201,14 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
             (Some("managed_region_update"), Some("UNKNOWN")) => "unknown-managed-publication",
             _ => continue,
         };
+        if let Some(slot) = evidence.get("static_revision") {
+            failures.push(json!({
+                "kind":kind, "static_revision":slot, "evidence":evidence,
+                "structure":row(package,"structures",field(evidence,"struct_impl_hash")?)?,
+                "contract":row(package,"contracts",field(evidence,"contract_hash")?)?,
+            }));
+            continue;
+        }
         let hash = field(evidence, "implementation_hash")?;
         failures.push(json!({
             "kind": kind,

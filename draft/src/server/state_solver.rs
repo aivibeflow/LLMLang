@@ -635,6 +635,18 @@ fn evaluate_construction(
     for (field, argument) in field_arguments {
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
+    // Bind the premise in the checked formula itself. Even when two
+    // revisions have identical projected fields, their assumptions differ.
+    if let Some(slot) = job.get("static_revision") {
+        let subject = digest(json!(["static-construction/v1", slot,
+            job["struct_impl_hash"], job["contract_hash"]]))?;
+        for (index, (field, value)) in values.iter_mut().enumerate() {
+            let symbol = format!("slot_{subject}_{index}");
+            let sort = if fields[field].is_boolean() { "Bool" } else { "Int" };
+            writeln!(script, "(declare-const {symbol} {sort})\n(assert (= {symbol} {value}))").unwrap();
+            *value = symbol;
+        }
+    }
     let staged_write = job.get("staged_write");
     let observation = job.get("observation");
     let mutation = staged_write.filter(|_| observation.is_none());
@@ -650,6 +662,10 @@ fn evaluate_construction(
     {
         let kind = if mutation.is_some() { "structure_mutation" } else { "structure_construction" };
         let mut result = base_result(job, rule, kind);
+        if let Some(slot) = job.get("static_revision") {
+            result.as_object_mut().unwrap().remove("implementation_hash");
+            result["static_revision"] = slot.clone();
+        }
         if let Some(write) = staged_write {
             for key in ["before", "writes", "callee_impl_hash", "required_contract_hash"] {
                 result[key] = write[key].clone();
@@ -702,7 +718,7 @@ fn evaluate_construction(
         })?;
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
         prove_with_certificate(solver, &script, predicate, &models, &mut result, deadline,
-            certificate_route, history)?;
+            certificate_route, history.filter(|_| job.get("static_revision").is_none()))?;
         reports.push(result);
     }
     Ok(reports)
@@ -1271,10 +1287,25 @@ impl Cache {
             .ok_or_else(|| invalid("cannot encode state proof query"))
     }
 
-    fn read(&self, key: &str) -> Option<Vec<Value>> {
+    fn read(&self, key: &str, job: &Value) -> Option<Vec<Value>> {
         let Value::Array(rows) = super::proof_receipts::read_receipt(&self.directory, key, "rows")? else {
             return None;
         };
+        if let Some(slot) = job.get("static_revision") {
+            // A valid receipt for a different revision or a subset of the
+            // required rules cannot discharge this construction.
+            let rules = job["rules"].as_array()?;
+            if rows.len() != rules.len() || !rows.iter().zip(rules).all(|(row, rule)| {
+                row["kind"] == "structure_construction" && row.get("implementation_hash").is_none()
+                    && row["static_revision"] == *slot && row["state"] == job["construction"]["fields"]
+                    && row["struct_impl_hash"] == job["struct_impl_hash"]
+                    && row["contract_hash"] == job["contract_hash"]
+                    && row["rule_hash"] == rule["rule_hash"]
+                    && row["check_boundary"] == rule["check_boundary"]
+            }) {
+                return None;
+            }
+        }
         verified_rows(&rows).then_some(rows)
     }
 
@@ -1344,7 +1375,7 @@ pub(super) fn evaluate(
                 .map(|cache| cache.key(section, job, structures))
                 .transpose()?;
             if let (Some(cache), Some(key)) = (&cache, &key) {
-                if let Some(hit) = super::cache_stats::verdict(cache.read(key)) {
+                if let Some(hit) = super::cache_stats::verdict(cache.read(key, job)) {
                     reused += hit.len();
                     rows.extend(hit);
                     continue;

@@ -4342,6 +4342,15 @@ mod tests {
                 "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
             })).unwrap();
             let mut operations = static_operations("State { ready: true, count: Count { n: 0 } }");
+            operations[2]["contract_hash"] = json!({"local":"positive"});
+            operations.as_array_mut().unwrap().push(json!({
+                "op":"put_state_contract","id":"positive","kind":"structure",
+                "state_signature":{"roles":[{"name":"self","shape":{"fields":[{"path":["n"],"type":"I8"}]}}]},
+                "rules":[{"kind":"invariant","check_boundary":"operation_exit",
+                    "predicate":{"op":"binary","operator":"ge",
+                    "left":{"op":"field","role":"self","state":"current","path":["n"]},
+                    "right":{"op":"int","value":0}}}]
+            }));
             operations.as_array_mut().unwrap().extend([
                 json!({"op": "put_contract", "id": "plain", "rules": [{"kind":"ensures","predicate":"result == 9"}]}),
                 json!({"op": "put_function", "id": "value", "signature": "() -> I32",
@@ -4359,6 +4368,15 @@ mod tests {
             let verified = server.call("verify_workspace", scope.clone()).unwrap();
             assert_eq!(verified["report"]["ok"], true, "{verified}");
             eprintln!("static first verification {}", verified["cache_stats"]);
+            let report = &verified["report"]["report"];
+            let checks = report["state_construction_checks"].as_array().unwrap();
+            assert_eq!(checks.len(), 1);
+            assert_eq!(checks[0]["state"], json!({"n":0}));
+            assert_eq!(checks[0]["static_revision"]["content_hash"],
+                llmlang_spg::semantic_identity::static_revision(authored["identities"]["slot"].as_str().unwrap()).unwrap().1.content_hash);
+            assert_eq!(checks[0]["contract_hash"], authored["identities"]["positive"]);
+            assert_eq!(checks[0]["status"], "VERIFIED");
+            assert!(checks[0].get("implementation_hash").is_none());
             let first = server.call("commit_workspace", scope).unwrap();
             let id = &*crate::unified_key("statics");
             let program = server.state.snapshots[id].clone();
@@ -4404,6 +4422,15 @@ mod tests {
             let verified = server.call("verify_workspace", scope.clone()).unwrap();
             assert_eq!(verified["report"]["ok"], true, "{verified}");
             eprintln!("static second verification {}", verified["cache_stats"]);
+            let report = &verified["report"]["report"];
+            let checks = report["state_construction_checks"].as_array().unwrap();
+            assert_eq!(checks.len(), 1);
+            assert_eq!(checks[0]["state"], json!({"n":1}));
+            assert_eq!(checks[0]["static_revision"]["content_hash"],
+                llmlang_spg::semantic_identity::static_revision(edited["identities"]["replacement"].as_str().unwrap()).unwrap().1.content_hash);
+            assert_eq!(checks[0]["contract_hash"], authored["identities"]["positive"]);
+            assert_eq!(checks[0]["status"], "VERIFIED");
+            assert!(checks[0].get("implementation_hash").is_none());
             assert!(verified["cache_stats"]["verdicts"]["hits"].as_u64().unwrap() > 0, "{verified}");
             let second = server.call("commit_workspace", scope).unwrap();
             let updated = &server.state.snapshots[id];

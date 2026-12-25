@@ -377,8 +377,8 @@ fn validate_static_initializer(
         let declaration = declarations.get(pin)
             .ok_or_else(|| invalid(format!("missing static structure declaration {pin}")))?;
         if index == 0 {
-            if declaration.contract_hash.is_some() || declaration.cleanup.is_some() {
-                return Err(invalid("static initializer requires unsupported contract or cleanup obligations"));
+            if declaration.resource.is_some() || declaration.cleanup.is_some() {
+                return Err(invalid("static initializer requires unsupported resource or cleanup obligations"));
             }
             consume(&mut input, declaration.name.rsplit('.').next().unwrap())?;
             consume(&mut input, " { ")?;

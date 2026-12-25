@@ -1,4 +1,6 @@
 //! Canonical state contract declarations and predicate type checking.
+mod startup;
+pub use startup::StaticConstruction;
 
 use super::{
     invalid,
