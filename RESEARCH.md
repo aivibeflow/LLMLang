@@ -4804,13 +4804,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Versioned outcome specifications for an outstanding owner](research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md)
   - [Residual language vectors: conversion, presence, resolution and resource budgets](research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md)
   - [Typed construction and publication with two read-only owners](research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-SPECIFICATION.md)
-- **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
+- **synthesis-candidate-comparison** (completed) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
   - [Costs of fixed-order routes on one typed resource workload](research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md)
   - [Timing preferences and missing evidence for six matched backend paths](research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md)
   - [Fixed-order candidate costs through local publication](research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md)
   - [Standalone and C-callable delivery of the same stdout workload](research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md)
+  - [Four compiled resource profiles through full delivery publication](research/research-management/planning-and-synthesis/COMPILED-DELIVERIES.md)
 - **synthesis-recommendations** (partial) — Derive whole-language recommendations from integrated evidence.
   - [Architecture recommendations for a future LLMLang RFC](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md)
   - [Recommendation reversals for ordered resource observations](research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md)

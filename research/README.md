@@ -165,6 +165,7 @@ The [T15 sealed promotion preflight](language-design/RT-01/RT-01-T15-SEALED-PROM
 The [ordinary filter budget study](formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md) checks generated query roles, native output and the callback observation bound.
 
 The [ordinary stdout delivery comparison](research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md) measures exact standalone and C-callable forms on one published working package.
+The [compiled delivery comparison](research-management/planning-and-synthesis/COMPILED-DELIVERIES.md) tests four integrated resource profiles over all six delivery orders.
 
 The [ASpec input qualification](runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact release inputs from two fresh preparations. Strict ASpec proof execution remains open.
 
