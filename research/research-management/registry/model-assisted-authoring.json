@@ -263,7 +263,8 @@
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md",
         "r2": "research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md",
-        "r3": "research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md"
+        "r3": "research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md",
+        "r4": "research/language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md"
       },
       "criteria": [
         {
@@ -289,7 +290,8 @@
           "test": "Replay identical cold and warm traces with the same hardware, model, tokenizer, concurrency and decoding settings. Verify reset and cache telemetry and report time to first token, throughput, reuse and unsupported configurations.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

@@ -4,6 +4,7 @@
 - [Pinned Toolchain Agent Workflow](RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md) checks actual structured and text submissions with generic and witness-guided repair on a bounded T01/T02 cohort.
 - [T11 Sealed Expiry Preflight](RT-01/RT-01-T11-SEALED-EXPIRY.md) checks ten private policy changes covering exact expiry, order and timing boundary observations.
 - [CPU serving route preflight](RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging.
+- [BF16 execution follow-up](RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md) verifies BF16 and VNNI on five logical CPUs. Matched engine measurements remain unavailable.
 - [Pinned role trial](RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
 - [T12 sealed recovery preflight](RT-01/RT-01-T12-SEALED-RECOVERY.md) checks ten guarded process-fault and recovery variants against the independent lifecycle model.
 - [Pinned provider workflow trial](RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md) checks matched T03/T04 local agent edits, real ordinary verification and independent native behavior.

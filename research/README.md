@@ -116,7 +116,7 @@ The [authored structural caller replay](toolchain-and-collaboration/RT-24/RT-24-
 
 The [X64 ExecSpec cold-input preflight](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md) reproduces exact generated release inputs and records the selected cold-session boundary.
 
-The [CPU serving route preflight](language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging.
+The [CPU serving route preflight](language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging. The [BF16 execution follow-up](language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md) verifies both dot products and records missing local serving inputs.
 
 The [pinned role trial](language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
 
