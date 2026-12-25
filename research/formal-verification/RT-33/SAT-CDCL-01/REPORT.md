@@ -134,3 +134,31 @@ The audit prints `14 answers, 6 events, 6 altered logs rejected, 3 kernel mutati
 Both byte comparisons must be silent. The three captured module exit codes
 are zero. Any disagreement, accepted mutation, unexpected axiom or missing
 premise blocks support.
+
+## C1 verdict on the isolated research branch
+
+The [registered test](../../../research-management/registry/stage-2.json)
+is met for the finite reference profile. The evidence checkpoint
+`639fd8fe0179c3444f2f485a77e3a828632e6353` was verified on the remote
+before this verdict. Its documented command reproduced the raw observations
+and serialized kernel checks byte for byte from a clean worktree. Keep
+that checkpoint reachable in the integration branch before applying this
+verdict. C2 and c3 remain open.
+
+```research-verdict
+{
+  "study": "smt-13-19-sat-search",
+  "criterion": "c1",
+  "protocol": {
+    "commit": "944be025ea8410f39496ab6daf91c31becf9436f",
+    "path": "research/formal-verification/RT-33/SAT-CDCL-01/protocol.md"
+  },
+  "observations": [
+    "research/formal-verification/RT-33/SAT-CDCL-01/observations.json",
+    "research/formal-verification/RT-33/SAT-CDCL-01/kernel.txt"
+  ],
+  "independent_check": "research/formal-verification/RT-33/SAT-CDCL-01/audit.py",
+  "outcome": "Lean checked termination and exactness of executable DPLL and automatic conflict-driven search over arbitrary finite typed CNFs. Both policies agree with the reference, and limited runs preserve UNKNOWN separately from UNSAT.",
+  "limitations": "The theorem covers the Lean reference. Native sessions, an optimized propagation scheduler, resource consumption and foreign implementations remain outside this result."
+}
+```
