@@ -186,9 +186,22 @@ fn historical_syscall_body_remains_decodable_and_cannot_bind_the_active_registra
     );
     assert!(resolve(REFERENCE, CONTRACT).is_err());
     let mut archived = package();
+    let signature = llmlang_spg::parse_function_signature(&archived.manifest, HISTORICAL).unwrap();
+    let mut old = Package::empty(archived.manifest.clone());
+    let exact = old.stage_function_signature(&signature.typed).unwrap();
+    assert_eq!(old.tables["function_signatures"][&exact]["function_signature_content"], HISTORICAL);
+    let error = archived.stage_function_signature(&signature.typed).unwrap_err();
+    assert_eq!(error.to_string(), "unified scalar signatures require USize");
+    assert!(archived.tables["function_signatures"].is_empty());
+
+    // Restamp the size type alone. The historical result, reference and
+    // encoded body must still fail independent primitive registration.
+    let current = signature.restamp_historical_size_types().unwrap();
+    let text = llmlang_spg::function_signature_text(&current.typed).unwrap();
+    assert_eq!(text, HISTORICAL.replace("Usize", "USize"));
     stage_on(
         &mut archived,
-        HISTORICAL,
+        &text,
         historical,
         CONTRACT,
         ("x86_64", "linux"),
