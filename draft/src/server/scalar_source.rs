@@ -239,6 +239,9 @@ pub(super) fn is_overflow_option(package: &Package, row: &Value) -> bool {
 pub(super) fn proof_signature(
     package: &Package, row: &Value,
 ) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
+    if super::errno_adapter::covers(row) {
+        return Err(llmlang_spg::Error::Invalid("errno access requires conditional storage and syscall verification".into()));
+    }
     if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
         return Err(llmlang_spg::Error::Invalid(
             "ordinary compiler projection uses checked linked resource verification".into(),

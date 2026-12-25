@@ -1766,6 +1766,17 @@ pub(super) fn put_unified_function(
             return stage_unified_function(package, parsed, profile.body(), provided, (arch, os), Some(text));
         }
     }
+    if owner == "libc" && source.contains("libc_task_errno_slot") {
+        let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        let op = super::errno_adapter::Op::recognize(&prototype)
+            .ok_or_else(|| invalid(format!("invalid errno prototype {prototype}")))?;
+        super::errno_adapter::contract(package, op, provided, (arch, os))?;
+        let calls = op.roles().into_iter().map(|role| {
+            pinned_package_requirement(package, role.split('.').next().unwrap_or_default(), role)
+        }).collect::<Result<Vec<_>>>()?;
+        let (named, body) = op.project(source, calls).map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+    }
     if matches!(owner, "libc" | "stdlib") {
         let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
         if let Some(op) = super::byte_output::Operation::recognize(&prototype) {

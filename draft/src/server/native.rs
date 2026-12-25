@@ -466,6 +466,7 @@ pub(super) struct CallBindings {
     pub file_seeks: BTreeMap<String, super::file_seek_native::admission::AdmissionInput>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
+    pub errno_adapters: BTreeMap<String, super::errno_adapter::Plan>,
     pub literal_writes: BTreeMap<String, super::write_loop::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
     pub stdio_forwards: BTreeMap<String, super::bootstrap_stdio_forward::Plan>,
@@ -3463,6 +3464,14 @@ fn lower_body(
         pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, calls));
     }
+    if super::errno_adapter::covers(row) {
+        let id = row["impl_hash"].as_str().ok_or_else(|| validation("missing errno adapter"))?;
+        let plan = bindings.errno_adapters.get(id).ok_or_else(|| validation("unreplayed errno adapter"))?;
+        let body = plan.lower(id, bindings, target)?;
+        pending.extend(plan.calls.iter().map(|call| call.callee_impl_hash.clone()));
+        requirements.requires_std = true;
+        return Ok((body, plan.calls.iter().cloned().collect()));
+    }
     if super::frame_validator::ordinary_covers(row) {
         let (body, calls) = super::frame_validator::ordinary_output::lower(package, row, target)?;
         pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
@@ -5640,11 +5649,14 @@ pub(super) fn lower(
     let stdio_entry = main.and_then(|implementation| bindings.stdio_entries.get(implementation));
     if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
         || emitted_write_loops.peek().is_some() || emitted_closes.peek().is_some()
-        || emitted_seeks.peek().is_some() || emitted_stdio_forwards.peek().is_some() || stdio_entry.is_some() || literal_write.is_some()
+        || emitted_seeks.peek().is_some() || emitted_stdio_forwards.peek().is_some() || stdio_entry.is_some() || literal_write.is_some() || !bindings.errno_adapters.is_empty()
     {
         use super::native_resource::affine::checked_release;
 
         let file = syn::parse_file(&record_source).map_err(validation)?;
+        for (id, plan) in &bindings.errno_adapters {
+            if emitted.contains(id) { plan.check_assembled(id, &file)?; }
+        }
         for (implementation, plan) in emitted_file_cleanups {
             let row = &package.tables["functions"][implementation];
             let operation = llmlang_spg::canonical_ast::file_release::FileRelease::from_body(&row["canonical_body"])

@@ -198,6 +198,7 @@ mod owned_byte_vec;
 mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
+mod errno_adapter;
 mod byte_output;
 mod numeric_entry;
 mod byte_reservation;
@@ -1446,6 +1447,14 @@ impl Server {
                     return Err(validation("sequence provider requires its exact portable binding"));
                 }
             }
+            if errno_adapter::covers(function) {
+                let (op, _) = errno_adapter::Op::decode(&function["canonical_body"]).map_err(validation)?;
+                if program.name != "libc" || name != op.name() || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some() {
+                    return Err(validation("errno operation requires its ordinary Linux binding"));
+                }
+            }
             if let Some(op) = byte_output::Operation::decode(&function["canonical_body"]) {
                 if name != op.name() || interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
@@ -1678,7 +1687,7 @@ impl Server {
     fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<FileResourceChecks> {
         let mut resources = program.tables["functions"].iter()
             .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
-                Some("file_release" | "file_open" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry" | "literal_write_loop"))
+                Some("file_release" | "file_open" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry" | "literal_write_loop" | "linux_errno_adapter"))
                 || llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()).peekable();
         if resources.peek().is_none() {
             return Ok(FileResourceChecks::default());
@@ -1687,6 +1696,7 @@ impl Server {
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
         for (implementation, row) in resources {
             let expected = match row["canonical_body"]["body"]["kind"].as_str() {
+                Some("linux_errno_adapter") => errno_adapter::Op::decode(&row["canonical_body"]).map_err(validation)?.1.len(),
                 Some("stdio_entry") if row["canonical_body"]["body"]["extra"].is_array() =>
                     2 + row["canonical_body"]["body"]["extra"].as_array().unwrap().len(),
                 Some("stdio_entry") if row["canonical_body"]["body"]["join"].is_object() => 3,
@@ -1898,6 +1908,12 @@ impl Server {
                             return Err(validation("ambiguous bootstrap stdio forward owner"));
                         }
                     }
+                    if errno_adapter::covers(row) && members.reaches(implementation) {
+                        let plan = errno_adapter::derive(self, owner, implementation, row, true)?;
+                        if catalog.errno_adapters.insert(implementation.clone(), plan).is_some() {
+                            return Err(validation("ambiguous errno adapter"));
+                        }
+                    }
                     if row["canonical_body"]["body"]["kind"] == "literal_write_loop" && members.reaches(implementation) {
                         let plan = write_loop::replay(self, owner, implementation, row)?;
                         if catalog.literal_writes.insert(implementation.clone(), plan).is_some() {
@@ -2032,7 +2048,7 @@ impl Server {
         let current_errno_contracts = pointer_origin::current_errno_contracts(package);
         let current_errno_requirements = emitted.iter().copied().filter(|hash| {
             let contract = &package.tables["functions"][*hash]["provided_contract_hash"];
-            contract.as_str().is_some_and(|hash| current_errno_contracts.contains(hash))
+            errno_adapter::covers(&package.tables["functions"][*hash]) || contract.as_str().is_some_and(|hash| current_errno_contracts.contains(hash))
         }).collect::<BTreeSet<_>>();
         let buffer_requirements = sequence_proof::buffer_proof_requirements(package, &emitted);
         let integral_admission = float_verification::integral_admission(package, &output.calls)?;
@@ -2428,6 +2444,10 @@ impl Server {
                 if rows.insert(key, obligation).is_some() {
                     return Err(validation("duplicated exact bootstrap stdio caller obligation"));
                 }
+            }
+            if errno_adapter::covers(row) {
+                let plan = errno_adapter::derive(self, program, implementation, row, false)?;
+                rows.extend(plan.edges);
             }
             if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
                 let plan = write_loop::derive(self, program, implementation, row)?;
@@ -3195,6 +3215,32 @@ impl Server {
                     continue;
                 }
                 let row = &package.tables["functions"][hash];
+                if errno_adapter::covers(row) {
+                    let mut owners = std::iter::once(program).chain(dependencies.values().copied())
+                        .filter(|owner| owner.tables["functions"].contains_key(hash));
+                    let owner = owners.next().ok_or_else(|| validation("missing errno proof owner"))?;
+                    if owners.next().is_some() { return Err(validation("ambiguous errno proof owner")); }
+                    let plan = errno_adapter::derive(self, owner, hash, row, true)?;
+                    for mut check in checks.iter().cloned() {
+                        if check["contract_hash"] != row["provided_contract_hash"]
+                            || !matches!(check["kind"].as_str(), Some("body_conformance" | "public_refinement" | "call_refinement")) {
+                            unsupported.push(check);
+                            continue;
+                        }
+                        platform_premises.extend(proof_platform::Premise::from_check(hash, &check, proof_platform::Fact::LinuxX86_64ErrnoStorage));
+                        if plan.op.syscall().is_some() {
+                            platform_premises.extend(proof_platform::Premise::from_check(hash, &check, proof_platform::Fact::LinuxX86_64Syscall));
+                        }
+                        check["implementation_hash"] = json!(hash);
+                        check["predicate"] = json!(plan.op.predicate());
+                        check["rule_hash"] = plan.proof["rule_hash"].clone();
+                        check["errno_adapter"] = plan.proof.clone();
+                        pointer_origin_checks.push(errno_adapter::origin(row, hash, &plan, &boundaries, check.clone())?);
+                        check["status"] = json!("PROVED_UNDER_ASSUMPTION");
+                        syscall_checks.push(check);
+                    }
+                    continue;
+                }
                 if let Some(read) = checked_file_transfers.get(hash) {
                     for mut check in checks.iter().cloned() {
                         if row["canonical_body"]["body"]["kind"] != "file_read" || check["contract_hash"] != row["provided_contract_hash"] {
@@ -3934,7 +3980,7 @@ impl Server {
         let stdio_forwards = program.tables["functions"].values().any(|row| {
             llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()
         });
-        if acquisitions || opens || closes || seeks || reads || writes || stdio_forwards || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() || !literal_writes.is_empty() {
+        if program.tables["functions"].values().any(errno_adapter::covers) || acquisitions || opens || closes || seeks || reads || writes || stdio_forwards || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() || !literal_writes.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {

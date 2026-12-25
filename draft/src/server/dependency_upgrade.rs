@@ -873,6 +873,23 @@ impl Gate<'_> {
                             check["assumptions"] = json!([format!("sha256:{catalog}")]);
                             return Ok(());
                         }
+                        if super::errno_adapter::covers(row) {
+                            let plan = super::errno_adapter::derive(self.server, owner, caller, row, true)?;
+                            let index = plan.refs.iter().position(|r| r == &call).ok_or_else(|| validation("unknown errno call"))?;
+                            let selected = &plan.calls[index];
+                            let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
+                            if target != native::LINUX_X86_64 || path != format!("/canonical_body/body/calls/{index}")
+                                || selected.callee_impl_hash != implementation || missing_caller_proof
+                                || selected.binding.as_ref().is_none_or(|b| b.interface != binding.pin
+                                    || b.provider_inputs_hash.as_deref() != Some(expected.as_str())) {
+                                return Err(validation("errno selection changed"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = plan.proof.clone();
+                            check["assumptions"] = plan.proof["assumptions"].clone();
+                            return Ok(());
+                        }
                         if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
                             let plan = write_loop::replay(self.server, owner, caller, row)?;
                             let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;

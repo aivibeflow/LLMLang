@@ -2087,6 +2087,13 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if self.package_references.iter().any(|r| r.qualified_interface == crate::canonical_ast::errno_adapter::TASK) {
+            let op = self.scalar_signature.as_deref().and_then(crate::canonical_ast::errno_adapter::Op::recognize)
+                .ok_or_else(|| invalid("invalid errno prototype"))?;
+            let (named, body) = op.project(&self.text, self.package_references.clone())?;
+            if *self != named { return Err(invalid("invalid errno metadata")); }
+            return Ok(body);
+        }
         if let Some(profile) = self.scalar_signature.as_deref().and_then(crate::canonical_ast::borrowed_iterators::Profile::recognize) {
             if profile.named(&self.text)? != *self {
                 return Err(invalid("changed sequence provider envelope"));

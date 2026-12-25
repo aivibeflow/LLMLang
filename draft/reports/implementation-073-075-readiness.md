@@ -944,3 +944,81 @@ sets of cleanup traces. The source changes require fresh evidence after
 integration. Required CI for this isolated checkpoint, the combined
 four-way matrix, U128 replay and independent U147 review remain open.
 Darwin confirmation is deferred.
+
+### Linux ordinary libc selection after e9353a7a
+
+The six-function libc VersionHash is
+`4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589`.
+It extends bounded diagnostic version
+`e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023`.
+Direct native imports are builtin
+`6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc`
+and syscalls
+`e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d`.
+The latter selects that same builtin. Historical archives and the
+compiler's selected stdlib are unchanged.
+
+| Ordinary qualified interface | ImplHash |
+| --- | --- |
+| libc.errno_message | `18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250` |
+| libc.errno_location | `966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0c` |
+| libc.errno_get | `f94dd24c9b3944221daaff2144bec2f806f58c31dc6d338d2a0ea5af6f250812` |
+| libc.errno_set | `2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbde` |
+| libc.close | `646d8bab92158c8c4e158af4908ff56638b00625ca8bdd299c6b49fcb464de82` |
+| libc.lseek | `5508735daf28f40b2f7c31f09cff7177c35ac934713b2010b6de456cf29048c7` |
+
+These are ordinary Linux x86-64 bindings. The 19 archived unqualified
+C entry points retain their own identities and ABI. No C-shared export
+is admitted here. The named adapters require the exact typed selector,
+ordered call edges, Linux scope and one operation-specific postcondition.
+They replay the registered task and thread storage origins and the selected
+descriptor evidence before checking the emitted bodies. The package is
+**PARTIALLY_VERIFIED**. Each new body and public refinement has a
+VERIFIED pointer-origin check and a PROVED_UNDER_ASSUMPTION result.
+The native fallback ran on two threads. Task-present selection was checked
+by the two-case origin proof, without running a live task switch.
+
+The descriptor calls forward fd and whence as U32 and the signed seek
+offset unchanged. On a Linux error word in [−4095, −1] each stores the
+positive errno in the current slot and returns −1. Otherwise close returns
+zero and lseek forwards the signed result, preserving errno. This does
+not promise that a failed close leaves a usable descriptor.
+
+Reproduce with a fresh work directory and the reviewed catalog containing
+`packages/{builtin,syscalls}/@unified`. Use the unified-conformance server
+and native x86-64 strace.
+
+```sh
+python -B tools/bootstrap/check_linux_errno.py "$server" "$catalog" "$work"
+```
+
+Ordinary apply, verify, commit, clean Git recovery and cold File/O0
+build passed. The runner rejected 21 adapter and six diagnostic mutations
+including reversed slot choice, changed operands, a widened errno range,
+missing postconditions and Darwin target. The restored library passed
+5,400 byte and capacity cases with allocation counting, direct pointer
+reads and writes, thread isolation, high and relative seeks, EINVAL,
+successful close with preserved errno and EBADF through diagnostic
+formatting. Native return injection checked I64 minimum, −4096, −4095,
+−1, zero and I64 maximum.
+
+All 382 library unit tests passed. The unified-conformance server library
+filters `errno pointer_origin` passed six tests including refusal of an
+unproved import and the historical task-choice and descriptor comparisons.
+The historical shared context test covers only the archived implementation.
+
+#### Remaining 14 libc roles and transfer entries
+
+| Roles | Outstanding gates |
+| --- | --- |
+| read, write, openat | Selected providers exist. The language needs checked C pointer to buffer or CString conversion, null/count, NUL extent, alias and ownership proofs. External review must establish returning loan termination and footprint. |
+| dup, dup3, fchmod, fsync, ftruncate | Require selection of those five syscall providers before descriptor adapters can be admitted. |
+| truncate, pipe2, pread, pwrite | Require approved truncate, pipe2, pread64 and pwrite64 providers plus typed pathname, descriptor-pair output or counted pointer and offset proofs. |
+| pthread_create, pthread_join | Require runtime lifecycle and callback contracts plus checked argument, result and join ownership. |
+
+The [foreign loan review request](implementation-073-075-linux-foreign-loan-proposal.md)
+records the exact missing premises and caller checks. 0004, 0005 and
+read_exact remain refused. No syscall proposal, comparison receipt or
+foreign nonretention assumption is approved here. Re-author runtime-bound
+proofs after integration. Required CI, the combined four-way matrix, U128
+replay and independent U147 review remain open. Darwin is deferred.

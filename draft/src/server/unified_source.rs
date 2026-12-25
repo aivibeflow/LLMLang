@@ -394,6 +394,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         super::layout_size::check_reference_ir(row)?;
         return Ok(json!([]));
     }
+    if super::errno_adapter::covers(row) {
+        let (_, calls) = super::errno_adapter::Op::decode(&row["canonical_body"]).map_err(validation)?;
+        return Ok(Value::Array(calls.into_iter().map(|reference| json!({"package_call":reference})).collect()));
+    }
     if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
         let entry = llmlang_spg::canonical_ast::write_loop::WriteLoop::from_body(&row["canonical_body"]).map_err(validation)?;
         return Ok(json!({"package_call": entry.write}));
@@ -615,7 +619,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
         || super::byte_output::Operation::decode(&row["canonical_body"]).is_some()
         || super::owned_text::form(row).is_some() || super::owned_c_string::covers(row)
-        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "file_seek" | "stdio_entry" | "literal_write_loop"))
+        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "file_seek" | "stdio_entry" | "literal_write_loop" | "linux_errno_adapter"))
     {
         return Ok(false);
     }

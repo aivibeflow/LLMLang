@@ -171,7 +171,7 @@ fn acquired_slot(statement: &Stmt) -> Option<(&syn::Ident, &'static str)> {
     Some((&binding.ident, operation))
 }
 
-fn current_errno(
+pub(super) fn current_errno(
     source: &str,
     implementation: &str,
     boundaries: &Boundaries<'_>,

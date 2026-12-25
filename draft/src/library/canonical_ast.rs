@@ -84,6 +84,7 @@ mod bootstrap_callable_typed;
 mod bootstrap_hosted_callable;
 pub mod ordinary_launcher;
 pub mod stdio_entry;
+pub mod errno_adapter;
 pub mod byte_output;
 pub mod write_loop;
 pub mod file_release;
@@ -286,6 +287,9 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         bootstrap_stdio_forward::canonical_body(ast)?
     } else if let Some(op) = byte_output::Operation::decode(ast) {
         op.body()
+    } else if ast["body"]["kind"] == errno_adapter::KIND {
+        errno_adapter::Op::decode(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == "literal_write_loop" {
         write_loop::WriteLoop::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "stdio_entry" {
