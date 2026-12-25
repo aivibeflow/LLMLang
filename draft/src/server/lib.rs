@@ -4758,6 +4758,7 @@ impl Server {
         let mut receipt = json!([]);
         let mut selected_bindings = json!([]);
         let mut feature_contexts = BTreeSet::new();
+        let mut refinement_contexts = BTreeSet::new();
         let mut capability_graph = Value::Null;
         let (mut package, selected) = if program.unified {
             publication::check_revision(self, program)?;
@@ -4774,6 +4775,9 @@ impl Server {
                     "only_features evidence requires the default native scalar artifact and runtime"));
             }
             capability_graph = members.capability_graph(self, program, target, true)?;
+            refinement_contexts = dependency_upgrade::build_refinements(
+                self, program, &dependencies, target, &members, &capability_graph["digest"],
+            )?;
             receipt = members.receipt();
             selected_bindings = members.selected_bindings();
             (self.combine_selected(program, &dependencies)?, Some((&dependencies, members)))
@@ -4813,6 +4817,9 @@ impl Server {
             inputs["capability_graph_digest"] = capability_graph["digest"].clone();
             if !feature_contexts.is_empty() {
                 inputs["feature_contexts"] = json!(feature_contexts);
+            }
+            if !refinement_contexts.is_empty() {
+                inputs["refinement_contexts"] = json!(refinement_contexts);
             }
             if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
                 return Err(ServerError::new("MissingDependency",
