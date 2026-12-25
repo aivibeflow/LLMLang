@@ -65,7 +65,7 @@ def compile_test(crate, name):
         if msg.get("message", {}).get("level") == "error":
             print(msg["message"]["rendered"])
     result.check_returncode()
-    binary, = [Path(m["executable"]) for m in messages if m.get("executable")]
+    binary, = [Path(m["executable"]) for m in messages if m.get("executable") and m["target"]["name"] == name and m["target"]["kind"] == ["test"]]
     return binary
 
 
