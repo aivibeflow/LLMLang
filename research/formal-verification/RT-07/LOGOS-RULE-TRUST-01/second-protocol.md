@@ -13,3 +13,11 @@ refuse changing its result from None to Int. No stubs. Report any proof
 or elaboration failure. Limit each attempt to 300 s with one Lean worker.
 This is a targeted test selected on the inventory, separate from the
 full rule build and from evidence about the first projection.
+
+Source review identified a further prerequisite in the final set_member
+case. If the actual TypePreservation.Full theorem cannot be compiled
+under the build budget, retain the complete projection failure. Also
+test the same full proof body in a separate conditional theorem with
+the exact missing premise universally quantified in its statement,
+without adding any axiom. Compare variants only at that conditional
+statement. This cannot count as a successful unconditional projection.
