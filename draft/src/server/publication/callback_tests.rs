@@ -60,8 +60,16 @@ fn checked_callback_publication_union_and_selected_targets() -> Result<()> {
     check_revision(&server, &program)?;
     check_import(&server, &program)?;
     let version = Server::unified_version_hash(&program)?;
-    let members = program.tables["versions"][version]["selected_manifest"]["implementations"].as_array().unwrap();
-    for pin in [callee, &targets["one"], &targets["two"], &wrappers["linux"], &wrappers["mac"]] {
+    let members = program.tables["versions"][version]["selected_manifest"]["implementations"]
+        .as_array()
+        .unwrap();
+    for pin in [
+        callee,
+        &targets["one"],
+        &targets["two"],
+        &wrappers["linux"],
+        &wrappers["mac"],
+    ] {
         assert!(members.contains(&json!(pin)));
     }
     assert!(!members.contains(&json!(targets["wrong"])));
@@ -158,5 +166,83 @@ fn checked_callback_exact_package_selection() -> Result<()> {
         .get_mut("math:native_package")
         .unwrap()["version"] = json!("ab".repeat(32));
     assert!(target_members(&server, &program, target, false).is_err());
+    Ok(())
+}
+
+#[test]
+fn checked_callback_typed_mcp_refinement() -> Result<()> {
+    let state = crate::tests::private_state_directory();
+    let mut server = Server::open(state.path())?;
+    let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+    let workspace = server.call(
+        "create_package",
+        json!({"name":"typed","unified":true,"language_version":edition}),
+    )?;
+    let id = &workspace["workspace_id"];
+    let mut stage = |rev: &Value, key: &str, ops: Value| {
+        server.call(
+            "apply_change_set",
+            json!({
+                "workspace_id":id,"expected_revision":rev,"idempotency_key":key,"operations":ops
+            }),
+        )
+    };
+    let contracts = stage(
+        &json!(0),
+        "requirements",
+        json!([
+            {"op":"put_contract","id":"plain","rules":[]},
+            {"op":"put_contract","id":"precise","rules":[{"kind":"ensures","predicate":"result == 7"}]},
+            {"op":"put_contract","id":"premise","rules":[{"kind":"requires","predicate":"value > 0"}]}
+        ]),
+    )?;
+    let plain = &contracts["identities"]["plain"];
+    let precise = &contracts["identities"]["precise"];
+    let required = plain.as_str().unwrap();
+    let sig = format!(r#"(x: U8, cb: Callable<(value: U8) -> I32, "{required}">) -> I32"#);
+    let target = |id: &str, provided: &Value, result: i32| {
+        json!({"op":"put_function","id":id,"signature":"(value: U8) -> I32",
+        "canonical_body":format!("{{ return {result}i32; }}"),"provided_contract":provided})
+    };
+    let defs = stage(
+        &contracts["revision"],
+        "targets",
+        json!([
+            target("seven",precise,7),target("wrong",precise,5),target("stronger",&contracts["identities"]["premise"],7),
+            {"op":"put_function","id":"consume","signature":sig,"canonical_body":"{ cb(x) }","provided_contract":plain}
+        ]),
+    )?;
+    let consumer = defs["identities"]["consume"].as_str().unwrap();
+    let wrapper = |which: &str| {
+        let hash = defs["identities"][which].as_str().unwrap();
+        json!({"op":"put_function","id":"wrapper","signature":"(x: U8) -> I32",
+            "canonical_body":format!(r#"{{ call("{consumer}", "{required}", x, |v| call("{hash}", "{required}", v)) }}"#),
+            "provided_contract":plain})
+    };
+    for (name, reason) in [
+        ("wrong", "unproved callback postcondition"),
+        ("stronger", "unsupported callback premise"),
+    ] {
+        let error = stage(&defs["revision"], name, json!([wrapper(name)])).unwrap_err();
+        assert!(error.message.contains(reason), "{error}");
+    }
+    let bound = stage(
+        &defs["revision"],
+        "accepted",
+        json!([
+            wrapper("seven"),
+            {"op":"put_interface","id":"api","name":"typed.run","signature":"(x: U8) -> I32","public_contract":plain},
+            {"op":"bind","interface":{"local":"api"},"implementation":{"local":"wrapper"},"expected_implementation":null}
+        ]),
+    )?;
+    let program = &server.state.workspaces[id.as_str().unwrap()].program;
+    check_revision(&server, program)?;
+    let members = target_members(&server, program, crate::native::LINUX_X86_64, false)?;
+    assert!(members.reaches(bound["identities"]["wrapper"].as_str().unwrap()));
+    assert!(members.reaches(defs["identities"]["seven"].as_str().unwrap()));
+    assert!(!members.reaches(defs["identities"]["wrong"].as_str().unwrap()));
+    assert!(members.semantic.lifecycle_features.contains("lang.indirect_call"));
+    let error = target_members(&server, program, ("unknown","linux"), false).err().unwrap();
+    assert!(error.message.contains("unsupported callback target"), "{error}");
     Ok(())
 }

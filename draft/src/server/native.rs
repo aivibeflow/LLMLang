@@ -456,6 +456,7 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 
 #[derive(Default)]
 pub(super) struct CallBindings {
+    pub statics: super::native_static::Plan,
     pub foreign: Option<BTreeMap<String, super::unified_native::ForeignSlot>>,
     pub package_links: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), String>,
     pub dependent_bindings: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), super::obligations::ResolvedBinding>,
@@ -5500,13 +5501,14 @@ pub(super) fn lower(
     if package.manifest.language_version == llmlang_spg::INITIAL_SMALL_FLOAT_LANGUAGE_VERSION {
         translation_unit.push_str("pub use self::{F8E4M3FN as E4M3FN, F8E5M2 as E5M2};\n");
     }
+    translation_unit.push_str(&bindings.statics.definitions(main.is_some())?);
     if freestanding {
         if requirements.libc_errno {
             translation_unit.push_str(include_str!("native_errno_start.rs"));
         } else {
             translation_unit.push_str("fn llmlang_initialize_runtime() {}");
         }
-        translation_unit.push_str(include_str!("native_start.rs"));
+        translation_unit.push_str(&bindings.statics.startup(include_str!("native_start.rs"), "llmlang_entry")?);
     } else {
         if requirements.libc_errno {
             if requirements.local_tasks {
@@ -5517,7 +5519,12 @@ pub(super) fn lower(
             translation_unit.push_str(include_str!("native_errno.rs"));
         }
         translation_unit.push_str(include_str!("native_runtime_std.rs"));
-        translation_unit.push_str(&main_wrapper.to_string());
+        let wrapper = main_wrapper.to_string();
+        if main.is_some() {
+            translation_unit.push_str(&bindings.statics.startup(&wrapper, "main")?);
+        } else {
+            translation_unit.push_str(&wrapper);
+        }
     }
     if checked_arithmetic {
         translation_unit.push_str(

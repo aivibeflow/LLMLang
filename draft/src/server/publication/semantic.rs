@@ -5,7 +5,8 @@ use llmlang_spg::{Relation, Row};
 
 #[derive(Default)]
 pub(super) struct Selection {
-    graphs: BTreeMap<String, Graph>,
+    pub(super) lifecycle_features: BTreeSet<&'static str>,
+    pub(super) graphs: BTreeMap<String, Graph>,
     pub(super) rows: BTreeMap<String, BTreeMap<&'static str, BTreeSet<String>>>,
     pub(super) dependencies: BTreeMap<String, BTreeSet<String>>,
 }
@@ -92,7 +93,36 @@ impl Selection {
                 continue;
             }
             match &object.row {
+                Row::StaticVariable(_) => {
+                    self.lifecycle_features.insert("lang.static.package");
+                }
                 Row::UnifiedFunction(function) => {
+                    if llmlang_spg::checked_callback::invokes_callback(&function.canonical_body) {
+                        if target != ("", "") && profile.is_none() {
+                            return Err(validation(format!(
+                                "unsupported callback target {target:?}"
+                            )));
+                        }
+                        self.lifecycle_features.insert("lang.indirect_call");
+                        let signature = owner
+                            .package()
+                            .function_signature(&owner.tables["functions"][hash])
+                            .map_err(validation)?;
+                        for kind in [
+                            &signature.typed["parameters"][0]["type"],
+                            &signature.typed["result"],
+                        ] {
+                            match kind.as_str() {
+                                Some("U64") => {
+                                    self.lifecycle_features.insert("lang.type.u64");
+                                }
+                                Some("I64") => {
+                                    self.lifecycle_features.insert("lang.type.i64");
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
                     if !llmlang_spg::target_matches((&function.arch, &function.os), target) {
                         return Err(validation(format!(
                             "implementation {hash} has incompatible target {target:?}"
@@ -162,6 +192,7 @@ impl Selection {
                         }
                     }
                     if let Some(operation) = record.canonical_declaration["cleanup"].as_str() {
+                        self.lifecycle_features.insert("lang.cleanup");
                         let (interface, implementation) =
                             cleanup(owner, hash, name, operation, target)?;
                         pending.push(

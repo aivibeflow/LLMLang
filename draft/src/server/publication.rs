@@ -297,6 +297,28 @@ pub(super) struct ClosureMembers {
 }
 
 impl ClosureMembers {
+    /// Only selected owners supply storage. A provider may be reached by
+    /// multiple paths and is initialized exactly once.
+    pub(super) fn static_plan(&self) -> Result<super::native_static::Plan> {
+        if self.initialization != self.semantic.finish()? {
+            return Err(validation("static initialization order differs from selected closure"));
+        }
+        if self.initialization.is_empty() { return Ok(Default::default()); }
+        let mut images = BTreeMap::new();
+        for (owner, _) in &self.initialization {
+            if !images.contains_key(owner) {
+                images.insert(owner, self.semantic.graphs[owner].static_literals().map_err(validation)?);
+            }
+        }
+        let mut slots = Vec::new();
+        for (owner, hash) in &self.initialization {
+            let parts = images.get_mut(owner).and_then(|image| image.remove(hash))
+                .ok_or_else(|| validation(format!("missing or repeated static {owner}/{hash}")))?;
+            slots.push((hash.clone(), parts));
+        }
+        Ok(super::native_static::Plan(slots))
+    }
+
     /// Report whether a local or imported implementation is reached by this target.
     pub(super) fn reaches(&self, implementation: &str) -> bool {
         self.implementations.values().any(|ids| ids.contains(implementation))
@@ -477,6 +499,11 @@ fn build_closure(
         .map(|(owner, impls)| (owner, json!(impls)))
         .collect();
     let mut report = Map::new();
+    // Lower bound only. An edition-wide capability inventory must be
+    // complete before these facts can discharge an only_features rule.
+    if !members.semantic.lifecycle_features.is_empty() {
+        report.insert("lifecycle_feature_requirements".into(), json!(members.semantic.lifecycle_features));
+    }
     report.insert("semantic_rows".into(), json!(members.semantic.rows));
     report.insert("initialization_order".into(), json!(members.initialization));
     report.insert("implementations".to_owned(), Value::Object(implementations));
@@ -692,7 +719,7 @@ fn visit_requirements(
                     let row = &provider.tables["functions"][hash];
                     let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(hash, row).map_err(validation)?;
                     let signature = provider.package().function_signature(row).map_err(validation)?;
-                    llmlang_spg::checked_callback::check_provider(&function, &signature.typed, &pin).map_err(validation)?;
+                    llmlang_spg::checked_callback::check_provider(&publication_view(server,provider)?, &function, &signature.typed, &pin).map_err(validation)?;
                 }
             }
         }
@@ -1476,6 +1503,24 @@ mod tests {
             diagnostic(&server, &forward)["projection"],
             diagnostic(&server, &reversed)["projection"],
         );
+    }
+
+    #[test]
+    fn native_static_rejects_changed_schedules_and_dependency_cycles() -> Result<()> {
+        let state = crate::tests::private_state_directory();
+        let server = Server::open(state.path())?;
+        let (program, _, _, _) = lifecycle_program("lifecycle", &["counter", "spare"], false);
+        let mut members = target_members(&server, &program, crate::native::LINUX_X86_64, false)?;
+        members.static_plan()?;
+        members.initialization.reverse();
+        assert!(members.static_plan().err().unwrap().message.contains("initialization order"));
+        members.initialization.clear();
+        assert!(members.static_plan().err().unwrap().message.contains("initialization order"));
+        let key = members.semantic.rows.keys().next().unwrap().clone();
+        members.semantic.dependencies.entry(key.clone()).or_default().insert(key.clone());
+        let error = members.static_plan().err().unwrap();
+        assert!(error.message.contains("initialization dependency cycle") && error.message.contains(&key), "{error}");
+        Ok(())
     }
 
     /// The build-closure traversal terminates on a dependency diamond and

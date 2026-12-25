@@ -1841,6 +1841,34 @@ mod unified_admission {
     }
 
     #[test]
+    fn checked_callback_closed_scalar_shapes_and_constraints() {
+        use llmlang_spg::checked_callback::{consumer_body, elaborate, requirement};
+        let fixture = fixture();
+        let mut package = Package::empty(fixture.package.manifest.clone()).as_unified_profile().unwrap();
+        let contract = &fixture.required;
+        package.tables.get_mut("contracts").unwrap().insert(contract.clone(), contract_row(contract));
+        let types = ["Bool","I8","I16","I32","I64","U8","U16","U32","U64"];
+        let mut nested = std::collections::BTreeSet::new();
+        for input in types {
+            for output in types {
+                let text = format!(r#"(x: {input}, f: Callable<(p: {input}) -> {output}, "{contract}">) -> {output}"#);
+                let sig = elaborate(&mut package, &text).unwrap();
+                let pin = requirement(&sig.typed["parameters"][1]["type"]).unwrap().unwrap();
+                assert!(nested.insert(pin.signature_hash));
+                let hash = package.stage_function_signature(&sig.typed).unwrap();
+                let ast = consumer_body(&sig.typed).unwrap();
+                let function = SemanticFunction::new(&hash, ast, contract, "", "").unwrap();
+                package.tables.get_mut("functions").unwrap().insert(function.impl_hash.clone(), function.to_row().unwrap());
+            }
+        }
+        Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+        for shape in ["(p: I32) -> U8", "(p: U8) -> I32", "(p: U8, q: U8) -> U8", "unsafe (p: U8) -> U8"] {
+            let text = format!(r#"(x: U8, f: Callable<{shape}, "{contract}">) -> U8"#);
+            assert!(elaborate(&mut package, &text).is_err(), "{shape}");
+        }
+    }
+
+    #[test]
     fn checked_callback_wire_pins_nested_signature_and_contract() {
         use llmlang_spg::checked_callback::{consumer_body, elaborate, requirement};
         let fixture = fixture();

@@ -93,6 +93,7 @@ struct Authored {
     callback: Ident,
     parameter: Ident,
     scalar: Ident,
+    result: Ident,
     contract: String,
 }
 impl Parse for Authored {
@@ -117,9 +118,7 @@ impl Parse for Authored {
             return Err(inner.error("expected matching unary input"));
         }
         args.parse::<Token![->]>()?;
-        if args.parse::<Ident>()? != scalar {
-            return Err(args.error("expected matching callback result"));
-        }
+        let result: Ident = args.parse()?;
         args.parse::<Token![,]>()?;
         let literal: LitStr = args.parse()?;
         let contract = literal.value();
@@ -128,7 +127,7 @@ impl Parse for Authored {
         }
         args.parse::<Token![>]>()?;
         input.parse::<Token![->]>()?;
-        if !args.is_empty() || input.parse::<Ident>()? != scalar || !input.is_empty() {
+        if !args.is_empty() || input.parse::<Ident>()? != result || !input.is_empty() {
             return Err(input.error("invalid callback consumer shape"));
         }
         Ok(Self {
@@ -136,6 +135,7 @@ impl Parse for Authored {
             callback,
             parameter,
             scalar,
+            result,
             contract,
         })
     }
@@ -157,22 +157,21 @@ pub fn elaborate(package: &mut Package, source: &str) -> Result<FunctionSignatur
     if package.tables["contracts"]
         .get(&a.contract)
         .is_none_or(|c| c["contract_kind"] != "function")
-        || package.tables["contract_rules"]
-            .values()
-            .any(|r| r["contract_hash"] == a.contract)
     {
         return Err(invalid(
-            "checked callback requires a resolved rule-free function contract",
+            "checked callback requires a resolved function contract",
         ));
     }
+    let result = a.result.to_string();
+    check_scalar(&result)?;
     let scalar = a.scalar.to_string();
     check_scalar(&scalar)?;
     let shape =
-        json!({"parameters":[{"name":a.parameter.to_string(),"type":scalar}],"result":scalar});
+        json!({"parameters":[{"name":a.parameter.to_string(),"type":scalar}],"result":result});
     let inner = crate::function_signature_text(&shape)?;
     let hash = crate::signature::digest(&package.manifest, &inner);
     let typed = json!({"parameters":[{"name":a.value.to_string(),"type":scalar},
-        {"name":a.callback.to_string(),"type":{"callable":{"signature_hash":hash,"required_contract_hash":a.contract}}}],"result":scalar});
+        {"name":a.callback.to_string(),"type":{"callable":{"signature_hash":hash,"required_contract_hash":a.contract}}}],"result":result});
     let parsed = crate::parse_function_signature(
         &package.manifest,
         &crate::function_signature_text(&typed)?,
@@ -182,7 +181,10 @@ pub fn elaborate(package: &mut Package, source: &str) -> Result<FunctionSignatur
 }
 
 fn check_scalar(kind: &str) -> Result<()> {
-    if !matches!(kind, "I32" | "I64") {
+    if !matches!(
+        kind,
+        "Bool" | "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64"
+    ) {
         return Err(invalid("unsupported checked callback scalar"));
     }
     Ok(())
@@ -205,10 +207,10 @@ pub(crate) fn check_signature(manifest: &Manifest, typed: &Value) -> Result<Opti
     if manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
         || typed.as_object().map(|o| o.len()) != Some(2)
         || typed["parameters"].as_array().map(Vec::len) != Some(2)
-        || typed["parameters"][0]["type"] != typed["result"]
     {
         return Err(invalid("unsupported checked callable signature"));
     }
+    check_scalar(typed["parameters"][0]["type"].as_str().unwrap_or_default())?;
     check_scalar(typed["result"].as_str().unwrap_or_default())?;
     Ok(Some(pin))
 }
@@ -216,9 +218,11 @@ pub(crate) fn check_signature(manifest: &Manifest, typed: &Value) -> Result<Opti
 /// Exact canonical consumer for the authored expression cb(x).
 pub fn consumer_body(typed: &Value) -> Result<Value> {
     let ty = typed["result"].as_str().unwrap_or_default();
+    let input = typed["parameters"][0]["type"].as_str().unwrap_or_default();
+    check_scalar(input)?;
     check_scalar(ty)?;
     Ok(
-        json!({"encoding_version":AST_ENCODING_VERSION,"body":{"parameters":[ty.to_ascii_lowercase(),format!("Callable<{ty}, {ty}>")],
+        json!({"encoding_version":AST_ENCODING_VERSION,"body":{"parameters":[input.to_ascii_lowercase(),format!("Callable<{input}, {ty}>")],
         "result":ty.to_ascii_lowercase(),"statements":[{"kind":"return","value":{"kind":"callback_call","parameter":1,
         "arguments":[{"kind":"binding","id":0}]}}]}}),
     )
@@ -247,28 +251,41 @@ fn signature(graph: &Graph, hash: &str) -> Result<Value> {
     )
 }
 
-fn unary(typed: &Value, scalar: &Value) -> bool {
+fn unary(typed: &Value, shape: &Value) -> bool {
     typed.as_object().is_some_and(|o| o.len() == 2)
         && typed["parameters"].as_array().is_some_and(|a| a.len() == 1)
-        && typed["parameters"][0]["type"] == *scalar
-        && typed["result"] == *scalar
+        && typed["parameters"][0]["type"] == shape["parameters"][0]["type"]
+        && typed["result"] == shape["result"]
 }
 
 /// Verify the callback target's exact closed shape and provider commitment.
-pub fn check_provider(function: &SemanticFunction, typed: &Value, pin: &Requirement) -> Result<()> {
-    if function.function_signature_hash != pin.signature_hash
-        || function.provided_contract_hash != pin.required_contract_hash
-        || !unary(typed, &typed["result"])
-    {
+pub fn check_provider(
+    graph: &Graph,
+    function: &SemanticFunction,
+    typed: &Value,
+    pin: &Requirement,
+) -> Result<()> {
+    if function.function_signature_hash != pin.signature_hash || !unary(typed, typed) {
         return Err(invalid("callback provider signature or contract mismatch"));
     }
     let ty = typed["result"].as_str().unwrap_or_default();
+    let input = typed["parameters"][0]["type"].as_str().unwrap_or_default();
+    check_scalar(input)?;
     check_scalar(ty)?;
+    let required = guarantees(graph, &pin.required_contract_hash, typed)?;
+    let provided = guarantees(graph, &function.provided_contract_hash, typed)?;
+    if !required.is_subset(&provided)
+        || (pin.required_contract_hash != function.provided_contract_hash && provided == required)
+    {
+        return Err(invalid(
+            "callback implementation contract or target mismatch",
+        ));
+    }
     let ast = &function.canonical_body;
     let envelope: AstEnvelope = serde_json::from_value(ast.clone())
         .map_err(|_| invalid("callback provider requires an ordinary scalar body"))?;
     envelope.validate()?;
-    if ast["body"]["parameters"] != json!([ty.to_ascii_lowercase()])
+    if ast["body"]["parameters"] != json!([input.to_ascii_lowercase()])
         || ast["body"]["result"] != ty.to_ascii_lowercase()
         || ast["body"].get("callable_kind").is_some()
         || ast["body"].get("callable_form").is_some()
@@ -277,7 +294,74 @@ pub fn check_provider(function: &SemanticFunction, typed: &Value, pin: &Requirem
             "callback provider body differs from its exact shape",
         ));
     }
+    // Prove supported postconditions from the exact single return. Do not
+    // infer guarantees from a declaration, stale proof or provider name.
+    for rhs in provided {
+        let statements = &ast["body"]["statements"];
+        let value = &statements[0]["value"];
+        let proved = if rhs == typed["parameters"][0]["name"] {
+            *value == json!({"kind":"binding","id":0})
+        } else {
+            *value == json!({"kind":"integer","ty":ty.to_ascii_lowercase(),"value":rhs})
+                || (ty == "I64" && value["kind"] == "i64" && value["value"].to_string() == rhs)
+                || (ty == "Bool" && value["kind"] == "bool" && value["value"].to_string() == rhs)
+        };
+        if !proved
+            || statements.as_array().is_none_or(|s| s.len() != 1)
+            || statements[0]["kind"] != "return"
+        {
+            return Err(invalid("unproved callback postcondition"));
+        }
+    }
     Ok(())
+}
+
+/// A decidable fragment of structural refinement. All premises must be
+/// empty. Each required equality must still hold, and each added guarantee
+/// must be proved independently against the selected implementation.
+fn guarantees(
+    graph: &Graph,
+    hash: &str,
+    shape: &Value,
+) -> Result<std::collections::BTreeSet<String>> {
+    let contract = graph
+        .get("contracts", &[hash])
+        .ok_or_else(|| invalid("missing callback contract"))?;
+    let mut facts = std::collections::BTreeSet::new();
+    for (relation, source) in contract.incoming() {
+        if relation != Relation::OwningContract {
+            continue;
+        }
+        let Row::ContractRule(rule) = &source.object().row else {
+            return Err(invalid("invalid callback rule"));
+        };
+        if rule.kind != "ensures" || rule.error_label.is_some() || rule.check_boundary.is_some() {
+            return Err(invalid("unsupported callback premise, effect or rule"));
+        }
+        let rhs = rule
+            .predicate
+            .as_ref()
+            .and_then(Value::as_str)
+            .and_then(|s| s.strip_prefix("result == "))
+            .ok_or_else(|| invalid("unsupported callback guarantee"))?;
+        if rhs == shape["parameters"][0]["name"] {
+            if shape["parameters"][0]["type"] != shape["result"] || rhs == "result" {
+                return Err(invalid("invalid callback identity guarantee"));
+            }
+        } else {
+            let literal = match rhs {
+                "true" => json!(true),
+                "false" => json!(false),
+                _ => json!(rhs),
+            };
+            crate::constant::validate_literal(
+                shape["result"].as_str().unwrap_or_default(),
+                &literal,
+            )?;
+        }
+        facts.insert(rhs.into());
+    }
+    Ok(facts)
 }
 
 /// Resolve only exact local references whose scope covers the binding site.
@@ -292,9 +376,7 @@ fn local<'a>(
     let Row::UnifiedFunction(f) = &node.object().row else {
         return Err(invalid("invalid callback implementation"));
     };
-    if f.provided_contract_hash != reference.required_contract_hash
-        || !crate::target_matches((&f.arch, &f.os), (&site.arch, &site.os))
-    {
+    if !crate::target_matches((&f.arch, &f.os), (&site.arch, &site.os)) {
         return Err(invalid(
             "callback implementation contract or target mismatch",
         ));
@@ -313,18 +395,10 @@ pub(crate) fn check_graph(graph: &Graph) -> Result<()> {
                 let typed = signature(graph, &row.function_signature_hash)?;
                 if let Some(pin) = check_signature(&graph.manifest, &typed)? {
                     let shape = signature(graph, &pin.signature_hash)?;
-                    if !unary(&shape, &typed["result"]) {
+                    if !unary(&shape, &typed) {
                         return Err(invalid("incompatible nested callback signature"));
                     }
-                    let contract = graph
-                        .get("contracts", &[&pin.required_contract_hash])
-                        .ok_or_else(|| invalid("missing callback contract"))?;
-                    if contract
-                        .incoming()
-                        .any(|(_, source)| matches!(source.object().row, Row::ContractRule(_)))
-                    {
-                        return Err(invalid("unsupported callback contract obligations"));
-                    }
+                    guarantees(graph, &pin.required_contract_hash, &shape)?;
                 }
             }
             Row::UnifiedFunction(f) => {
@@ -362,21 +436,26 @@ pub(crate) fn check_graph(graph: &Graph) -> Result<()> {
                 }
                 if let Some(app) = Application::from_body(ast)? {
                     let consumer = local(graph, f, &app.consumer)?;
+                    if consumer.provided_contract_hash != app.consumer.required_contract_hash {
+                        return Err(invalid("callback consumer contract mismatch"));
+                    }
                     let typed = signature(graph, &consumer.function_signature_hash)?;
                     let pin = check_signature(&graph.manifest, &typed)?
                         .ok_or_else(|| invalid("missing checked callback parameter"))?;
-                    if !unary(
-                        &signature(graph, &f.function_signature_hash)?,
-                        &typed["result"],
-                    ) {
+                    if !unary(&signature(graph, &f.function_signature_hash)?, &typed) {
                         return Err(invalid("application input does not match callback"));
                     }
                     match &app.target {
-                        Target::DirectCall(call) => check_provider(
-                            local(graph, f, call)?,
-                            &signature(graph, &pin.signature_hash)?,
-                            &pin,
-                        )?,
+                        Target::DirectCall(call)
+                            if call.required_contract_hash == pin.required_contract_hash =>
+                        {
+                            check_provider(
+                                graph,
+                                local(graph, f, call)?,
+                                &signature(graph, &pin.signature_hash)?,
+                                &pin,
+                            )?
+                        }
                         Target::PackageCall(call)
                             if call.function_signature_hash == pin.signature_hash
                                 && call.required_contract_hash == pin.required_contract_hash =>

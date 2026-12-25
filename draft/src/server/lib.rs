@@ -61,6 +61,7 @@ mod bootstrap_package_runtime;
 mod parameter_discovery;
 mod native;
 mod native_record;
+mod native_static;
 mod native_exact_body;
 #[cfg(test)]
 mod exact_import_tests;
@@ -1935,6 +1936,7 @@ impl Server {
             catalog.layout_sizes = layout_size::plans(self, program, dependencies,
                 package.tables["functions"].iter().filter(|(id, _)| members.reaches(id))
                     .map(|(id, row)| (id.as_str(), row)), target)?;
+            catalog.statics = members.static_plan()?;
             catalog.package_links = members.links;
             catalog.dependent_bindings = members.dependent_bindings;
             catalog.foreign = Some(members.foreign);
@@ -3371,7 +3373,7 @@ impl Server {
                 // program.
                 match scalar_source::proof_signature(package, row) {
                     Ok(_) => {
-                        let body = unified_source::scalar_ir(package, row)?;
+                        let body = unified_source::proof_ir(package, row)?;
                         dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
                         (body, Vec::new())
                     }
