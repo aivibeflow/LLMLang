@@ -250,7 +250,8 @@
         "r45": "research/research-management/RT-00/RT-00-FORMAL-RESIDUAL.md",
         "r46": "research/research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md",
         "r47": "research/research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md",
-        "r48": "research/research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md"
+        "r48": "research/research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md",
+        "r49": "research/research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md"
       },
       "criteria": [
         {
@@ -312,7 +313,8 @@
             "r45",
             "r46",
             "r47",
-            "r48"
+            "r48",
+            "r49"
           ]
         },
         {
@@ -346,7 +348,8 @@
             "r45",
             "r46",
             "r47",
-            "r48"
+            "r48",
+            "r49"
           ]
         }
       ]
