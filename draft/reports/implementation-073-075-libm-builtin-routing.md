@@ -191,3 +191,24 @@ passed 247 sequence checks and 41 stage0 cases with cold SQLite recovery.
 The two roots retain their conditional I/O premises. Framing and libm
 remain PARTIALLY_VERIFIED. The native backend remains unchecked.
 These focused results leave the final cold matrix and U147 review open.
+
+## Fifth integration runtime
+
+Code commit `3e3f6860f128e4080cdd33d84a4edc90aebcb335` binds the 16 runtime
+inputs to `sha256:9e4f74a281526fb1cc4df038357ef8898be31eec57bb170d281095b65ea95cda`.
+The [routing replay](implementation-073-075-libm-builtin-routing-3e3f6860.json)
+retained the 13 provider and forwarder pairs, both package versions,
+and all three feature profiles. Recomputing the proposal and primitive
+identities matched each of the 21 new hashes. The review selected
+no outcome and issued no linked receipt.
+
+The separate [family replay](implementation-073-075-libm-lane-3e3f6860.json)
+retained the 131 mappings and publication from the previous integration.
+It passed 365 floating and 26 lane checks after rechecking the same
+workspace at 171 verified checks. Cold recovery built 151 exports.
+The [conditional review](implementation-073-075-libm-instruction-review-3e3f6860.json)
+uses this family packet as `libm_instruction_review.BASE` with the
+[new guarded replay](implementation-073-075-libm-guarded-3e3f6860.json).
+The 76 query digests and outcomes match the earlier review. Independent
+Z3 replay of 75 distinct queries reproduced 45 satisfiable and 31
+unsatisfiable claims. Hardware approval remains pending.

@@ -239,3 +239,43 @@ Check it against the trusted capture record.
 python3 -B tools/unified_ci_capture.py --run "$run/run.json" --jobs "$run/jobs.json" \
   --scope-log "$run/scope.log" --gate-log "$run/ci-required.log" --output "$run/actions.json"
 ```
+
+## Fifth integration checks
+
+At `3e3f6860f128e4080cdd33d84a4edc90aebcb335`, the Linux conformance
+server SHA-256 was
+`4c24028ac56ca532bd3e284a669020996276b0870154f250a3740fbf87b3cdc1`.
+The default and conformance servers passed admission, receipt refusal
+and switched recovery for File and SQLite. The small candidate receipt
+test rejected 15 substitutions. It contributes no maintained roster
+credit. The structural preflight retained the draft decision.
+
+- The library, graph, persistence, profile and spelling suites passed
+  501 tests. The [size rehearsal](implementation-080-size-spelling.md)
+  matched the archived 18-package manifest byte for byte. The framing
+  reader also pins both original generic vector sources independently.
+- Named writers, pointer callbacks, invariant constructors, typed
+  parent cleanup, record calls and mutations passed focused MCP runs.
+  The suspension-qualified scalar caller retains an ordinary package
+  return with a synchronous requirement. Admission and graph recovery
+  check that shape. A plain stackful identity and arithmetic around
+  a package call remain refused. The upgrade test now uses an admitted
+  cold async provider to exercise replacement of a synchronous requirement.
+  Stored computations, completion waits and hosted activation passed
+  their scoped tests. Host runtime assumptions still apply.
+- The probe drift controls and certificate generation, replay and
+  invalidation passed. The U135 measurements retain their original
+  revisions. Stage memory attribution remains open.
+- The [Linux loan checks](implementation-073-075-linux-foreign-loan-proposal.md)
+  retained the six-export selection and refused raw libc read, write
+  and openat. The earlier combined build also passed 27 calculator
+  and 14 journal cases before the suspension guard correction.
+- Framing publication
+  `f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a`
+  reproduced the same report before and after the correction. Both
+  runs checked 55 pins, 247 sequence checks and 41 stage0 cases.
+  The two roots remain conditional. Framing and
+  [libm](implementation-073-075-libm-builtin-routing.md#fifth-integration-runtime)
+  remain partially verified and native output remains unchecked.
+
+The final cold matrix and independent U147 review remain open.
