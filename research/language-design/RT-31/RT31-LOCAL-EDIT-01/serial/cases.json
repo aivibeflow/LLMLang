@@ -1,0 +1,19 @@
+{
+  "development": [
+    ["right", "Set right offset to 103", ["op", 101, 102, false], ["op", 103, 102, false]],
+    ["fallback", "Set fallback offset to -107", ["pin", 104, 105, false], ["pin", 104, -107, false]],
+    ["binding", "Use named provider", ["pin", 108, 109, false], ["op", 108, 109, false]],
+    ["unsupported", "Await timer input", ["pin", 110, 111, false], null]
+  ],
+  "heldout": [
+    ["both-op", "Set right offset to 205 and set fallback offset to -206", ["op", 201, 202, false], ["op", 205, -206, false]],
+    ["both-op", "Set fallback offset to 207 and set right offset to 208", ["op", -203, 204, true], ["op", 208, 207, true]],
+    ["both-pin", "Set fallback offset to 215 and set right offset to 216", ["pin", 211, 212, false], ["pin", 216, 215, false]],
+    ["both-pin", "Set right offset to -217 and set fallback offset to 218", ["pin", 213, -214, true], ["pin", -217, 218, true]],
+    ["both-and-pin", "Set right offset to -225 and pin primary and set fallback offset to -226", ["op", 221, 222, true], ["pin", -225, -226, true]],
+    ["both-and-pin", "Pin primary and set fallback offset to -227 and set right offset to 228", ["op", 223, 224, false], ["pin", 228, -227, false]],
+    ["both-and-dispatch", "Set fallback offset to 235 and use named provider and set right offset to 236", ["pin", 231, 232, true], ["op", 236, 235, true]],
+    ["both-and-dispatch", "Set right offset to -237 and set fallback offset to 238 and use named provider", ["pin", 233, 234, false], ["op", -237, 238, false]],
+    ["unsupported", "Await asynchronous keyboard input", ["pin", 240, 241, true], null]
+  ]
+}

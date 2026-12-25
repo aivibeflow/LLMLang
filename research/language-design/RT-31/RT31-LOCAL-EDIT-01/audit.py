@@ -69,7 +69,7 @@ def audit(phase, replay=False):
     return dict(raw=digest(raw), **summarize(records, results)), timing
 
 
-if __name__ == "__main__":
+def main():
     phase, op = sys.argv[1:]
     path = HERE / ("selection.json" if phase == "development" else "results.json")
     summary, ns = audit(phase, op == "verify")
@@ -80,3 +80,7 @@ if __name__ == "__main__":
         frozen = json.loads(path.read_bytes())
         assert op == "verify" and frozen.pop("grading_ns") > 0 and summary == frozen
     print(summary["costs"], summary["contrasts"])
+
+
+if __name__ == "__main__":
+    main()

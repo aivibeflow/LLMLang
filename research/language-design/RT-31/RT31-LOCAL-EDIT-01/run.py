@@ -12,6 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BASE = "1233bb1dc2c38873df7735e62ec8f39e9300a982"
+ROOT = HERE.parents[3]
 OLD = HERE.parent / "RT31-NATIVE-UNMASKED-01"
 sys.path.insert(0, str(OLD))
 import backend as b
@@ -71,9 +72,13 @@ def plan(engine, phase):
             yield slot, data, case
 
 
+def model_bytes():
+    return (HERE / "model.py").read_bytes()
+
+
 def execute(data):
     with tempfile.TemporaryDirectory() as tmp:
-        Path(tmp, "model.py").write_bytes((HERE / "model.py").read_bytes())
+        Path(tmp, "model.py").write_bytes(model_bytes())
         cpu = resource.getrusage(resource.RUSAGE_CHILDREN)
         t = time.monotonic_ns()
         try:
@@ -96,11 +101,11 @@ def setup():
     for name in ("backend.py", "protocol.json"):
         path = OLD / name
         assert path.read_bytes() == subprocess.check_output(
-            ["git", "show", BASE + ":" + str(path.relative_to(HERE.parents[3]))], cwd=HERE.parents[3])
+            ["git", "show", BASE + ":" + str(path.relative_to(ROOT))], cwd=ROOT)
     return b.engine(HERE, json.loads((OLD / "protocol.json").read_bytes()))
 
 
-if __name__ == "__main__":
+def collect():
     phase, output = sys.argv[1:]
     assert phase in ("development", "heldout")
     if phase == "heldout":
@@ -111,3 +116,7 @@ if __name__ == "__main__":
         with open(output, "x") as f:
             for slot, data, _ in roster:
                 print(encode(dict(slot, **execute(data))).decode(), file=f, flush=True)
+
+
+if __name__ == "__main__":
+    collect()
