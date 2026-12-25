@@ -303,7 +303,7 @@ pub fn selected_manifest_from_graph(
                 // (callers, exposing interfaces, obligations) must not widen
                 // the member set.
                 for (relation, source) in node.incoming() {
-                    if relation == Relation::OwningContract {
+                    if relation == Relation::OwningContract && matches!(source.object().row, Row::ContractRule(_)) {
                         visit(&mut visited, &mut queue, source);
                     }
                 }

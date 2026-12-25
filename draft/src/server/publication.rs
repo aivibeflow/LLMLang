@@ -23,6 +23,10 @@
 //! together with their runs. ADR-075 excludes provider selections from the
 //! caller's membership and excludes obligations and runs from VersionHash.
 
+mod semantic;
+#[cfg(test)]
+mod cleanup_tests;
+
 use super::{obligations, scalar_source, unified_source, validation, Program, Result, Server};
 use llmlang_spg::canonical_ast::PackageCall;
 use llmlang_spg::graph_membership::{
@@ -149,11 +153,9 @@ pub(super) fn publication_selection(program: &Program) -> Result<PublicationSele
     // membership and resolves its exact structure revision through the
     // graph's typed static-variable edge (plan item 045). The first profile
     // admits only closed structure-literal initializers (ADR-062), so a
-    // static variable carries no call references and no further lifecycle
-    // bodies exist to traverse; destructor, cleanup and other lifecycle
-    // roles stay a typed-root extension point (plan item 019: any
-    // independently selected lifecycle role must be a typed root) until the
-    // language admits them. Historical programs carry no such table.
+    // static variable carries no call references. Associated cleanup
+    // operations are function binding roots. Check them for each selected
+    // record ABI independently of the native build target.
     selection.static_variables = program.tables.get("static_variables")
         .map(|rows| rows.keys().cloned().collect())
         .unwrap_or_default();
@@ -198,42 +200,25 @@ pub(super) fn diagnostic(server: &Server, program: &Program) -> Value {
     report
 }
 
-/// The call pins of one FUNCTIONS row for the build-closure walk: the exact
-/// direct call pins plus the retained package-call references. Unified rows
-/// walk their validated canonical AST envelope with the same node spellings
-/// the graph admission consumes. Historical rows lower through the obligation body
-/// exactly like [`obligations::from_ir`].
-fn row_call_pins(
+/// Only historical rows require obligation lowering to recover exact call pins.
+fn historical_pins(
     package: &llmlang_spg::Package, row: &Value,
 ) -> Result<(BTreeSet<(String, String)>, BTreeSet<PackageCall>)> {
-    let mut pins = BTreeSet::new();
-    let mut package_calls = BTreeSet::new();
-    if unified_source::is_unified_row(package, row) {
-        let ast = &row["canonical_body"];
-        if let Some(close) = llmlang_spg::canonical_ast::file_release::FileRelease::close_requirement(ast).map_err(validation)? {
-            package_calls.insert(close);
-        } else {
-            unified_ast_pins(ast, &mut pins, &mut package_calls)?;
-        }
-    } else {
-        let body = scalar_source::obligation_body(package, row)?;
-        let mut calls = BTreeSet::new();
-        obligations::collect_pins(&body, &mut calls);
-        for call in calls {
-            pins.insert((call.callee_impl_hash, call.required_contract_hash));
-        }
-        obligations::collect_package_calls(&body, &mut package_calls)?;
-    }
-    Ok((pins, package_calls))
+    let body = scalar_source::obligation_body(package, row)?;
+    let mut calls = BTreeSet::new();
+    obligations::collect_pins(&body, &mut calls);
+    let pins = calls.into_iter().map(|call| (call.callee_impl_hash, call.required_contract_hash)).collect();
+    let mut packages = BTreeSet::new();
+    obligations::collect_package_calls(&body, &mut packages)?;
+    Ok((pins, packages))
 }
 
-/// Walk one validated unified canonical AST envelope for its exact call
-/// pins and package-call references. The envelope was strictly validated
+/// Recover the external requirements of a reached implementation.
+/// Exact local edges already come from the graph. The envelope was strictly validated
 /// before admission, so the walk reads the typed node spellings and never
 /// inspects source text; unknown shapes carry no pins.
 fn unified_ast_pins(
     value: &Value,
-    pins: &mut BTreeSet<(String, String)>,
     package_calls: &mut BTreeSet<PackageCall>,
 ) -> Result<()> {
     match value {
@@ -243,15 +228,6 @@ fn unified_ast_pins(
                     package_calls.extend(unified_source::adapter_calls(value)?
                         .into_iter().map(|(_, call)| call));
                     return Ok(());
-                }
-                Some("direct_call" | "method_call" | "float_direct_call" | "interface_call") => {
-                    let reference = fields.get("reference")
-                        .ok_or_else(|| validation("the call node carries no reference"))?;
-                    let callee = reference["impl_hash"].as_str()
-                        .ok_or_else(|| validation("the call reference carries no implementation"))?;
-                    let required = reference["required_contract_hash"].as_str()
-                        .ok_or_else(|| validation("the call reference carries no required contract"))?;
-                    pins.insert((callee.to_owned(), required.to_owned()));
                 }
                 Some("package_call") => {
                     let reference = fields.get("reference")
@@ -264,12 +240,12 @@ fn unified_ast_pins(
                 _ => {}
             }
             for child in fields.values() {
-                unified_ast_pins(child, pins, package_calls)?;
+                unified_ast_pins(child, package_calls)?;
             }
         }
         Value::Array(items) => {
             for child in items {
-                unified_ast_pins(child, pins, package_calls)?;
+                unified_ast_pins(child, package_calls)?;
             }
         }
         _ => {}
@@ -288,7 +264,7 @@ fn owner_pins(owner: &Program) -> Result<OwnerPins> {
     let package = owner.package();
     let mut result = OwnerPins::default();
     for (caller, row) in &package.tables["functions"] {
-        let (pins, package_calls) = row_call_pins(&package, row)?;
+        let (pins, package_calls) = historical_pins(&package, row)?;
         if !pins.is_empty() {
             result.direct.insert(caller.clone(), pins);
         }
@@ -313,6 +289,8 @@ pub(super) struct ClosureMembers {
     implementations: BTreeMap<String, BTreeSet<String>>,
     slots: BTreeMap<String, BTreeSet<String>>,
     imports: BTreeMap<String, Vec<Import>>,
+    semantic: semantic::Selection,
+    initialization: Vec<(String, String)>,
     lowered: BTreeMap<String, OwnerPins>,
 }
 
@@ -331,7 +309,7 @@ impl ClosureMembers {
 /// bound implementations behind the native exports), selects the
 /// target-specific implementations through the existing BINDINGS selection
 /// before any dependency traversal, and walks the admitted call references
-/// and selected File cleanup of every reached package to a fixed point.
+/// and selected cleanup operations of every reached package to a fixed point.
 /// Each reached package resolves its package-call slots in its own import context (plan item 041), the
 /// reached slots are converted to exact pins through
 /// [`unified_imports::reachable_package_pins`], and the report carries the
@@ -348,6 +326,15 @@ pub(super) fn build_closures(server: &Server, program: &Program) -> Value {
         };
         if !arch.is_empty() || !os.is_empty() {
             targets.insert((arch.to_owned(), os.to_owned()));
+        }
+    }
+    if program.unified {
+        for row in program.tables["structure_bindings"].values() {
+            if let Some(abi) = row["target_abi_profile"]["abi"].as_str() {
+                if let Ok(target) = llmlang_spg::abi_contract::target_profile(abi) {
+                    targets.insert((target.arch.into(), target.os.into()));
+                }
+            }
         }
     }
     let mut views = Map::new();
@@ -399,9 +386,10 @@ pub(super) fn target_members(
     let mut members = ClosureMembers::default();
     members.required.path.push(program.name.clone());
     let mut walked = BTreeSet::new();
+    visit_implementation(server, program, &candidate_key, None, None, target, &mut walked, &mut members)?;
     if let Some(entry) = program.selection.entry_point.as_ref().filter(|_| !shared) {
-        if program.tables["functions"].contains_key(entry) {
-            visit_implementation(server, program, &candidate_key, entry, target, &mut walked, &mut members)?;
+        if program.unified || program.tables["functions"].contains_key(entry) {
+            visit_implementation(server, program, &candidate_key, Some(entry), None, target, &mut walked, &mut members)?;
         }
     }
     if program.unified && !program.tables["versions"].is_empty() {
@@ -413,7 +401,7 @@ pub(super) fn target_members(
                 Ok((_, implementation)) => {
                     members.bindings.insert((program.name.clone(),
                         binding.pin.interface_hash.clone(), implementation.to_owned()));
-                    visit_implementation(server, program, &candidate_key, implementation,
+                    visit_implementation(server, program, &candidate_key, Some(implementation), Some(&binding.pin.interface_hash),
                         target, &mut walked, &mut members)?;
                 }
                 Err(error) if error.code == "MissingImplementation" && !shared => continue,
@@ -427,7 +415,7 @@ pub(super) fn target_members(
             if llmlang_spg::target_matches(scope, target)
                 && program.tables["functions"].contains_key(implementation)
             {
-                visit_implementation(server, program, &candidate_key, implementation, target,
+                visit_implementation(server, program, &candidate_key, Some(implementation), None, target,
                     &mut walked, &mut members)?;
             }
         }
@@ -435,6 +423,7 @@ pub(super) fn target_members(
     if let Some(error) = members.required.missing.take() {
         return Err(error);
     }
+    members.initialization = members.semantic.finish()?;
     Ok(members)
 }
 
@@ -453,11 +442,12 @@ pub(super) fn verification_members(
         if !llmlang_spg::target_matches(llmlang_spg::target_scope(function).map_err(validation)?, target) {
             return Err(validation("verification root has an incompatible target"));
         }
-        visit_implementation(server, program, &key, root, target, &mut walked, &mut members)?;
+        visit_implementation(server, program, &key, Some(root), None, target, &mut walked, &mut members)?;
     }
     if let Some(error) = members.required.missing.take() {
         return Err(error);
     }
+    members.initialization = members.semantic.finish()?;
     Ok(members)
 }
 
@@ -482,6 +472,8 @@ fn build_closure(
         .map(|(owner, impls)| (owner, json!(impls)))
         .collect();
     let mut report = Map::new();
+    report.insert("semantic_rows".into(), json!(members.semantic.rows));
+    report.insert("initialization_order".into(), json!(members.initialization));
     report.insert("implementations".to_owned(), Value::Object(implementations));
     report.insert("package_pins".to_owned(), Value::Object(package_pins));
     report.insert("package_pin_errors".to_owned(), Value::Object(pin_errors));
@@ -498,18 +490,26 @@ fn visit_implementation<'a>(
     server: &'a Server,
     owner: &'a Program,
     owner_key: &str,
-    impl_hash: &str,
+    root: Option<&str>,
+    interface: Option<&str>,
     target: (&str, &str),
     walked: &mut BTreeSet<(String, String)>,
     members: &mut ClosureMembers,
 ) -> Result<()> {
-    if !walked.insert((owner_key.to_owned(), impl_hash.to_owned())) {
+    let edges = members.semantic.expand(server, owner, owner_key, target, root, interface)?;
+    for (interface, implementation) in edges.bindings {
+        members.bindings.insert((owner.name.clone(), interface, implementation));
+    }
+    let first = root.is_some_and(|hash| walked.insert((owner_key.to_owned(), hash.to_owned())));
+    if !first && edges.functions.is_empty() && edges.packages.is_empty() {
         return Ok(());
     }
-    members.implementations
-        .entry(owner_key.to_owned())
-        .or_default()
-        .insert(impl_hash.to_owned());
+    if let Some(hash) = root {
+        members.implementations.entry(owner_key.to_owned()).or_default().insert(hash.to_owned());
+    }
+    for dependency in edges.functions {
+        visit_implementation(server, owner, owner_key, Some(&dependency), None, target, walked, members)?;
+    }
     if !members.imports.contains_key(owner_key) {
         let imports = if owner.unified {
             unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?
@@ -525,7 +525,8 @@ fn visit_implementation<'a>(
     // The linked table can only express one version per key. Collect the
     // slot before combining packages, once for each reached (owner, impl).
     // An unused declaration in another package contributes no constraint.
-    let function = &owner.tables["functions"][impl_hash];
+    let impl_hash = root.unwrap_or_default();
+    let function = owner.tables["functions"].get(impl_hash).unwrap_or(&Value::Null);
     if owner.unified && function["canonical_body"].get("foreign").is_some() {
         let declaration = unified_imports::ForeignDeclaration::from_body(&function["canonical_body"])
             .map_err(validation)?;
@@ -541,25 +542,22 @@ fn visit_implementation<'a>(
         }
         bound.owners.insert(owner.name.clone(), Server::unified_version_hash(owner)?.to_owned());
     }
-    if !members.lowered.contains_key(owner_key) {
+    if !owner.unified && !members.lowered.contains_key(owner_key) {
         let pins = owner_pins(owner).map_err(validation)?;
         members.lowered.insert(owner_key.to_owned(), pins);
     }
     // The pins of the reached caller are copied out before the recursion:
     // the walk mutates `members` while the lowered cache stays shared.
-    let direct: Vec<(String, String)> = members.lowered.get(owner_key)
+    let direct: Vec<(String, String)> = members.lowered.get(owner_key).filter(|_| first && !owner.unified)
         .and_then(|lowered| lowered.direct.get(impl_hash))
         .map(|pins| pins.iter().cloned().collect())
         .unwrap_or_default();
     for (callee, _) in &direct {
         if owner.tables["functions"].contains_key(callee) {
             visit_implementation(
-                server, owner, owner_key, callee, target, walked, members,
+                server, owner, owner_key, Some(callee), None, target, walked, members,
             )?;
             continue;
-        }
-        if owner.unified {
-            return Err(validation(format!("unresolved local direct call {callee}")));
         }
         // A cross-package exact pin: the caller's own resolved context
         // owns the callee row (the admission gate searched the same
@@ -574,14 +572,69 @@ fn visit_implementation<'a>(
         };
         let provider_key = format!("{}[{id}]", provider.name);
         visit_implementation(
-            server, provider, &provider_key, callee, target, walked, members,
+            server, provider, &provider_key, Some(callee), None, target, walked, members,
         )?;
     }
-    let references: Vec<PackageCall> = members.lowered.get(owner_key)
+    let mut references: BTreeSet<PackageCall> = members.lowered.get(owner_key).filter(|_| first)
         .and_then(|lowered| lowered.packages.get(impl_hash))
         .map(|calls| calls.iter().cloned().collect())
         .unwrap_or_default();
-    for reference in &references {
+    if first && owner.unified {
+        let ast = &function["canonical_body"];
+        if let Some(close) = llmlang_spg::canonical_ast::file_release::FileRelease::close_requirement(ast).map_err(validation)? {
+            references.insert(close);
+        } else {
+            unified_ast_pins(ast, &mut references)?;
+        }
+    }
+    visit_requirements(server, owner, owner_key, impl_hash, target, walked, members,
+        &references, &edges.packages)
+}
+
+/// A pre-admission comparison can supply one independently checked call
+/// without supplying a publication. Verify that exact retained requirement
+/// against the real owner. Only the provider is a new graph root.
+pub(super) fn verification_requirement(
+    server: &Server, owner: &Program, comparison: &Program, target: (&str, &str),
+    implementation: &str, reference: &PackageCall,
+) -> Result<ClosureMembers> {
+    let row = comparison.tables["functions"].get(implementation)
+        .ok_or_else(|| validation("missing comparison function"))?;
+    let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
+        .map_err(validation)?;
+    let expected = super::changes::pinned_package_requirement(
+        &owner.package(), &reference.package_slot, &reference.qualified_interface,
+    )?;
+    if owner.name != comparison.name || !owner.unified || !comparison.unified
+        || &expected != reference
+        || !llmlang_spg::target_matches((&function.arch, &function.os), target)
+        || comparison.tables["imports"].len() != 1
+        || comparison.tables["imports"].iter().any(|(key, row)| owner.tables["imports"].get(key) != Some(row))
+    {
+        return Err(validation("comparison differs from its retained owner requirement"));
+    }
+    let mut members = ClosureMembers::default();
+    members.required.path.push(owner.name.clone());
+    visit_requirements(server, comparison, &owner.name, implementation, target,
+        &mut BTreeSet::new(), &mut members, &BTreeSet::from([reference.clone()]), &BTreeSet::new())?;
+    if let Some(error) = members.required.missing.take() {
+        return Err(error);
+    }
+    members.initialization = members.semantic.finish()?;
+    Ok(members)
+}
+
+/// Resolve each package edge in its own retained slot before walking the
+/// selected provider. Only executable sites produce lowering links.
+fn visit_requirements(
+    server: &Server, owner: &Program, owner_key: &str, impl_hash: &str,
+    target: (&str, &str), walked: &mut BTreeSet<(String, String)>, members: &mut ClosureMembers,
+    references: &BTreeSet<PackageCall>, proof: &BTreeSet<PackageCall>,
+) -> Result<()> {
+    let function = owner.tables["functions"].get(impl_hash).unwrap_or(&Value::Null);
+    // Resolve proof requirements in the owner's import context without
+    // manufacturing a runtime call site for a contract or static root.
+    for reference in references.union(proof) {
         // The slot resolves in the owner's own context (plan item 041):
         // the owner's own declared slot selects the provider publication.
         let Some((provider_id, provider)) =
@@ -617,6 +670,10 @@ fn visit_implementation<'a>(
         let selected = select_package_binding(provider, reference, name, target)?;
         let implementation = selected.implementation_hash;
         if provider.unified {
+            members.bindings.insert((provider.name.clone(),
+                selected.interface_hash.clone(), implementation.to_owned()));
+        }
+        if provider.unified && references.contains(reference) {
             let key = (impl_hash.to_owned(), reference.clone());
             if super::startup_frame::reserved_output::covers(function)
                 || super::startup_frame::ordinary_output::covers(function)
@@ -633,8 +690,6 @@ fn visit_implementation<'a>(
                     return Err(validation("ambiguous binding for the dependent call"));
                 }
             }
-            members.bindings.insert((provider.name.clone(),
-                selected.interface_hash, implementation.to_owned()));
             if members.links.insert(key, implementation.to_owned())
                 .is_some_and(|earlier| earlier != implementation)
             {
@@ -645,63 +700,15 @@ fn visit_implementation<'a>(
             .entry(owner_key.to_owned())
             .or_default()
             .insert(reference.package_slot.clone());
+        members.semantic.dependencies.entry(owner_key.into()).or_default().insert(provider_key.clone());
         members.required.path.push(provider.name.clone());
         visit_implementation(
-            server, provider, &provider_key, implementation, target,
+            server, provider, &provider_key, Some(implementation), Some(&selected.interface_hash), target,
             walked, members,
         )?;
         members.required.path.pop();
     }
-    if let Some((interface, cleanup)) = reached_file_cleanup(owner, function, target)? {
-        members.bindings.insert((owner.name.clone(), interface, cleanup.clone()));
-        visit_implementation(server, owner, owner_key, &cleanup, target, walked, members)?;
-    }
     Ok(())
-}
-
-/// Follow the exact stdlib File pin through the reached owner's declarations.
-/// Its associated binding resolves close through that same owner's imports.
-/// An isolated verification root carries no associated bindings.
-fn reached_file_cleanup(
-    owner: &Program, row: &Value, target: (&str, &str),
-) -> Result<Option<(String, String)>> {
-    if !owner.unified || owner.name != "stdlib" || target != super::native::LINUX_X86_64
-        || row["canonical_body"]["body"]["kind"] == "file_release"
-        || owner.tables["bindings"].is_empty()
-    {
-        return Ok(None);
-    }
-    let catalog = Server::native_catalog(owner)?;
-    let Some(binding) = catalog.get("stdlib.File.dispose") else { return Ok(None) };
-    let (_, implementation) = match binding.select(target, &owner.tables["functions"]) {
-        Ok(selection) => selection,
-        Err(error) if error.code == "MissingImplementation" => return Ok(None),
-        Err(error) => return Err(error),
-    };
-    let body = &owner.tables["functions"][implementation]["canonical_body"];
-    if body["body"]["kind"] != "file_release" {
-        return Ok(None);
-    }
-    let release = llmlang_spg::canonical_ast::file_release::FileRelease::from_body(body).map_err(validation)?;
-    let package = owner.package();
-    let signature = package.function_signature(row).map_err(validation)?;
-    let mut records = super::native_record::Reachable::default();
-    records.add_signature(&signature.typed);
-    if let Some(source) = row["canonical_body"].as_str() {
-        records.add_source(source)?;
-    }
-    let mut pending = records.into_pins();
-    let mut seen = BTreeSet::new();
-    while let Some(pin) = pending.pop_first() {
-        if pin == release.record_impl_hash {
-            return Ok(Some((binding.pin.interface_hash.clone(), implementation.to_owned())));
-        }
-        if seen.insert(pin.clone()) && package.tables["structures"].contains_key(&pin) {
-            let declaration = super::native_record::declaration(&package, &pin)?;
-            pending.extend(declaration.dependencies().map(str::to_owned));
-        }
-    }
-    Ok(None)
 }
 
 pub(super) struct SelectedPackageBinding<'a> {
@@ -808,6 +815,7 @@ pub(super) fn check_revision(server: &Server, program: &Program) -> Result<()> {
         }
     }
     validate_membership_closure(&graph, &manifest).map_err(validation)?;
+    if program.unified { semantic::check_bound_lifecycle(&graph, program)?; }
     Ok(())
 }
 
@@ -852,6 +860,7 @@ pub(super) fn check_import(server: &Server, program: &Program) -> Result<()> {
     }
     let graph = publication_view(server, program)?;
     validate_membership_closure(&graph, &claimed).map_err(validation)?;
+    if program.unified { semantic::check_bound_lifecycle(&graph, program)?; }
     Ok(())
 }
 
@@ -1351,6 +1360,65 @@ mod tests {
         assert_eq!(report, again);
     }
 
+    /// A static alone reaches both nested declarations. The selected binding
+    /// adds its exact nested layouts only on the matching native target.
+    #[test]
+    fn static_binding_selects_native_layout_chain_and_rejects_mutations() {
+        let source = crate::tests::private_state_directory();
+        let server = Server::open(source.path()).unwrap();
+        let (mut program, variables, structures, _) =
+            lifecycle_program("lifecycle", &["counter"], false);
+        let mut package = program.package();
+        let pair = package.tables["structure_types"].iter().find(|(_, ty)| {
+            package.tables["structure_layouts"][ty["layout_hash"].as_str().unwrap()]["struct_impl_hash"]
+                == structures[1]
+        }).unwrap().0.clone();
+        let linux = crate::native::LINUX_X86_64;
+        package.tables.get_mut("structure_bindings").unwrap().insert("staged".into(), json!({
+            "structure_name":"lifecycle.Pair", "type_hash":pair,
+            "target_abi_profile":TargetAbiProfile::for_native_target(linux).unwrap(),
+        }));
+        changes::stamp_unified_selection("lifecycle", &mut package, None, []).unwrap();
+        program.tables = package.tables;
+        check_revision(&server, &program).unwrap();
+        let report = build_closures(&server, &program);
+        let key = "lifecycle[candidate]";
+        let native = &report["targets"]["x86_64-linux"];
+        assert_eq!(native["initialization_order"], json!([[key, variables[0].1]]), "{report}");
+        let rows = &native["semantic_rows"][key];
+        assert_eq!(rows["structure_types"], json!([pair]));
+        assert_eq!(rows["structure_layouts"].as_array().unwrap().len(), 2);
+        assert_eq!(rows["structures"].as_array().unwrap().len(), 2);
+        assert!(report["targets"]["portable"]["semantic_rows"][key]["structure_layouts"].is_null());
+        let error = target_members(&server, &program, crate::native::MACOS_AARCH64, false).err().unwrap();
+        assert!(error.message.contains("missing structure binding"), "{error}");
+        for (table, field) in [("structure_bindings", "version_hash"), ("structure_bindings", "type_hash"),
+            ("structure_types", "layout_hash")] {
+            let mut changed = program.clone();
+            changed.tables.get_mut(table).unwrap().values_mut().next().unwrap()[field] = json!("ab".repeat(32));
+            assert!(target_members(&server, &changed, linux, false).is_err(), "{table}.{field}");
+        }
+    }
+
+    /// Recompute the declaration identity to exercise the initializer grammar
+    /// independently from the digest check. Even self reads are forbidden.
+    #[test]
+    fn static_initializer_cannot_create_a_read_cycle() {
+        let (program, _, declarations, _) = lifecycle_program("lifecycle", &["counter"], false);
+        let mut package = program.package();
+        let value = "Pair { first: counter.first, second: Inner { value: 0 } }";
+        let hash = llmlang_spg::semantic_identity::static_variable_hash(
+            "lifecycle", &program.manifest.language_version, &program.manifest.language_component_registry_digest,
+            "counter", &declarations[1], value,
+        ).unwrap();
+        let rows = package.tables.get_mut("static_variables").unwrap();
+        rows.clear();
+        rows.insert(hash.clone(), json!({"static_variable_hash": hash, "name": "counter",
+            "struct_impl_hash": declarations[1], "canonical_initializer": value}));
+        let error = changes::stamp_unified_selection("lifecycle", &mut package, None, []).unwrap_err();
+        assert!(error.to_string().contains("initializer"), "{error}");
+    }
+
     /// The deterministic initialization order (plan item 046): the closed
     /// literal profile makes startup order-independent by construction
     /// (ADR-062 — the generated initializer performs only stores of values
@@ -1463,13 +1531,9 @@ mod tests {
         assert_eq!(report, build_closures(&server, program));
     }
 
-    /// The traversal terminates on a cycle-shaped call pin (plan item 046,
-    /// the finite-walk guarantee): authoring rejects local reference cycles
-    /// (the forward-local-reference rule), so the fixture rewrites one
-    /// admitted body into a self-call in place — the walk reads admitted
-    /// bodies only and never re-derives identities — and the visited set
-    /// stops the second encounter, so the self-edge contributes one member
-    /// and no recursion.
+    /// Graph-level cycle fixture. A proof rule points back to its owning
+    /// function. A forged self-call with an unchanged ImplHash must still
+    /// fail admission before the target walk.
     #[test]
     fn build_closure_terminates_on_a_self_edge() {
         let source = crate::tests::private_state_directory();
@@ -1498,6 +1562,23 @@ mod tests {
         })).unwrap();
         let identity = staged["identities"]["recur"].as_str().unwrap().to_owned();
         let plain = staged["identities"]["plain"].as_str().unwrap().to_owned();
+        let mut cycle = server.state.workspaces[&id].program.clone();
+        let rule = "ab".repeat(32);
+        let key = format!("{plain}:{rule}");
+        cycle.tables.get_mut("contract_rules").unwrap().insert(key.clone(), json!({
+            "contract_hash":plain,"rule_hash":rule,"kind":"ensures",
+            "predicate":{"callee_impl_hash":identity,"required_contract_hash":plain,"arguments":[]}
+        }));
+        let report = build_closures(&server, &cycle);
+        let portable = &report["targets"]["portable"];
+        assert_eq!(portable["implementations"]["self_edge[candidate]"], json!([identity]), "{report}");
+        assert_eq!(portable["semantic_rows"]["self_edge[candidate]"]["contract_rules"], json!([key]));
+        for field in ["callee_impl_hash", "required_contract_hash"] {
+            let mut changed = cycle.clone();
+            changed.tables.get_mut("contract_rules").unwrap().get_mut(&key).unwrap()["predicate"][field] =
+                json!("fe".repeat(32));
+            assert!(target_members(&server, &changed, ("",""), false).is_err());
+        }
         // Rewrite the admitted body into the self-call: the pin names the
         // function's own implementation through the same required contract.
         {
@@ -1512,12 +1593,7 @@ mod tests {
         }
         let program = &server.state.workspaces[&id].program;
         let report = build_closures(&server, program);
-        assert_eq!(report["available"], json!(true), "{report}");
-        assert_eq!(
-            report["targets"]["portable"]["implementations"]["self_edge[candidate]"],
-            json!([identity]),
-            "the self-edge is one member and the walk returns",
-            );
+        assert_eq!(report["targets"]["portable"]["available"], false, "{report}");
     }
 
     /// The self-import package cycle fails closed with the deterministic

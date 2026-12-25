@@ -1192,6 +1192,23 @@ impl Graph {
             let region_pins;
             let body_constants;
             let mut references = object.row.references(&declared)?;
+            if self.unified {
+                // Proof-only record references need the same exact layout as
+                // an executable signature, including nested parameter types.
+                match &object.row {
+                    Row::ContractRule(rule) => {
+                        for ir in [&rule.predicate, &rule.check_boundary].into_iter().flatten() {
+                            exact_ir_pins(ir, &declared, &mut references.pins)?;
+                        }
+                    }
+                    Row::Contract(contract) => {
+                        if let Some(state) = &contract.state_signature {
+                            exact_ir_pins(state, &declared, &mut references.pins)?;
+                        }
+                    }
+                    _ => {}
+                }
+            }
             if let Row::Function(function) = &object.row {
                 if let Some(source) = function.canonical_body.as_ref().and_then(Value::as_str) {
                     body_constants = super::constant::body_constant_pins(source)?;
@@ -1243,8 +1260,8 @@ impl Graph {
                 _ => None,
             };
             if let Some(signature) = &decoded_signature {
-                if self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
-                    exact_type_pins(&signature.typed, &mut references.pins)?;
+                if self.unified || self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
+                    exact_ir_pins(&signature.typed, &declared, &mut references.pins)?;
                 }
                 for parameter in signature.typed["parameters"].as_array().into_iter().flatten() {
                     if let Some(handle) = super::signature::managed_read_type(&parameter["type"])? {
@@ -1751,20 +1768,26 @@ fn ir_pins<'a>(
     Ok(())
 }
 
-fn exact_type_pins<'a>(kind: &'a Value, pins: &mut BTreeSet<Pin<'a>>) -> Result<()> {
-    match kind {
+/// Follow exact types and unified package requirements embedded in typed
+/// signatures and proof IR. A set of individually valid hashes is insufficient.
+fn exact_ir_pins<'a>(
+    ir: &'a Value, declared: &BTreeSet<&str>, pins: &mut BTreeSet<Pin<'a>>,
+) -> Result<()> {
+    match ir {
         Value::Object(fields) => {
             if let Some(pin) = fields.get("type_hash") {
                 pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(pin_str(pin)?)));
-            } else {
-                for child in fields.values() {
-                    exact_type_pins(child, pins)?;
-                }
+            }
+            if let Some(reference) = fields.get("package_call") {
+                ast_package_pins(reference, declared, pins)?;
+            }
+            for child in fields.values() {
+                exact_ir_pins(child, declared, pins)?;
             }
         }
         Value::Array(children) => {
             for child in children {
-                exact_type_pins(child, pins)?;
+                exact_ir_pins(child, declared, pins)?;
             }
         }
         _ => {}
@@ -1834,10 +1857,10 @@ fn ast_package_pins<'a>(
 ///   spellings.
 ///
 /// Primitive references re-derive from the toolchain registry at row
-/// admission. Unsupported callback calls fail closed: the AG-3 debt of the plan
-/// (callbacks and indirect call targets) is never silently
-/// under-approximated. A callee or package slot the graph does not resolve
-/// fails through the ordinary pin resolution with its exact diagnostic.
+/// admission. Inline closures (including from_fn pull bodies) are traversed
+/// regardless of use. A bare callback parameter carries neither a local target
+/// set nor an external PackageCall requirement and cannot select a callee.
+/// Missing callees and slots fail through ordinary pin resolution.
 fn ast_pins<'a>(
     ir: &'a Value,
     declared: &BTreeSet<&str>,
@@ -1886,7 +1909,8 @@ fn ast_pins<'a>(
                     "primitive_call" => {}
                     "callback_call" => {
                         return Err(invalid(format!(
-                            "unified graph admission does not support the {kind} reference form"
+                            "unresolved {kind} parameter {}: missing exact callable target or package requirement",
+                            ir["parameter"]
                         )));
                     }
                     _ => {}
@@ -1925,7 +1949,7 @@ fn record_surface_pins<'a>(text: &'a str, pins: &mut BTreeSet<Pin<'a>>) -> Resul
     while let Some(position) = rest.find("Record_") {
         let after = &rest[position + "Record_".len()..];
         rest = after;
-        if after.len() < 64 || !after[..64].bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)) {
+        if !after.is_char_boundary(64) || !after[..64].bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)) {
             continue;
         }
         let boundary = after[64..].bytes().next()
