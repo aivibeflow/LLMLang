@@ -1,0 +1,249 @@
+1 I Compiler guide separates translation and backend questions|Treat navigation as acceptance|Scope
+2 N Checked builds classify 910 successes and 60900 wrong origins while alias control changes at O3|Treat shared storage as disjoint|Mutable views
+3 N Helper replacement changes linked A and fails 256 inputs with unchanged caller object|Key validation solely by caller|Incrementality
+4 N Lowering matches 1344 finite input and fuel observations|Drop ordered effects across calls|Translation
+5 F Two arithmetic forms and two call modes agree over 140 ordered comparisons|Swap effectful operands|SPG lowering
+6 N Same ABI provider changes tags without changing state or result|Use scalar comparison for runtime effects|Realization
+7 N Selective replay binds executable, source rows and scope across 2048 outputs|Reuse stale body evidence|Translation reuse
+8 N Parallel copy traces distinguish 162 divergences hidden by final state|Sequentialize cyclic assignments without temporary|SSA
+9 N Unused member edits change archive but preserve sixteen observed results|Infer archive equality from observed calls|Link identity
+10 R Structural layout alone cannot express component roles or calling rules|Exchange equal-width coordinates|ABI proposal
+11 F Thirteen partial outcomes retain preview without releasing dependent entry|Ignore missing runtime edge|Closure
+12 N Guarded division agrees on 5041 pairs under intended host|Use raw instruction beyond domain|Wasm traps
+13 N Good candidates match 4596 cases per mode with guest and native clocks scoped separately|Credit missing inner setup timing|Requalification
+14 N Inherited codegen study separates 56 requests from 32 traces and records SDK failure|Promote Darwin build attempt to execution|Target gate
+15 N Four cells per fresh replay cover 88 ordered alias steps|Infer independent offsets from initial read alone|Descriptor aliasing
+16 R Shared typed semantics constrain LLVM backend below bootstrap boundary|Adopt IR undefined behavior as source semantics|Architecture
+17 N Archived integer and byte-view campaigns report 41956 and 19600 comparisons respectively|Combine unlike input domains as one proof|LLVM replay
+18 P Validator build needs pinned compatible parser tooling after unpinned failure|Treat dependency install as validation|Reproduction
+19 P Mode comparison requires separating absent observations from measured maintenance|Impute missing debugger cost|Protocol
+20 P Registration study requires actual ORC debugger registration for changed revision|Rely on saved object alone|Protocol
+21 N Pipe EOF fixtures distinguish empty and five-byte streams with guarded output and counts|Accept absent WASI import as empty input|Portability
+22 N WASI positioned write reports 76 on handle without rights|Demand identical native error numbers|Descriptor capability
+23 R Atomic lowering requires ordering and legality checks beyond unversioned guidance|Infer compiler conformance from reference text|Ordering
+24 F Names alone admit six of 36 pairs assigning both roles to one resource|Check surface spelling only|Alias admission
+25 F Seven foreign outcomes affect subsequent admission over twelve initial and sixteen candidate pairs|Release all reservations on error|Disposition
+26 N Two Rust optimization settings agree across 125952 owned comparisons|Drop transferred handle before local cleanup|Rust ownership
+27 R Frozen and extensible sums require distinct layout and unknown variant rules|Expose private discriminant layout|ABI evolution
+28 R LLVM poison, traps and source failure require explicit refinement|Add unjustified no-overflow premise|Definedness
+29 N Fixed x86-64 integer lowering compares wrapping and recoverable operations under O0 and O3|Expose unchecked shift|Integer lowering
+30 N Missing origin check returns byte 33 on an overlapping invalid read|Validate bounds without provenance|Byte views
+31 N Hosted AArch64 slot ledger checks 272 comparisons per seed under user emulation|Credit guest execution as physical hardware|Concurrency
+32 N Five shared modules pass 18 concrete checks with validator-specific coverage|Promote unsupported instruction to validated|Validator scope
+33 N Two RV64 harts exercise neighbor bytes and publication under byte and word variants|Clobber neighboring storage|Atomic width
+34 P Benchmark separates target capabilities, preservation evidence and phase costs|Time incorrect implementation|Comparison
+35 N Contracted GCC changes 77 of 6859 outcomes while raw NaN bits vary independently|Equate fused and split expressions|Float contract
+36 N Provider comparison varies 82 role assignments and uncertain closes|Treat indeterminate close as reusable|Owned calls
+37 N Identical 16-byte fields still require calling-convention-specific aggregate transfer|Call by value with wrong ABI|Boundary
+38 F Full catalog gate admits 16 of 2400 after binding checks|Trust discovery membership alone|Selection
+39 F Common evaluator agrees on 197440 comparisons while zero-on-failure changes 51392 stores|Compare status only|Scalar contract
+40 N Twelve profile receipts use 64 programs and 3085 vectors each|Treat repeated profiles as new source inputs|Backend comparison
+41 N Four profiles produce 32 objects under repeated compilation with controlled inputs|Reuse action across hidden changes|Determinism
+42 F Checked bridge admits 1102 additional distinct-artifact compositions|Compose local receipts without intermediate agreement|Pass composition
+43 N Nontrivial destruction changes direct aggregate return to hidden storage|Use field equality as call equivalence|C++ ABI
+44 N AArch64 replay refuses reversed effects on 3661 rows before timing|Transfer QEMU cost to hardware|Cranelift
+45 N JIT and LLVM agree on 4596 complete checked-add observations per setting|Ignore slot on failure|Code generation
+46 N Rebinding addend 13 to 29 preserves 2080 comparisons against selected versions|Invoke stale address|Incrementality
+47 T Warm loop includes callback rejection before timing and distinct launcher dependencies|Price warm call as installation|Performance
+48 N Four compiler profiles check 1024 state-forwarding cases per route|Invoke rejected consumer before producer|State ordering
+49 N Darwin replay reports 16200 comparisons per optimization setting|Infer cross-engine portability from two builds|Wasm evidence
+50 F Generated 3072 rows include duplicates with 992 distinct trees summed by seed|Count minimized witnesses as coverage|Shrinking
+51 N Direct and inline templates match eight selected rounding cases each|Infer general backend superiority from one leaf|Backend threshold
+52 T Timing follows 2560 validated dispatch observations on two sequences|Transfer result to different input mix|Dispatch
+53 N Generated Rust lines 9 and 13 require remapping to source 2 and 7|Use generated line as original|DWARF
+54 F Whole-domain result-only check misses schedule and order effects|Claim exhaustive coverage with one schedule|Validation
+55 N Round-only control changes immediate sticky flags in 768 cases despite value agreement|Compare final arithmetic only|Floating environment
+56 N Two C++ compiler families test 16 fixed-width operations and callbacks|Depend on signed overflow behavior|Hosted lowering
+57 N Generated Go integer comparison separates observation agreement from ELF dependencies|Infer freestanding support from outputs|Go target
+58 N Go adapters share comparison encoding with owned Rust fixture while admission is independently implemented|Treat common encoding as independent oracle|Owned results
+59 N Java 21 comparison covers explicit fixed-width failures and ordered observations|Use masked JVM shifts without prior checks|Hosted semantics
+60 N Generated Python compares ordinary and optimized modes for bounded integers|Depend on removable assertion for failure|Hosted semantics
+61 N Rust profiles each total 197440 observations across four outcome classes|Assume debug overflow policy suffices|Integer status
+62 N Forty observations distinguish capture under Go language modes on one compiler|Ignore language version in loop capture|Cleanup
+63 H Graph, renumbering and two source interpretations agree on 9210 observations|Memoize effectful shared node|Occurrence
+64 N Removing specialized divisor check changes 1506 results|Allow specialization without precondition|Dispatch
+65 N Hosted cancellation distinguishes link and instantiation refusal from executed cleanup|Count missing callback as cleanup|Portability
+66 F Ordered fallback agrees on 9216 candidate pairs|Choose available but ineligible implementation|Selection
+67 N Java interpreted and compiled modes agree over 27 cleanup cases|Deduplicate repeated cleanup occurrence|Lifetime
+68 T 240 fresh processes pass callback checks with randomized paired ordering|Generalize startup as warm latency|JIT
+69 T Cranelift latency finding concerns one materialization boundary and two builds|Exclude setup from cold deployment cost|JIT choice
+70 N Callback result 35 at input 17 can coexist with wrong saved source location|Infer source origin from frame visibility|Unwinding
+71 N Descriptor fixture separates 44 ordinary and 28 traced cases from missing imports|Narrow high-word count silently|JS bridge
+72 N Bitcast triples distinguish single and split rounding through cancellation and underflow|Compare numeric equality without zero sign|F64
+73 R Browser deployment needs exact integer transport and explicit host bindings|Route arbitrary 64-bit identifiers through Number|Web profile
+74 N Two newer Clang producers encounter unknown attribute 102 under LLD 19|Assume universal bitcode compatibility|Toolchain pin
+75 H Logos checks CPC refutations for two exact mismatch formulas|Transfer certificate to altered query|Proof binding
+76 H Lean checked-add result assumes fixed bit widths and modeled ABI flag|Infer generated machine semantics|Proof scope
+77 H Reversed success callbacks satisfy scalar check but yield event witness 3 then 2|Compare status and stores alone|Observation
+78 H Three arithmetic lemmas and 20 symbolic claims carry explicit axiom assumptions|Infer axiom-free native proof|Trust
+79 N Inverted second frozen use produces disallowed correlated results 01 and 10|Model shared freeze as independent choices|Nondeterminism
+80 N Downward literal cancellation disagrees twice under LLVM 19 while parameters preserve negative zero|Treat sticky-flag agreement as sign agreement|Rounding
+81 N 216 LTO observations preserve flags while inline and retained calls differ in value behavior|Ignore call boundary|LTO
+82 N Three drivers reproduce constrained literal cancellation difference|Transfer parameter result to literals|Version scope
+83 N Sanitized eager division and unselected poison shift match 65536 rows per build|Speculate unsafe division|Definedness
+84 N Saturation changes 63 conversion observations per profile|Accept positive two-to-63 endpoint|Range
+85 N Unflagged split and explicit fused forms each match their own 6859-row oracle|Apply relaxed contraction to strict source|FP flags
+86 N 808 linked results per build match byte oracle under specified pointer index|Infer unrestricted inbounds arithmetic|Load safety
+87 N Returning executions do not settle progress obligations for diverging inputs|Annotate wait loop as guaranteed progress|Divergence
+88 N Concrete Vellvm assertions and choice coverage differ from unsupported atomics|Treat unsupported as successful refinement|Validation
+89 N Wasm32 lowering adds offsets around narrowing boundary to existing oracle|Truncate before checking offset|Pointer width
+90 T Sixty launches cover 275760 calls in two replays|Treat process timing as inner latency|Mode comparison
+91 N Two original and two mapped builds agree over 4596 cases each|Infer native AArch64 deployment cost|Portability
+92 N Six profiles reject 3661 reversed callback cases each|Pool differing maintenance observations|Mode evidence
+93 N ORC registration exposes actual return offsets 28 and 48 in scoped observer|Substitute saved object for live registration|Origins
+94 N Refreshed IR preserves action counts but lacks general build-tool maintenance evidence|Equate accepted IR with debug correspondence|Refresh
+95 T Warm loop separates ORC materialization and refuses reversed driver before timing|Fold setup into steady-state throughput|Latency
+96 F Guards yield 5946 values, 1512 invoked overflows and 12144 refusals|Invoke before eligibility|Multiversioning
+97 T Two compiler modes report missing provider at invalid.c line one column forty|Compare AOT cost without diagnostics|Build cost
+98 N Two Rust-C profiles match 125952 owned observations each|Transfer ABI result across ownership conventions|Interop
+99 N Behavioral mutation fails despite provider layout equality|Accept by native layout only|Export
+100 R Replay links graph occurrence and coverage controls with distinct premises|Pool independent proof scopes|Optimization
+101 N Omitting release effect changes 392 observations despite scalar agreement|Suppress release error bit|Rollback
+102 N Two optimizing profiles yield 9192 preserving observations per replay|Transfer symbolic obligation to unrelated production path|Production add
+103 N Scalar comparison misses logical-value and 21 node-only read differences|Discard ordered journal|Read slices
+104 N Preserving read route accounts for 162 native observations per replay|Infer ordered read identity from scalar output|Production reads
+105 F Profile-based policy chooses 114 switches among 2592 receipt and eligibility combinations|Prefer faster ineligible option|Cost ranking
+106 N Four skipped closes preserve status and output but leak a descriptor|Ignore liveness|Descriptor discharge
+107 N Linux user replay extends hosted descriptor observations under shared host kernel|Claim distinct guest kernel behavior|Portability
+108 N Freestanding raw descriptor route requires architecture-specific syscall evidence|Transfer hosted libc observations|Raw ABI
+109 N Reproduced IR and oracle hashes agree with two archived workloads|Substitute target without matching inputs|Repository replay
+110 H Full-observation swap accepts 40 pairs while dropping first write admits 16|Apply guard for different rewrite|Translation validation
+111 N Optional nonzero carrier relies on documented reserved scalar|Use zero as both valid payload and absence|Rust ABI
+112 N RV64GC records sixteen named and 32 concurrent trials per seed|Promote observed histories to memory model proof|Publication
+113 N Separate AArch64 AOT rejects 3661 reversed cases before timing|Compare failed control as valid code|Portability
+114 N Four JIT profiles reject 885 dropped-overflow cases each|Accept result-only callback agreement|Conformance
+115 N Three operations from 96A exercise shared LLVM mode boundary|Extend to all source operations|Modes
+116 N Named slot histories cover wrong token, busy state and duplicate take|Allow staged value before publication|Atomics
+117 F Two interpreters agree on 12896 program-cell pairs counting corpora separately|Deduplicate cells without preserving failures|Mutation
+118 F Resetting migrated balance changes 8524 of 18724 traces|Check implementation without state relation|Migration
+119 N GCC and Clang compare ten predicted binding observations in separate processes|Assume identical symbol implies same runtime provider|Linking
+120 N Clean upstream validator build distinguishes EH limitations from packaging fixes|Credit scalar assertion as EH validation|Validator
+121 N Windows PE and SDK execution remain unverified despite other target evidence|Promote borrow refusal to successful build|Target matrix
+122 F Full gate admits 54 and refuses 4146 while overlap admits 18 falsely|Use capability intersection alone|Selection
+123 N Node hosts check 588 actual statuses per module and host profile|Transfer configured file rights to arbitrary host|WASI
+124 N Matching import shape permits a host missing the required effect|Treat instantiation as behavior|Wasm
+125 N Memory32 views agree over 12800 observations including offsets near two-to-32|Truncate logical offset early|Memory
+126 N Memory64 profiles split 5832 rows into 330 successes and 5502 rejections with feature gating|Assume default WABT enables memory64|Features
+127 N Freestanding compilation and no-library linking test distinct capabilities|Ignore undefined wide division helper|Link readiness
+128 R Adopted textual capability selectors constrain exploratory backend routes|Adopt research target by analogy|Architecture
+129 R Incremental migration needs stable semantic boundaries across tool systems|Assume build tool semantics are language guarantees|Migration
+130 F Deferred and rejected contributions both retain provider but require distinct dispositions|Conflate deferral and refusal|Cutover
+131 F Python mirror models finite settlement with explicit admission|Transfer agreement outside declared range|Mirror
+132 N Make freshness can survive changed input bytes|Use timestamp alone at handoff|Build
+133 F Frontend bytes bound to selected Git SHA-256 revision support exact occurrence comparison|Read uncommitted source instead|Provenance
+134 N Three zlib releases require exact archive identities for replay|Substitute unpinned tag contents|Release mirror
+135 R Rust foundation study spans ownership, targets and evolution obligations|Infer all language capabilities from bootstrap choice|Foundation
+136 I Backend navigation links implementation studies|Adopt linked experiment|Navigation
+137 I Compiler guide indexes IR studies|Treat index as proof|Navigation
+138 I Translation guide links migration studies|Infer migration readiness|Navigation
+139 R Dafny comparison distinguishes business intent, formal refinement and proof obligations|Transfer comparison as LLMLang decision|Language design
+140 R Expression-level Lean results leave command and state transfer hypotheses open|Generalize to full source lowering|Transfer
+141 F Preferred and standard orders have distinct dated rates requiring intent disambiguation|Change both rates on preferred request|Requirement scope
+142 F Finite typed requirement analysis returns UNKNOWN beyond assignment bound|Treat exhaustion as consistency|Requirements
+143 F Requirement revisions can change impact even in finite analyzer|Infer equivalence outside finite domain|Evolution
+144 F Four impact dispositions separate unchecked, unknown, gap and scoped support|Infer semantic relevance from access|Impact
+145 F Discovery tests preserve evidence but do not integrate its digest into planning identity|Reuse plan across changed classification|Discovery
+146 F Thirteen reported tests exercise controlled counterfactual analysis|Treat joint change as single treatment|Influence
+147 F Eleven tests exercise coverage scheduling beyond single-factor API|Assume every scheduled mutation can run|Coverage
+148 F Eighteen reported tests distinguish joint influence and interaction without scheduler integration|Attribute interaction to one factor|Factorial evidence
+149 F Twenty-one reported tests cover adaptive follow-up and budget decisions|Treat exhausted triggers as cleared|Experiment scheduling
+150 F Deterministic finite relational checker has focused evidence and missing whole regression|Credit network-blocked suite as passed|Validation
+151 F Eleven protocol tests use fake solver processes|Claim production SMT verification|Solver trust
+152 F Focused tests followed missing import corrections in typed IR and proof boundary|Hide initial import failures|Reproduction
+153 F Pinned executable checks in runner do not establish actual integration in this report|Treat adapter as kernel validation|Proof admission
+154 R Prototype guide records later Logos binding CI and source correspondence work|Retroactively upgrade earlier fake solver tests|Chronology
+155 R Historical duplicate IR and coupling findings precede documented SCW-15 decoupling with SCW-32 open|Treat superseded module graph as current|Trust layering
+156 R Declaration contexts leave uniqueness, initialization and observation eligibility to SCW-06|Infer validation from declarations|Validation boundary
+157 I Prototype catalog separates dependency graph and language fixtures|Assume uniform evidence maturity|Navigation
+158 F RT-04 checker accepts primitive Result while nested owned forms face separate limits|Infer general typed ownership support|Resource checking
+159 I Research index preserves dated inventory and citation counts|Use old census as present denominator|Navigation
+160 F PMI-012 catches stale dependency target while transitive provider checks remain limited|Accept stale declared index|Package identity
+161 F Index prototype exercises 1200-object chain and fan-out workloads|Infer unbounded scalability|Index validation
+162 I Package guide distinguishes protocols and cache indexes|Select transport from guide|Navigation
+163 R Global artifact declarations require scoped compatibility evidence|Trust declaration as proof|Provider policy
+164 R Library and template identities require versioned digest representation|Assume digest alone grants compatibility|Addressing
+165 R Logical index specifies tagged digest and structural checks independently of physical layout|Accept malformed length|Index schema
+166 R Manifest cases require logical identity and exact dependencies|Accept absent required package|Resolution
+167 R Repository dumps and pinned dependencies constrain package design without settling alternatives|Resolve exact pins via latest|Architecture
+168 F Experimental BindingSnapshot preserves B1 despite later B2|Silently substitute active provider|Binding
+169 N Reader sees old head before atomic commit and complete new head afterward|Expose staged candidate|Graph publication
+170 F Thirty authority failures block reconstruction including wrong generation and scope|Trust directory without authority|Index repair
+171 F Binary table permutations preserve 1224 hit and miss lookups|Skip table tag validation|Codec
+172 F Valid index does not guarantee restorable graph payloads|Delete reachable object|Backup
+173 T Four layouts store common immutable graphs of 32 to 1024 nodes|Extrapolate storage cost beyond measured workload|Layout
+174 F Pinned conditional rule agrees for 240 current receipts within 3840 combinations|Reuse stale conditional evidence|Closure
+175 F Archive integrity holds in 128 of 192 combinations before publisher and rights checks|Treat integrity as permission|Rights
+176 F Two readers admit eight of 21 vectors and reject nonexact pins|Accept incompatible platform pair|Distribution
+177 F Twelve requests use identical bytes across dynamic and static carriers while request context changes|Derive policy from root alone|Requests
+178 F Resolver selects 29 of 126 and preserves one ambiguity|Break ties by iteration order|Locks
+179 N Head or lease change after marking blocks stale collection|Delete newly protected object|GC
+180 N Replica admission rejects incomplete, corrupt and extraneous transfers|Advance head after partial transfer|Recovery
+181 T Sparse and hierarchical directories exchange lookup work for added bytes|Ignore directory storage|Index design
+182 N Interrupted truncating rewrite can leave invalid object at occupied path|Overwrite immutable object in place|Insertion
+183 N Go rejects integer above signed maximum while Python derives another identity|Assume cross-reader scalar agreement|Manifest
+184 T Compression fixture uses 32 hits and 32 misses across granularity choices|Compare scan cost to hit-only workload|Compression
+185 F Eleven integrity conditions exercise 33 lookups including expected absence|Return miss on index corruption|Integrity
+186 F Admission or fallback matches direct scan on 96 results despite stale candidate projections|Trust old providers under new generation|Projection
+187 F Fourteen deliveries replay against normalized logical content|Infer logical inequality from distinct archive bytes|Content
+188 F Exact retrieval follows 13 availability scenarios over 25 offer permutations|Open unrelated payload based on provider order|Retrieval
+189 N Section-header-free carrier matches sixteen specified results|Infer library behavior from section labels|Contract carrier
+190 N Pointer-only current tree lacks semantic payload even with full history|Assume offline closure from Git history alone|Clone
+191 F One opaque implementation differs only at 17 in 65-input domain|Skip distinguishing input|Evidence
+192 F Thirteen configurations yield ten ZIP digests and separate missing or stale cache outcomes|Confer authority via cache presence|Cache
+193 F Specification availability does not ensure exact implementation or receipt|Bind on library label alone|Contracts
+194 N Expected-root check rejects stale portable graph update|Accept wrong-root request|Concurrency
+195 N Strict Python and Go readers agree over 41 vectors including twenty accepted|Admit out-of-profile scalar|Portability
+196 T Sixty archives verified under fixed record and SQLite budgets|Treat resource budget as universal minimum|Provider
+197 F Two payloads under 131 dependency rows require chunked exact recovery|Equate dependency count and distinct payloads|Snapshot
+198 T Rooted stars of 16, 128 and 1024 objects exercise fixed seed distribution|Infer behavior on deep graph|Scaling
+199 F One of 256 delivery decisions passes publication, archive and permission checks|Honor revoked permission|Retention
+200 N Generation comparison rejects stale mark after new root publication|Sweep against obsolete reachability|Collection
+201 F Two roots share 4 to 256 nodes with digest verification at each step|Treat sharing as reachability permission|Storage
+202 F Scoped registry returns twelve exact payloads and 204 unavailable|Disclose through shared storage identity|Scope
+203 F Scan fallback preserves 48 results despite missing occurrence|Trust incomplete reverse projection|Reverse index
+204 F 54 provider lookups span three catalogs, two scopes and two three-label axes|Reuse result across scope|Provider index
+205 T Matched protocol workloads hold historical generator and payload sizes fixed|Confound transport with cache population|Protocol
+206 F Edited detached index fails projection comparison|Trust detached document as manifest|Static index
+207 F 648 migration attempts split into 280 applies, 333 conflicts and 35 invariant violations|Accept conflict-free invalid graph|Templates
+208 N Strict wire admission agrees across runtimes on 31 cases|Store invalid typed bytes|Object lifecycle
+209 F Activating matching target edges changes 258 of 648 requests under two policies|Treat all declared targets as active|Target closure
+210 P Generated index carries exact package and logical roots|Treat example as live registry|Fixture
+211 R Composition and specialization need explicit invariant ownership|Assume inheritance preserves all constraints|Structure
+212 R Component version grammar rejects missing or extra coordinates|Silently fill interior gap|Versioning
+213 F Narrow JSON integer field distinguishes omission from explicit presence|Collapse absent and default value|Presence
+214 F Six tests exercise defaults and explicit values across sixteen combinations|Reapply new default to explicit value|Schema evolution
+215 F Older consumer encounters unknown suspended variant with nested data|Discard unrecognized payload|Round trip
+216 R Wire validity and deterministic representation do not settle protocol evolution|Assume generic decode preserves unknown semantics|Interop
+217 R Public record evolution motivates separate API and hash projections|Treat external precedent as exact LLMLang rule|Compatibility
+218 R Default argument evaluation can observe sequencing and caller context|Move effectful default across boundary|Calls
+219 I Compatibility guide groups language and interchange evolution|Assume guide establishes compatibility|Navigation
+220 I Distribution guide links package publication and delivery|Infer package acceptance|Navigation
+221 I Preparation index lists scoped future studies|Count preparation as execution|Planning
+222 P Proposed agent workload needs diagnostic and task controls|Claim measured agent gains|Evaluation
+223 P Compare RT-03 profiles and owned COR-13 alternatives without selection|Adopt proposed ownership model|Source semantics
+224 P Planned path correspondence study separates solver trust from source extraction|Treat timeout as proof|Feasibility
+225 P Provider plan requires cancellation, reentry and disposition coverage|Assume successful cleanup only|Guards
+226 P Identity plan connects recursive representation to checked dependency coverage|Infer coverage from hash equality|Dependencies
+227 P Preservation plan links source queries, LLVM and owned outcomes|Infer end-to-end guarantee from one proof|Backend
+228 P Package plan separates runtime hashing, migration and evidence admission|Use transient hash for persistent cache|Trust
+229 P Toolchain plan spans semantic operations and repository lifecycle|Assume repository access grants semantic authority|Authorization
+230 P Handoff requests independent assessment of 24 claims in twelve reports|Count preparation or CI as human approval|Quality
+231 R Route reconciliation retains MCP fragment ambiguity and local source copies|Treat local path as live upstream confirmation|Citation
+232 R Upstream Alive2 build guidance describes Z3 configuration|Infer successful local validator build|Reference
+233 R MCP copy contains Apache 2.0 license text and attribution|Extend copied notice to unrelated material|Licensing
+234 R OCI descriptors specify media type, size and digest conditions|Treat digest without media context as complete descriptor|Reference
+235 R OCI layout permits referenced blobs absent locally|Infer offline closure from valid layout|Reference
+236 R OCI manifest describes config and layer descriptors under its profile|Import image semantics as package policy|Reference
+237 I Security guide organizes isolation and authority evidence|Treat guide as security certification|Navigation
+238 N Normalized checkouts can match artifact bytes while exact recipe still matters|Trust signer and artifact alone|Attestation
+239 F First 255 inputs leave coverage unknown and saturation fails at 255|Accept incomplete validation|Independent checking
+240 F Minimal launch retains declared inputs while cached grant permits four stale effects in 45 schedules|Assume startup authority survives effects|Mediation
+241 F Exact principal, action and revision plus single-use approval constrain policy replay|Rely on broad implicit grant|Authorization
+242 F Prospective signer revocation reduces current acceptances from 216 to 198 per 540 cases|Apply retrospective policy as prospective|Revocation
+243 F Conflict survives all 120 orderings across archived provenance evidence|Select latest record as truth|Rebuild
+244 F Exact recovery closure admits 69 of 704 and withholds 635|Restore without complete authority path|Recovery
+245 F Uncommitted head may satisfy signature and authority but lacks witnessed membership|Accept uncommitted publication|Ledger
+246 R Threat model references 24 unit cases on binding, expiry and nonce use|Treat tests as production enforcement|Governance
+247 F Ten of 840 handoffs preserve all required facts|Carry stale approval into new context|Trust transfer
+248 N 48 launches and 336 observed fields match bounded child isolation oracle|Infer complete host isolation|Workers
+249 I Security topic guide links trust questions|Claim normative adoption|Navigation

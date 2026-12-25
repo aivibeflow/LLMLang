@@ -1,0 +1,27 @@
+2 23 30 N Wrong-origin errors outnumber successful reads|Mutable byte views only|Admit by numerical bounds alone|Pointer rights|Archived counts only
+8 5 15 F Sequential assignments diverge in 1050 traces and 888 final states|Three slots with up to four iterations|End-state comparison alone|SSA correctness|Enumerated schedules from receipt
+8 15 17 R Saving a live source avoids rotation loss|No arbitrary CFG or alias proof|Apply fixture proof to unrestricted control flow|Generalization|Source boundary retained
+13 59 76 T Six native modes cover 60 process samples|Whole launches including startup|Compare as steady-state calls|Backend cost|Recomputed all native ranges and medians
+13 59 76 T Six guest modes cover twelve warm observations|Emulated batches exclude setup|Combine with native process timings|Portability|Recomputed guest ranges and medians
+15 47 74 N Duplicate shares offsets after seek while independent open keeps B at zero|Two observed profiles and seeds|Infer relation from equal initial offsets|Descriptor semantics|Checked 88 event coordinates across eight histories
+42 14 29 F Checked bridge adds 1102 admissions over exact chains|Finite deterministic artifact model|Drop midpoint guard or scope|Pass reuse|Compared receipt cells including false admissions
+61 28 44 N Each profile totals 197440 with explicit failure classes|Tested generated and LLVM profiles|Ignore zero divisor class|Hosted lowering|Compared status sums to program product
+68 17 32 T Two seeds contribute 120 processes each|Fresh child samples|Infer warm latency|Timing|Counted unique profile and batch cells
+80 23 38 N Constrained literal and parameter routes differ in optimized cancellation|LLVM 19 fixture|Assume strict flags alone preserve signs|Dynamic rounding|Rechecked route totals
+82 23 34 N Downward forced inline yields positive zero while retained yields negative|Six archived compiler profiles|Generalize retained-call agreement to folded literals|Inlining|Read bit patterns separately from counts
+90 29 31 T Two historical replays total 275760 checked calls|Process observation only|Mix later requalification samples into first study|Phase comparison|Recomputed medians separately
+96 17 23 H Lean priority claim assumes eligible routes|Result and overflow model only|Ignore effects outside projection|Proof applicability|No proof rerun
+96 20 28 F Ignoring guard makes 8170 invalid selections but changes 7512 outcomes|Eleven boundary operands per side|Equate invalid selection with output difference|Dispatch|Counted ordering multiplicities
+103 47 55 N Scalar comparison misses 21 node-only and 21 logical-value journal divergences|27 inputs per variant per build|Retain only returned words and state|Optimization|Reconstructed expected journal and scalar values
+103 51 58 N Export extents match despite differing ELF and IR identities|Two simultaneous-IR and link-only pairs|Substitute full binary identity|Artifact equivalence|Hashed instruction bytes and decompressed IR
+103 55 64 H Extracted finite relation does not establish independent end-to-end CI proof|Historical CI covers earlier ledgers|Claim hosted validation of current slices|Proof scope|Retained original limitation
+104 49 73 N Read controls ran under unchecked build qualification|Bounded ordinary compiler output|Promote native match to verified source|Trust|Checked both seeds and optimizer modes
+155 1 5 R SCW-15 decoupling supersedes earlier module audit while SCW-32 remains open|Historical disposition|Report old defect as still demonstrated|Maintenance|Source compared within document
+178 26 32 F One ambiguity survives among 126 profiles|Finite immutable catalogs|Pick first matching row|Resolution|Recounted outcomes
+199 28 36 F Only one of 256 mirrored deliveries is eligible|One package and local replica|Ignore permission after archive verification|Admission|Matched two upstream receipts and decision counts
+207 26 32 F Invariant failures remain distinct from 333 local conflicts|648 migrations|Apply conflict-free graph blindly|Template evolution|Reconciled three outcomes
+230 1 15 P CI and preparation do not authorize independent human verdict|24 sampled claims|Promote form to approval|Quality policy|Verified register and source coordinates
+230 23 39 H Referenced bounded proof has explicit trust limitations|Original report and source at baseline|Infer general compiler correctness|Proof transfer|Checked Lean source hash and negative review flags
+242 23 35 F Retroactive checker policy yields 36 stale acceptances and implementation policy 72|540 cases per policy|Use prior cached result|Revocation|Recalculated policy deltas
+244 24 31 F Recovery admits 69 of 704 paths|Specified compiler and checker graph|Assume retained bytes suffice|Recovery|Recounted availability
+247 30 35 F Ten authorizations survive 840 role and context cases|Three fixture handoffs|Reuse old approval for new context|Authority|Summed all six disposition cells
