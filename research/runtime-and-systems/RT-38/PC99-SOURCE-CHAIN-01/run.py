@@ -118,7 +118,8 @@ def exercise(client, bodies):
     for m, w, p, c in itertools.product(range(4), range(2), (250, 255), range(11)):
         args = [c, 4096 if m else 0, int(m in (1, 2)), int(m == 2), w, p, {8:250, 9:256, 10:255}.get(c, 0)]
         attempts.append([args, [fn(*args) for fn in functions]])
-    return dict(attempts=attempts, snapshot=snap["snapshot_id"], functions=rows,
+    tables = {p.name: digest(p) for p in folder.glob("*.json")}
+    return dict(attempts=attempts, snapshot=snap["snapshot_id"], functions=rows, tables=tables,
                 identities=ids, artifact=digest(artifact), checks=verification["checks"])
 
 
