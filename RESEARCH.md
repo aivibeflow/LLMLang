@@ -4296,6 +4296,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Typed verification under an ordinary MCP cancellation notice](research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md)
   - [Ordinary checked state evidence across an optimistic revision cut](research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md)
   - [Floating proof reuse during ordinary MCP verification](research/formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md)
+  - [RT-33 — Typed Boolean sessions and stale evidence at publication](research/formal-verification/RT-33/TYPED-INTEGRATION-01/REPORT.md)
 - **smt-38-40-bootstrap** (partial) — Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)
