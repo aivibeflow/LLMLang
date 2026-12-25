@@ -355,38 +355,41 @@ pub(super) fn verify(
     let mut reused_verified = 0;
     let mut reused_probes = 0;
     let public_calls = request["package"]["tables"]["package_declarations"].is_object();
-    if cache.is_some() || public_calls {
-        let manifest = &request["package"]["manifest"];
-        for check in &mut checks {
-            let name = check["function"]
-                .as_str()
-                .expect("typed function check")
-                .to_owned();
-            let query = json!([
-                "llmlang-boogie-query/v2",
-                manifest["language_version"],
-                manifest["language_component_registry_digest"],
-                prepared["proof_inputs"][&name],
-            ]);
-            // Only a caller relying entirely on public declarations can
-            // omit concrete selections from its stored proof context.
-            // Keep direct pins and platform-specific assumptions exact.
-            if public_calls && prepared["contract_only"][&name] == true {
-                check["modular_query_hash"] = json!(super::hash(&query)?);
-            }
-            let Some(cache) = &cache else { continue };
-            if let Some(key) = cache.key(&query) {
-                if let Some((verified, probes)) = cache.reuse(&key, |proof| {
-                    let restored = restore(check, &proof, &mut reused);
-                    (restored != (0, 0)).then_some(restored)
-                }) {
-                    reused_verified += verified;
-                    reused_probes += probes;
+    run_timing::measure("backend-detail", "derive Boogie keys and restore receipts", || {
+        if cache.is_some() || public_calls {
+            let manifest = &request["package"]["manifest"];
+            for check in &mut checks {
+                let name = check["function"]
+                    .as_str()
+                    .expect("typed function check")
+                    .to_owned();
+                let query = json!([
+                    "llmlang-boogie-query/v2",
+                    manifest["language_version"],
+                    manifest["language_component_registry_digest"],
+                    prepared["proof_inputs"][&name],
+                ]);
+                // Only a caller relying entirely on public declarations can
+                // omit concrete selections from its stored proof context.
+                // Keep direct pins and platform-specific assumptions exact.
+                if public_calls && prepared["contract_only"][&name] == true {
+                    check["modular_query_hash"] = json!(super::hash(&query)?);
                 }
-                keys.insert(name, key);
+                let Some(cache) = &cache else { continue };
+                if let Some(key) = cache.key(&query) {
+                    if let Some((verified, probes)) = cache.reuse(&key, |proof| {
+                        let restored = restore(check, &proof, &mut reused);
+                        (restored != (0, 0)).then_some(restored)
+                    }) {
+                        reused_verified += verified;
+                        reused_probes += probes;
+                    }
+                    keys.insert(name, key);
+                }
             }
         }
-    }
+        Ok::<_, super::ServerError>(())
+    })?;
     let fresh = checks
         .iter()
         .flat_map(|check| {
