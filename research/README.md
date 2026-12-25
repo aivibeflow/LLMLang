@@ -114,6 +114,8 @@ The [required FFI VCG replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-L
 
 The [pinned paired context trial](toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md) measures actual local inference and independently checked recovery over four views.
 
+The [active provider study](language-design/RT-04/ACTIVE-OWNED-PROVIDER-01/REPORT.md) traces invariant-bearing moves and reborrows through a separately pinned conformance build.
+
 The [owned provider rebinding replay](language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact caller pins, transitive writes and invariant refusal on two layouts.
 
 The [thin archive action study](toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md) checks action keys, selected external-member discovery and ordinary archive admission.
