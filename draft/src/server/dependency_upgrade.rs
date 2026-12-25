@@ -7,6 +7,7 @@
 //! the universal relationship between two public contracts.
 
 use super::*;
+pub(super) mod lifecycle;
 use llmlang_spg::canonical_ast::PackageCall;
 use llmlang_spg::unified_imports::{from_rows, Import as PackageImport, ImportType};
 
@@ -121,9 +122,19 @@ fn prove_provider(
     implementation: &str,
     public: &str,
 ) -> Result<Value> {
-    let roots = BTreeSet::from([implementation]);
     let dependencies = server.dependency_packages(provider)?;
-    let package = server.combine_selected(provider, &dependencies)?;
+    prove_provider_in(server, provider, implementation, public, &dependencies)
+}
+
+fn prove_provider_in(
+    server: &Server,
+    provider: &Program,
+    implementation: &str,
+    public: &str,
+    dependencies: &BTreeMap<String, &Program>,
+) -> Result<Value> {
+    let roots = BTreeSet::from([implementation]);
+    let package = server.combine_selected(provider, dependencies)?;
     // Always derive the plan from these exact inputs, including roots
     // with an empty contract. A solver receipt can cover only its own VC.
     let plan = server.prepare_selected_backend(
@@ -131,7 +142,7 @@ fn prove_provider(
         provider,
         &package,
         Some(&roots),
-        &dependencies,
+        dependencies,
         true,
     )?;
     let unsupported: Vec<_> = plan.unsupported.iter().collect();
@@ -179,6 +190,21 @@ pub(super) fn prove(
     public: &str,
     evidence: &mut Value,
 ) -> Result<()> {
+    prove_requirement(owner, call, provider, implementation, public, evidence)?;
+    evidence["obligation"] = json!("implementation_conformance_and_public_refinement");
+    evidence["implementation_proof"] = prove_provider(server, provider, implementation, public)?;
+    evidence["obligation"] = json!("dependency_compatibility");
+    Ok(())
+}
+
+fn prove_requirement(
+    owner: &Program,
+    call: &PackageCall,
+    provider: &Program,
+    implementation: &str,
+    public: &str,
+    evidence: &mut Value,
+) -> Result<()> {
     let function = &provider.tables["functions"][implementation];
     let package = provider.package();
     // This backend quantifies scalar inputs, normal and error outcomes.
@@ -204,11 +230,11 @@ pub(super) fn prove(
 
     evidence["obligation"] = json!("caller_contract_refinement");
     evidence["refinement_proof"] = implication(&signature, &required, &candidate)?;
-    evidence["obligation"] = json!("implementation_conformance_and_public_refinement");
-    evidence["implementation_proof"] = prove_provider(server, provider, implementation, public)?;
-    evidence["obligation"] = json!("dependency_compatibility");
     Ok(())
 }
+
+mod selected;
+pub(super) use selected::build_refinements;
 
 /// An admitted abort branch uses the existing registered Linux premise.
 fn prove_registered_trap(
@@ -1453,6 +1479,12 @@ pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Resul
         "ok": gate.failures.is_empty(), "providers": gate.providers,
         "checks": gate.checks, "failures": gate.failures,
     });
+    if gate.failures.is_empty() {
+        let contexts = lifecycle::check(server, program, &dependencies, None)?;
+        if !contexts.is_empty() {
+            report["lifecycle_contexts"] = json!(contexts);
+        }
+    }
     if !gate.feature_contexts.is_empty() {
         report["feature_contexts"] = json!(gate.feature_contexts);
     }

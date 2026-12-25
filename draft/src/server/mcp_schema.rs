@@ -176,6 +176,7 @@ pub(super) fn dependency_upgrade() -> Value {
         &[
             ("ok", json!({"type":"boolean"})),
             ("feature_contexts", array(digest())),
+            ("lifecycle_contexts", dictionary(digest())),
             ("providers", dictionary(publication_inputs())),
             ("checks", array(json!({"$ref":"#/$defs/DependencyCheck"}))),
             (
@@ -184,7 +185,7 @@ pub(super) fn dependency_upgrade() -> Value {
             ),
             ("message", string()),
         ],
-        &["message","feature_contexts"],
+        &["message","feature_contexts","lifecycle_contexts"],
         false,
     )
 }
@@ -501,8 +502,9 @@ pub(super) fn build_inputs() -> Value {
             ("pinned_heavy_policy", nullable(string())),
             ("word_receipts", dictionary(json!({"type":"object"}))),
             ("feature_contexts", array(digest())),
+            ("refinement_contexts", array(digest())),
         ],
-        &["feature_contexts","word_receipts","generated_header_sha256","native_compiler"],
+        &["feature_contexts","refinement_contexts","word_receipts","generated_header_sha256","native_compiler"],
         false,
     );
     inputs["description"] = json!("Repeat the same build request with the complete build_inputs object as expected_build_inputs to check all inputs for equality.");

@@ -63,6 +63,9 @@ impl Server {
                 if let Some(error) = resolution.pins.missing {
                     return Err(error);
                 }
+                dependency_upgrade::lifecycle::check(
+                    self, owner, &resolution.dependencies, Some(candidate),
+                )?;
                 pending.push(owner);
             }
         }
@@ -144,7 +147,7 @@ impl RequiredPins {
         self.select_in(server, current, row, None)
     }
 
-    fn select_in<'a>(
+    pub(super) fn select_in<'a>(
         &mut self,
         server: &'a Server,
         current: &Program,

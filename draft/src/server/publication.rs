@@ -316,6 +316,10 @@ pub(super) struct ClosureMembers {
 }
 
 impl ClosureMembers {
+    pub(super) fn has_lifecycle(&self) -> bool {
+        !self.initialization.is_empty() || self.semantic.lifecycle_features.contains("lang.cleanup")
+    }
+
     /// Only selected owners supply storage. A provider may be reached by
     /// multiple paths and is initialized exactly once.
     pub(super) fn static_plan(&self) -> Result<super::native_static::Plan> {
@@ -422,6 +426,17 @@ impl ClosureMembers {
         target: (&str, &str),
         check_disk: bool,
     ) -> Result<Value> {
+        self.capability_graph_in(server, root, target, check_disk, None)
+    }
+
+    pub(super) fn capability_graph_in(
+        &self,
+        server: &Server,
+        root: &Program,
+        target: (&str, &str),
+        check_disk: bool,
+        replacement: Option<&Program>,
+    ) -> Result<Value> {
         let mut owners = BTreeMap::from([(format!("{}[candidate]", root.name), root)]);
         for key in &self.providers {
             let provider = server
@@ -429,6 +444,7 @@ impl ClosureMembers {
                 .snapshots
                 .get(key)
                 .ok_or_else(|| missing("missing capability provider"))?;
+            let provider = replacement.filter(|p| p.name == provider.name).unwrap_or(provider);
             owners.insert(format!("{}[{key}]", provider.name), provider);
         }
         let mut selected = BTreeMap::new();
@@ -502,14 +518,30 @@ impl ClosureMembers {
 pub(super) fn target_members(
     server: &Server, program: &Program, target: (&str, &str), shared: bool,
 ) -> Result<ClosureMembers> {
+    target_members_in(server, program, target, shared, None)
+}
+
+/// A proposed same-version replacement is visible only while walking
+/// incoming dependencies. Never install it in the live catalog or cache.
+#[derive(Clone, Copy)]
+struct Walk<'a> {
+    server: &'a Server,
+    replacement: Option<&'a Program>,
+}
+
+pub(super) fn target_members_in(
+    server: &Server, program: &Program, target: (&str, &str), shared: bool,
+    replacement: Option<&Program>,
+) -> Result<ClosureMembers> {
+    let view = Walk { server, replacement };
     let candidate_key = format!("{}[candidate]", program.name);
     let mut members = ClosureMembers::default();
     members.required.path.push(program.name.clone());
     let mut walked = BTreeSet::new();
-    visit_implementation(server, program, &candidate_key, None, None, target, &mut walked, &mut members)?;
+    visit_implementation(view, program, &candidate_key, None, None, target, &mut walked, &mut members)?;
     if let Some(entry) = program.selection.entry_point.as_ref().filter(|_| !shared) {
         if program.unified || program.tables["functions"].contains_key(entry) {
-            visit_implementation(server, program, &candidate_key, Some(entry), None, target, &mut walked, &mut members)?;
+            visit_implementation(view, program, &candidate_key, Some(entry), None, target, &mut walked, &mut members)?;
         }
     }
     if program.unified && !program.tables["versions"].is_empty() {
@@ -521,7 +553,7 @@ pub(super) fn target_members(
                 Ok((_, implementation)) => {
                     members.bindings.insert((program.name.clone(),
                         binding.pin.interface_hash.clone(), implementation.to_owned()));
-                    visit_implementation(server, program, &candidate_key, Some(implementation), Some(&binding.pin.interface_hash),
+                    visit_implementation(view, program, &candidate_key, Some(implementation), Some(&binding.pin.interface_hash),
                         target, &mut walked, &mut members)?;
                 }
                 Err(error) if error.code == "MissingImplementation" && !shared => continue,
@@ -535,7 +567,7 @@ pub(super) fn target_members(
             if llmlang_spg::target_matches(scope, target)
                 && program.tables["functions"].contains_key(implementation)
             {
-                visit_implementation(server, program, &candidate_key, Some(implementation), None, target,
+                visit_implementation(view, program, &candidate_key, Some(implementation), None, target,
                     &mut walked, &mut members)?;
             }
         }
@@ -565,7 +597,7 @@ pub(super) fn verification_members(
         if !llmlang_spg::target_matches(llmlang_spg::target_scope(function).map_err(validation)?, target) {
             return Err(validation("verification root has an incompatible target"));
         }
-        visit_implementation(server, program, &key, Some(root), None, target, &mut walked, &mut members)?;
+        visit_implementation(Walk { server, replacement: None }, program, &key, Some(root), None, target, &mut walked, &mut members)?;
     }
     if let Some(error) = members.required.missing.take() {
         return Err(error);
@@ -623,7 +655,7 @@ fn build_closure(
 /// existing BINDINGS selection picks the target implementation (plan item
 /// 042) whose dependencies are then traversed.
 fn visit_implementation<'a>(
-    server: &'a Server,
+    view: Walk<'a>,
     owner: &'a Program,
     owner_key: &str,
     root: Option<&str>,
@@ -632,6 +664,7 @@ fn visit_implementation<'a>(
     walked: &mut BTreeSet<(String, String)>,
     members: &mut ClosureMembers,
 ) -> Result<()> {
+    let server = view.server;
     let mut edges = members
         .semantic
         .expand(server, owner, owner_key, target, root, interface)?;
@@ -640,6 +673,7 @@ fn visit_implementation<'a>(
             server,
             owner,
             &mut members.required,
+            view.replacement,
             target,
             &hash,
             &name,
@@ -669,7 +703,7 @@ fn visit_implementation<'a>(
         members.implementations.entry(owner_key.to_owned()).or_default().insert(hash.to_owned());
     }
     for dependency in edges.functions {
-        visit_implementation(server, owner, owner_key, Some(&dependency), None, target, walked, members)?;
+        visit_implementation(view, owner, owner_key, Some(&dependency), None, target, walked, members)?;
     }
     if !members.imports.contains_key(owner_key) {
         let imports = if owner.unified {
@@ -716,7 +750,7 @@ fn visit_implementation<'a>(
     for (callee, _) in &direct {
         if owner.tables["functions"].contains_key(callee) {
             visit_implementation(
-                server, owner, owner_key, Some(callee), None, target, walked, members,
+                view, owner, owner_key, Some(callee), None, target, walked, members,
             )?;
             continue;
         }
@@ -733,7 +767,7 @@ fn visit_implementation<'a>(
         };
         let provider_key = format!("{}[{id}]", provider.name);
         visit_implementation(
-            server, provider, &provider_key, Some(callee), None, target, walked, members,
+            view, provider, &provider_key, Some(callee), None, target, walked, members,
         )?;
     }
     let mut references: BTreeSet<PackageCall> = members.lowered.get(owner_key).filter(|_| first)
@@ -748,7 +782,7 @@ fn visit_implementation<'a>(
             unified_ast_pins(ast, &mut references)?;
         }
     }
-    visit_requirements(server, owner, owner_key, impl_hash, target, walked, members,
+    visit_requirements(view, owner, owner_key, impl_hash, target, walked, members,
         &references, &edges.packages)
 }
 
@@ -776,7 +810,7 @@ pub(super) fn verification_requirement(
     }
     let mut members = ClosureMembers::default();
     members.required.path.push(owner.name.clone());
-    visit_requirements(server, comparison, &owner.name, implementation, target,
+    visit_requirements(Walk { server, replacement: None }, comparison, &owner.name, implementation, target,
         &mut BTreeSet::new(), &mut members, &BTreeSet::from([reference.clone()]), &BTreeSet::new())?;
     if let Some(error) = members.required.missing.take() {
         return Err(error);
@@ -819,7 +853,7 @@ pub(super) fn compare_syscall_sites(
             }
             sites.insert(call);
         }
-        visit_requirements(server, program, &program.name, root, target,
+        visit_requirements(Walk { server, replacement: None }, program, &program.name, root, target,
             &mut walked, &mut members, &sites, &BTreeSet::new())?;
     }
     if let Some(error) = members.required.missing.take() {
@@ -832,10 +866,11 @@ pub(super) fn compare_syscall_sites(
 /// Resolve each package edge in its own retained slot before walking the
 /// selected provider. Only executable sites produce lowering links.
 fn visit_requirements(
-    server: &Server, owner: &Program, owner_key: &str, impl_hash: &str,
+    view: Walk<'_>, owner: &Program, owner_key: &str, impl_hash: &str,
     target: (&str, &str), walked: &mut BTreeSet<(String, String)>, members: &mut ClosureMembers,
     references: &BTreeSet<PackageCall>, proof: &BTreeSet<PackageCall>,
 ) -> Result<()> {
+    let server = view.server;
     let function = owner.tables["functions"].get(impl_hash).unwrap_or(&Value::Null);
     // Resolve proof requirements in the owner's import context without
     // manufacturing a runtime call site for a contract or static root.
@@ -843,7 +878,7 @@ fn visit_requirements(
         // The slot resolves in the owner's own context (plan item 041):
         // the owner's own declared slot selects the provider publication.
         let Some((provider_id, provider)) =
-            slot_provider(server, owner, reference, &mut members.required)?
+            slot_provider(view, owner, reference, &mut members.required)?
         else {
             // Keep visiting other paths to detect conflicting requirements.
             continue;
@@ -954,7 +989,7 @@ fn visit_requirements(
         members.semantic.dependencies.entry(owner_key.into()).or_default().insert(provider_key.clone());
         members.required.path.push(provider.name.clone());
         visit_implementation(
-            server, provider, &provider_key, Some(implementation), Some(&selected.interface_hash), target,
+            view, provider, &provider_key, Some(implementation), Some(&selected.interface_hash), target,
             walked, members,
         )?;
         members.required.path.pop();
@@ -1027,9 +1062,10 @@ pub(super) fn select_package_binding<'a>(
 
 /// Resolve only the slot of the reached caller in the owner's own scope.
 fn slot_provider<'a>(
-    server: &'a Server, owner: &Program, reference: &PackageCall,
+    view: Walk<'a>, owner: &Program, reference: &PackageCall,
     required: &mut super::unified_resolution::RequiredPins,
 ) -> Result<Option<(&'a String, &'a Program)>> {
+    let server = view.server;
     let slot = reference.package_slot.as_str();
     if !owner.unified {
         let pin = owner.manifest.dependencies.get(slot).ok_or_else(|| {
@@ -1044,7 +1080,7 @@ fn slot_provider<'a>(
         .find(|row| row.library == slot
             && row.kind == unified_imports::ImportType::NativePackage)
         .ok_or_else(|| validation(format!("the package call slot {slot} is not declared")))?;
-    required.select(server, owner, row)
+    required.select_in(server, owner, row, view.replacement)
 }
 
 /// Validate every unified candidate. The historical projection remains
@@ -1635,6 +1671,10 @@ mod tests {
         changes::stamp_unified_selection("lifecycle", &mut package, None, []).unwrap();
         program.tables = package.tables;
         check_revision(&server, &program).unwrap();
+        let targets: Vec<_> = llmlang_spg::BUILD_TARGETS.iter().copied()
+            .filter(|&t| crate::dependency_upgrade::lifecycle::selected_target(&program, t))
+            .collect();
+        assert_eq!(targets, [linux]);
         let report = build_closures(&server, &program);
         let key = "lifecycle[candidate]";
         let native = &report["targets"]["x86_64-linux"];
