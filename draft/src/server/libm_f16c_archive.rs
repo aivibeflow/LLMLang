@@ -1,7 +1,7 @@
 //! Test-only F16C source and native correspondence.
 //!
-//! Canonical AST can express the CPU query, but has no typed F16C assembly
-//! node. This comparison intentionally issues no canonical BodyHash.
+//! Compare the emitted instructions independently of the canonical F16C
+//! projection. Only the separate float reader comparison issues a BodyHash.
 
 use super::{
     changes,

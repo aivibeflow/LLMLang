@@ -332,6 +332,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         let (_, calls) = llmlang_spg::canonical_ast::file_buffer::decode(&row["canonical_body"]).map_err(validation)?;
         return Ok(json!(calls.iter().map(|call| json!({"package_call":call})).collect::<Vec<_>>()));
     }
+    if super::unified_float::source(row).is_some() {
+        return super::unified_float::references(package, row);
+    }
     if super::startup_frame::ordinary_launcher::covers(row) {
         return super::startup_frame::ordinary_launcher::reference_ir(row);
     }
@@ -781,6 +784,7 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         Expression::FloatArithmetic { .. } => return Err(unsupported("float_arithmetic")),
         Expression::FloatNegate { .. } => return Err(unsupported("float_negate")),
         Expression::FloatCompare { .. } => return Err(unsupported("float_compare")),
+        Expression::GuardedFloat { .. } => return Err(unsupported("guarded_float")),
         Expression::FloatCast { .. } => return Err(unsupported("float_cast")),
         Expression::FloatToBits { .. } => return Err(unsupported("float_to_bits")),
         Expression::FloatFromBits { .. } => return Err(unsupported("float_from_bits")),
@@ -911,6 +915,7 @@ fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
     let references: Vec<ScalarReference> = serde_json::from_value(references.clone())?;
     for entry in &references {
         let (signature_hash, expected) = match entry {
+            ScalarReference::FloatDirect { .. } => return Err(validation("float call in scalar body")),
             ScalarReference::Direct { reference, signature } => {
                 let hash = package.tables["functions"].get(&reference.impl_hash)
                     .and_then(|callee| callee["function_signature_hash"].as_str())

@@ -221,6 +221,7 @@ mod scalar_source;
 mod sequence_proof;
 mod unified_source;
 mod word_verification;
+mod unified_float;
 mod dependent_buffer_source;
 mod dependent_syscall;
 mod unit_simd_store;
@@ -2023,6 +2024,11 @@ impl Server {
         }).collect::<BTreeSet<_>>();
         let buffer_requirements = sequence_proof::buffer_proof_requirements(package, &emitted);
         let integral_admission = float_verification::integral_admission(package, &output.calls)?;
+        let guarded_floats = emitted.iter().copied().filter(|id| {
+            let row = &package.tables["functions"][*id];
+            unified_float::source(row).is_some()
+                && llmlang_spg::named_function_text::floating::requirements(&row["canonical_body"]).guarded
+        }).collect::<BTreeSet<_>>();
         let mut frame_requirements = BTreeSet::new();
         for &id in &emitted {
             if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some() {
@@ -2050,6 +2056,7 @@ impl Server {
         let scoped_proof_roots = current_errno_requirements.iter().copied()
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
             .chain(integral_admission.roots())
+            .chain(guarded_floats.iter().copied())
             .chain(frame_requirements.iter().copied())
             .chain(bindings.layout_sizes.keys().map(String::as_str))
             .collect::<BTreeSet<_>>();
@@ -2098,7 +2105,15 @@ impl Server {
                         && check["implementation_hash"] == *implementation && check["rule_hash"] == *rule
                 }))
             });
+            let missing_float_evidence = guarded_floats.iter().any(|id| {
+                !report["report"]["floating_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+                    check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
+                        && check["implementation_hash"] == *id
+                        && check["contract_hash"] == package.tables["functions"][*id]["provided_contract_hash"]
+                }))
+            });
             if missing_state_evidence || missing_managed_evidence || missing_generic_evidence
+                || missing_float_evidence
                 || missing_total_evidence || missing_buffer_evidence || missing_errno_evidence || missing_layout_evidence
                 || !integral_admission.verified(&report["report"]) || report["ok"] != true || !matches!(
                 report["report"]["status"].as_str(),
@@ -2111,6 +2126,8 @@ impl Server {
                     "record state requires a proof before compilation"
                 } else if !total_requirements.is_empty() {
                     "a total scalar body requires a proof before compilation"
+                } else if missing_float_evidence {
+                    "guarded float operations require domain and body proofs before compilation"
                 } else if missing_layout_evidence {
                     "ordinary layout size requires exact body and public refinement proofs before compilation"
                 } else if !generic_requirements.is_empty() {

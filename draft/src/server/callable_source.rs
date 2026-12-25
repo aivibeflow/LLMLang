@@ -3694,6 +3694,7 @@ fn collect_outer_references_expr(
         | AuthoredExpression::F80SignExponent { operand }
         | AuthoredExpression::F80Significand { operand }
         | AuthoredExpression::WordCast { operand, .. }
+        | AuthoredExpression::GuardedFloat { operand, .. }
         | AuthoredExpression::FloatCast { operand, .. }
         | AuthoredExpression::F80FromInteger { operand, .. }
         | AuthoredExpression::F80ToInteger { operand, .. }

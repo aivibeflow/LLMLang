@@ -224,6 +224,19 @@ impl<'a> Body<'a> {
         self.evaluate_at(formula, implementation, &inputs, path, depth + 1)
     }
 
+    fn require_f16c_target(&self) -> Result<()> {
+        let scope = llmlang_spg::target_scope(self.proof_scope).map_err(super::validation)?;
+        if let Some(reason) = super::proof_platform::Fact::LinuxX86_64GuardedFloating.gap(scope) {
+            return Err(ServerError::new("UnsupportedPlatformPremise", reason));
+        }
+        let current = self.active.last().ok_or_else(|| invalid("missing active function"))?;
+        let function = &self.functions[current];
+        if function["arch"] != "x86_64" || function["os"] != "linux" || function["simd"] != true {
+            return Err(invalid("F16C requires Linux x86-64 and a SIMD edition"));
+        }
+        Ok(())
+    }
+
     fn expression(
         &mut self,
         formula: &mut Formula,
@@ -301,6 +314,22 @@ impl<'a> Body<'a> {
                     formula.typed(child, Kind::parse(kind)?)
                 }).collect::<Result<Vec<_>>>()?;
                 Ok(formula.f80_words(method, &operands)?.into())
+            }
+            [tag, feature] if tag == "cpu_supports" && feature == "f16c" => {
+                self.require_f16c_target()?;
+                Ok(Term::new(Kind("Bool"), formula.f16c()).into())
+            }
+            [tag, op, child] if tag == "guarded_float" => {
+                use llmlang_spg::canonical_ast::GuardedFloat::*;
+                let op = serde_json::from_value(op.clone())
+                    .map_err(|_| invalid("unknown guarded float operation"))?;
+                if !matches!(op, ExactF32ToI32 | ExactF64ToI64) {
+                    self.require_f16c_target()?;
+                }
+                let input = self.expression(formula, child, locals, path, depth + 1)?.term()?;
+                let (output, safe) = formula.guarded_float(op, input)?;
+                self.definedness.entry(path).or_default().insert(safe);
+                Ok(output.into())
             }
             [tag, kind, child] if tag == "word_cast" => {
                 let kind = Kind::parse(text(kind)?)?;
@@ -567,6 +596,11 @@ impl<'a> Body<'a> {
             ));
         }
         let kind = Kind::parse(text(&function["signature"]["result"])?)?;
+        if let Some(assumptions) = function["source_assumptions"].as_array() {
+            for assumption in assumptions {
+                self.primitive_assumptions.insert(text(assumption)?.to_owned());
+            }
+        }
         self.active.push(implementation.into());
         let value = self.block(formula, &function["body"], inputs, path, depth + 1);
         self.active.pop();

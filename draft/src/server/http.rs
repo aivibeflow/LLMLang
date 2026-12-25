@@ -245,6 +245,9 @@ pub(crate) fn serve(
         .map_err(|error| error.to_string())?
         .join(ENDPOINT_FILE);
     let runtime = tokio::runtime::Builder::new_current_thread()
+        // Blocking requests project and validate nested typed expressions.
+        // In debug builds these recursive readers exceed the 2 MiB default.
+        .thread_stack_size(16 * 1024 * 1024)
         .enable_all()
         .build()
         .map_err(|error| error.to_string())?;

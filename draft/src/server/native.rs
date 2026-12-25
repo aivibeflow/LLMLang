@@ -3486,6 +3486,13 @@ fn lower_body_inner(
     cleanup_owners: &BTreeMap<String, Option<String>>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
+    let mut projected;
+    let row = if let Some(source) = super::unified_float::source(row) {
+        super::unified_float::references(package, row)?;
+        projected = row.clone();
+        projected["canonical_body"] = json!(source);
+        &projected
+    } else { row };
     #[cfg(test)]
     if let Some(edge) = row["impl_hash"].as_str().and_then(|id| bindings.byte_transfer_comparisons.get(id)) {
         let body = dependent_tail::lower_transfer_comparison(package, row, edge, target)?;
@@ -5278,10 +5285,10 @@ pub(super) fn lower(
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let utf8_transfer = llmlang_spg::canonical_ast::utf8_transfer::signature(&signature);
         let signature = signature.typed;
-        // A unified body has no source text: the AST is the only body, and
-        // the lowered body was produced by the converter.
+        // Named floating bodies reuse the native floating lowerer after
+        // cross-checking the source against the stored AST and call pins.
         let source = if super::unified_source::is_unified_row(package, row) {
-            None
+            super::unified_float::source(row)
         } else {
             Some(row["canonical_body"].as_str().expect("native function source"))
         };
@@ -5363,7 +5370,7 @@ pub(super) fn lower(
         requirements.requires_std |= requirements.managed_regions;
         let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
-        let unified = !wrapper && super::unified_source::is_unified_row(package, row);
+        let unified = !wrapper && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none();
         #[cfg(test)]
         let transfer_comparison = bindings.byte_transfer_comparisons.contains_key(&implementation);
         #[cfg(not(test))]

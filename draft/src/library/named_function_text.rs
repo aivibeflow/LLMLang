@@ -14,6 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
+pub mod floating;
 pub mod ordinary_validator;
 mod file_buffer;
 mod ordinary_run_frame;
@@ -2090,6 +2091,7 @@ impl NamedFunctionText {
         if let Some(body) = self.file_buffer_body(contract)? {
             return Ok(body);
         }
+        if self.is_floating() { return self.floating_body(); }
         if self.is_byte_program() {
             if contract != crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT {
                 return Err(invalid("checked byte programs require the empty contract"));
@@ -2250,6 +2252,12 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if self.is_floating() {
+            if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
+                return Err(invalid("named floating signature mismatch"));
+            }
+            return Ok(());
+        }
         if self.is_ordinary_scoped_syscall() {
             if self.scalar_signature.as_deref() != Some(crate::function_signature_text(&signature.typed)?.as_str()) {
                 return Err(invalid("named ordinary syscall disagrees with its exact signature"));

@@ -1,4 +1,4 @@
-"""Run the shipped libm controls through HTTP and pin its first unified type refusal."""
+"""Run the shipped libm controls through HTTP and check refusal without its exact callees."""
 import argparse
 from fractions import Fraction
 from math import floor
@@ -86,12 +86,12 @@ def exercise(binary):
                      "canonical_body": floor["canonicalBody"], "provided_contract": local("plain")},
                 ],
             }, succeeds=False)
-            assert refused["code"] == "InvalidArguments", refused
-            assert refused["message"] == "the unified profile does not admit the F8E4M3FN type", refused
+            assert refused["code"] == "ValidationFailed", refused
+            assert refused["message"] == "unsupported named floating source", refused
             after = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
             assert after["revision"] == 0, after
     print("Shipped native libm: 512 lane-selection results and 256 exact E4M3FN floor results.")
-    print("Unified floor authoring refused F8E4M3FN and left revision 0.")
+    print("Unified floor authoring refused unresolved libm calls and left revision 0.")
 
 
 if __name__ == "__main__":
