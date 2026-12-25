@@ -4268,13 +4268,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Alethe proof and countermodels across ordinary constructor changes](research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md)
   - [RT-33 — Stock Boolean decoder and witness conformance](research/formal-verification/RT-33/RT-33-BOOL-DECODER-CONFORMANCE.md)
   - [RT-33 — Exact Boolean wire and witness languages](research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPORT.md)
-- **smt-13-19-sat-search** (partial) — Implement and verify propositional search, certificate and model production, and incremental solving.
+- **smt-13-19-sat-search** (completed) — Implement and verify propositional search, certificate and model production, and incremental solving.
   - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
   - [RT-33 — Finite Boolean evidence and solver scope recovery](research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md)
   - [RT-33 — Learning and discharging Boolean clauses across scopes](research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md)
   - [RT-33 — A total executable DPLL reference and checked conflict transitions](research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md)
   - [RT-33 — Terminating automatic CDCL on finite typed CNFs](research/formal-verification/RT-33/SAT-CDCL-01/REPORT.md)
   - [RT-33 — Checked watched scheduling and progress after clause deletion](research/formal-verification/RT-33/SAT-OPT-01/REPORT.md)
+  - [RT-33 — Cancelling an incremental SAT session inside resolution](research/formal-verification/RT-33/SAT-INCREMENTAL-01/REPORT.md)
 - **smt-20-31-theory-combination** (partial) — Check the admitted mathematical theories and the conditions under which their models and proofs compose.
   - [RT-33 array frame and extensionality baseline](research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md)
   - [RT-33 finite model replay for array witnesses](research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md)
