@@ -1,0 +1,113 @@
+{
+  "cells": [
+    {
+      "store": "json",
+      "client": "bundled",
+      "cut": "AFTER_PENDING",
+      "head": "c1592e40a41cb591796420537441fb1c710ba266",
+      "git_snapshot": "7939d811d961c1b1738c0110b5262850e2b75a4491d71593097f3fe0d1507d1e",
+      "pending": "eb76e39bee507aa8ad909d24f633a63e104e671213e4b68ccbb0fe03b6bfe124",
+      "selected": "7939d811d961c1b1738c0110b5262850e2b75a4491d71593097f3fe0d1507d1e",
+      "import_result": "unchecked",
+      "a_retry": "binding version already identifies another snapshot for this package",
+      "winner": "b"
+    },
+    {
+      "store": "json",
+      "client": "independent",
+      "cut": "AFTER_PENDING",
+      "head": "c1592e40a41cb591796420537441fb1c710ba266",
+      "git_snapshot": "7939d811d961c1b1738c0110b5262850e2b75a4491d71593097f3fe0d1507d1e",
+      "pending": "6854e041a915d3d579aba95f4e1867d9b5078be32f76b0d8753387374fe0ca0a",
+      "selected": "7939d811d961c1b1738c0110b5262850e2b75a4491d71593097f3fe0d1507d1e",
+      "import_result": "unchecked",
+      "a_retry": "binding version already identifies another snapshot for this package",
+      "winner": "b"
+    },
+    {
+      "store": "json",
+      "client": "bundled",
+      "cut": "AFTER_EXPORT",
+      "head": "c1592e40a41cb591796420537441fb1c710ba266",
+      "git_snapshot": "7939d811d961c1b1738c0110b5262850e2b75a4491d71593097f3fe0d1507d1e",
+      "pending": "865aa4418f1dc288332cb7041c1bd71f9b1fee4c58afe72da89c66fc8d2669ed",
+      "selected": "865aa4418f1dc288332cb7041c1bd71f9b1fee4c58afe72da89c66fc8d2669ed",
+      "import_result": "Conflict",
+      "a_retry": "workspace already committed",
+      "winner": "a"
+    },
+    {
+      "store": "json",
+      "client": "independent",
+      "cut": "AFTER_EXPORT",
+      "head": "c1592e40a41cb591796420537441fb1c710ba266",
+      "git_snapshot": "7939d811d961c1b1738c0110b5262850e2b75a4491d71593097f3fe0d1507d1e",
+      "pending": "67362ea0e5a2888747833846bec77623cb619f0705a64c5e334dfa71169ad25a",
+      "selected": "67362ea0e5a2888747833846bec77623cb619f0705a64c5e334dfa71169ad25a",
+      "import_result": "Conflict",
+      "a_retry": "workspace already committed",
+      "winner": "a"
+    },
+    {
+      "store": "sqlite",
+      "client": "bundled",
+      "cut": "AFTER_PENDING",
+      "head": "0561c7d68fd57f4b2ae4b617de5248c589885d2d",
+      "git_snapshot": "ec184d66dd3e92dd37ef07ccb54962d583cb1098cbad0bd132e575772ccfafbe",
+      "pending": "932a7fc0ce5a464271a9054402b1d14b26bbaf6dca31c9dd921f1fb5650092c3",
+      "selected": "ec184d66dd3e92dd37ef07ccb54962d583cb1098cbad0bd132e575772ccfafbe",
+      "import_result": "unchecked",
+      "a_retry": "binding version already identifies another snapshot for this package",
+      "winner": "b"
+    },
+    {
+      "store": "sqlite",
+      "client": "independent",
+      "cut": "AFTER_PENDING",
+      "head": "0561c7d68fd57f4b2ae4b617de5248c589885d2d",
+      "git_snapshot": "ec184d66dd3e92dd37ef07ccb54962d583cb1098cbad0bd132e575772ccfafbe",
+      "pending": "a1b8130032f84893b5c8d37fc635ec9ded3d222920e81a890391503b6311df66",
+      "selected": "ec184d66dd3e92dd37ef07ccb54962d583cb1098cbad0bd132e575772ccfafbe",
+      "import_result": "unchecked",
+      "a_retry": "binding version already identifies another snapshot for this package",
+      "winner": "b"
+    },
+    {
+      "store": "sqlite",
+      "client": "bundled",
+      "cut": "AFTER_EXPORT",
+      "head": "0561c7d68fd57f4b2ae4b617de5248c589885d2d",
+      "git_snapshot": "ec184d66dd3e92dd37ef07ccb54962d583cb1098cbad0bd132e575772ccfafbe",
+      "pending": "a767da8a103a7fecab46e269f66bf85db05df100cfe609b8fd8bcb11df176df0",
+      "selected": "a767da8a103a7fecab46e269f66bf85db05df100cfe609b8fd8bcb11df176df0",
+      "import_result": "Conflict",
+      "a_retry": "workspace already committed",
+      "winner": "a"
+    },
+    {
+      "store": "sqlite",
+      "client": "independent",
+      "cut": "AFTER_EXPORT",
+      "head": "0561c7d68fd57f4b2ae4b617de5248c589885d2d",
+      "git_snapshot": "ec184d66dd3e92dd37ef07ccb54962d583cb1098cbad0bd132e575772ccfafbe",
+      "pending": "d02caa719e63f24b2846d6d0a3895cf3bdfebc87fc91cf50add67c990d7999f6",
+      "selected": "d02caa719e63f24b2846d6d0a3895cf3bdfebc87fc91cf50add67c990d7999f6",
+      "import_result": "Conflict",
+      "a_retry": "workspace already committed",
+      "winner": "a"
+    }
+  ],
+  "winners": {
+    "a": 4,
+    "b": 4
+  },
+  "http401": 24,
+  "rejected": [
+    "missing",
+    "duplicate",
+    "stale",
+    "subject",
+    "parent",
+    "verdict"
+  ]
+}

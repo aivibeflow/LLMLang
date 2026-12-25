@@ -4733,6 +4733,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Authenticated Git receipt recovery after a lost response](research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md)
   - [RT-19 dirty worktree import after a persistent restart](research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md)
   - [Same-version worktree arbitration after Toolchain restart](research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md)
+  - [Competing Git child after a lost workspace publication reply](research/toolchain-and-collaboration/RT-19/ADVANCED-HEAD-PUBLICATION-01/REPORT.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)

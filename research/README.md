@@ -64,6 +64,8 @@ The [pinned live SGLang comparison](language-design/RT-01/RT-01-SGLANG-PINNED-IN
 
 The [pinned three-profile trial](language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md) checks actual inference, refusal and paired outcomes with fixed semantic alternatives.
 
+The [competing Git child replay](toolchain-and-collaboration/RT-19/ADVANCED-HEAD-PUBLICATION-01/REPORT.md) distinguishes two publication outcomes behind the same workspace retry conflict.
+
 The [dirty-view import replay](toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md) distinguishes committed, indexed and physically imported package generations across restart.
 
 The [required scheduling replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md) checks ordinary migration leaves and records a reproducible resource limit.
