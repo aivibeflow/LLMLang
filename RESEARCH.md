@@ -4248,6 +4248,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **smt-13-19-sat-search** (partial) — Implement and verify propositional search, certificate and model production, and incremental solving.
   - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
   - [RT-33 — Finite Boolean evidence and solver scope recovery](research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md)
+  - [RT-33 — Learning and discharging Boolean clauses across scopes](research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md)
 - **smt-20-31-theory-combination** (partial) — Check the admitted mathematical theories and the conditions under which their models and proofs compose.
   - [RT-33 array frame and extensionality baseline](research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md)
   - [RT-33 finite model replay for array witnesses](research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md)
@@ -4740,6 +4741,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Three syntax profiles under pinned local constrained inference](research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md)
   - [RT-31 — Qualification of a shared label decoder for three syntax profiles](research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md)
   - [RT-31 — Live, unmasked three-profile development gate (not qualified)](research/language-design/RT-31/RT31-NATIVE-UNMASKED-01/REPORT.md)
+  - [RT-31 — Local learned edits across three starter surfaces](research/language-design/RT-31/RT31-LOCAL-EDIT-01/REPORT.md)
+  - [RT31-LOCAL-EDIT-01 prospective protocol](research/language-design/RT-31/RT31-LOCAL-EDIT-01/PROTOCOL.md)
+  - [RT31-LOCAL-EDIT-02 preregistration](research/language-design/RT-31/RT31-LOCAL-EDIT-01/serial/PROTOCOL.md)
 - **mcp-log-retention** (completed) — Test how logging limits and retention affect attribution of MCP session failures.
   - [RT-31 — Capture limits and retention for MCP failure attribution](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md)
 - **scoped-function-retrieval** (completed) — Check whether ranked function suggestions preserve exact selection within authorized local snapshots.
