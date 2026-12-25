@@ -65,6 +65,8 @@ def arm(view, directory, phase, version, role, delta, create):
 def run(root):
     prior.update(export=exports, verify=verify)
     data["authored"] = old["author"](prior, server, rustc, root / "author")
+    for subject in data["authored"].values():
+        subject["rules"] = old["published_rows"](subject["provider"], ["contract_rules"])
     with old["daemon"](server, rustc, root / "warm") as warm:
         for phase, version, delta in zip(["prime", "edit", "repeat", "replace", "unoptimized"],
                                          "12222", [1, 1, 1, 9, 9], strict=True):
@@ -75,6 +77,14 @@ def run(root):
             with old["daemon"](server, rustc, root / phase) as fresh:
                 old["load"](fresh[0], data["authored"][version])
                 arm(fresh, root / phase, phase, version, "fresh", delta, True)
+                paths = [Path(row["response"]["artifact"]) for row in data["rows"][-2:]]
+                a, b = (path.read_bytes() for path in paths)
+                offsets = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+                data.setdefault("diagnostics", {})[phase] = {
+                    "sizes": [len(a), len(b)], "different": len(offsets),
+                    "sections": [invoke("readelf", "-SW", path) for path in paths] if a != b else [],
+                    "blocks": [[i, a[i:i+160].hex(), b[i:i+160].hex()]
+                               for i in sorted({max(0, j // 80 * 80 - 40) for j in offsets})]}
     with old["daemon"](server, rustc, root / "missing") as missing:
         old["load"](missing[0], data["authored"]["2"])
         data["missing"] = missing[0].call("build_package", data["rows"][-1]["request"], succeeds=False)

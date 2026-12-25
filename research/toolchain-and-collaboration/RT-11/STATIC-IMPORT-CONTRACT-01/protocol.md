@@ -41,3 +41,14 @@ inventory or digest discrepancy. Check order, mutations, exact
 requests and fresh outputs independently. Distinguish supplied object
 reuse from server-managed action admission. Leave c2 open without
 actual compiler admission, even if all archive comparisons agree.
+
+## Diagnostic amendment after first trial
+
+The unoptimized pair differed. Repeat the complete schedule once
+with the same inputs and daemon settings, capturing exact unequal
+byte offsets, surrounding bytes and ELF sections from each pair
+before teardown. Compare the complete raw files first. Test whether
+all unequal regions are accounted for by staging paths and build IDs,
+retaining any unexplained differences. Keep first.json.gz as observed,
+without attributing its unavailable bytes from the second run.
+Capture provider rule rows for an extra independent source check.
