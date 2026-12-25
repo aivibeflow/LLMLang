@@ -52,6 +52,28 @@ fn dependency_site(verified: bool) -> Value {
         &[],
         false,
     );
+    let primitive = record(
+        &[
+            ("backend", json!({"const":"primitive_registry"})),
+            ("primitive_contract_hash", string()),
+            ("correspondence_query_hash", digest()),
+        ],
+        &["correspondence_query_hash"],
+        false,
+    );
+    let transfer = record(
+        &[
+            (
+                "backend",
+                json!({"enum":["checked_file_read","checked_file_write"]}),
+            ),
+            ("status", json!({"const":"CHECKED_CONDITIONAL"})),
+            ("source_query_hash", digest()),
+            ("native_query_hash", digest()),
+        ],
+        &[],
+        false,
+    );
     let mut site = record(
         &[
             ("package_slot", string()),
@@ -82,9 +104,23 @@ fn dependency_site(verified: bool) -> Value {
             ("obligation", string()),
             (
                 "refinement_proof",
-                json!({"oneOf":[{"const":"identical_scalar_contract_ir"}, query]}),
+                json!({"oneOf":[{"enum":["identical_scalar_contract_ir","identical_empty_contract","exact_required_contract"]}, query]}),
             ),
-            ("implementation_proof", implementation),
+            ("implementation_proof", json!({"oneOf":[implementation, primitive, transfer]})),
+            ("source_effects", record(&[
+                ("features", array(string())),
+                ("feature_paths", dictionary(array(string()))),
+                ("inline_calls", dictionary(array(string()))),
+                ("publication_inputs", dictionary(publication_inputs())),
+                ("scheduling_scope", json!({"const":"typed_scalar_source"})),
+                ("excluded_source_effects", array(string())),
+            ], &[], false)),
+            ("loan_frame", record(&[
+                ("entry_loan", json!({"type":"object"})),
+                ("transfer", json!({"type":"object"})),
+                ("catalog_digest", digest()),
+                ("correspondence_query_hash", digest()),
+            ], &[], false)),
         ],
         &[
             "candidate_function_signature_hash",
@@ -94,6 +130,8 @@ fn dependency_site(verified: bool) -> Value {
             "verification_context_hash",
             "refinement_proof",
             "implementation_proof",
+            "source_effects",
+            "loan_frame",
         ],
         false,
     );

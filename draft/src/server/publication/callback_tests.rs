@@ -77,6 +77,24 @@ fn checked_callback_publication_union_and_selected_targets() -> Result<()> {
         (crate::native::LINUX_X86_64, "one", "two"),
         (crate::native::MACOS_AARCH64, "two", "one"),
     ] {
+        let root = &wrappers[if yes == "one" { "linux" } else { "mac" }];
+        let effects = json!(crate::dependency_upgrade::effects::resolve(
+            &server, &program, root, target
+        )?);
+        assert_eq!(effects["features"], json!(["lang.indirect_call"]));
+        let origin = format!("client@{callee}:{root}");
+        assert_eq!(
+            effects["feature_paths"]["lang.indirect_call"],
+            json!([format!("client@{root}"), origin])
+        );
+        assert_eq!(
+            effects["inline_calls"][&origin],
+            json!([format!("client@{}", targets[yes])])
+        );
+        assert!(!effects["inline_calls"]
+            .as_object()
+            .unwrap()
+            .contains_key(&format!("client@{}", targets[no])));
         let reached = target_members(&server, &program, target, false)?;
         assert!(reached.reaches(callee));
         assert!(reached.reaches(&targets[yes]));

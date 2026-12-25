@@ -116,7 +116,7 @@ fn replay_approved_transfers(
     let mut linked = server.combine_selected(&program, &dependencies)?;
     server.authorize_call_membership(&program, &linked)?;
     let roots = program.tables["functions"].keys().map(String::as_str).collect::<BTreeSet<_>>();
-    let members = publication::verification_members(&server, &program, TARGET, &roots)?;
+    let members = publication::comparison_requirements(&server, &program, TARGET, &roots)?;
     let mut calls = CallsByCaller::new();
     for (caller, row) in &program.tables["functions"] {
         let call = crate::dependent_syscall::Call::from_comparison(&linked, row)?;
@@ -138,7 +138,7 @@ fn replay_approved_transfers(
     let premises = syscall_contracts::projection::check_approved_transfer_models(
         &linked, &roots, &reachable, &primitives, &calls,
     )?;
-    replay_ordinary_transfer_obligations(&server, &program, &linked, &calls)?;
+    replay_ordinary_transfer_obligations(&server, &program, &linked, &calls).map_err(|e|validation(format!("ordinary wrapper replay: {e}")))?;
     Ok((program, premises))
 }
 
@@ -174,7 +174,34 @@ fn replay_ordinary_transfer_obligations(
         .retain(|_, row| !row["contract_hash"].as_str().is_some_and(|hash| boundary_contracts.contains(hash)));
     ordinary.tables.get_mut("contracts").expect("contract table")
         .retain(|key, _| !boundary_contracts.contains(key));
+    // A real ordinary wrapper must have exactly the reachable manifest.
+    // In particular the comparison vector also retained an unused trap.
     stamp_transfer_comparison(&mut ordinary)?;
+    let bindings = ordinary.tables["bindings"]
+        .values()
+        .map(|row| {
+            Ok(llmlang_spg::graph_membership::FunctionBindingRoot {
+                interface_hash: field(row, "interface_hash")?.into(),
+                impl_hash: field(row, "impl_hash")?.into(),
+                arch: field(row, "arch")?.into(),
+                os: field(row, "os")?.into(),
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    for table in ["versions", "bindings"] {
+        ordinary.tables.get_mut(table).unwrap().clear();
+    }
+    let graph = llmlang_spg::Graph::from_named_package(&ordinary, Some(&comparison.name))
+        .map_err(validation)?;
+    let manifest = llmlang_spg::graph_membership::selected_manifest_from_graph(
+        &graph,
+        &llmlang_spg::graph_membership::PublicationSelection {
+            bindings,
+            ..Default::default()
+        },
+    )
+    .map_err(validation)?;
+    selection::stamp(&mut ordinary, manifest)?;
     let mut program = Program { tables: ordinary.tables, manifest: ordinary.manifest, ..comparison.clone() };
     let dependencies = server.resolve_unified_dependencies(&program)?;
     let linked_ordinary = server.combine_selected(&program, &dependencies)?;
@@ -429,7 +456,7 @@ pub(super) fn replay(
         .keys()
         .map(String::as_str)
         .collect::<BTreeSet<_>>();
-    let members = publication::verification_members(&server, &program, TARGET, &roots)?;
+    let members = publication::comparison_requirements(&server, &program, TARGET, &roots)?;
     let (direct, packages) = obligations::from_ir(&program.package())?;
     let classified: BTreeSet<_> = packages
         .into_iter()
@@ -464,7 +491,11 @@ pub(super) fn replay(
                 Ok(functions[key].impl_hash.as_str())
             })
             .collect::<Result<BTreeSet<_>>>()?;
-        let ordinary = publication::target_members(&server, &program, TARGET, false)?;
+        // The historical comparison has invalid unified length types. It
+        // cannot be admitted as an executable to inspect its provider edges.
+        let rejected = publication::target_members(&server, &program, TARGET, false).err().unwrap();
+        assert!(rejected.message.contains("dependent byte buffer length requires one USize parameter"),"{rejected}");
+        let ordinary = publication::comparison_requirements(&server, &program, TARGET, &bound)?;
         assert_eq!(bound.len(), 355);
         assert_eq!(ordinary.links.len(), bound.len());
         assert!(ordinary
@@ -479,13 +510,12 @@ pub(super) fn replay(
         )?;
         // All sites reach the scalar gate, which cannot prove either
         // primitive. The separate assumption replay does not grant a proof.
-        let gate = dependency_upgrade::check(&server, &program, "")?.unwrap();
-        assert_eq!(gate["ok"], false);
-        assert_eq!(gate["checks"], json!([]));
-        let failures = gate["failures"].as_array().unwrap();
+        let rejected = dependency_upgrade::check(&server, &program, "").unwrap_err();
+        assert!(rejected.message.contains("dependent byte buffer length requires one USize parameter"),"{rejected}");
+        let failures = dependency_upgrade::comparison_failures(&server, &program)?;
         assert_eq!(failures.len(), 359);
         let mut pending = members.links.clone();
-        for failure in failures {
+        for failure in &failures {
             let caller = field(failure, "caller_impl_hash")?;
             let name = field(failure, "qualified_interface")?;
             let reference = &provider.references[name];

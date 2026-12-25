@@ -128,6 +128,14 @@ pub(crate) fn derive(
     let reference = owned_file_close_requirement(&candidate.canonical_body)
         .map_err(validation)?
         .ok_or_else(|| validation("missing owned close package requirement"))?;
+    // Explicit close consumes the same owned descriptor as implicit cleanup.
+    // Compare retained contracts before lookup as well as resolved bindings
+    // below. A changed requirement cannot be repaired by selecting the same body.
+    if reference != cleanup_body.close {
+        return Err(validation(
+            "owned close and File cleanup select different close bindings",
+        ));
+    }
     let proposed = stdio_shape::close_candidate(owner, &candidate, &reference, import.clone())?;
     let (direct, requirements) = obligations::from_ir(&proposed.package())?;
     if !direct.is_empty()

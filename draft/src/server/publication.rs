@@ -528,7 +528,22 @@ fn visit_implementation<'a>(
     walked: &mut BTreeSet<(String, String)>,
     members: &mut ClosureMembers,
 ) -> Result<()> {
-    let edges = members.semantic.expand(server, owner, owner_key, target, root, interface)?;
+    let mut edges = members
+        .semantic
+        .expand(server, owner, owner_key, target, root, interface)?;
+    for (hash, name, operation) in edges.retained_cleanups {
+        if let Some(call) = semantic::retained_cleanup(
+            server,
+            owner,
+            &mut members.required,
+            target,
+            &hash,
+            &name,
+            &operation,
+        )? {
+            edges.packages.insert(call);
+        }
+    }
     for (interface, implementation) in edges.bindings {
         members.bindings.insert((owner.name.clone(), interface, implementation));
     }
@@ -630,6 +645,63 @@ fn visit_implementation<'a>(
     }
     visit_requirements(server, owner, owner_key, impl_hash, target, walked, members,
         &references, &edges.packages)
+}
+
+/// Compare pre-admission requirements in tests without treating a rejected
+/// prototype as an admitted graph root. Resolve the real provider graph.
+#[cfg(test)]
+pub(super) fn comparison_requirements(
+    server: &Server,
+    owner: &Program,
+    target: (&str, &str),
+    roots: &BTreeSet<&str>,
+) -> Result<ClosureMembers> {
+    let mut members = ClosureMembers::default();
+    members.required.path.push(owner.name.clone());
+    let mut walked = BTreeSet::new();
+    let package = owner.package();
+    for &id in roots {
+        let row = owner.tables["functions"]
+            .get(id)
+            .ok_or_else(|| validation("missing comparison root"))?;
+        let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(id, row)
+            .map_err(validation)?;
+        if (function.arch.as_str(), function.os.as_str()) != target {
+            return Err(validation(
+                "comparison must have an exact matching platform",
+            ));
+        }
+        let mut refs = BTreeSet::new();
+        unified_ast_pins(&function.canonical_body, &mut refs)?;
+        for reference in &refs {
+            let expected = super::changes::pinned_package_requirement(
+                &package,
+                &reference.package_slot,
+                &reference.qualified_interface,
+            )?;
+            if reference != &expected {
+                return Err(validation(
+                    "comparison differs from retained package requirement",
+                ));
+            }
+        }
+        visit_requirements(
+            server,
+            owner,
+            &owner.name,
+            id,
+            target,
+            &mut walked,
+            &mut members,
+            &refs,
+            &BTreeSet::new(),
+        )?;
+    }
+    if let Some(error) = members.required.missing.take() {
+        return Err(error);
+    }
+    members.initialization = members.semantic.finish()?;
+    Ok(members)
 }
 
 /// A pre-admission comparison can supply one independently checked call

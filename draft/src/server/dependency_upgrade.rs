@@ -167,6 +167,8 @@ fn implication(signature: &Value, required: &Value, candidate: &Value) -> Result
 }
 
 pub(super) mod callbacks;
+pub(super) mod effects;
+mod loans;
 
 pub(super) fn prove(
     server: &Server,
@@ -285,6 +287,11 @@ fn prove_scoped_transfer(
         || boundary["primitive"] != "builtin__syscall" || boundary["implementation_hash"] != implementation
     {
         return Err(validation("selected syscall lacks its registered premise"));
+    }
+    if correspondence.get("conditional_transfer").is_some() {
+        evidence["loan_frame"] = loans::check(
+            &owner.function_signature(row).map_err(validation)?, &correspondence,
+        )?;
     }
     evidence["obligation"] = json!("dependency_compatibility");
     evidence["refinement_proof"] = json!("identical_empty_contract");
@@ -677,18 +684,29 @@ impl Gate<'_> {
         if !incoming_only {
             callbacks::check(self.server, owner)?;
         }
-        let before = previous.map(native_pins).transpose()?.unwrap_or_default();
         let pins = native_pins(owner)?;
         if pins.is_empty() {
             return Ok(());
         }
+        self.check_sites(owner, previous, selected, incoming_only, &pins, &caller_targets(owner)?)
+    }
+
+    fn check_sites(
+        &mut self,
+        owner: &Program,
+        previous: Option<&Program>,
+        selected: &BTreeMap<&str, &Program>,
+        incoming_only: bool,
+        pins: &BTreeMap<String, Option<String>>,
+        targets: &BTreeMap<String, BTreeSet<native::Target<'static>>>,
+    ) -> Result<()> {
+        let before = previous.map(native_pins).transpose()?.unwrap_or_default();
         let guarded: BTreeSet<_> = owner.tables["contract_rules"]
             .values()
             .filter(|rule| rule["kind"] == "requires")
             .filter_map(|rule| rule["contract_hash"].as_str())
             .collect();
         let owner_package = owner.package();
-        let targets = caller_targets(owner)?;
         let mut catalogs = BTreeMap::new();
         for (caller, row) in &owner.tables["functions"] {
             let mut calls = Vec::new();
@@ -779,21 +797,6 @@ impl Gate<'_> {
                                 "candidate prototype differs from caller signature",
                             ));
                         }
-                        use llmlang_spg::checked_callback::{Application, Target};
-                        if matches!(
-                            Application::from_body(&row["canonical_body"]).map_err(validation)?,
-                            Some(Application { target: Target::PackageCall(edge), .. }) if edge == call
-                        ) {
-                            callbacks::provider_closure(self.server, provider, implementation, target)?;
-                        }
-                        let context = hash(&(
-                            "llmlang-dependency-verification/v2",
-                            &owner.manifest.language_version,
-                            &owner.manifest.language_component_registry_digest,
-                            &self.providers,
-                            &check,
-                        ))?;
-                        check["verification_context_hash"] = json!(context);
                         if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
                             use llmlang_spg::canonical_ast::ordinary_run_frame as frame;
                             let expected = frame::IO.iter().position(|name| *name == call.qualified_interface)
@@ -1023,6 +1026,10 @@ impl Gate<'_> {
                             {
                                 return Err(validation("File transfer replay selected a different syscall publication"));
                             }
+                            let signature = provider.package().function_signature(function).map_err(validation)?;
+                            check["loan_frame"] = loans::check(
+                                &signature, &transfer.evidence["provider_correspondence"],
+                            )?;
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = json!("exact_required_contract");
                             check["implementation_proof"] = json!({"backend": if mode.kind() == "file_read" { "checked_file_read" } else { "checked_file_write" }, "status": "CHECKED_CONDITIONAL",
@@ -1075,8 +1082,27 @@ impl Gate<'_> {
                         if let Err(error) = result {
                             return Err(ServerError::new(error.code, &error.message));
                         }
+                        if !bootstrap_vectors {
+                            check["obligation"] = json!("selected_source_effects");
+                            check["source_effects"] = json!(effects::resolve(
+                                self.server, provider, implementation, target,
+                            )?);
+                            check["obligation"] = json!("dependency_compatibility");
+                        }
                         Ok(())
                     })();
+                    // Reuse modular VCs only on their own inputs. Bind each
+                    // concrete result after deriving all target-specific facts
+                    // and approved assumptions, before adding history.
+                    if result.is_ok() {
+                        check["verification_context_hash"] = json!(hash(&(
+                            "llmlang-dependency-verification/v3",
+                            &owner.manifest.language_version,
+                            &owner.manifest.language_component_registry_digest,
+                            &self.providers,
+                            &check,
+                        ))?);
+                    }
                     // Report the selected prototype even when binding or
                     // signature compatibility fails. Diagnostic fields
                     // stay outside the verified context preimage.
@@ -1116,6 +1142,47 @@ impl Gate<'_> {
         }
         Ok(())
     }
+}
+
+/// A rejected historical graph has no admitted caller targets. Independently
+/// test the compatibility failures of each exact-scope site. Never issue a
+/// passing report or a certificate from this comparison.
+#[cfg(test)]
+pub(super) fn comparison_failures(server: &Server, owner: &Program) -> Result<Vec<Value>> {
+    let dependencies = server.resolve_unified_dependencies(owner)?;
+    let mut selected = BTreeMap::new();
+    let mut providers = json!({});
+    for &provider in dependencies.values() {
+        providers[&provider.name] = provider.publication_inputs()?;
+        selected.insert(provider.name.as_str(), provider);
+    }
+    let mut gate = Gate {
+        server,
+        previous_inputs: None,
+        previous_providers: &Value::Null,
+        providers,
+        proofs: BTreeMap::new(),
+        checks: Vec::new(),
+        failures: Vec::new(),
+    };
+    for row in owner.tables["functions"].values() {
+        let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+        if scope.0.is_empty() || scope.1.is_empty() {
+            return Err(validation("comparison requires exact target scopes"));
+        }
+    }
+    gate.check_sites(
+        owner,
+        None,
+        &selected,
+        false,
+        &native_pins(owner)?,
+        &BTreeMap::new(),
+    )?;
+    if !gate.checks.is_empty() {
+        return Err(validation("unexpected admission of a comparison site"));
+    }
+    Ok(gate.failures)
 }
 
 pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Result<Option<Value>> {
@@ -1452,6 +1519,83 @@ mod tests {
                  "expected_implementation":null},
             ]),
         )
+    }
+
+    #[test]
+    fn exact_source_features_follow_provider_and_recovery() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let plain = replace_provider(&mut server, "result >= 1", 7, "");
+        let first = scalar_caller(&mut server, &plain, "result >= 1");
+        let baseline = server.call("verify_workspace", scope(&first)).unwrap();
+        let initial = server.call("commit_workspace", scope(&first)).unwrap();
+        let check = &baseline["dependency_upgrade"]["checks"][0];
+        assert_eq!(check["source_effects"]["features"], json!([]));
+        let repin = |server: &mut Server, version: &str| {
+            let opened = server
+                .call("open_workspace", json!({"package_name":"consumer"}))
+                .unwrap();
+            edit(
+                server,
+                &opened,
+                json!([
+                    {"op":"put_import","library":"provider","type":"native_package","version":version}
+                ]),
+            )
+        };
+        let wide = install_body(
+            &mut server,
+            "provider.value",
+            "() -> I32",
+            json!([{"kind":"ensures","predicate":"result >= 1"}]),
+            "{ let n = 7i64; if n == 7i64 { return 7i32; } else { return 0i32; } }",
+            "",
+        );
+        assert_ne!(wide, plain);
+        let next = repin(&mut server, &wide);
+        let after = server.call("verify_workspace", scope(&next)).unwrap();
+        assert_eq!(after["report"]["ok"], true, "{after}");
+        let changed = &after["dependency_upgrade"]["checks"][0];
+        assert_eq!(
+            changed["source_effects"]["features"],
+            json!(["lang.type.i64"])
+        );
+        assert_eq!(
+            changed["source_effects"]["feature_paths"]["lang.type.i64"],
+            json!([format!(
+                "provider@{}",
+                changed["impl_hash"].as_str().unwrap()
+            )])
+        );
+        assert_eq!(
+            changed["source_effects"]["publication_inputs"]["provider"]["version_hash"],
+            wide
+        );
+        assert_ne!(
+            check["verification_context_hash"],
+            changed["verification_context_hash"]
+        );
+        assert_eq!(check["caller_impl_hash"], changed["caller_impl_hash"]);
+        assert_eq!(
+            check["candidate_contract_hash"],
+            changed["candidate_contract_hash"]
+        );
+        let published = server.call("commit_workspace", scope(&next)).unwrap();
+        assert_eq!(initial["version_hash"], published["version_hash"]);
+        let invalid = replace_provider(&mut server, "result >= 1", 6, "");
+        let failed = repin(&mut server, &invalid);
+        assert!(server.call("commit_workspace", scope(&failed)).is_err());
+        let restored = replace_provider(&mut server, "result >= 1", 7, "");
+        assert_eq!(restored, plain);
+        let back = repin(&mut server, &restored);
+        let recovered = server.call("verify_workspace", scope(&back)).unwrap();
+        let receipt = &recovered["dependency_upgrade"]["checks"][0];
+        assert_eq!(
+            check["verification_context_hash"],
+            receipt["verification_context_hash"]
+        );
+        assert_eq!(receipt["source_effects"]["features"], json!([]));
+        server.call("commit_workspace", scope(&back)).unwrap();
     }
 
     #[test]

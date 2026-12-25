@@ -15,6 +15,7 @@ pub(super) struct Selection {
 pub(super) struct Edges {
     pub(super) functions: BTreeSet<String>,
     pub(super) packages: BTreeSet<PackageCall>,
+    pub(super) retained_cleanups: BTreeSet<(String, String, String)>,
     pub(super) bindings: BTreeSet<(String, String)>,
 }
 
@@ -193,15 +194,27 @@ impl Selection {
                     }
                     if let Some(operation) = record.canonical_declaration["cleanup"].as_str() {
                         self.lifecycle_features.insert("lang.cleanup");
-                        let (interface, implementation) =
-                            cleanup(owner, hash, name, operation, target)?;
-                        pending.push(
-                            graph
-                                .get("interfaces", &[&interface])
-                                .ok_or_else(|| validation("missing cleanup interface"))?,
-                        );
-                        edges.functions.insert(implementation.clone());
-                        edges.bindings.insert((interface, implementation));
+                        if name.rsplit_once('.').map(|(namespace, _)| namespace)
+                            != Some(owner.name.as_str())
+                        {
+                            // A retained signature declaration does not move
+                            // ownership of the destructor into the importer.
+                            edges.retained_cleanups.insert((
+                                hash.clone(),
+                                name.into(),
+                                operation.into(),
+                            ));
+                        } else {
+                            let (interface, implementation) =
+                                cleanup(owner, hash, name, operation, target)?;
+                            pending.push(
+                                graph
+                                    .get("interfaces", &[&interface])
+                                    .ok_or_else(|| validation("missing cleanup interface"))?,
+                            );
+                            edges.functions.insert(implementation.clone());
+                            edges.bindings.insert((interface, implementation));
+                        }
                     }
                 }
                 _ => {}
@@ -252,6 +265,83 @@ impl Selection {
         }
         Ok(order)
     }
+}
+
+/// Resolve a retained nominal declaration through its exact namespace slot.
+/// The importer owns no cleanup implementation or runtime call pin here.
+/// Returning a semantic requirement makes normal provider traversal include
+/// the selected destructor, its dependencies, statics and receipts.
+pub(super) fn retained_cleanup(
+    server: &Server,
+    owner: &Program,
+    required: &mut crate::unified_resolution::RequiredPins,
+    target: (&str, &str),
+    hash: &str,
+    name: &str,
+    operation: &str,
+) -> Result<Option<PackageCall>> {
+    let (slot, _) = name
+        .rsplit_once('.')
+        .ok_or_else(|| validation("unqualified cleanup owner"))?;
+    let imports =
+        unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+    let import =
+        unified_imports::resolve_import(&imports, slot, unified_imports::ImportType::NativePackage)
+            .map_err(validation)?;
+    if import.version.is_none() {
+        return Err(validation(
+            "retained cleanup requires an exact native package pin",
+        ));
+    }
+    let Some((_, provider)) = required.select(server, owner, import)? else {
+        return Ok(None);
+    };
+    let declaration = owner.tables["structures"]
+        .get(hash)
+        .ok_or_else(|| validation("missing retained cleanup declaration"))?;
+    if provider.name != slot
+        || provider.tables["structures"].get(hash) != Some(declaration)
+        || declaration["canonical_declaration"]["name"] != name
+        || declaration["canonical_declaration"]["cleanup"] != operation
+    {
+        return Err(validation(format!(
+            "retained cleanup declaration differs from {slot} at {hash}"
+        )));
+    }
+    let graph = publication_view(server, provider)?;
+    let profile = TargetAbiProfile::for_native_target(target).map_err(validation)?;
+    let mut bindings = graph.objects().filter_map(|node| match &node.object().row {
+        Row::ExactStructureBinding(row)
+            if row.structure_name == name && row.target_abi_profile == profile =>
+        {
+            Some(row)
+        }
+        _ => None,
+    });
+    let selected = bindings
+        .next()
+        .ok_or_else(|| validation(format!("missing retained layout for {name}")))?;
+    if bindings.next().is_some()
+        || selected.version_hash != Server::unified_version_hash(provider)?
+        || graph
+            .exact_structure_type(&selected.type_hash)
+            .is_none_or(|(_, layout)| layout.declaration_hash() != hash)
+    {
+        return Err(validation(format!(
+            "ambiguous or stale retained cleanup layout for {name}"
+        )));
+    }
+    let (interface, _) = cleanup(provider, hash, name, operation, target)?;
+    let public = &provider.tables["interfaces"][&interface];
+    let call = PackageCall {
+        package_slot: slot.into(),
+        qualified_interface: format!("{name}.{operation}"),
+        required_interface_hash: interface,
+        function_signature_hash: string(public, "function_signature_hash")?.into(),
+        required_contract_hash: string(public, "public_contract_hash")?.into(),
+    };
+    call.validate().map_err(validation)?;
+    Ok(Some(call))
 }
 
 /// Resolve the declaration's operation under its owner's exact selected version.

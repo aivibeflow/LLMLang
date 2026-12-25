@@ -280,20 +280,53 @@ pub(super) fn comparison(
         tables: candidate.tables, selection: Default::default(), unified: true };
     server.state.snapshots.insert(unified_key(&provider.name), provider.clone());
     let roots = BTreeSet::from([caller.impl_hash.as_str()]);
-    let members = crate::publication::verification_members(server, &program, LINUX_X86_64, &roots)?;
+    // Both the synthetic caller and the offline adapters are deliberately
+    // outside publication. Resolve exact reviewed interfaces without treating
+    // them as admitted production bodies.
+    assert!(
+        crate::publication::verification_members(server, &program, LINUX_X86_64, &roots).is_err()
+    );
+    let dependencies = server.resolve_unified_dependencies(&program)?;
+    let selected_provider = dependencies
+        .get(&unified_key(&provider.name))
+        .ok_or_else(|| validation("missing reviewed transfer provider"))?;
+    let mut bindings = CallBindings {
+        byte_transfer_comparisons: primitive_calls,
+        ..Default::default()
+    };
+    for (call, expected) in &links {
+        let selected = crate::publication::select_package_binding(
+            selected_provider,
+            call,
+            &call.qualified_interface,
+            LINUX_X86_64,
+        )?;
+        if selected.implementation_hash != expected.as_str()
+            || selected.interface_hash != call.required_interface_hash
+        {
+            return Err(validation(
+                "comparison must select the exact reviewed transfer",
+            ));
+        }
+        let key = (caller.impl_hash.clone(), call.clone());
+        bindings
+            .package_links
+            .insert(key.clone(), selected.implementation_hash.to_owned());
+        bindings.dependent_bindings.insert(
+            key,
+            selected.resolved_dependent_binding(
+                LINUX_X86_64,
+                &selected_provider.publication_inputs()?,
+            )?,
+        );
+    }
     let mut repinned = program.clone();
     repinned.tables.insert("imports".into(), unified_imports::to_rows(&[Import {
         library: provider.name.clone(), kind: ImportType::NativePackage, version: Some("ff".repeat(32)),
     }], true).map_err(validation)?);
-    let refused = crate::publication::verification_members(server, &repinned, LINUX_X86_64, &roots)
+    let refused = server.resolve_unified_dependencies(&repinned)
         .err().expect("repinned wrapper unavailable");
     assert_eq!(refused.code, "MissingDependency");
-    let bindings = CallBindings {
-        package_links: members.links,
-        dependent_bindings: members.dependent_bindings,
-        byte_transfer_comparisons: primitive_calls,
-        ..CallBindings::default()
-    };
     package.tables.get_mut("functions").expect("function table").insert(caller.impl_hash.clone(), row.clone());
     let lower = |bindings: &CallBindings, target| super::super::dependent_tail::lower(&package, &row, bindings, target);
     let projection = super::super::dependent_tail::resolve(&package, &row, &bindings, LINUX_X86_64)?;
@@ -310,7 +343,16 @@ pub(super) fn comparison(
     let entry = extent::entry_loans(&projection.signature).map_err(validation)?;
     let (_, emitted) = lower(&bindings, LINUX_X86_64)?;
     let obligations = crate::obligations::rows(&package, &BTreeMap::from([(caller.impl_hash.clone(), emitted.clone())]))?;
-    assert_eq!(server.call_rows(&program, &package)?, obligations);
+    assert!(server.call_rows(&program, &package).is_err());
+    let calls =
+        super::super::dependent_tail::resolved_calls(&package, &row, &bindings, LINUX_X86_64)?;
+    assert_eq!(
+        crate::obligations::rows(
+            &package,
+            &BTreeMap::from([(caller.impl_hash.clone(), calls)])
+        )?,
+        obligations
+    );
     let mut observed_sites = Vec::new();
     let mut checked_sites = Vec::new();
     for (ordinal, (arguments, requires)) in [
