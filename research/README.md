@@ -317,6 +317,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [RT-35 — Semantic Function Discovery and Retrieval](semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md) studies intent/requirements-based function discovery through canonical semantic descriptions, derived fingerprints, KNN/ANN and hybrid retrieval, mandatory compatibility checks, ambiguity handling, and exact hash binding. It is a Toolchain research proposal; it does not make similarity part of function identity or invocation semantics.
 - [RT-35 provider target order](semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md) compares two authoring orders with exhaustive four-target discovery and retained snapshots.
 - [RT-35 published provider races](semantic-representation/RT-35/PUBLISHED-RACES-01/REPORT.md) compares fresh, retained and cached choices through native consumers.
+- [RT-35 concurrent provider writes](semantic-representation/RT-35/CONCURRENT-WRITES-01/REPORT.md) tests simultaneous contract and binding requests on three stores.
 
 ## Core semantic and type research
 
