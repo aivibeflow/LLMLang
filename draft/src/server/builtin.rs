@@ -322,10 +322,7 @@ pub(super) fn register_asm_template(
     let supported = if name == REGISTER_ASM_V128 {
         register_asm_vector_type(&template_text).is_some()
     } else if name == REGISTER_ASM_F16C {
-        matches!(
-            template_text.as_str(),
-            "vcvtph2ps" | "vcvtps2ph" | "vcvtph2ps; sqrtss; vcvtps2ph"
-        )
+        llmlang_spg::canonical_ast::GuardedFloat::template(&template_text).is_some()
     } else if name == REGISTER_ASM_U32 {
         template_text == "crc32 {dst:e}, {src:e}"
     } else {

@@ -1,4 +1,4 @@
-// Reproduce the exact five archive refusals and replay the two rounder sources.
+// Compare the five immutable bodies and replay the two rounder sources.
 // The finite Rust fixture does not use the package emitter or issue a BodyHash.
 
 use super::*;
@@ -36,39 +36,62 @@ fn resolved(source: &str, calls: &PackageFloatCalls) -> Block {
     body
 }
 
-/// Isolate each failure without storing or classifying the diagnostic controls.
 #[test]
-fn five_archived_float_refusals_have_exact_first_obstructions() {
+fn five_archived_float_bodies_match_named_and_proof_projections() {
     let package = archive();
     let calls = PackageFloatCalls::build(&package);
     let lower = |source: &str, reader| block(&resolved(source, &calls), Tail::Function, reader);
-    for (implementation, assembly) in [
-        (SQRT, "vcvtph2ps; sqrtss; vcvtps2ph"),
-        (NARROW, "vcvtps2ph"),
-        (WIDEN, "vcvtph2ps"),
+    for (implementation, input, output, operation) in [
+        (SQRT, "F16", "F16", "f16c_sqrt_through_f32_nearest_even"),
+        (NARROW, "F32", "F16", "f16c_narrow_nearest_even"),
+        (WIDEN, "F16", "F32", "f16c_widen"),
+        (ROUND32, "F32", "F32", "exact_f32_to_i32"),
+        (ROUND64, "F64", "F64", "exact_f64_to_i64"),
     ] {
         let archived = source(&package, implementation);
         let named = crate::named_catalog::round_trip(implementation, archived);
+        let (parameters, result) = parse_signature(&format!("(value: {input}) -> {output}")).unwrap();
+        let mut hashes = BTreeSet::new();
         for text in [archived, &named] {
-            assert!(lower(text, Reader::ProofFragment).is_none());
-            assert!(lower(text, Reader::CanonicalProjection).is_none());
+            for reader in [Reader::ProofFragment, Reader::CanonicalProjection] {
+                let ir = lower(text, reader).unwrap();
+                let ast = llmlang_spg::canonical_ast::project_float_ir_with_calls(
+                    &parameters, result.clone(), &ir, &calls.signatures,
+                ).unwrap_or_else(|err| panic!("{implementation}: {err}"));
+                assert!(serde_json::to_string(&ast).unwrap().contains(operation));
+                hashes.insert(ast.body_hash().unwrap());
+            }
         }
-        let feature = archived.replacen("cpu_supports(\"f16c\")", "true", 1);
-        assert_ne!(feature, archived);
-        assert!(lower(&feature, Reader::ProofFragment).is_none());
-        let stripped =
-            feature.replacen(&format!("asm_xmm_f16c(\"{assembly}\", value)"), "value", 1);
-        assert_ne!(stripped, feature);
-        assert!(lower(&stripped, Reader::ProofFragment).is_some());
+        assert_eq!(hashes.len(), 1);
+        println!("{implementation} {hashes:?}");
+    }
+    for (source, input, output) in [
+        ("{ value as i32 }", "F64", "I32"),
+        ("{ value as i64 }", "F32", "I64"),
+        (r#"{ asm_xmm_f16c("vcvtph2ps", value) }"#, "F32", "F32"),
+        (r#"{ asm_xmm_f16c("vcvtps2ph", value) }"#, "F16", "F16"),
+        ("{ value as i32 & 2147483648 }", "F32", "I32"),
+    ] {
+        let (parameters, result) = parse_signature(&format!("(value: {input}) -> {output}")).unwrap();
+        for reader in [Reader::ProofFragment, Reader::CanonicalProjection] {
+            let ir = lower(source, reader).unwrap();
+            assert!(llmlang_spg::canonical_ast::project_float_ir(&parameters, result.clone(), &ir).is_err());
+        }
+    }
+    for invalid in [
+        r#"{ cpu_supports("avx") }"#,
+        r#"{ asm_xmm_f16c("vcvtps2ph; nop", value) }"#,
+        r#"{ asm_xmm_f16c("vcvtph2ps", value, value) }"#,
+        "{ asm_xmm_f16c(template, value) }",
+        "{ value as i16 }",
+    ] {
+        for reader in [Reader::ProofFragment, Reader::CanonicalProjection] {
+            assert!(lower(invalid, reader).is_none());
+        }
     }
     for (implementation, spelling, kind) in [(ROUND32, "as i32", "F32"), (ROUND64, "as i64", "F64")]
     {
         let archived = source(&package, implementation);
-        let named = crate::named_catalog::round_trip(implementation, archived);
-        for text in [archived, &named] {
-            assert!(lower(text, Reader::ProofFragment).is_none());
-            assert!(lower(text, Reader::CanonicalProjection).is_none());
-        }
         let prefix = spelling.strip_prefix("as ").expect("cast spelling");
         let upper = archived.replacen(spelling, &format!("as {}", prefix.to_uppercase()), 1);
         assert_ne!(upper, archived);
@@ -288,4 +311,142 @@ fn archived_rounder_sources_match_independent_bit_oracle() -> crate::Result<()> 
         );
     }
     Ok(())
+}
+
+#[test]
+fn guarded_float_asts_execute_the_selected_paths() {
+    let package = archive();
+    let calls = PackageFloatCalls::build(&package);
+    let primitives = PrimitiveModels::new();
+    for (pin, input, output, cases) in [
+        (SQRT, "F16", "F16", &[
+            (0x8000, 0x8000), (0x4000, 0x3da8), (0xbc00, 0x7e00),
+            (0x0001, 0x0c00), (0x7c00, 0x7c00), (0x7c01, 0x7e00),
+        ][..]),
+        (NARROW, "F32", "F16", &[
+            (0x80000000, 0x8000), (0x33000000, 0), (0x33000001, 1),
+            (0x3f801000, 0x3c00), (0x3f803000, 0x3c02),
+            (0x477ff000, 0x7c00), (0xff800001, 0x7e00),
+        ][..]),
+        (WIDEN, "F16", "F32", &[
+            (0x8000, 0x80000000), (1, 0x33800000), (0x3c00, 0x3f800000),
+            (0xfc00, 0xff800000), (0xfc01, 0xffc00000),
+        ][..]),
+    ] {
+        let source = source(&package, pin);
+        let (parameters, result) = parse_signature(&format!("(value: {input}) -> {output}")).unwrap();
+        let body = llmlang_spg::canonical_ast::project_float_ir_with_calls(
+            &parameters, result, &calls.lower(source).unwrap(), &calls.signatures,
+        ).unwrap();
+        let callees = calls.closure_for(source).unwrap();
+        let value = |name, bits| Value::Float(FloatVal::exact(
+            if name == "F16" { FloatType::F16 } else { FloatType::F32 }, Bits::Word(bits),
+        ));
+        for available in [true, false] {
+            let environment = Evaluation {
+                primitives: &primitives, float_callees: &callees, linux_x86_64_f16c: Some(available),
+            };
+            for &(bits, expected) in cases {
+                let mut bindings = BTreeMap::from([(0, value(input, bits))]);
+                let actual = run_in(&body.statements, &mut bindings, &environment);
+                // The portable narrowing helper reads the bits of a computed
+                // F64 NaN. The oracle intentionally refuses that observation.
+                if !available && pin == NARROW && bits == 0xff800001 {
+                    assert!(matches!(actual, Err(OracleError::Invalid(msg)) if msg.contains("NaN is not observable")));
+                } else if !available && pin == WIDEN && bits == 0xfc01 {
+                    assert_eq!(actual.unwrap(), Outcome::Returned(Value::Float(FloatVal::computed_nan(FloatType::F32))));
+                } else {
+                    assert_eq!(actual.unwrap(), Outcome::Returned(value(output, expected)), "{pin} {available} {bits:x}");
+                }
+            }
+        }
+    }
+    for (name, ty) in [
+        ("libm::round_ties_even_f32", FloatType::F32),
+        ("libm::round_ties_even_f64", FloatType::F64),
+    ] {
+        let body = calls.project_callee(name).unwrap();
+        let callees = calls.closure_for(&calls.sources[&calls.definitions[name]]).unwrap();
+        let value = |x: f64| Value::Float(FloatVal::exact(ty, Bits::Word(
+            if ty == FloatType::F32 { u64::from((x as f32).to_bits()) } else { x.to_bits() },
+        )));
+        for x in [-3.5, -2.5, -1.5, -0.5, -0.0, 0.5, 1.5, 2.5, 3.5, 1.0e30, f64::INFINITY] {
+            let actual = run_with_float_callees(&body, &[value(x)], &primitives, &callees);
+            if x.is_infinite() {
+                // abs reads the bits of infinity minus infinity.
+                assert!(matches!(actual, Err(OracleError::Invalid(msg)) if msg.contains("NaN is not observable")));
+            } else {
+                assert_eq!(actual.unwrap(), Outcome::Returned(value(x.round_ties_even())), "{name} {x}");
+            }
+        }
+    }
+}
+
+/// Inline the actual callees without substituting a whole-provider model.
+/// Check the domain implications separately from postconditions or a receipt.
+#[test]
+#[ignore = "requires Z3"]
+fn guarded_float_domains_over_archived_sources() {
+    use crate::floating_body::{Body, Environment, PremiseEvidence};
+    use crate::floating_terms::{Formula, Kind};
+    use crate::z3_solver::{Outcome as Verdict, Solver};
+    use serde_json::json;
+    use std::time::{Duration, Instant};
+
+    let package = archive();
+    let calls = PackageFloatCalls::build(&package);
+    let mut solver = Solver::spawn().unwrap();
+    for root in [SQRT, NARROW, WIDEN, ROUND32, ROUND64] {
+        let mut job = json!({"functions": {}, "contracts": {}});
+        let mut pending = vec![root.to_owned()];
+        while let Some(pin) = pending.pop() {
+            if !job["functions"][&pin].is_null() {
+                continue;
+            }
+            let row = &package.tables["functions"][&pin];
+            let syntax = resolved(source(&package, &pin), &calls);
+            let ir = block(&syntax, Tail::Function, Reader::ProofFragment).unwrap();
+            let mut edges = BTreeSet::new();
+            collect_float_pins(&ir, &mut edges);
+            for edge in edges {
+                assert!(calls.edges[&pin].contains(&edge));
+                pending.push(edge.0);
+            }
+            let contract = row["provided_contract_hash"].as_str().unwrap();
+            let rules = package.tables["contract_rules"].values()
+                .filter(|rule| rule["contract_hash"] == contract).collect::<Vec<_>>();
+            assert!(rules.iter().all(|rule| rule["kind"] == "ensures"));
+            job["contracts"][contract] = json!(rules);
+            job["functions"][&pin] = json!({
+                "signature": crate::float_verification::signature(&package, row).unwrap(),
+                "body": ir, "provided_contract": contract,
+                "arch": row["arch"], "os": row["os"],
+                "simd": llmlang_spg::supports_simd(&package.manifest.language_version),
+            });
+        }
+        let function = &job["functions"][root];
+        let input = Kind::parse(function["signature"]["parameters"][0]["type"].as_str().unwrap()).unwrap();
+        job["proof_scope"] = json!({"arch": function["arch"], "os": function["os"]});
+        let mut formula = Formula::default();
+        let inputs = Environment::from([("value".into(), formula.input(input).unwrap())]);
+        let bodies = BTreeMap::new();
+        let refinements = BTreeSet::new();
+        let evidence = PremiseEvidence {
+            bodies: &bodies, public_bodies: &bodies, refinements: &refinements,
+            allow_public_contracts: false,
+        };
+        let deadline = Instant::now() + Duration::from_secs(120);
+        let mut body = Body::new(&job, deadline, &evidence);
+        let always = formula.boolean(true);
+        body.evaluate(&mut formula, root, &inputs, always).unwrap();
+        assert!(!body.definedness.is_empty());
+        assert!(body.primitive_assumptions.is_empty() && body.preconditions.is_empty());
+        for (&path, obligations) in &body.definedness {
+            let safe = formula.and(&obligations.iter().copied().collect::<Vec<_>>());
+            let violation = formula.not(safe);
+            let query = formula.specialize_assertions(body.constraints.iter().copied().chain([path, violation]));
+            assert!(matches!(solver.check(&query, &[], false, deadline).unwrap(), Verdict::Unsat(_)), "{root}");
+        }
+        println!("{root} checked {} reaching paths", body.definedness.len());
+    }
 }

@@ -235,6 +235,9 @@ enum WordProjection {
 
 #[derive(Default)]
 pub(super) struct Formula {
+    // One unknown runtime capability for the entire evaluation, so both
+    // routes must prove their obligations regardless of the solver host.
+    f16c: Option<Symbol>,
     declarations: Vec<(Symbol, Option<String>)>,
     terms: BTreeMap<(Sort, String), Symbol>,
     dependencies: Vec<Vec<usize>>,
@@ -1238,6 +1241,11 @@ impl Formula {
         if width > 64 {
             return Err(invalid("F80 integer range checks do not support words wider than 64 bits"));
         }
+        self.in_signed_or_unsigned_domain(value, kind)
+    }
+
+    fn in_signed_or_unsigned_domain(&mut self, value: Term, kind: Kind) -> Result<Symbol> {
+        let width = kind.width()?;
         let number = self.as_float(value)?;
         let limit = 1_i128 << (width - u32::from(kind.signed()));
         let lo = self.exact_fp_integer(if kind.signed() { -limit } else { 0 }, number.sort);
@@ -1247,6 +1255,65 @@ impl Formula {
         let truncated = self.rounded(number.sort, "fp.roundToIntegral", "RTZ", &[number]);
         let integral = self.apply(Sort::Bool, "fp.eq", &[number, truncated]);
         Ok(self.and(&[above, below, integral]))
+    }
+
+    pub(super) fn f16c(&mut self) -> Symbol {
+        if let Some(flag) = self.f16c {
+            return flag;
+        }
+        let flag = self.fresh(Sort::Bool);
+        self.f16c = Some(flag);
+        flag
+    }
+
+    // Return the domain as an obligation, never an assumption. Outside
+    // the domain SMT conversion may be unspecified and must not be used.
+    pub(super) fn guarded_float(
+        &mut self,
+        op: llmlang_spg::canonical_ast::GuardedFloat,
+        input: Term,
+    ) -> Result<(Term, Symbol)> {
+        use llmlang_spg::canonical_ast::GuardedFloat::*;
+        let expected = match op {
+            ExactF32ToI32 | F16cNarrowNearestEven => Kind("F32"),
+            ExactF64ToI64 => Kind("F64"),
+            F16cWiden | F16cSqrtThroughF32NearestEven => Kind("F16"),
+        };
+        if input.kind != expected {
+            return Err(invalid("guarded float operand mismatch"));
+        }
+        let number = self.as_float(input)?;
+        let (kind, result, domain) = match op {
+            ExactF32ToI32 | ExactF64ToI64 => {
+                let kind = if op == ExactF32ToI32 { Kind("I32") } else { Kind("I64") };
+                let safe = self.in_signed_or_unsigned_domain(input, kind)?;
+                let width = kind.width()?;
+                let bits = self.rounded(Sort::Word(width), &format!("(_ fp.to_sbv {width})"), "RTZ", &[number]);
+                return Ok((Term::new(kind, bits), safe));
+            }
+            F16cWiden => {
+                let nan = self.is_nan(input)?;
+                let tiny = self.apply(Sort::Bool, "fp.isSubnormal", &[number]);
+                let excluded = self.or(&[nan, tiny]);
+                (Kind("F32"), number, self.not(excluded))
+            }
+            F16cNarrowNearestEven => {
+                let nan = self.is_nan(input)?;
+                (Kind("F16"), number, self.not(nan))
+            }
+            F16cSqrtThroughF32NearestEven => {
+                let zero = self.exact_fp_integer(0, number.sort);
+                let nonnegative = self.apply(Sort::Bool, "fp.geq", &[number, zero]);
+                let wide = self.cast(number, 8, 24);
+                let root = self.rounded(wide.sort, "fp.sqrt", "RNE", &[wide]);
+                (Kind("F16"), root, nonnegative)
+            }
+        };
+        let available = self.f16c();
+        let mut output = self.encode(kind, result, None)?;
+        // All three domains exclude NaN results, including negative roots.
+        output.observable = true;
+        Ok((output, self.and(&[available, domain])))
     }
 
     fn e4m3_sqrt(&mut self, value: Term) -> Result<Term> {

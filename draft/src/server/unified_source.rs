@@ -755,6 +755,7 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         Expression::FloatArithmetic { .. } => return Err(unsupported("float_arithmetic")),
         Expression::FloatNegate { .. } => return Err(unsupported("float_negate")),
         Expression::FloatCompare { .. } => return Err(unsupported("float_compare")),
+        Expression::GuardedFloat { .. } => return Err(unsupported("guarded_float")),
         Expression::FloatCast { .. } => return Err(unsupported("float_cast")),
         Expression::FloatToBits { .. } => return Err(unsupported("float_to_bits")),
         Expression::FloatFromBits { .. } => return Err(unsupported("float_from_bits")),

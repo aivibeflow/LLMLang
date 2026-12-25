@@ -860,3 +860,75 @@ fn main() {
     assert!(computed_nan, "the computed division NaN keeps its class");
     assert_ne!(computed_bits, 0x7fc0_0000, "the computed F32 NaN payload is not pinned");
 }
+
+/// Search for a reachable domain violation. The output value is deliberately
+/// unconstrained so an unspecified result cannot hide an unsafe conversion.
+#[test]
+#[ignore = "requires Z3"]
+fn guarded_float_path_obligations() {
+    fn check(source: &str, input: &str, result: &str, safe: bool) {
+        let job = json!({"proof_scope": {"arch":"x86_64","os":"linux"}, "functions": {"root": {
+            "signature": {"result": result}, "body": lower(source, Reader::ProofFragment),
+            "arch": "x86_64", "os": "linux", "simd": true
+        }}});
+        let bodies = BTreeMap::new();
+        let refinements = BTreeSet::new();
+        let evidence = PremiseEvidence {
+            bodies: &bodies, public_bodies: &bodies, refinements: &refinements,
+            allow_public_contracts: false,
+        };
+        let mut formula = Formula::default();
+        let inputs = Environment::from([("x".into(), formula.input(Kind::parse(input).unwrap()).unwrap())]);
+        let always = formula.boolean(true);
+        let deadline = Instant::now() + Duration::from_secs(30);
+        if source.contains("asm_xmm_f16c") {
+            for (pointer, wrong) in [
+                ("/proof_scope/os", json!("")),
+                ("/functions/root/os", json!("")),
+                ("/functions/root/arch", json!("aarch64")),
+                ("/functions/root/simd", json!(false)),
+            ] {
+                let mut changed = job.clone();
+                *changed.pointer_mut(pointer).unwrap() = wrong;
+                let mut body = Body::new(&changed, deadline, &evidence);
+                assert!(body.evaluate(&mut formula, "root", &inputs, always).is_err());
+            }
+        }
+        let mut body = Body::new(&job, deadline, &evidence);
+        body.evaluate(&mut formula, "root", &inputs, always).unwrap();
+        assert_eq!(body.definedness.len(), 1);
+        let (path, obligations) = body.definedness.first_key_value().unwrap();
+        let domain = formula.and(&obligations.iter().copied().collect::<Vec<_>>());
+        let violation = formula.not(domain);
+        let assertions = formula.specialize_assertions(
+            body.constraints.into_iter().chain([*path, violation]),
+        );
+        let mut solver = Solver::spawn().unwrap();
+        let verdict = solver.check(&assertions, &[], false, deadline).unwrap();
+        match verdict {
+            Outcome::Unsat(_) => assert!(safe, "{source}"),
+            Outcome::Sat(_) => assert!(!safe, "{source}"),
+            _ => panic!("inconclusive domain check for {source}"),
+        }
+    }
+    for (input, cast) in [("F32", "i32"), ("F64", "i64")] {
+        for (guard, safe) in [("x == 2.0", true), ("x == 2.5", false), ("x > 2.0", false)] {
+            check(&format!("{{ {guard} && (x as {cast} & 1) == 0 }}"), input, "Bool", safe);
+        }
+    }
+    for (op, input, guard) in [
+        ("vcvtph2ps", "F16", "bitcast::<F16, U16>(x) == 15360u16"),
+        ("vcvtps2ph", "F32", "x == x"),
+        ("vcvtph2ps; sqrtss; vcvtps2ph", "F16", "bitcast::<F16, U16>(x) <= 31744u16"),
+    ] {
+        for (condition, safe) in [
+            (format!(r#"cpu_supports("f16c") && {guard}"#), true),
+            (guard.into(), false),
+            (r#"cpu_supports("f16c")"#.into(), false),
+        ] {
+            let one = if op == "vcvtph2ps" { "1.0" } else { "bitcast::<U16, F16>(15360u16)" };
+            check(&format!(r#"{{ {condition} && asm_xmm_f16c("{op}", x) == {one} }}"#),
+                input, "Bool", safe);
+        }
+    }
+}

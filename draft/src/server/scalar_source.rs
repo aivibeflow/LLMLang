@@ -1718,7 +1718,7 @@ pub(crate) mod canonical_ast_tests {
             | Expression::MethodCall { .. }
             | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }
             | Expression::FloatNegate { .. } | Expression::FloatCompare { .. }
-            | Expression::FloatCast { .. } | Expression::FloatToBits { .. }
+            | Expression::GuardedFloat { .. } | Expression::FloatCast { .. } | Expression::FloatToBits { .. }
             | Expression::FloatFromBits { .. } | Expression::F80FromWords { .. }
             | Expression::F80SignExponent { .. } | Expression::F80Significand { .. }
             | Expression::WordCast { .. } | Expression::U128 { .. }

@@ -638,6 +638,7 @@ pub(crate) type FloatCallBodies =
 pub(crate) struct Evaluation<'a> {
     primitives: &'a PrimitiveModels,
     float_callees: &'a FloatCallBodies,
+    linux_x86_64_f16c: Option<bool>,
 }
 
 /// Evaluate one canonical float body. Parameters bind positionally from 0.
@@ -661,7 +662,7 @@ pub(crate) fn run_with_float_callees(
     primitives: &PrimitiveModels,
     float_callees: &FloatCallBodies,
 ) -> Result<Outcome, OracleError> {
-    let environment = Evaluation { primitives, float_callees };
+    let environment = Evaluation { primitives, float_callees, linux_x86_64_f16c: None };
     if body.parameters.len() != arguments.len() {
         return Err(OracleError::Invalid("parameter count mismatch".to_owned()));
     }
@@ -693,7 +694,7 @@ pub(crate) fn run_with_coverage(
     run_with_coverage_in(
         statements,
         bindings,
-        &Evaluation { primitives, float_callees: &float_callees },
+        &Evaluation { primitives, float_callees: &float_callees, linux_x86_64_f16c: None },
     )
 }
 
@@ -1074,6 +1075,41 @@ fn evaluate(
             let right = float_operand(value_of!(evaluate(right, bindings, coverage, env)?), "float comparison")?;
             Value::Bool(float_compare(*operator, &left, &right))
         }
+        Expression::GuardedFloat { operation, operand } => {
+            use llmlang_spg::canonical_ast::GuardedFloat::*;
+            let value = float_operand(value_of!(evaluate(operand, bindings, coverage, env)?), "guarded float")?;
+            if value.ty != operation.signature().0 {
+                return Err(OracleError::Invalid("guarded float type mismatch".into()));
+            }
+            match operation {
+                ExactF32ToI32 | ExactF64ToI64 => {
+                    let ty = if *operation == ExactF32ToI32 { ScalarType::I32 } else { ScalarType::I64 };
+                    let integer = exact_integral(&value).filter(|v| integer_fits(ty, *v))
+                        .ok_or_else(|| OracleError::Invalid("outside exact signed conversion domain".into()))?;
+                    Value::Integer(ty, integer)
+                }
+                _ if env.linux_x86_64_f16c != Some(true) => {
+                    return Err(OracleError::Unsupported { node: "f16c" });
+                }
+                _ if decode_class(value.ty, &value.bits).0 == Class::NotNumber => {
+                    return Err(OracleError::Invalid("F16C NaN input".into()));
+                }
+                F16cWiden => {
+                    if matches!(value.bits, Bits::Word(bits) if (1..1024).contains(&(bits & 0x7fff))) {
+                        return Err(OracleError::Invalid("F16C subnormal widening".into()));
+                    }
+                    Value::Float(float_cast(FloatType::F32, &value)?)
+                }
+                F16cNarrowNearestEven => Value::Float(float_cast(FloatType::F16, &value)?),
+                F16cSqrtThroughF32NearestEven => {
+                    if matches!(value.bits, Bits::Word(bits) if bits > 0x8000) {
+                        return Err(OracleError::Invalid("F16C negative square root".into()));
+                    }
+                    let root = float_sqrt(&float_cast(FloatType::F32, &value)?)?;
+                    Value::Float(float_cast(FloatType::F16, &root)?)
+                }
+            }
+        }
         Expression::FloatCast { source, target, operand } => {
             let operand = float_operand(value_of!(evaluate(operand, bindings, coverage, env)?), "float cast")?;
             if operand.ty != *source {
@@ -1155,7 +1191,7 @@ fn evaluate(
                 F80ConversionMode::Proof => {
                     // Proof mode relies on the fits precondition; the
                     // oracle fails closed outside it instead of guessing.
-                    let value = f80_integral(&operand).ok_or_else(|| {
+                    let value = exact_integral(&operand).ok_or_else(|| {
                         OracleError::Invalid(
                             "a proof-mode F80 conversion ran outside its fits precondition".to_owned(),
                         )
@@ -1171,7 +1207,7 @@ fn evaluate(
                     // The minimal integer-option form: Some(payload) when
                     // the fits predicate holds, None otherwise, including
                     // on NaN, infinity and fractions.
-                    let value = f80_integral(&operand).filter(|value| integer_fits(*ty, *value));
+                    let value = exact_integral(&operand).filter(|value| integer_fits(*ty, *value));
                     Value::OptionValue(value.map(|value| Box::new(Value::Integer(*ty, value))))
                 }
             }
@@ -1550,6 +1586,9 @@ fn evaluate(
         Expression::SimdStore { .. } => return Err(OracleError::Unsupported { node: "simd_store" }),
         Expression::VectorFromArray { .. } => return Err(OracleError::Unsupported { node: "vector_from_array" }),
         Expression::VectorToArray { .. } => return Err(OracleError::Unsupported { node: "vector_to_array" }),
+        Expression::CpuSupports { feature } if feature == "f16c" => {
+            Value::Bool(env.linux_x86_64_f16c.ok_or(OracleError::Unsupported { node: "cpu_supports" })?)
+        }
         Expression::CpuSupports { .. } => return Err(OracleError::Unsupported { node: "cpu_supports" }),
         Expression::AsmXmmU64 { .. } => return Err(OracleError::Unsupported { node: "asm_xmm_u64" }),
         Expression::AsmXmmV128 { .. } => return Err(OracleError::Unsupported { node: "asm_xmm_v128" }),
@@ -1878,11 +1917,11 @@ fn f80_from_integer(ty: ScalarType, value: i128) -> FloatVal {
     )
 }
 
-/// The integral value of an F80 operand: finite, exact and representable,
+/// The integral value of a floating operand: finite, exact and representable,
 /// or `None` for specials, fractions and out-of-range magnitudes. Both
 /// zeros are the integral zero.
-fn f80_integral(operand: &FloatVal) -> Option<i128> {
-    let (class, negative) = decode_class(FloatType::F80, &operand.bits);
+fn exact_integral(operand: &FloatVal) -> Option<i128> {
+    let (class, negative) = decode_class(operand.ty, &operand.bits);
     if class == Class::Zero {
         return Some(0);
     }
@@ -4313,7 +4352,7 @@ mod published_rows_tests {
     ("00bc4640f1dd9fccd2440d7d7896606d5b505c82aed5d0cd376eea6493dbc5e8", "EQUIVALENT", ""),
     ("070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2", "EQUIVALENT", ""),
     ("0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418", "EQUIVALENT", ""),
-    ("077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a", "EQUIVALENT", ""),
     ("08d2131c70f04f48ae20b6e63e3b889e979312b764668db6dd4b04d5d64b6036", "EQUIVALENT", ""),
     ("09142780503d94654cc4e200819157a570a23e9fc3a42b84e816c71699bfd5ec", "EQUIVALENT", ""),
     ("101523a1897bf87ecfbafdc2fa70a6b4f74d9a8e1142f7ae405dfe7694b85056", "EQUIVALENT", ""),
@@ -4328,7 +4367,7 @@ mod published_rows_tests {
     ("2b6784bf194eb33efd7f1801b6f1bf6b3e2354362345fbcd9ad086f1995340e7", "EQUIVALENT", ""),
     ("33aec9e9c8845ed5f23713f094a232f252bfe37974e21671bd589021a1779bf4", "EQUIVALENT", ""),
     ("3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356", "EQUIVALENT", ""),
-    ("35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c", "EQUIVALENT", ""),
     ("39a7c6d62db2386a1f21887b507656f270135f330675c3963ea34eb795acd6e7", "EQUIVALENT", ""),
     ("3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead", "EQUIVALENT", ""),
     ("402379ae65f2410e483ca0bcd42214783b0b43573fe9a7920b57b6a3901c59a2", "EQUIVALENT", ""),
@@ -4359,7 +4398,7 @@ mod published_rows_tests {
     ("689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0", "EQUIVALENT", ""),
     ("6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e", "EQUIVALENT", ""),
     ("6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606", "EQUIVALENT", ""),
-    ("723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a", "EQUIVALENT", ""),
     ("73e4e2a03f9f13aa1d37d480db4b6f2c27fdeeb939da7213eda6032977c34be1", "EQUIVALENT", ""),
     ("74a32d523a265ccde785bb8482af97a859804c2b9e2b5c73127ebe6ebd8e39dd", "EQUIVALENT", ""),
     ("74c06c8302e64fb1da909ca652ac11746cbfe80fc6ab0f7bb5f2345a1d151470", "EQUIVALENT", ""),
@@ -4377,7 +4416,7 @@ mod published_rows_tests {
     ("93f07ee013bb9a986ecb0d22c83588fc4c8264a3c20651b1897717c5d3a370c0", "EQUIVALENT", ""),
     ("97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f", "EQUIVALENT", ""),
     ("99667d8dc3f47f333791a6b8de8e7920dcab0561e3258ced77aed74f0a030678", "EQUIVALENT", ""),
-    ("9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a", "EQUIVALENT", ""),
     ("9b8cf65f99e93d1d011085dad1bd9d1e6a8c6a510d262b2a10634e5d36188926", "EQUIVALENT", ""),
     ("9c9715458c8d1f15126f981e65c4e5391388bd8f6caf3f9110a58aefaec6057a", "EQUIVALENT", ""),
     ("a4f3579d09b2ce3014c1eede75225a2e76b6356095abf08da33562b02d19e4d2", "EQUIVALENT", ""),
@@ -4398,7 +4437,7 @@ mod published_rows_tests {
     ("caaf1217b1fbb63214a03c64bfc0b2b7193b8bbe8ab8e860ea3f3b86be739fcc", "EQUIVALENT", ""),
     ("cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4", "EQUIVALENT", ""),
     ("cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c", "EQUIVALENT", ""),
-    ("cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997", "UNSUPPORTED_BY_OLD_FRONTEND", "the proof fragment does not lower the stored body"),
+    ("cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997", "EQUIVALENT", ""),
     ("d416ae873ff61a4ceb9ced6e3484974ac482343ebd9e8d50411c3132c6cc75b6", "EQUIVALENT", ""),
     ("d42a47defe9464c2a2f413f2bd24f6299bfc39b40d2b0a633fbb757ebd5cf4b2", "EQUIVALENT", ""),
     ("d49498276c8f0cac582cb1970ad8f2c9cf78e2188dee23bb0d267f4f52152214", "EQUIVALENT", ""),

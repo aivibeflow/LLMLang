@@ -281,6 +281,13 @@ pub(super) fn resolve<'a>(
                 "status": "ASSUMED",
             }));
         }
+        let first_boundary = result.rows.len();
+        let f16c_source = !result.floating_models.contains_key(implementation)
+            && (arch, os) == native::LINUX_X86_64
+            && llmlang_spg::target_scope(function).map_err(super::validation)? == native::LINUX_X86_64
+            && llmlang_spg::supports_simd(&package.manifest.language_version)
+            && primitives.len() == 2 && primitives.contains("cpu_supports") && primitives.contains("register_asm")
+            && function["canonical_body"].as_str().is_some_and(super::float_verification::has_f16c_operations);
         let single_primitive = primitives.len() == 1;
         for primitive in primitives {
             let model = registry.contracts.get(implementation).filter(|entry| {
@@ -416,6 +423,17 @@ pub(super) fn resolve<'a>(
                 result.missing.push(row.clone());
             }
             result.rows.push(row);
+        }
+        // A source model supplies no provider outcome. Expand the entire
+        // body, recording both exact runtime assumptions instead.
+        if f16c_source {
+            let boundaries = &result.rows[first_boundary..];
+            if boundaries.len() == 2 && boundaries.iter().all(|row| row["status"] == "ASSUMED") {
+                result.floating_models.insert(implementation, json!({
+                    "source_assumptions": boundaries.iter().map(|row| &row["primitive_contract_hash"]).collect::<Vec<_>>(),
+                    "platform_premise": super::proof_platform::Fact::LinuxX86_64GuardedFloating,
+                }));
+            }
         }
     }
     Ok(result)

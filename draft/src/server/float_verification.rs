@@ -183,6 +183,24 @@ fn proof_signature(package: &Package, row: &Value) -> Option<(Value, bool)> {
     Some((signature, has_float))
 }
 
+/// Select the source-expansion route only for a literal feature query
+/// and a typed F16C operation. Body expansion still validates every node.
+pub(super) fn has_f16c_operations(source: &str) -> bool {
+    fn contains(node: &Value, matches: fn(&[Value]) -> bool) -> bool {
+        node.as_array().is_some_and(|items| {
+            matches(items) || items.iter().any(|item| contains(item, matches))
+        })
+    }
+    let Some(ir) = syn::parse_str::<syn::Block>(source).ok()
+        .and_then(|syntax| block(&syntax, Tail::Function, Reader::ProofFragment))
+    else { return false };
+    use llmlang_spg::canonical_ast::GuardedFloat::*;
+    contains(&ir, |items| matches!(items, [tag, name] if tag == "cpu_supports" && name == "f16c"))
+        && contains(&ir, |items| matches!(items, [tag, op, _] if tag == "guarded_float"
+            && matches!(serde_json::from_value(op.clone()),
+                Ok(F16cWiden | F16cNarrowNearestEven | F16cSqrtThroughF32NearestEven))))
+}
+
 pub(super) fn job(
     package: &Package,
     implementation: &str,
@@ -236,7 +254,7 @@ pub(super) fn job(
                 .entry(provided)
                 .or_insert_with(|| rules(&function["provided_contract_hash"]));
             let body = match (primitive_models.get(hash), syntax.stmts.as_slice()) {
-                (Some(model), [Stmt::Expr(expr, None)]) => {
+                (Some(model), [Stmt::Expr(expr, None)]) if model.get("outcome").is_some() => {
                     let start = expr.span().start();
                     json!([[], ["primitive", model, {
                         "line": start.line, "column": start.column + 1
@@ -244,15 +262,19 @@ pub(super) fn job(
                 }
                 _ => block(&syntax, Tail::Function, Reader::ProofFragment).unwrap_or(Value::Null),
             };
-            functions.insert(
-                hash,
-                json!({
-                    "signature": typed,
-                    "body": body,
-                    "named_calls": native::proof_call_names(owner, package, function, catalogs)?,
-                    "provided_contract": provided,
-                }),
-            );
+            let mut entry = json!({
+                "signature": typed,
+                "body": body,
+                "named_calls": native::proof_call_names(owner, package, function, catalogs)?,
+                "provided_contract": provided,
+            });
+            if let Some(assumptions) = primitive_models.get(hash).and_then(|model| model.get("source_assumptions")) {
+                entry["source_assumptions"] = assumptions.clone();
+                entry["arch"] = function["arch"].clone();
+                entry["os"] = function["os"].clone();
+                entry["simd"] = json!(llmlang_spg::supports_simd(&package.manifest.language_version));
+            }
+            functions.insert(hash, entry);
             for call in package.tables["verification_obligations"]
                 .values()
                 .filter(|call| {
@@ -880,6 +902,11 @@ fn expression(expr: &Expr, reader: Reader, position: Position) -> Option<Value> 
                 return None;
             }
             let target = target.path.get_ident()?.to_string();
+            if matches!(target.as_str(), "i32" | "i64") {
+                use llmlang_spg::canonical_ast::GuardedFloat::*;
+                let op = if target == "i32" { ExactF32ToI32 } else { ExactF64ToI64 };
+                return Some(json!(["guarded_float", op, expression(&cast.expr, reader, Position::Value)?]));
+            }
             let operation = match target.as_str() {
                 "F32" | "F64" => "float_cast",
                 "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "U128" => "word_cast",
@@ -899,6 +926,21 @@ fn expression(expr: &Expr, reader: Reader, position: Position) -> Option<Value> 
                 return Some(json!(["bitcast", pair.source, pair.target, expression(&call.args[0], reader, Position::Value)?]));
             }
             let name = path_name(&path.path)?;
+            if matches!(name.as_str(), "cpu_supports" | "asm_xmm_f16c") {
+                let Expr::Lit(literal) = call.args.first()? else { return None };
+                let syn::Lit::Str(text) = &literal.lit else { return None };
+                if !literal.attrs.is_empty() || !text.suffix().is_empty() {
+                    return None;
+                }
+                return match (name.as_str(), call.args.len()) {
+                    ("cpu_supports", 1) if text.value() == "f16c" => Some(json!(["cpu_supports", "f16c"])),
+                    ("asm_xmm_f16c", 2) => {
+                        let op = llmlang_spg::canonical_ast::GuardedFloat::template(&text.value())?;
+                        Some(json!(["guarded_float", op, expression(&call.args[1], reader, Position::Value)?]))
+                    }
+                    _ => None,
+                };
+            }
             if super::native::f80_words_operation(&name).is_some() {
                 let args = call.args.iter().map(|argument| expression(argument, reader, Position::Value)).collect::<Option<Vec<_>>>()?;
                 return Some(json!(["f80_words", name, args]));

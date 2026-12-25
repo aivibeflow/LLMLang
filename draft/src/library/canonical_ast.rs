@@ -1717,6 +1717,9 @@ pub struct ClosureParameter {
     pub ty: BodyType,
 }
 
+mod guarded_float;
+pub use guarded_float::GuardedFloat;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Expression {
@@ -1799,6 +1802,7 @@ pub enum Expression {
     /// NaN. Same-format casts fail closed.
     #[serde(rename = "float_cast")]
     FloatCast { source: FloatType, target: FloatType, operand: Box<Expression> },
+    GuardedFloat { operation: GuardedFloat, operand: Box<Expression> },
     /// Bit reinterpretation of a float value as its unsigned bit word
     /// (`to_bits`). The pattern is preserved exactly, including NaN payloads
     /// and signed zeros; F80 has no single word and fails closed.
@@ -2470,7 +2474,7 @@ fn expr_contains_from_fn(expr: &Expression) -> bool {
         | Expression::F80SignExponent { operand } | Expression::F80Significand { operand }
         | Expression::F80FromInteger { operand, .. } | Expression::F80ToInteger { operand, .. }
         | Expression::SomeInteger { operand, .. } | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
-        | Expression::WordShift { operand, .. } | Expression::FloatCast { operand, .. }
+        | Expression::WordShift { operand, .. } | Expression::GuardedFloat { operand, .. } | Expression::FloatCast { operand, .. }
         | Expression::WordCast { operand, .. } | Expression::SliceLen { operand }
         | Expression::Values { capacity: operand } | Expression::TryValues { capacity: operand }
         | Expression::Pop { owner: operand } | Expression::Len { owner: operand }
@@ -2585,6 +2589,7 @@ pub enum AuthoredExpression {
     FloatNegate { operand: Box<AuthoredExpression> },
     FloatCompare { operator: Comparison, left: Box<AuthoredExpression>, right: Box<AuthoredExpression> },
     FloatCast { source: FloatType, target: FloatType, operand: Box<AuthoredExpression> },
+    GuardedFloat { operation: GuardedFloat, operand: Box<AuthoredExpression> },
     FloatToBits { ty: FloatType, operand: Box<AuthoredExpression> },
     FloatFromBits { ty: FloatType, operand: Box<AuthoredExpression> },
     F80FromWords { sign_exponent: Box<AuthoredExpression>, significand: Box<AuthoredExpression> },
@@ -3007,6 +3012,10 @@ fn normalize_expr(
             operator: *operator,
             left: Box::new(normalize_expr(left, scopes, next, hoisted)?),
             right: Box::new(normalize_expr(right, scopes, next, hoisted)?),
+        },
+        AuthoredExpression::GuardedFloat { operation, operand } => Expression::GuardedFloat {
+            operation: *operation,
+            operand: Box::new(normalize_expr(operand, scopes, next, hoisted)?),
         },
         AuthoredExpression::FloatCast { source, target, operand } => Expression::FloatCast {
             source: *source,
@@ -4101,7 +4110,7 @@ fn authored_operands(expr: &AuthoredExpression) -> Vec<&AuthoredExpression> {
         | AuthoredExpression::F80SignExponent { operand }
         | AuthoredExpression::F80Significand { operand }
         | AuthoredExpression::WordCast { operand, .. }
-        | AuthoredExpression::FloatCast { operand, .. }
+        | AuthoredExpression::GuardedFloat { operand, .. } | AuthoredExpression::FloatCast { operand, .. }
         | AuthoredExpression::F80FromInteger { operand, .. }
         | AuthoredExpression::F80ToInteger { operand, .. }
         | AuthoredExpression::SomeInteger { operand, .. }
@@ -4670,6 +4679,13 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
                 return Err(invalid("logical not requires a boolean operand"));
             }
             scalar(ScalarType::Bool)
+        }
+        Expression::GuardedFloat { operation, operand } => {
+            let (input, output) = operation.signature();
+            if expr_type(operand, active, next)?.float() != Some(input) {
+                return Err(invalid("guarded float operand mismatch"));
+            }
+            Ok(output)
         }
         Expression::FloatCast { source, target, operand } => {
             if expr_type(operand, active, next)?.float() != Some(*source) {
@@ -5564,7 +5580,7 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         | Expression::BitwiseOr { left, right }
         | Expression::BitwiseXor { left, right } =>
             expr_contains_record_form(left) || expr_contains_record_form(right),
-        Expression::FloatCast { operand, .. }
+        Expression::GuardedFloat { operand, .. } | Expression::FloatCast { operand, .. }
         | Expression::WordCast { operand, .. }
         | Expression::SliceLen { operand } => expr_contains_record_form(operand),
         Expression::Index { base, index } => {
@@ -5664,7 +5680,7 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         | Expression::BitwiseOr { left, right }
         | Expression::BitwiseXor { left, right } =>
             expr_contains_sum_form(left) || expr_contains_sum_form(right),
-        Expression::FloatCast { operand, .. }
+        Expression::GuardedFloat { operand, .. } | Expression::FloatCast { operand, .. }
         | Expression::WordCast { operand, .. }
         | Expression::SliceLen { operand } => expr_contains_sum_form(operand),
         Expression::Index { base, index } => {
@@ -5870,7 +5886,7 @@ impl BoundaryFacts {
             | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
             | Expression::WordShift { operand, .. }
             | Expression::DynamicWordShift { operand, .. }
-            | Expression::FloatCast { operand, .. }
+            | Expression::GuardedFloat { operand, .. } | Expression::FloatCast { operand, .. }
             | Expression::WordCast { operand, .. }
             | Expression::SliceLen { operand } => self.expr(operand),
             Expression::Index { base, index } => {
@@ -6133,7 +6149,7 @@ fn check_expression_type_variables(expr: &Expression) -> Result<()> {
         | Expression::F80SignExponent { operand } | Expression::F80Significand { operand }
         | Expression::F80FromInteger { operand, .. } | Expression::F80ToInteger { operand, .. }
         | Expression::SomeInteger { operand, .. } | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
-        | Expression::WordShift { operand, .. } | Expression::FloatCast { operand, .. }
+        | Expression::WordShift { operand, .. } | Expression::GuardedFloat { operand, .. } | Expression::FloatCast { operand, .. }
         | Expression::WordCast { operand, .. } | Expression::SliceLen { operand } => {
             check_expression_type_variables(operand)
         }
@@ -6318,7 +6334,7 @@ fn check_try_context(
             recurse(left, next)?;
             recurse(right, next)
         }
-        Expression::FloatCast { operand, .. }
+        Expression::GuardedFloat { operand, .. } | Expression::FloatCast { operand, .. }
         | Expression::WordCast { operand, .. } => recurse(operand, next),
         Expression::F80FromWords { sign_exponent, significand } => {
             recurse(sign_exponent, next)?;
@@ -6577,7 +6593,7 @@ impl ClosureBindingScan {
             | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
             | Expression::WordShift { operand, .. }
             | Expression::DynamicWordShift { operand, .. }
-            | Expression::FloatCast { operand, .. }
+            | Expression::GuardedFloat { operand, .. } | Expression::FloatCast { operand, .. }
             | Expression::WordCast { operand, .. }
             | Expression::SliceLen { operand } => self.expr(operand),
             Expression::Index { base, index } => {
@@ -6771,7 +6787,7 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
         | Expression::BitwiseNot { operand } | Expression::LogicalNot { operand }
         | Expression::WordShift { operand, .. }
         | Expression::DynamicWordShift { operand, .. }
-        | Expression::FloatCast { operand, .. }
+        | Expression::GuardedFloat { operand, .. } | Expression::FloatCast { operand, .. }
         | Expression::WordCast { operand, .. }
         | Expression::SliceLen { operand } => closure_position(operand, false),
         Expression::Index { base, index } => {
@@ -9092,7 +9108,7 @@ pub fn project_record_ir(
 /// like conversion coordinates. Other named calls, signed word subtraction, word
 /// multiplication and division, and unsuffixed integers without an
 /// explicit unsigned operand in a comparison or checked sum/difference
-/// fail closed.
+/// fail closed, except for signed I32/I64 masks and equality tests.
 pub fn project_float_ir(
     parameters: &[(String, BodyType)],
     result: BodyType,
@@ -9326,11 +9342,11 @@ fn f80_widening_spelling(name: &str) -> Option<ScalarType> {
     integer_kind(&kind.to_ascii_uppercase())
 }
 
-/// The historical proof frontend's operands/typed path accepts a bare
-/// integer beside a resolved unsigned word. Restrict this projection to
-/// exact integer tokens and one U8/U16/U32/U64 peer. The expected result
-/// never supplies a type. Preserve the author's left/right order.
+/// Infer integer literals only from the other operand. Signed masks and
+/// equality tests use the exact width of the conversion or word, never
+/// a default integer type or the enclosing result.
 fn float_numeric_operands(
+    operator: &str,
     left: &Value,
     right: &Value,
     types: &BTreeMap<String, BodyType>,
@@ -9345,6 +9361,16 @@ fn float_numeric_operands(
     }
     let project = |value| float_expr(value, types, result, None, calls);
     let literal = |digits: &str, peer: &FloatDraft| {
+        if matches!(operator, "&" | "|" | "^" | "==" | "!=") {
+            let signed = match peer {
+                FloatDraft::Typed(_, BodyType::Scalar(ScalarType::I32)) => Some("I32"),
+                FloatDraft::Typed(_, BodyType::Scalar(ScalarType::I64)) => Some("I64"),
+                _ => None,
+            };
+            if let Some(kind) = signed {
+                return float_expr(&serde_json::json!(["integer", kind, digits]), types, result, None, calls);
+            }
+        }
         let FloatDraft::Typed(_, BodyType::Scalar(ty @ (
             ScalarType::U8 | ScalarType::U16 | ScalarType::U32 | ScalarType::U64
         ))) = peer else {
@@ -9452,6 +9478,22 @@ fn float_expr(
                     BodyType::Scalar(ty),
                 ))
             }
+        }
+        Some([tag, feature]) if tag == "cpu_supports" && feature == "f16c" => {
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::CpuSupports { feature: "f16c".into() },
+                BodyType::Scalar(ScalarType::Bool),
+            ))
+        }
+        Some([tag, op, operand]) if tag == "guarded_float" => {
+            let operation: GuardedFloat = serde_json::from_value(op.clone())
+                .map_err(|_| invalid("unknown guarded float operation"))?;
+            let (input, output) = operation.signature();
+            let operand = float_typed_operand(operand, types, result, BodyType::Float(input), "guarded float", calls)?;
+            Ok(FloatDraft::Typed(
+                AuthoredExpression::GuardedFloat { operation, operand: Box::new(operand) },
+                output,
+            ))
         }
         Some([tag, target, operand]) if tag == "float_cast" => {
             let target = FloatType::parse(target.as_str().ok_or_else(|| invalid("invalid float cast target"))?)
@@ -9698,10 +9740,7 @@ fn float_expr(
                     Ok(FloatDraft::Typed(expr, BodyType::boolean()))
                 }
                 "&" | "|" | "^" => {
-                    // Bitwise word operations: both operands must already be
-                    // typed words; the word-only U128 participates here.
-                    let left = float_expr(left, types, result, None, calls)?;
-                    let right = float_expr(right, types, result, None, calls)?;
+                    let (left, right) = float_numeric_operands(operator, left, right, types, result, calls)?;
                     let (FloatDraft::Typed(left_expr, left_type),
                          FloatDraft::Typed(right_expr, right_type)) = (left, right) else {
                         return Err(invalid("bitwise operations require typed word operands"));
@@ -9727,7 +9766,7 @@ fn float_expr(
                     Ok(FloatDraft::Typed(expr, left_type))
                 }
                 "+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=" => {
-                    let (left, right) = float_numeric_operands(left, right, types, result, calls)?;
+                    let (left, right) = float_numeric_operands(operator, left, right, types, result, calls)?;
                     // Keep word operations distinct from IEEE operations.
                     // The proof fragment checks unsigned subtraction for
                     // underflow. Its word comparisons use the operands'
