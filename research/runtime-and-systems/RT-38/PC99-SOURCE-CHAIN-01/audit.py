@@ -137,8 +137,16 @@ def main():
     for path in sys.argv[2:]:
         fresh = json.loads(Path(path).read_text())
         check(fresh, *args)
-        for key in ["functions", "identities", "snapshot", "attempts", "checks", "axioms"]:
+        for key in ["functions", "identities", "attempts", "checks", "axioms"]:
             assert data[key] == fresh[key], key
+        volatile = {"package.json", "verification_runs.index.json", "verification_runs.json"}
+        assert data["tables"].keys() == fresh["tables"].keys()
+        for key in data["tables"].keys() - volatile:
+            assert data["tables"][key] == fresh["tables"][key], key
+        for name in data["controls"]:
+            old, new = data["controls"][name], fresh["controls"][name]
+            assert old["identities"] == new["identities"]
+            assert old["canonicalBody"] == new["canonicalBody"]
     for label in ["omission", "duplicate", "stale", "wrong input", "result", "verdict", "body"]:
         bad = deepcopy(data)
         rows = bad["attempts"]

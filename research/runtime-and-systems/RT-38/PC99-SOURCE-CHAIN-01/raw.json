@@ -4161,10 +4161,10 @@
           },
           "revision": 1,
           "run_ids": [
-            "6a0dbef34e7d8fe1e48e9607d230bb81e1d0c30912bb1e77754d530cc21c96c3",
-            "df55419feac58e9acbef25c43d6faabf4babd65bf6eb85cabece9f66d2bbd196"
+            "135b39350e5006114d54ffe279fe35e433bd9ae47ed7c63ea76d97eea026efbe",
+            "c01f6c2c57d0d8283a9a0fa453beb71030ef9b6ff2d20d18a0242963b8cb7ee9"
           ],
-          "workspace_id": "workspace-54ba13c5a2080f56b68aecfcdabfc12d-2"
+          "workspace_id": "workspace-fc250ba8929594b6e4c542a018593843-2"
         }
       },
       "identities": {
@@ -4923,10 +4923,10 @@
           },
           "revision": 1,
           "run_ids": [
-            "6294897fedad43edeeee3b6df1cfcf1eebbccc8621e0b60912d9643691e086f2",
-            "f7b4d570c465c203570e971a2b3eb5f85e8eee8a4be74e2a9129b18d467148f8"
+            "32a42aa77928d257a76bbbff7159c83041fd908bc506d13fa890495173e6d217",
+            "d1ef11bc1fbd668f9b8ac0c47aa74e598a1e7403af736e7402cb06a249378cda"
           ],
-          "workspace_id": "workspace-54ba13c5a2080f56b68aecfcdabfc12d-3"
+          "workspace_id": "workspace-fc250ba8929594b6e4c542a018593843-3"
         }
       },
       "identities": {
@@ -7443,10 +7443,10 @@
           },
           "revision": 1,
           "run_ids": [
-            "7a8f472d71bb61c74e6027cf99d6f1be1c2d3601275d3a3f0239a0fd06b7b466",
-            "d47576d44da6e14d5bf39148325999570c699f94ace04ec91ef47bf34bb05112"
+            "08130f0fc9f57031938bd507f0cd53843731ad8920c049038b6b4b535225d894",
+            "0c66a3c0cb13d7d40134178083fe097f51c23a1cc4fd7eccf2507a34663e799b"
           ],
-          "workspace_id": "workspace-54ba13c5a2080f56b68aecfcdabfc12d-4"
+          "workspace_id": "workspace-fc250ba8929594b6e4c542a018593843-4"
         }
       },
       "identities": {
@@ -7529,11 +7529,45 @@
   "inputs": {
     "Chain.lean": "b1b48d3b591bc20db735be055da8b9189fa5f57fa9440dd92539bfd8d28c3a73",
     "PROTOCOL.md": "275e81f8f560f9b69136aba1c8e2d825ed645f9a28140fd762c7205ec6014479",
-    "run.py": "1265ae43b062cd2455f267bcfb3910f9f0df988ded6170d78a5d676daba2e2ea",
+    "run.py": "b9ecc7fc676e656c9deb42cf9e6dacdeb8b9d412f5fb72b4c84ecbfda5f75881",
     "upstream.sha256": "5a8ae85865807d5d267391d2ac5ad808e7cd7f33deba6231c88b6de2d32d5e9d"
   },
   "server": "888dedce4d6b032aa96edf2d65a788239694c6eb98ba9e3abea91c4d5c6dd26c",
-  "snapshot": "1a59df04f2fc848a7a0f618427232b1ff1e4d6855146eee1426ee0ccf2c7912b",
+  "snapshot": "bd5715dfbe925f20355bab720906f5bec2ec6c5f8995d4c546baf1adfb9b6f53",
+  "tables": {
+    "bindings.index.json": "04a875643b8360113a6388da7ba74ac29836bbf6ac6e268f9b8c18d7aafaf8bb",
+    "bindings.json": "4d1894750e82b71ed9fc856c5996f25e3bcd3540de690199fbcfed9340cb8553",
+    "constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "contract_rules.index.json": "55f7e1a9aacadd6f276d131c9c2d042e0d836a46ca1d6ca3cf5407240b8369dd",
+    "contract_rules.json": "21bd3d403e514b7e59ff23fc7ce33e7e73aee24b6a07b9c4c13015a04b5f13c6",
+    "contracts.index.json": "110589260440acd5cfa8eb8eedd1a782da64081a5f232c00da789642d3790353",
+    "contracts.json": "9228557661a1f5b9ea0f175908894c1cdf788a293e8c503da8922e818a4ec2dd",
+    "exports.index.json": "bcd6b6985124461cc21fe48c45ad6c818e90f51e0b6e5039e2896d0c7c7a3eec",
+    "exports.json": "c7a2a1ddaabf6f9ca44efced6c7e8bef2c618e13b780e98a1ef80f816834816b",
+    "function_signatures.index.json": "906ee8e8737c60661568ffb1ebea10ced556192b8026dd92b2a00c2e98c33643",
+    "function_signatures.json": "d22512abb8f1e257398448f4da3094c69ac5ed1271b33274407478a7f5452f99",
+    "functions.index.json": "c0aa9c00d604cfbd3455c922fed9163eacf1a69a9edced56bdc4e2abc1277efb",
+    "functions.json": "155b2fe47b44c84f64811c8d8fd95faf05bba290c97fe47f2e5dfa546ac1962b",
+    "interfaces.index.json": "234755a924808ebf57e92fe4ec92d003a3ae351579ad85aac031e98d09495e22",
+    "interfaces.json": "71c38ad3f82c9af3226fae76d56115aaee8235ae6aecc29634c35c047b6a0b67",
+    "manifest.json": "df12f2913278f955b6ccd9b615cb2d40deb1e70499c1ea58b56dbcf87ed5213a",
+    "package.json": "54b26cc07d5d3c131d0c35d604738f7a72cbeb236ad109bbd9f99108b1030ac7",
+    "structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "verification_obligations.index.json": "955589ec6df74aa7ce1163af9fe471b5c36bfc98025e1de9ed728fd977648758",
+    "verification_obligations.json": "4df0add74975e51b9d5549e5eb354d37bcc1e290bcbd9fadc2e2a06a370f6416",
+    "verification_runs.index.json": "9317640600608f7baf2463e05e5a3e02f4213a47e6b1d863ecf7567238c1df09",
+    "verification_runs.json": "f6820afaf28392b704173fdbcec90cb27b8d197ea97a6e0ab43f5af062da5337",
+    "versions.index.json": "8a60c191c6b3e38f755a696890ce9ce06bf1d6457175037d36c8b9420b4c964e",
+    "versions.json": "56da0996556897e134c3e9aa36620920c4a4f3e7e51607e33a12609138e05d79"
+  },
   "versions": [
     "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
     "rustc 1.85.1 (4eb161250 2025-03-15)",
