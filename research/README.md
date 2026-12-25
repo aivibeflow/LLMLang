@@ -60,6 +60,8 @@ The [X64 proof-admission census](runtime-and-systems/RT-38/X64-PROOF-ADMISSION-C
 
 The [T09 sealed journal preflight](language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md) checks ten prepared held development cases and records the available preflight and custody evidence.
 
+The [vector compatibility study](research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md) maps dependencies for four bundles and distinguishes bounded interactions from unresolved pairs.
+
 The [normalized specification space](research-management/planning-and-synthesis/NORMALIZED-SPECIFICATION-SPACE.md) enumerates 59 language decisions across 112 axes and records why combinations are excluded or withheld. Surviving the finite screen leaves production compatibility unresolved.
 
 The [Candidate aspect map](research-management/planning-and-synthesis/CANDIDATE-ASPECT-MAP.md) traces all four bundles across five aspects and separates the three actor scopes.
