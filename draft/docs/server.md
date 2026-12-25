@@ -780,8 +780,13 @@ The conformance path accepts closed Boolean, fixed-width integer and
 nested structure initializers. A required cleanup or contract obligation
 outside this subset blocks publication.
 
-The static declaration identity formula remains a conformance candidate
-pending owner approval under AG-1.
+The owner-approved AG-1 rule identifies a variable by package and local
+name. The returned object key is the canonical JSON string
+`[package,name,ContentHash]`. Supply this key as `previous` and its digest
+as `expected_hash` when replacing the declaration. Each publication
+selects exact name and ContentHash pairs. The conformance server keeps
+one live version per package. Preserve previous publications separately
+for exact replay. Runtime writes never update a declaration.
 
 A unified publication occupies one live directory at
 `packages/<name>/@unified`. Its authoritative files are `package.pb`,

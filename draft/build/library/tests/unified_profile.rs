@@ -1279,7 +1279,7 @@ fn unified_version_identity_substitution_fails_closed() {
 
 #[test]
 fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
-    use llmlang_spg::semantic_identity::static_variable_hash;
+    use llmlang_spg::semantic_identity::static_revision_key;
     use llmlang_spg::{content_hash, load_record};
 
     let root = tempfile::tempdir().unwrap();
@@ -1291,10 +1291,7 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
     // The owning package name is an explicit admission input (U-SV-5); the
     // test supplies one so the rows carry real U-SV-2 identities.
     let static_hash = |name: &str, initializer: &str| {
-        static_variable_hash(
-            "example.pkg",
-            CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            &language_component_registry_digest(),
+        static_revision_key("example.pkg",
             name,
             &"cd".repeat(32),
             initializer,
@@ -1310,7 +1307,7 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
         statics.insert(
             hash.clone(),
             serde_json::json!({
-                "static_variable_hash": hash, "name": name,
+                "name": name,
                 "struct_impl_hash": "cd".repeat(32),
                 "canonical_initializer": initializer,
             }),
@@ -1328,9 +1325,13 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
     assert_eq!(loaded, package);
 
     // Every row resolves through the single-record read path with its
-    // static_variable_hash storage key.
+    // physical revision key.
     for (key, row) in &package.tables["static_variables"] {
         let hash = content_hash(key, row).unwrap();
+        let (owner, pair) = llmlang_spg::semantic_identity::static_revision(key).unwrap();
+        assert_eq!(hash, pair.content_hash);
+        let logical = serde_json::to_string(&(owner, pair.name)).unwrap();
+        assert_eq!(hash, content_hash(&logical, row).unwrap());
         assert_eq!(
             load_record(&path, versions, "static_variables", &hash, None)
                 .unwrap()
@@ -1342,7 +1343,7 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
     // The text dump carries the lower camelCase members of specification
     // section 5.9.
     let text = fs::read_to_string(path.join("static_variables.json")).unwrap();
-    for member in ["staticVariableHash", "name", "structImplHash", "canonicalInitializer"] {
+    for member in ["package", "name", "structImplHash", "canonicalInitializer"] {
         assert!(text.contains(&format!(r#""{member}""#)), "{member}: {text}");
     }
     assert!(!text.contains("versionHash"), "no version stamp leaks: {text}");
@@ -1432,7 +1433,7 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
         (
             hash.clone(),
             serde_json::json!({
-                "static_variable_hash": hash, "name": name,
+                "name": name,
                 "struct_impl_hash": "cd".repeat(32),
                 "canonical_initializer": initializer,
             }),
@@ -1546,10 +1547,7 @@ fn complete_unified_package() -> llmlang_spg::Package {
 
     // Static variables with candidate U-SV-2 identities over the structure row.
     let static_hash = |name: &str, initializer: &str| {
-        llmlang_spg::semantic_identity::static_variable_hash(
-            "example.pkg",
-            CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            &language_component_registry_digest(),
+        llmlang_spg::semantic_identity::static_revision_key("example.pkg",
             name,
             &structure,
             initializer,
@@ -1563,11 +1561,11 @@ fn complete_unified_package() -> llmlang_spg::Package {
         ("backup", "Address { family: 10, port: 1 }"),
     ] {
         let hash = static_hash(name, initializer);
-        static_hashes.push(hash.clone());
+        static_hashes.push(llmlang_spg::semantic_identity::static_revision(&hash).unwrap().1);
         statics.insert(
             hash.clone(),
             serde_json::json!({
-                "static_variable_hash": hash, "name": name,
+                "name": name,
                 "struct_impl_hash": structure,
                 "canonical_initializer": initializer,
             }),
@@ -2362,7 +2360,7 @@ fn identity_vector_manifest(
         exports: vec![],
         constants: vec!["11".repeat(32)],
         structures: vec!["ee".repeat(32)],
-        static_variables: vec![static_hash.to_owned()],
+        static_variables: vec![llmlang_spg::semantic_identity::static_revision(static_hash).unwrap().1],
         contract_requests: vec![ContractRequest {
             contract_hash: "aa".repeat(32),
             user_request_texts: BTreeSet::from(["clean arithmetic".to_owned()]),
@@ -2426,38 +2424,35 @@ fn vector_package() -> Package {
 ///     "imports": [{"library": "dep.pkg", "type": "native_package"}],
 ///     "exports": [], "constants": ["11" * 32], "structures": ["ee" * 32],
 ///     "static_variables":
-///         ["7da1013f348d5fd85f297d4dfac9207c18135b8ef18667bf0c6b0a1cb3707b10"],
+///         [{"content_hash":"6a80a9f27c602b8d2ba3a91f56c13d44bf7d04a7464054925f22e682d5e68145","name":"counter"}],
 ///     "contract_requests": [{"contract_hash": "aa" * 32,
 ///                            "user_request_texts": ["clean arithmetic"]}],
 ///     "roots": [{"impl_hash": "ab" * 32, "kind": "entry_point"}]}
 /// exported = dict(manifest, exports=[{"interface_hash": "cd" * 32,
 ///     "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_f"}}])
 /// assert vh(exported)
-///     == "9274f7e0830f749abe11dfcfe94d569180985677fd24e2762106a502f3d7b470"
+///     == "0172ebc53aae460969d79813ff63454b7e6248b098d977c454c75865bed264a8"
 /// assert vh(manifest)
-///     == "51933bdc301eefd6e69414b3c79b4b98f6bac4281b01d6895b9d7fa907dcdf2f"
+///     == "f14aee9e2ae2223796fd4de8a5edf927ad1c586685e8ca25dd030af9431e2ff0"
 /// assert vh(dict(exported, exports=[{"interface_hash": "cd" * 32,
 ///     "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_g"}}]))
-///     == "99e1d3a2e9f0079398b1779414489f544f653dda1b5a596e621011abdbd05e7c"
+///     == "ad26c7cccdd0757983af374060e1c0e32f42da0834e93ae83fb34d7162c6ed55"
 /// permuted = dict(exported, implementations=["12" * 32, "ab" * 32],
 ///     constants=["22" * 32, "11" * 32])
 /// assert vh(permuted)
-///     == "c387ae8e48fdb0f1c6ac190cfbf756f1fe7410389da0f0282d7bc9489984cf80"
+///     == "b3f526b08229657aca2c9b7445b618f553276477a4781c82040a517f2860444b"
 /// ```
 #[test]
 fn unified_version_hash_vectors_cover_exports_and_permutations() {
-    let static_hash = llmlang_spg::semantic_identity::static_variable_hash(
-        "vector.pkg",
-        CALLABLE_EFFECTS_LANGUAGE_VERSION,
-        &language_component_registry_digest(),
+    let static_hash = llmlang_spg::semantic_identity::static_revision_key("vector.pkg",
         "counter",
         &"ee".repeat(32),
         "Pair { first: 0, second: 0 }",
     )
     .unwrap();
     assert_eq!(
-        static_hash,
-        "7da1013f348d5fd85f297d4dfac9207c18135b8ef18667bf0c6b0a1cb3707b10"
+        llmlang_spg::semantic_identity::static_revision(&static_hash).unwrap().1.content_hash,
+        "6a80a9f27c602b8d2ba3a91f56c13d44bf7d04a7464054925f22e682d5e68145"
     );
 
     // The export row is VersionHash data: the complete selection with the
@@ -2467,17 +2462,17 @@ fn unified_version_hash_vectors_cover_exports_and_permutations() {
     let exported = identity_vector_manifest(&static_hash, "llmlang_c_f", true);
     assert_eq!(
         exported.version_hash().unwrap(),
-        "9274f7e0830f749abe11dfcfe94d569180985677fd24e2762106a502f3d7b470"
+        "0172ebc53aae460969d79813ff63454b7e6248b098d977c454c75865bed264a8"
     );
     let unexported = identity_vector_manifest(&static_hash, "llmlang_c_f", false);
     assert_eq!(
         unexported.version_hash().unwrap(),
-        "51933bdc301eefd6e69414b3c79b4b98f6bac4281b01d6895b9d7fa907dcdf2f"
+        "f14aee9e2ae2223796fd4de8a5edf927ad1c586685e8ca25dd030af9431e2ff0"
     );
     let renamed = identity_vector_manifest(&static_hash, "llmlang_c_g", true);
     assert_eq!(
         renamed.version_hash().unwrap(),
-        "99e1d3a2e9f0079398b1779414489f544f653dda1b5a596e621011abdbd05e7c"
+        "ad26c7cccdd0757983af374060e1c0e32f42da0834e93ae83fb34d7162c6ed55"
     );
 
     // Record permutations are not identity data: the same member sets
@@ -2489,68 +2484,17 @@ fn unified_version_hash_vectors_cover_exports_and_permutations() {
     let mut reversed = identity_vector_manifest(&static_hash, "llmlang_c_f", true);
     reversed.implementations = vec!["12".repeat(32), "ab".repeat(32)];
     reversed.constants = vec!["22".repeat(32), "11".repeat(32)];
-    let permuted = "c387ae8e48fdb0f1c6ac190cfbf756f1fe7410389da0f0282d7bc9489984cf80";
+    let permuted = "b3f526b08229657aca2c9b7445b618f553276477a4781c82040a517f2860444b";
     assert_eq!(ascending.version_hash().unwrap(), permuted);
     assert_eq!(reversed.version_hash().unwrap(), permuted);
 }
 
 /// Fixed VersionHash vectors for static initializers (plan item 069). The
-/// candidate static variable hash (U-SV-2) commits to the exact `canonical_initializer`
-/// text, and the selected manifest carries it into the VersionHash:
-///
-/// ```python
-/// import hashlib, json
-/// def canon(v):
-///     if isinstance(v, dict):
-///         return "{" + ",".join(json.dumps(k) + ":" + canon(x)
-///                               for k, x in sorted(v.items())) + "}"
-///     if isinstance(v, list):
-///         return "[" + ",".join(canon(x) for x in v) + "]"
-///     return json.dumps(v, separators=(",", ":"))
-/// def ident(domain, value):
-///     return hashlib.sha256(domain.encode() + b"\x00"
-///         + canon(value).encode()).hexdigest()
-/// REG = "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
-/// def static_hash(initializer):
-///     return ident("llmlang-static-variable-v1", {
-///         "name": "counter", "struct_impl_hash": "ee" * 32,
-///         "canonical_initializer": initializer, "package": "vector.pkg",
-///         "language_version": "2.5.8.1.1",
-///         "language_component_registry_digest": REG})
-/// a = static_hash("Pair { first: 0, second: 0 }")
-/// b = static_hash("Pair { first: 0, second: 7 }")
-/// assert a == "7da1013f348d5fd85f297d4dfac9207c18135b8ef18667bf0c6b0a1cb3707b10"
-/// assert b == "10e13e47f38ac2191dbaddafcfcf4207d220031fb08624ec1be77fb02f4ea84f"
-/// def vh(static):
-///     return ident("llmlang-selected-publication/v1", {
-///         "profile": "2.5.8.1.1", "implementations": ["ab" * 32],
-///         "interfaces": ["cd" * 32],
-///         "bindings": [{"arch": "", "impl_hash": "ab" * 32,
-///                       "interface_hash": "cd" * 32, "os": "linux"}],
-///         "structure_bindings": [{"structure_name": "Pair",
-///             "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
-///             "type_hash": "ef" * 32}],
-///         "imports": [{"library": "dep.pkg", "type": "native_package"}],
-///         "exports": [{"interface_hash": "cd" * 32,
-///                      "declaration": {"abi": "linux-x86_64-sysv",
-///                                      "symbol": "llmlang_c_f"}}],
-///         "constants": ["11" * 32], "structures": ["ee" * 32],
-///         "static_variables": [static],
-///         "contract_requests": [{"contract_hash": "aa" * 32,
-///                                "user_request_texts": ["clean arithmetic"]}],
-///         "roots": [{"impl_hash": "ab" * 32, "kind": "entry_point"}]})
-/// assert vh(a)
-///     == "9274f7e0830f749abe11dfcfe94d569180985677fd24e2762106a502f3d7b470"
-/// assert vh(b)
-///     == "de4ff77dfc606915f6ea4d0e7519a45e548da79729a1d0e4e5a2ca8eaed215a7"
-/// ```
+/// using T-5 over the logical key and declaration.
 #[test]
 fn unified_version_hash_vectors_cover_static_initializers() {
     let static_hash = |initializer: &str| {
-        llmlang_spg::semantic_identity::static_variable_hash(
-            "vector.pkg",
-            CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            &language_component_registry_digest(),
+        llmlang_spg::semantic_identity::static_revision_key("vector.pkg",
             "counter",
             &"ee".repeat(32),
             initializer,
@@ -2560,12 +2504,12 @@ fn unified_version_hash_vectors_cover_static_initializers() {
     let a = static_hash("Pair { first: 0, second: 0 }");
     let b = static_hash("Pair { first: 0, second: 7 }");
     assert_eq!(
-        a,
-        "7da1013f348d5fd85f297d4dfac9207c18135b8ef18667bf0c6b0a1cb3707b10"
+        llmlang_spg::semantic_identity::static_revision(&a).unwrap().1.content_hash,
+        "6a80a9f27c602b8d2ba3a91f56c13d44bf7d04a7464054925f22e682d5e68145"
     );
     assert_eq!(
-        b,
-        "10e13e47f38ac2191dbaddafcfcf4207d220031fb08624ec1be77fb02f4ea84f"
+        llmlang_spg::semantic_identity::static_revision(&b).unwrap().1.content_hash,
+        "bea139562fa040353a3d17c0b959abfa1e6ff1e5109963eeaa1d38e8e6c0c774"
     );
     assert_ne!(a, b, "the initializer text is static variable identity");
 
@@ -2574,12 +2518,12 @@ fn unified_version_hash_vectors_cover_static_initializers() {
     let first = identity_vector_manifest(&a, "llmlang_c_f", true);
     assert_eq!(
         first.version_hash().unwrap(),
-        "9274f7e0830f749abe11dfcfe94d569180985677fd24e2762106a502f3d7b470"
+        "0172ebc53aae460969d79813ff63454b7e6248b098d977c454c75865bed264a8"
     );
     let second = identity_vector_manifest(&b, "llmlang_c_f", true);
     assert_eq!(
         second.version_hash().unwrap(),
-        "de4ff77dfc606915f6ea4d0e7519a45e548da79729a1d0e4e5a2ca8eaed215a7"
+        "ca34ac6ba2d3b12bbeac85cc06303c5734626604c149981ae05e06c47a1e63de"
     );
     assert_ne!(first.version_hash().unwrap(), second.version_hash().unwrap());
 }

@@ -2931,9 +2931,7 @@ fn put(
             }
             let structure = locals.resolve(structure, Table::Structures)?;
             row(package, Table::Structures, &structure)?;
-            let identity = llmlang_spg::semantic_identity::static_variable_hash(
-                owner, &package.manifest.language_version,
-                &package.manifest.language_component_registry_digest,
+            let identity = llmlang_spg::semantic_identity::static_revision_key(owner,
                 name, &structure, canonical_initializer,
             ).map_err(crate::validation)?;
             // A static name denotes a single storage location. Replacing
@@ -2943,7 +2941,7 @@ fn put(
                 package.tables.get_mut("static_variables").unwrap().remove(previous);
             }
             insert_row(package, "static_variables", &identity, json!({
-                "static_variable_hash": identity, "name": name,
+                "name": name,
                 "struct_impl_hash": structure, "canonical_initializer": canonical_initializer,
             }))?;
             Ok(identity)
@@ -4336,69 +4334,105 @@ mod tests {
     #[test]
     fn static_variable_publication_binds_the_owner_and_moves_only_selection_identities() {
         use crate::{tests::private_state_directory, Server};
-        let state = private_state_directory();
-        let mut server = Server::open(state.path()).unwrap();
-        let workspace = server.call("create_package", json!({
-            "name": "statics", "unified": true,
-            "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
-        })).unwrap();
-        let mut operations = static_operations("State { ready: true, count: Count { n: 0 } }");
-        operations.as_array_mut().unwrap().extend([
-            json!({"op": "put_contract", "id": "plain", "rules": []}),
-            json!({"op": "put_function", "id": "value", "signature": "() -> I32",
-                "canonical_body": "{ return 9i32; }", "provided_contract": {"local": "plain"}}),
-            json!({"op": "put_interface", "id": "entry", "name": "statics.value",
-                "signature": "() -> I32", "public_contract": {"local": "plain"}}),
-            json!({"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
-                "expected_implementation": null}),
-        ]);
-        let authored = server.call("apply_change_set", json!({
-            "workspace_id": workspace["workspace_id"], "expected_revision": 0,
-            "idempotency_key": "create", "operations": operations,
-        })).unwrap();
-        let first = server.call("commit_workspace", json!({
-            "workspace_id": workspace["workspace_id"], "expected_revision": authored["revision"],
-        })).unwrap();
-        let id = &*crate::unified_key("statics");
-        let program = server.state.snapshots[id].clone();
-        let slot = authored["identities"]["slot"].as_str().unwrap();
-        let row = &program.tables["static_variables"][slot];
-        assert!(row.get("version_hash").is_none());
-        let version = &program.tables["versions"][first["version_hash"].as_str().unwrap()];
-        assert_eq!(version["selected_manifest"]["static_variables"], json!([slot]));
-        assert_eq!(version["selected_manifest"]["structures"].as_array().unwrap().len(), 2);
+        for store in [crate::StateStore::File, crate::StateStore::Sqlite] {
+            let state = private_state_directory();
+            let mut server = Server::open_with_store(state.path(), store).unwrap();
+            let workspace = server.call("create_package", json!({
+                "name": "statics", "unified": true,
+                "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+            })).unwrap();
+            let mut operations = static_operations("State { ready: true, count: Count { n: 0 } }");
+            operations.as_array_mut().unwrap().extend([
+                json!({"op": "put_contract", "id": "plain", "rules": [{"kind":"ensures","predicate":"result == 9"}]}),
+                json!({"op": "put_function", "id": "value", "signature": "() -> I32",
+                    "canonical_body": "{ return 9i32; }", "provided_contract": {"local": "plain"}}),
+                json!({"op": "put_interface", "id": "entry", "name": "statics.value",
+                    "signature": "() -> I32", "public_contract": {"local": "plain"}}),
+                json!({"op": "bind", "interface": {"local": "entry"}, "implementation": {"local": "value"},
+                    "expected_implementation": null}),
+            ]);
+            let authored = server.call("apply_change_set", json!({
+                "workspace_id": workspace["workspace_id"], "expected_revision": 0,
+                "idempotency_key": "create", "operations": operations,
+            })).unwrap();
+            let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": authored["revision"]});
+            let verified = server.call("verify_workspace", scope.clone()).unwrap();
+            assert_eq!(verified["report"]["ok"], true, "{verified}");
+            eprintln!("static first verification {}", verified["cache_stats"]);
+            let first = server.call("commit_workspace", scope).unwrap();
+            let id = &*crate::unified_key("statics");
+            let program = server.state.snapshots[id].clone();
+            let slot = authored["identities"]["slot"].as_str().unwrap();
+            let row = &program.tables["static_variables"][slot];
+            assert!(row.get("version_hash").is_none());
+            let version = &program.tables["versions"][first["version_hash"].as_str().unwrap()];
+            assert_eq!(version["selected_manifest"]["static_variables"], json!([llmlang_spg::semantic_identity::static_revision(slot).unwrap().1]));
+            assert_eq!(version["selected_manifest"]["structures"].as_array().unwrap().len(), 2);
 
-        let other = private_state_directory();
-        let mut fresh = Server::open(other.path()).unwrap();
-        let imported = fresh.call("import_package", json!({"path": first["package_path"]})).unwrap();
-        assert_eq!(imported["version_hash"], first["version_hash"]);
-        fresh.call("inspect_spg", json!({"package_name": "statics", "mode": "inline",
-            "table": "static_variables", "key": slot})).unwrap();
-        let mut renamed = program.clone();
-        renamed.name = "renamed".into();
-        let renamed_id = crate::catalog_key(&renamed).unwrap();
-        let error = fresh.import_snapshot(renamed, renamed_id).unwrap_err();
-        assert!(error.message.contains("owning package renamed"), "{error}");
+            let other = private_state_directory();
+            let mut fresh = Server::open_with_store(other.path(), store).unwrap();
+            let imported = fresh.call("import_package", json!({"path": first["package_path"]})).unwrap();
+            assert_eq!(imported["version_hash"], first["version_hash"]);
+            fresh.call("inspect_spg", json!({"package_name": "statics", "mode": "inline",
+                "table": "static_variables", "key": slot})).unwrap();
+            let mut renamed = program.clone();
+            renamed.name = "renamed".into();
+            let renamed_id = crate::catalog_key(&renamed).unwrap();
+            let error = fresh.import_snapshot(renamed, renamed_id).unwrap_err();
+            assert!(error.message.contains("owning package renamed"), "{error}");
 
-        let next = server.call("open_workspace", json!({"package_name": "statics"})).unwrap();
-        let edited = server.call("apply_change_set", json!({
-            "workspace_id": next["workspace_id"], "expected_revision": 0,
-            "idempotency_key": "replace", "operations": [
-                {"op": "put_static_variable", "id": "replacement", "name": "counter",
-                 "structure": authored["identities"]["state"],
-                 "canonical_initializer": "State { ready: true, count: Count { n: 1 } }",
-                 "previous": slot, "expected_hash": hash(slot, row).unwrap()},
-            ],
-        })).unwrap();
-        let second = server.call("commit_workspace", json!({
-            "workspace_id": next["workspace_id"], "expected_revision": edited["revision"],
-        })).unwrap();
-        let updated = &server.state.snapshots[id];
-        assert_eq!(first["package_name"], second["package_name"]);
-        assert_ne!(first["version_hash"], second["version_hash"]);
-        assert_ne!(edited["identities"]["replacement"], slot);
-        assert_eq!(updated.tables["static_variables"].len(), 1);
-        assert_eq!(updated.tables["functions"], program.tables["functions"]);
+            let next = server.call("open_workspace", json!({"package_name": "statics"})).unwrap();
+            let stale = server.call("apply_change_set", json!({
+                "workspace_id": next["workspace_id"], "expected_revision": 0,
+                "idempotency_key": "stale", "operations": [
+                    {"op":"put_static_variable","id":"stale","name":"counter", "structure":authored["identities"]["state"],
+                     "canonical_initializer":"State { ready: true, count: Count { n: 1 } }",
+                     "previous":slot,"expected_hash":"00".repeat(32)}
+                ]
+            })).unwrap_err();
+            assert!(stale.message.contains("object hash"), "{stale}");
+            let edited = server.call("apply_change_set", json!({
+                "workspace_id": next["workspace_id"], "expected_revision": 0,
+                "idempotency_key": "replace", "operations": [
+                    {"op": "put_static_variable", "id": "replacement", "name": "counter",
+                     "structure": authored["identities"]["state"],
+                     "canonical_initializer": "State { ready: true, count: Count { n: 1 } }",
+                     "previous": slot, "expected_hash": hash(slot, row).unwrap()},
+                ],
+            })).unwrap();
+            let scope = json!({"workspace_id": next["workspace_id"], "expected_revision": edited["revision"]});
+            let verified = server.call("verify_workspace", scope.clone()).unwrap();
+            assert_eq!(verified["report"]["ok"], true, "{verified}");
+            eprintln!("static second verification {}", verified["cache_stats"]);
+            assert!(verified["cache_stats"]["verdicts"]["hits"].as_u64().unwrap() > 0, "{verified}");
+            let second = server.call("commit_workspace", scope).unwrap();
+            let updated = &server.state.snapshots[id];
+            assert_eq!(first["package_name"], second["package_name"]);
+            assert_ne!(first["version_hash"], second["version_hash"]);
+            assert_ne!(edited["identities"]["replacement"], slot);
+            assert_eq!(updated.tables["static_variables"].len(), 1);
+            assert_eq!(updated.tables["functions"], program.tables["functions"]);
+            let new_key = edited["identities"]["replacement"].as_str().unwrap();
+            for (catalog, snapshot, key, value) in [(&fresh, &program, slot, 0), (&server, updated, new_key, 1)] {
+                let revision = llmlang_spg::semantic_identity::static_revision(key).unwrap().1;
+                assert_eq!(revision.content_hash, hash(key, &snapshot.tables["static_variables"][key]).unwrap());
+                let plan = crate::publication::target_members(catalog, snapshot, crate::native::LINUX_X86_64, false).unwrap().static_plan().unwrap();
+                let symbol = format!("llmlang_slot_{}", revision.content_hash);
+                let source = plan.definitions(true).unwrap() + &plan.startup("fn main(){ hook(); }", "main").unwrap()
+                    + &format!("fn hook(){{unsafe {{let s=(&*core::ptr::addr_of!({symbol})).assume_init_ref(); assert!(s.0); assert_eq!(s.1.0,{value});}}}}");
+                let path = state.path().join("static.rs");
+                let exe = state.path().join("static_probe");
+                std::fs::write(&path,source).unwrap();
+                assert!(std::process::Command::new("rustc").args(["--edition=2021","-O"]).arg(path).arg("-o").arg(&exe).status().unwrap().success());
+                assert!(std::process::Command::new(exe).status().unwrap().success());
+            }
+            drop(server);
+            drop(fresh);
+            for (dir, key) in [(state.path(),new_key),(other.path(),slot)] {
+                let reopened = Server::open_with_store(dir,store).unwrap();
+                assert!(reopened.state.snapshots[id].tables["static_variables"].contains_key(key));
+            }
+        }
     }
 
     fn import_op(library: &str, kind: &str, version: Option<&str>) -> Value {

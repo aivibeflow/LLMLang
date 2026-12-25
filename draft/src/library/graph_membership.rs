@@ -134,7 +134,7 @@ pub struct PublicationSelection {
     /// Explicitly selected constants; a constants-only publication selects
     /// its whole constant set here.
     pub constants: Vec<String>,
-    /// Explicitly selected static variables (U-SV-3). The claimed hash list
+    /// Explicitly selected static variables (U-SV-3). The claimed name and ContentHash list
     /// is itself the selection: static variables are never closure-reached
     /// (no body references them), so validation recovers them from the
     /// manifest's `static_variables` list and requires every hash to resolve
@@ -435,10 +435,22 @@ pub fn selected_manifest_from_graph(
         })).collect::<Result<Vec<_>>>()?,
         constants: members.constants.into_iter().collect(),
         structures: members.structures.into_iter().collect(),
-        static_variables: selection.static_variables.iter().cloned().collect(),
+        static_variables: selection.static_variables.iter().map(|key| crate::semantic_identity::static_revision(key).map(|(_, pair)| pair)).collect::<Result<_>>()?,
         contract_requests,
         roots,
     })
+}
+
+fn selected_static_keys(graph: &Graph, manifest: &SelectedManifest) -> Result<Vec<String>> {
+    manifest.static_variables.iter().map(|slot| {
+        let node = graph.by_content_hash("static_variables", &slot.content_hash)
+            .ok_or_else(|| invalid("selected static variable selects a missing static_variables row"))?;
+        let key = &node.object().storage_key;
+        if crate::semantic_identity::static_revision(key)?.1 != *slot {
+            return Err(invalid("selected static name does not match revision"));
+        }
+        Ok(key.clone())
+    }).collect()
 }
 
 impl PublicationSelection {
@@ -455,7 +467,7 @@ impl PublicationSelection {
     /// contracts, structures) are deliberately not roots: their absence from
     /// a re-projection is exactly how an orphan or a missing slot is
     /// detected.
-    pub(crate) fn from_manifest(manifest: &SelectedManifest) -> Result<Self> {
+    pub(crate) fn from_manifest(graph: &Graph, manifest: &SelectedManifest) -> Result<Self> {
         let mut selection = Self::default();
         for root in &manifest.roots {
             match root {
@@ -511,7 +523,7 @@ impl PublicationSelection {
         // selection (U-SV-3): no root role carries it, so validation
         // recovers it from the collection and requires every hash to
         // resolve to an admitted unified STATIC_VARIABLES row.
-        selection.static_variables = manifest.static_variables.clone();
+        selection.static_variables = selected_static_keys(graph, manifest)?;
         Ok(selection)
     }
 }
@@ -618,12 +630,13 @@ pub(super) fn visit_claimed_members<'a>(
         ("interfaces", "interfaces", &manifest.interfaces),
         ("constants", "constants", &manifest.constants),
         ("structures", "structures", &manifest.structures),
-        ("static_variables", "static_variables", &manifest.static_variables),
+
     ] {
         for hash in hashes {
             member(collection, table, hash)?;
         }
     }
+    for key in selected_static_keys(graph, manifest)? { member("static_variables", "static_variables", &key)?; }
     for request in &manifest.contract_requests {
         member("contract_requests", "contracts", &request.contract_hash)?;
     }
@@ -683,7 +696,7 @@ pub(super) fn validate_and_visit_members<'a>(
     manifest: &SelectedManifest,
     visit: impl FnMut(Node<'a>),
 ) -> Result<()> {
-    let selection = PublicationSelection::from_manifest(manifest)?;
+    let selection = PublicationSelection::from_manifest(graph, manifest)?;
     check_version_stamped_tuples(graph, &selection)?;
     let rederived = selected_manifest_from_graph(graph, &selection)?;
     visit_claimed_members(graph, manifest, visit)?;
@@ -950,7 +963,7 @@ mod tests {
             vec![fixture.account.clone(), fixture.ledger.clone()],
             "the closure follows managed record and declaration pins"
         );
-        assert_eq!(manifest.static_variables, Vec::<String>::new());
+        assert!(manifest.static_variables.is_empty());
 
         let requests: Vec<String> = manifest.contract_requests.iter()
             .map(|row| row.contract_hash.clone())
@@ -1604,7 +1617,7 @@ mod tests {
 
         // A nonmember collection that cannot close.
         let mut orphaned = manifest.clone();
-        orphaned.static_variables.push(hash('6'));
+        orphaned.static_variables.push(crate::selected_manifest::SelectedStatic { name: "missing".into(), content_hash: hash('6') });
         assert!(validate_membership_closure(&graph, &orphaned).is_err());
 
         // A missing reachable slot: the callee reached through the admitted
@@ -1852,7 +1865,7 @@ mod tests {
         // and seeds the re-projection, so its missing-row reference fails
         // the seed resolution with the exact role.
         let mut unresolvable = manifest.clone();
-        unresolvable.static_variables.push(missing.clone());
+        unresolvable.static_variables.push(crate::selected_manifest::SelectedStatic { name: "missing".into(), content_hash: missing.clone() });
         let error = validate_membership_closure(&graph, &unresolvable).unwrap_err();
         assert!(
             error.to_string().contains("selects a missing static_variables row"),
@@ -2315,12 +2328,11 @@ mod tests {
         ).unwrap();
         let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
         package.tables.get_mut("structures").unwrap().insert(structure.clone(), structure_row);
-        let static_hash = crate::semantic_identity::static_variable_hash(
-            "example.pkg", edition, &crate::language_component_registry_digest(),
+        let static_hash = crate::semantic_identity::static_revision_key("example.pkg",
             "counter", &structure, "Pair { first: 0, second: 0 }",
         ).unwrap();
         package.tables.get_mut("static_variables").unwrap().insert(static_hash.clone(), json!({
-            "static_variable_hash": static_hash, "name": "counter",
+            "name": "counter",
             "struct_impl_hash": structure, "canonical_initializer": "Pair { first: 0, second: 0 }",
         }));
 
@@ -2348,7 +2360,7 @@ mod tests {
             }],
             constants: vec![],
             structures: vec![structure.clone()],
-            static_variables: vec![static_hash.clone()],
+            static_variables: vec![crate::semantic_identity::static_revision(&static_hash).unwrap().1],
             contract_requests: [entry, public, required.clone()].into_iter()
                 .map(|contract_hash| crate::selected_manifest::ContractRequest {
                     contract_hash, user_request_texts: Default::default(),
@@ -2417,7 +2429,7 @@ mod tests {
         expected.sort();
         assert_eq!(manifest.implementations, expected);
         assert_eq!(manifest.interfaces, vec![members.interface.clone()]);
-        assert_eq!(manifest.static_variables, vec![members.static_hash.clone()]);
+        assert_eq!(manifest.static_variables, vec![crate::semantic_identity::static_revision(&members.static_hash).unwrap().1]);
         assert_eq!(manifest.imports, members.imports);
         // The required contract enters through the admitted call reference.
         assert!(manifest.contract_requests.iter()
@@ -2426,6 +2438,14 @@ mod tests {
         // The closure validation of the projected manifest is idempotent
         // over the unified graph.
         validate_membership_closure(&graph, &manifest).unwrap();
+
+        let mut substituted = manifest.clone();
+        substituted.static_variables[0].name = "other".into();
+        assert!(validate_membership_closure(&graph, &substituted).unwrap_err()
+            .to_string().contains("name does not match revision"));
+        let mut duplicate = manifest.clone();
+        duplicate.static_variables.push(manifest.static_variables[0].clone());
+        assert!(duplicate.version_hash().unwrap_err().to_string().contains("duplicate static variable name"));
 
         // A claimed static variable no row admits fails the root
         // resolution.
@@ -2440,7 +2460,7 @@ mod tests {
         // validation the same way: the recovered selection seeds the
         // re-projection.
         let mut missing_claim = manifest.clone();
-        missing_claim.static_variables.push(hash('9'));
+        missing_claim.static_variables.push(crate::selected_manifest::SelectedStatic { name: "missing".into(), content_hash: hash('9') });
         let error = validate_membership_closure(&graph, &missing_claim)
             .unwrap_err()
             .to_string();

@@ -216,7 +216,7 @@ Changing only a compatible package pin preserves the importer's
 `BodyHash`, `ImplHash` and `VersionHash`. It changes the exact inputs
 of builds reaching that import. A proof that relies only on an
 unchanged contract remains applicable when all its other premises hold.
-AG-1 still requires approval of the [static-variable identity formula](adr/implementation-073-075-unified-profile.md#46-static_variables).
+A package-local static name selects an immutable revision by [generic record ContentHash](adr/implementation-073-075-unified-profile.md#46-static_variables).
 
 **Publication closure.** The package's own selected objects and all
 required local references across supported targets. The roots include

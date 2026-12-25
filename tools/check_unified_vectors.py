@@ -124,12 +124,10 @@ def publication(signature, impl):
     type_hash = digest("llmlang-structure-type/v3", [layout])
     constant = digest("llmlang-constant/v1", [
         "example.LIMIT", {"kind": "literal", "type": "U64", "value": "7"}])
-    # Conformance candidate only. The static formula is awaiting approval.
-    statics = [digest("llmlang-static-variable-v1", {
-        "name": name, "struct_impl_hash": structure, "canonical_initializer": initializer,
-        "package": "example.pkg", "language_version": EDITION,
-        "language_component_registry_digest": REGISTRY,
-    }) for name, initializer in (("address", "Address { family: 0, port: 0 }"),
+    statics = [{"name": name, "content_hash": digest("llmlang-spg-content/v1", {
+        "key": canonical(["example.pkg", name]).decode(),
+        "content": {"name": name, "struct_impl_hash": structure, "canonical_initializer": initializer},
+    })} for name, initializer in (("address", "Address { family: 0, port: 0 }"),
                                  ("backup", "Address { family: 10, port: 1 }"))]
     slots = ["shared_library_only", "static_library_only", "native_package",
              "static_library_first", "shared_library_first"]
@@ -143,7 +141,7 @@ def publication(signature, impl):
         "profile": EDITION, "implementations": [impl], "interfaces": [interface],
         "bindings": [binding], "structure_bindings": [structure_binding], "exports": [export],
         "imports": [{"library": "exact." + kind, "type": kind} for kind in sorted(slots)],
-        "constants": [constant], "structures": [structure], "static_variables": sorted(statics),
+        "constants": [constant], "structures": [structure], "static_variables": sorted(statics, key=lambda row: row["name"]),
         "contract_requests": [{"contract_hash": CONTRACT, "user_request_texts": []}],
         "roots": sorted(roots, key=canonical),
     }
@@ -168,8 +166,8 @@ def publication(signature, impl):
                    for slot in manifest["imports"])
         + field(7, field(1, interface) + field(2, declaration_wire))
         + field(8, constant) + field(9, structure)
-        + b"".join(field(10, h) for h in manifest["static_variables"])
         + field(11, field(1, CONTRACT)) + roots_wire
+        + b"".join(field(13, field(1, h["name"]) + field(2, h["content_hash"])) for h in manifest["static_variables"])
     )
     return {
         "versions": record(version, {"version_hash": version, "selected_manifest": manifest},

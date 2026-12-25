@@ -39,9 +39,16 @@ pub struct SelectedManifest {
     pub exports: Vec<Export>,
     pub constants: Vec<String>,
     pub structures: Vec<String>,
-    pub static_variables: Vec<String>,
+    pub static_variables: Vec<SelectedStatic>,
     pub contract_requests: Vec<ContractRequest>,
     pub roots: Vec<SemanticRoot>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SelectedStatic {
+    pub name: String,
+    pub content_hash: String,
 }
 
 /// A selected function binding tuple: the exported interface, its target
@@ -209,6 +216,15 @@ impl SelectedManifest {
                 SemanticRoot::ContractRequest { contract_hash } => crate::check_hash(contract_hash)?,
             }
         }
+        let mut statics = self.static_variables.clone();
+        statics.sort_by(|a,b| a.name.cmp(&b.name));
+        for slot in &statics {
+            crate::check_hash(&slot.content_hash)?;
+            if !crate::structure::identifier(&slot.name) { return Err(invalid("invalid selected static name")); }
+        }
+        if statics.windows(2).any(|p| p[0].name == p[1].name) {
+            return Err(invalid("duplicate static variable name in selection"));
+        }
         Ok(json!({
             "profile": self.profile,
             "implementations": implementations,
@@ -221,7 +237,7 @@ impl SelectedManifest {
             "exports": exports,
             "constants": hashes(&self.constants)?,
             "structures": hashes(&self.structures)?,
-            "static_variables": hashes(&self.static_variables)?,
+            "static_variables": statics,
             "contract_requests": contract_requests,
             "roots": roots,
         }))

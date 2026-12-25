@@ -85,7 +85,7 @@ authoring, import, publication and builds with `UnsupportedProfile`.
 
 | Scope | Implementation boundary |
 | --- | --- |
-| Identity (AG-1) | The profile identifier equals the language version. The static-variable identity formula in section 4.6 still awaits owner approval. Section 3.1 separates package selection from exact replay. The [reference vectors](../tools/check_unified_vectors.py) exercise the candidate encodings. |
+| Identity (AG-1) | The profile identifier equals the language version. Section 4.6 uses the owner-approved generic ContentHash revision for each package-local name. Section 3.1 separates package selection from exact replay. The [reference vectors](../tools/check_unified_vectors.py) exercise the candidate encodings. |
 | Edition coverage (AG-2 and AG-3) | Semantic equivalence with the historical frontend and complete AST family admission for the edition remain open. See the [coverage inventory](build/server/tests/fixtures/package_equivalence_snapshot.json). |
 | Publication (AG-4) | The [server](src/server/publication.rs) validates the candidate's multi-target publication closure and reconstructs it on import. The build traverses the dependencies reached for its selected target. Closure checks cover the admitted constructs. |
 | Verification (ADR-069 and ADR-073) | The [dependency checks](src/server/dependency_upgrade.rs) compare caller and provider contracts for supported scalar calls. Unsupported or inconclusive obligations block publication. [Native build receipts](src/server/unified_native.rs) record artifact and ABI choices. Foreign contracts remain assumptions. |

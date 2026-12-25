@@ -10359,7 +10359,7 @@ original readers and applicable migrations.
 | EXPORTS | Include each selected native export's exact interface hash and full semantic declaration. Follow its corresponding binding and ABI/type dependencies. |
 | VERSIONS | Reconstruct the unversioned manifest first. The resulting digest keys VERSIONS and supplies the foreign key for bindings, structure bindings and exports. Historical version labels and binding digests are migration inputs. |
 | VERIFICATION_OBLIGATIONS and VERIFICATION_RUNS | Preserve required verification and evidence independently of the selected manifest. Contract requirements and exact references stay in the committed semantic objects. Proof runs, certificates and review history do not enter VersionHash. |
-| STATIC_VARIABLES | The server selects every declared row explicitly. The provisional static variable hash used in conformance fixtures commits to the name, exact structure implementation, canonical initializer, owning package and language profile. Follow nested structure dependencies. Runtime writes stay outside VersionHash. |
+| STATIC_VARIABLES | Select exact local name and generic ContentHash pairs. Follow nested structure dependencies. Runtime writes stay outside VersionHash. |
 | Language profile and entry selection | Use the manifest's language version for `profile`. Record at most one entry as a typed root with an exact selected implementation. An unbound, unreachable function carries no independent root role. |
 
 Primitive calls resolve against the toolchain registry. Follow the
@@ -10890,3 +10890,13 @@ Exercise commit and import, including interrupted writes. Check the catalog,
 indexes, caches, closed workspaces and live directory after recovery. Keep
 unpublished author edits isolated. Record target, profile, revisions,
 commands, observed failures and receipts in the corresponding task rows.
+
+## Approved static declaration identity (AG-1, O-6)
+
+The owner approved this rule on 2026-12-25 at 22:58 MSK. Logical identity is the owning package and local name. Encode the T-5 key as the UTF-8 string of CanonicalJSON([package,name]). The logical Protobuf row contains exactly `name`, `struct_impl_hash` and `canonical_initializer`. Its immutable revision is the generic record ContentHash, SHA-256 of ASCII `llmlang-spg-content/v1`, a zero byte and CanonicalJSON({"key":key,"content":row}). The key in that object is a string. The physical dump and index use the canonical JSON string [package,name,ContentHash] to retain revisions. Check the key, row and frame/index digest on read and compare canonical content on reuse. Neither the physical suffix nor any hash of this row enters its own preimage.
+
+Each selected package version chooses one revision per declared local name. SelectedManifest commits to objects with `name` and `content_hash` sorted by name. Reject duplicate names, foreign owners, missing revisions and mismatches. Language version and registry context remain separate manifest and action or proof inputs. Neither they nor VersionHash nor runtime values enter declaration identity. Preserve historical codecs and archives without restamping. Reject obsolete experimental encodings on unified admission.
+
+An initializer change from 0 to 1 changes ContentHash and VersionHash and rebuilds startup initialization while preserving unchanged function ImplHash. Recheck proofs that consume the initial value against the selected ContentHash. Unrelated proofs and proofs using only type or invariant facts may replay when all exact consumed premises and other proof inputs still match. A VersionHash change alone does not invalidate them.
+
+Conformance and adoption review remain open.

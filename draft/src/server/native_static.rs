@@ -169,7 +169,7 @@ mod tests {
         )?;
         Ok((
             snapshot["version_hash"].as_str().unwrap().into(),
-            first["identities"]["slot"].as_str().unwrap().into(),
+            llmlang_spg::semantic_identity::static_revision(first["identities"]["slot"].as_str().unwrap()).unwrap().1.content_hash,
         ))
     }
 
