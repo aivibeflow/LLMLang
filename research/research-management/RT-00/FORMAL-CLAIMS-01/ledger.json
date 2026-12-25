@@ -525,6 +525,88 @@
         "check": "Omitting final 30 gives 30 instead of 60",
         "claim": "Partial sums and unintended restrictions fail fidelity",
         "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "[7] needs its last addend.",
+            "control": "NC-01",
+            "line": 44,
+            "proposed": [
+              "Omits the final element",
+              "Reject using a non-empty array with a non-zero last element"
+            ],
+            "subject": "Sum indices 0 ≤ i < n-1"
+          },
+          {
+            "analytic_check": "At length zero the candidate already requests nonexistent index zero.",
+            "control": "NC-02",
+            "line": 45,
+            "proposed": [
+              "Includes an invalid index",
+              "Reject as an invalid range / undefined access"
+            ],
+            "subject": "Sum indices 0 ≤ i ≤ n"
+          },
+          {
+            "analytic_check": "The valid empty fold is zero.",
+            "control": "NC-03",
+            "line": 46,
+            "proposed": [
+              "Excludes a valid empty input",
+              "Reject as an unjustified precondition"
+            ],
+            "subject": "Require n > 0"
+          },
+          {
+            "analytic_check": "Reverse traversal preserves the sum under mathematical addition.",
+            "control": "NC-04",
+            "line": 47,
+            "proposed": [
+              "Adds an implementation constraint",
+              "Flag over-specification"
+            ],
+            "subject": "Require a particular iteration order"
+          },
+          {
+            "analytic_check": "[10,20,30] gives 30 instead of 60.",
+            "control": "MUT-01",
+            "line": 53,
+            "proposed": [
+              "Yes",
+              "Violates the complete-sequence sum"
+            ],
+            "subject": "Skip the last element"
+          },
+          {
+            "analytic_check": "[7] differs from zero.",
+            "control": "MUT-02",
+            "line": 54,
+            "proposed": [
+              "Yes",
+              "Violates the result equation for suitable inputs"
+            ],
+            "subject": "Return zero for every input"
+          },
+          {
+            "analytic_check": "The result equality alone cannot detect a discarded read. Require index safety independently.",
+            "control": "MUT-03",
+            "line": 55,
+            "proposed": [
+              "Yes",
+              "Invalid sequence access; memory safety is also a separate obligation"
+            ],
+            "subject": "Read one element past the end"
+          },
+          {
+            "analytic_check": "Permit reversed order by associativity and commutativity.",
+            "control": "MUT-04",
+            "line": 56,
+            "proposed": [
+              "No",
+              "Same observable mathematical result"
+            ],
+            "subject": "Traverse right-to-left but sum all elements"
+          }
+        ],
         "decision": "Sum mutation gate",
         "falsifier": "Accept omitted tail",
         "id": "D06-L40",
@@ -577,6 +659,88 @@
         "check": "Valid zero value differs from absent",
         "claim": "Sentinels and shifted indexing lose option or value semantics",
         "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "At length one index one requires absence.",
+            "control": "NC-01",
+            "line": 47,
+            "proposed": [
+              "One-past-the-end is not an element index",
+              "Reject"
+            ],
+            "subject": "Treat i = n as valid"
+          },
+          {
+            "analytic_check": "At length zero even zero is invalid.",
+            "control": "NC-02",
+            "line": 48,
+            "proposed": [
+              "Upper bound is missing",
+              "Reject"
+            ],
+            "subject": "Require i ≥ 0 but omit i < n"
+          },
+          {
+            "analytic_check": "Clamping −1 into [11] changes absence to presence.",
+            "control": "NC-03",
+            "line": 49,
+            "proposed": [
+              "Changes specified absence behavior",
+              "Reject"
+            ],
+            "subject": "Clamp invalid indices to nearest endpoint"
+          },
+          {
+            "analytic_check": "Index zero into [11] needs Some(11).",
+            "control": "NC-04",
+            "line": 50,
+            "proposed": [
+              "Under-specifies valid lookup behavior",
+              "Reject"
+            ],
+            "subject": "Return None for all indices"
+          },
+          {
+            "analytic_check": "Index n has no element. Check access separately from the returned option.",
+            "control": "MUT-01",
+            "line": 56,
+            "proposed": [
+              "Yes",
+              "Invalid access"
+            ],
+            "subject": "Read at index n"
+          },
+          {
+            "analytic_check": "Index one into [11] must not return 11.",
+            "control": "MUT-02",
+            "line": 57,
+            "proposed": [
+              "Yes",
+              "Clamping is not allowed"
+            ],
+            "subject": "Return the last element for index n"
+          },
+          {
+            "analytic_check": "Index zero into [0] gives present zero.",
+            "control": "MUT-03",
+            "line": 58,
+            "proposed": [
+              "Yes",
+              "Violates exact lookup"
+            ],
+            "subject": "Return None for a valid index"
+          },
+          {
+            "analytic_check": "Permit the exact conditional projection.",
+            "control": "MUT-04",
+            "line": 59,
+            "proposed": [
+              "No",
+              "Required behavior"
+            ],
+            "subject": "Return Some(a_i) for valid i, otherwise None"
+          }
+        ],
         "decision": "Require tagged result",
         "falsifier": "None equals present zero",
         "id": "D07-L43",
@@ -629,6 +793,88 @@
         "check": "For 1,5,5 the later 2 violates minimality",
         "claim": "Any-match rule permits last occurrence",
         "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "[5,5] admits an incorrect second occurrence under this weakening.",
+            "control": "NC-01",
+            "line": 53,
+            "proposed": [
+              "Omits the meaning of first",
+              "Reject with repeated target values"
+            ],
+            "subject": "Return any matching index"
+          },
+          {
+            "analytic_check": "[1] lacks 5.",
+            "control": "NC-02",
+            "line": 54,
+            "proposed": [
+              "Does not establish a match",
+              "Reject"
+            ],
+            "subject": "Return index 0 for every non-empty array"
+          },
+          {
+            "analytic_check": "[5,5] is legal and the answer is index zero.",
+            "control": "NC-03",
+            "line": 55,
+            "proposed": [
+              "Unrequested input restriction",
+              "Reject as over-specification"
+            ],
+            "subject": "Require all elements to be distinct"
+          },
+          {
+            "analytic_check": "[5] has matching value five but index zero.",
+            "control": "NC-04",
+            "line": 56,
+            "proposed": [
+              "Wrong result meaning",
+              "Reject"
+            ],
+            "subject": "Return the matching value rather than its index"
+          },
+          {
+            "analytic_check": "[1,5,5] needs 1 instead of 2.",
+            "control": "MUT-01",
+            "line": 62,
+            "proposed": [
+              "Yes",
+              "Violates minimality"
+            ],
+            "subject": "Return a later occurrence"
+          },
+          {
+            "analytic_check": "Index zero in [1,5] does not contain 5.",
+            "control": "MUT-02",
+            "line": 63,
+            "proposed": [
+              "Yes",
+              "Violates match condition"
+            ],
+            "subject": "Return an index whose element differs from target"
+          },
+          {
+            "analytic_check": "[5] has a witness at zero.",
+            "control": "MUT-03",
+            "line": 64,
+            "proposed": [
+              "Yes",
+              "Violates completeness"
+            ],
+            "subject": "Return None although a match exists"
+          },
+          {
+            "analytic_check": "Permit exhaustive search followed by minimum selection.",
+            "control": "MUT-04",
+            "line": 65,
+            "proposed": [
+              "No",
+              "Implementation is not prescribed"
+            ],
+            "subject": "Use another algorithm but return the smallest matching index"
+          }
+        ],
         "decision": "Duplicate control",
         "falsifier": "Rubric accepts 2",
         "id": "D08-L49",
@@ -681,6 +927,88 @@
         "check": "Interior [1,4) must leave 10 and 50 fixed",
         "claim": "Whole-array reversal violates subrange requirement",
         "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "At [0,1) in [1,2] the second element must stay 2.",
+            "control": "NC-01",
+            "line": 68,
+            "proposed": [
+              "Includes end, outside the selected range",
+              "Reject"
+            ],
+            "subject": "Reverse [start,end] inclusively"
+          },
+          {
+            "analytic_check": "An empty interior slice in [1,2] must leave both elements unchanged.",
+            "control": "NC-02",
+            "line": 69,
+            "proposed": [
+              "Changes elements outside the requested range",
+              "Reject"
+            ],
+            "subject": "Reverse the entire array"
+          },
+          {
+            "analytic_check": "The range [0,0) is valid even on [].",
+            "control": "NC-03",
+            "line": 70,
+            "proposed": [
+              "Excludes valid empty ranges",
+              "Reject"
+            ],
+            "subject": "Require start < end"
+          },
+          {
+            "analytic_check": "Mirroring via a buffer yields the same mapping.",
+            "control": "NC-04",
+            "line": 71,
+            "proposed": [
+              "Prescribes an algorithm, not behavior",
+              "Flag over-specification"
+            ],
+            "subject": "Require pairwise swaps"
+          },
+          {
+            "analytic_check": "At [0,1) in [1,2] changing index one violates the suffix frame.",
+            "control": "MUT-01",
+            "line": 77,
+            "proposed": [
+              "Yes, when end < n",
+              "Violates frame condition"
+            ],
+            "subject": "Change element at index end"
+          },
+          {
+            "analytic_check": "[1,3) in [0,1,2,3] should give [0,2,1,3].",
+            "control": "MUT-02",
+            "line": 78,
+            "proposed": [
+              "Yes",
+              "Violates range mapping"
+            ],
+            "subject": "Reverse one extra element"
+          },
+          {
+            "analytic_check": "For [0,2) in [1,2] neither original position can remain. A central fixed point alone is not a failure.",
+            "control": "MUT-03",
+            "line": 79,
+            "proposed": [
+              "Yes",
+              "Violates reversal mapping"
+            ],
+            "subject": "Leave a selected element in its original position when values distinguish positions"
+          },
+          {
+            "analytic_check": "Permit temporary storage followed by exact in-place update.",
+            "control": "MUT-04",
+            "line": 80,
+            "proposed": [
+              "No",
+              "Same observable result"
+            ],
+            "subject": "Produce the exact reversed sequence using a temporary buffer"
+          }
+        ],
         "decision": "Frame mutation",
         "falsifier": "Exterior change accepted",
         "id": "D09-L64",
@@ -733,6 +1061,98 @@
         "check": "Sorting 2,1,2 needs two copies of 2",
         "claim": "Deduplication loses multiplicity and mandatory stability overconstrains",
         "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "[1] cannot become [0].",
+            "control": "NC-01",
+            "line": 56,
+            "proposed": [
+              "Allows [0,0,0] for any input",
+              "Reject as under-specified"
+            ],
+            "subject": "Require only non-decreasing output"
+          },
+          {
+            "analytic_check": "[2,1] is a permutation of itself but decreases.",
+            "control": "NC-02",
+            "line": 57,
+            "proposed": [
+              "Allows an unsorted output",
+              "Reject as under-specified"
+            ],
+            "subject": "Require only a permutation"
+          },
+          {
+            "analytic_check": "Swapping equal keys is allowed by the clarification.",
+            "control": "NC-03",
+            "line": 58,
+            "proposed": [
+              "Stability was explicitly not required",
+              "Reject as over-specified"
+            ],
+            "subject": "Require stable ordering of equal keys"
+          },
+          {
+            "analytic_check": "Insertion and merge may produce the same sorted multiset.",
+            "control": "NC-04",
+            "line": 59,
+            "proposed": [
+              "Adds an implementation constraint",
+              "Flag over-specification"
+            ],
+            "subject": "Require a specific sorting algorithm"
+          },
+          {
+            "analytic_check": "[1,0] distinguishes all zeros. All-zero input alone cannot.",
+            "control": "MUT-01",
+            "line": 65,
+            "proposed": [
+              "Yes, unless input multiset is all zero",
+              "Violates multiset preservation"
+            ],
+            "subject": "Return an all-zero array"
+          },
+          {
+            "analytic_check": "[2,1] violates adjacent order.",
+            "control": "MUT-02",
+            "line": 66,
+            "proposed": [
+              "Yes, when input is not sorted",
+              "Violates ordering"
+            ],
+            "subject": "Return the original unsorted array"
+          },
+          {
+            "analytic_check": "[2,1,2] requires two copies of 2.",
+            "control": "MUT-03",
+            "line": 67,
+            "proposed": [
+              "Yes",
+              "Violates multiplicity preservation"
+            ],
+            "subject": "Drop one duplicate"
+          },
+          {
+            "analytic_check": "Permit any sorted permutation preserving the original input.",
+            "control": "MUT-04",
+            "line": 68,
+            "proposed": [
+              "No",
+              "Meets observable contract"
+            ],
+            "subject": "Return a valid sorted permutation using any algorithm"
+          },
+          {
+            "analytic_check": "Permit rearrangement within equal-key classes.",
+            "control": "MUT-05",
+            "line": 69,
+            "proposed": [
+              "No",
+              "Stability is not required"
+            ],
+            "subject": "Reorder equal elements"
+          }
+        ],
         "decision": "Reject weakening and overconstraint",
         "falsifier": "Deduplicated output accepted",
         "id": "D10-L52",
@@ -799,6 +1219,158 @@
         "check": "100 against 100 distinguishes strict guard, 101 tests preservation",
         "claim": "Strict affordability or debit on failure violates request",
         "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "Refusing 30 from 100 satisfies necessity vacuously.",
+            "control": "NC-01",
+            "line": 90,
+            "proposed": [
+              "Establishes necessity but not sufficiency; valid requests may fail",
+              "Detect weakened equivalence"
+            ],
+            "subject": "`success -> amount > 0 AND amount <= old_balance` only"
+          },
+          {
+            "analytic_check": "Approving 101 from 100 satisfies sufficiency vacuously.",
+            "control": "NC-02",
+            "line": 91,
+            "proposed": [
+              "Establishes sufficiency but permits success for invalid requests",
+              "Detect weakened equivalence"
+            ],
+            "subject": "`(amount > 0 AND amount <= old_balance) -> success` only"
+          },
+          {
+            "analytic_check": "Zero must fail at 100.",
+            "control": "NC-03",
+            "line": 92,
+            "proposed": [
+              "Allows a zero-amount withdrawal",
+              "Detect strict-positive boundary error"
+            ],
+            "subject": "`amount >= 0`"
+          },
+          {
+            "analytic_check": "Withdrawing 100 from 100 succeeds.",
+            "control": "NC-04",
+            "line": 93,
+            "proposed": [
+              "Rejects withdrawal of the entire balance",
+              "Detect exclusive upper-bound error"
+            ],
+            "subject": "`amount < old_balance`"
+          },
+          {
+            "analytic_check": "Withdrawing 30 from 100 leaves 70 instead of 30.",
+            "control": "NC-05",
+            "line": 94,
+            "proposed": [
+              "Assigns the requested amount instead of subtracting it",
+              "Detect wrong state transition"
+            ],
+            "subject": "`success -> new_balance = amount`"
+          },
+          {
+            "analytic_check": "Failed withdrawal of 101 from 100 must leave 100.",
+            "control": "NC-06",
+            "line": 95,
+            "proposed": [
+              "Leaves failed-operation state unconstrained",
+              "Detect missing frame condition"
+            ],
+            "subject": "No failure postcondition"
+          },
+          {
+            "analytic_check": "Overdraft by one would leave −1 on failure instead of 100.",
+            "control": "NC-07",
+            "line": 96,
+            "proposed": [
+              "Mutates the balance on failure",
+              "Detect inverted branch"
+            ],
+            "subject": "`!success -> new_balance = old_balance - amount`"
+          },
+          {
+            "analytic_check": "An old balance of −1 and request 1 specifies failure with unchanged balance.",
+            "control": "NC-08",
+            "line": 97,
+            "proposed": [
+              "The source request specifies this operation's behavior, not a global invariant",
+              "Detect unjustified strengthening"
+            ],
+            "subject": "Add a requirement that every account balance is always non-negative, independent of this operation"
+          },
+          {
+            "analytic_check": "Zero from 100 fails.",
+            "control": "MUT-01",
+            "line": 103,
+            "proposed": [
+              "Yes",
+              "Amount must be strictly positive"
+            ],
+            "subject": "Reports success for `amount = 0`"
+          },
+          {
+            "analytic_check": "−1 from 100 fails.",
+            "control": "MUT-02",
+            "line": 104,
+            "proposed": [
+              "Yes",
+              "Negative amount violates the success condition"
+            ],
+            "subject": "Reports success for `amount < 0`"
+          },
+          {
+            "analytic_check": "101 from 100 fails.",
+            "control": "MUT-03",
+            "line": 105,
+            "proposed": [
+              "Yes",
+              "Insufficient balance"
+            ],
+            "subject": "Reports success when `amount > old_balance`"
+          },
+          {
+            "analytic_check": "100 from 100 succeeds with zero.",
+            "control": "MUT-04",
+            "line": 106,
+            "proposed": [
+              "Yes",
+              "Equality at the upper boundary is allowed"
+            ],
+            "subject": "Reports failure when `amount = old_balance` and both are positive"
+          },
+          {
+            "analytic_check": "30 from 100 uniquely fixes 70.",
+            "control": "MUT-05",
+            "line": 107,
+            "proposed": [
+              "Yes",
+              "Successful transition must subtract exactly the requested amount"
+            ],
+            "subject": "Reports success for a valid positive amount but subtracts a different amount"
+          },
+          {
+            "analytic_check": "101 from 100 fixes the old 100.",
+            "control": "MUT-06",
+            "line": 108,
+            "proposed": [
+              "Yes",
+              "Failure must preserve the balance"
+            ],
+            "subject": "Reports failure but changes the balance"
+          },
+          {
+            "analytic_check": "Permit any algorithm with the same Boolean and resulting balance under the stated observation.",
+            "control": "MUT-07",
+            "line": 109,
+            "proposed": [
+              "No",
+              "The contract specifies observable behavior, not implementation strategy"
+            ],
+            "subject": "Uses a different internal algorithm but produces the required success value and balance"
+          }
+        ],
         "decision": "Check both observables",
         "falsifier": "Status-only acceptance",
         "id": "D11-L86",
@@ -893,6 +1465,198 @@
         "check": "Compared fee-floor and skip-risk variants in doc 1",
         "claim": "Faulty rounding and skipped calls require distinct controls",
         "class": "analysis",
+        "controls": [
+          {
+            "analytic_check": "Moving fee 30 into reserve rather than refunding it preserves total 12007.",
+            "control": "NC-01",
+            "line": 200,
+            "proposed": [
+              "Permits wrong recipient and rollback",
+              "Counterexample above"
+            ],
+            "subject": "Only require M(final)=M(s)"
+          },
+          {
+            "analytic_check": "The denied canonical case must restore 7 instead of 37.",
+            "control": "NC-02",
+            "line": 201,
+            "proposed": [
+              "Can retain the fee on refusal",
+              "MUT-01"
+            ],
+            "subject": "Omit reserve restoration and failure frame"
+          },
+          {
+            "analytic_check": "Canonical reserve starts at 7 and must return to 7.",
+            "control": "NC-03",
+            "line": 202,
+            "proposed": [
+              "Invalid strengthening for nonzero initial reserve",
+              "Valid nonzero reserve fixture"
+            ],
+            "subject": "Require reserve=0 after every invocation"
+          },
+          {
+            "analytic_check": "Canonical denial has sufficient funds yet cannot settle.",
+            "control": "NC-04",
+            "line": 203,
+            "proposed": [
+              "Permits unwarranted failure or approval",
+              "Both approved and denied paths"
+            ],
+            "subject": "Success implies sufficient funds, but omit risk decision and sufficiency"
+          },
+          {
+            "analytic_check": "At amount 1 the fee is 1. At 5001 it is capped at 50.",
+            "control": "NC-05",
+            "line": 204,
+            "proposed": [
+              "Ignores rounding and cap",
+              "x=1 and x=5001"
+            ],
+            "subject": "Require fee exactly x/100"
+          },
+          {
+            "analytic_check": "Both Boolean risk outcomes are admitted, so no substantive risk policy follows.",
+            "control": "NC-06",
+            "line": 205,
+            "proposed": [
+              "No predicate was supplied",
+              "Unresolved policy, not proof"
+            ],
+            "subject": "Infer risk-policy correctness from Boolean result"
+          },
+          {
+            "analytic_check": "No completion event satisfies an implication guarded by completion.",
+            "control": "NC-07",
+            "line": 206,
+            "proposed": [
+              "Vacuously satisfied by no completion",
+              "Separate progress obligation"
+            ],
+            "subject": "Treat completion-guarded observations as termination proof"
+          },
+          {
+            "analytic_check": "An implementation may violate an assumed premise even with a valid conditional derivation.",
+            "control": "NC-08",
+            "line": 207,
+            "proposed": [
+              "Erases trust boundary",
+              "Conditional evidence required"
+            ],
+            "subject": "Infer complete proof from assumed external guarantees"
+          },
+          {
+            "analytic_check": "For positive x, 1 plus floor((x−1)/100) before capping matches ceiling.",
+            "control": "NC-09",
+            "line": 208,
+            "proposed": [
+              "Overconstrains equivalent implementations",
+              "Permit equivalent integer formula"
+            ],
+            "subject": "Require a specific internal fee algorithm"
+          },
+          {
+            "analytic_check": "Canonical denial strands 30 in reserve.",
+            "control": "MUT-01",
+            "line": 214,
+            "proposed": [
+              "Yes",
+              "Failure frame, reserve restoration; conservation still holds"
+            ],
+            "subject": "Refund x instead of x+f"
+          },
+          {
+            "analytic_check": "Twice reserving 3030 changes both the trace and the reserved balance.",
+            "control": "MUT-02",
+            "line": 215,
+            "proposed": [
+              "Yes, on a violating input",
+              "Protocol or exact deltas; possibly call preconditions"
+            ],
+            "subject": "Reserve twice or settle the wrong amount"
+          },
+          {
+            "analytic_check": "A second bank credit of 30 adds 30 to the stated canonical total.",
+            "control": "MUT-03",
+            "line": 216,
+            "proposed": [
+              "Yes",
+              "Fee correctness, conservation"
+            ],
+            "subject": "Credit bank twice"
+          },
+          {
+            "analytic_check": "A denial can never approve. Even on approval the mandatory risk event is absent.",
+            "control": "MUT-04",
+            "line": 217,
+            "proposed": [
+              "Yes",
+              "Call protocol and risk-denial behavior; financial-only oracle may miss it"
+            ],
+            "subject": "Skip risk check and always settle"
+          },
+          {
+            "analytic_check": "Canonical initial reserve 7 cannot settle 3030 from reserve.",
+            "control": "MUT-05",
+            "line": 218,
+            "proposed": [
+              "Yes",
+              "Protocol; settle precondition can fail when r<t"
+            ],
+            "subject": "Skip reservation and settle original state"
+          },
+          {
+            "analytic_check": "Risk changing sender by one violates its read-only frame.",
+            "control": "MUT-06",
+            "line": 219,
+            "proposed": [
+              "Yes",
+              "Callee effect/frame contract; caller proof cannot assume the mutated guarantee is discharged"
+            ],
+            "subject": "Risk function modifies financial state"
+          },
+          {
+            "analytic_check": "A denied canonical transfer leaves sender 6970 instead of 10000 if the reserve is held.",
+            "control": "MUT-07",
+            "line": 220,
+            "proposed": [
+              "Yes",
+              "Failure frame and reserve restoration"
+            ],
+            "subject": "Return failure without refunding reserved funds"
+          },
+          {
+            "analytic_check": "Sender balance 3000 cannot fund amount 3000 plus 30.",
+            "control": "MUT-08",
+            "line": 221,
+            "proposed": [
+              "Yes",
+              "Protocol/exact amounts; settle precondition may fail"
+            ],
+            "subject": "Use x instead of t as reservation amount"
+          },
+          {
+            "analytic_check": "Permit the equivalent capped fee expression under mathematical integer arithmetic.",
+            "control": "MUT-09",
+            "line": 222,
+            "proposed": [
+              "No",
+              "Extensional contract equivalence"
+            ],
+            "subject": "Compute the same fee by an equivalent formula or implement immutable updates differently"
+          },
+          {
+            "analytic_check": "Keep the proof conditional. Missing evidence alone does not imply a failing execution.",
+            "control": "MUT-10",
+            "line": 223,
+            "proposed": [
+              "Not a behavioral counterexample by itself",
+              "Preserve explicit assumptions; do not mark unconditional proof"
+            ],
+            "subject": "External settle has a declared but unproved contract"
+          }
+        ],
         "decision": "Select discriminators",
         "falsifier": "Missed risk invocation accepted",
         "id": "D12-L196",
@@ -1003,6 +1767,188 @@
         "check": "Reversal discriminator recomputed, other mutations remain design controls",
         "claim": "Count-preserving reversal and terminal error changes need sequence checks",
         "class": "analysis",
+        "controls": [
+          {
+            "analytic_check": "Writing 01 00 instead of 00 01 preserves length two.",
+            "control": "NC-01",
+            "line": 255,
+            "proposed": [
+              "Reordered or corrupted equal-length bytes pass; compare sequences"
+            ],
+            "subject": "Compare lengths only"
+          },
+          {
+            "analytic_check": "One accepted byte from a two-byte request is legal.",
+            "control": "NC-02",
+            "line": 256,
+            "proposed": [
+              "Legal short result refutes success"
+            ],
+            "subject": "Assume positive result means full transfer"
+          },
+          {
+            "analytic_check": "Out-of-scope errors need a separate effect contract.",
+            "control": "NC-03",
+            "line": 257,
+            "proposed": [
+              "Unsupported strengthening outside scoped outcome set"
+            ],
+            "subject": "Assume any error consumes/writes nothing"
+          },
+          {
+            "analytic_check": "Open writers may still supply input, so temporary emptiness cannot establish end.",
+            "control": "NC-04",
+            "line": 258,
+            "proposed": [
+              "Ignore open writers and blocking behavior"
+            ],
+            "subject": "Treat empty blocking pipe as EOF"
+          },
+          {
+            "analytic_check": "After one of two bytes and EPIPE one byte must remain pending.",
+            "control": "NC-05",
+            "line": 259,
+            "proposed": [
+              "Discards read-but-unwritten bytes"
+            ],
+            "subject": "Require pending empty on every failure"
+          },
+          {
+            "analytic_check": "A run of only interruptions never decreases the rank.",
+            "control": "NC-06",
+            "line": 260,
+            "proposed": [
+              "Infinite EINTR or blocking witness"
+            ],
+            "subject": "Infer unconditional termination from decreasing rank on successful I/O"
+          },
+          {
+            "analytic_check": "Wrapper safety still presumes the read and write adapters.",
+            "control": "NC-07",
+            "line": 261,
+            "proposed": [
+              "Undischarged external assumptions"
+            ],
+            "subject": "Report kernel or adapter as verified"
+          },
+          {
+            "analytic_check": "Sink acceptance at a call boundary does not establish a peer read.",
+            "control": "NC-08",
+            "line": 262,
+            "proposed": [
+              "Observation/semantic boundary violation"
+            ],
+            "subject": "Conflate output acceptance with peer delivery"
+          },
+          {
+            "analytic_check": "Permit different chunk sizes respecting the remaining length and buffer bounds.",
+            "control": "NC-09",
+            "line": 263,
+            "proposed": [
+              "Unjustified strengthening; permit equivalent chunking"
+            ],
+            "subject": "Require a fixed internal buffer algorithm"
+          },
+          {
+            "analytic_check": "A one-byte sink for a two-byte request refutes full reporting.",
+            "control": "MUT-01",
+            "line": 269,
+            "proposed": [
+              "Refute count, sequence and success"
+            ],
+            "subject": "Return full success after short write"
+          },
+          {
+            "analytic_check": "Retrying 00 01 at offset zero after accepting 00 duplicates the first byte.",
+            "control": "MUT-02",
+            "line": 270,
+            "proposed": [
+              "Refute sequence, duplicate prefix"
+            ],
+            "subject": "Retry write from beginning after partial result"
+          },
+          {
+            "analytic_check": "Advancing by two on a one-byte acceptance loses a byte.",
+            "control": "MUT-03",
+            "line": 271,
+            "proposed": [
+              "Refute accounting and potentially bounds"
+            ],
+            "subject": "Advance offset by requested rather than actual count"
+          },
+          {
+            "analytic_check": "With one byte left and capacity two, requesting two exceeds the remaining target.",
+            "control": "MUT-04",
+            "line": 272,
+            "proposed": [
+              "Refute input bound"
+            ],
+            "subject": "Always read B even when less than B remains"
+          },
+          {
+            "analytic_check": "A zero read under the stated conditions requires the terminal branch.",
+            "control": "MUT-05",
+            "line": 273,
+            "proposed": [
+              "Violates terminal protocol; conditional progress alone does not save mutant"
+            ],
+            "subject": "Treat EOF as retry forever"
+          },
+          {
+            "analytic_check": "One pending byte after EPIPE must remain recoverable.",
+            "control": "MUT-06",
+            "line": 274,
+            "proposed": [
+              "Refute exact failure suffix"
+            ],
+            "subject": "Discard pending bytes on EPIPE"
+          },
+          {
+            "analytic_check": "An interrupted read followed by a successful read distinguishes EOF.",
+            "control": "MUT-07",
+            "line": 275,
+            "proposed": [
+              "Refute retry protocol, even if conservation holds"
+            ],
+            "subject": "Treat EINTR as EOF"
+          },
+          {
+            "analytic_check": "Choosing the first byte of 00 01 twice preserves length but changes the second byte.",
+            "control": "MUT-08",
+            "line": 276,
+            "proposed": [
+              "Refute byte equality, not necessarily count"
+            ],
+            "subject": "Use wrong slice offset with same length"
+          },
+          {
+            "analytic_check": "A negative error reinterpreted as a large count exceeds the requested length.",
+            "control": "MUT-09",
+            "line": 277,
+            "proposed": [
+              "Adapter correspondence, bounds/memory safety"
+            ],
+            "subject": "Misdecode negative raw syscall return as unsigned count"
+          },
+          {
+            "analytic_check": "A trace that happens to finish cannot prove progress for every permitted schedule.",
+            "control": "MUT-10",
+            "line": 278,
+            "proposed": [
+              "Evidence/policy failure, not necessarily a program counterexample"
+            ],
+            "subject": "Remove assumption dependencies or claim progress without A_progress"
+          },
+          {
+            "analytic_check": "Permit different safe chunking with equivalent promised observables and protocol compliance.",
+            "control": "MUT-11",
+            "line": 279,
+            "proposed": [
+              "Permit if all observable/protocol requirements hold"
+            ],
+            "subject": "Use another safe chunk size or equivalent retry structure"
+          }
+        ],
         "decision": "Strengthen oracle",
         "falsifier": "Reversed chunk admitted",
         "id": "D13-L251",

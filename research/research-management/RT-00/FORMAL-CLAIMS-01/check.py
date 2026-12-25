@@ -128,6 +128,24 @@ def reports(selected):
         for c in records[i]['claims']:
             lo,hi = c['lines']
             c['slice_sha256'] = sha256('\n'.join(lines[lo-1:hi]).encode()).hexdigest()
+    # The individual proposed controls share the enclosing oracle but have
+    # distinct analytic discriminators. They are not observed mutant runs.
+    witnesses = iter((HOME/'discriminators.txt').read_text().splitlines())
+    for case,(negatives,mutants) in enumerate([(4,4)]*4+[(4,5),(8,7),(9,10),(9,11)],1):
+        i = case+5
+        assert next(witnesses)==f'CF-{case:03d}'
+        ids = []
+        for n,line in enumerate(docs[i].read_text().splitlines(),1):
+            if not line.startswith(('| NC-', '| MUT-')):
+                continue
+            code,subject,*target = [s.strip() for s in line.strip('|').split('|')]
+            ids.append(code)
+            group, = [c for c in records[i]['claims'] if c['lines'][0]<=n<=c['lines'][1]]
+            group.setdefault('controls',[]).append(dict(line=n,control=code,subject=subject,
+                proposed=target,analytic_check=next(witnesses)))
+        assert ids==[f'{tag}-{n:02d}' for tag,count in [('NC',negatives),('MUT',mutants)]
+                     for n in range(1,count+1)]
+    assert next(witnesses,None) is None
     return list(records.values()),docs,roots
 
 
