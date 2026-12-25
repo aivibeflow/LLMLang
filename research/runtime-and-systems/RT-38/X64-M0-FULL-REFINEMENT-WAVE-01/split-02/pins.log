@@ -1,0 +1,27 @@
+l4v.commit 12c300e75bb0ca0c82f76496fafacd7e614c0aba
+l4v.tree c45e96ec979320e2f7d4cfed72d06ce54f23c2c8
+seL4.commit 62e345c240a15671484530b4e6e069ce266c28d7
+seL4.tree 310d2be4b0a46ce5d6ba2fa4cc130ba8643f2241
+Isabelle/bin/isabelle 9fee030dddf4a6cb14e4e701d4885e6d12f67381e486ff6ce5d16af171ddedbc
+Isabelle/contrib/jdk-21.0.9/x86_64-linux/bin/java fad3070efe759aca4fb81f2fb5950c88a056f3499737f62a05562ddd947b8a80
+Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux/poly aa2aca14bbb902159b590b988cb08cbd774e5c5e06e6788efa16729e4648e673
+Isabelle/src/FOL/ROOT bd7013bda8feb8937dfac0422f1f480adafe03bf363435437cd4358041b82a8e
+Isabelle/src/HOL/ROOT fa4c5baa34acb243818de2c39f4b55b51df13e759a0634ebc025ef0a1e591d1e
+Isabelle/src/Pure/ROOT 7233803812fac0a8e9d4a38c6ab552503699d4ddcf03cba9458b7d2f78519748
+Isabelle/src/Tools/ROOT e5a00e410cdd844970b13275f9e371874d017ab5859c08beb2f239ab4fea3147
+image-config.json 56809f7a384ef4164595061efd2899665ec5a57ada526dd8b0813b25eda70d77
+image-manifest.json 9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc
+Isabelle/heaps/polyml-5.9.2_x86_64_32-linux/HOL 524af1126a748583b8fe5d7365103d62546b8150f8c317e5a129223715c7874e
+Isabelle/heaps/polyml-5.9.2_x86_64_32-linux/Pure 73dc4a27653c1ead6f4f9b42b073f32129a59131644b637f8a594d16f00f0ea1
+document_variants
+parallel_proofs 0
+quick_and_dirty false
+skip_proofs false
+system_heaps false
+threads 1
+L4V_ARCH X64
+ML_OPTIONS --minheap 500 --maxheap 12200
+ISABELLE_TOOL_JAVA_OPTIONS -Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m
+RT38_C_INPUT_DIR /workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c/build/X64
+overrides
+PC99 {'C_input_normalized_bytes': 800158, 'C_input_normalized_sha256': '8eb449515db88dd56fa7cb8b8023c988df227267535777a7173c57040e4562ac', 'C_input_raw_bytes': 826461, 'C_input_raw_sha256': 'c409fbe0afe7f867349b94216f309d01ff3cd023927b1bc84a71e8348b1bea59', 'UMM_bytes': 12180, 'UMM_sha256': 'b6478292c7c3ed6795262c71b2095815925bdd9a50c4170b204276c713ba5250', 'config': {'ARCH_X86_64': True, 'FASTPATH': True, 'NUM_DOMAINS': '16', 'PLAT_PC99': True, 'VTX': False}, 'matches_prior_normalization': True, 'prior_normalized_sha256': '8eb449515db88dd56fa7cb8b8023c988df227267535777a7173c57040e4562ac'}

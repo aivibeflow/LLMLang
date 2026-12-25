@@ -15,7 +15,7 @@ def output(*args):
 def require(actual, expected, label):
     if actual != expected:
         raise SystemExit(f"{label}: {actual!r} != {expected!r}")
-    print(label, actual)
+    print(label, repr(actual))
 
 
 def digest(path):
@@ -38,6 +38,7 @@ for key, value in {
     "L4V_ARCH": "X64", "ML_OPTIONS": "--minheap 500 --maxheap 12200",
     "ISABELLE_TOOL_JAVA_OPTIONS": "-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m",
     "RT38_C_INPUT_DIR": str(Path("l4v/spec/cspec/c/build/X64").resolve()),
+    "RT38_PARSER_INPUT_DIR": str(Path("l4v/tools/c-parser/umm_heap/X64").resolve()),
 }.items():
     require(output("isabelle/bin/isabelle", "getenv", "-b", key), value, key)
 flags = ("QUICK_AND_DIRTY AINVS_QUICK_AND_DIRTY CREFINE_QUICK_AND_DIRTY "
