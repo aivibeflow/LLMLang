@@ -929,5 +929,19 @@ mod tests {
         ).unwrap();
         assert_eq!(exact["contract_only"], json!({}));
         assert_ne!(prepared["proof_inputs"]["caller"], exact["proof_inputs"]["caller"]);
+
+        // A platform-only edit retains the same Boogie text, but cannot
+        // discharge the new premise using the prior proof receipt.
+        let receipt = |lowered: &Value| super::super::proof_receipts::receipt_key("same-tools", &json!([
+            "llmlang-boogie-query/v2", manifest["language_version"],
+            manifest["language_component_registry_digest"], lowered["proof_inputs"]["caller"],
+        ])).unwrap();
+        program["functions"]["caller"]["platform_premises"] = json!(["linux-aarch64"]);
+        let changed = lower_with_public_declarations(
+            &program, &contracts, &manifest, &cache, &declarations,
+        ).unwrap();
+        assert_eq!(exact["source"], changed["source"]);
+        assert_ne!(receipt(&exact), receipt(&changed));
+        assert_eq!(changed["contract_only"], json!({}));
     }
 }

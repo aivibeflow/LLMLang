@@ -266,19 +266,30 @@ impl FunctionIndex {
     pub fn rebuild(rows: &crate::Rows) -> Result<Self> {
         let mut index = Self::default();
         for (key, row) in rows {
-            index.insert(SemanticFunction::from_row(key, row)?)?;
+            index.insert_row(key, row)?;
         }
         Ok(index)
     }
 
+    /// Decode and validate the row once, including the external key and named text.
+    pub fn insert_row(&mut self, key: &str, row: &Value) -> Result<Option<DuplicateWarning>> {
+        self.insert_validated(SemanticFunction::from_row(key, row)?)
+    }
+
     pub fn insert(&mut self, function: SemanticFunction) -> Result<Option<DuplicateWarning>> {
         function.validate()?;
+        self.insert_validated(function)
+    }
+
+    // Keep these helpers private. Only the unchanged value from a checked
+    // entry point can cross this boundary, never a cached hash or prior row.
+    fn insert_validated(&mut self, function: SemanticFunction) -> Result<Option<DuplicateWarning>> {
         if let Some(old) = self.functions.get(&function.impl_hash) {
             if old != &function {
                 return Err(invalid("conflicting immutable implementation"));
             }
         }
-        let warning = self.warning(&function)?;
+        let warning = self.warning_validated(&function)?;
         self.bodies.insert(&function.body_hash, &function.impl_hash)?;
         self.functions.entry(function.impl_hash.clone()).or_insert(function);
         Ok(warning)
@@ -299,6 +310,10 @@ impl FunctionIndex {
 
     pub fn warning(&self, function: &SemanticFunction) -> Result<Option<DuplicateWarning>> {
         function.validate()?;
+        self.warning_validated(function)
+    }
+
+    fn warning_validated(&self, function: &SemanticFunction) -> Result<Option<DuplicateWarning>> {
         let mut candidates = Vec::new();
         for hash in self.bodies.candidates(&function.body_hash) {
             let row = self.functions.get(hash).ok_or_else(|| invalid("inconsistent body index"))?;
@@ -437,6 +452,35 @@ mod tests {
             &crate::language_component_registry_digest(),
             "counter", &"cd".repeat(32), "",
         ).is_err());
+    }
+
+    #[test]
+    fn checked_index_entry_points_reject_mutated_rows_without_staging() {
+        let original = SemanticFunction::new(
+            &"ab".repeat(32), scalar_body(42), &"cd".repeat(32), "", "",
+        ).unwrap();
+        let key = &original.impl_hash;
+        let row = original.to_row().unwrap();
+        let mut named = row.clone();
+        named["named_text"] = json!({
+            "version": 1, "text": "{ return 42; }", "scalar_signature": "() -> I64",
+        });
+        let checked = SemanticFunction::from_row(key, &named).unwrap();
+        let mut index = FunctionIndex::default();
+        assert!(index.insert_row(key, &named).unwrap().is_none());
+        assert_eq!(index.insert_row(key, &named).unwrap(), index.warning(&checked).unwrap());
+        let prior = index.clone();
+        assert!(index.insert_row(&"de".repeat(32), &named).is_err());
+        assert!(index.insert_row(key, &row).is_err()); // different payload, same identity
+        let mut bad_hash = named.clone();
+        bad_hash["body_hash"] = json!("ab".repeat(32));
+        assert!(index.insert_row(key, &bad_hash).is_err());
+        named["named_text"]["text"] = json!("{ return 43; }");
+        assert!(index.insert_row(key, &named).is_err());
+        let bad: SemanticFunction = serde_json::from_value(named).unwrap();
+        assert!(index.warning(&bad).is_err());
+        assert!(index.insert(bad).is_err());
+        assert_eq!(index, prior);
     }
 
     #[test]

@@ -4510,11 +4510,7 @@ impl Server {
             return Ok(());
         }
         for (implementation, row) in &program.tables["functions"] {
-            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(
-                implementation, row,
-            )
-            .map_err(validation)?;
-            index.insert(function).map_err(validation)?;
+            index.insert_row(implementation, row).map_err(validation)?;
         }
         Ok(())
     }
@@ -4542,10 +4538,7 @@ impl Server {
             let Some(row) = functions.get(implementation) else {
                 return Ok(None);
             };
-            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(
-                implementation, row,
-            ).map_err(validation)?;
-            staged.insert(function).map_err(validation)
+            staged.insert_row(implementation, row).map_err(validation)
         };
         for implementation in previous.tables["functions"].keys() {
             let _ = insert(implementation)?;
