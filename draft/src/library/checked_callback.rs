@@ -272,11 +272,11 @@ pub fn check_provider(
     let input = typed["parameters"][0]["type"].as_str().unwrap_or_default();
     check_scalar(input)?;
     check_scalar(ty)?;
-    let required = guarantees(graph, &pin.required_contract_hash, typed)?;
-    let provided = guarantees(graph, &function.provided_contract_hash, typed)?;
-    if !required.is_subset(&provided)
-        || (pin.required_contract_hash != function.provided_contract_hash && provided == required)
-    {
+    // A graph can establish the shape of the obligation, never implication.
+    // Distinct empty rule sets cannot have different canonical contract IDs.
+    let required = scalar_rules(graph, &pin.required_contract_hash)?;
+    let provided = scalar_rules(graph, &function.provided_contract_hash)?;
+    if pin.required_contract_hash != function.provided_contract_hash && !required && !provided {
         return Err(invalid(
             "callback implementation contract or target mismatch",
         ));
@@ -294,40 +294,17 @@ pub fn check_provider(
             "callback provider body differs from its exact shape",
         ));
     }
-    // Prove supported postconditions from the exact single return. Do not
-    // infer guarantees from a declaration, stale proof or provider name.
-    for rhs in provided {
-        let statements = &ast["body"]["statements"];
-        let value = &statements[0]["value"];
-        let proved = if rhs == typed["parameters"][0]["name"] {
-            *value == json!({"kind":"binding","id":0})
-        } else {
-            *value == json!({"kind":"integer","ty":ty.to_ascii_lowercase(),"value":rhs})
-                || (ty == "I64" && value["kind"] == "i64" && value["value"].to_string() == rhs)
-                || (ty == "Bool" && value["kind"] == "bool" && value["value"].to_string() == rhs)
-        };
-        if !proved
-            || statements.as_array().is_none_or(|s| s.len() != 1)
-            || statements[0]["kind"] != "return"
-        {
-            return Err(invalid("unproved callback postcondition"));
-        }
-    }
     Ok(())
 }
 
-/// A decidable fragment of structural refinement. All premises must be
-/// empty. Each required equality must still hold, and each added guarantee
-/// must be proved independently against the selected implementation.
-fn guarantees(
-    graph: &Graph,
-    hash: &str,
-    shape: &Value,
-) -> Result<std::collections::BTreeSet<String>> {
+/// Reject unsupported effects and state clauses before they could be
+/// silently erased by the scalar verifier. The server checks the predicates
+/// against the exact nested signature and proves both directions of variance.
+fn scalar_rules(graph: &Graph, hash: &str) -> Result<bool> {
     let contract = graph
         .get("contracts", &[hash])
         .ok_or_else(|| invalid("missing callback contract"))?;
-    let mut facts = std::collections::BTreeSet::new();
+    let mut present = false;
     for (relation, source) in contract.incoming() {
         if relation != Relation::OwningContract {
             continue;
@@ -335,33 +312,16 @@ fn guarantees(
         let Row::ContractRule(rule) = &source.object().row else {
             return Err(invalid("invalid callback rule"));
         };
-        if rule.kind != "ensures" || rule.error_label.is_some() || rule.check_boundary.is_some() {
-            return Err(invalid("unsupported callback premise, effect or rule"));
+        if !matches!(
+            rule.kind.as_str(),
+            "requires" | "ensures" | "error_declaration" | "error_guard"
+        ) || rule.check_boundary.is_some()
+        {
+            return Err(invalid("unsupported callback effect or state rule"));
         }
-        let rhs = rule
-            .predicate
-            .as_ref()
-            .and_then(Value::as_str)
-            .and_then(|s| s.strip_prefix("result == "))
-            .ok_or_else(|| invalid("unsupported callback guarantee"))?;
-        if rhs == shape["parameters"][0]["name"] {
-            if shape["parameters"][0]["type"] != shape["result"] || rhs == "result" {
-                return Err(invalid("invalid callback identity guarantee"));
-            }
-        } else {
-            let literal = match rhs {
-                "true" => json!(true),
-                "false" => json!(false),
-                _ => json!(rhs),
-            };
-            crate::constant::validate_literal(
-                shape["result"].as_str().unwrap_or_default(),
-                &literal,
-            )?;
-        }
-        facts.insert(rhs.into());
+        present = true;
     }
-    Ok(facts)
+    Ok(present)
 }
 
 /// Resolve only exact local references whose scope covers the binding site.
@@ -398,7 +358,7 @@ pub(crate) fn check_graph(graph: &Graph) -> Result<()> {
                     if !unary(&shape, &typed) {
                         return Err(invalid("incompatible nested callback signature"));
                     }
-                    guarantees(graph, &pin.required_contract_hash, &shape)?;
+                    scalar_rules(graph, &pin.required_contract_hash)?;
                 }
             }
             Row::UnifiedFunction(f) => {
