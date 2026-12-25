@@ -12,7 +12,9 @@ Research documents are exploratory evidence and do not change the candidate or n
 
 The [first formal verification audit](research-management/RT-00/RT-00-FORMAL-CLAIMS.md), [RT-33 audit](research-management/RT-00/RT-00-RT33-RESIDUAL.md) and [remaining formal audit](research-management/RT-00/RT-00-FORMAL-RESIDUAL.md) assign all 2,669 pinned formal paths. The last audit corrects the contract mutation totals to 5,054 distinguishable and 2,738 indistinguishable changes. Other corpus work remains open.
 
-The [language-design evidence review](research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md) covers 473 claim groups in 369 documents. It leaves 104 producer references unverified. Other directions still have 1,276 documents with outstanding claims.
+The [language-design evidence review](research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md) covers 473 claim groups in 369 documents. It leaves 104 producer references unverified.
+
+The [research-management review](research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md) covers 371 claim groups in 304 documents and records historical discrepancies. Six RT-35 records lack separate supporting artifacts. Other directions retain 972 documents, 73,726 outstanding lines and 3,682 supporting candidates.
 
 The [claim inventory](research-management/RT-00/RT-00-CLAIM-INVENTORY.md) distinguishes file coverage from semantic review across 10,466 files at the pinned revision. The [caller migration study](toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md) shows how verified publication can omit a requested caller or add an unrequested one. The [matched recovery study](toolchain-and-collaboration/RT-24/CHAIN-HEAD-01/REPORT.md) follows the omitted wrapper through nine interruption points.
 
