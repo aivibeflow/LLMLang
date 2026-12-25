@@ -2288,6 +2288,13 @@ impl Server {
                         }
                     }
                 }
+                if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+                    let catalog = catalogs.interfaces.get(implementation)
+                        .ok_or_else(|| validation("missing byte program binding catalog"))?;
+                    if !native::slice_len_is_intrinsic(&package.manifest.language_version, catalog) {
+                        return Err(validation("byte program requires intrinsic slice length"));
+                    }
+                }
                 if llmlang_spg::canonical_ast::utf8_transfer::signature(&signature) {
                     let catalog = catalogs.interfaces.get(implementation)
                         .ok_or_else(|| validation("missing standalone UTF-8 binding catalog"))?;

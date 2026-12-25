@@ -704,6 +704,18 @@ fn check_semantic_record(
                     resolve_function_signature(manifest, &function.function_signature_hash,
                         canonical_ast::ordinary_launcher::SIGNATURE)?;
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                        || !matches!((function.arch.as_str(), function.os.as_str()), ("", "") | ("x86_64", "linux"))
+                    {
+                        return Err(invalid("byte program requires the empty contract and active portable or Linux x86-64 scope"));
+                    }
+                    let prototype = function.named_text.as_ref().filter(|text| text.is_byte_program())
+                        .and_then(|text| text.scalar_signature.as_deref())
+                        .ok_or_else(|| invalid("missing byte program named record"))?;
+                    resolve_function_signature(manifest, &function.function_signature_hash, prototype)?;
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::frame_validator_archive::KIND {
                     return Err(invalid("functions: archived frame validator is available only for comparison"));
                 }

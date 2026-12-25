@@ -29,6 +29,7 @@ mod call_projector;
 mod shared_order;
 mod byte_control;
 mod compound;
+pub mod byte_program;
 mod byte_copy;
 mod byte_reservation;
 pub use byte_reservation::signature as byte_reservation_signature;
@@ -2083,6 +2084,12 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if self.is_byte_program() {
+            if contract != crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT {
+                return Err(invalid("checked byte programs require the empty contract"));
+            }
+            return self.byte_program_body();
+        }
         if let Some(body) = self.ordinary_run_frame_body(contract)? {
             return Ok(body);
         }
@@ -2268,7 +2275,7 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if ordinary_validator::recognizes(self)
+            let actual = if self.is_byte_program() || ordinary_validator::recognizes(self)
                 || unit_store::is_signature(expected)
                 || !self.package_references.is_empty()
                 || self.owned_text_body()?.is_some()

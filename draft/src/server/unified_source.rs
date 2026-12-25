@@ -477,6 +477,12 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if let Some(calls) = super::frame_layout::checked_row(package, row)? {
         return Ok(json!(calls));
     }
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+        let calls = byte_program_calls(package, &row["canonical_body"])?;
+        return Ok(json!(calls.iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+        })).collect::<Vec<_>>()));
+    }
     if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
         // The structural check discharges the range and ownership obligations.
         // These bodies have no call references and stay outside scalar IR.
@@ -506,8 +512,34 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     scalar_ir(package, row)
 }
 
+pub(super) fn byte_program_calls(
+    package: &Package, body: &Value,
+) -> Result<std::collections::BTreeSet<super::obligations::ResolvedCall>> {
+    llmlang_spg::canonical_ast::byte_program::calls(package, body).map_err(validation)?
+        .into_iter().map(|reference| {
+            super::native::check_direct_target(&package.tables["functions"][&reference.impl_hash])?;
+            Ok(super::obligations::ResolvedCall {
+                callee_impl_hash: reference.impl_hash,
+                required_contract_hash: reference.required_contract_hash,
+                binding: None,
+            })
+        }).collect()
+}
+
 pub(super) fn checked_byte_read(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
     let signature = package.function_signature(row).map_err(validation)?.typed;
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+        let declaration = package.function_signature(row).map_err(validation)?;
+        let (input, output, _) = llmlang_spg::named_function_text::byte_program::parameters(&declaration)
+            .ok_or_else(|| validation("wrong byte program prototype"))?;
+        if !matches!(llmlang_spg::target_scope(row).map_err(validation)?, ("", "") | super::native::LINUX_X86_64)
+            || row["provided_contract_hash"] != llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+        {
+            return Err(validation("invalid byte program scope or contract"));
+        }
+        return llmlang_spg::canonical_ast::byte_program::lower(&row["canonical_body"], &input, &output)
+            .map(Some).map_err(validation);
+    }
     if !super::guarded_byte_read::covers(&signature) {
         return Ok(None);
     }
@@ -542,6 +574,9 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+        return Ok(false);
+    }
     if super::startup_frame::ordinary_output::covers(row)
         || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row)
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)

@@ -53,6 +53,7 @@ pub mod framing_read_file;
 pub mod frame_validator;
 pub mod frame_validator_archive;
 pub mod byte_vector_source;
+pub mod byte_program;
 pub mod byte_expression_source;
 pub mod byte_renderer_source;
 pub mod renderer_header;
@@ -253,6 +254,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         framing_digest_match_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_hex_key_archive::KIND {
         framing_hex_key_archive::canonical_body(ast)?
+    } else if ast["body"]["kind"] == byte_program::KIND {
+        byte_program::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_identity_archive::KIND {
         framing_identity_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_program_archive::KIND {

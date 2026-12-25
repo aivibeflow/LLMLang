@@ -1,0 +1,351 @@
+//! Resolve names before projection. No symbol, token or expression from
+//! the source can pass through to generated Rust.
+use super::{CallKind, Expr as E, Invocation, Op, Program, Word};
+use crate::{invalid, Result};
+use quote::ToTokens;
+use syn::{Block, Expr, Ident, Lit, Pat, Stmt};
+
+fn unsupported() -> crate::Error {
+    invalid("unsupported checked byte program syntax")
+}
+
+fn word(ty: &syn::Type) -> Result<Word> {
+    match ty.to_token_stream().to_string().as_str() {
+        "U8" => Ok(Word::U8),
+        "U32" => Ok(Word::U32),
+        "U64" => Ok(Word::U64),
+        "USize" => Ok(Word::Usize),
+        "Bool" => Ok(Word::Bool),
+        _ => Err(unsupported()),
+    }
+}
+
+fn plain(expr: &Expr) -> &Expr {
+    super::super::byte_expression_source::unparenthesized(expr)
+}
+
+fn literal(expr: &Expr) -> Result<u64> {
+    match plain(expr) {
+        Expr::Lit(l) if l.attrs.is_empty() => match &l.lit {
+            Lit::Int(n) if n.suffix().is_empty() => n.base10_parse().map_err(|_| unsupported()),
+            _ => Err(unsupported()),
+        },
+        _ => Err(unsupported()),
+    }
+}
+
+struct Scope(Vec<(Ident, Word)>);
+
+impl Scope {
+    fn slot(&self, expr: &Expr) -> Result<usize> {
+        let Expr::Path(path) = plain(expr) else {
+            return Err(unsupported());
+        };
+        if !path.attrs.is_empty() || path.qself.is_some() {
+            return Err(unsupported());
+        }
+        self.0
+            .iter()
+            .rposition(|(name, _)| path.path.is_ident(name))
+            .ok_or_else(|| invalid("unknown byte program binding"))
+    }
+
+    fn ty(&self, expr: &E) -> Word {
+        match expr {
+            E::Read(i) | E::Index(i, _) => self.0[*i].1,
+            E::Number(t, _) | E::Cast(t, _) => *t,
+            E::Length(_) => Word::Usize,
+            E::EqualBytes(..) | E::Invoke(_) => Word::Bool,
+            E::Not(e) | E::Select(_, e, _) => self.ty(e),
+            E::Binary(op, left, _) => match op.as_str() {
+                "==" | "!=" | ">" | "<" | "<=" | ">=" | "||" | "&&" => Word::Bool,
+                _ => self.ty(left),
+            },
+        }
+    }
+
+    fn view(&self, value: &Expr, mutable: bool) -> Result<usize> {
+        let Expr::Reference(r) = plain(value) else {
+            return if mutable {
+                Err(unsupported())
+            } else {
+                self.slot(value)
+            };
+        };
+        let Expr::Index(i) = plain(&r.expr) else {
+            return Err(unsupported());
+        };
+        let Expr::Range(range) = plain(&i.index) else {
+            return Err(unsupported());
+        };
+        if !r.attrs.is_empty()
+            || r.mutability.is_some() != mutable
+            || !i.attrs.is_empty()
+            || !range.attrs.is_empty()
+            || !matches!(range.limits, syn::RangeLimits::HalfOpen(_))
+            || range.start.is_some()
+            || range.end.is_some()
+        {
+            return Err(unsupported());
+        }
+        self.slot(&i.expr)
+    }
+
+    fn expr(&self, syntax: &Expr, expected: Option<Word>) -> Result<E> {
+        let e = match plain(syntax) {
+            Expr::Path(_) => E::Read(self.slot(syntax)?),
+            Expr::Lit(l) if l.attrs.is_empty() => match &l.lit {
+                Lit::Bool(b) => E::Number(Word::Bool, b.value.into()),
+                Lit::Byte(b) if b.suffix().is_empty() => E::Number(Word::U8, b.value().into()),
+                Lit::Int(n) => {
+                    let width = match n.suffix() {
+                        "" => expected
+                            .filter(|w| *w != Word::Bool)
+                            .ok_or_else(unsupported)?,
+                        "u8" => Word::U8,
+                        "u32" => Word::U32,
+                        "u64" => Word::U64,
+                        _ => return Err(unsupported()),
+                    };
+                    E::Number(width, n.base10_parse().map_err(|_| unsupported())?)
+                }
+                _ => return Err(unsupported()),
+            },
+            Expr::Call(c)
+                if c.attrs.is_empty()
+                    && c.args.len() == 1
+                    && c.func.to_token_stream().to_string() == "slice :: len" =>
+            {
+                E::Length(self.slot(&c.args[0])?)
+            }
+            Expr::Call(c)
+                if c.attrs.is_empty()
+                    && c.args.len() == 4
+                    && c.func.to_token_stream().to_string() == "call" =>
+            {
+                let hash = |expr: &Expr| match expr {
+                    Expr::Lit(l) if l.attrs.is_empty() => match &l.lit {
+                        Lit::Str(s) if s.suffix().is_empty() => Ok(s.value()),
+                        _ => Err(unsupported()),
+                    },
+                    _ => Err(unsupported()),
+                };
+                E::Invoke(Invocation {
+                    kind: CallKind::DirectCall,
+                    reference: super::super::DirectCall {
+                        impl_hash: hash(&c.args[0])?,
+                        required_contract_hash: hash(&c.args[1])?,
+                    },
+                    input: self.view(&c.args[2], false)?,
+                    output: self.view(&c.args[3], true)?,
+                })
+            }
+            Expr::Binary(b)
+                if b.attrs.is_empty()
+                    && matches!(b.op, syn::BinOp::Eq(_))
+                    && matches!(plain(&b.left), Expr::Reference(_)) =>
+            {
+                E::EqualBytes(self.view(&b.left, false)?, self.view(&b.right, false)?)
+            }
+            Expr::Index(i) if i.attrs.is_empty() => E::Index(
+                self.slot(&i.expr)?,
+                Box::new(self.expr(&i.index, Some(Word::Usize))?),
+            ),
+            Expr::Unary(u) if u.attrs.is_empty() && matches!(u.op, syn::UnOp::Not(_)) => {
+                E::Not(Box::new(self.expr(&u.expr, expected)?))
+            }
+            Expr::Cast(c) if c.attrs.is_empty() => {
+                E::Cast(word(&c.ty)?, Box::new(self.expr(&c.expr, None)?))
+            }
+            Expr::Binary(b) if b.attrs.is_empty() => {
+                let op = b.op.to_token_stream().to_string();
+                let (left, right) = if literal(&b.left).is_ok() {
+                    let right = self.expr(&b.right, expected)?;
+                    (self.expr(&b.left, Some(self.ty(&right)))?, right)
+                } else {
+                    let left = self.expr(&b.left, expected)?;
+                    let right = self.expr(&b.right, Some(self.ty(&left)))?;
+                    (left, right)
+                };
+                E::Binary(op, Box::new(left), Box::new(right))
+            }
+            Expr::Block(b) if b.attrs.is_empty() && b.label.is_none() => {
+                self.tail(&b.block, expected)?
+            }
+            Expr::If(i) if i.attrs.is_empty() => {
+                let (_, other) = i.else_branch.as_ref().ok_or_else(unsupported)?;
+                let yes = self.tail(&i.then_branch, expected)?;
+                let no = self.expr(other, Some(self.ty(&yes)))?;
+                E::Select(
+                    Box::new(self.expr(&i.cond, Some(Word::Bool))?),
+                    Box::new(yes),
+                    Box::new(no),
+                )
+            }
+            _ => return Err(unsupported()),
+        };
+        Ok(e)
+    }
+
+    fn tail(&self, block: &Block, expected: Option<Word>) -> Result<E> {
+        let [Stmt::Expr(expr, None)] = block.stmts.as_slice() else {
+            return Err(unsupported());
+        };
+        self.expr(expr, expected)
+    }
+
+    fn local(&mut self, local: &syn::Local) -> Result<Op> {
+        let (pattern, annotation) = match &local.pat {
+            Pat::Type(t) if t.attrs.is_empty() => (t.pat.as_ref(), Some(word(&t.ty)?)),
+            p => (p, None),
+        };
+        let Pat::Ident(p) = pattern else {
+            return Err(unsupported());
+        };
+        if !p.attrs.is_empty()
+            || p.by_ref.is_some()
+            || p.subpat.is_some()
+            || p.ident.to_string().starts_with("r#")
+        {
+            return Err(unsupported());
+        }
+        let mutable = p.mutability.is_some();
+        let value = local
+            .init
+            .as_ref()
+            .filter(|v| v.diverge.is_none())
+            .ok_or_else(unsupported)?;
+        let (op, ty) = match plain(&value.expr) {
+            Expr::Array(a) if a.attrs.is_empty() && annotation.is_none() => {
+                let first = self.expr(a.elems.first().ok_or_else(unsupported)?, None)?;
+                let ty = self.ty(&first);
+                let values = a
+                    .elems
+                    .iter()
+                    .map(|e| self.expr(e, Some(ty)))
+                    .collect::<Result<_>>()?;
+                (Op::Array(mutable, values), ty)
+            }
+            Expr::Repeat(a) if a.attrs.is_empty() && annotation.is_none() => {
+                let e = self.expr(&a.expr, None)?;
+                let ty = self.ty(&e);
+                (
+                    Op::Repeat(
+                        mutable,
+                        e,
+                        literal(&a.len)?.try_into().map_err(|_| unsupported())?,
+                    ),
+                    ty,
+                )
+            }
+            e => {
+                let init = self.expr(e, annotation)?;
+                let ty = self.ty(&init);
+                if annotation.is_some_and(|w| w != ty) {
+                    return Err(invalid("byte local annotation mismatch"));
+                }
+                (Op::Let(mutable, init), ty)
+            }
+        };
+        self.0.push((p.ident.clone(), ty));
+        Ok(op)
+    }
+
+    fn statement(&mut self, stmt: &Stmt) -> Result<Op> {
+        match stmt {
+            Stmt::Local(l) if l.attrs.is_empty() => self.local(l),
+            Stmt::Expr(Expr::If(i), None) if i.attrs.is_empty() && i.else_branch.is_none() => {
+                let [Stmt::Expr(Expr::Return(r), Some(_))] = i.then_branch.stmts.as_slice() else {
+                    return Err(unsupported());
+                };
+                if !r.attrs.is_empty() {
+                    return Err(unsupported());
+                }
+                Ok(Op::ExitIf(
+                    self.expr(&i.cond, Some(Word::Bool))?,
+                    self.expr(r.expr.as_deref().ok_or_else(unsupported)?, Some(Word::Bool))?,
+                ))
+            }
+            Stmt::Expr(Expr::While(w), None) if w.attrs.is_empty() && w.label.is_none() => {
+                let Expr::Binary(c) = plain(&w.cond) else {
+                    return Err(unsupported());
+                };
+                let Some((Stmt::Expr(Expr::Binary(step), Some(_)), body)) =
+                    w.body.stmts.split_last()
+                else {
+                    return Err(unsupported());
+                };
+                let counter = self.slot(&c.left)?;
+                if !c.attrs.is_empty()
+                    || !step.attrs.is_empty()
+                    || !matches!(c.op, syn::BinOp::Lt(_))
+                    || !matches!(step.op, syn::BinOp::AddAssign(_))
+                {
+                    return Err(unsupported());
+                }
+                let bound = self.expr(&c.right, Some(Word::Usize))?;
+                let depth = self.0.len();
+                let ops = body
+                    .iter()
+                    .map(|s| self.statement(s))
+                    .collect::<Result<_>>()?;
+                if self.slot(&step.left)? != counter {
+                    return Err(invalid("changed loop counter"));
+                }
+                self.0.truncate(depth);
+                Ok(Op::Count(counter, bound, literal(&step.right)?, ops))
+            }
+            Stmt::Expr(e, Some(_)) => {
+                let (left, right, op) = match e {
+                    Expr::Assign(a) if a.attrs.is_empty() => (&a.left, &a.right, None),
+                    Expr::Binary(b) if b.attrs.is_empty() => (
+                        &b.left,
+                        &b.right,
+                        Some(match b.op {
+                            syn::BinOp::BitOrAssign(_) => "|",
+                            syn::BinOp::AddAssign(_) => "+",
+                            _ => return Err(unsupported()),
+                        }),
+                    ),
+                    _ => return Err(unsupported()),
+                };
+                let target = self.expr(left, None)?;
+                let rhs = self.expr(right, Some(self.ty(&target)))?;
+                let value = match op {
+                    Some(op) => E::Binary(op.into(), Box::new(target.clone()), Box::new(rhs)),
+                    None => rhs,
+                };
+                match target {
+                    E::Read(i) => Ok(Op::Set(i, value)),
+                    E::Index(i, at) => Ok(Op::Store(i, *at, value)),
+                    _ => Err(unsupported()),
+                }
+            }
+            _ => Err(unsupported()),
+        }
+    }
+}
+
+pub(super) fn parse(
+    block: &Block,
+    input: &Ident,
+    output: &Ident,
+    writable: bool,
+) -> Result<Program> {
+    if input == output {
+        return Err(unsupported());
+    }
+    let mut scope = Scope(vec![(input.clone(), Word::U8), (output.clone(), Word::U8)]);
+    let Some((Stmt::Expr(result, None), statements)) = block.stmts.split_last() else {
+        return Err(unsupported());
+    };
+    let operations = statements
+        .iter()
+        .map(|stmt| scope.statement(stmt))
+        .collect::<Result<_>>()?;
+    Ok(Program {
+        writable,
+        operations,
+        result: scope.expr(result, Some(Word::Bool))?,
+    })
+}

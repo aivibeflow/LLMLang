@@ -313,8 +313,26 @@ with BodyHash `16fba1fe7a9431349118c54c5786eb3bf66cd260363d0f64db1165a118d5ca74`
 The comparison representation must fail storage and both graph readers.
 The [server and stage0 replay](draft/build/server/tests/unified_framing_vector_e2e.py)
 still refuses raw digest `b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9`
-as an unsupported named byte sequence body. The caller comparison makes
-no claim about digest correctness.
+in its unmodified historical spelling and pin set.
+
+The ordinary [byte program test](draft/build/server/tests/unified_byte_program_e2e.py)
+uses the active `USize` spelling. It retains the raw digest signature
+and empty contract. The [checker](draft/src/library/canonical_ast/byte_program/check.rs)
+tracks unsigned ranges, loop strides, immutable length relationships,
+buffer roles and direct calls. The original syntax supplies the printed
+names. Lexical slots supply the canonical body. Verification, publication,
+fresh file and SQLite Git imports and O0/O3 builds reproduce these pairs.
+
+| Active implementation | BodyHash |
+| --- | --- |
+| `1860f6b1025b983962c2cd3b745da0d0bdd7ced47e9f19ed3254f76c28ec868c` | `5e7b58221b8c51756ada095f0315a4b91274cffa63ee50cd66c441903c9a42d5` |
+| `7d816a69d277abd47511c8aa0049d757e293013e51927fe5171fb1b8a71189f8` | `e5b3052a243d48944db55976ab8599b52540b4429bd3a468660432e18d592121` |
+
+The second row calls the first under its new portable pin. Each build
+checks 134 complete SHA-256 outputs against Python hashlib, invalid
+input and output lengths, unchanged sentinel bytes and a separate
+reverse-copy program. These tests do not establish a cryptographic
+proof or change the historical comparison inventory.
 
 The [seven other framing comparisons](draft/src/server/framing_projection/program.rs)
 invert the emitted native functions under the historical direct pins,

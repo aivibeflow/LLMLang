@@ -138,7 +138,9 @@ fn check_unified_library_body(package: &Package, implementation: &str, row: &Val
             .map_err(|error| unsupported(error.message))?.is_some()
     {
         true
-    } else if super::token_guard::covers(&signature.typed) {
+    } else if super::token_guard::covers(&signature.typed)
+        && row["canonical_body"]["body"]["kind"] != llmlang_spg::canonical_ast::byte_program::KIND
+    {
         super::token_guard::row_call(package, row).map_err(|error| unsupported(error.message))?;
         true
     } else {

@@ -180,7 +180,7 @@ def try_digest_closure(client, project):
     status = client.call("inspect_workspace", {"workspace_id": project["workspace_id"]})
     assert status["revision"] == project["revision"], status
     assert error == first, (error, first)
-    print(f"Pure digest closure refuses at {SHA}: {error['message']}", flush=True)
+    print(f"Unmodified archived Usize digest closure refuses at {SHA}: {error['message']}", flush=True)
 
 
 def header_cases():

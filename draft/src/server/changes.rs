@@ -1890,6 +1890,22 @@ pub(super) fn put_unified_function(
         ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
+    // Existing token consumers and shared table searches use the same
+    // prototypes. Preserve their exact scanner/comparator resolution.
+    if llmlang_spg::named_function_text::byte_program::parameters(parsed).is_some() {
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        let syntax: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        if NamedFunctionText::from_source_tokens(syntax.to_token_stream()).is_err() {
+            if !matches!((arch, os), ("", "") | native::LINUX_X86_64)
+                || provided != contract_identity(&package.manifest, "function", &Value::Null, std::iter::empty())?
+            {
+                return Err(invalid("checked byte programs require portable or Linux x86-64 scope and an empty contract"));
+            }
+            let (text, body) = NamedFunctionText::from_byte_program(parsed, source).map_err(crate::validation)?;
+            super::unified_source::byte_program_calls(package, &body)?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+        }
+    }
     if super::shared_byte_order::covers(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(

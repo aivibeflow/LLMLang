@@ -3823,6 +3823,19 @@ fn lower_body_inner(
             let body = super::frame_layout::lower(&signature.typed, &calls)?;
             return Ok((body, BTreeSet::from(calls)));
         }
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+            if !row["impl_hash"].as_str()
+                .and_then(|id| bindings.interfaces.get(id))
+                .is_some_and(|catalog| slice_len_is_intrinsic(&package.manifest.language_version, catalog))
+            {
+                return Err(validation("byte program requires intrinsic slice length"));
+            }
+            let calls = super::unified_source::byte_program_calls(package, &row["canonical_body"])?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            let body = super::unified_source::checked_byte_read(package, row)?
+                .ok_or_else(|| validation("missing checked byte program"))?;
+            return Ok((body, calls));
+        }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
         }
