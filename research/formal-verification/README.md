@@ -48,6 +48,7 @@
 
 - [Ordinary certificate profile inventory and first-event replay](RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md) distinguishes two admitted certificate formats and checks cold replay of the same proof against separate exact first-event obligations.
 
+- [Consumed provider edits](RT-33/VCG-EDIT-PHASE-01/REPORT.md) compare ordinary verification, cache invalidation and fresh rebuilds for linked scalar and composed state graphs. Weakening the public premise alone left the caller unresolved.
 - [Checked I64 increment](RT-33/CHECKED-INCREMENT-01/REPORT.md) proves the reference successor and overflow cases and compares 41 verification and publication calls. Only the disposable overlay required complete Lean evidence. Production correspondence, persistent checked receipts and V7 remain open.
 
 - [Graph-derived theory interfaces](RT-33/RT-33-SMT-GRAPH-COVER.md) check two ordinary embedded paths and 11 finite state, array and function observations in a research extension.
