@@ -3957,7 +3957,7 @@ fn lower_body_inner(
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
             return Ok((body, calls));
         }
-        let mut ir = super::unified_source::scalar_ir(package, row)?;
+        let mut ir = super::unified_source::lower_scalar_ir(package, row, true)?;
         let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing caller identity"))?;
         if llmlang_spg::target_word::uses_words(&row["canonical_body"]) {
             let profile = llmlang_spg::structure_layout::TargetAbiProfile::for_word_target(target).map_err(validation)?;

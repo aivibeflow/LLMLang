@@ -11,7 +11,7 @@ from libc_fixtures import publish_scoped_errno
 import run_timing
 
 
-def author(client, builtin, libc):
+def author(client, builtin, libc, *, evidence_out=None):
     live_borrow = """{
         let value = input * 3i64 - 2i64;
         let borrowed = &value;
@@ -110,7 +110,10 @@ def author(client, builtin, libc):
                 _ => return -1i64,
             };
             match builtin::task_take_movable_result_i64(child) {
-                Ok(Some(None)) => 41i64,
+                Ok(Some(None)) => match builtin::task_take_movable_result_i64(child) {
+                    Err(_) if builtin::task_completion_is_ready(&view) => 41i64,
+                    _ => -3i64,
+                },
                 _ => -2i64,
             }
         }"""), *bind("run_wait_for_child"),
@@ -545,6 +548,8 @@ def author(client, builtin, libc):
     fiber = {row["primitive"]: row for row in evidence["primitive_boundaries"] if row["primitive"] in primitives}
     assert set(fiber) == primitives, fiber
     assert all(row["status"] == "ASSUMED" and row["calls"] for row in fiber.values()), fiber
+    if evidence_out is not None:
+        evidence_out.update(evidence)
     return client.call("commit_workspace", scope(edited))
 
 

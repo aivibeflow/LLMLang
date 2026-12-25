@@ -64,8 +64,23 @@ def author(client):
     forward = f'{{ return {direct(pins["increment"], add)}.await; }}'
     w = apply(client, w, "forward", definitions("forward", ASYNC, forward, add))
     pins["forward"] = w["identities"]["forward"]
+    stored = (f'{{ let first = {cold}; let second = {direct(pins["outer"], same, "7i64")}; '
+              'let other = second.await; return first.await; }')
+    captured = f'{{ let held = {direct(pins["cold"], same, "value + 1i64")}; return held.await; }}'
+    deferred = f'{{ let held = {direct(pins["increment"], add)}; let before = {sync}; return held.await; }}'
+    for key, source, contract in [("stored", stored, same), ("captured", captured, add), ("deferred", deferred, add)]:
+        w = apply(client, w, key, definitions(key, ASYNC, source, contract))
+        pins[key] = w["identities"][key]
     refusals = {}
     for key, signature, source in [
+        ("duplicate", ASYNC, f"{{ let held = {cold}; let one = held.await; return held.await; }}"),
+        ("annotated", ASYNC, f"{{ let held: I64 = {cold}; return held.await; }}"),
+        ("mutable", ASYNC, f"{{ let mut held = {cold}; return held.await; }}"),
+        ("scalar_use", ASYNC, f"{{ let held = {cold}; let copied = held; return held.await; }}"),
+        ("discard", ASYNC, f"{{ let held = {cold}; return value; }}"),
+        ("escape", ASYNC, f"{{ let held = {cold}; return held; }}"),
+        ("stale", ASYNC, stored.replace(same, plain)),
+        ("wrong_slot", ASYNC, "{ let other = value; return other.await; }"),
         ("wrong_kind", ASYNC, f"{{ return {sync}.await; }}"),
         ("cold_escape", ASYNC, f"{{ return {cold}; }}"),
         ("mixed", ASYNC, f"{{ let observed = {cold}.await; return {cold}; }}"),
@@ -87,6 +102,9 @@ def author(client):
     refusals["inactive_mask"] = inactive["message"]
     assert "scheduling_effects" in inactive["message"], inactive
     assert "await kind" in refusals["mixed"] and "await kind" in refusals["cold_escape"]
+    assert "already consumed" in refusals["duplicate"]
+    assert "unconsumed" in refusals["discard"] and "unconsumed" in refusals["escape"]
+    assert "required contract" in refusals["stale"]
     assert "missing direct callee" in refusals["missing_provider"]
     assert "required contract" in refusals["wrong_contract"]
     assert "requires an async computation" in refusals["wrong_kind"]
@@ -98,13 +116,13 @@ def author(client):
     assert all(row["body"] == row["refinement"] == "verified" and
                row["domains"]["provided"]["status"] == "inhabited" for row in evidence["checks"])
     assert {row["implementation_hash"] for row in evidence["identities"].values()} == set(pins.values())
-    edges = [("middle", "cold"), ("middle", "sync_value"), ("outer", "middle"), ("compare", "outer"), ("increment", "cold")]
+    edges = [("middle", "cold"), ("middle", "sync_value"), ("outer", "middle"), ("compare", "outer"), ("increment", "cold"), ("stored", "cold"), ("stored", "outer"), ("captured", "cold"), ("deferred", "sync_value")]
     assert {(row["caller_impl_hash"], row["callee_impl_hash"], row["required_contract_hash"])
-            for row in evidence["calls"]} == {(pins[a], pins[b], same) for a, b in edges} | {(pins["forward"], pins["increment"], add)}
+            for row in evidence["calls"]} == {(pins[a], pins[b], same) for a, b in edges} | {(pins[k], pins["increment"], add) for k in ("forward", "deferred")}
     published = publish(client, w)
     invalid = client.call("open_workspace", {"package_name": NAME})
     wrong = apply(client, invalid, "wrong_result", definitions("wrong_result", ASYNC,
-                  f"{{ let observed = {cold}.await; return 0i64; }}", same))
+                  f"{{ let held = {cold}; let observed = held.await; return 0i64; }}", same))
     report = client.call("verify_workspace", scope(wrong))
     assert report["failures"], report
     assert not report["report"]["ok"]
@@ -120,7 +138,8 @@ def execute(work, built):
     symbol = built["exports"][NAME + ".outer"]
     compare = built["exports"][NAME + ".compare"]
     forward = built["exports"][NAME + ".forward"]
-    source = f'include!("{runtime}");\nuse llmlang_native::{{{symbol} as outer, {compare} as compare, {forward} as forward}};\n' + r"""
+    extra = ", ".join(built["exports"][NAME + "." + k] + " as " + k for k in ("stored", "captured", "deferred"))
+    source = f'include!("{runtime}");\nuse llmlang_native::{{{symbol} as outer, {compare} as compare, {forward} as forward, {extra}}};\n' + r"""
 use __llmlang_local_tasks::*;
 fn main() {
     struct Cleanup<'a>(&'a std::cell::Cell<bool>);
@@ -143,6 +162,15 @@ fn main() {
         assert!(compare(0).await.unwrap());
         assert_eq!(forward(41).await.unwrap(), 42);
         assert!(forward(i64::MAX).await.is_err());
+        fn pass<F: std::future::Future>(future: F) -> F { future }
+        let held = pass(stored(i64::MIN));
+        let later = pass(deferred(29));
+        task_yield().await;
+        assert_eq!(later.await.unwrap(), 30);
+        assert_eq!(held.await.unwrap(), i64::MIN);
+        assert_eq!(captured(31).await.unwrap(), 32);
+        assert!(captured(i64::MAX).await.is_err());
+        assert!(deferred(i64::MAX).await.is_err());
         outer(i64::MIN).await.unwrap()
     }, &second, async {
         let _guard = Cleanup(&released);
@@ -168,6 +196,8 @@ def exercise(server, work):
         assert rows["cold"]["bodyHash"] != rows["sync_value"]["bodyHash"]
         assert "let observed =" in rows["middle"]["canonicalBody"]
         assert "let second =" in rows["compare"]["canonicalBody"]
+        assert "second.await" in rows["stored"]["canonicalBody"]
+        assert "first.await" in rows["stored"]["canonicalBody"]
         assert rows["compare"]["canonicalBody"].count(".await") == 2
         assert [s["initializer"]["kind"] for s in
                 rows["compare"]["semanticBody"]["body"]["statements"][:-1]] == ["await", "await"]

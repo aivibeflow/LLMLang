@@ -420,6 +420,9 @@ pub enum BodyType {
     /// The existing checked scalar error payload. Inferred only when
     /// matching a checked call; it cannot be declared in a signature.
     CheckedScalarError,
+    /// An inferred, one-shot scalar computation. Local only. Construction
+    /// captures arguments and a later await consumes this binding.
+    Computation(ScalarType),
     Scalar(ScalarType),
     Float(FloatType),
     U128,
@@ -612,7 +615,7 @@ impl BodyType {
             Self::Float(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -623,7 +626,7 @@ impl BodyType {
             Self::Scalar(_) | Self::U128 | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -646,7 +649,7 @@ impl BodyType {
             Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Option(_)
             | Self::Result(_, _) | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -688,7 +691,7 @@ impl BodyType {
             Self::Float(_) | Self::Option(_) | Self::Result(_, _)
             | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
-            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
+            | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
             | Self::Iterator { .. } | Self::TypeVar { .. } => None,
         }
     }
@@ -868,6 +871,7 @@ impl BodyType {
             Self::LaunchArgs => "LaunchArgs".to_owned(),
             Self::ScopedStatOutput => "ScopedStatOutput".to_owned(),
             Self::ScopedCString => "ScopedCString".to_owned(),
+            Self::Computation(result) => format!("Computation<{}>", scalar_annotation_name(*result)),
             Self::CheckedScalarError => "CheckedScalarError".to_owned(),
             Self::Unit => "Unit".to_owned(),
             Self::AbiResult => "AbiResult".to_owned(),
@@ -914,7 +918,7 @@ impl BodyType {
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
-        | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
+        | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
     }
     }
 
@@ -1506,7 +1510,7 @@ impl Serialize for BodyType {
             )),
             // The unit payload carries no value; its spelling is exact.
             Self::Unit => serializer.serialize_str("Unit"),
-            Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
+            Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 => serializer.serialize_str(&self.annotation_name()),
             // The type variable serializes under its canonical spelling:
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
@@ -1541,6 +1545,14 @@ impl Serialize for BodyType {
 impl<'de> Deserialize<'de> for BodyType {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> std::result::Result<Self, D::Error> {
         let name = String::deserialize(deserializer)?;
+        if let Some(payload) = name.strip_prefix("Computation<").and_then(|n| n.strip_suffix('>')) {
+            if let Ok(Self::Scalar(result)) = parse_body_type_annotation(payload) {
+                if scalar_annotation_name(result) == payload {
+                    return Ok(Self::Computation(result));
+                }
+            }
+            return Err(serde::de::Error::custom("expected a canonical scalar computation"));
+        }
         Self::from_wire_name(&name).map_err(serde::de::Error::custom)
     }
 }
@@ -1742,6 +1754,7 @@ pub struct ClosureParameter {
     pub ty: BodyType,
 }
 
+mod cold;
 mod guarded_float;
 pub use guarded_float::GuardedFloat;
 
@@ -2909,6 +2922,7 @@ pub(crate) const TEMPORARY_ID_BASE: u32 = 1 << 31;
 /// traversal order.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct BindingIds {
+    cold_locals: BTreeSet<u32>,
     user: u32,
     temporary: u32,
     comparison_strides: bool,
@@ -4446,6 +4460,8 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             validate_literal_bits(*ty, bits)?;
             Ok(BodyType::Float(*ty))
         }
+        Expression::Binding { id } if matches!(active.get(id), Some(BodyType::Computation(_))) =>
+            Err(invalid("a cold computation must be consumed by await")),
         Expression::Binding { id } => active.get(id).cloned().ok_or_else(|| invalid("binding outside lexical scope")),
         Expression::ByteString { .. } => Err(invalid("a byte string requires a shared byte vector argument")),
         Expression::PackageCall { reference, signature, arguments } => {
@@ -4830,6 +4846,12 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
             _ => Err(invalid("try requires an option or result operand")),
         },
         Expression::Await { operand } => {
+            if let Expression::Binding { id } = operand.as_ref() {
+                let Some(BodyType::Computation(result)) = active.get(id) else {
+                    return Err(invalid("await requires a live computation binding"));
+                };
+                return scalar(*result);
+            }
             // The awaited operand is the direct computation call the source
             // dialect admits; its result type is the awaited value's type.
             // The awaited callee's async kind is a resolver obligation.
@@ -5988,6 +6010,7 @@ fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
         BodyType::DependentBytes { .. } => Err(invalid("dependent buffers are restricted to returning package calls")),
         BodyType::ScopedStatOutput => Err(invalid("stat output requires an exact returning ABI call")),
         BodyType::ScopedCString => Err(invalid("scoped CString requires an exact returning ABI call")),
+        BodyType::Computation(_) => Err(invalid("a cold computation may only be inferred at a local binding")),
         BodyType::CheckedScalarError => Err(invalid("checked error payloads are inferred only at an outcome match")),
         BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {
             Err(invalid("primitive result types are restricted to their registered wrapper"))
@@ -6041,6 +6064,9 @@ fn check_body_type_variables(
 fn check_statement_type_variables(statements: &[Statement]) -> Result<()> {
     for statement in statements {
         match statement {
+            Statement::Let { ty: BodyType::Computation(_), initializer, .. } => {
+                check_expression_type_variables(initializer)?;
+            }
             Statement::Let { ty, initializer, .. } | Statement::TempLet { ty, initializer, .. } => {
                 check_type_variable_tree(ty)?;
                 check_expression_type_variables(initializer)?;
@@ -7242,6 +7268,16 @@ fn validate_block(
                     }
                 }
                 let initializer_type = match initializer {
+                    Expression::DirectCall { signature: DirectCallSignature::Scalar(_), .. }
+                        if matches!(ty, BodyType::Computation(_)) => {
+                        let BodyType::Scalar(result) = expr_type(initializer, active, next)? else {
+                            return Err(invalid("cold binding requires a scalar result"));
+                        };
+                        if in_closure || !next.cold_locals.remove(id) {
+                            return Err(invalid("cold binding outside a checked async block"));
+                        }
+                        BodyType::Computation(result)
+                    }
                     Expression::ByteString { length, bytes }
                         if direct_call::shared_bytes(ty) && *length == bytes.len() as u64 => ty.clone(),
                     _ => expr_type_checked(initializer, active, next, ty)?,
@@ -7937,6 +7973,7 @@ impl ScalarBody {
         check_body_type_variables(&self.parameters, &self.result, &self.statements)?;
         let checked_authenticated_rewrite = source_rewrite::checked_authenticated_body(self);
         let mut next = BindingIds {
+            cold_locals: cold::validate(self)?,
             checked_source_rewrite: source_rewrite::checked_body(self) || checked_authenticated_rewrite || guard_projector::checked_body(self),
             checked_authenticated_rewrite,
             checked_link_join: link_join::checked_body(self),

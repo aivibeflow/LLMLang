@@ -1118,8 +1118,16 @@ pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computa
         expression(value, None)
     }
 
-    fn expression(value: &Value, poll: Option<llmlang_spg::canonical_ast::DirectCall>) -> Result<TokenStream> {
-        if let Some(pin) = &poll {
+    fn expression(value: &Value, poll: Option<super::unified_computation::Activation>) -> Result<TokenStream> {
+        use super::unified_computation::Activation::*;
+        if let Some(Resume(id)) = poll {
+            if *value != serde_json::json!(["var",format!("v{id}")]) {
+                return Err(validation("native resume changed its binding"));
+            }
+            let future = operand(value)?;
+            return Ok(quote!(#future.await?));
+        }
+        if let Some(Immediate(pin) | Construct(pin)) = &poll {
             if value["callee_impl_hash"] != pin.impl_hash || value["required_contract_hash"] != pin.required_contract_hash {
                 return Err(validation("native await changed its exact call"));
             }
@@ -1138,6 +1146,9 @@ pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computa
                 .iter()
                 .map(operand)
                 .collect::<Result<Vec<_>>>()?;
+            if matches!(poll, Some(Construct(_))) {
+                return Ok(quote!(#symbol(#(#arguments),*)));
+            }
             let wait = poll.map(|_| quote!(.await));
             return Ok(quote!(#symbol(#(#arguments),*)#wait?));
         }

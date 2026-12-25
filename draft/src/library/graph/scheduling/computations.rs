@@ -114,18 +114,43 @@ impl Graph {
         }
         let mut edges = vec![];
         let mut evidence = SchedulingEffectEvidence::from_masks(0, 0)?;
+        let mut cold = BTreeMap::new();
         for step in &body.statements {
             let value = match step {
                 Statement::Let { initializer, .. } => initializer,
                 Statement::Return { value } => value,
                 _ => return Err(invalid("unclassified computation statement")),
             };
-            if let Expression::Await { operand } = value {
-                self.computation_edge(operand, true, &mut edges)?;
+            if let Statement::Let {
+                id,
+                ty: BodyType::Computation(_),
+                ..
+            } = step
+            {
+                // Arguments run at construction. Only the computation itself
+                // is deferred. Polling that same instance activates it inline.
+                self.computation_edge(value, true, &mut edges)?;
+                let Some(SchedulingBoundary::Inline(target)) = edges.pop() else {
+                    return Err(invalid("missing cold target"));
+                };
+                edges.push(SchedulingBoundary::DeferredCold(target));
+                cold.insert(*id, target);
+            } else if let Expression::Await { operand } = value {
+                if let Expression::Binding { id } = operand.as_ref() {
+                    let target = cold
+                        .remove(id)
+                        .ok_or_else(|| invalid("unavailable future"))?;
+                    edges.push(SchedulingBoundary::Inline(target));
+                } else {
+                    self.computation_edge(operand, true, &mut edges)?;
+                }
                 evidence = SchedulingEffectEvidence::POTENTIAL_COROUTINE_WAIT;
             } else {
                 self.computation_edge(value, false, &mut edges)?;
             }
+        }
+        if !cold.is_empty() {
+            return Err(invalid("unconsumed future"));
         }
         Ok((evidence, edges))
     }

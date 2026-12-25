@@ -1011,15 +1011,22 @@ pub(super) fn proof_ir(package: &Package, row: &Value) -> Result<Value> {
 }
 
 
-/// The scalar IR of one unified row: the exact converter output every
-/// compiler and verification lowering for the row consumes.
+/// Scalar result projection. For stored computations, evaluate captures
+/// at construction and check the provider at the unique consuming poll.
 pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
+    lower_scalar_ir(package, row, false)
+}
+
+/// Native emission uses the original statement positions together with
+/// the activation map. Both projections begin with the same typed AST.
+pub(super) fn lower_scalar_ir(package: &Package, row: &Value, native: bool) -> Result<Value> {
     let mut envelope = decode_row(package, row)?;
-    if envelope.body.callable_kind == llmlang_spg::canonical_ast::ScalarCallableKind::Async {
-        super::unified_computation::project(package, row, &mut envelope)?;
+    let polls = if envelope.body.callable_kind == llmlang_spg::canonical_ast::ScalarCallableKind::Async {
+        super::unified_computation::project(package, row, &mut envelope)?
     } else {
         check_named_scalar_references(package, row)?;
-    }
+        Default::default()
+    };
     let parameters = binding_names(package, row)?;
     if envelope.body.parameters == [BodyType::Scalar(ScalarType::Usize)]
         && envelope.body.result == BodyType::Scalar(ScalarType::Usize)
@@ -1045,7 +1052,11 @@ pub(super) fn scalar_ir(package: &Package, row: &Value) -> Result<Value> {
             }
         }
     }
-    Ok(json!(statement_list(&envelope.body.statements, &parameters)?))
+    let steps = statement_list(&envelope.body.statements, &parameters)?;
+    if native || polls.is_empty() {
+        return Ok(Value::Array(steps));
+    }
+    super::unified_computation::proof_steps(steps, polls, &parameters)
 }
 
 /// Detect package references before lowering. The proof backend needs

@@ -5292,7 +5292,7 @@ mod __llmlang_local_tasks {
 
     pub struct MovableChildI64<'scope> {
         completion: TaskCompletion,
-        receipt: mpsc::Receiver<Option<i64>>,
+        receipt: Option<mpsc::Receiver<Option<i64>>>,
         _scope: std::marker::PhantomData<&'scope ()>,
     }
 
@@ -5307,7 +5307,7 @@ mod __llmlang_local_tasks {
         let task = submit_movable(scope, computation, Some(send))?;
         Some(MovableChildI64 {
             completion: TaskCompletion { queue: Arc::clone(scope.queue), task },
-            receipt,
+            receipt: Some(receipt),
             _scope: std::marker::PhantomData,
         })
     }
@@ -5326,7 +5326,10 @@ mod __llmlang_local_tasks {
         if !task_completion_is_ready(&child.completion) {
             return Ok(None);
         }
-        match child.receipt.try_recv() {
+        // A publisher may still own its sender after terminal publication.
+        // Consumption belongs to this handle, independent of sender lifetime.
+        let receipt = child.receipt.take().ok_or(TaskAlreadyJoined)?;
+        match receipt.try_recv() {
             Ok(value) => Ok(Some(value)),
             Err(mpsc::TryRecvError::Disconnected) => Err(TaskAlreadyJoined),
             Err(mpsc::TryRecvError::Empty) => unreachable!("terminal child published its receipt"),
@@ -5658,6 +5661,28 @@ mod __llmlang_local_tasks {
             assert_eq!(result, Some(TaskPairI64 { first: 17, second: 31 }));
             assert_eq!(worker_value(), 11);
             assert_eq!(current_errno(), None);
+        }
+
+        #[test]
+        fn movable_child_consumption_does_not_wait_for_sender_drop() {
+            let result = task_run_movable_scope_i64(|scope| {
+                let mut child = task_submit_movable_child_i64(scope, async { 41 }).unwrap();
+                let view = task_movable_child_completion(&child);
+                let deadline = Instant::now() + Duration::from_secs(5);
+                while !task_completion_is_ready(&view) {
+                    assert!(Instant::now() < deadline);
+                    std::thread::yield_now();
+                }
+                // Reproduce the transfer publisher paused just after settle.
+                let (publisher, receiver) = mpsc::sync_channel(1);
+                publisher.send(child.receipt.replace(receiver).unwrap().try_recv().unwrap()).unwrap();
+                assert_eq!(task_take_movable_result_i64(&mut child), Ok(Some(Some(41))));
+                assert_eq!(task_take_movable_result_i64(&mut child), Err(TaskAlreadyJoined));
+                assert!(task_completion_is_ready(&view));
+                drop(publisher);
+                7
+            });
+            assert_eq!(result, Some(7));
         }
 
         #[test]
