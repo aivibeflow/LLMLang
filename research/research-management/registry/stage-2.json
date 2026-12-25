@@ -150,7 +150,8 @@
         "r8": "research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md",
         "r9": "research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md",
         "r10": "research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md",
-        "r11": "research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md"
+        "r11": "research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md",
+        "r12": "research/formal-verification/RT-07/RT-07-PROFILE-REPLAY.md"
       },
       "criteria": [
         {
@@ -165,14 +166,15 @@
         {
           "id": "c2",
           "test": "For each admitted certificate profile trace source terms through the encoder and parser. Replay valid proofs and malformed or mismatched controls with each required premise withheld, and identify unsupported translations.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r5",
             "r6",
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         },
         {
