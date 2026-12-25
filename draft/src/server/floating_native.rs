@@ -257,6 +257,18 @@ impl<'a> Job<'a> {
                 };
                 return Ok(status(self.row, code, Some(&error.message)));
             }
+            // The limb identities must hold even without caller assumptions
+            // or postconditions. Never use a summary to prove its own lemma.
+            for &lemma in &body.limb_lemmas {
+                let yes = self.formula.boolean(true);
+                let no = self.formula.not(lemma);
+                let query = self.formula.specialize_input_assertions([yes, no]);
+                match solver.check_bitvectors(&query, &[], deadline, false, false)? {
+                    Outcome::Unsat(_) => (),
+                    Outcome::Sat(_) => return Ok(status(self.row, "UNKNOWN", Some("limb equivalence has a counterexample"))),
+                    Outcome::Unknown(reason) => return Ok(status(self.row, "UNKNOWN", Some(&reason))),
+                }
+            }
             if !body.primitive_assumptions.is_empty() {
                 self.row["primitive_assumptions"] = json!(body.primitive_assumptions);
             }
@@ -638,6 +650,39 @@ impl<'a, 'b> Prover<'a, 'b> {
             self.solver
                 .check(&assertions, &names, false, self.deadline)?
         };
+        // For dense normalized F80 summaries, try the complete partition
+        // on the two leading fraction bits after an inconclusive check.
+        // Never use a partial partition, or suppress a counterexample.
+        let mut outcome = outcome;
+        if matches!(outcome, Outcome::Unknown(_)) && self.dense_cases && uses_summary
+            && fixed_guard && failure == "body-postcondition" && Instant::now() < self.deadline
+            && values.get("result").is_some_and(|v| v.kind == Kind("F80"))
+        {
+            let mut terms = self.body.constraints.clone();
+            terms.extend([assumptions, negated]);
+            if let Some(quarters) = self.formula.f80_quarters(&terms) {
+                let mut result = None;
+                for query in quarters {
+                    if Instant::now() >= self.deadline {
+                        result = None;
+                        break;
+                    }
+                    if self.solver.stopped() {
+                        resume_solver(self.solver, self.deadline)?;
+                    }
+                    let checked = self.solver.check_bitvectors(
+                        &query, &names, self.deadline, true, true,
+                    )?;
+                    result = Some(checked);
+                    if !matches!(result, Some(Outcome::Unsat(_))) {
+                        break;
+                    }
+                }
+                if let Some(checked) = result {
+                    outcome = checked;
+                }
+            }
+        }
         let model = match outcome {
             Outcome::Unsat(_) => {
                 if let Some((cache, key)) = guard_receipt {

@@ -44,7 +44,7 @@ def strengthen(ops, functions, providers):
         ops.append({"op": "put_contract", "id": contract, "rules": [{"kind": "ensures", "predicate": rule}]})
         op["provided_contract"] = {"local": contract}
 
-def author(client, mutate=False, additional=(), packet=None, extended=False):
+def author(client, mutate=False, additional=(), packet=None, extended=False, lanes=False, builtin_review=None):
     ops, ids, roots, closure, hardware = plan(True, mutate, additional)
     functions = {ids[o["id"]]: o for o in ops if o["op"] == "put_function"}
     interfaces = {i["interfaceHash"]: i["name"] for i in rows("interfaces")}
@@ -75,7 +75,26 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
                           f"not ({guard}) or (bits(result) == bits(round_ties_even(value)))"})
     if extended:
         strengthen(ops, functions, providers)
-    workspace = create(client, "libm")
+    if lanes:
+        from unified_libm_lanes import lane_ops, check_lanes
+        lane_contracts, lane_providers = lane_ops()
+        replacements = {o["id"]: o for o in lane_providers if "id" in o}
+        for op in ops:
+            if op.get("id") in replacements:
+                op.update(replacements[op["id"]])
+        ops.extend(lane_contracts)
+    if builtin_review:
+        from builtin_instruction_e2e import route_providers
+        route_providers(ops)
+    else:
+        # Archive comparison retains the typed bodies, while current
+        # ownership puts every raw operation in the builtin package.
+        for op in ops:
+            if op["op"] == "put_interface":
+                op["name"] = op["name"].replace("libm.", "builtin.")
+            if op["op"] == "put_function" and ids[op["id"]] in simd:
+                op["canonical_body"] = op["canonical_body"].replace("libm::simd_", "builtin::simd_")
+    workspace = create(client, "builtin")
     edited = apply(client, workspace, "contracts", [o for o in ops if o["op"] == "put_contract"])
     contracts = edited["identities"]
     for op in functions.values():
@@ -97,7 +116,7 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
                               op["canonical_body"])
                 if key not in simd:
                     body = re.sub(r"libm::(\w+)\(", exact, body)
-                elif "libm::simd_" in body:
+                elif "::simd_" in body:
                     dispatch.append(op)
                     continue
             except KeyError:
@@ -150,7 +169,7 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
         checks = report["floating_checks"]
         pending = [r for r in checks if r["status"] != "VERIFIED"]
         verified = len(checks) - len(pending)
-        if (not additional or report["status"] != "UNKNOWN" or verified <= previous or
+        if (mutate or report["status"] != "UNKNOWN" or verified <= previous or
                 not pending or not all(r["status"] == "UNKNOWN" and
                     ("time limit" in r.get("diagnostic", "") or "deadline" in r.get("diagnostic", ""))
                     for r in pending)):
@@ -199,7 +218,9 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
             assert {row["primitive"] for row in boundaries} == {"cpu_supports", "register_asm"}
     version = publish(client, edited)["version_hash"]
     print("Committed", version)
-    stored = records(client)
+    if builtin_review:
+        return builtin_review(client, version, report, ops, current)
+    stored = records(client,"builtin")
     assert set(stored) == set(current.values())
     for key, pin in current.items():
         row = stored[pin]
@@ -218,11 +239,16 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
     empty = sorted(pin for pin in current.values() if pin in report["no_behavioral_obligations"])
     if extended:
         platform = {current[k] for k in simd}
-        assert set(empty) == platform - {pin for pin, _ in expected}
+        if lanes:
+            check_lanes(report)
+            assert not empty
+        else:
+            assert set(empty) == platform - {pin for pin, _ in expected}
         assert set(current.values()) - platform == set(jobs)
     if simd:
-        tables = client.call("inspect_spg", {"package_name": "libm", "mode": "raw"})["tables"]
-        edges = {(current[r["callerImplHash"]], current[r["calleeImplHash"]], r["callerRequiredContractHash"])
+        tables = client.call("inspect_spg", {"package_name": "builtin", "mode": "raw"})["tables"]
+        edges = {(current[r["callerImplHash"]], current[r["calleeImplHash"]],
+                  functions[r["calleeImplHash"]]["provided_contract"] if lanes else r["callerRequiredContractHash"])
                  for r in rows("verification_obligations")
                  if r["kind"] == "call_compatibility" and r["callerImplHash"] in simd}
         assert len(edges) == 4
@@ -240,12 +266,16 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
                                              "assumptions": jobs[current[k]].get("primitive_assumptions", [])}
                                 for k in sorted(roots)},
                     "boundaries": report["primitive_boundaries"]}
+        if lanes:
+            evidence["lane_checks"] = len(report["sequence_checks"])
+            evidence["lane_contracts"] = {r["implementation_hash"]: r["predicate"]
+                                          for r in report["sequence_checks"] if r["kind"] == "body_conformance"}
         packet.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
     return stored
 
 
-def records(client):
-    return client.call("inspect_spg", {"package_name": "libm", "mode": "raw"})["tables"]["functions"]
+def records(client, owner="libm"):
+    return client.call("inspect_spg", {"package_name": owner, "mode": "raw"})["tables"]["functions"]
 
 
 def native(build, root):
@@ -253,7 +283,7 @@ def native(build, root):
     # libm's ordinary code and the symbolic F16C models.
     exports = build["exports"]
     names = ["sqrt_f16", "to_f32_f16", "from_f32_f16", "round_ties_even_f32", "round_ties_even_f64"]
-    aliases = "\n".join(f"use llmlang_native::{exports['libm.' + name]} as {name};" for name in names)
+    aliases = "\n".join(f"use llmlang_native::{exports['builtin.' + name]} as {name};" for name in names)
     source = root / "compare.rs"
     source.write_text(aliases + r"""
 use llmlang_native::F16;
@@ -326,8 +356,8 @@ if __name__ == "__main__":
         with session(binary, Path(directory)) as client:
             stored = author(client, packet=Path(sys.argv[2]) if len(sys.argv)>2 else None)
         with session(binary, Path(directory)) as client:
-            assert records(client) == stored
-            build = client.call("build_package", {"package_name": "libm", "target": "linux-x86_64"})
+            assert records(client,"builtin") == stored
+            build = client.call("build_package", {"package_name": "builtin", "target": "linux-x86_64"})
             native(build, Path(directory))
             print("Recovered and built", len(stored))
     with TemporaryDirectory() as directory:

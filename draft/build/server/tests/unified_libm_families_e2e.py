@@ -1,4 +1,5 @@
 """Re-author the supported ordinary families of the shipped libm catalog."""
+import json
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -110,7 +111,7 @@ def small_oracle(build, root):
                     n = rounded((-1 if sign else 1) * decoded[magnitude])
                     expected.append(sign | positive[abs(n)])
             name = operation + "_" + suffix
-            symbol = build["exports"]["libm." + name]
+            symbol = build["exports"]["builtin." + name]
             lines.append(f"""
                 let expected: [u8; 256] = {expected};
                 for bits in 0u8..=255 {{
@@ -125,7 +126,26 @@ def small_oracle(build, root):
     subprocess.run([executable], check=True, timeout=30)
 
 
-def exercise(binary, packet, extended=False, wide=True):
+def cold_build(client):
+    # Compilation rechecks the guarded subset on the recovered publication.
+    # Its shared deadline is independent of the authoring verification.
+    previous = 0
+    while True:
+        reply = client.client.call_tool("build_package", {"package_name":"builtin", "target":"linux-x86_64"})
+        if not reply.get("isError"):
+            return reply["structuredContent"]
+        error = reply.get("structuredContent") or json.loads(reply["content"][0]["text"])
+        result = error["verification"]["report"]["report"]
+        pending = [c for c in result["floating_checks"] if c["status"] != "VERIFIED"]
+        verified = len(result["floating_checks"]) - len(pending)
+        assert (error["code"] == "VerificationFailed" and result["status"] == "UNKNOWN"
+                and verified > previous and pending and all(c["status"] == "UNKNOWN"
+                and c.get("diagnostic") == "verification time limit" for c in pending)), error["message"]
+        print("Cold deadline after", verified, "checks. Rechecking the same publication.")
+        previous = verified
+
+
+def exercise(binary, packet, extended=False, wide=True, lanes=False):
     with TemporaryDirectory() as temp:
         for recovery in (False, True):
             state = Path(temp) / ("cold" if recovery else "author")
@@ -146,11 +166,11 @@ def exercise(binary, packet, extended=False, wide=True):
                             roots = {i["interfaceHash"] for i in rows("interfaces")
                                      if i["name"] in ("libm.sqrt_f32", "libm.sqrt_f64")}
                             chosen -= {b["implHash"] for b in rows("bindings") if b["interfaceHash"] in roots}
-                        stored = author(client, additional=chosen, packet=packet, extended=extended)
+                        stored = author(client, additional=chosen, packet=packet, extended=extended, lanes=lanes)
                         assert len(stored) == (131 if wide else 125)
                     else:
-                        assert records(client) == stored
-                        build = client.call("build_package", {"package_name": "libm", "target": "linux-x86_64"})
+                        assert records(client,"builtin") == stored
+                        build = cold_build(client)
                         native(build, state)
                         small_oracle(build, state)
                         simd_oracle(build, state)
@@ -164,8 +184,9 @@ if __name__ == "__main__":
     parser.add_argument("packet", type=Path, nargs="?")
     parser.add_argument("--extended", action="store_true", help="Strengthen every empty floating contract")
     parser.add_argument("--skip-wide-sqrt", action="store_true", help="Omit F32/F64 square roots and private callees")
+    parser.add_argument("--lanes", action="store_true", help="Add lane contracts to the extended family")
     args = parser.parse_args()
     binary = args.binary.resolve()
     with TemporaryDirectory() as temp, session(binary, Path(temp)) as client:
         refusals(client)
-    exercise(binary, args.packet, args.extended, not args.skip_wide_sqrt)
+    exercise(binary, args.packet, args.extended or args.lanes, not args.skip_wide_sqrt, args.lanes)

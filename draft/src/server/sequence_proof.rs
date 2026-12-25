@@ -1616,7 +1616,8 @@ pub(super) fn buffer_proof_requirements<'a>(
         rules.values().filter(move |rule| {
             rule["contract_hash"] == *provided && rule["kind"] == "ensures"
                 && rule["predicate"].as_str().is_some_and(|predicate| {
-                    predicate.starts_with("appends_bytes_within_capacity(")
+                    super::unified_simd::lanes::covers(predicate)
+                        || predicate.starts_with("appends_bytes_within_capacity(")
                         || predicate.starts_with("joins_reserved_bytes(")
                         || predicate.starts_with("writes_errno_message(")
                         || predicate.starts_with("joins_byte_sequences(")
@@ -2523,6 +2524,10 @@ pub(super) fn job(
         return Ok(None);
     }
     if let [rule] = rules {
+        if rule["predicate"].as_str().is_some_and(super::unified_simd::lanes::covers) {
+            return Ok(super::unified_simd::lanes::query(package, row, &signature, rule)?
+                .map(|query| sequence_job(check, implementation, rule, query)));
+        }
         use llmlang_spg::canonical_ast::byte_program::{self, refusal};
         let contract = check["contract_hash"].as_str().ok_or_else(unsupported)?;
         let body = &row["canonical_body"];

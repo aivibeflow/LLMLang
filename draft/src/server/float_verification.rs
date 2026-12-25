@@ -249,6 +249,17 @@ pub(super) fn job(
                 .as_str()
                 .or_else(|| super::unified_float::source(function))
                 .ok_or_else(|| validation("expected floating-point source"))?;
+            let forwarded;
+            let source = if let Some(reference) = super::unified_simd::forward::reference(function) {
+                let mut calls=package.tables["verification_obligations"].values().filter(|call|
+                    call["kind"]=="call_compatibility" && call["caller_impl_hash"]==hash);
+                let call=calls.next().ok_or_else(||validation("missing instruction proof edge"))?;
+                if calls.next().is_some() || call["caller_required_contract_hash"]!=reference.required_contract_hash {
+                    return Err(validation("wrong instruction proof edge"));
+                }
+                forwarded=format!("{{ call({}, {}, value) }}",call["callee_impl_hash"],call["caller_required_contract_hash"]);
+                &forwarded
+            } else {source};
             let syntax: syn::Block = syn::parse_str(source).map_err(validation)?;
             let provided = function["provided_contract_hash"].as_str().unwrap();
             contracts

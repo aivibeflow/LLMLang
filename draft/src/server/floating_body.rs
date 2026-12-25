@@ -9,6 +9,8 @@ use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
+mod limbs;
+
 pub(super) type Environment = BTreeMap<String, Term>;
 pub(super) type VerifiedBodies = BTreeMap<String, String>;
 pub(super) type VerifiedRefinements = BTreeSet<(String, String)>;
@@ -80,6 +82,7 @@ pub(super) struct Body<'a> {
     deadline: Instant,
     active: Vec<String>,
     pub constraints: Vec<Symbol>,
+    pub limb_lemmas: BTreeSet<Symbol>,
     pub definedness: BTreeMap<Symbol, BTreeSet<Symbol>>,
     pub summarized_bodies: VerifiedBodies,
     pub direct_summaries: VerifiedBodies,
@@ -100,6 +103,7 @@ impl<'a> Body<'a> {
             deadline,
             active: Vec::new(),
             constraints: Vec::new(),
+            limb_lemmas: BTreeSet::new(),
             definedness: BTreeMap::new(),
             summarized_bodies: BTreeMap::new(),
             direct_summaries: BTreeMap::new(),
@@ -542,6 +546,9 @@ impl<'a> Body<'a> {
         let [statements, result] = list(body)? else {
             return Err(invalid("invalid floating-point block"));
         };
+        if let Some(result) = self.restoring_limbs(formula, body, inputs, path, depth)? {
+            return Ok(result);
+        }
         let mut locals = inputs.clone();
         let mut returns = Vec::new();
         for statement in list(statements)? {

@@ -1328,7 +1328,27 @@ impl Server {
                 }
             }
             let catalog = std::sync::Arc::new(catalog);
-            for implementation in candidate.tables["functions"].keys() {
+            for (implementation,row) in &candidate.tables["functions"] {
+                if let Some(reference) = unified_simd::forward::reference(row) {
+                    let provider = dependencies.values().copied().find(|p|p.name == BUILTIN && p.unified)
+                        .ok_or_else(||validation("missing builtin instruction package"))?;
+                    let mut selected = Self::native_catalog(provider)?;
+                    let binding = selected.remove(&reference.qualified_interface)
+                        .ok_or_else(||validation("unresolved builtin instruction"))?;
+                    let imported = llmlang_spg::unified_imports::from_rows(&candidate.tables["imports"],false)
+                        .map_err(validation)?.into_iter().any(|i|i.library == BUILTIN
+                            && i.kind == llmlang_spg::unified_imports::ImportType::NativePackage
+                            && i.version.as_ref() == Some(&binding.pin.version_hash));
+                    if !imported || binding.pin.interface_hash != reference.required_interface_hash {
+                        return Err(validation("instruction requires exact builtin version and interface"));
+                    }
+                    let mut local = (*catalog).clone();
+                    if local.insert(reference.qualified_interface, binding).is_some() {
+                        return Err(validation("ambiguous builtin instruction interface"));
+                    }
+                    bindings.interfaces.insert(implementation.clone(), std::sync::Arc::new(local));
+                    continue;
+                }
                 bindings.interfaces
                     .entry(implementation.clone())
                     .or_insert_with(|| catalog.clone());
@@ -2271,6 +2291,11 @@ impl Server {
                         .into_iter().collect()
                 };
                 calls.insert(caller.into(), checked);
+            }
+        }
+        for caller in package_calls.keys() {
+            if unified_simd::forward::reference(&program.tables["functions"][caller]).is_some() {
+                calls.entry(caller.clone()).or_default();
             }
         }
         for (caller, references) in &mut calls {
@@ -4777,6 +4802,11 @@ impl Server {
         let native_context = unified_native::verification_context(&output)?;
         let shared_providers = unified_native::stage_shared(&output, area.path())?;
         let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, Some(&self.root))?;
+        let instruction_review = match &build_inputs {
+            Some(inputs) if target == native::LINUX_X86_64 =>
+                primitive_contracts::instruction::linked(&package, &output, inputs, &staged)?,
+            _ => None,
+        };
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
             return Err(ServerError::new(
@@ -4817,6 +4847,9 @@ impl Server {
         let mut response = json!({"target": args.target,
             "artifact": artifact, "exports": exports, "verification_status": "unchecked"});
         program.describe_publication(&mut response)?;
+        if let Some(review) = instruction_review {
+            response["instruction_review"] = review;
+        }
         if let Some(inputs) = build_inputs {
             response["build_inputs"] = inputs;
             response["resolved_dependencies"] = receipt;
@@ -5108,6 +5141,11 @@ fn check_builtin_access(program: &Program) -> Result<()> {
         }
         if program.name == BUILTIN {
             continue;
+        }
+        if program.unified && unified_simd::source(row).or_else(||unified_float::source(row))
+            .is_some_and(|source| builtin::uses_register_asm(source) || builtin::uses_cpu_supports(source))
+        {
+            return Err(validation("raw register assembly and capability queries require package builtin"));
         }
         if program.unified && llmlang_spg::primitive::contains_call(body) {
             return Err(validation(format!(

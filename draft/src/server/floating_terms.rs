@@ -293,6 +293,20 @@ impl Formula {
         self.render_assertions(&fixed, terms, None)
     }
 
+    /// Divide the remaining fraction range of a packed F80 input into
+    /// four exhaustive cases. Keep every original assertion in each case.
+    pub(super) fn f80_quarters(&self, terms: &[Symbol]) -> Option<[String; 4]> {
+        let mut fixed = self.fixed_assertion_bits(terms)?;
+        let (&input, &(mask, value)) = fixed.iter().find(|(input, (mask, _))| {
+            input.sort == Sort::Word(79) && mask & (3 << 61) == 0
+                && self.declarations[input.id].1.is_none()
+        })?;
+        Some(std::array::from_fn(|quarter| {
+            fixed.insert(input, (mask | (3 << 61), value | ((quarter as u128) << 61)));
+            self.render_assertions(&fixed, terms.iter().copied(), None)
+        }))
+    }
+
     pub fn uses_only_inputs(&self, term: Symbol, inputs: &BTreeSet<usize>) -> bool {
         self.declaration_cone([term])
             .iter()
@@ -556,7 +570,7 @@ impl Formula {
         self.define(Sort::Bool, boolean.to_string())
     }
 
-    fn bv(&mut self, width: u32, bits: u128) -> Symbol {
+    pub(super) fn bv(&mut self, width: u32, bits: u128) -> Symbol {
         let symbol = self.define(Sort::Word(width), format!("(_ bv{bits} {width})"));
         self.constants.insert(symbol, bits);
         symbol
@@ -732,15 +746,15 @@ impl Formula {
         self.apply(Sort::Bool, "or", values)
     }
 
-    fn ite(&mut self, condition: Symbol, yes: Symbol, no: Symbol) -> Symbol {
+    pub(super) fn ite(&mut self, condition: Symbol, yes: Symbol, no: Symbol) -> Symbol {
         self.apply(yes.sort, "ite", &[condition, yes, no])
     }
 
-    fn equal(&mut self, a: Symbol, b: Symbol) -> Symbol {
+    pub(super) fn equal(&mut self, a: Symbol, b: Symbol) -> Symbol {
         self.apply(Sort::Bool, "=", &[a, b])
     }
 
-    fn extract(&mut self, value: Symbol, high: u32, low: u32) -> Symbol {
+    pub(super) fn extract(&mut self, value: Symbol, high: u32, low: u32) -> Symbol {
         let symbol = self.apply(
             Sort::Word(high - low + 1),
             &format!("(_ extract {high} {low})"),
@@ -1731,6 +1745,24 @@ mod tests {
         assert!(assertions.contains("(define-fun v0 () (_ BitVec 79) (concat (_ bv1 18) v0_free_0))"));
         assert!(assertions.contains(&format!("(define-fun {other} () (_ BitVec 1) (_ bv1 1))")));
         assert!(assertions.contains(&format!("(assert {assumption})")));
+    }
+
+    #[test]
+    fn f80_quarters_cover_every_fraction_and_preserve_fixed_bits() {
+        let mut formula = Formula::default();
+        let input = formula.fresh(Sort::Word(79));
+        let high = formula.extract(input, 78, 63);
+        let head = formula.bv(16, 0x4000);
+        let normal = formula.equal(high, head);
+        for (quarter, query) in formula.f80_quarters(&[normal]).unwrap().iter().enumerate() {
+            assert!(query.contains("(declare-const v0_free_0 (_ BitVec 61))"));
+            assert!(query.contains(&format!("(concat (_ bv{} 18) v0_free_0)", (0x4000 << 2) | quarter)));
+            assert!(query.contains(&format!("(assert {normal})")));
+        }
+        let top = formula.extract(input, 62, 62);
+        let one = formula.bv(1, 1);
+        let known = formula.equal(top, one);
+        assert!(formula.f80_quarters(&[normal, known]).is_none());
     }
 
     #[test]

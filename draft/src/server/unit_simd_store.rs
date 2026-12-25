@@ -28,9 +28,11 @@ pub(super) fn check(
         &Value::Null,
         std::iter::empty(),
     )?;
-    if provided != empty {
+    if provided != empty
+        && !super::unified_simd::lanes::matches_contract(package, typed, body, provided)?
+    {
         return Err(validation(
-            "standalone SIMD stores require the exact empty provided contract",
+            "standalone SIMD stores require the exact empty provided contract or matching store lane contract",
         ));
     }
     changes::check_exact_function_contract(package, provided)?;
