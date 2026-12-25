@@ -3999,6 +3999,7 @@ impl Server {
 
     fn verify_revision(&self, args: &RevisionInput) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
+        let _probe_scope = boogie_verify::probe::Scope::start();
         let workspace = self.checked_workspace(args)?;
         let program = &workspace.program;
         // Verification persists evidence. A draft restored from a different
@@ -4647,11 +4648,7 @@ impl Server {
             return Ok(());
         }
         for (implementation, row) in &program.tables["functions"] {
-            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(
-                implementation, row,
-            )
-            .map_err(validation)?;
-            index.insert(function).map_err(validation)?;
+            index.insert_row(implementation, row).map_err(validation)?;
         }
         Ok(())
     }
@@ -4679,10 +4676,7 @@ impl Server {
             let Some(row) = functions.get(implementation) else {
                 return Ok(None);
             };
-            let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(
-                implementation, row,
-            ).map_err(validation)?;
-            staged.insert(function).map_err(validation)
+            staged.insert_row(implementation, row).map_err(validation)
         };
         for implementation in previous.tables["functions"].keys() {
             let _ = insert(implementation)?;

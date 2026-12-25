@@ -1,5 +1,7 @@
 //! Check prepared scalar obligations and keep receipts for discharged procedures.
 
+pub(super) mod probe;
+
 use super::{
     boogie_lower, boogie_process, boogie_report,
     proof_receipts::{digest, ProofReceipts},
@@ -295,7 +297,12 @@ pub(super) fn verify(
     };
     let mut tools = Map::new();
     for (label, path) in [("Boogie", &boogie), ("Z3", &z3)] {
-        let result = boogie_process::run(&json!({"action":"version", "tool":label}));
+        let run = || boogie_process::run(&json!({"action":"version", "tool":label}));
+        let result = if label == "Boogie" && request["proof_cache"].is_object() {
+            probe::version(&boogie, &z3, run)
+        } else {
+            run()
+        };
         if result["status"] != "complete" || result["returncode"] != 0 {
             if result["status"] == "timeout" {
                 return Ok(verdict(
@@ -355,38 +362,41 @@ pub(super) fn verify(
     let mut reused_verified = 0;
     let mut reused_probes = 0;
     let public_calls = request["package"]["tables"]["package_declarations"].is_object();
-    if cache.is_some() || public_calls {
-        let manifest = &request["package"]["manifest"];
-        for check in &mut checks {
-            let name = check["function"]
-                .as_str()
-                .expect("typed function check")
-                .to_owned();
-            let query = json!([
-                "llmlang-boogie-query/v2",
-                manifest["language_version"],
-                manifest["language_component_registry_digest"],
-                prepared["proof_inputs"][&name],
-            ]);
-            // Only a caller relying entirely on public declarations can
-            // omit concrete selections from its stored proof context.
-            // Keep direct pins and platform-specific assumptions exact.
-            if public_calls && prepared["contract_only"][&name] == true {
-                check["modular_query_hash"] = json!(super::hash(&query)?);
-            }
-            let Some(cache) = &cache else { continue };
-            if let Some(key) = cache.key(&query) {
-                if let Some((verified, probes)) = cache.reuse(&key, |proof| {
-                    let restored = restore(check, &proof, &mut reused);
-                    (restored != (0, 0)).then_some(restored)
-                }) {
-                    reused_verified += verified;
-                    reused_probes += probes;
+    run_timing::measure("backend-detail", "derive Boogie keys and restore receipts", || {
+        if cache.is_some() || public_calls {
+            let manifest = &request["package"]["manifest"];
+            for check in &mut checks {
+                let name = check["function"]
+                    .as_str()
+                    .expect("typed function check")
+                    .to_owned();
+                let query = json!([
+                    "llmlang-boogie-query/v2",
+                    manifest["language_version"],
+                    manifest["language_component_registry_digest"],
+                    prepared["proof_inputs"][&name],
+                ]);
+                // Only a caller relying entirely on public declarations can
+                // omit concrete selections from its stored proof context.
+                // Keep direct pins and platform-specific assumptions exact.
+                if public_calls && prepared["contract_only"][&name] == true {
+                    check["modular_query_hash"] = json!(super::hash(&query)?);
                 }
-                keys.insert(name, key);
+                let Some(cache) = &cache else { continue };
+                if let Some(key) = cache.key(&query) {
+                    if let Some((verified, probes)) = cache.reuse(&key, |proof| {
+                        let restored = restore(check, &proof, &mut reused);
+                        (restored != (0, 0)).then_some(restored)
+                    }) {
+                        reused_verified += verified;
+                        reused_probes += probes;
+                    }
+                    keys.insert(name, key);
+                }
             }
         }
-    }
+        Ok::<_, super::ServerError>(())
+    })?;
     let fresh = checks
         .iter()
         .flat_map(|check| {
