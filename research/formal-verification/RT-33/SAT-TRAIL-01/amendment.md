@@ -13,3 +13,12 @@ agreement on both opposite assumptions. Also require actual frame-local
 learning discarded at pop, and refusal of a stale lemma injected after pop.
 Use the amendment commit as the request pin for the combined replay.
 No changes to other controls, budgets or decision rule.
+
+## Pop control extension
+
+The first amendment exercised discharge but the negative outer frame
+still had zero new clauses to discard. On the same last base append a
+push of +1, query, pop, assume -1 and query, then query base. Inject
+the stale [2] at the first query after that pop as an additional refusal
+control. Keep all previous gates, repeat all cases under both seeds,
+and pin this extension instead.
