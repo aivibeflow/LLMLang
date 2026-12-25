@@ -22,7 +22,9 @@ The [runtime and systems audit](research-management/RT-00/RT-00-RUNTIME-RESIDUAL
 
 The [semantic representation audit](research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md) reviews 152 claim groups. Eight Dafny output digests remain unverified.
 
-The [compiler and remaining corpus audit](research-management/RT-00/RT-00-COMPILER-RESIDUAL.md) assigns the remaining 249 reports. Across nine partitions, all 2,074 residual reports, 163,132 outstanding lines and 8,266 supporting paths have assignments. The final audit leaves 404 digest fields unverified. Corpus c3 and c4 remain open because coverage of distinct embedded claims still needs independent review.
+The [compiler and remaining corpus audit](research-management/RT-00/RT-00-COMPILER-RESIDUAL.md) assigns the remaining 249 reports. Across nine partitions, all 2,074 residual reports, 163,132 outstanding lines and 8,266 supporting paths have assignments. That audit left 404 digest fields unverified. Corpus c3 and c4 remain open because coverage of distinct embedded claims still needs independent review.
+
+The [embedded evidence audit](research-management/RT-00/RT-00-EMBEDDED.md) traces 7,709 fields across 149 receipts. It confirms 121 against bytes and identifies 521 unresolved inputs or outputs and 7,067 digest-map entries. Archived observations reproduce the missing retrieval cutoff, but the server binary remains unauthenticated.
 
 The [claim inventory](research-management/RT-00/RT-00-CLAIM-INVENTORY.md) distinguishes file coverage from semantic review across 10,466 files at the pinned revision. The [caller migration study](toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md) shows how verified publication can omit a requested caller or add an unrequested one. The [matched recovery study](toolchain-and-collaboration/RT-24/CHAIN-HEAD-01/REPORT.md) follows the omitted wrapper through nine interruption points.
 
