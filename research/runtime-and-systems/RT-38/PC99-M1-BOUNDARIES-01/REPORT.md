@@ -129,7 +129,9 @@ CPython 3.12.14 with assertions enabled. The two complete replays
 include four input roster mutations, five semantic record mutations per
 profile and a changed invalidation verdict with unchanged inputs. An
 initial duplicate-register test raised an unpacking error. The parser
-now checks uniqueness explicitly. All cases were repeated without
+now checks uniqueness explicitly. A first clean checkout also exposed a
+comparison of Python tuples with JSON arrays. Both sides now use
+canonical JSON serialization. All cases were repeated without
 changing the protocol. The additional loop induction strengthens the
 inert payload check. The diagram represents dependencies only. No
 hosted rendering or performance measurement was attempted.

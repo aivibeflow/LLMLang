@@ -301,7 +301,7 @@ def main():
                           semantic_controls=['gate','saved PC','iret bytes','stack','duplicate RSP'],
                           verdict_control='changed actual effect')
     def compare(candidate):
-        assert candidate == report
+        assert json.dumps(candidate,sort_keys=True) == json.dumps(report,sort_keys=True)
     altered = deepcopy(report)
     altered['results']['upstream-default']['invpcid']['actual_effect'] = 'verified'
     rejects(compare,altered)
