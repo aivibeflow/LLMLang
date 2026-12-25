@@ -66,6 +66,8 @@ The [Astra contract role trials](language-design/RT-01/CONTRACT-ROLE-ASTRA-03/RE
 
 The [pinned Guidance inference comparison](language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md) measures both released dependent-generation routes with actual local logits and independently checks each held-out edit.
 
+The [same-name replacement study](formal-verification/RT-33/CHECKED-REPLACEMENT-01/REPORT.md) checks cold File and SQLite recovery after missing overflow evidence and one valid switch. The extra Lean gate runs in a disposable conformance build. Production checked receipts remain open.
+
 The [F32 verifier catalog restart study](formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares stored evidence across two actual same-version binaries and fresh JSON and SQLite daemons.
 
 The [hosted Isabelle provisioning smoke](runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md) preserves the exact Actions archive for a successful workbench qualification with strict positive and negative proof controls.
