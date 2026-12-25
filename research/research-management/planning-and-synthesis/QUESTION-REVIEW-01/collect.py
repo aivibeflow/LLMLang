@@ -69,7 +69,7 @@ def index():
         for i, line in enumerate(path.read_text().splitlines(), 1):
             if path.name=='FEATURE-REGISTRY.md' and not line.startswith('- '):
                 continue
-            for label in re.findall(r'LL-([0-9/–]+)',line.replace('–LL-', '–')):
+            for label in re.findall(r'LL-(0[0-9/–]+)',line.replace('–LL-', '–')):
                 for n in expand(label):
                     table['LL-'+n]['refs'].setdefault(path.name, []).append(i)
     return table
