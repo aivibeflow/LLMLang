@@ -1,0 +1,172 @@
+{
+  "boundaries": [
+    {
+      "calls": [],
+      "contract_hash": "e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44",
+      "implementation_hash": "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:78c27536d839cc95fc6396ee0007d4e48f7476f121f49266da56a6a60e858b6f",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44",
+      "implementation_hash": "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:2bb80dd716fd713f37badbdce623ed421c950130d79a6351801e793a99b64097",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "7eb44ddd6ef62f2424527653853e6b0bb20ef8e51c0499938d01fabf8b8ac33b",
+      "implementation_hash": "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:cbd8684324dc1f4a58a819edd27627c7dfd3c64c0dc1a2de6d0ab95d2f69e90a",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "7eb44ddd6ef62f2424527653853e6b0bb20ef8e51c0499938d01fabf8b8ac33b",
+      "implementation_hash": "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:a8500baeca1c7b6cb0d6f00a129eeb44883d15d561a39d7b2be971e04b8887a4",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee",
+      "implementation_hash": "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:3ff7ab82cd7cce20837bc318302d315fc999ea6566acac2fc98e18bf1ed40fc6",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee",
+      "implementation_hash": "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:2ba9061532bb4a4203b83cd6096a3e5b5f759d23171fd10a1abec036a09f8aaa",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    }
+  ],
+  "floating_checks": 69,
+  "guarded": {
+    "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de": {
+      "assumptions": [
+        "sha256:2bb80dd716fd713f37badbdce623ed421c950130d79a6351801e793a99b64097",
+        "sha256:78c27536d839cc95fc6396ee0007d4e48f7476f121f49266da56a6a60e858b6f"
+      ],
+      "body": "533562f8f7dc4af785ce4c466d1148427efc2a4819955542bdf54016a2e4971a",
+      "contract": "e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44",
+      "source": "{\n    if cpu_supports(\"f16c\") {\n        if call(\"1c20e7438ae7ae70368307a47df33857280b62317b8ad6f90928ee9297c439ca\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value) & 0x7fff_ffffu32 > 0x7f80_0000u32 {\n            call(\"073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf\", \"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46\", 0x7e00u16)\n        } else {\n            asm_xmm_f16c(\"vcvtps2ph\", value)\n        }\n    } else {\n        call(\"b9c1167badca768932179350c661a58c6d7e929f009560936020732059b48c28\", \"e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44\", value as F64)\n    }\n}"
+    },
+    "85281efeb1bf627a50f592f0cee22be8ceb8f1cf369338a44c4f413afb1f4f98": {
+      "assumptions": [],
+      "body": "01ca5df7c2220170dcaa9680180b004f7f2d81ab9e88182ee6d1f3dedc15227c",
+      "contract": "6bbd0af0ba1af21921378919dad943c31c5b38e7a752c00ffa70f1a7acff5328",
+      "source": "{\n    let integral = call(\"bab33c5e98a89bef64f17b95cefabb84e31bc722ff886dd826f15181db1de6fd\", \"9bd0c82be7f1aaa5bfe9665ed2942ea440cbd2127f404ce23816b4e76ed385f2\", value);\n    let distance = call(\"b081a66e4cea8f03317fe19fb2be8394c1b4a97318a7bc49fd688d5bffb3ffc6\", \"93eee22efe2827de8e81ba299577157cae7f7f80413351a426e8b39acec8efdd\", value - integral);\n    if distance > 0.5 || (distance == 0.5 && (integral as i32 & 1) != 0) {\n        if (call(\"1c20e7438ae7ae70368307a47df33857280b62317b8ad6f90928ee9297c439ca\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value) & 0x8000_0000u32) != 0 {\n            integral - 1.0\n        } else {\n            integral + 1.0\n        }\n    } else {\n        integral\n    }\n}"
+    },
+    "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8": {
+      "assumptions": [
+        "sha256:a8500baeca1c7b6cb0d6f00a129eeb44883d15d561a39d7b2be971e04b8887a4",
+        "sha256:cbd8684324dc1f4a58a819edd27627c7dfd3c64c0dc1a2de6d0ab95d2f69e90a"
+      ],
+      "body": "0cedba7afe0866c8086a89e408bd92f529dde95263adbed1b4ba05fc5d0f9e46",
+      "contract": "7eb44ddd6ef62f2424527653853e6b0bb20ef8e51c0499938d01fabf8b8ac33b",
+      "source": "{\n    if cpu_supports(\"f16c\") {\n        let bits = call(\"ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value);\n        if bits & 0x7fffu16 > 0x7c00u16 {\n            call(\"13dc2124a1230eaedaad443413059bb05250b89b9eaa9618c1e56bc756d5e3af\", \"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46\", 0x7fc0_0000u32 | (((bits & 0x8000u16) as U32) << 16u32))\n        } else if bits & 0x7fffu16 < 0x0400u16 {\n            call(\"402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c\", \"0ddb172679b6c461edaefd7dc9771ca9362491f281ff2832fbe0855da0a19207\", value) as F32\n        } else {\n            asm_xmm_f16c(\"vcvtph2ps\", value)\n        }\n    } else {\n        call(\"402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c\", \"0ddb172679b6c461edaefd7dc9771ca9362491f281ff2832fbe0855da0a19207\", value) as F32\n    }\n}"
+    },
+    "abd7cce15e6f507bca8eabcc6bbbd67972255e29440ed9c06ba9bcac4fc75707": {
+      "assumptions": [],
+      "body": "dbb4b46626a2281617e85f6e7466a8f37a0585b3cb1916645096df0e7957f109",
+      "contract": "5f72e354540f9a412bd877057586eca946258d0084ed35b1b8b421110600cfb5",
+      "source": "{\n    let integral = call(\"4e739ecfae5b72c65d6833d5949686395bef67c57510f0048497c6b46d2f5f79\", \"9bd0c82be7f1aaa5bfe9665ed2942ea440cbd2127f404ce23816b4e76ed385f2\", value);\n    let distance = call(\"dfbbb2c889b3f6d257143dd906707cf50af5be0aa10e7e244db834f3c9f55bef\", \"93eee22efe2827de8e81ba299577157cae7f7f80413351a426e8b39acec8efdd\", value - integral);\n    if distance > 0.5 || (distance == 0.5 && (integral as i64 & 1) != 0) {\n        if (call(\"e71f16bbf718142b71bd44a027c4d6e99b227f5a7375054b7e772bd9eb96542f\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value) & 0x8000_0000_0000_0000u64) != 0 {\n            integral - 1.0\n        } else {\n            integral + 1.0\n        }\n    } else {\n        integral\n    }\n}"
+    },
+    "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0": {
+      "assumptions": [
+        "sha256:2ba9061532bb4a4203b83cd6096a3e5b5f759d23171fd10a1abec036a09f8aaa",
+        "sha256:3ff7ab82cd7cce20837bc318302d315fc999ea6566acac2fc98e18bf1ed40fc6"
+      ],
+      "body": "cc2297990b9fe6aa198709e95f42a0ca5e104e41e8c402dfda159c3adb271717",
+      "contract": "bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee",
+      "source": "{\n    if cpu_supports(\"f16c\") {\n        let bits = call(\"ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value);\n        if bits & 0x7fffu16 == 0u16 {\n            value\n        } else if bits > 0x7c00u16 {\n            call(\"073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf\", \"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46\", 0x7e00u16)\n        } else {\n            asm_xmm_f16c(\"vcvtph2ps; sqrtss; vcvtps2ph\", value)\n        }\n    } else {\n        call(\"606e7b1037e19b2bb4b00c9dbdb2859bbd9b57f8c255dd2bddba483168886cfd\", \"bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee\", value)\n    }\n}"
+    }
+  },
+  "implementations": {
+    "070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2": "4e739ecfae5b72c65d6833d5949686395bef67c57510f0048497c6b46d2f5f79",
+    "077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a": "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0",
+    "35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c": "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de",
+    "3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead": "13dc2124a1230eaedaad443413059bb05250b89b9eaa9618c1e56bc756d5e3af",
+    "684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f": "b9c1167badca768932179350c661a58c6d7e929f009560936020732059b48c28",
+    "6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e": "bab33c5e98a89bef64f17b95cefabb84e31bc722ff886dd826f15181db1de6fd",
+    "723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a": "abd7cce15e6f507bca8eabcc6bbbd67972255e29440ed9c06ba9bcac4fc75707",
+    "74a32d523a265ccde785bb8482af97a859804c2b9e2b5c73127ebe6ebd8e39dd": "e71f16bbf718142b71bd44a027c4d6e99b227f5a7375054b7e772bd9eb96542f",
+    "766263b3af88720bb74492afeae2a8a4bdaeec1dfefa4be3d48f4bebba11e0bb": "dfbbb2c889b3f6d257143dd906707cf50af5be0aa10e7e244db834f3c9f55bef",
+    "8784cfa6c6a954ec9aa233f162b9458b026ae4b6309fe88496ea8588fa3be319": "b081a66e4cea8f03317fe19fb2be8394c1b4a97318a7bc49fd688d5bffb3ffc6",
+    "88768cbf5fcc807e06d5d88e190bee9509cf96306ab10a8ebf0a1d601c031b85": "6a637067c1d3b666556eab4bc9c734b1240e736d99f3139c2a9ab6feb665c279",
+    "97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f": "606e7b1037e19b2bb4b00c9dbdb2859bbd9b57f8c255dd2bddba483168886cfd",
+    "9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a": "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8",
+    "b145316b23862d39f67c4828469747d8ea42b863b095b6dd72ae26b4f12d9cc0": "ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f",
+    "b24a4e4ce731004da1191abadeb139f9cd57327002385527dad61059a225b48a": "1c20e7438ae7ae70368307a47df33857280b62317b8ad6f90928ee9297c439ca",
+    "cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c": "402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c",
+    "cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997": "85281efeb1bf627a50f592f0cee22be8ceb8f1cf369338a44c4f413afb1f4f98",
+    "f992d7dfb371f92769929603842f36f7ef46eccb8d163ed5eb6ec4f5271b4af2": "073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf"
+  },
+  "language_version": "2.5.8.1.1",
+  "no_behavioral_obligations": [],
+  "status": "PARTIALLY_VERIFIED",
+  "version": "bd25e2b9515ce955cce39b4e6eebdd2e3526a3853354a93a3575354db2a80194"
+}

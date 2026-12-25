@@ -150,3 +150,44 @@ packet byte for byte, recovered all 131 functions and built 151 Linux
 exports. The guarded floating, FP8 and SIMD oracles passed. The harness
 permits retry only on the same publication with increasing verified
 counts and exclusively deadline-related pending checks.
+
+## Combined runtime checks
+
+The combined server at `588d415398a3444282de8feed4018e3c255fcb3b`
+binds the 16 runtime inputs to
+`sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26`.
+The isolated packets above retain their issuing runtime.
+
+- The [routed publication](implementation-073-075-libm-builtin-routing-588d4153.json)
+  reproduced both package versions and all 13 exact routes. After a
+  square-root proof timed out at commit, a fresh run passed 69 provider
+  floating checks and the consumer's 28 floating and 26 lane checks.
+  The new proposal digests enter the source premises. Recomputing all
+  21 identities with those proposals matched the MCP report. No outcome
+  was selected. The host and two QEMU profiles supply observations only.
+- The [separate family](implementation-073-075-libm-lane-588d4153.json)
+  retained builtin version `50f694af1b7f461a86fc9041355512f4ddb854020daa800007546a1b6c8527d0`
+  and the 131 implementation mappings. The concurrent run stopped at
+  362 of 365 floating checks. A serial run rechecked the same workspace
+  after 171 checks and passed all 365 plus 26 lane checks. Cold recovery
+  built 151 exports. Guarded, FP8 and SIMD oracles passed. The archived
+  U128 cases remain refused. The separate U64-based F80 publication
+  rejected the subtraction mutant, verified 15 checks and passed both
+  aliases on 12,223 inputs after recovery.
+- The [conditional review](implementation-073-075-libm-instruction-review-588d4153.json)
+  uses that family packet as `libm_instruction_review.BASE` and the
+  [fresh guarded packet](implementation-073-075-libm-guarded-588d4153.json).
+  The independent Z3 CLI reproduced all 76 claims across 75 distinct
+  queries, with 45 satisfiable and 31 unsatisfiable results. Query
+  digests and outcomes match the earlier review. All 21 premises in
+  this separate comparison remain assumed.
+
+The same build passed the ordinary feature eligibility and stale index
+controls, scoped Linux x86-64 and i686 word tests, and cold Linux File/O0
+checks for 0009, diagnostic output, portable results, checked arithmetic
+and 0002 including reservation denial. Framing version
+`07e55d139b9967704b1b204cb4cf4b60ef64ccd1ba3a61f56f3cf87e40103e94`
+passed 247 sequence checks and 41 stage0 cases with cold SQLite recovery.
+The two roots retain their conditional I/O premises. Framing and libm
+remain PARTIALLY_VERIFIED. The native backend remains unchecked.
+These focused results leave the final cold matrix and U147 review open.
