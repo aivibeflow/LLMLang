@@ -7,6 +7,7 @@
 - [Pinned role trial](RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
 - [T12 sealed recovery preflight](RT-01/RT-01-T12-SEALED-RECOVERY.md) checks ten guarded process-fault and recovery variants against the independent lifecycle model.
 - [Pinned provider workflow trial](RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md) checks matched T03/T04 local agent edits, real ordinary verification and independent native behavior.
+- [Public expiry feedback](RT-01/RT-01-EXPIRY-FEEDBACK.md) compares six feedback conditions on two scalar projections and records unsuccessful repairs.
 - [Astra public contract trial](RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md) reports author and auditor results for seven public projects and separates seeded controls from natural defects.
 - [Paired public marker edits](RT-01/AGENT-MARKER-PAIR-01/REPORT.md) compares four local model submissions on two releases of one project.
 - [T56–T69 paired contract calibration](RT-01/RT-01-PAIRED-SEALED.md) checks 70 private policy changes and the disclosure boundary for 73 public packets.

@@ -130,6 +130,8 @@ The [RT-07 profile replay](formal-verification/RT-07/RT-07-PROFILE-REPLAY.md) tr
 
 The [RT-07 adjacency audit](research-management/RT-00/RT-00-RT07-ADJACENCY.md) rechecks seventeen exact historical relationships and refines the Logos proof-availability boundary.
 
+The [RT-32 exact call reference](formal-verification/RT-32/EXACT-CALL-REFERENCE-01/REPORT.md) checks both consumed premises and tests signed evidence across caller bindings in a reference policy.
+
 The [public expiry trials](language-design/RT-01/RT-01-EXPIRY-FEEDBACK.md) compare all six feedback conditions on T11 and T19 with a separate finite oracle.
 
 The [pinned contract feedback trial](language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md) checks bounded live feedback conditions and independent authored-versus-reference contract mutations.

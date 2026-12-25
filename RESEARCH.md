@@ -4124,6 +4124,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Contract and termination from a published acyclic scalar SPG](research/formal-verification/RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md)
   - [RT-32 — An exact stored callee across ordinary checker changes](research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md)
   - [RT-32 — live maintained proof-issuer surface across storage modes](research/formal-verification/RT-32/MAINTAINED-ISSUER-SURFACE-01/REPORT.md)
+  - [RT-32 exact caller and signed premise replay](research/formal-verification/RT-32/EXACT-CALL-REFERENCE-01/REPORT.md)
 - **optimization-preservation** (partial) — Determine when an optimization preserves source values, errors and ordered effects.
   - [RT-13 — Prove exact LLVM checked-add predicates without native reflection](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md)
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
