@@ -5130,7 +5130,9 @@ pub(super) fn lower(
             let (import, resolution) = super::unified_native::resolve_scoped_declaration(
                 package, row, target, state_root, scoped,
             )?;
-            let typed = package.function_signature(row).map_err(validation)?.typed;
+            let signature = package.function_signature(row).map_err(validation)?;
+            resolution.check_callbacks(&import, &package.manifest.language_version, &signature)?;
+            let typed = signature.typed;
             records.add_signature(&typed);
             records.add_foreign_layouts(&resolution.layouts)?;
             // The same import prototype the historical C-import branch

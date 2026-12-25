@@ -344,6 +344,23 @@ pub(crate) fn admitted_foreign_layouts<'a>(
     Ok(selected)
 }
 
+/// A function pointer occupies one word at the enclosing call site, but its
+/// own call uses a fresh register and stack allocation. Retain both the
+/// exact type (including pointer mutability) and its independently classified ABI.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct CallbackAbi {
+    pub slot: CallbackSlot,
+    pub spelling: String,
+    pub contract: FunctionAbiContract,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Ord, PartialOrd)]
+#[serde(rename_all = "snake_case")]
+pub enum CallbackSlot {
+    Parameter(usize),
+    Result,
+}
+
 /// The Function ABI Contract of one callable crossing the native boundary:
 /// how the target passes every argument and the result (ADR-073). The
 /// contract is computed from the target profile, the calling convention,
@@ -372,6 +389,8 @@ pub struct FunctionAbiContract {
     pub parameters: Vec<AbiValue>,
     /// Result passing rule; `None` is the void (Unit) result.
     pub result: Option<AbiValue>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub callbacks: Vec<CallbackAbi>,
 }
 
 /// Compute the Function ABI Contract of one signature on one target
@@ -445,7 +464,23 @@ pub fn function_abi_contract(
         parameter_values.push(value);
     }
 
+    // CFunction operands are scalar or data pointers only, so recursion
+    // stops at one level. The enclosing call's attributes do not propagate.
+    let mut callbacks = Vec::new();
+    for (slot, kind) in parameters.iter().enumerate()
+        .map(|(index, kind)| (CallbackSlot::Parameter(index), kind))
+        .chain([(CallbackSlot::Result, result)])
+    {
+        if let Some(spelling) = kind.as_str().filter(|s| c_function_type(language_version, s).is_some()) {
+            callbacks.push(CallbackAbi {
+                slot,
+                spelling: spelling.to_owned(),
+                contract: function_pointer_contract(profile.abi, calling_convention, language_version, spelling)?,
+            });
+        }
+    }
     Ok(FunctionAbiContract {
+        callbacks,
         target_abi: profile.abi,
         arch: profile.arch,
         os: profile.os,
@@ -1152,6 +1187,9 @@ pub fn require_callback_compatibility(
             expected.calling_convention
         )));
     }
+    if declared_convention != C_CALLING_CONVENTION {
+        return Err(invalid("unsupported callback calling convention"));
+    }
     if actual == expected {
         return Ok(());
     }
@@ -1837,6 +1875,33 @@ mod tests {
     #[test]
     fn callbacks_reject_convention_mismatch_and_incompatible_contracts() {
         let expected = function_pointer_contract(LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,Unit>").unwrap();
+
+        // The outer pointer register alone cannot distinguish these surfaces.
+        for target in [LINUX, MACOS] {
+            let classify = |parameter: &str, result: &str| {
+                contract(target, &[json!(parameter)], &json!(result), &BTreeMap::new(), &Default::default()).unwrap()
+            };
+            let ty = "CFunction<CConstPtr<U8>,I32>";
+            let outer = classify(ty, ty);
+            assert_eq!(outer.callbacks.len(), 2);
+            assert_eq!(outer.callbacks[0].slot, CallbackSlot::Parameter(0));
+            assert_eq!(outer.callbacks[1].slot, CallbackSlot::Result);
+            for callback in &outer.callbacks {
+                assert_eq!(callback.contract.target_abi, target);
+                assert_eq!(callback.contract.calling_convention, "C");
+                check_callback_boundary(&callback.contract, target, "C", CALLABLE_EFFECTS_LANGUAGE_VERSION, ty).unwrap();
+            }
+            for other in ["CFunction<CMutPtr<U8>,I32>", "CFunction<F64,I32>", "CConstPtr<U8>"] {
+                for changed in [classify(other, ty), classify(ty, other)] {
+                    assert_eq!(outer.parameters, changed.parameters);
+                    assert_eq!(outer.result, changed.result);
+                    assert!(require_callback_compatibility(&outer, "C", &changed).is_err());
+                }
+            }
+            let mut unregistered = outer.clone();
+            unregistered.calling_convention = "SysV";
+            assert!(require_callback_compatibility(&unregistered, "SysV", &unregistered).is_err());
+        }
 
         // A declared convention that differs from the expected convention
         // fails closed instead of being treated as C: the boundary

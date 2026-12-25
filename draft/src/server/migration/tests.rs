@@ -3226,6 +3226,7 @@ fn check_darwin_declaration_abi(
     };
     let actual = prove(MACOS_ABI, target, &parameters, attributes.as_ref()).unwrap();
     let reference = FunctionAbiContract {
+        callbacks: Vec::new(),
         target_abi: "macos-aarch64-c",
         arch: "aarch64",
         os: "macos",
