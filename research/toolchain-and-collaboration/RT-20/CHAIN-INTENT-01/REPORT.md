@@ -2,7 +2,7 @@
 
 Study `verified-caller-migration` · CHAIN-INTENT-01 · c3 and c4 open.
 Source `6aaa24a3bfd67723ca570aeeeb5bd7abec3413b9`.
-[Protocol](PROTOCOL.md) published and read back on the isolated branch
+[Protocol](PROTOCOL.txt) published and read back on the isolated branch
 at `f0708dcb0af1eed437005d3fbd0c9ddd50bedc76` before measurement.
 
 ## Question and method
@@ -61,7 +61,7 @@ fixed in all six cases because the fixture never promoted a candidate.
 This cannot demonstrate atomic publication, permission handling, stale
 approval rejection or protection against candidate substitution.
 No authority was added and no semantic merge was implemented or benchmarked
-under the [ADR-014 deferral](../../../../PLAN.md#autonomous-research).
+under the [ADR-014 deferral](../../../../PLAN.md#stage-4--semantic-storage-versioning-and-git-integration).
 
 ## c3 · Direct propagation and compatibility
 
