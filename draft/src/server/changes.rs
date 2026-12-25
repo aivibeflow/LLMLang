@@ -1924,8 +1924,11 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     // Only Linux-targeted byte record programs can select local
-    // platform bindings. Keep existing dedicated forms on their own route.
+    // platform bindings. The exact compiler prefix prototype with stdlib
+    // requirements must reach its guarded reader even for mutated bodies.
     if (arch, os) == native::LINUX_X86_64 && provided == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+        && !(super::unified_source::prefix_rewrite_signature(&parsed.typed)
+            && package.tables["imports"].values().any(|row| row["library"] == "stdlib"))
         && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s|
             llmlang_spg::canonical_ast::byte_program::records::prototype(&s).is_ok())
     {
