@@ -4150,6 +4150,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [F80 sign-copy source, solver and linked artifact correspondence](research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md)
   - [RT-33: decode the optimized F80 sign-copy subject](research/formal-verification/RT-33/F80-OPTIMIZED-BYTE-DECODER-01/REPORT.md)
   - [RT-33 · Live F80 sign-copy export](research/formal-verification/RT-33/F80-LIVE-EXPORT-01/REPORT.md)
+  - [RT-13 first errors and ordered record fields in optimized code](research/compiler-and-translation/RT-13/OPTIMIZED-SOURCE-CORRESPONDENCE-01/REPORT.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)

@@ -46,6 +46,8 @@ The [native comparative claims review](research-management/RT-00/RT-00-NATIVE-CO
 
 The [receipt source resolution audit](research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) distinguishes verified source paths, historical pins, producer-backed aliases and content-only candidates across 747 evidence receipts.
 
+The [ordered error and record study](compiler-and-translation/RT-13/OPTIMIZED-SOURCE-CORRESPONDENCE-01/REPORT.md) compares seven ordinary SPG selections with O0, O3 and size-optimized code. Lean checks both optimized profiles under explicit register and ABI assumptions.
+
 The [six-mode backend comparison](compiler-and-translation/RT-13/RT-13-MODE-COMPARISON-COMPLETION.md) completes the bounded Debug, Release and JIT comparison for checked-add across native x86-64 and emulated AArch64.
 
 The [pinned corpus citation audit](research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md) maps source blocks and observed public acquisition status across 1,249 research documents. Exact retrieval, link presence and verification of the cited claim are separate evidence.
