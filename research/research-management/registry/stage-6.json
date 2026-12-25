@@ -241,7 +241,8 @@
         "r6": "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md",
         "r7": "research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md",
         "r8": "research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md",
-        "r9": "research/semantic-representation/RT-35/LOCAL-DISCOVERY-DEPENDENCY-01/findings.md"
+        "r9": "research/semantic-representation/RT-35/LOCAL-DISCOVERY-DEPENDENCY-01/findings.md",
+        "r10": "research/semantic-representation/RT-35/PUBLISHED-RACES-01/REPORT.md"
       },
       "criteria": [
         {
@@ -264,7 +265,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]
