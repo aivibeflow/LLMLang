@@ -183,6 +183,10 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         crate::unified_imports::ForeignDeclaration::from_body(ast)?.canonical_body()?
     } else if let Some(app) = crate::checked_callback::Application::from_body(ast)? {
         app.canonical_body()?
+    } else if crate::checked_callback::pointer_identity(ast) {
+        crate::checked_callback::pointer_body(false)
+    } else if ast["body"]["kind"] == "unsafe_pointer_consumer" {
+        crate::checked_callback::pointer_body(true)
     } else if ast["body"]["kind"] == "syscall_adapter" {
         syscall_adapter::canonical_body(ast)?
     } else if ast["body"]["kind"] == "file_release" {

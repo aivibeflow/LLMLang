@@ -41,20 +41,40 @@ fn typed_foreign_tail_pointer_choice() {
     exercise(Case::PointerChoice)
 }
 
-enum Case { Function, Record, Pointer, Closed, ClosedRecord, MixedWidth, RecordChoice, PointerChoice }
+#[test]
+fn typed_foreign_tail_borrowed_record_callback() {
+    exercise(Case::Borrowed)
+}
+
+#[test]
+fn typed_foreign_tail_borrowed_record_pointer() {
+    exercise(Case::BorrowedPointer)
+}
+
+enum Case { BorrowedPointer, Borrowed, Function, Record, Pointer, Closed, ClosedRecord, MixedWidth, RecordChoice, PointerChoice }
 
 fn exercise(case: Case) {
+    let borrowed_pointer = matches!(case, Case::BorrowedPointer);
+    let borrowed = matches!(case, Case::Borrowed);
     let choice = matches!(case, Case::RecordChoice | Case::PointerChoice);
-    let record = matches!(case, Case::Record | Case::ClosedRecord | Case::RecordChoice);
+    let record = borrowed_pointer || borrowed || matches!(case, Case::Record | Case::ClosedRecord | Case::RecordChoice);
     let data = matches!(case, Case::Pointer | Case::PointerChoice);
     let mixed = matches!(case, Case::MixedWidth);
-    let closed = matches!(case, Case::Closed | Case::ClosedRecord | Case::MixedWidth);
+    let closed = borrowed || matches!(case, Case::Closed | Case::ClosedRecord | Case::MixedWidth);
     let input = if mixed { "U8" } else { "I32" };
     let imported = closed && record;
     let fixtures = tempfile::tempdir().unwrap();
     let source = fixtures.path().join("provider.c");
     let object = fixtures.path().join("provider.o");
-    fs::write(&source, if mixed {
+    fs::write(&source, if borrowed_pointer {
+        "typedef struct { int x,y; } Pair; const int *adapt(Pair p, const int *v) {
+            return p.x < p.y ? v : 0;
+        }"
+    } else if borrowed {
+        "typedef struct { int x,y; } Pair; Pair adapt(int (*f)(int), Pair p, Pair q, Pair r) {
+            int n = f(p.y); p.y = 0; return (Pair){n + q.y, r.x + p.x};
+        }"
+    } else if mixed {
         "int adapt(int (*f)(unsigned char), unsigned char n) { return f(n) + n; }"
     } else if closed && record {
         "typedef struct { int x, y; } Pair; Pair adapt(int (*f)(int), Pair p) { return (Pair){f(p.y),p.x}; }"
@@ -167,7 +187,16 @@ fn exercise(case: Case) {
                 let pin = &pair;
                 tag = format!("llmlang_record_{}", pin.as_str().unwrap());
                 let ty = json!({"struct_impl_hash":pin});
-                if choice {
+                if borrowed_pointer {
+                    let shared = json!({"borrow":"shared","type":ty});
+                    (format!("unsafe (p: {ty}, v: CConstPtr<I32>) -> CConstPtr<I32>"),
+                        format!("unsafe (n: CConstPtr<I32>, arg: {shared}) -> CConstPtr<I32>"))
+                } else if borrowed {
+                    let shared = json!({"borrow":"shared","type":ty});
+                    let exclusive = json!({"borrow":"exclusive","type":ty});
+                    (format!("unsafe (x: CFunction<I32,I32>, p: {ty}, q: {ty}, r: {ty}) -> {ty}"),
+                        format!("unsafe (n: {shared}, second: {exclusive}, third: {shared}) -> {ty}"))
+                } else if choice {
                     (format!("unsafe (x: {ty}, k: I32) -> {ty}"),
                         format!("unsafe (flag: Bool, left: {ty}, right: {ty}, n: I32) -> {ty}"))
                 } else if closed {
@@ -195,7 +224,12 @@ fn exercise(case: Case) {
                 (&foreign, json!({"foreign":{"library":"foreign_tail_fixture","type":policy,"symbol":"adapt","callingConvention":"C"}}))
             } else {
                 ops.push(json!({"op":"put_interface","id":"retained","name":"vendor.adapt","signature":foreign,"public_contract":contract}));
-                if choice {
+                if borrowed_pointer {
+                    (&local, json!("{ return unsafe { vendor::adapt(*arg, n) }; }"))
+                } else if borrowed {
+                    let pin = plain.as_str().unwrap();
+                    (&local, json!(format!(r#"{{ return unsafe {{ vendor::adapt(CFunction(|v| call("{application}", "{pin}", v)), *n, *second, *third) }}; }}"#)))
+                } else if choice {
                     (&local, json!("{ return unsafe { vendor::adapt(if flag { left } else { right }, n) }; }"))
                 } else if closed {
                     let pin = plain.as_str().unwrap();
@@ -254,6 +288,22 @@ fn exercise(case: Case) {
                     for (key, replacement) in [("duplicate","left"), ("bad_type","n"), ("dereference","*right")] {
                         let mut bad = ops.clone();
                         bad[1]["canonical_body"] = json!(body.as_str().unwrap().replace("right",replacement));
+                        assert!(server.call("apply_change_set",json!({
+                            "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":key,"operations":bad
+                        })).is_err(),"{key}");
+                    }
+                }
+                if borrowed_pointer {
+                    let mut bad = ops.clone();
+                    bad[1]["canonical_body"] = json!("{ return unsafe { vendor::adapt(*arg, *n) }; }");
+                    assert!(server.call("apply_change_set",json!({
+                        "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":"raw_read","operations":bad
+                    })).is_err());
+                }
+                if borrowed {
+                    for (key, replacement) in [("escape","second"), ("duplicate_read","*n"), ("nested_read","**second")] {
+                        let mut bad = ops.clone();
+                        bad[1]["canonical_body"] = json!(body.as_str().unwrap().replace("*second",replacement));
                         assert!(server.call("apply_change_set",json!({
                             "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":key,"operations":bad
                         })).is_err(),"{key}");
@@ -372,11 +422,52 @@ fn exercise(case: Case) {
             stale["expected_native_resolutions"][0]["layouts"] = json!({});
             assert_eq!(server.call("build_package", stale).unwrap_err().code, "MissingDependency");
         }
+        if borrowed {
+            let plans = verified["record_reads"].as_object().unwrap();
+            assert_eq!(plans.len(), 1);
+            let (caller, plan) = plans.iter().next().unwrap();
+            assert_eq!(plan[0]["mode"], "shared");
+            assert_eq!(plan[1]["mode"], "exclusive");
+            assert_eq!(plan[2]["record"], pair);
+            assert_eq!(plan[2]["size"], 8);
+            for field in ["mode", "layout", "lifetime", "alias"] {
+                let mut stale = args.clone();
+                stale["expected_native_resolutions"][0]["record_reads"][caller][1][field] = json!("stale");
+                assert_eq!(server.call("build_package", stale).unwrap_err().code, "MissingDependency");
+            }
+            assert_eq!(server.call("build_package", args.clone()).unwrap()["native_resolutions"], built["native_resolutions"]);
+        }
         args["expected_native_resolutions"][0]["symbol"] = json!("changed");
         assert_eq!(server.call("build_package",args).unwrap_err().code,"MissingDependency");
         let client = fixtures.path().join("client.c");
         let binary = fixtures.path().join("client");
-        fs::write(&client, if choice && record {
+        fs::write(&client, if borrowed_pointer {
+            format!(r#"int main(void) {{
+                struct {tag} p = {{1,2}}, q = {{3,2}};
+                int value = 7;
+                return llmlang_c_adapt(&value,&p) != &value || llmlang_c_adapt(&value,&q) != 0 ||
+                    llmlang_c_adapt(0,&p) != 0 || value != 7;
+            }}"#)
+        } else if borrowed {
+            format!(r#"#include <sys/resource.h>
+                typedef struct {tag} Pair;
+                int main(int argc, char **argv) {{
+                    struct rlimit limit = {{0,0}};
+                    setrlimit(RLIMIT_CORE, &limit);
+                    Pair pair[2] = {{{{17,30}},{{4,5}}}};
+                    Pair *a = pair, *b = pair+1, *c = pair;
+                    if (argc > 1) switch (argv[1][0]) {{
+                        case 'n': a = 0; break;
+                        case 'm': b = (Pair*)((char*)a+1); break;
+                        case 'p': b = (Pair*)((char*)a+4); break;
+                        case 'a': c = b; break;
+                        case 'w': b = (Pair*)(UINTPTR_MAX-3); break;
+                    }}
+                    Pair r = llmlang_c_adapt(a,b,c);
+                    return r.llmlang_field_x!=47 || r.llmlang_field_y!=34 ||
+                        a->llmlang_field_y!=30 || b->llmlang_field_y!=5;
+                }}"#)
+        } else if choice && record {
             format!("int main(void) {{ struct {tag} a={{2,3}}, b={{5,7}}; struct {tag} x=llmlang_c_adapt(true,a,b,11), y=llmlang_c_adapt(false,a,b,13); return x.llmlang_field_x!=14 || x.llmlang_field_y!=2 || y.llmlang_field_x!=20 || y.llmlang_field_y!=5; }}")
         } else if choice {
             "int main(void){int a=1,b=2; return llmlang_c_adapt(true,&a,&b,1)!=&a || llmlang_c_adapt(false,&a,&b,1)!=&b || llmlang_c_adapt(false,&a,0,1)!=0;}".into()
@@ -395,6 +486,12 @@ fn exercise(case: Case) {
         }).unwrap();
         assert!(Command::new("cc").args(["-Werror","-include"]).arg(built["header"].as_str().unwrap())
             .arg(&client).arg(built["artifact"].as_str().unwrap()).arg("-o").arg(&binary).status().unwrap().success());
+        if borrowed {
+            use std::os::unix::process::ExitStatusExt;
+            for bad in ["null","misaligned","partial","alias","wrap"] {
+                assert_eq!(Command::new(&binary).arg(bad).status().unwrap().signal(), Some(6), "{bad}");
+            }
+        }
         assert!(Command::new(binary).status().unwrap().success());
     }
 }

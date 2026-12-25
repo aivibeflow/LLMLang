@@ -290,6 +290,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
     let record = wire::SemanticFunctionRecord::decode(raw).map_err(Error::Protobuf)?;
     let provided_contract_hash = record.provided_contract_hash
         .ok_or_else(|| invalid("functions: missing provided_contract_hash"))?;
+    let body_hash = record.body_hash.ok_or_else(|| invalid("functions: missing body_hash"))?;
     let (canonical_body, named_text) = match (record.canonical_body, record.canonical_text) {
         (Some(ast), None) => (logical_ast(ast)?, None),
         (None, Some(text)) => {
@@ -318,7 +319,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                 scalar_signature: text.scalar_signature,
                 scalar_references: text.scalar_references.into_iter().map(|reference| logical_scalar_reference(reference, typed_text)).collect::<Result<Vec<_>>>()?,
             };
-            (text.project(&provided_contract_hash)?, Some(text))
+            (text.project_bound(&provided_contract_hash, &body_hash)?, Some(text))
         }
         _ => return Err(invalid("functions: expected exactly one body encoding")),
     };
@@ -328,7 +329,7 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
             .ok_or_else(|| invalid("functions: missing function_signature_hash"))?,
         canonical_body,
         named_text,
-        body_hash: record.body_hash.ok_or_else(|| invalid("functions: missing body_hash"))?,
+        body_hash,
         provided_contract_hash,
         arch: record.arch.ok_or_else(|| invalid("functions: missing arch"))?,
         os: record.os.ok_or_else(|| invalid("functions: missing os"))?,
@@ -545,6 +546,49 @@ mod unified_function_wire_tests {
     fn scalar_envelope(value: i64) -> Value {
         json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
             "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})
+    }
+
+    #[test]
+    fn named_pointer_identity_replays_only_the_bound_argument() {
+        use crate::{checked_callback, named_function_text::NamedFunctionText, FunctionSignature};
+        let contract = crate::canonical_ast::bootstrap_stdio_forward::EMPTY;
+        let body = checked_callback::pointer_body(false);
+        for kind in ["CConstPtr<U8>", "CMutPtr<I32>", "CMutPtr<CMutPtr<Void>>"] {
+            let signature = FunctionSignature { typed: json!({
+                "parameters":[{"name":"address","type":kind}], "result":kind, "safety":"unsafe"
+            }) };
+            let render = |src: &str| NamedFunctionText::from_checked_forward(src, &signature, &body);
+            let named = render("{ /* unchanged */ address }").unwrap();
+            assert_eq!(named, render("{ return address; }").unwrap());
+            assert_eq!(named.text, "{ return address; }");
+            for src in ["{ return other; }", "{ *address }", "{ unsafe { address } }"] {
+                assert!(render(src).is_err(), "{src}");
+            }
+            let mut function = new_function(&"ab".repeat(32), &body, contract, "", "");
+            let original = function.to_row().unwrap();
+            let archived = encode_unified_function_row(&function.impl_hash, &original).unwrap();
+            function.named_text = Some(named.clone());
+            let row = function.to_row().unwrap();
+            let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+            let record = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+            assert!(record.canonical_body.is_none());
+            assert_ne!(bytes, archived);
+            for (payload, expected) in [(&bytes, &row), (&archived, &original)] {
+                let (id, restored) = decode_unified_function_row(payload).unwrap();
+                assert_eq!(id, function.impl_hash);
+                assert_eq!(&restored, expected);
+                assert_eq!(&encode_unified_function_row(&id, &restored).unwrap(), payload);
+            }
+            for source in ["{ address }", "{ return other; }", "{ return *address; }"] {
+                let mut invalid = record.clone();
+                invalid.canonical_text.as_mut().unwrap().text = Some(source.into());
+                assert!(decode_unified_function_row(&invalid.encode_to_vec()).is_err());
+            }
+            let mut wrong = signature.clone();
+            wrong.typed["parameters"][0]["type"] = json!("CMutPtr<U16>");
+            assert!(named.check_signature(&wrong).is_err());
+            assert!(named.project(&"ef".repeat(32)).is_err());
+        }
     }
 
     #[test]

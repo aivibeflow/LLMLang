@@ -461,7 +461,11 @@ spelling. It leaves the first staged row in deterministic conversion
 order intact. Existing catalog rows retain their immutable bytes.
 A checked unary application retains the forwarding parameter and
 exact direct or package references. Replay checks the carried signature,
-operands and pins. Concurrent publications cannot replace one named
+operands and pins. The unsafe pointer identity form stores the sole
+bound parameter in a canonical return statement. Pointer invocations
+preserve the explicit unsafe block and use the same empty-contract
+check as the admitted graph. A foreign adapter retains its own closure
+name and direct implementation and contract pins. Concurrent publications cannot replace one named
 row with a different spelling by presenting the same version and
 import pins. Explicit historical AST and named transitions still require
 the exact predecessor. Independent catalogs have no spelling precedence. The fixtures

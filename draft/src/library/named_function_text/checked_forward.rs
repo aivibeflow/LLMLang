@@ -1,4 +1,4 @@
-//! Version-one text for the two checked forwarding forms. The closure
+//! Version-one text for checked scalar and pointer forwarding. The closure
 //! parameter lives only in the authored syntax. The callee identities and
 //! the exact package requirement come from the admitted call, never lookup.
 use super::{NamedFunctionText, TEXT_VERSION};
@@ -8,6 +8,7 @@ use crate::{invalid, FunctionSignature, Result};
 use quote::ToTokens;
 use serde_json::Value;
 use syn::visit_mut::VisitMut;
+use syn::{Block, Expr, ExprCall, Pat, Stmt};
 
 struct NormalizeCalls;
 
@@ -17,7 +18,6 @@ impl VisitMut for NormalizeCalls {
         syn::visit_mut::visit_expr_call_mut(self, call);
     }
 }
-use syn::{Block, Expr, ExprCall, Pat, Stmt};
 
 fn expression(block: &Block) -> Result<&Expr> {
     match block.stmts.as_slice() {
@@ -53,14 +53,19 @@ fn project(source: &str, signature: &FunctionSignature, packages: &[PackageCall]
         Expr::Unsafe(scope) => (expression(&scope.block)?, true),
         _ => (expr, false),
     };
-    if scoped != (typed["safety"] == "unsafe") {
+    let pointer = checked::pointer_shape(typed);
+    let identity = pointer && !scoped && typed["parameters"].as_array().map(Vec::len) == Some(1);
+    if !identity && scoped != pointer {
         return Err(invalid("checked call scope disagrees with signature"));
     }
-    let Expr::Call(outer) = expr else { return Err(invalid("expected checked call")); };
-    let (rendered, body) = if checked::requirement(&typed["parameters"][1]["type"])?.is_some() {
+    let (rendered, body) = if identity {
+        if !packages.is_empty() { return Err(invalid("unexpected pointer identity reference")); }
+        (input.to_owned(), checked::pointer_body(false))
+    } else if checked::requirement(&typed["parameters"][1]["type"])?.is_some() {
         if !packages.is_empty() { return Err(invalid("unexpected consumer package reference")); }
         (format!("{}({input})",name(1)?), checked::consumer_body(typed)?)
     } else {
+        let Expr::Call(outer) = expr else { return Err(invalid("expected checked call")); };
         let Some(Expr::Closure(closure)) = outer.args.get(3) else {
             return Err(invalid("missing checked forwarding closure"));
         };
@@ -94,7 +99,13 @@ fn project(source: &str, signature: &FunctionSignature, packages: &[PackageCall]
     if actual.to_token_stream().to_string() != canonical.to_token_stream().to_string() {
         return Err(invalid("unexpected checked forwarding operands"));
     }
-    let text = if scoped { format!("{{ unsafe {{ {rendered} }} }}") } else { format!("{{ {rendered} }}") };
+    let text = if identity {
+        format!("{{ return {rendered}; }}")
+    } else if scoped {
+        format!("{{ unsafe {{ {rendered} }} }}")
+    } else {
+        format!("{{ {rendered} }}")
+    };
     Ok((NamedFunctionText {
         version:TEXT_VERSION, text, primitive_reference:None, adapter_reference:None,
         vector_clone_trap:None, package_references:packages.to_vec(),
@@ -118,18 +129,31 @@ impl NamedFunctionText {
 
     pub(super) fn checked_forward(&self) -> bool {
         self.scalar_signature.as_deref().is_some_and(|s| s.contains("\"callable\":{"))
+            || (self.scalar_signature.as_deref().is_some_and(|s| s.starts_with("unsafe ("))
+                && self.text.strip_prefix("{ return ").and_then(|t| t.strip_suffix("; }"))
+                    .is_some_and(|name| syn::parse_str::<syn::Ident>(name).is_ok())
+                && self.signature_for_forwarding().is_ok_and(|s| checked::pointer_shape(&s.typed)))
             || ((self.text.starts_with("{ call(\"") || self.text.starts_with("{ unsafe { call(\""))
                 && self.text.contains(", |"))
     }
 
-    pub(super) fn checked_forward_body(&self) -> Result<Value> {
+    fn signature_for_forwarding(&self) -> Result<FunctionSignature> {
         let manifest = crate::Manifest {
             language_version:crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
             language_component_registry_digest:crate::language_component_registry_digest(),
             dependencies:Default::default(),
         };
-        let signature = crate::parse_function_signature(&manifest, self.scalar_signature.as_deref()
-            .ok_or_else(|| invalid("missing checked call signature"))?)?;
+        crate::parse_function_signature(&manifest, self.scalar_signature.as_deref()
+            .ok_or_else(|| invalid("missing checked call signature"))?)
+    }
+
+    pub(super) fn checked_forward_body(&self, contract: &str) -> Result<Value> {
+        let signature = self.signature_for_forwarding()?;
+        if checked::pointer_shape(&signature.typed)
+            && contract != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
+        {
+            return Err(invalid("pointer forwarding requires the empty contract"));
+        }
         let (expected, body) = project(&self.text, &signature, &self.package_references)?;
         if *self != expected { return Err(invalid("noncanonical checked forwarding text or references")); }
         Ok(body)

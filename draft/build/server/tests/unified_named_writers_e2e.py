@@ -135,6 +135,21 @@ def published_sources(rows):
             if name not in ("verification_runs", "verification_obligations")}
 
 
+def peer_package(binary, work, variable):
+    """Publish a second owner of the same leaf in an independent catalog."""
+    with session(binary, work / "state") as client:
+        ws = stage(client, create(client, "peer"), "publish-leaf",
+                   {"op": "set_version", "version": "1", "expected_version": None},
+                   {"op": "put_contract", "id": "plain", "rules": []},
+                   function("leaf", "(value: I32) -> I32",
+                            f"{{ let {variable} = value; return {variable}; }}", local("plain")),
+                   {"op": "put_interface", "id": "api", "signature": "(value: I32) -> I32",
+                    "name": "peer.leaf", "public_contract": local("plain")},
+                   {"op": "bind", "interface": local("api"), "implementation": local("leaf"),
+                    "expected_implementation": None})
+        return clean_git_package(work, publish(client, ws)), ws["identities"]["leaf"]
+
+
 def check(binary, work):
     first, second, trivia = (author(binary, work / str(i), name, i == 2)
                              for i, name in enumerate(("amount", "payload", "amount")))
@@ -147,6 +162,9 @@ def check(binary, work):
     expected = json.loads(json.dumps(first[1]))
     expected["functions"][app]["canonicalBody"] = second[1]["functions"][app]["canonicalBody"]
     assert published_sources(expected) == published_sources(second[1])
+    same, leaf = peer_package(binary, work / "same", "total")
+    changed, alternate = peer_package(binary, work / "changed", "balance")
+    assert leaf == alternate and leaf in first[1]["functions"]
     for store in ("file", "sqlite"):
         state = work / store
         winner, imported = race(binary, state, store, [first[0], second[0]])
@@ -165,11 +183,24 @@ def check(binary, work):
             conflict = client.call("import_package", {"path": str(loser), "expected_current": pins}, succeeds=False)
             assert conflict["code"] == "Conflict" and app in conflict["message"], conflict
             assert tables(client) == rows
+            warm = verify(client, ws)["cache_stats"]
+            for kind in ("generation", "verdicts"):
+                assert warm[kind]["hits"] > 0 and warm[kind]["misses"] == 0, warm
             package = publish(client, ws)
             assert package["version_hash"] == pins["version_hash"]
             assert (Path(package["package_path"]) / "functions.dump").read_bytes() == (path / "functions.dump").read_bytes()
         with session(binary, state, store) as client:
             assert published_sources(tables(client)) == published_sources(rows)
+            # The peer has its own selected manifest and no predecessor in
+            # this catalog. Its differing spelling has no accepted precedence.
+            conflict = client.call("import_package", {"path": str(changed)}, succeeds=False)
+            assert "conflicting immutable implementation" in conflict["message"], conflict
+            assert not (state / "packages" / "peer" / "@unified").exists()
+            client.call("import_package", {"path": str(same)})
+            assert published_sources(tables(client)) == published_sources(rows)
+        with session(binary, state, store) as client:
+            peer = client.call("inspect_spg", {"package_name": "peer", "mode": "raw"})["tables"]
+            assert peer["functions"][leaf] == tables(client)["functions"][leaf]
         print(store, "preserved exact named publication and rejected competing spelling")
 
 

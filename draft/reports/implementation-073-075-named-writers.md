@@ -68,10 +68,90 @@ draft after restoring the original bytes.
 
 ## Limits
 
-The checked forwarding forms here are those on the specified shared base.
-The separate callback branch adds a pointer identity body. Its render and
-replay case needs integration alongside that body. This work changes no
-AST opcode, native lowering, graph admission or proof rule. Unsupported
+The initial writer tests above precede pointer integration. The merge
+below retains the callback checkpoint's ABI, graph and proof rules.
+Named rendering adds no new AST opcode or lowering rule. Unsupported
 new projections fail before insertion. These focused checks leave the
 complete edition and target matrix, native Darwin and release decisions
 to integration.
+
+## Pointer and scalar integration
+
+This merge preserves both `eba578b40ff48a14774d8387a8336fbd12eaa17b`
+and `a86dbf7ddad2437e04445de6a850f9e943d116fe`. Source classification
+retains the byte program, file buffer, foreign tail and pointer checks.
+
+The pointer identity renderer accepts the admitted single pointer
+binding and emits its original name in a return statement. It checks
+the exact signature and empty contract. Explicit unsafe callback
+applications preserve their scope. The wire controls exercise constant,
+mutable and nested pointer types, malformed expressions, substituted
+bindings, wrong signatures and contracts. They compare the old AST and
+new named encodings for the same identity, then re-encode both.
+
+[Named pointer replay](../build/server/tests/unified_named_pointer_e2e.py)
+uses independently authored packages with two different closure spellings,
+including inside C adapters. It compares bindings, interfaces, imports
+and implementation identities. It replays Git checkouts on each store,
+checks the exact dump after import, races two imports with identical
+predecessor inputs, and checks both static and shared provider receipts.
+It also exercises a bad convention, missing target, capture, absent unsafe
+scope, attempted pointer access and a stale callback map.
+
+[Catalog replay](../build/server/tests/unified_named_writers_e2e.py)
+also exercises a second owner of the same implementation. An independently
+authored conflicting spelling fails admission. The identical record can
+be shared and survives restart. A failed replacement and an identical
+import leave the generation and verdict caches warm for the original
+verified workspace. This does not specify a display preference among
+independent catalogs.
+
+### Overlapping byte grammars
+
+A checked prefix guard and a Linux byte-record program can carry identical
+named text and prototype. The replay path reconstructs the dedicated
+range only when the typed guard, canonical text, empty reference lists,
+metadata and freshly computed BodyHash agree. Other records still require
+their own checked projection. The ordinary identity verifier still
+recomputes the complete ImplHash. The new wire test builds both projections
+from one named block, checks distinct hashes and exact round trips, and
+rejects changed trivia. This keeps both historical encodings readable.
+
+The exact bootstrap prefix rewrite with a stdlib import uses its dedicated
+writer. This prevents an invalid rewrite from taking the general byte
+record path after the dedicated parser rejects it.
+
+### Integrated checks
+
+Run the focused tests from the repository root.
+
+```sh
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --lib -- abi_contract native_candidates foreign_tail checked_callback named_ semantic_identity record::tests
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --test unified_profile --test persistence --test graph
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed_foreign_tail unified_callback_export unified_shared_provider_is_bound unified_foreign_declaration unified_native:: unified_build_receipt_records unified_archive_staging unified_transitive_foreign linux_shared_imports abi_evidence_is_canonical a_foreign_declaration_migrates dependency_upgrade::tests checked_callback native_static_mcp callback_matrix::matrix_ named_ body_index_ transaction_tests:: unified_exchange_recovery --test-threads=3
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- named_recovery named_and_archived body_index_ checked_callback_pointer_indirect checked_callback_exact_package_selection typed_foreign_tail_closed_callback unified_exchange_recovery --test-threads=3
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server
+server="$PWD/draft/build/server/target/debug/llmlang-server"
+for suite in named_pointer named_writers compound_text guarded_float named_syscall stdlib_bounded_append stdlib_vector size_spelling simd_store owned_byte_vec stdlib_byte_sequence launch_arguments ordinary_scalar duplicates byte_program cycle decimal_suffix guarded_byte_range guarded_byte_read shared_byte_order stdlib_digit utf8_transfer bootstrap_fields byte_builder
+do
+    python3 "draft/build/server/tests/unified_${suite}_e2e.py" "$server"
+done
+python3 draft/build/server/tests/unified_target_word_e2e.py "$server" --qemu-i386 /tmp/named-qemu/usr/bin/qemu-i386
+```
+
+The word test used the Rust i686 Linux musl target and Debian's
+`qemu-user` executable extracted under the temporary directory. The
+native host could not execute the i686 witness directly. The callback
+selection passed 95 tests, including all 324 scalar and 100 pointer
+combinations, before the two byte grammar fixes with four threads and
+again on the final code with three threads. The final library selection
+passed 72 unit, 38 graph, 11 persistence and 41 unified profile tests.
+The additional 21 server tests passed and overlap the first selection.
+
+Twenty-four HTTP controls passed through this integration, including the
+word witnesses and the rerun of the guarded float checks after the first
+attempt reached the verification deadline under concurrent load.
+The two new named suites, guarded ranges and general byte programs passed
+again on the final daemon. The longer stdlib vector control passed its
+prefix negative checks and reached the row projector after the dedicated
+writer fix. Its remaining checks are recorded separately.

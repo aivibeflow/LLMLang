@@ -24,6 +24,13 @@ fn parse(source: &str) -> Result<(String, String, Vec<Argument<String>>, BTreeMa
             args.push(Argument::Binding { id:name });
             continue;
         }
+        if let Expr::Unary(read) = arg {
+            let (syn::UnOp::Deref(_), Expr::Path(path)) = (&read.op, &*read.expr) else { return Err(reject()) };
+            let name = path.path.get_ident().ok_or_else(reject)?.to_string();
+            printed.push(format!("*{name}"));
+            args.push(Argument::BorrowCopy { id:name });
+            continue;
+        }
         if let Expr::If(choice) = arg {
             let variable = |expr: &Expr| match expr {
                 Expr::Path(path) => path.path.get_ident().map(ToString::to_string).ok_or_else(reject),
@@ -89,6 +96,7 @@ impl NamedFunctionText {
             result: caller.typed["result"].clone(),
             arguments: args.iter().map(|arg| Ok(match arg {
                 Argument::Binding { id } => Argument::Binding { id:index(id)? },
+                Argument::BorrowCopy { id } => Argument::BorrowCopy { id:index(id)? },
                 Argument::Choice { condition, when_true, when_false } => Argument::Choice {
                     condition:index(condition)?, when_true:index(when_true)?, when_false:index(when_false)?,
                 },

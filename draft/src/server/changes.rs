@@ -1933,7 +1933,13 @@ pub(super) fn put_unified_function(
     }
     // Only Linux-targeted byte record programs can select local
     // platform bindings. Keep existing dedicated forms on their own route.
-    if (arch, os) == native::LINUX_X86_64 && provided == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+    // A malformed prefix rewrite must still reach its exact writer below.
+    // Otherwise the general record printer can admit a changed bound,
+    // source or suffix under the dedicated bootstrap prototype.
+    let prefix_rewrite = super::unified_source::prefix_rewrite_signature(&parsed.typed)
+        && package.tables["imports"].values().any(|row| row["library"] == "stdlib");
+    if !prefix_rewrite && (arch, os) == native::LINUX_X86_64
+        && provided == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
         && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s|
             llmlang_spg::canonical_ast::byte_program::records::prototype(&s).is_ok())
     {
@@ -2188,9 +2194,7 @@ pub(super) fn put_unified_function(
             }
         }
     }
-    if super::unified_source::prefix_rewrite_signature(&parsed.typed)
-        && package.tables["imports"].values().any(|row| row["library"] == "stdlib")
-    {
+    if prefix_rewrite {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("the exact bootstrap prefix rewrite requires Linux x86-64 scope"));
         }
