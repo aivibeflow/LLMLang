@@ -463,6 +463,7 @@ fn decode_signature(text: &str) -> Result<Value> {
 }
 
 fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
+    crate::checked_callback::check_signature(manifest, typed)?;
     fn contains_cancel_request(kind: &Value) -> bool {
         match kind {
             Value::String(name) => name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
@@ -930,7 +931,7 @@ impl FunctionSignature {
     }
 }
 
-fn digest(manifest: &Manifest, text: &str) -> String {
+pub(crate) fn digest(manifest: &Manifest, text: &str) -> String {
     let mut digest = Sha256::new();
     digest.update(b"llmlang-function-signature/v2\0");
     digest.update(manifest.language_version.as_bytes());

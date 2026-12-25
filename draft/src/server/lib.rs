@@ -47,6 +47,7 @@ mod bootstrap_stdio_forward;
 mod file_buffer;
 mod file_open_native;
 mod file_seek_native;
+mod foreign_tail;
 mod linear_certificate;
 mod frame_layout;
 mod layout_size;
@@ -62,6 +63,7 @@ mod bootstrap_package_runtime;
 mod parameter_discovery;
 mod native;
 mod native_record;
+mod native_static;
 mod native_exact_body;
 #[cfg(test)]
 mod exact_import_tests;
@@ -983,6 +985,7 @@ impl Server {
         obligations::replace(&mut candidate, rows);
         program.tables = candidate.tables;
         self.validate(program)?;
+        dependency_upgrade::callbacks::check(self, program)?;
         self.check_linked_publication_outputs(program)?;
         Ok(())
     }
@@ -1354,6 +1357,7 @@ impl Server {
                 let name = structure["canonical_declaration"]["name"].as_str().unwrap();
                 if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str())
                     && !stdio_entry::retains_declaration(self, program, "structures", id, name, structure)?
+                    && !foreign_tail::retains_record(self, program, id, name, structure)?
                 {
                     return Err(validation("structure declaration must belong to the package namespace"));
                 }
@@ -1404,6 +1408,12 @@ impl Server {
             let interface_hash = binding["interface_hash"].as_str().unwrap();
             let interface = &local.tables["interfaces"][interface_hash];
             let name = interface["name"].as_str().unwrap();
+            if foreign_tail::covers(function)
+                && (interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64)
+            {
+                return Err(validation("foreign tail requires its exact Linux binding and contract"));
+            }
             if function["canonical_body"]["body"]["kind"] == "file_acquisition"
                 && (interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
@@ -1949,6 +1959,8 @@ impl Server {
             catalog.layout_sizes = layout_size::plans(self, program, dependencies,
                 package.tables["functions"].iter().filter(|(id, _)| members.reaches(id))
                     .map(|(id, row)| (id.as_str(), row)), target)?;
+            catalog.statics = members.static_plan()?;
+            catalog.callbacks = members.callbacks;
             catalog.package_links = members.links;
             catalog.dependent_bindings = members.dependent_bindings;
             catalog.foreign = Some(members.foreign);
@@ -2421,6 +2433,24 @@ impl Server {
                         &catalogs,
                     )?,
                 );
+            }
+        }
+        // These edges are explicitly unsafe and are admitted only by the
+        // typed tail checker. Keep the ordinary scalar guard above intact.
+        let tails = package_calls.keys().filter(|id| foreign_tail::covers(&program.tables["functions"][*id]))
+            .map(String::as_str).collect::<BTreeSet<_>>();
+        if !tails.is_empty() {
+            let target = native::LINUX_X86_64;
+            let members = publication::verification_members(self, program, target, &tails)?;
+            let bindings = native::CallBindings {
+                package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
+            };
+            for caller in tails {
+                let (_, edges) = foreign_tail::lower(package, &program.tables["functions"][caller], &bindings, target)?;
+                let direct = edges.iter().filter(|edge| edge.binding.is_none()).cloned().collect::<BTreeSet<_>>();
+                if calls.insert(caller.into(), edges).unwrap_or_default() != direct {
+                    return Err(validation("unexpected additional calls in foreign tail"));
+                }
             }
         }
         let mut rows = obligations::rows(package, &calls)?;
@@ -3435,7 +3465,7 @@ impl Server {
                 // program.
                 match scalar_source::proof_signature(package, row) {
                     Ok(_) => {
-                        let body = unified_source::scalar_ir(package, row)?;
+                        let body = unified_source::proof_ir(package, row)?;
                         dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
                         (body, Vec::new())
                     }
@@ -4177,6 +4207,12 @@ impl Server {
         }
         if program.unified {
             if let Some(previous) = workspace.reports.get(&args.expected_revision) {
+                if previous["report"]["ok"] == true && verification.response["report"]["ok"] == true
+                    && foreign_tail::selections(previous) != foreign_tail::selections(&verification.response)
+                {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native provider selection changed after verification; verify the workspace again"));
+                }
                 if previous["report"]["ok"] == true
                     && previous["dependency_upgrade"]["providers"]
                         != verification.response["dependency_upgrade"]["providers"]
@@ -5438,6 +5474,10 @@ enum RuntimeProfile {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    mod typed_foreign { include!("foreign_tail_tests.rs"); }
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    mod callback_matrix { include!("callback_matrix_tests.rs"); }
     use super::*;
 
     pub(super) fn private_state_directory() -> tempfile::TempDir {
@@ -7067,6 +7107,25 @@ mod tests {
         })).unwrap_err();
         assert!(error.message.contains("requires a native library import"), "{error}");
 
+        for (key, signature, convention, diagnostic) in [
+            ("cc", "(f: CFunction<I32,I32>) -> I32", "SysV", "unsupported foreign calling convention"),
+            ("type", "(f: CFunction<Unit,I32>) -> I32", "C", "unsupported C function pointer"),
+            ("safe", "safe () -> CFunction<I32,I32>", "C", "cannot be explicitly safe"),
+        ] {
+            let error = server.call("apply_change_set", json!({
+                "workspace_id": id, "expected_revision": revision,
+                "idempotency_key": format!("rejected-callback-{key}"),
+                "operations": [
+                    {"op": "put_function", "id": "wrong", "signature": signature,
+                     "canonical_body": {"foreign": {"library": "support",
+                         "type": "shared_library_only", "symbol": "choose",
+                         "callingConvention": convention}},
+                     "provided_contract": contract_hash},
+                ],
+            })).unwrap_err();
+            assert!(error.message.contains(diagnostic), "{error}");
+        }
+
         // The removal guard: the import row cannot be removed while the
         // declaration references it.
         let error = server.call("apply_change_set", json!({
@@ -7267,6 +7326,13 @@ mod tests {
     fn commit_unified_foreign_export_with_policy(
         server: &mut Server, name: &str, library: &str, symbol: &str, export_symbol: &str, policy: &str,
     ) -> String {
+        commit_typed_foreign_export(server, name, library, symbol, export_symbol, policy, "(value: I32) -> I32")
+    }
+
+    fn commit_typed_foreign_export(
+        server: &mut Server, name: &str, library: &str, symbol: &str, export_symbol: &str,
+        policy: &str, signature: &str,
+    ) -> String {
         let workspace = server.call("create_package", json!({
             "name": name,
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -7280,12 +7346,12 @@ mod tests {
                 {"op": "put_import", "library": library, "type": policy},
                 {"op": "set_version", "version": "1", "expected_version": null},
                 {"op": "put_contract", "id": "plain", "rules": []},
-                {"op": "put_function", "id": "foreign", "signature": "(value: I32) -> I32",
+                {"op": "put_function", "id": "foreign", "signature": signature,
                  "canonical_body": {"foreign": {"library": library,
                      "type": policy, "symbol": symbol,
                      "callingConvention": "C"}},
                  "provided_contract": {"local": "plain"}},
-                {"op": "put_interface", "signature": "(value: I32) -> I32", "id": "api", "name": format!("{name}.foreign"),
+                {"op": "put_interface", "signature": signature, "id": "api", "name": format!("{name}.foreign"),
                  "public_contract": {"local": "plain"}},
                 {"op": "bind", "interface": {"local": "api"}, "implementation": {"local": "foreign"},
                  "expected_implementation": null, "arch": "x86_64", "os": "linux"},
@@ -7298,6 +7364,134 @@ mod tests {
         assert_eq!(verified["report"]["ok"], json!(true), "{verified}");
         let committed = server.call("commit_workspace", scope).unwrap();
         published_slot(&committed)
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    #[test]
+    fn unified_callback_export() {
+        use std::process::Command;
+        let fixtures = tempfile::tempdir().unwrap();
+        let source = fixtures.path().join("provider.c");
+        let object = fixtures.path().join("provider.o");
+        fs::write(&source, r#"
+            typedef int (*callback)(int, double);
+            callback choose(callback f, int x) {
+                return f && f(x, 0.5) == 42 ? f : 0;
+            }
+        "#).unwrap();
+        assert!(Command::new("cc").args(["-fPIC", "-c"]).arg(&source)
+            .arg("-o").arg(&object).status().unwrap().success());
+        for (policy, linkage, extension) in [
+            ("static_library_first", "static", "a"),
+            ("shared_library_first", "shared", "so"),
+        ] {
+            let state = private_state_directory();
+            let mut server = Server::open(state.path()).unwrap();
+            let snapshot = commit_typed_foreign_export(&mut server, "cb", "callback_probe", "choose",
+                "llmlang_c_choose", policy,
+                "unsafe (callback: CFunction<I32,F64,I32>, value: I32) -> CFunction<I32,F64,I32>");
+            let args = json!({
+                "package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared",
+            });
+            let directory = state.path().join("native-libraries/linux-x86_64");
+            fs::create_dir_all(&directory).unwrap();
+            let archive = directory.join("libcallback_probe.a");
+            let shared = directory.join("libcallback_probe.so");
+            assert!(Command::new("cc").arg("-shared").arg(&object).arg("-o")
+                .arg(&shared).status().unwrap().success());
+            if linkage == "static" {
+                // A valid shared alternative cannot rescue a selected archive.
+                fs::write(&archive, b"invalid").unwrap();
+                let error = server.call("build_package", args.clone()).unwrap_err();
+                assert!(error.message.contains("regular static archive"), "{error}");
+                fs::remove_file(&archive).unwrap();
+            }
+            assert!(Command::new("ar").arg("rcs").arg(&archive).arg(&object).status().unwrap().success());
+            let built = server.call("build_package", args.clone()).unwrap();
+            let mut stale = args;
+            stale["expected_native_resolutions"] = built["native_resolutions"].clone();
+            stale["expected_native_resolutions"][0]["contract"]["callbacks"][1]["contract"]["calling_convention"]
+                = json!("SysV");
+            assert_eq!(server.call("build_package", stale).unwrap_err().code, "MissingDependency");
+            let selected = &built["native_resolutions"][0];
+            assert_eq!(selected["symbol"], "choose");
+            assert_eq!(selected["linkage"], linkage);
+            assert_eq!(selected["type"], policy);
+            assert_eq!(selected["identity"], verification_runs::file_digest(
+                &directory.join(format!("libcallback_probe.{extension}"))).unwrap());
+            let callbacks = selected["contract"]["callbacks"].as_array().unwrap();
+            assert_eq!(callbacks.len(), 2);
+            assert_eq!(callbacks[0]["slot"], json!({"parameter": 0}));
+            assert_eq!(callbacks[1]["slot"], "result");
+            for callback in callbacks {
+                assert_eq!(callback["spelling"], "CFunction<I32,F64,I32>");
+                assert_eq!(callback["contract"]["calling_convention"], "C");
+                assert_eq!(callback["contract"]["target_abi"], "linux-x86_64-sysv");
+            }
+            let consumer = fixtures.path().join("client.c");
+            let binary = fixtures.path().join("client");
+            fs::write(&consumer, r#"
+                static int calls;
+                static int plus(int x, double y) { ++calls; return x + (int)(2*y); }
+                int main(void) {
+                    if (llmlang_c_choose(0, 0)) return 1;
+                    int (*f)(int, double) = llmlang_c_choose(plus, 41);
+                    return f != plus || calls != 1 || f(18, 1.5) != 21 || calls != 2;
+                }
+            "#).unwrap();
+            assert!(Command::new("cc").args(["-Werror", "-include"]).arg(built["header"].as_str().unwrap())
+                .arg(&consumer).arg(built["artifact"].as_str().unwrap()).arg("-o").arg(&binary)
+                .status().unwrap().success());
+            assert!(Command::new(&binary).status().unwrap().success(), "{linkage}");
+        }
+    }
+
+    #[test]
+    fn unified_callback_export_requires_the_exact_retained_prototype() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let signature = "unsafe (f: CFunction<CConstPtr<U8>,I32>) -> CFunction<I32,I32>";
+        let snapshot = commit_typed_foreign_export(&mut server, "callbacks", "callback_probe",
+            "choose", "llmlang_c_choose", "shared_library_only", signature);
+        let version = Server::unified_version_hash(&server.state.snapshots[&snapshot]).unwrap().to_owned();
+        // Check the retained requirement and binding separately from source
+        // admission. A prototype alone cannot authorize an indirect call.
+        for (client, prototype) in [
+            ("consumer", signature),
+            ("changed_arg", "unsafe (f: CFunction<CMutPtr<U8>,I32>) -> CFunction<I32,I32>"),
+            ("changed_result", "unsafe (f: CFunction<CConstPtr<U8>,I32>) -> CFunction<I32,F64>"),
+        ] {
+            let workspace = server.call("create_package", json!({
+                "name": client, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            })).unwrap();
+            let id = workspace["workspace_id"].as_str().unwrap();
+            server.call("apply_change_set", json!({
+                "workspace_id": id, "expected_revision": 0, "idempotency_key": "retain",
+                "operations": [
+                    {"op":"put_import","library":"callbacks","type":"native_package","version":version},
+                    {"op":"put_contract","id":"plain","rules":[]},
+                    {"op":"put_interface","signature":prototype,"id":"required",
+                     "name":"callbacks.foreign","public_contract":{"local":"plain"}}
+                ],
+            })).unwrap();
+            let package = server.state.workspaces[id].program.package();
+            let required = changes::pinned_package_requirement(&package, "callbacks", "callbacks.foreign").unwrap();
+            let provider = &server.state.snapshots[&snapshot];
+            let select = |target| publication::select_package_binding(
+                provider, &required, &required.qualified_interface, target,
+            );
+            assert!(select(native::MACOS_AARCH64).is_err());
+            if prototype == signature {
+                let selected = select(native::LINUX_X86_64).unwrap();
+                assert_eq!(selected.interface_hash, required.required_interface_hash);
+                let row = &provider.tables["functions"][selected.implementation_hash];
+                assert_eq!(row["provided_contract_hash"], required.required_contract_hash);
+                assert_eq!(row["function_signature_hash"], required.function_signature_hash);
+            } else {
+                assert!(select(native::LINUX_X86_64).is_err());
+            }
+        }
     }
 
     /// The native lowering of one unified foreign declaration links a real
@@ -7429,6 +7623,10 @@ mod tests {
         let snapshot = commit_unified_foreign_export_with_policy(&mut server,
             "dynamic_fixture", library, symbol, "llmlang_c_multiply", "shared_library_first");
         let args = json!({"package_name": slot_name(&snapshot), "target": "linux-x86_64", "artifact_kind": "c_shared"});
+        fs::copy(&archive, &so).unwrap();
+        let error = server.call("build_package", args.clone()).unwrap_err();
+        assert_eq!(error.code, "BuildFailed");
+        assert!(error.message.contains("conflicting native artifact identity"), "{error}");
         for bad in ["int other(int x) { return x; }", "int llmlang_dynamic_multiply = 7;"] {
             compile(bad);
             let error = server.call("build_package", args.clone()).unwrap_err();

@@ -74,6 +74,7 @@ pub mod file_open;
 pub mod file_seek;
 pub mod file_seek_active;
 pub mod file_buffer;
+pub mod foreign_tail;
 pub mod file_open_active;
 pub mod bootstrap_stdio;
 pub mod bootstrap_stdio_forward;
@@ -180,6 +181,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     crate::record::validate_ast_value(ast)?;
     let canonical = if ast.get("foreign").is_some() {
         crate::unified_imports::ForeignDeclaration::from_body(ast)?.canonical_body()?
+    } else if let Some(app) = crate::checked_callback::Application::from_body(ast)? {
+        app.canonical_body()?
     } else if ast["body"]["kind"] == "syscall_adapter" {
         syscall_adapter::canonical_body(ast)?
     } else if ast["body"]["kind"] == "file_release" {
@@ -287,6 +290,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_seek::canonical_body(ast)?
     } else if ast["body"]["kind"] == file_open_active::KIND {
         file_open_active::canonical_body(ast)?
+    } else if ast["body"]["kind"] == foreign_tail::KIND {
+        foreign_tail::Tail::decode(ast)?.body()?
     } else if ast["body"]["kind"] == file_seek_active::KIND {
         file_seek_active::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_stdio::KIND {

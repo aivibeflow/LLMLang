@@ -141,11 +141,8 @@ pub(crate) fn derive(
             "owned close must carry exactly one package call",
         ));
     }
-    let mut members = publication::verification_members(
-        server,
-        &proposed,
-        native::LINUX_X86_64,
-        &BTreeSet::from([candidate.impl_hash.as_str()]),
+    let mut members = publication::verification_requirement(
+        server, owner, &proposed, native::LINUX_X86_64, &candidate.impl_hash, &reference,
     )?;
     let key = (candidate.impl_hash.clone(), reference.clone());
     let resolved = ResolvedCall {

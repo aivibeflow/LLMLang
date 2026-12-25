@@ -11,6 +11,7 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod direct_await;
+mod checked_callback;
 pub(super) mod dependent_tail;
 pub(super) mod fixed_output_address;
 mod hosted_main;
@@ -458,6 +459,8 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 
 #[derive(Default)]
 pub(super) struct CallBindings {
+    pub callbacks: super::publication::CallbackSelections,
+    pub statics: super::native_static::Plan,
     pub foreign: Option<BTreeMap<String, super::unified_native::ForeignSlot>>,
     pub package_links: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), String>,
     pub dependent_bindings: BTreeMap<(String, llmlang_spg::canonical_ast::PackageCall), super::obligations::ResolvedBinding>,
@@ -3567,6 +3570,15 @@ fn lower_body_inner(
     }
 
     if super::unified_source::is_unified_row(package, row) {
+        if super::foreign_tail::covers(row) {
+            let (body, edges) = super::foreign_tail::lower(package, row, bindings, target)?;
+            pending.extend(edges.iter().map(|edge| edge.callee_impl_hash.clone()));
+            return Ok((body, edges));
+        }
+        if let Some((body, edges)) = checked_callback::lower(package, row, bindings, target)? {
+            pending.extend(edges.iter().map(|edge| edge.callee_impl_hash.clone()));
+            return Ok((body, edges));
+        }
         if super::layout_size::covers(row) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing native layout size identity"))?;
             let plan = bindings.layout_sizes.get(implementation)
@@ -5215,7 +5227,9 @@ pub(super) fn lower(
             let (import, resolution) = super::unified_native::resolve_scoped_declaration(
                 package, row, target, state_root, scoped,
             )?;
-            let typed = package.function_signature(row).map_err(validation)?.typed;
+            let signature = package.function_signature(row).map_err(validation)?;
+            resolution.check_callbacks(&import, &package.manifest.language_version, &signature)?;
+            let typed = signature.typed;
             records.add_signature(&typed);
             records.add_foreign_layouts(&resolution.layouts)?;
             // The same import prototype the historical C-import branch
@@ -5414,6 +5428,8 @@ pub(super) fn lower(
             .enumerate()
             .map(|(index, parameter)| {
                 let kind = match (slice_item, index) {
+                    (_, 1) if unified && llmlang_spg::checked_callback::invokes_callback(&row["canonical_body"]) =>
+                        checked_callback::parameter(version, &signature)?,
                     _ if dependent_prototype.is_some() => {
                         let prototype = dependent_prototype.as_ref().expect("checked dependent prototype");
                         dependent_tail::parameter_type(&prototype.parameters[index])?
@@ -5466,6 +5482,7 @@ pub(super) fn lower(
             // checked-error channel as the scalar profile. Overflow-option
             // unified bodies are rejected at authoring in this increment.
             signature["result"] != "ExitStatus"
+                && !super::foreign_tail::covers(row)
                 && !utf8_transfer
                 && outcome.is_none()
                 && !super::unified_source::is_vector_extend(row)
@@ -5590,13 +5607,14 @@ pub(super) fn lower(
     if package.manifest.language_version == llmlang_spg::INITIAL_SMALL_FLOAT_LANGUAGE_VERSION {
         translation_unit.push_str("pub use self::{F8E4M3FN as E4M3FN, F8E5M2 as E5M2};\n");
     }
+    translation_unit.push_str(&bindings.statics.definitions(main.is_some())?);
     if freestanding {
         if requirements.libc_errno {
             translation_unit.push_str(include_str!("native_errno_start.rs"));
         } else {
             translation_unit.push_str("fn llmlang_initialize_runtime() {}");
         }
-        translation_unit.push_str(include_str!("native_start.rs"));
+        translation_unit.push_str(&bindings.statics.startup(include_str!("native_start.rs"), "llmlang_entry")?);
     } else {
         if requirements.libc_errno {
             if requirements.local_tasks {
@@ -5607,7 +5625,12 @@ pub(super) fn lower(
             translation_unit.push_str(include_str!("native_errno.rs"));
         }
         translation_unit.push_str(include_str!("native_runtime_std.rs"));
-        translation_unit.push_str(&main_wrapper.to_string());
+        let wrapper = main_wrapper.to_string();
+        if main.is_some() {
+            translation_unit.push_str(&bindings.statics.startup(&wrapper, "main")?);
+        } else {
+            translation_unit.push_str(&wrapper);
+        }
     }
     if checked_arithmetic {
         translation_unit.push_str(

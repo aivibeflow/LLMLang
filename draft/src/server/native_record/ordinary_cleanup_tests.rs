@@ -161,6 +161,10 @@ fn run_exact_ordinary_cleanup(scenario: impl FnOnce(&[Ident]) -> TokenStream) {
             #scenario
         }
     };
+    run_emitted(source);
+}
+
+fn run_emitted(source: TokenStream) {
     let directory = tempfile::tempdir().unwrap();
     let input = directory.path().join("ordinary_cleanup.rs");
     let executable = directory.path().join("ordinary_cleanup");
@@ -220,6 +224,70 @@ fn emits_exact_ordinary_cleanup_order_for_partial_owner() {
             );
             assert!(matches!(field_failure, Err("final own field")));
             assert_eq!(*TRACE.lock().unwrap(), [3, 8, 2, 1]);
+        }
+    });
+}
+
+// Exercise the production Drop implementation of the current unified edition.
+// The instrumented operations stand in for bodies after provider selection.
+#[test]
+fn unified_ordinary_cleanup_runs_owner_then_declaration_order() {
+    let mut package = Package::empty(Manifest {
+        language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+        dependencies: BTreeMap::new(),
+    }).as_unified_profile().unwrap();
+    let abi = TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 };
+    let leaf = record(&mut package, &abi, json!({
+        "name": "example.Leaf", "parents": [], "copy_policy": "forbidden", "cleanup": "dispose",
+        "fields": [{"name":"tag","type":"U16"}],
+    }), &[]);
+    let leaf_hash = leaf.layout.declaration_hash();
+    let owner = record(&mut package, &abi, json!({
+        "name": "example.Owner", "copy_policy": "forbidden", "cleanup": "finish",
+        "parents": [{"name":"base","struct_impl_hash":leaf_hash}],
+        "fields": [
+            {"name":"z","type":{"struct_impl_hash":leaf_hash}},
+            {"name":"a","type":{"struct_impl_hash":leaf_hash}},
+        ],
+    }), &[("base",&leaf),("z",&leaf),("a",&leaf)]);
+    let owner_hash = owner.layout.declaration_hash();
+    let layouts = BTreeMap::from([
+        (leaf_hash.to_owned(), leaf.layout.clone()),
+        (owner_hash.to_owned(), owner.layout.clone()),
+    ]);
+    let emit = |pins: &BTreeMap<String, String>| {
+        let mut reached = native_record::Reachable::default();
+        reached.add_signature(&json!({"struct_impl_hash":owner_hash}));
+        reached.add_foreign_layouts(&layouts).unwrap();
+        native_record::emit(&package, reached, Vec::new(), pins)
+    };
+    let mut pins = BTreeMap::from([(owner_hash.to_owned(), "aa".repeat(32))]);
+    assert!(emit(&pins).unwrap_err().message.contains(leaf_hash));
+    pins.insert(leaf_hash.to_owned(), "bb".repeat(32));
+    let definitions: TokenStream = emit(&pins).unwrap().0.parse().unwrap();
+    let finish = native::source_symbol(&pins[owner_hash]);
+    let dispose = native::source_symbol(&pins[leaf_hash]);
+    let leaf = native_record::symbol(leaf_hash);
+    let owner = native_record::symbol(owner_hash);
+    run_emitted(quote! {
+        #definitions
+        static TRACE: std::sync::Mutex<Vec<u16>> = std::sync::Mutex::new(Vec::new());
+        fn #finish(_: &mut #owner) { TRACE.lock().unwrap().push(9); }
+        fn #dispose(value: &mut #leaf) { TRACE.lock().unwrap().push(value.tag); }
+        fn attempt(stop: u16) -> Result<(), u16> {
+            let make = |tag| if stop == tag { Err(tag) } else { Ok(#leaf {tag}) };
+            let owner = #owner {base:make(1)?, z:make(2)?, a:make(3)?};
+            let _moved = owner;
+            if stop == 4 { return Err(4); }
+            Ok(())
+        }
+        fn main() {
+            for (stop, expected) in [(0,vec![9,1,2,3]),(1,vec![]),(2,vec![1]),
+                                     (3,vec![2,1]),(4,vec![9,1,2,3])] {
+                assert_eq!(attempt(stop).err(), (stop != 0).then_some(stop));
+                assert_eq!(std::mem::take(&mut *TRACE.lock().unwrap()), expected);
+            }
         }
     });
 }

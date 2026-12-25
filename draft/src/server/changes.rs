@@ -1,6 +1,7 @@
 //! Typed workspace changes and their canonical identities.
 #[path = "fixed_output_diagnostic.rs"]
 mod fixed_output_diagnostic;
+mod checked_callback;
 
 use crate::{native, native_record, scalar_source, ServerError};
 use llmlang_spg::{
@@ -1522,6 +1523,9 @@ pub(super) fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    if let Some(body) = checked_callback::project(package, &parsed.typed, source)? {
+        return stage_unified_function(package, parsed, body, provided, (arch, os), None);
+    }
     if llmlang_spg::function_signature_text(&parsed.typed)
         .is_ok_and(|text| text == llmlang_spg::canonical_ast::frame_validator::SIGNATURE)
     {
@@ -1650,6 +1654,13 @@ pub(super) fn put_unified_function(
         ).with_verification(json!({
             "dependent_buffer_forwarding": report,
         })));
+    }
+    if (llmlang_spg::canonical_ast::foreign_tail::candidate(parsed)
+        || (parsed.typed["safety"] == "unsafe" && source.contains("CFunction")))
+        && super::scalar_source::has_qualified_calls(source)
+    {
+        let (named, body) = super::foreign_tail::author(package, parsed, source, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
     if llmlang_spg::named_function_text::vector_clone_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
@@ -2541,7 +2552,11 @@ fn put(
             }
             let provided = locals.resolve(provided_contract, Table::Contracts)?;
             let scope = (arch.as_str(), os.as_str());
-            let parsed = authored_signature(package, signature, scope, locals, catalog)?;
+            let parsed = if signature.contains("Callable") && signature.matches("->").count() > 1 {
+                llmlang_spg::checked_callback::elaborate(package, signature).map_err(crate::validation)?
+            } else {
+                authored_signature(package, signature, scope, locals, catalog)?
+            };
             if package.is_unified_profile() {
                 // Unified authoring (plan items 037 and 102): the body is a
                 // braced source or the canonical foreign declaration. The

@@ -792,6 +792,9 @@ impl Reachable {
                 self.foreign_layouts.get(&hash).map(ExactLayout::geometry)
             }.ok_or_else(|| validation("missing target layout for record"))?;
             let geometry = check_geometry(&name, members.iter().map(|(name, _)| name), layout);
+            if declaration.cleanup.is_some() != cleanups.contains_key(&hash) {
+                return Err(validation(format!("cleanup selection differs from declaration {hash}")));
+            }
             let cleanup = cleanups.get(&hash).map(|implementation| {
                 let function = native::source_symbol(implementation);
                 quote! {

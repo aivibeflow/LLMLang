@@ -672,6 +672,13 @@ mod tests {
                             assert_eq!(selected, linkage, "{kind:?} over {name}");
                             assert_eq!(candidates.kind, kind);
                             assert_eq!(candidates.abi, LINUX);
+                            let chosen = candidates.resolve_artifact(|_| Ok(())).unwrap();
+                            assert_eq!(chosen.linkage, linkage);
+                            assert_eq!(chosen.artifact.identity, match linkage {
+                                Linkage::Shared => "libc-shared",
+                                Linkage::Static => "libc-static",
+                            });
+                            assert_eq!(chosen.artifact.version.as_deref(), Some("1.0"));
                         }
                         other => panic!("unexpected package resolution for {kind:?}: {other:?}"),
                     },
@@ -859,6 +866,14 @@ mod tests {
             .unwrap_err()
             .to_string();
         assert!(error.contains("machine validation rejected the selected artifact"), "{error}");
+
+        // Exercise the opposite preference with both forms available.
+        let preferred = eligible_candidates(&slot("libc", ImportType::StaticLibraryFirst, None), MACOS, &available).unwrap();
+        let error = preferred.resolve_artifact(|artifact| {
+            assert_eq!(artifact.identity, "libc-static");
+            Err(invalid("missing callback symbol"))
+        }).unwrap_err();
+        assert!(error.to_string().contains("missing callback symbol"));
 
         // A static-only policy fails the same way with no other form to
         // fall back to.

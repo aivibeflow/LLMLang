@@ -1,0 +1,298 @@
+//! Direct, typed forwarding through a selected foreign declaration. The
+//! external implementation is an assumption. The checked part is the entire
+//! caller: one unsafe call on unchanged inputs, returning the exact result.
+use super::{changes, hash, native, obligations::{self, ResolvedCall}, publication,
+    unified_native, validation, Package, Program, Result, Server};
+use llmlang_spg::{abi_contract::foreign_layouts, canonical_ast::{foreign_tail::{self, Argument, Tail}, PackageCall},
+    named_function_text::NamedFunctionText, semantic_identity::SemanticFunction,
+    unified_imports::{self, ForeignDeclaration}, FunctionSignature, LINUX_X86_64_C_ABI};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+pub(super) fn covers(row: &Value) -> bool {
+    row["canonical_body"]["body"]["kind"] == foreign_tail::KIND
+}
+
+fn check_contract(package: &Package, contract: &str) -> Result<()> {
+    changes::check_exact_function_contract(package, contract)?;
+    if contract != changes::contract_identity(&package.manifest, "function", &Value::Null, std::iter::empty())? {
+        return Err(validation("foreign tail requires a rule-free contract"));
+    }
+    Ok(())
+}
+
+fn check_requirement(package: &Package, caller: &FunctionSignature, tail: &Tail, provided: &str) -> Result<()> {
+    check_contract(package, provided)?;
+    let call = &tail.reference;
+    changes::exact_package_requirement_admission(package)(call).map_err(validation)?;
+    let required = package.function_signature(&package.tables["interfaces"][&call.required_interface_hash])
+        .map_err(validation)?;
+    if call.required_contract_hash != provided || required.typed["safety"] != "unsafe" {
+        return Err(validation("foreign tail requires an explicit unsafe prototype and identical contract"));
+    }
+    tail.check_types(caller, &required).map_err(validation)?;
+    tail.check_callback(package, &required).map_err(validation)?;
+    Ok(())
+}
+
+pub(super) fn author(
+    package: &Package, signature: &FunctionSignature, source: &str, provided: &str, target: native::Target<'_>,
+) -> Result<(NamedFunctionText, Value)> {
+    if target != native::LINUX_X86_64 {
+        return Err(validation("foreign tail requires exact Linux x86-64 scope"));
+    }
+    let name = llmlang_spg::named_function_text::foreign_tail::qualified_name(source).map_err(validation)?;
+    let slot = name.split_once('.').ok_or_else(|| validation("missing foreign package name"))?.0;
+    let call = changes::pinned_package_requirement(package, slot, &name)?;
+    let (named, tail) = NamedFunctionText::from_foreign_tail(source, signature, call).map_err(validation)?;
+    check_requirement(package, signature, &tail, provided)?;
+    Ok((named, tail.body().map_err(validation)?))
+}
+
+pub(super) fn checked(package: &Package, row: &Value) -> Result<Tail> {
+    let id = row["impl_hash"].as_str().ok_or_else(|| validation("missing foreign caller identity"))?;
+    let caller = SemanticFunction::from_row(id, row).map_err(validation)?;
+    let tail = Tail::decode(&caller.canonical_body).map_err(validation)?;
+    let signature = package.function_signature(row).map_err(validation)?;
+    if llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+        || caller.named_text.as_ref().and_then(|text| text.scalar_signature.as_ref())
+            != Some(&llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?)
+    {
+        return Err(validation("foreign caller scope or named prototype mismatch"));
+    }
+    check_requirement(package, &signature, &tail, &caller.provided_contract_hash)?;
+    Ok(tail)
+}
+
+fn selected(package: &Package, tail: &Tail, edge: &ResolvedCall, target: native::Target<'_>) -> Result<()> {
+    let call = &tail.reference;
+    let binding = edge.binding.as_ref().ok_or_else(|| validation("missing foreign binding"))?;
+    let callee = package.tables["functions"].get(&edge.callee_impl_hash)
+        .ok_or_else(|| validation("missing selected foreign implementation"))?;
+    let function = SemanticFunction::from_row(&edge.callee_impl_hash, callee).map_err(validation)?;
+    ForeignDeclaration::from_body(&function.canonical_body).map_err(validation)?;
+    if target != native::LINUX_X86_64
+        || (binding.target_arch.as_str(), binding.target_os.as_str()) != target
+        || !llmlang_spg::target_matches((binding.binding_arch.as_str(),binding.binding_os.as_str()), target)
+        || !llmlang_spg::target_matches(llmlang_spg::target_scope(callee).map_err(validation)?, target)
+        || binding.interface.name != call.qualified_interface
+        || binding.interface.interface_hash != call.required_interface_hash
+        || binding.interface.required_contract_hash != call.required_contract_hash
+        || function.function_signature_hash != call.function_signature_hash
+        || function.provided_contract_hash != call.required_contract_hash
+        || edge.required_contract_hash != call.required_contract_hash
+    {
+        return Err(validation("foreign call requires the exact target, binding, contract and prototype"));
+    }
+    llmlang_spg::check_hash(&binding.interface.version_hash).map_err(validation)?;
+    llmlang_spg::check_hash(binding.provider_inputs_hash.as_deref()
+        .ok_or_else(|| validation("missing exact foreign provider inputs"))?).map_err(validation)?;
+    check_contract(package, &function.provided_contract_hash)
+}
+
+// Recheck nested host geometry, copy permission and absence of implicit
+// cleanup at lowering too, including for imported artifacts.
+fn checked_layouts(owner: &Package, tail: &Tail) -> Result<llmlang_spg::abi_contract::ForeignLayouts> {
+    let layouts = foreign_layouts(&owner.tables, LINUX_X86_64_C_ABI,
+        tail.parameters.iter().chain([&tail.result])).map_err(validation)?;
+    for pin in layouts.exact.keys() {
+        let record = super::native_record::load(owner, pin)?;
+        if record.resource.is_some() || record.cleanup.is_some() {
+            return Err(validation("foreign tail cannot transfer resource or cleanup obligations"));
+        }
+    }
+    Ok(layouts)
+}
+
+pub(super) fn lower(
+    package: &Package, row: &Value, bindings: &native::CallBindings, target: native::Target<'_>,
+) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
+    let tail = checked(package, row)?;
+    let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing foreign caller identity"))?;
+    let key = (caller.to_owned(), tail.reference.clone());
+    let edge = ResolvedCall {
+        callee_impl_hash: bindings.package_links.get(&key).ok_or_else(|| validation("missing foreign link"))?.clone(),
+        required_contract_hash: tail.reference.required_contract_hash.clone(),
+        binding: bindings.dependent_bindings.get(&key).cloned(),
+    };
+    selected(package, &tail, &edge, target)?;
+    let symbol = native::source_symbol(&edge.callee_impl_hash);
+    let signature = package.function_signature(row).map_err(validation)?;
+    checked_layouts(package, &tail)?;
+    let parameter = |index: usize| {
+        let name = signature.typed["parameters"][index]["name"].as_str()
+            .ok_or_else(|| validation("missing foreign parameter name"))?;
+        syn::parse_str::<syn::Ident>(name).map_err(validation)
+    };
+    let mut args = tail.arguments.iter().map(|arg| {
+        Ok(match *arg {
+            Argument::Binding { id } => {
+                let name = parameter(id)?;
+                syn::parse_quote!(#name)
+            }
+            Argument::Choice { condition, when_true, when_false } => {
+                let test = parameter(condition)?;
+                let yes = parameter(when_true)?;
+                let no = parameter(when_false)?;
+                syn::parse_quote!(if #test { #yes } else { #no })
+            }
+        })
+    }).collect::<Result<Vec<syn::Expr>>>()?;
+    let mut edges = BTreeSet::from([edge]);
+    for (index, pin) in &tail.callbacks {
+        let app = &package.tables["functions"][&pin.impl_hash];
+        let typed = package.function_signature(app).map_err(validation)?.typed;
+        let version = &package.manifest.language_version;
+        let input = native::library_type(version, &typed["parameters"][0]["type"], true)?;
+        let result = native::library_type(version, &typed["result"], false)?;
+        let application = native::source_symbol(&pin.impl_hash);
+        // Like a C export, this noncapturing entry has static code lifetime
+        // and terminates on a checked error. No Rust unwind crosses the ABI.
+        args.insert(*index, syn::parse_quote!({
+            unsafe extern "C" fn invoke(value: #input) -> #result {
+                match #application(value) {
+                    Ok(result) => result,
+                    Err(_) => std::process::abort(),
+                }
+            }
+            Some(invoke)
+        }));
+        edges.insert(ResolvedCall { callee_impl_hash:pin.impl_hash.clone(),
+            required_contract_hash:pin.required_contract_hash.clone(), binding:None });
+    }
+    Ok((syn::parse_quote!({ unsafe { #symbol(#(#args),*) } }), edges))
+}
+
+/// Recompute the caller-owned obligation, the provider's own selection and
+/// both layout sets at verification and commit. No scalar proof is assumed.
+pub(super) fn verify(
+    server: &Server, owner: &Package, row: &Value, provider: &Program, target: native::Target<'_>,
+    reference: &PackageCall, inputs: &Value,
+) -> Result<Value> {
+    let tail = checked(owner, row)?;
+    let version = Server::unified_version_hash(provider)?;
+    let imports = unified_imports::from_rows(&owner.tables["imports"], true).map_err(validation)?;
+    let pin = unified_imports::resolve_import(&imports, &reference.package_slot,
+        unified_imports::ImportType::NativePackage).map_err(validation)?;
+    if &tail.reference != reference || !provider.unified || provider.name != reference.package_slot
+        || pin.version.as_deref() != Some(version) || provider.publication_inputs()? != *inputs
+    {
+        return Err(validation("foreign tail publication inputs changed"));
+    }
+    let chosen = publication::select_package_binding(provider, reference, &reference.qualified_interface, target)?;
+    let edge = ResolvedCall {
+        callee_impl_hash: chosen.implementation_hash.into(),
+        required_contract_hash: reference.required_contract_hash.clone(),
+        binding: Some(chosen.resolved_dependent_binding(target, inputs)?),
+    };
+    let package = provider.package();
+    selected(&package, &tail, &edge, target)?;
+    let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing foreign caller identity"))?;
+    let contract = &reference.required_contract_hash;
+    let (id, expected) = obligations::compatibility_row(&owner.manifest, caller, contract, contract, &edge)?;
+    if owner.tables["verification_obligations"].get(&id) != Some(&expected) {
+        return Err(validation("foreign tail verification obligation differs from exact selection"));
+    }
+    let function = &package.tables["functions"][chosen.implementation_hash];
+    let (import, mut receipt) = unified_native::resolve_scoped_declaration(
+        &package, function, target, Some(&server.root), None,
+    )?;
+    receipt.owners = BTreeMap::from([(provider.name.clone(), version.into())]);
+    receipt.check_callbacks(&import, &package.manifest.language_version,
+        &package.function_signature(function).map_err(validation)?)?;
+    let mut callbacks = Vec::new();
+    for (index, pin) in &tail.callbacks {
+        let application = &owner.tables["functions"][&pin.impl_hash];
+        let typed = owner.function_signature(application).map_err(validation)?.typed;
+        let slot = receipt.contract.callbacks.iter().find(|slot|
+            slot.slot == llmlang_spg::abi_contract::CallbackSlot::Parameter(*index))
+            .ok_or_else(|| validation("missing selected C callback ABI"))?;
+        let spelling = format!("CFunction<{},{}>",
+            typed["parameters"][0]["type"].as_str().ok_or_else(|| validation("invalid input"))?,
+            typed["result"].as_str().ok_or_else(|| validation("invalid result"))?);
+        llmlang_spg::abi_contract::check_callback_boundary(&slot.contract, LINUX_X86_64_C_ABI,
+            "C", &owner.manifest.language_version, &spelling).map_err(validation)?;
+        let local = ResolvedCall { callee_impl_hash:pin.impl_hash.clone(),
+            required_contract_hash:pin.required_contract_hash.clone(), binding:None };
+        let (key, row) = obligations::compatibility_row(&owner.manifest, caller, contract, contract, &local)?;
+        if owner.tables["verification_obligations"].get(&key) != Some(&row) {
+            return Err(validation("missing checked callback obligation"));
+        }
+        callbacks.push(json!({"obligation_hash":key,"application":pin,"abi":slot,
+            "body":application["canonical_body"]["body"]}));
+    }
+    // Preserve the receipt representation for legacy zero and single slots.
+    let callback = match callbacks.len() {
+        0 => Value::Null,
+        1 => callbacks.remove(0),
+        _ => Value::Array(callbacks),
+    };
+    let layouts = checked_layouts(owner, &tail)?;
+    if layouts.exact != receipt.layouts {
+        return Err(validation("caller and provider require different record layouts"));
+    }
+    let scratch = tempfile::tempdir_in(&server.root)?;
+    let imports = BTreeMap::from([(receipt.impl_hash.clone(), import)]);
+    let resolutions = BTreeMap::from([(receipt.impl_hash.clone(), receipt.clone())]);
+    super::c_abi::stage_imports(&imports, &resolutions, Some(&server.root), scratch.path(), target)?;
+    unified_native::stage_selected_shared(&resolutions, scratch.path())?;
+    Ok(json!({"backend":"typed_unsafe_package_tail","status":"CHECKED_CONDITIONAL",
+        "obligation_hash":id,"native_resolution":receipt,"checked_callback":callback,
+        "query_hash":hash(&("llmlang-foreign-tail/v1",caller, &tail.arguments,&edge,&receipt,&callback))?}))
+}
+
+/// A caller may retain a public by-value declaration only when the exact
+/// selected provider exposes it through this foreign interface. Do not
+/// grant ownership of a foreign namespace or select a new type binding.
+pub(super) fn retains_record(
+    server: &Server, owner: &Program, pin: &str, name: &str, declaration: &Value,
+) -> Result<bool> {
+    if !owner.unified { return Ok(false); }
+    let Some((slot, _)) = name.rsplit_once('.') else { return Ok(false) };
+    let local = owner.package();
+    for row in owner.tables["functions"].values().filter(|row| covers(row)) {
+        let tail = checked(&local, row)?;
+        let call = &tail.reference;
+        if call.package_slot != slot || !tail.parameters.iter().chain([&tail.result])
+            .any(|ty| ty["struct_impl_hash"] == pin)
+        {
+            continue;
+        }
+        let imports = unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+        let import = unified_imports::resolve_import(&imports, slot, unified_imports::ImportType::NativePackage)
+            .map_err(validation)?;
+        let mut pins = super::unified_resolution::RequiredPins::default();
+        pins.path.push(owner.name.clone());
+        let Some((_, provider)) = pins.select(server, owner, import)? else { continue };
+        if import.version.as_deref() != Some(Server::unified_version_hash(provider)?)
+            || provider.tables["structures"].get(pin) != Some(declaration)
+        {
+            continue;
+        }
+        let selected = publication::select_package_binding(provider, call, &call.qualified_interface, native::LINUX_X86_64)?;
+        let callee = &provider.tables["functions"][selected.implementation_hash];
+        if selected.interface_hash != call.required_interface_hash
+            || !super::unified_source::is_foreign_row(&provider.package(), callee)
+            || callee["provided_contract_hash"] != call.required_contract_hash
+        {
+            continue;
+        }
+        let kind = json!({"struct_impl_hash":pin});
+        let layout = |program: &Program| foreign_layouts(&program.tables, LINUX_X86_64_C_ABI,
+            std::iter::once(&kind)).map_err(validation);
+        let record = super::native_record::load(&local, pin)?;
+        if record.resource.is_none() && record.cleanup.is_none()
+            && layout(owner)?.exact == layout(provider)?.exact
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Compare the actual assumption inputs, including provider bytes. A
+/// package VersionHash alone cannot identify a native artifact.
+pub(super) fn selections(report: &Value) -> Vec<&Value> {
+    report["dependency_upgrade"]["checks"].as_array().into_iter().flatten()
+        .filter_map(|check| check["implementation_proof"].get("native_resolution")).collect()
+}

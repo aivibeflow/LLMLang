@@ -1597,6 +1597,80 @@ mod unified_admission {
         }
     }
 
+    /// Graph-only proof edges use the caller's retained interface prototype.
+    #[test]
+    fn proof_only_package_requirement_rejects_mixed_pins() {
+        let fixture = fixture();
+        let mut package = fixture.package;
+        for table in ["versions", "bindings", "exports"] {
+            package.tables.get_mut(table).unwrap().clear();
+        }
+        let reference = package.tables["functions"][&fixture.package_caller]
+            ["canonical_body"]["body"]["statements"][0]["value"]["reference"].clone();
+        let rule = hash('a');
+        let key = format!("{}:{rule}",fixture.required);
+        package.tables.get_mut("contract_rules").unwrap().insert(key.clone(), json!({
+            "contract_hash":fixture.required,"rule_hash":rule,"kind":"ensures",
+            "predicate":{"package_call":reference,"arguments":[]}
+        }));
+        let graph = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+        let node = graph.get("contract_rules", &[&fixture.required, &rule]).unwrap();
+        assert!(node.outgoing().any(|(relation, target)| relation == llmlang_spg::Relation::Import
+            && target.object().storage_key == format!("{SLOT}:native_package")));
+        for (field, other) in [("required_contract_hash",fixture.required),
+            ("required_interface_hash",fixture.interface)] {
+            let mut mixed = package.clone();
+            mixed.tables.get_mut("contract_rules").unwrap().get_mut(&key).unwrap()
+                ["predicate"]["package_call"][field] = json!(other);
+            let error = Graph::from_named_package(&mixed, Some(PACKAGE_NAME)).unwrap_err();
+            assert!(error.to_string().contains("required interface prototype"), "{error}");
+        }
+    }
+
+    #[test]
+    fn inline_closure_retains_its_exact_callee_and_requirement() {
+        use llmlang_spg::graph_membership::{selected_manifest_from_graph, PublicationSelection};
+        let fixture = fixture();
+        let mut package = fixture.package;
+        // A pre-stamp authoring view has no binding to the old caller.
+        for table in ["versions", "bindings", "exports"] {
+            package.tables.get_mut(table).unwrap().clear();
+        }
+        let functions = package.tables.get_mut("functions").unwrap();
+        let original = functions.remove(&fixture.caller).unwrap();
+        let mut body = original["canonical_body"].clone();
+        let inner = body["body"]["statements"].take();
+        body["body"]["statements"] = json!([
+            {"kind":"discard","value":{"kind":"closure","parameters":[],"captures":[],
+                "result":"i64","statements":inner}},
+            {"kind":"return","value":{"kind":"i64","value":0}}
+        ]);
+        let caller = SemanticFunction::new(
+            original["function_signature_hash"].as_str().unwrap(), body,
+            original["provided_contract_hash"].as_str().unwrap(), "", "",
+        ).unwrap();
+        functions.insert(caller.impl_hash.clone(), caller.to_row().unwrap());
+        let graph = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+        let node = graph.get("functions", &[&caller.impl_hash]).unwrap();
+        let (callee, contract) = node.call_references().next().unwrap();
+        assert_eq!(callee.object().storage_key, fixture.callee);
+        assert_eq!(contract.object().storage_key, fixture.required);
+        let manifest = selected_manifest_from_graph(&graph, &PublicationSelection {
+            entry_point: Some(caller.impl_hash), ..Default::default()
+        }).unwrap();
+        assert!(manifest.implementations.contains(&fixture.callee));
+        assert!(manifest.contract_requests.iter().any(|r| r.contract_hash == fixture.required));
+        for (table, key, relation) in [
+            ("functions", fixture.callee, "Callee"),
+            ("contracts", fixture.required, "RequiredContract"),
+        ] {
+            let mut dangling = package.clone();
+            dangling.tables.get_mut(table).unwrap().remove(&key);
+            let error = Graph::from_named_package(&dangling, Some(PACKAGE_NAME)).unwrap_err();
+            assert!(error.to_string().contains(&format!("missing {relation} target {table}[{key}]")), "{error}");
+        }
+    }
+
     #[test]
     fn in_memory_admission_checks_hash_spelling_and_provided_contracts() {
         let fixture = fixture();
@@ -1767,7 +1841,116 @@ mod unified_admission {
     }
 
     #[test]
-    fn callback_references_fail_closed_until_ag3() {
+    fn checked_callback_closed_scalar_shapes_and_constraints() {
+        use llmlang_spg::checked_callback::{consumer_body, elaborate, requirement};
+        let fixture = fixture();
+        let mut package = Package::empty(fixture.package.manifest.clone()).as_unified_profile().unwrap();
+        let contract = &fixture.required;
+        package.tables.get_mut("contracts").unwrap().insert(contract.clone(), contract_row(contract));
+        let types = ["Bool","I8","I16","I32","I64","U8","U16","U32","U64"];
+        let mut nested = std::collections::BTreeSet::new();
+        for input in types {
+            for output in types {
+                let text = format!(r#"(x: {input}, f: Callable<(p: {input}) -> {output}, "{contract}">) -> {output}"#);
+                let sig = elaborate(&mut package, &text).unwrap();
+                let pin = requirement(&sig.typed["parameters"][1]["type"]).unwrap().unwrap();
+                assert!(nested.insert(pin.signature_hash));
+                let hash = package.stage_function_signature(&sig.typed).unwrap();
+                let ast = consumer_body(&sig.typed).unwrap();
+                let function = SemanticFunction::new(&hash, ast, contract, "", "").unwrap();
+                package.tables.get_mut("functions").unwrap().insert(function.impl_hash.clone(), function.to_row().unwrap());
+            }
+        }
+        Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+        for shape in ["(p: I32) -> U8", "(p: U8) -> I32", "(p: U8, q: U8) -> U8", "unsafe (p: U8) -> U8"] {
+            let text = format!(r#"(x: U8, f: Callable<{shape}, "{contract}">) -> U8"#);
+            assert!(elaborate(&mut package, &text).is_err(), "{shape}");
+        }
+    }
+
+    #[test]
+    fn checked_callback_wire_pins_nested_signature_and_contract() {
+        use llmlang_spg::checked_callback::{consumer_body, elaborate, requirement};
+        let fixture = fixture();
+        let mut package = Package::empty(fixture.package.manifest.clone()).as_unified_profile().unwrap();
+        let contract = &fixture.required;
+        package.tables.get_mut("contracts").unwrap().insert(contract.clone(), contract_row(contract));
+        let signature = |digest: &str| format!(r#"(x: I64, cb: Callable<(value: I64) -> I64, "{digest}">) -> I64"#);
+        assert!(elaborate(&mut package, &signature("bad")).is_err());
+        assert!(elaborate(&mut package, &signature(&fixture.package_contract)).is_err());
+        let typed = elaborate(&mut package, &signature(contract)).unwrap().typed;
+        let alternate = &fixture.package_contract;
+        let mut edited = package.clone();
+        edited.tables.get_mut("contracts").unwrap().insert(alternate.clone(), contract_row(alternate));
+        let spaced = signature(contract).replace(" -> ", "->").replace(", ", ",");
+        assert_eq!(typed, elaborate(&mut edited, &spaced).unwrap().typed);
+        let changed = elaborate(&mut edited, &signature(alternate)).unwrap().typed;
+        assert_ne!(edited.stage_function_signature(&typed).unwrap(), edited.stage_function_signature(&changed).unwrap());
+        let mut legacy = Package::empty(package.manifest.clone());
+        *legacy.tables.get_mut("contracts").unwrap() = package.tables["contracts"].clone();
+        assert!(elaborate(&mut legacy, &signature(contract)).is_err());
+        let pin = requirement(&typed["parameters"][1]["type"]).unwrap().unwrap();
+        assert_eq!(pin.signature_hash, fixture.required_signature);
+        assert_eq!(&pin.required_contract_hash, contract);
+        let outer = package.stage_function_signature(&typed).unwrap();
+        let consumer = SemanticFunction::new(&outer, consumer_body(&typed).unwrap(), contract, "", "").unwrap();
+        package.tables.get_mut("functions").unwrap().insert(consumer.impl_hash.clone(), consumer.to_row().unwrap());
+        let graph = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+        let mut selection = llmlang_spg::graph_membership::PublicationSelection::default();
+        selection.entry_point = Some(consumer.impl_hash.clone());
+        assert!(llmlang_spg::graph_membership::selected_manifest_from_graph(&graph, &selection).is_err());
+        for (table, key) in [("function_signatures", &pin.signature_hash), ("contracts", contract)] {
+            let mut missing = package.clone();
+            missing.tables.get_mut(table).unwrap().remove(key);
+            assert!(Graph::from_named_package(&missing, Some(PACKAGE_NAME)).is_err());
+        }
+        use llmlang_spg::{canonical_ast::DirectCall, checked_callback::{Application, Target}};
+        let target = SemanticFunction::new(&pin.signature_hash, json!({
+            "encoding_version":1, "body":{"parameters":["i64"],"result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"binding","id":0}}]}
+        }), contract, "", "").unwrap();
+        let direct = |f: &SemanticFunction| DirectCall {
+            impl_hash: f.impl_hash.clone(), required_contract_hash: contract.clone(),
+        };
+        let app = Application {consumer: direct(&consumer), target: Target::DirectCall(direct(&target))};
+        let wrapper = SemanticFunction::new(&pin.signature_hash, app.canonical_body().unwrap(), contract, "", "").unwrap();
+        for node in [&target, &wrapper] {
+            package.tables.get_mut("functions").unwrap().insert(node.impl_hash.clone(), node.to_row().unwrap());
+        }
+        // Rebuild each changed row with fresh digests so these fail semantic
+        // checks independently of outer body identity and missing-object checks.
+        for (provided, arch, os) in [(alternate, "", ""), (contract, "aarch64", "macos")] {
+            let mut bad = package.clone();
+            bad.tables.get_mut("contracts").unwrap().insert(alternate.clone(), contract_row(alternate));
+            let other = SemanticFunction::new(&pin.signature_hash, target.canonical_body.clone(), provided, arch, os).unwrap();
+            let site = Application {consumer: direct(&consumer), target: Target::DirectCall(direct(&other))};
+            let caller = SemanticFunction::new(&pin.signature_hash, site.canonical_body().unwrap(), contract, "", "").unwrap();
+            for node in [&other, &caller] {
+                bad.tables.get_mut("functions").unwrap().insert(node.impl_hash.clone(), node.to_row().unwrap());
+            }
+            let error = Graph::from_named_package(&bad, Some(PACKAGE_NAME)).unwrap_err();
+            assert!(error.to_string().contains("callback implementation contract or target mismatch"), "{error}");
+        }
+        selection.entry_point = Some(wrapper.impl_hash.clone());
+        let graph = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+        let selected = llmlang_spg::graph_membership::selected_manifest_from_graph(&graph, &selection).unwrap();
+        assert_eq!(selected.implementations.len(), 3);
+        let version = selected.version_hash().unwrap();
+        package.tables.get_mut("versions").unwrap().insert(version.clone(),
+            json!({"version_hash":version,"selected_manifest":selected.projection().unwrap()}));
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("checked");
+        save(&path, &package, Default::default()).unwrap();
+        let graph = load_graph(&path, &[CALLABLE_EFFECTS_LANGUAGE_VERSION],
+            GraphLoadOptions { package_name: Some(PACKAGE_NAME), ..Default::default() }).unwrap();
+        assert_eq!(graph.get("functions", &[&wrapper.impl_hash]).unwrap().call_references().count(), 2);
+        let nested = graph.get("function_signatures", &[&outer]).unwrap();
+        assert!(nested.outgoing().any(|(r, node)| r == Relation::Signature && node.object().storage_key == pin.signature_hash));
+        assert!(nested.outgoing().any(|(r, node)| r == Relation::RequiredContract && node.object().storage_key == *contract));
+    }
+
+    #[test]
+    fn unresolved_callback_parameter_fails_closed() {
         // The callback and indirect-target families are the AG-3 debt of
         // plan item 035: a body that carries them fails admission instead
         // of silently under-approximating the membership.
@@ -1800,7 +1983,7 @@ mod unified_admission {
             .unwrap_err()
             .to_string();
         assert!(
-            error.contains("does not support the callback_call reference form"),
+            error.contains("unresolved callback_call parameter 0"),
             "{error}"
         );
     }

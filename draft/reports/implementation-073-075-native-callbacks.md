@@ -1,0 +1,116 @@
+# Native C callback boundary on Linux x86-64
+
+This focused implementation check for ADR-073 rows 052, 102, 133 and 134 starts at
+`50671aae5615bd80af067419c2546ba82904aa4e`. The code under test is
+`1258d7cd3a42fa69774eff0d7e0d766c7f98e598`. The host used rustc 1.85.1, GCC 14.2.0, and GNU binutils 2.44.
+
+## Reproduction
+
+Run from the repository root.
+
+```sh
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --lib -- abi_contract native_candidates
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- unified_callback_export unified_shared_provider_is_bound unified_foreign_declaration unified_native:: unified_build_receipt_records unified_archive_staging unified_transitive_foreign linux_shared_imports abi_evidence_is_canonical a_foreign_declaration_migrates
+```
+
+The library run passed 25 tests with 355 filtered out. The server run passed 21 tests with 658 filtered out. Neither run had failures or ignored tests. These are focused checks. They exercise the MCP tool handlers in process, without the HTTP transport.
+
+## What the checks establish
+
+- [ABI computation](../src/library/abi_contract.rs) retains each function pointer's position, exact spelling and independently classified C signature. Each callback starts with fresh register pools. Empty callback lists are omitted. The two target models exercise C and reject incompatible conventions and layouts.
+- [Provider selection](../src/library/native_candidates.rs) checks actual selected artifacts across all 16 native policy and availability combinations. [Discovery](../src/server/unified_native.rs) reports conflicting forms sharing a digest so the selector can reject an archive copied to the shared path. Failure after selection terminates the build.
+- The [server controls](../src/server/lib.rs) use ordinary tool calls to author, verify, commit and build a unified foreign export. A C client compiles against the generated header and passes a nullable function pointer with integer and floating operands. The selected provider invokes it and returns it to the client. The client checks pointer identity, values and invocation count with each linkage. A changed nested convention invalidates replay. The native implementation remains an external assumption.
+- A separate retained-interface control checks the exact caller-owned signature against the selected Linux provider. It rejects changed pointer mutability, a changed callback result and an unavailable target binding. The authoring controls reject unsupported conventions, malformed function pointers and a safety override.
+
+## Integration limits
+
+The native boundary uses an ordinary foreign export root. The follow-up below extends this to direct qualified source calls. Indirect target closure, lifetime and ownership proofs and general source expressions remain open. A retained prototype alone grants no execution authority. ELF checks establish file form and symbol availability, without proving a binary's source-level signature or behavior. Darwin native execution and the combined cold matrix are deferred.
+
+## Qualified source calls through a pinned foreign interface
+
+The follow-up starts at `abf0efb6a205e398fd20308a8cffa1f84f80c38b`. It covers the direct source-call subset of U052, U102, U133 and U134. For example, the caller can use the following body with an explicit unsafe signature, a retained `vendor.adapt` prototype and an exact native package import.
+
+```rust
+{ return unsafe { vendor::adapt(arg, n) }; }
+```
+
+[Named source](../src/library/named_function_text/foreign_tail.rs) must reconstruct the [same typed call](../src/library/canonical_ast/foreign_tail.rs) from its prototype and retained requirement. The operands must permute the caller parameters exactly once. The synchronous caller, retained interface and selected foreign declaration must agree on the argument and result types and have identical rule-free contracts. The implementation requires the Linux x86-64 target and C convention. By-value records require identical copyable, native-byte-order layouts. Retention of a foreign declaration is limited to the selected provider's identical record used directly in that requirement.
+
+[Verification](../src/server/foreign_tail.rs) recomputes the selected dependency obligation, validates the provider artifact and records a conditional implementation check. The proof context includes the native receipt. Commit rechecks the selection and rejects changes since successful verification. A build can replay the exact selection with `expected_native_resolutions`. Without that input, the existing build policy discovers providers afresh.
+
+[Server tests](../src/server/foreign_tail_tests.rs) issue ordinary in-process MCP operations to create, verify and publish two packages. They reopen the file store and build the caller as a C shared library. Both a real archive and a shared provider are available. C clients compile against the generated header and exercise both provider preferences. The calls reorder parameters and check a two-integer record result, data-pointer identity, nullable function pointers and provider invocation through a callback. Negative cases cover operand order, missing unsafe syntax, absent interface, pointer mutability disagreement with the pinned provider, unsupported convention and target, a selected shared library missing its symbol despite an available archive, a provider switch between verification and commit and stale symbol or layout evidence.
+
+```sh
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --lib -- abi_contract native_candidates foreign_tail
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed_foreign_tail unified_callback_export unified_shared_provider_is_bound unified_foreign_declaration unified_native:: unified_build_receipt_records unified_archive_staging unified_transitive_foreign linux_shared_imports abi_evidence_is_canonical a_foreign_declaration_migrates dependency_upgrade::tests
+```
+
+The follow-up library run passed 26 tests with 355 filtered out. The server run passed 34 tests with 648 filtered out. Both had zero failures and zero ignored tests. The wrong retained pointer prototype failed during graph membership validation, before native lowering.
+
+The C implementation, pointer validity and callback behavior remain external assumptions. This path does not invoke an indirect target in LLMLang. It does not admit arbitrary expressions, ownership transfer, dereferencing, lifetime or nonempty contract proofs. Closed indirect sets, lifecycle roots, other profiles, Darwin execution and the combined cold run remain separate obligations.
+
+## Closed callback applications at the native boundary
+
+Merge `648b2660` has parents `3335a9cb27e119a99fba61bca8f86d03b4a1eecb` and `3a3580bfd84b42a1d916612d191e935eac256cf1`. The second parent supplies the graph's exact checked application and startup support. This integration uses the graph's existing target and contract checks.
+
+A new explicit source operand introduces a C entry point for one exact, portable checked application. In the example the two strings stand for the application's implementation and required contract digests.
+
+```rust
+{ return unsafe { vendor::adapt(CFunction(|v| call("application_hash", "contract_hash", v)), n) }; }
+```
+
+The closure takes a single value, passes it unchanged, captures nothing and cannot retain a borrow. Its entry point has the lifetime of the loaded native artifact. The adapter takes its ABI from the exact retained foreign parameter. A checked error terminates the process as for a C export. Remaining operands still have to use every caller parameter exactly once. There is no implicit conversion from a general checked callable to a C pointer.
+
+[Native lowering](../src/server/native/checked_callback.rs) emits the application, consumer and selected scalar target. The consumer invokes the passed function pointer with the checked result channel. The C adapter calls the application. The checked consumer remains ineligible as a standalone entry. The graph retains both original edges and the indirect-call feature. A package target must resolve through the selected owner's exact interface, version, input hash and target-specific binding. The conditional foreign check includes the adapter's direct obligation, application body and callback slot ABI. Provider resolution and checking of the selected bytes remain independent of application identity.
+
+The [MCP tests](../src/server/foreign_tail_tests.rs) exercise C clients against Linux static and shared providers. A provider invokes the adapter through a pointer, updates an integer and returns the same pointer. The C client calls the returned pointer again after the original call has finished. The aggregate case passes and returns a record by value. An imported checked target returns 42 while a same-signature local decoy returns 13. The other scalar case passes 0 and 255 to a C provider whose callback returns 1000. This checks a U8 argument and an I32 result on the same function pointer. Tests also reject missing or mistyped targets, a scalar function substituted for an application, altered contract pins, captures, an incompatible C callback type, record policy and layout changes, and stale nested ABI evidence.
+
+```sh
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --lib -- abi_contract native_candidates foreign_tail checked_callback
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --test graph -- callback
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed_foreign_tail unified_callback_export unified_shared_provider_is_bound unified_foreign_declaration unified_native:: unified_build_receipt_records unified_archive_staging unified_transitive_foreign linux_shared_imports abi_evidence_is_canonical a_foreign_declaration_migrates dependency_upgrade::tests checked_callback native_static_mcp
+```
+
+The integrated run passed 26 library unit tests, 3 graph integration tests and 41 server tests. The corresponding filtered counts were 355, 34 and 653. No tests failed or were ignored. The server suite includes the startup diamond control, all three closed callback cases and the earlier direct foreign and provider-selection controls.
+
+The graph tests cover the 81 scalar input/result shapes. Native cross-language evidence here is for I32 → I32 and U8 → I32 callbacks on Linux x86-64 GNU with C convention. The record and data pointer cross the surrounding foreign call. They are outside the checked unary callback signature. Captures, multiple generated callbacks per call, arbitrary expression evaluation, borrowed or owning record transfer, pointer dereference, proof of external behavior, general contract implication, Darwin execution and the combined cold matrix remain outside this check.
+
+## Native scalar callback matrix and conditional forwarding
+
+Merge `35d1ea1f5e4f4f950937353a7a3d738a7926e407` preserves the previous native work at `83c5a6c8d98a5a2ea139097198839dd4f0f57437` and the solver checkpoint at `36d50465878eced9df6ac3ffd942f172b52e6abb`. The integrated profile supersedes the narrower counts and one-adapter restriction above.
+
+### Tested surface
+
+[The matrix](../src/server/callback_matrix_tests.rs) creates a fresh pair of packages per input through the ordinary in-process MCP handlers. It publishes the provider, authors local functions and retained requirements, applies checked consumers, verifies and commits the caller, and builds a C shared library. The C client compiles with the generated header. For each input, each provider receives the value and 18 callback pointers. Each adjacent pair has identical ABI shape but different local and imported behavior. The C providers call all slots and check both result mappings. The archive returns the local Bool function pointer and the shared provider returns the imported one. The client invokes them again after the foreign calls return.
+
+The input and result axes each contain Bool, I8, I16, I32, I64, U8, U16, U32 and U64. Each combination runs with a local direct target and a version-pinned package target through both `static_library_only` and `shared_library_only`. Every row uses inputs 0 and 1. Integer results include values using the high byte of the declared width. The two implementations reverse their result mapping, which makes swapping same-signature targets observable. Each test replays the verification receipts and rejects swapped callback ABI slots. The [other cross-language controls](../src/server/foreign_tail_tests.rs) keep exercising both first-preference policies, missing symbols, stale receipts, template mismatches and restored package state.
+
+### Authorization and scope
+
+The [graph walk](../src/server/publication.rs) issues a transient selection only for a checked caller, retained package reference, target binding, implementation and provider inputs. When an interface has changed, the graph's existing solver gate must first prove the candidate against the retained requirement. [Lowering](../src/server/native/checked_callback.rs) checks that exact selection. The shared record control uses a stronger provider guarantee and checks the Boogie evidence before native execution. A stronger precondition or weaker guarantee remains subject to the existing refusal controls.
+
+Each noncapturing adapter remains a separate ABI slot and a direct application reference. Repeated references share a graph edge. The proof records the ordered slot list, including the nested function contract and direct obligation for each slot. A returned pointer is used only while its defining library is loaded. Foreign code, pointer validity and behavior outside its declared contract remain external assumptions.
+
+The typed argument subset additionally accepts `if flag { left } else { right }` with a Bool parameter and two identical data-pointer types or the same exact by-value record. Every input must occur exactly once in the syntax. The implementation reads only the selected arm, never dereferences a raw pointer and never materializes a borrow. Replayed layout selection checks copy permission, native byte order and the absence of resources or cleanup responsibilities in the entire record closure. The C clients check both arms, pointer identity including null, and both fields of record results. Negative cases exercise incompatible branches, duplicate operands and attempted dereference.
+
+The matrix covers Linux x86-64 GNU and C convention. Checked callbacks remain unary scalar-to-scalar. Records and raw C pointers cross the surrounding call. Captures, borrowed LLMLang references, ownership transfer, implicit cleanup, general expressions, adapters that retain storage, pointer invocation in LLMLang from an untrusted return, and checked callback signatures containing aggregates or pointers remain unsupported in this fragment. The checks do not establish a general lifetime proof for external code. Darwin native execution and the combined cold run remain deferred.
+
+### Reproduction on the integrated source
+
+```sh
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --lib -- abi_contract native_candidates foreign_tail checked_callback
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --test graph -- callback
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed_foreign_tail unified_callback_export unified_shared_provider_is_bound unified_foreign_declaration unified_native:: unified_build_receipt_records unified_archive_staging unified_transitive_foreign linux_shared_imports abi_evidence_is_canonical a_foreign_declaration_migrates dependency_upgrade::tests checked_callback native_static_mcp callback_matrix::matrix_bool
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- callback_matrix::matrix_i callback_matrix::matrix_u --test-threads=3
+```
+
+### Integrated results
+
+All 85 focused tests passed. The four commands above passed 26, 3, 48 and 8 tests respectively. Their filtered counts were 355, 34, 662 and 702. There were zero failures and zero ignored tests.
+
+| Selected C provider | Local targets | Imported targets |
+| --- | ---: | ---: |
+| Static archive | 81/81 | 81/81 |
+| Shared library | 81/81 | 81/81 |
+
+All nine input rows passed for every result type on both axes. The 324 combinations produced 648 provider-side callback invocations across the two input values, plus 72 C client invocations of the returned Bool pointers. No matrix cells failed or were excluded. These counts cover execution of the host ABI paths and sampled values, without claiming exhaustive input-value proofs.

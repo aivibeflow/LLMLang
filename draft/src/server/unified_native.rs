@@ -79,6 +79,48 @@ pub(super) struct ResolvedNativeImport {
     pub layouts: BTreeMap<String, ExactLayout>,
 }
 
+impl ResolvedNativeImport {
+    /// Check the actual wrapper prototype before emitting extern "C". The
+    /// enclosing ABI sees only a pointer word, so compare the exact slot
+    /// types as well as the pointed-to calling convention and passing rules.
+    pub(super) fn check_callbacks(
+        &self, import: &CImport, version: &str, signature: &llmlang_spg::FunctionSignature,
+    ) -> Result<()> {
+        use llmlang_spg::abi_contract::{check_callback_boundary, CallbackSlot};
+        let typed = &signature.typed;
+        let parameters = typed["parameters"].as_array().ok_or_else(|| validation("missing parameters"))?;
+        let mut expected = self.contract.callbacks.iter();
+        for (slot, kind) in parameters.iter().enumerate()
+            .map(|(i, parameter)| (CallbackSlot::Parameter(i), &parameter["type"]))
+            .chain([(CallbackSlot::Result, &typed["result"])])
+        {
+            let Some(spelling) = kind.as_str().filter(|s| llmlang_spg::c_function_type(version, s).is_some())
+                else { continue };
+            let callback = expected.next().filter(|c| c.slot == slot && c.spelling == spelling)
+                .ok_or_else(|| validation("callback type or position differs from selected ABI"))?;
+            check_callback_boundary(&callback.contract, &import.abi, "C", version, spelling)
+                .map_err(validation)?;
+        }
+        if expected.next().is_some() {
+            return Err(validation("missing callback in emitted signature"));
+        }
+        if !self.contract.callbacks.is_empty() {
+            if self.contract.calling_convention != "C" || self.contract.target_abi != import.abi
+                || self.abi != import.abi || self.symbol != import.symbol || self.library != import.library
+                || self.contract.attributes != import.call_abi.clone().unwrap_or_default()
+            {
+                return Err(validation("callback import differs from selected foreign declaration"));
+            }
+            if typed["safety"] == "safe" || signature.callable_kind() != llmlang_spg::CallableKind::Synchronous
+                || typed.get("type_parameters").is_some()
+            {
+                return Err(validation("callback imports require a concrete synchronous unsafe boundary"));
+            }
+        }
+        Ok(())
+    }
+}
+
 /// The build failure of one foreign declaration's native resolution: the
 /// environment cannot satisfy the declared slot, so the build stops with the
 /// production resolver's own diagnostic (the historical build failures of a
@@ -308,9 +350,8 @@ fn discover_artifacts(
             }
             let Ok(content) = fs::read(&path) else { continue };
             let identity = format!("{:x}", Sha256::digest(&content));
-            if paths.contains_key(&identity) {
-                continue;
-            }
+            // Report every form. Deduplicating by digest here would hide
+            // an archive masquerading as a preferred shared provider.
             artifacts.push(llmlang_spg::native_candidates::NativeArtifact {
                 library: library.to_owned(),
                 abi: abi.to_owned(),
@@ -319,7 +360,7 @@ fn discover_artifacts(
                 version: None,
                 identity: identity.clone(),
             });
-            paths.insert(identity, path);
+            paths.entry(identity).or_insert(path);
         }
     }
     // System SDK providers exist only on macOS aarch64: the SDK stub or
@@ -347,7 +388,7 @@ fn discover_artifacts(
                         version: None,
                         identity: identity.clone(),
                     });
-                    paths.insert(identity, path);
+                    paths.entry(identity).or_insert(path);
                     break;
                 }
             }
@@ -482,8 +523,14 @@ fn dynamic_exports(path: &Path) -> Result<std::collections::BTreeSet<String>> {
 /// Copy a selected provider once, even when several imports use it. A change
 /// between discovery and copy must not change the meaning of a build receipt.
 pub(super) fn stage_shared(output: &native::Output, directory: &Path) -> Result<Vec<PathBuf>> {
+    stage_selected_shared(&output.native_resolutions, directory)
+}
+
+pub(super) fn stage_selected_shared(
+    resolutions: &BTreeMap<String, ResolvedNativeImport>, directory: &Path,
+) -> Result<Vec<PathBuf>> {
     let mut providers = BTreeMap::new();
-    for resolution in output.native_resolutions.values().filter(|r|
+    for resolution in resolutions.values().filter(|r|
         r.linkage == "shared" && r.provenance == ArtifactProvenance::Staged
     ) {
         let staged = directory.join(shared_filename(&resolution.identity));
@@ -537,6 +584,35 @@ mod tests {
             language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
             dependencies: Default::default(),
         }).as_unified_profile().unwrap()
+    }
+
+    #[test]
+    fn callback_wrapper_checks_the_selected_prototype() {
+        let state = private_state_directory();
+        let mut package = linux_package(state.path());
+        let row = linux_declaration(&mut package, "static_library_only",
+            serde_json::json!("CFunction<CConstPtr<U8>,I32>"));
+        let (import, receipt) = resolve_foreign_declaration(
+            &package, &row, native::LINUX_X86_64, Some(state.path()),
+        ).unwrap();
+        let version = &package.manifest.language_version;
+        let signature = package.function_signature(&row).unwrap();
+        receipt.check_callbacks(&import, version, &signature).unwrap();
+        let mut changed = signature.clone();
+        changed.typed["result"] = Value::from("CFunction<CMutPtr<U8>,I32>");
+        assert!(receipt.check_callbacks(&import, version, &changed).is_err());
+        let mut changed = signature.clone();
+        changed.typed["safety"] = Value::from("safe");
+        assert!(receipt.check_callbacks(&import, version, &changed).is_err());
+        let mut changed = receipt.clone();
+        changed.contract.callbacks[0].contract.calling_convention = "SysV";
+        assert!(changed.check_callbacks(&import, version, &signature).is_err());
+        let mut changed = receipt.clone();
+        changed.contract.callbacks[1].contract.result = None;
+        assert!(changed.check_callbacks(&import, version, &signature).is_err());
+        let mut changed = import.clone();
+        changed.symbol.push_str("_other");
+        assert!(receipt.check_callbacks(&changed, version, &signature).is_err());
     }
 
     #[test]
