@@ -27,7 +27,7 @@ TESTS = "draft/build/server/tests/"
 ROUTES = ["call", "start_workspace", "apply", "verify_revision", "commit",
           "import_snapshot_expected", "build", "recover"]
 GATES = [
-    ([], "Obtain the written O-6 decision and check manifest identity."),
+    ([], "Check the recorded O-6 decision against T-5, selected pairs and proof applicability."),
     ([18], "Replay equivalence for each supported body and edition. Reconcile every gap."),
     (range(5, 18), "Confirm every admitted AST family and rejection in the edition matrix."),
     ([19, 20], "Recompute target membership, exact imports, bindings and VersionHash on publication and import."),

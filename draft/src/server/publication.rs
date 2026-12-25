@@ -337,7 +337,7 @@ impl ClosureMembers {
         for (owner, hash) in &self.initialization {
             let parts = images.get_mut(owner).and_then(|image| image.remove(hash))
                 .ok_or_else(|| validation(format!("missing or repeated static {owner}/{hash}")))?;
-            slots.push((hash.clone(), parts));
+            slots.push((llmlang_spg::semantic_identity::static_revision(hash).map_err(validation)?.1.content_hash, parts));
         }
         Ok(super::native_static::Plan(slots))
     }
@@ -1510,7 +1510,7 @@ mod tests {
         name: &str, statics: &[&str], reverse: bool,
     ) -> (Program, Vec<(String, String)>, Vec<String>, String) {
         use llmlang_spg::selected_manifest::SelectedManifest;
-        use llmlang_spg::semantic_identity::static_variable_hash;
+        use llmlang_spg::semantic_identity::static_revision_key;
         use llmlang_spg::structure::Declaration;
         use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
 
@@ -1562,8 +1562,7 @@ mod tests {
         let pair_type_hash = pair_layout.type_hash().unwrap();
         let variables: Vec<(String, String)> = statics.iter().map(|variable| (
             variable.to_string(),
-            static_variable_hash(
-                name, edition, &manifest.language_component_registry_digest,
+            static_revision_key(name,
                 variable, &pair_structure, "Pair { first: 0, second: Inner { value: 0 } }",
             ).unwrap(),
         )).collect();
@@ -1573,7 +1572,7 @@ mod tests {
             structure_bindings: vec![],
             imports: vec![], exports: vec![], constants: vec![],
             structures: vec![inner_structure.clone(), pair_structure.clone()],
-            static_variables: variables.iter().map(|(_, hash)| hash.clone()).collect(),
+            static_variables: variables.iter().map(|(_, hash)| llmlang_spg::semantic_identity::static_revision(hash).unwrap().1).collect(),
             contract_requests: vec![], roots: vec![],
         };
         let version_hash = selected.version_hash().unwrap();
@@ -1591,7 +1590,7 @@ mod tests {
         ];
         for (variable, hash) in &variables {
             rows.push(("static_variables", hash.clone(), json!({
-                "static_variable_hash": hash, "name": variable,
+                "name": variable,
                 "struct_impl_hash": pair_structure,
                 "canonical_initializer": "Pair { first: 0, second: Inner { value: 0 } }",
             })));
@@ -1635,7 +1634,7 @@ mod tests {
         assert_eq!(report["available"], json!(true), "{report}");
         let projection = &report["projection"];
         let counter = &variables[0].1;
-        assert_eq!(projection["static_variables"], json!([counter]), "{report}");
+        assert_eq!(projection["static_variables"], json!([llmlang_spg::semantic_identity::static_revision(&counter).unwrap().1]), "{report}");
         assert_eq!(
             projection["structures"], json!(structures),
             "the static variable resolves its exact structure revision and \
@@ -1702,13 +1701,12 @@ mod tests {
         let (program, _, declarations, _) = lifecycle_program("lifecycle", &["counter"], false);
         let mut package = program.package();
         let value = "Pair { first: counter.first, second: Inner { value: 0 } }";
-        let hash = llmlang_spg::semantic_identity::static_variable_hash(
-            "lifecycle", &program.manifest.language_version, &program.manifest.language_component_registry_digest,
+        let hash = llmlang_spg::semantic_identity::static_revision_key("lifecycle",
             "counter", &declarations[1], value,
         ).unwrap();
         let rows = package.tables.get_mut("static_variables").unwrap();
         rows.clear();
-        rows.insert(hash.clone(), json!({"static_variable_hash": hash, "name": "counter",
+        rows.insert(hash.clone(), json!({"name": "counter",
             "struct_impl_hash": declarations[1], "canonical_initializer": value}));
         let error = changes::stamp_unified_selection("lifecycle", &mut package, None, []).unwrap_err();
         assert!(error.to_string().contains("initializer"), "{error}");
@@ -2007,12 +2005,11 @@ mod tests {
         let structure_row = exact_declaration_row(&declaration, |_| unreachable!("scalar record")).unwrap();
         let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
         package.tables.get_mut("structures").unwrap().insert(structure.clone(), structure_row);
-        let static_hash = llmlang_spg::semantic_identity::static_variable_hash(
-            "statics", edition, &llmlang_spg::language_component_registry_digest(),
+        let static_hash = llmlang_spg::semantic_identity::static_revision_key("statics",
             "counter", &structure, "Pair { v: 0 }",
         ).unwrap();
         package.tables.get_mut("static_variables").unwrap().insert(static_hash.clone(), json!({
-            "static_variable_hash": static_hash, "name": "counter",
+            "name": "counter",
             "struct_impl_hash": structure, "canonical_initializer": "Pair { v: 0 }",
         }));
         changes::stamp_unified_selection("statics", &mut package, None, []).unwrap();
@@ -2028,7 +2025,7 @@ mod tests {
         assert_eq!(report["available"], json!(true), "{report}");
         assert_eq!(
             report["projection"]["static_variables"],
-            json!([static_hash]),
+            json!([llmlang_spg::semantic_identity::static_revision(&static_hash).unwrap().1]),
             "{report}",
         );
         assert_eq!(

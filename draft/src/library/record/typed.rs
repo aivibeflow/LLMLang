@@ -70,6 +70,10 @@ impl Column for u64 {
 
 // The VERSIONS selection has no enclosing version stamp or import pins.
 // All repeated fields reconstruct as arrays, including empty collections.
+message!(SelectedStatic {
+    name => ("name", "name", true),
+    content_hash => ("content_hash", "contentHash", true),
+});
 message!(SelectedManifestRecord {
     profile => ("profile", "profile", true),
     implementations => ("implementations", "implementations", true),

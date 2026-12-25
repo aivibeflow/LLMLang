@@ -1093,14 +1093,8 @@ fn check_semantic_record(
                 return Ok(());
             }
             "static_variables" => {
-                // The unified STATIC_VARIABLES row has exactly the four
-                // required columns (U-SV-1): the strict parse rejects
-                // unknown or missing columns, the primary key and both hash
-                // columns carry the repository digest spelling (T-2, T-4),
-                // the name is an ASCII identifier and the initializer is
-                // nonempty ASCII. Named graph admission separately checks
-                // the candidate owner binding. Its identity formula remains
-                // open. The table carries no version stamp (U-SV-3).
+                // Validate the logical columns and reconstruct the physical key.
+                // Named graph admission separately checks the explicit owner.
                 return record::validate_unified_static_variable(key, row);
             }
             _ => {}

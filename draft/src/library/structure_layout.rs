@@ -347,7 +347,7 @@ impl crate::Graph {
                 let mut parts = Vec::new();
                 validate_static_initializer(&declarations, &row.struct_impl_hash, &row.canonical_initializer,
                     |part| parts.push(part))?;
-                result.insert(row.static_variable_hash.clone(), parts);
+                result.insert(node.object().storage_key.clone(), parts);
             }
         }
         Ok(result)

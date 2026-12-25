@@ -933,7 +933,7 @@ mod unified_admission {
     use super::*;
     use llmlang_spg::Graph;
     use llmlang_spg::selected_manifest::SelectedManifest;
-    use llmlang_spg::semantic_identity::{static_variable_hash, SemanticFunction};
+    use llmlang_spg::semantic_identity::{static_revision_key, SemanticFunction};
     use llmlang_spg::structure::Declaration;
     use llmlang_spg::structure_layout::exact_declaration_row;
     use llmlang_spg::unified_imports::{self, Import, ImportType};
@@ -1051,14 +1051,13 @@ mod unified_admission {
             .insert(structure.clone(), structure_row);
 
         // The static variable with its package-bound identity (U-SV-2).
-        let static_hash = static_variable_hash(
-            PACKAGE_NAME, edition, &language_component_registry_digest(),
+        let static_hash = static_revision_key(PACKAGE_NAME,
             "counter", &structure, "Pair { first: 0, second: 0 }",
         ).unwrap();
         package.tables.get_mut("static_variables").unwrap().insert(
             static_hash.clone(),
             json!({
-                "static_variable_hash": static_hash, "name": "counter",
+                "name": "counter",
                 "struct_impl_hash": structure,
                 "canonical_initializer": "Pair { first: 0, second: 0 }",
             }),
@@ -1120,7 +1119,7 @@ mod unified_admission {
             }],
             constants: vec![],
             structures: vec![structure.clone()],
-            static_variables: vec![static_hash.clone()],
+            static_variables: vec![llmlang_spg::semantic_identity::static_revision(&static_hash).unwrap().1],
             contract_requests: [entry, public, required.clone()].into_iter()
                 .map(|contract_hash| llmlang_spg::selected_manifest::ContractRequest {
                     contract_hash, user_request_texts: Default::default(),
@@ -1694,12 +1693,11 @@ mod unified_admission {
         let fixture = fixture();
         let mut package = fixture.package;
         let initializer = "Pair { first: 1, second: 0 }";
-        let hash = static_variable_hash(
-            PACKAGE_NAME, CALLABLE_EFFECTS_LANGUAGE_VERSION, &language_component_registry_digest(),
+        let hash = static_revision_key(PACKAGE_NAME,
             "counter", &fixture.structure, initializer,
         ).unwrap();
         package.tables.get_mut("static_variables").unwrap().insert(hash.clone(), json!({
-            "static_variable_hash": hash, "name": "counter",
+            "name": "counter",
             "struct_impl_hash": fixture.structure, "canonical_initializer": initializer,
         }));
         let error = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap_err();

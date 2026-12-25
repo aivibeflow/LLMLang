@@ -201,12 +201,11 @@ fn chain_fixture(n: usize, seed: u64, contracts: usize) -> Fixture {
     let structure_row = exact_declaration_row(&declaration, |_| unreachable!()).unwrap();
     let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
     package.tables.get_mut("structures").unwrap().insert(structure.clone(), structure_row);
-    let static_hash = llmlang_spg::semantic_identity::static_variable_hash(
-        PACKAGE_NAME, edition, &llmlang_spg::language_component_registry_digest(),
+    let static_hash = llmlang_spg::semantic_identity::static_revision_key(PACKAGE_NAME,
         "counter", &structure, "Pair { first: 0, second: 0 }",
     ).unwrap();
     package.tables.get_mut("static_variables").unwrap().insert(static_hash.clone(), json!({
-        "static_variable_hash": static_hash, "name": "counter",
+        "name": "counter",
         "struct_impl_hash": structure, "canonical_initializer": "Pair { first: 0, second: 0 }",
     }));
 
@@ -314,7 +313,7 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str, mut stages: StageMeas
         n,
         "every admitted contract row is a member",
     );
-    assert_eq!(projected.static_variables, vec![fixture.static_hash.clone()]);
+    assert_eq!(projected.static_variables, vec![llmlang_spg::semantic_identity::static_revision(&fixture.static_hash).unwrap().1]);
 
     // Surface 2: VersionHash over the N-member publication. The assert
     // checks stability and order independence, never the elapsed time.

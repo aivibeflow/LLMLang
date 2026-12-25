@@ -519,7 +519,7 @@ pub fn load_graph(
                 }
             }
             if let Row::StaticVariable(row) = &object.row {
-                bind_static_variable(&graph.manifest, options.package_name, row)?;
+                bind_static_variable(&object.storage_key, options.package_name, row)?;
             }
             if let Row::UnifiedFunction(row) = &object.row {
                 super::primitive::check_owner(&row.canonical_body, options.package_name)?;
@@ -662,7 +662,7 @@ impl Graph {
                 .ok_or_else(|| invalid(format!("missing SPG table {table}")))?;
             for (key, value) in rows {
                 let row = Row::parse(profile, table, value.clone())?;
-                if row.primary_key().join(":") != *key {
+                if table != "static_variables" && row.primary_key().join(":") != *key {
                     return Err(invalid(format!(
                         "{table}: row key does not match primary key columns"
                     )));
@@ -739,7 +739,7 @@ impl Graph {
                 // (U-IMP-3); stored packages keep the published rule.
                 super::check_semantic_record(WireProfile::Unified, &package.manifest, table, key, value, false)?;
                 let row = Row::parse(WireProfile::Unified, table, value.clone())?;
-                if row.primary_key().join(":") != *key {
+                if table != "static_variables" && row.primary_key().join(":") != *key {
                     return Err(invalid(format!(
                         "{table}: row key does not match primary key columns"
                     )));
@@ -756,7 +756,7 @@ impl Graph {
                     super::primitive::check_owner(&row.canonical_body, name)?;
                 }
                 if let (UnifiedView::Local(name) | UnifiedView::Linked(name), Row::StaticVariable(row)) = (view, &row) {
-                    bind_static_variable(&package.manifest, name, row)?;
+                    bind_static_variable(key, name, row)?;
                 }
                 graph.insert(Arc::new(Object {
                     table,
@@ -861,7 +861,7 @@ impl Graph {
         if table.contains_key(&object.content_hash) {
             return Ok(());
         }
-        let key = object.row.primary_key();
+        let key = if object.table == "static_variables" { vec![Cow::Borrowed(object.storage_key.as_str())] } else { object.row.primary_key() };
         if key
             .iter()
             .enumerate()
@@ -1481,7 +1481,7 @@ fn add<'a>(
 /// (U-SV-5), never inferred from a directory name, so admission without it
 /// fails closed. The re-derived hash must equal the row's primary key.
 fn bind_static_variable(
-    manifest: &Manifest,
+    key: &str,
     package_name: Option<&str>,
     row: &super::record::StaticVariableRow,
 ) -> Result<()> {
@@ -1491,15 +1491,8 @@ fn bind_static_variable(
             row.name,
         )));
     };
-    let derived = super::semantic_identity::static_variable_hash(
-        name,
-        &manifest.language_version,
-        &manifest.language_component_registry_digest,
-        &row.name,
-        &row.struct_impl_hash,
-        &row.canonical_initializer,
-    )?;
-    if derived != row.static_variable_hash {
+    let derived = super::semantic_identity::static_revision_key(name, &row.name, &row.struct_impl_hash, &row.canonical_initializer)?;
+    if derived != key {
         return Err(invalid(format!(
             "static variable {} identity does not bind the owning package {name}",
             row.name,
@@ -1532,7 +1525,7 @@ impl Row {
             Self::Import(r) => vec![&r.import_hash],
             Self::UnifiedFunction(r) => vec![&r.impl_hash],
             Self::SelectedVersion(r) => vec![&r.version_hash],
-            Self::StaticVariable(r) => vec![&r.static_variable_hash],
+            Self::StaticVariable(_) => unreachable!("static key includes explicit owner"),
             Self::SignatureRow(r) => vec![&r.function_signature_hash],
             Self::Contract(r) => vec![&r.contract_hash],
             Self::ContractRule(r) => vec![&r.contract_hash, &r.rule_hash],

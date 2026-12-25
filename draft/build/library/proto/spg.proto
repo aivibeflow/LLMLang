@@ -277,7 +277,8 @@ message SelectedManifestRecord {
   repeated SelectedExport exports = 7;
   repeated string constants = 8;
   repeated string structures = 9;
-  repeated string static_variables = 10;
+  reserved 10;
+  repeated SelectedStatic static_variables = 13;
   repeated SelectedContractRequest contract_requests = 11;
   repeated SelectedRoot roots = 12;
 }
@@ -324,8 +325,15 @@ message SelectedRoot {
 // Unified profile STATIC_VARIABLES row (ADR-062, specification sections 4.6
 // and 5.8). All four columns are required (U-SV-1). The static identity
 // formula remains a conformance candidate pending owner approval.
+message SelectedStatic {
+  optional string name = 1;
+  optional string content_hash = 2;
+}
+
 message StaticVariableRecord {
-  optional string static_variable_hash = 1;
+  reserved 1;
+  // Transport of the logical key owner only. Excluded from logical columns.
+  optional string package = 5;
   optional string name = 2;
   optional string struct_impl_hash = 3;
   optional string canonical_initializer = 4;

@@ -950,6 +950,7 @@ Proposed message:
 message SelectedStatic { optional string name = 1; optional string content_hash = 2; }
 message StaticVariableRecord {
   reserved 1;
+  optional string package = 5; // Required key metadata, excluded from logical columns.
   optional string name = 2;
   optional string struct_impl_hash = 3;
   optional string canonical_initializer = 4;
