@@ -91,7 +91,7 @@ This direction groups related research studies without changing their RT identif
 | [RT-25](RT-25/) | Runtime memory allocators and allocation strategy |
 | [RT-26](RT-26/) | Hierarchical resource accounting and real-time enforcement |
 | [RT-37](RT-37/) | Freestanding, embedded and real-time firmware |
-| [RT-38](RT-38/) | Operating-system kernels and verified microkernel feasibility |
+| [RT-38](RT-38/) | Operating-system kernels and verified microkernel feasibility · [General-purpose OS research plan](RT-38/GENERAL-PURPOSE-OS/README.md) |
 
 ## Recent bounded rechecks
 
