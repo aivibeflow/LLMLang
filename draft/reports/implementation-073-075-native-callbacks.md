@@ -160,3 +160,113 @@ Each of `CConstPtr<T>` and `CMutPtr<T>` passed for Bool, I8, I16, I32, I64, U8, 
 Run `cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- checked_callback_pointer` to isolate the three native groups. The graph test `checked_callback_pointer_identity_is_closed_and_preserves_mutability` constructs newly hashed mismatched applications and checks that their targets are refused.
 
 The four commands under “Reproduction on the integrated source” passed 26, 4, 53 and 8 tests respectively, with 355, 34, 662 and 707 filtered out. The first server command also used `--test-threads=4`. All 91 focused tests passed with zero failures and zero ignored, including the prior 87, both borrowed-record paths and the 324 scalar combinations. The 100 pointer combinations above are additional.
+
+## By-value record callbacks on Linux x86-64
+
+Base `c52d433d84e6ca7fd13228aea4637d1c0eec9344`. This extends the
+[unified callback implementation](../src/library/c_abi.rs) for the
+callable-effects edition. The scalar and pointer spellings, historical
+rows, and Linux SysV formula 1 remain unchanged.
+
+An aggregate slot in a C function pointer is written
+`Structure<D:L>` where D is the 64 lowercase hexadecimal digits of the
+structure declaration hash and L the corresponding layout hash. Both
+are mandatory. For example, `CFunction<Structure<D:L>,I32,Structure<D:L>>`
+takes a record and a signed integer and returns a record by value.
+The colon separates two existing identities. This spelling is scoped to
+the callback operand. An enclosing record or package name cannot supply
+a missing pin.
+
+[Graph admission](../src/library/graph.rs) resolves both edges, requires
+a concrete synchronous unsafe signature, and checks L against the exact
+selected declaration on Linux. [ABI classification](../src/library/abi_contract.rs)
+walks inline members using their enclosing pins, checks copy permission
+and native byte order, and starts the nested frame with fresh register
+pools. Layouts with resource or cleanup obligations, unclassified members,
+ambiguous selections and unpinned types fail closed. [Native resolution](../src/server/unified_native.rs)
+retains the exact callback slot and spelling, calling convention, nested
+argument and result placements, layout closure and selected artifact.
+The header defines the record tags at file scope before the function
+pointer prototype. The emitter lowers each operand using its record type.
+
+There are two different evidence boundaries.
+
+* An external C caller may supply a nullable native function pointer.
+  The unsafe LLMLang tail permutes caller operands into the selected
+  provider's exact prototype. The C provider invokes the callback.
+  Neither its implementation nor the supplied code address is verified.
+* The checked local fragment forwards an owned POD unchanged through
+  a closed unary application. The consumer uses
+  `Callable<unsafe (value: Record_D) -> Record_D, "H">`, where D is the
+  declaration hash and H the exact rule-free function contract. The
+  [structural check](../src/library/checked_callback.rs) requires the
+  identity leaf, one consumer invocation, a direct target and unchanged
+  input and result type. The named body, AST, requirement, application,
+  provider declaration and target layout are checked at their respective
+  boundaries. Distinct record node kinds prevent a pointer identity
+  proof from authorizing a record body. The application is bound by
+  caller and callback position in `record_callbacks`. No record padding
+  bytes are observable through the structural proof.
+
+The selected native implementation remains an external premise. Neither
+path admits a retained loan, callback capture, ownership transfer or
+foreign cleanup authority. No arbitrary C pointer is invoked directly
+by checked LLMLang. Imported checked record targets, behavioral contracts
+on record callbacks, cross-target aggregate support and native Darwin
+execution remain outside this fragment. This check does not establish
+compiler correctness or whole-profile readiness.
+
+### Caller observations and refusal controls
+
+The [foreign-tail fixture](../src/server/foreign_tail_tests.rs) uses
+ordinary in-process MCP handlers with a private file store. It applies,
+verifies and commits vendor and client workspaces, reopens the store,
+then builds with the expected native resolutions. A separately compiled
+C client includes the generated header. Both the LLMLang artifact and
+client use the unoptimized and optimized settings. The C provider is a
+fixed PIC object selected from an archive or shared library.
+
+| Callback operand | SysV callback locations | Raw nullable callback | Local identity callback |
+| --- | --- | --- | --- |
+| Pair of I32 fields | rdi to rax | (17,30) → (6,58) | (17,30) → (6,58) and (4,7) → (-7,22) |
+| Frame containing Pair and two I64 fields | stack to indirect result through rdi | (17,30) → (208,161) | (17,30) → (208,161) and (4,7) → (195,125) |
+
+These are observations of the **outer** Pair result. The provider
+and raw callback independently permute and combine fields. The raw
+callback has an additional I32 in rsi, counts invocations and has a
+null control that returns the original input without calling through
+the pointer. On the checked route the provider transforms the input
+before invoking the identity and reads the returned fields. Frame
+is absent from the outer Pair input and result, so its layout must
+be discovered through the callback.
+
+Controls change layout, arity, ownership, effect, contract, capture,
+selected artifact availability after verification, callback spelling,
+result placement, artifact and assumed-contract identities and the
+checked application receipt. The ABI unit controls also exercise
+an F64 member, a mismatched pin with equal geometry, omitted layout
+evidence and a different target. An externally supplied function
+pointer must in fact implement the declared prototype, accept valid
+field values and return a valid value. Selecting artifact bytes
+and checking an exported symbol cannot prove these premises.
+
+### Focused reproduction
+
+Implementation through `5021219f3b91635141d7a2d0b44fa0267f454f05`.
+The only source edit after compiling the server clarified that identity
+is proved for valid field values. The run used Linux x86-64, rustc
+1.85.1 and GCC 14.2.0. To reproduce, use the four commands under
+“Reproduction on the integrated source” with `CARGO_PROFILE_TEST_DEBUG=0`
+and `--offline` on a populated cache. Add `aggregate_callback checked_forward`
+to the library unit filters and use `--test-threads=4` for both server
+runs. To isolate the four new native tests, use
+
+```sh
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- aggregate_callback
+```
+
+The four groups passed 29, 4, 57 and 8 tests respectively. Filtered
+counts were 368, 34, 677 and 726. All 98 focused tests passed with
+zero ignored, including the previous 324 scalar and 100 pointer
+combinations. The four new native tests cover 16 combinations of
+callback source, record shape, linkage and optimization.
