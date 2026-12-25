@@ -12,7 +12,7 @@ run_cmd do
     let .axiomInfo ax := ci | continue
     let some idx := env.getModuleIdxFor? name | continue
     let origin := env.allImportedModuleNames[idx.toNat]!.toString
-    unless origin == "ORIGIN" do continue
+    unless (ORIGINS : List String).contains origin do continue
     let type := ax.type
     unless type.isAppOfArity ``Eq 3 && type.getAppArgs[0]!.isConstOf ``Bool &&
       type.getAppArgs[2]!.isConstOf ``Bool.true && !ax.isUnsafe && ax.levelParams.isEmpty do
@@ -20,12 +20,13 @@ run_cmd do
     let proposition ← liftTermElabM <| Meta.ppExpr type
     let target := Name.mkSimple s!"recheckImported_{count}"
     let evidence := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
-    let result ← try
+    let result ← match Kernel.isDefEq env {} type.getAppArgs[1]! (mkConst ``Bool.true) with
+    | .error _ => pure (Json.mkObj [("error",toJson "kernel conversion exception")])
+    | .ok false => pure (Json.mkObj [("error",toJson "kernel conversion failed")])
+    | .ok true => do
       liftCoreM <| addDecl (.thmDecl { name := target, type := type, value := evidence, levelParams := [] })
       let deps ← Lean.collectAxioms target
       pure (Json.mkObj [("dependencies",toJson (deps.toList.map Name.toString))])
-    catch err =>
-      pure (Json.mkObj [("error",toJson (← err.toMessageData.toString))])
     logInfo (Json.mkObj [("name",toJson name.toString), ("module",toJson origin),
       ("claim",toJson proposition.pretty), ("kernel",result),
       ("constants",toJson (type.getUsedConstants.toList.map Name.toString))]).compress

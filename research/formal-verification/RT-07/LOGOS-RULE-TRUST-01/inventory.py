@@ -42,7 +42,7 @@ def inventory(repo):
         path = repo/(name.replace(".","/")+".lean")
         if not path.exists():
             return []
-        return sorted(set(re.findall(r"(?m)^(?:public )?import (?:all )?([\w.]+)",path.read_text())))
+        return sorted(set(re.findall(r"(?m)^(?:public )?(?:meta )?import (?:all )?([\w.]+)",path.read_text())))
     def walk(name):
         seen = set()
         todo = [name]
@@ -65,7 +65,11 @@ def inventory(repo):
         lib = package/".lake/build/lib/lean"
         for obj in sorted(lib.rglob("*.olean")):
             compiled[".".join(obj.relative_to(lib).with_suffix("").parts)] = digest(obj)
-    return dict(logos=LOGOS, lean_sources=lean, manifest=digest(manifest), pins=pinned,
+    private = {}
+    for module in sorted(origins.intersection(compiled)):
+        path = (verification/".lake/build/lib/lean"/module.replace(".","/")).with_suffix(".olean.private")
+        private[module] = digest(path)
+    return dict(logos=LOGOS, lean_sources=lean, manifest=digest(manifest), pins=pinned, private=private,
                 package_objects=objects, objects=compiled, rules=len(rules),
                 built_rules=sorted(rules.intersection(compiled)), built_origins=sorted(origins.intersection(compiled)),
                 api_origins=len(origins), api_imports=sorted(api), shared_imports=sorted(common))

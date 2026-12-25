@@ -18,9 +18,12 @@ TEMPLATE = (HERE/"Imported.lean.in").read_text()
 EXPECTED = set(json.loads(PRIOR.read_bytes())["verdict_native_axioms"])
 
 
-def declarations(directory,paths,module):
+def batch(directory,paths,modules):
     file = directory/"Inspect.lean"
-    file.write_text(TEMPLATE.replace("IMPORTS","import all "+module).replace("ORIGIN",module))
+    imports = "\n".join("import all "+name for name in modules)
+    if "Cpc.Proofs.Translation.Datatypes" in modules:
+        imports += "\nimport all Cpc.SmtEval\nimport all Cpc.SmtSyntax\nimport all Cpc.SmtTyping\nimport all Cpc.Spec"
+    file.write_text(TEMPLATE.replace("IMPORTS",imports).replace("ORIGINS",json.dumps(modules)))
     proc = subprocess.run(["lean","-j1","-DwarningAsError=true",file.name],cwd=directory,
                           env=dict(os.environ,LEAN_PATH=os.pathsep.join(map(str,paths)),LEAN_NUM_THREADS="1"),
                           text=True,capture_output=True,timeout=300)
@@ -28,6 +31,10 @@ def declarations(directory,paths,module):
         raise RuntimeError((proc.returncode,proc.stdout[-1000:],proc.stderr[-1000:]))
     entries = sorted(map(json.loads,proc.stdout.splitlines()),key=lambda r:r["name"])
     return entries
+
+
+def declarations(directory,paths,module):
+    return batch(directory,paths,[module])
 
 
 def read(directory,paths,module):
@@ -70,8 +77,14 @@ def upstream(repo):
     with TemporaryDirectory() as scratch:
         temp = Path(scratch)
         model.combine_libraries(repo,temp)
-        for module in inv["built_origins"]:
-            rows.extend(read(temp,[temp,*paths],module))
+        for start in range(0,len(inv["built_origins"]),8):
+            modules = inv["built_origins"][start:start+8]
+            group = batch(temp,[temp,*paths],modules)
+            for module in modules:
+                names = {r["name"] for r in group if r["module"]==module}
+                expected = {n for n in EXPECTED if n.startswith("_private."+module+".0.")}
+                assert expected and expected <= names
+            rows.extend(group)
     seen = {r["name"] for r in rows}
     assert len(rows)==len(seen)
     unresolved = [r["name"] for r in rows if "error" in r["kernel"] or
