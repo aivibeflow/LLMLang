@@ -1,0 +1,10 @@
+{
+  "counts": {
+    "SDK absent": 4,
+    "executed builds": 4,
+    "missing archive": 4,
+    "selector": 16,
+    "traces": 16
+  },
+  "requests": 28
+}
