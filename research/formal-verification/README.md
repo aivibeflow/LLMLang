@@ -70,6 +70,7 @@ This direction groups related research studies without changing their RT identif
 - [Stored callee issuer boundary](RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md) reads exact ordinary proof obligations and compares two Lean release identities and offline applicability cases.
 - [Stored callee checker replay](RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md) pins one unchanged callee obligation across independently captured checker queries and checks missing-checker refusal with retained historical runs.
 - [Published acyclic SPG rank](RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md) checks a source-derived calling contract and strict rank relation against ordinary native execution.
+- [RT-36 signed premise policies on a stored caller](RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md)
 - [Proof methods, evidence and trust](proof-methods-and-trust/README.md) · RT-08, RT-33, RT-36
 - [Complexity and resource guarantees](complexity-and-resource-guarantees/README.md) · RT-34
 - [Resource-aware lowering](RT-34/RT-34-RESOURCE-AWARE-LOWERING-2026-11-25.md) · Native budget regressions, exact foreign binding and Lean inequalities

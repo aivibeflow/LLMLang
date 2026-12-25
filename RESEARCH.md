@@ -4090,6 +4090,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 — Rotating one premise for an exact two-edge caller](research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md)
   - [Required C-string and callback leaves without managed verifier discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md)
   - [RT-36 — Exact premise impact across multiple consumers](research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md)
+  - [RT-36 signed premise policies on a stored caller](research/formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md)
 - **cx19-independent-labels** (completed) — Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
