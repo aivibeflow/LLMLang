@@ -68,3 +68,16 @@ body and public contexts differed. Repeat every portable and concurrency
 comparison with the prime's exact published dependency imported into fresh.
 Require identical obligation rows. Count provider checks performed at
 admission, including those formerly performed by setup. Preserve earlier data.
+
+## Package history follow-up
+
+Using both final captures, materialize every JSON package table of the
+published fresh sequence-base and stdlib-base candidates. Import them
+without any local provenance into new catalogs with A. Keep the imported
+version and snapshot. Verify twice and request commit. Include a pristine
+catalog per package and seed. Expect plain imported VERIFIED rows to save
+zero checks. Only a checked Boolean certificate may avoid the matching
+query. Compare with the full fresh wire, saved run provenance and exact
+payload, including all six valuations of the two supported queries.
+Record version conflicts separately from verification refusal.
+Budget 360 seconds per seed. Preserve any import errors.
