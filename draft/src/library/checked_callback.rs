@@ -97,6 +97,33 @@ pub fn pointer_shape(typed: &Value) -> bool {
         && input.as_str().and_then(|s| crate::c_pointer_type(crate::CALLABLE_EFFECTS_LANGUAGE_VERSION, s)).is_some()
 }
 
+/// Explicit unsafe forwarding of one owned record. Borrow and cleanup
+/// permissions cannot be supplied by a callable signature.
+pub fn record_operand(typed: &Value) -> Option<&str> {
+    let input = &typed["parameters"][0]["type"];
+    let hash = input.get("struct_impl_hash")?.as_str()?;
+    (typed["safety"] == "unsafe" && typed.as_object()?.len() == 3
+        && input.as_object()?.len() == 1 && input == &typed["result"]
+        && crate::structure::exact_digest(hash)).then_some(hash)
+}
+
+pub fn identity_shape(typed: &Value) -> bool {
+    pointer_shape(typed) || record_operand(typed).is_some()
+}
+
+/// Use distinct node kinds so a pointer proof cannot authorize an aggregate.
+pub fn identity_body(record: bool, consumer: bool) -> Value {
+    let mut body = pointer_body(consumer);
+    if record {
+        body["body"]["kind"] = json!(if consumer { "unsafe_record_consumer" } else { "record_callback_identity" });
+    }
+    body
+}
+
+pub fn identity_leaf(ast: &Value) -> bool {
+    pointer_identity(ast) || ast["body"]["kind"] == "record_callback_identity"
+}
+
 pub fn pointer_body(consumer: bool) -> Value {
     let value = json!({"kind":"binding","id":0});
     if consumer {
@@ -206,18 +233,20 @@ pub fn elaborate(package: &mut Package, source: &str) -> Result<FunctionSignatur
             "checked callback requires a resolved function contract",
         ));
     }
-    let result = a.result;
-    let scalar = a.scalar;
+    let resolve = |operand: &str| crate::structure::source_record_pin(operand)
+        .map_or_else(|| json!(operand), |pin| json!({"struct_impl_hash":pin}));
+    let result = resolve(&a.result);
+    let scalar = resolve(&a.scalar);
     let mut shape =
         json!({"parameters":[{"name":a.parameter.to_string(),"type":scalar}],"result":result});
     if a.pointer {
         shape["safety"] = json!("unsafe");
-        if !pointer_shape(&shape) || a.contract != crate::canonical_ast::bootstrap_stdio_forward::EMPTY {
-            return Err(invalid("pointer callback requires an exact identity shape and empty contract"));
+        if !identity_shape(&shape) || pointer_shape(&shape) && a.contract != crate::canonical_ast::bootstrap_stdio_forward::EMPTY {
+            return Err(invalid("unsafe callback requires an exact identity shape and empty contract"));
         }
     } else {
-        check_scalar(&result)?;
-        check_scalar(&scalar)?;
+        check_scalar(&a.result)?;
+        check_scalar(&a.scalar)?;
     }
     let inner = crate::function_signature_text(&shape)?;
     let hash = crate::signature::digest(&package.manifest, &inner);
@@ -257,8 +286,8 @@ pub(crate) fn check_signature(manifest: &Manifest, typed: &Value) -> Result<Opti
     let pin = requirement(&typed["parameters"][1]["type"])?
         .ok_or_else(|| invalid("checked callable must be the second parameter"))?;
     if manifest.language_version == crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        && pointer_shape(typed) && typed["parameters"].as_array().map(Vec::len) == Some(2)
-        && pin.required_contract_hash == crate::canonical_ast::bootstrap_stdio_forward::EMPTY
+        && identity_shape(typed) && typed["parameters"].as_array().map(Vec::len) == Some(2)
+        && (record_operand(typed).is_some() || pin.required_contract_hash == crate::canonical_ast::bootstrap_stdio_forward::EMPTY)
     {
         return Ok(Some(pin));
     }
@@ -275,7 +304,7 @@ pub(crate) fn check_signature(manifest: &Manifest, typed: &Value) -> Result<Opti
 
 /// Exact canonical consumer for the authored expression cb(x).
 pub fn consumer_body(typed: &Value) -> Result<Value> {
-    if pointer_shape(typed) { return Ok(pointer_body(true)); }
+    if identity_shape(typed) { return Ok(identity_body(record_operand(typed).is_some(), true)); }
     let ty = typed["result"].as_str().unwrap_or_default();
     let input = typed["parameters"][0]["type"].as_str().unwrap_or_default();
     check_scalar(input)?;
@@ -311,7 +340,7 @@ fn signature(graph: &Graph, hash: &str) -> Result<Value> {
 }
 
 fn unary(typed: &Value, shape: &Value) -> bool {
-    (typed.as_object().is_some_and(|o| o.len() == 2) || pointer_shape(typed))
+    (typed.as_object().is_some_and(|o| o.len() == 2) || identity_shape(typed))
         && typed["safety"] == shape["safety"]
         && typed["parameters"].as_array().is_some_and(|a| a.len() == 1)
         && typed["parameters"][0]["type"] == shape["parameters"][0]["type"]
@@ -328,13 +357,20 @@ pub fn check_provider(
     if function.function_signature_hash != pin.signature_hash || !unary(typed, typed) {
         return Err(invalid("callback provider signature or contract mismatch"));
     }
-    if pointer_shape(typed) {
-        if function.canonical_body != pointer_body(false)
+    if crate::checked_record_transform::covers(&function.canonical_body) {
+        if record_operand(typed).is_none() || pin.required_contract_hash != function.provided_contract_hash {
+            return Err(invalid("record transformation must match its selected public contract"));
+        }
+        scalar_rules(graph, &function.provided_contract_hash)?;
+        return Ok(());
+    }
+    if identity_shape(typed) {
+        if function.canonical_body != identity_body(record_operand(typed).is_some(), false)
             || function.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
             || pin.required_contract_hash != function.provided_contract_hash
             || scalar_rules(graph, &pin.required_contract_hash)?
         {
-            return Err(invalid("pointer target must return exactly the supplied pointer without effects"));
+            return Err(invalid("identity target must return exactly its argument without effects"));
         }
         return Ok(());
     }
@@ -414,7 +450,11 @@ fn local<'a>(
     Ok(f)
 }
 
-pub(crate) fn check_graph(graph: &Graph) -> Result<()> {
+pub(crate) fn check_graph(
+    graph: &Graph, tables: &crate::Tables,
+    layouts: &std::collections::BTreeMap<String, crate::structure_layout::ExactLayout>,
+) -> Result<()> {
+    let mut records = std::collections::BTreeSet::new();
     for node in graph.objects() {
         match &node.object().row {
             Row::SignatureRow(row)
@@ -434,18 +474,35 @@ pub(crate) fn check_graph(graph: &Graph) -> Result<()> {
             Row::UnifiedFunction(f) => {
                 let ast = &f.canonical_body;
                 let invokes = invokes_callback(ast);
-                if pointer_identity(ast) || invokes || ast["body"]["kind"] == "checked_apply" {
+                let transform = crate::checked_record_transform::covers(ast);
+                if transform || identity_leaf(ast) || invokes || ast["body"]["kind"] == "checked_apply" {
                     let shape = signature(graph, &f.function_signature_hash)?;
-                    if pointer_identity(ast) && (graph.manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
-                        || !pointer_shape(&shape) || !unary(&shape, &shape)
-                        || ast != &pointer_body(false))
-                    {
-                        return Err(invalid("invalid pointer identity target"));
+                    if let Some(record) = record_operand(&shape) {
+                        // The structural proof is only for owned, copyable host
+                        // POD values. Recheck even for an uncalled identity leaf.
+                        if records.insert(record.to_owned()) {
+                            crate::abi_contract::admitted_foreign_layouts(tables, layouts,
+                                crate::LINUX_X86_64_C_ABI, std::iter::once(record))?;
+                        }
                     }
-                    if pointer_shape(&shape) && (f.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
+                    if identity_leaf(ast) && (graph.manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || !identity_shape(&shape) || !unary(&shape, &shape)
+                        || ast != &identity_body(record_operand(&shape).is_some(), false))
+                    {
+                        return Err(invalid("invalid forwarding identity target"));
+                    }
+                    if transform {
+                        let record = record_operand(&shape).ok_or_else(||invalid("expected record transform signature"))?;
+                        if !unary(&shape,&shape) || !f.arch.is_empty() || !f.os.is_empty()
+                            || graph.manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                            || !scalar_rules(graph,&f.provided_contract_hash)? {
+                            return Err(invalid("expected portable contracted record transformation"));
+                        }
+                        crate::checked_record_transform::validate(tables,record,ast)?;
+                    } else if identity_shape(&shape) && (f.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
                         || scalar_rules(graph, &f.provided_contract_hash)? || !f.arch.is_empty() || !f.os.is_empty())
                     {
-                        return Err(invalid("checked pointer forwarding requires a portable rule-free implementation"));
+                        return Err(invalid("checked identity forwarding requires a portable rule-free implementation"));
                     }
                 }
                 let sig = graph

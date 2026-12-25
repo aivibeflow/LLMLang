@@ -209,3 +209,35 @@ impl Build {
         }))
     }
 }
+
+/// Probe the launcher in the same temporary-directory context as the
+/// native compiler. Do not canonicalize a rustup shim before executing it.
+pub(super) fn linux_c_compiler() -> Result<Value> {
+    let scratch = tempfile::tempdir()?;
+    let name = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let launcher = if Path::new(&name).is_absolute() {
+        PathBuf::from(name)
+    } else {
+        use std::os::unix::fs::PermissionsExt;
+        std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+            .map(|dir| scratch.path().join(dir).join(&name))
+            .find(|path| path.metadata().is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0))
+            .ok_or_else(|| ServerError::new("ToolError", "cannot locate native Rust compiler"))?
+    };
+    let probe = |args: &[&str]| -> Result<String> {
+        let output = std::process::Command::new(&launcher)
+            .current_dir(scratch.path()).args(args).output()?;
+        let text = std::str::from_utf8(&output.stdout).unwrap_or_default().trim();
+        if !output.status.success() || text.is_empty() {
+            return Err(ServerError::new("ToolError", "cannot identify native Rust compiler"));
+        }
+        Ok(text.into())
+    };
+    let binary = PathBuf::from(probe(&["--print", "sysroot"])?).join("bin/rustc");
+    Ok(json!({
+        "version":probe(&["--version"])?,
+        "verbose":probe(&["--version","--verbose"])?,
+        "launcher_sha256":verification_runs::file_digest(&launcher)?,
+        "compiler_sha256":verification_runs::file_digest(&binary)?,
+    }))
+}

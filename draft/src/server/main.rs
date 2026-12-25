@@ -1066,11 +1066,14 @@ fn tools() -> Vec<Value> {
                 ("workspace_id", string()),
                 ("expected_revision", revision()),
                 (
+                    "native_candidate", mcp_schema::native_candidate_request(),
+                ),
+                (
                     "run_process_cases",
                     json!({"type":"boolean","default":false}),
                 ),
             ],
-            &["run_process_cases"],
+            &["run_process_cases","native_candidate"],
             false,
         )
     };
@@ -1169,7 +1172,7 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "verify_workspace",
-            "Verify the exact revision. Inspect report.ok, failures, dependency_upgrade and changed_package_pins before publication.",
+            "Verify the exact revision. Inspect report.ok and failures. Optional native_candidate checks exact Linux C build inputs without publishing an artifact. Commit rechecks the selection.",
             mutation(),
             mcp_schema::verification(),
         ),

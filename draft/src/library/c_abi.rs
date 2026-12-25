@@ -58,13 +58,29 @@ pub fn c_pointer_type<'a>(version: &str, spelling: &'a str) -> Option<(&'a str, 
     Some((pointee, mutable))
 }
 
+/// The declaration supplies the field types, the layout pins their target representation.
+/// A name, an unpinned declaration or a borrowed type is never a by-value operand.
+pub fn c_callback_record(operand: &str) -> Option<(&str, &str)> {
+    let (record, layout) = operand.strip_prefix("Structure<")?.strip_suffix('>')?.split_once(':')?;
+    (super::structure::exact_digest(record) && super::structure::exact_digest(layout))
+        .then_some((record, layout))
+}
+
+/// Enumerate callback-only dependencies without changing the outer pointer ABI.
+pub fn callback_records(kind: &Value) -> impl Iterator<Item = (&str, &str)> {
+    kind.as_str().and_then(|s| c_function_type(CALLABLE_EFFECTS_LANGUAGE_VERSION, s))
+        .into_iter().flat_map(|(inputs, result)| inputs.into_iter().chain([result]))
+        .filter_map(c_callback_record)
+}
+
 /// Ordered parameter types and result of a nullable System V function pointer.
 pub fn c_function_type<'a>(version: &str, spelling: &'a str) -> Option<(Vec<&'a str>, &'a str)> {
     if version != CALLABLE_EFFECTS_LANGUAGE_VERSION {
         return None;
     }
     let contents = spelling.strip_prefix("CFunction<")?.strip_suffix('>')?;
-    let abi_type = |name| c_scalar_type(name).is_some() || c_pointer_type(version, name).is_some();
+    let abi_type = |name| c_scalar_type(name).is_some() || c_pointer_type(version, name).is_some()
+        || c_callback_record(name).is_some();
     let mut operands: Vec<_> = contents.split(',').collect();
     let result = operands.pop()?;
     if (result == "Unit" || abi_type(result)) && operands.iter().copied().all(abi_type) {

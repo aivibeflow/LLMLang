@@ -70,7 +70,19 @@ fn selected(package: &Package, tail: &Tail, edge: &ResolvedCall, target: native:
     let callee = package.tables["functions"].get(&edge.callee_impl_hash)
         .ok_or_else(|| validation("missing selected foreign implementation"))?;
     let function = SemanticFunction::from_row(&edge.callee_impl_hash, callee).map_err(validation)?;
-    ForeignDeclaration::from_body(&function.canonical_body).map_err(validation)?;
+    if covers(callee) {
+        // Intermediate relays pass existing values only. A loan or a
+        // newly created trampoline requires its own direct boundary.
+        let next = checked(package, callee)?;
+        for hop in [tail, &next] {
+            if !hop.callbacks.is_empty() || hop.parameters.iter().any(|ty| ty.get("borrow").is_some())
+                || !hop.arguments.iter().all(|arg| matches!(arg, Argument::Binding { .. })) {
+                return Err(validation("native relays require direct by-value arguments"));
+            }
+        }
+    } else {
+        ForeignDeclaration::from_body(&function.canonical_body).map_err(validation)?;
+    }
     if target != native::LINUX_X86_64
         || (binding.target_arch.as_str(), binding.target_os.as_str()) != target
         || !llmlang_spg::target_matches((binding.binding_arch.as_str(),binding.binding_os.as_str()), target)
@@ -93,9 +105,12 @@ fn selected(package: &Package, tail: &Tail, edge: &ResolvedCall, target: native:
 // Recheck nested host geometry, copy permission and absence of implicit
 // cleanup at lowering too, including for imported artifacts.
 fn checked_layouts(owner: &Package, tail: &Tail) -> Result<llmlang_spg::abi_contract::ForeignLayouts> {
+    let required = owner.tables["interfaces"].get(&tail.reference.required_interface_hash)
+        .ok_or_else(|| validation("missing foreign tail requirement"))?;
+    let signature = owner.function_signature(required).map_err(validation)?;
     let layouts = foreign_layouts(&owner.tables, LINUX_X86_64_C_ABI,
-        tail.parameters.iter().chain([&tail.result]).map(|kind|
-            if kind.get("borrow").is_some() { &kind["type"] } else { kind })).map_err(validation)?;
+        signature.typed["parameters"].as_array().into_iter().flatten()
+            .map(|p| &p["type"]).chain([&signature.typed["result"]])).map_err(validation)?;
     for pin in layouts.exact.keys() {
         let record = super::native_record::load(owner, pin)?;
         if record.resource.is_some() || record.cleanup.is_some() {
@@ -148,7 +163,17 @@ fn bind_reads(package: &Package, caller: &str, tail: &Tail, receipt: &mut unifie
     for (slot, pin) in &tail.callbacks {
         let app = &package.tables["functions"][&pin.impl_hash];
         let signature = package.function_signature(app).map_err(validation)?;
-        if llmlang_spg::checked_callback::pointer_shape(&signature.typed) {
+        if let Some(record) = llmlang_spg::checked_callback::record_operand(&signature.typed) {
+            let layout = receipt.layouts.get(record).ok_or_else(|| validation("missing callback layout"))?;
+            let kind = format!("Structure<{record}:{}>", layout.layout_hash());
+            let spelling = format!("CFunction<{kind},{kind}>");
+            if !receipt.contract.callbacks.iter().any(|abi|
+                abi.slot == llmlang_spg::abi_contract::CallbackSlot::Parameter(*slot) && abi.spelling == spelling)
+            {
+                return Err(validation("record callback differs from the selected ABI slot"));
+            }
+            receipt.record_callbacks.entry(caller.into()).or_default().insert(*slot, pin.clone());
+        } else if llmlang_spg::checked_callback::pointer_shape(&signature.typed) {
             let kind = signature.typed["result"].as_str().ok_or_else(|| validation("missing pointer result"))?;
             let spelling = format!("CFunction<{kind},{kind}>");
             if !receipt.contract.callbacks.iter().any(|abi|
@@ -244,7 +269,7 @@ pub(super) fn lower(
         let input = native::library_type(version, &typed["parameters"][0]["type"], true)?;
         let result = native::library_type(version, &typed["result"], false)?;
         let application = native::source_symbol(&pin.impl_hash);
-        let invoke = if llmlang_spg::checked_callback::pointer_shape(&typed) {
+        let invoke = if llmlang_spg::checked_callback::identity_shape(&typed) {
             quote::quote!(unsafe { #application(value) })
         } else { quote::quote!(#application(value)) };
         // Like a C export, this noncapturing entry has static code lifetime
@@ -269,6 +294,13 @@ pub(super) fn lower(
 pub(super) fn verify(
     server: &Server, owner: &Package, row: &Value, provider: &Program, target: native::Target<'_>,
     reference: &PackageCall, inputs: &Value,
+) -> Result<Value> {
+    verify_hop(server, owner, row, provider, target, reference, inputs, &mut BTreeSet::new())
+}
+
+fn verify_hop(
+    server: &Server, owner: &Package, row: &Value, provider: &Program, target: native::Target<'_>,
+    reference: &PackageCall, inputs: &Value, seen: &mut BTreeSet<(String,String)>,
 ) -> Result<Value> {
     let tail = checked(owner, row)?;
     let version = Server::unified_version_hash(provider)?;
@@ -295,6 +327,23 @@ pub(super) fn verify(
         return Err(validation("foreign tail verification obligation differs from exact selection"));
     }
     let function = &package.tables["functions"][chosen.implementation_hash];
+    if covers(function) {
+        if !seen.insert((provider.name.clone(), chosen.implementation_hash.to_owned())) {
+            return Err(validation("cyclic native relay selection"));
+        }
+        let next = checked(&package, function)?;
+        if checked_layouts(owner, &tail)?.exact != checked_layouts(&package, &next)?.exact {
+            return Err(validation("native relay changes the selected layout closure"));
+        }
+        let (_, child) = server.active_unified(&next.reference.package_slot)?
+            .ok_or_else(|| validation("missing transitive native provider"))?;
+        let proof = verify_hop(server,&package,function,child,target,&next.reference,
+            &child.publication_inputs()?,seen)?;
+        let query = hash(&("llmlang-foreign-relay/v1",caller,&tail.arguments,&edge,&proof))?;
+        return Ok(json!({"backend":"typed_unsafe_package_relay","status":"CHECKED_CONDITIONAL",
+            "obligation_hash":id,"selected_edge":edge,"native_resolution":proof["native_resolution"],
+            "child_proof":proof,"query_hash":query}));
+    }
     let (import, mut receipt) = unified_native::resolve_scoped_declaration(
         &package, function, target, Some(&server.root), None,
     )?;
@@ -308,11 +357,20 @@ pub(super) fn verify(
         let slot = receipt.contract.callbacks.iter().find(|slot|
             slot.slot == llmlang_spg::abi_contract::CallbackSlot::Parameter(*index))
             .ok_or_else(|| validation("missing selected C callback ABI"))?;
-        let spelling = format!("CFunction<{},{}>",
-            typed["parameters"][0]["type"].as_str().ok_or_else(|| validation("invalid input"))?,
-            typed["result"].as_str().ok_or_else(|| validation("invalid result"))?);
-        llmlang_spg::abi_contract::check_callback_boundary(&slot.contract, LINUX_X86_64_C_ABI,
-            "C", &owner.manifest.language_version, &spelling).map_err(validation)?;
+        let spelling = if let Some(record) = llmlang_spg::checked_callback::record_operand(&typed) {
+            let layout = receipt.layouts.get(record).ok_or_else(|| validation("missing callback layout"))?;
+            let kind = format!("Structure<{record}:{}>", layout.layout_hash());
+            format!("CFunction<{kind},{kind}>")
+        } else {
+            format!("CFunction<{},{}>",
+                typed["parameters"][0]["type"].as_str().ok_or_else(|| validation("invalid input"))?,
+                typed["result"].as_str().ok_or_else(|| validation("invalid result"))?)
+        };
+        let actual = llmlang_spg::abi_contract::function_pointer_contract_with_layouts(
+            LINUX_X86_64_C_ABI, "C", &owner.manifest.language_version, &spelling, &receipt.classified)
+            .map_err(validation)?;
+        llmlang_spg::abi_contract::require_callback_compatibility(&slot.contract, "C", &actual)
+            .map_err(validation)?;
         let local = ResolvedCall { callee_impl_hash:pin.impl_hash.clone(),
             required_contract_hash:pin.required_contract_hash.clone(), binding:None };
         let (key, row) = obligations::compatibility_row(&owner.manifest, caller, contract, contract, &local)?;
@@ -352,7 +410,8 @@ pub(super) fn retains_record(
         let tail = checked(&local, row)?;
         let call = &tail.reference;
         if call.package_slot != slot || !tail.parameters.iter().chain([&tail.result])
-            .any(|ty| llmlang_spg::structure::receiver_type(ty).is_some_and(|(id, _)| id == pin))
+            .any(|ty| llmlang_spg::structure::receiver_type(ty).is_some_and(|(id, _)| id == pin)
+                || llmlang_spg::callback_records(ty).any(|(id, _)| id == pin))
         {
             continue;
         }

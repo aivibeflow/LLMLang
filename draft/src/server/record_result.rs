@@ -180,6 +180,9 @@ pub(super) fn job(
     obligation: &Value,
     rules: &[&Value],
 ) -> Result<Option<Value>> {
+    if llmlang_spg::checked_record_transform::covers(&package.tables["functions"][implementation]["canonical_body"]) {
+        return super::dependency_upgrade::callbacks::records::job(package,implementation,obligation);
+    }
     let [rule] = rules else { return Ok(None) };
     if rule["kind"] != "ensures"
         || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION

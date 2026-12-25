@@ -138,7 +138,8 @@ pub(super) fn same_with_existing_ast(existing: &Value, candidate: &Value) -> boo
         && candidate["named_text"]["scalar_signature"].is_string();
     let checked = candidate["named_text"]["scalar_signature"].is_string()
         && (candidate["canonical_body"]["body"]["kind"] == "checked_apply"
-            || llmlang_spg::checked_callback::pointer_identity(&candidate["canonical_body"])
+            || llmlang_spg::checked_record_transform::covers(&candidate["canonical_body"])
+            || llmlang_spg::checked_callback::identity_leaf(&candidate["canonical_body"])
             || llmlang_spg::checked_callback::invokes_callback(&candidate["canonical_body"]));
     if !(primitive || store || named_byte || named_syscall || checked) {
         return false;
@@ -391,7 +392,7 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     }
     use llmlang_spg::checked_callback::{self as checked, Application, Target};
     let ast = &row["canonical_body"];
-    if checked::pointer_identity(ast) { return Ok(json!([])); }
+    if llmlang_spg::checked_record_transform::covers(ast) || checked::identity_leaf(ast) { return Ok(json!([])); }
     if let Some(application) = Application::from_body(ast).map_err(validation)? {
         // The binding site owns both references. Preserve their requirements
         // for invalidation and obligation derivation, independently of ABI.
@@ -729,8 +730,9 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
         || super::stream_dispatch::covers(row)
         || super::file_buffer::covers(row)
         || super::foreign_tail::covers(row)
-        || llmlang_spg::checked_callback::pointer_identity(&row["canonical_body"])
-        || row["canonical_body"]["body"]["kind"] == "unsafe_pointer_consumer"
+        || llmlang_spg::checked_record_transform::covers(&row["canonical_body"])
+        || llmlang_spg::checked_callback::identity_leaf(&row["canonical_body"])
+        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("unsafe_pointer_consumer" | "unsafe_record_consumer"))
     {
         return Ok(false);
     }

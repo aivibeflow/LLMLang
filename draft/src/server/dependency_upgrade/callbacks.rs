@@ -1,50 +1,56 @@
 //! Discharge the exact scalar forwarding fragment. Call-site validity,
 //! binding refinement and provider conformance are independent judgments.
 use super::*;
+pub(crate) mod records;
 use llmlang_spg::checked_callback::{Application, Target};
 
-// An identity leaf has a structural proof for every bit pattern of a
-// nullable data pointer. No load, cast, retention, or cleanup is involved.
+// An identity leaf has a structural proof for every valid value of a
+// nullable data pointer or plain record. There is no dereference, cast, retention or cleanup.
 // Keep this check separate from the scalar theorem prover.
-pub(crate) fn pointer_leaf(package: &Package, row: &Value) -> Result<()> {
+pub(crate) fn identity_leaf(package: &Package, row: &Value) -> Result<()> {
     use llmlang_spg::checked_callback as checked;
     let typed = package.function_signature(row).map_err(validation)?.typed;
     if !unified_source::is_unified_row(package, row)
-        || !checked::pointer_shape(&typed) || typed["parameters"].as_array().map(Vec::len) != Some(1)
-        || row["canonical_body"] != checked::pointer_body(false)
+        || !checked::identity_shape(&typed) || typed["parameters"].as_array().map(Vec::len) != Some(1)
+        || row["canonical_body"] != checked::identity_body(checked::record_operand(&typed).is_some(), false)
         || row["provided_contract_hash"] != llmlang_spg::canonical_ast::bootstrap_stdio_forward::EMPTY
         || llmlang_spg::target_scope(row).map_err(validation)? != ("","")
     {
-        return Err(validation("pointer callback target requires exact rule-free identity"));
+        return Err(validation("callback target requires exact rule-free identity"));
+    }
+    if checked::record_operand(&typed).is_some() {
+        llmlang_spg::abi_contract::foreign_layouts(&package.tables, llmlang_spg::LINUX_X86_64_C_ABI,
+            std::iter::once(&typed["result"])).map_err(validation)?;
     }
     changes::check_exact_function_contract(package, llmlang_spg::canonical_ast::bootstrap_stdio_forward::EMPTY)
 }
 
 /// Only explicit unsafe forwarding sites can introduce these direct edges.
 /// A raw pointer in an unrelated scalar call remains inadmissible.
-pub(crate) fn pointer_edge(package: &Package, caller: &str, edge: &obligations::ResolvedCall, callee: &Value) -> Result<bool> {
+pub(crate) fn identity_edge(package: &Package, caller: &str, edge: &obligations::ResolvedCall, callee: &Value) -> Result<bool> {
     use llmlang_spg::checked_callback as checked;
     let Some(row) = package.tables["functions"].get(caller) else { return Ok(false) };
     let empty = llmlang_spg::canonical_ast::bootstrap_stdio_forward::EMPTY;
     let id = &edge.callee_impl_hash;
     if !package.is_unified_profile() || edge.binding.is_some() || edge.required_contract_hash != empty
         || callee["provided_contract_hash"] != empty || row["provided_contract_hash"] != empty
-        || !checked::pointer_shape(&package.function_signature(callee).map_err(validation)?.typed)
+        || !checked::identity_shape(&package.function_signature(callee).map_err(validation)?.typed)
     { return Ok(false); }
     if foreign_tail::covers(row) {
         let tail = foreign_tail::checked(package, row)?;
         return Ok(tail.callbacks.values().any(|pin| &pin.impl_hash == id));
     }
     let Some(app) = Application::from_body(&row["canonical_body"]).map_err(validation)? else { return Ok(false) };
-    if !checked::pointer_shape(&package.function_signature(row).map_err(validation)?.typed) {
+    if !checked::identity_shape(&package.function_signature(row).map_err(validation)?.typed) {
         return Ok(false);
     }
     unified_source::proof_ir(package, row)?;
     if &app.consumer.impl_hash == id {
-        return Ok(callee["canonical_body"] == checked::pointer_body(true));
+        let signature = package.function_signature(callee).map_err(validation)?;
+        return Ok(callee["canonical_body"] == checked::consumer_body(&signature.typed).map_err(validation)?);
     }
     if matches!(app.target, Target::DirectCall(pin) if &pin.impl_hash == id) {
-        pointer_leaf(package, callee)?;
+        identity_leaf(package, callee)?;
         return Ok(true);
     }
     Ok(false)
@@ -56,6 +62,13 @@ pub(crate) fn check(server: &Server, owner: &Program) -> Result<()> {
     }
     let mut targets = None;
     for (id, row) in &owner.tables["functions"] {
+        if llmlang_spg::checked_record_transform::covers(&row["canonical_body"]) {
+            // Validate the logical model here. Normal record-result jobs
+            // decide conformance and retain field-level counterexamples.
+            records::job(&owner.package(),id,&json!({"contract_hash":row["provided_contract_hash"]}))?
+                .ok_or_else(||validation("missing record callback model"))?;
+            continue;
+        }
         let Some(app) = Application::from_body(&row["canonical_body"]).map_err(validation)? else {
             continue;
         };
@@ -74,20 +87,39 @@ pub(crate) fn check(server: &Server, owner: &Program) -> Result<()> {
         let provided = row["provided_contract_hash"]
             .as_str()
             .ok_or_else(|| validation("missing wrapper contract"))?;
-        if llmlang_spg::checked_callback::pointer_shape(&typed) {
+        if llmlang_spg::checked_callback::identity_shape(&typed) {
             let empty = llmlang_spg::canonical_ast::bootstrap_stdio_forward::EMPTY;
-            if requirement.required_contract_hash != empty || provided != empty
+            let imported_record = llmlang_spg::checked_callback::record_operand(&typed).is_some()
+                && matches!(&app.target, Target::PackageCall(_));
+            if (requirement.required_contract_hash != empty && !imported_record) || provided != empty
                 || app.consumer.required_contract_hash != empty
             {
-                return Err(validation("pointer forwarding cannot establish behavioral or ownership rules"));
+                return Err(validation("identity forwarding cannot establish behavioral or ownership rules"));
             }
             unified_source::proof_ir(&package, row)?;
             if let Target::DirectCall(pin) = &app.target {
                 let leaf = owner.tables["functions"].get(&pin.impl_hash)
-                    .ok_or_else(|| validation("missing pointer target"))?;
-                pointer_leaf(&package, leaf)?;
+                    .ok_or_else(|| validation("missing identity target"))?;
+                identity_leaf(&package, leaf)?;
                 if leaf["function_signature_hash"] != requirement.signature_hash {
-                    return Err(validation("different pointer callback prototype"));
+                    return Err(validation("different identity callback prototype"));
+                }
+            }
+            if let Target::PackageCall(call) = &app.target {
+                if imported_record {
+                    let slot = &call.package_slot;
+                    let (_,provider) = server.active_unified(slot)?
+                        .ok_or_else(|| validation("missing record callback provider"))?;
+                    if native_pins(owner)?.get(slot).and_then(Option::as_deref)
+                        != Some(Server::unified_version_hash(provider)?) {
+                        return Err(validation("record callback requires its exact provider version"));
+                    }
+                    let selected = publication::select_package_binding(provider,call,
+                        &call.qualified_interface,native::LINUX_X86_64)?;
+                    let public = provider.tables["interfaces"][&selected.interface_hash]["public_contract_hash"]
+                        .as_str().ok_or_else(|| validation("missing record callback public contract"))?;
+                    records::selection(&package,&provider.package(),call,
+                        &provider.tables["functions"][selected.implementation_hash],public)?;
                 }
             }
             // Imported leaves are rechecked at the selected binding in check_owner.
@@ -151,8 +183,11 @@ pub(crate) fn provider_closure<'a>(
     target: native::Target<'_>,
 ) -> Result<BTreeSet<&'static str>> {
     if let Some(row) = owner.tables["functions"].get(root) {
-        if llmlang_spg::checked_callback::pointer_identity(&row["canonical_body"]) {
-            pointer_leaf(&owner.package(), row)?;
+        if llmlang_spg::checked_record_transform::covers(&row["canonical_body"]) {
+            return Ok(BTreeSet::new());
+        }
+        if llmlang_spg::checked_callback::identity_leaf(&row["canonical_body"]) {
+            identity_leaf(&owner.package(), row)?;
             return Ok(BTreeSet::new());
         }
     }

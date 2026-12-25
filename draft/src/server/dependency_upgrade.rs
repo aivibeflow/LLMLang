@@ -846,6 +846,19 @@ impl Gate<'_> {
                         if callback {
                             callbacks::provider_closure(self.server, provider, implementation, target)?;
                         }
+                        if callback && llmlang_spg::checked_callback::record_operand(
+                            &owner_package.function_signature(row).map_err(validation)?.typed).is_some()
+                        {
+                            if pins.get(slot).and_then(|v| v.as_deref()) != Some(version) {
+                                return Err(validation("record callback requires exact provider version"));
+                            }
+                            let proof = callbacks::records::selection(&owner_package,&provider.package(),&call,function,
+                                &binding.pin.required_contract_hash)?;
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = proof["refinement_proof"].clone();
+                            check["implementation_proof"] = proof["implementation_proof"].clone();
+                            return Ok(());
+                        }
                         if callback && llmlang_spg::checked_callback::pointer_shape(
                             &owner_package.function_signature(row).map_err(validation)?.typed)
                         {
@@ -863,7 +876,7 @@ impl Gate<'_> {
                             {
                                 return Err(validation("pointer callback requires an exact pinned interface and contract"));
                             }
-                            callbacks::pointer_leaf(&provider.package(), function)?;
+                            callbacks::identity_leaf(&provider.package(), function)?;
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = json!("identical_empty_contract");
                             check["implementation_proof"] = json!({"backend":"pointer_identity",

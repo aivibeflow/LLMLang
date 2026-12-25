@@ -890,6 +890,7 @@ impl Server {
             workspace_id: args.workspace_id,
             expected_revision: args.expected_revision,
             run_process_cases: false,
+            native_candidate: None,
         };
         let id = &revision.workspace_id;
         let current = &self.workspace(id)?.program;
@@ -2392,7 +2393,7 @@ impl Server {
                     return Err(validation("generic checked arithmetic calls require a package binding"));
                 }
                 if native::requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee)
-                    && !dependency_upgrade::callbacks::pointer_edge(package, caller, call, callee)?
+                    && !dependency_upgrade::callbacks::identity_edge(package, caller, call, callee)?
                 {
                     return Err(validation("calls to unsafe functions require an unsafe block"));
                 }
@@ -4101,6 +4102,13 @@ impl Server {
                     "changed_package_pins": changed_pins,
                     "dependency_upgrade": gate, "report": report, "failures": gate["failures"],
                 });
+                // A failed dependency replay must not replace the previously
+                // checked native inputs of this same revision.
+                if workspace.reports.get(&args.expected_revision)
+                    .is_some_and(|report| report.get("native_candidate").is_some()) {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native candidate dependency verification failed").with_verification(response));
+                }
                 return Ok(RevisionVerification { portable: None, response });
             }
         }
@@ -4338,6 +4346,31 @@ impl Server {
         if let Some(upgrade) = upgrade {
             response["dependency_upgrade"] = upgrade;
         }
+        // Reuse the last explicit request for this revision, including after
+        // a daemon restart. Ordinary declaration publication stays independent
+        // of provider availability until a candidate is requested.
+        let previous = workspace.reports.get(&args.expected_revision)
+            .and_then(|r| r.get("native_candidate"));
+        let request = args.native_candidate.as_ref().map(serde_json::to_value).transpose()?
+            .or_else(|| previous.map(|c| c["request"].clone()));
+        if let Some(request) = request {
+            if !program.unified || request["target"] != "linux-x86_64" || request["artifact_kind"] != "c_shared" {
+                return Err(ServerError::new("UnsupportedProfile","native candidate requires a unified Linux x86-64 C shared build"));
+            }
+            if response["report"]["ok"] == true {
+                // Limit replayed requests to candidate controls even if a
+                // workspace came from persistent storage.
+                let controls: NativeCandidate = serde_json::from_value(request.clone())?;
+                let build: Build = serde_json::from_value(serde_json::to_value(controls)?)?;
+                let inputs = self.build_selected(build, catalog_key(program)?, program, true)?;
+                response["native_candidate"] = json!({"request":request,"build_inputs":inputs,
+                    "status":"INPUTS_CHECKED","foreign_assumptions":"ASSUMED"});
+            } else if previous.is_some() {
+                // A failed verification cannot erase the earlier selection.
+                return Err(ServerError::new("VerificationFailed",
+                    "native candidate verification failed").with_verification(response));
+            }
+        }
         Ok(RevisionVerification { portable, response })
     }
 
@@ -4406,6 +4439,10 @@ impl Server {
         }
         if program.unified {
             if let Some(previous) = workspace.reports.get(&args.expected_revision) {
+                if previous.get("native_candidate").is_some() && previous["native_candidate"] != verification.response["native_candidate"] {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native candidate inputs changed after verification; verify the workspace again"));
+                }
                 if previous["report"]["ok"] == true && verification.response["report"]["ok"] == true
                     && foreign_tail::selections(previous) != foreign_tail::selections(&verification.response)
                 {
@@ -4816,6 +4853,10 @@ impl Server {
         let program = self.state.snapshots.get(&key)
             .filter(|program| program.unified || program.selection.binding_version.is_some())
             .ok_or_else(|| missing("unknown committed package"))?;
+        self.build_selected(args, key, program, false)
+    }
+
+    fn build_selected(&self, args: Build, key: String, program: &Program, candidate: bool) -> Result<Value> {
         if args.expected_build_inputs.is_some() && !program.unified {
             return Err(invalid("expected_build_inputs requires a unified package"));
         }
@@ -4930,6 +4971,15 @@ impl Server {
             if !feature_contexts.is_empty() {
                 inputs["feature_contexts"] = json!(feature_contexts);
             }
+            if c_shared {
+                let text = header.as_ref().ok_or_else(|| validation("missing generated C header"))?;
+                inputs["generated_header_sha256"] = json!(format!("{:x}", Sha256::digest(text.as_bytes())));
+                let compiler = publication_storage::linux_c_compiler()?;
+                if compiler["version"] != inputs["rustc"] {
+                    return Err(ServerError::new("ToolError", "Rust compiler differs in the compilation directory"));
+                }
+                inputs["native_compiler"] = compiler;
+            }
             if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
                 return Err(ServerError::new("MissingDependency",
                     "recorded build inputs differ from the resolved build"));
@@ -4940,12 +4990,23 @@ impl Server {
         };
         let native_context = unified_native::verification_context(&output)?;
         let shared_providers = unified_native::stage_shared(&output, area.path())?;
+        if candidate {
+            // Use the exact archive staging and symbol checks of native::compile,
+            // but never compile, run, or publish the candidate artifact.
+            c_abi::stage_archives(&output, Some(&self.root), area.path(), target)?;
+            return build_inputs.ok_or_else(|| validation("missing unified candidate inputs"));
+        }
         let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, Some(&self.root))?;
         let instruction_review = match &build_inputs {
             Some(inputs) if target == native::LINUX_X86_64 =>
                 primitive_contracts::instruction::linked(&package, &output, inputs, &staged)?,
             _ => None,
         };
+        if let Some(compiler) = build_inputs.as_ref().and_then(|i| i.get("native_compiler")) {
+            if compiler != &publication_storage::linux_c_compiler()? {
+                return Err(ServerError::new("ToolError","Rust compiler changed during native build"));
+            }
+        }
         let (executable, exports) = (output.executable, output.exports);
         if !staged.is_file() {
             return Err(ServerError::new(
@@ -5639,6 +5700,16 @@ struct RevisionInput {
     expected_revision: u64,
     #[serde(default)]
     run_process_cases: bool,
+    #[serde(default, deserialize_with = "present_build_option")]
+    native_candidate: Option<NativeCandidate>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct NativeCandidate {
+    target: String,
+    artifact_kind: String,
+    optimize: bool,
 }
 
 #[derive(Deserialize)]
@@ -5710,6 +5781,8 @@ enum RuntimeProfile {
 mod tests {
     #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
     mod typed_foreign { include!("foreign_tail_tests.rs"); }
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    mod native_dependency { include!("native_dependency_tests.rs"); }
     #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
     mod callback_matrix { include!("callback_matrix_tests.rs"); }
     use super::*;

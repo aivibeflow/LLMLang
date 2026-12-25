@@ -187,6 +187,12 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         crate::unified_imports::ForeignDeclaration::from_body(ast)?.canonical_body()?
     } else if let Some(app) = crate::checked_callback::Application::from_body(ast)? {
         app.canonical_body()?
+    } else if crate::checked_record_transform::covers(ast) {
+        crate::checked_record_transform::canonical(ast)?
+    } else if ast["body"]["kind"] == "record_callback_identity" {
+        crate::checked_callback::identity_body(true, false)
+    } else if ast["body"]["kind"] == "unsafe_record_consumer" {
+        crate::checked_callback::identity_body(true, true)
     } else if crate::checked_callback::pointer_identity(ast) {
         crate::checked_callback::pointer_body(false)
     } else if ast["body"]["kind"] == "unsafe_pointer_consumer" {

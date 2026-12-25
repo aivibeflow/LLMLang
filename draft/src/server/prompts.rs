@@ -14,7 +14,7 @@ const WORKFLOWS: &[(&str, &str, &str)] = &[
          Stage the caller's qualified interface, required contract and signature before sending a second change set with a call such as provider::value(). \
          Carry hashes from identities across change sets. For native libraries select shared_library_only, shared_library_first, static_library_only or static_library_first. \
          Use the same library and type in the foreign declaration and specify callingConvention. \
-         Run verify_workspace at the new revision. Inspect report.ok, failures, dependency_upgrade and any recorded assumptions. \
+         Run verify_workspace at the new revision. For Linux x86-64 C exports request native_candidate with target, artifact_kind and optimize to check the selected native inputs before commit. Inspect report.ok, failures, dependency_upgrade and any recorded assumptions. \
          Resolve failed obligations before commit_workspace, which verifies again. A unified publication needs no version label. \
          Select a unified build by package_name. For exact replay repeat the same build request with the complete build_inputs object as expected_build_inputs. \
          Use expected_version_hash, expected_imports, expected_dependencies or expected_native_resolutions for individual checks.",

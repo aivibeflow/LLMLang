@@ -888,7 +888,12 @@ fn visit_requirements(
                     // Never substitute a changed public revision on prototype
                     // equality alone. Replay the upgrade gate against the old
                     // caller-owned requirement and this target's pinned body.
-                    if selected.interface_hash != reference.required_interface_hash {
+                    if llmlang_spg::checked_callback::record_operand(&owner.package()
+                        .function_signature(function).map_err(validation)?.typed).is_some() {
+                        super::dependency_upgrade::callbacks::records::selection(&owner.package(),&provider.package(),
+                            reference,&provider.tables["functions"][selected.implementation_hash],
+                            &selected.pin.required_contract_hash)?;
+                    } else if selected.interface_hash != reference.required_interface_hash {
                         super::dependency_upgrade::prove(server, owner, reference, provider,
                             selected.implementation_hash, &selected.pin.required_contract_hash, &mut json!({}))?;
                     }

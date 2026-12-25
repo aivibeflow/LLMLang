@@ -77,8 +77,12 @@ pub(super) struct ResolvedNativeImport {
     /// The exact pins used for aggregate classification and native emission.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub layouts: BTreeMap<String, ExactLayout>,
+    #[serde(skip)]
+    pub classified: BTreeMap<String, llmlang_spg::abi_contract::SelectedLayout>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub record_reads: BTreeMap<String, Vec<super::foreign_tail::RecordRead>>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub record_callbacks: BTreeMap<String, BTreeMap<usize, llmlang_spg::canonical_ast::DirectCall>>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub pointer_callbacks: BTreeMap<String, BTreeMap<usize, llmlang_spg::canonical_ast::DirectCall>>,
 }
@@ -90,7 +94,7 @@ impl ResolvedNativeImport {
     pub(super) fn check_callbacks(
         &self, import: &CImport, version: &str, signature: &llmlang_spg::FunctionSignature,
     ) -> Result<()> {
-        use llmlang_spg::abi_contract::{check_callback_boundary, CallbackSlot};
+        use llmlang_spg::abi_contract::{function_pointer_contract_with_layouts, require_callback_compatibility, CallbackSlot};
         let typed = &signature.typed;
         let parameters = typed["parameters"].as_array().ok_or_else(|| validation("missing parameters"))?;
         let mut expected = self.contract.callbacks.iter();
@@ -102,8 +106,14 @@ impl ResolvedNativeImport {
                 else { continue };
             let callback = expected.next().filter(|c| c.slot == slot && c.spelling == spelling)
                 .ok_or_else(|| validation("callback type or position differs from selected ABI"))?;
-            check_callback_boundary(&callback.contract, &import.abi, "C", version, spelling)
-                .map_err(validation)?;
+            for (pin, hash) in llmlang_spg::callback_records(kind) {
+                if !self.layouts.get(pin).is_some_and(|layout| layout.layout_hash() == hash) {
+                    return Err(validation("missing or stale callback layout"));
+                }
+            }
+            let actual = function_pointer_contract_with_layouts(&import.abi, "C", version, spelling,
+                &self.classified).map_err(validation)?;
+            require_callback_compatibility(&callback.contract, "C", &actual).map_err(validation)?;
         }
         if expected.next().is_some() {
             return Err(validation("missing callback in emitted signature"));
@@ -256,6 +266,7 @@ pub(super) fn resolve_scoped_declaration(
     .map_err(validation)?;
     let receipt = ResolvedNativeImport {
         record_reads: BTreeMap::new(),
+        record_callbacks: BTreeMap::new(),
         pointer_callbacks: BTreeMap::new(),
         owners: scoped.map(|binding| binding.owners.clone()).unwrap_or_default(),
         impl_hash: row["impl_hash"].as_str().ok_or_else(|| validation("missing foreign implementation"))?.to_owned(),
@@ -274,6 +285,7 @@ pub(super) fn resolve_scoped_declaration(
         version: resolved.artifact.version.clone(),
         contract,
         layouts: layouts.exact,
+        classified: layouts.classified,
     };
     Ok((import, receipt))
 }

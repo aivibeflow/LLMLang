@@ -291,7 +291,10 @@ enum NamedType {
 }
 
 fn named_type(name: &str) -> bool {
-    name.contains("Structure<") || name.contains("Enum<")
+    // Pinned callback operands are already resolved. Only the complete
+    // registry spelling may bypass ordinary source-name elaboration.
+    (name.contains("Structure<") || name.contains("Enum<"))
+        && super::c_function_type(super::CALLABLE_EFFECTS_LANGUAGE_VERSION, name).is_none()
 }
 
 fn map_type_names(value: &mut Value, map: &mut impl FnMut(NamedType, &str) -> Result<Option<Value>>) -> Result<()> {
@@ -526,8 +529,12 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         kind: &Value,
         record_types: bool,
         exact_layouts: bool,
+        direct: bool,
     ) -> Result<()> {
         match kind {
+            Value::String(_) if (!direct || exact_layouts) && crate::callback_records(kind).next().is_some() => {
+                return Err(invalid("aggregate C callbacks require direct callable-effects slots"));
+            }
             Value::String(name) if record_types && named_type(name) => {
                 return Err(invalid("canonical signatures require exact named type references"));
             }
@@ -567,12 +574,12 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
                     return Err(invalid("borrowed exact structure types require shared or exclusive mode"));
                 }
                 for value in fields.values() {
-                    validate_structure_references(value, record_types, exact_layouts)?;
+                    validate_structure_references(value, record_types, exact_layouts, false)?;
                 }
             }
             Value::Array(values) => {
                 for value in values {
-                    validate_structure_references(value, record_types, exact_layouts)?;
+                    validate_structure_references(value, record_types, exact_layouts, false)?;
                 }
             }
             _ => {}
@@ -718,7 +725,7 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         .chain([&typed["result"]])
     {
         validate_constant_references(kind, super::constant::supports(&manifest.language_version))?;
-        validate_structure_references(kind, callable_effects, exact_layouts)?;
+        validate_structure_references(kind, callable_effects, exact_layouts, true)?;
         let Some(kind) = kind.as_str() else { continue };
         if kind.split(['<', '>', ',']).any(|name| name == "CFunction" || super::c_pointer_constructor(name)) {
             if !super::is_c_indirect_type(native_type_edition, kind) {
@@ -1053,6 +1060,23 @@ pub(crate) fn validate_block(source: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn aggregate_callback_requires_a_direct_slot_and_canonical_pins() {
+        let manifest = Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let operand = format!("Structure<{}:{}>", "ab".repeat(32), "cd".repeat(32));
+        let callback = format!("CFunction<{operand},{operand}>");
+        let text = format!("unsafe (cb: {callback}) -> {callback}");
+        let signature = parse_authored_function_signature(&manifest, &text, |_| unreachable!()).unwrap();
+        assert_eq!(function_signature_text(&signature.typed).unwrap(), text);
+        for value in [json!({"borrow":"shared","type":callback}), json!({"result":[callback,"I32"]})] {
+            assert!(parse_function_signature(&manifest, &format!("unsafe (cb: {value}) -> I32")).is_err());
+        }
+    }
 
     #[test]
     fn dependent_byte_buffers_resolve_separate_slots_for_access_and_extent() {

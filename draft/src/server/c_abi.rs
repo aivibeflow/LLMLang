@@ -223,7 +223,10 @@ impl<'a> Records<'a> {
             if let Some((parameters, result)) =
                 llmlang_spg::c_function_type(&self.package.manifest.language_version, spelling)
             {
-                let name = format!("llmlang_c_fn_{}", spelling.replace(['<', '>', ','], "_"));
+                for (record, _) in llmlang_spg::callback_records(kind) {
+                    self.require(record)?;
+                }
+                let name = format!("llmlang_c_fn_{}", spelling.replace(['<', '>', ',', ':'], "_"));
                 let parameters = parameters
                     .into_iter()
                     .map(callback_operand)
@@ -349,6 +352,12 @@ impl<'a> Records<'a> {
     }
 
     fn write_header(self, header: &mut String) -> Result<()> {
+        // A record introduced only inside a parameter list would have prototype scope.
+        if self.callbacks.values().any(|(params, ret)| params.iter().chain([ret]).any(|s| s.starts_with("struct "))) {
+            for record in &self.definitions {
+                writeln!(header, "struct {};", tag(&record.hash)).unwrap();
+            }
+        }
         for (name, (parameters, result)) in self.callbacks {
             let guard = name.to_ascii_uppercase();
             let parameters = if parameters.is_empty() {
@@ -412,6 +421,9 @@ impl<'a> Records<'a> {
 }
 
 fn callback_operand(kind: &str) -> Result<String> {
+    if let Some((record, _)) = llmlang_spg::c_callback_record(kind) {
+        return Ok(format!("struct {}", tag(record)));
+    }
     if let Some((pointee, mutable)) =
         llmlang_spg::c_pointer_type(llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION, kind)
     {
@@ -683,6 +695,7 @@ fn linux_shared_imports_require_one_selected_identity_per_library() {
     let key = "aa".repeat(32);
     let mut selected = ResolvedNativeImport {
         record_reads: BTreeMap::new(),
+        record_callbacks: BTreeMap::new(),
         pointer_callbacks: BTreeMap::new(),
         owners: BTreeMap::new(), impl_hash: key.clone(), assumed_contract_hash: "ab".repeat(32),
         symbol: import.symbol.clone(), library: import.library.clone(), kind: ImportType::SharedLibraryFirst,
@@ -691,6 +704,7 @@ fn linux_shared_imports_require_one_selected_identity_per_library() {
         contract: function_abi_contract(LINUX_X86_64_C_ABI, "C", llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
             &[], &json!("I32"), &BTreeMap::new(), &Default::default()).unwrap(),
         layouts: BTreeMap::new(),
+        classified: BTreeMap::new(),
     };
     let mut env = BTreeMap::new();
     let target = native::LINUX_X86_64;
