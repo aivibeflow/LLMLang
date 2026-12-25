@@ -86,6 +86,8 @@ The [T10 sealed basket preflight](language-design/RT-01/RT-01-T10-SEALED-BASKET.
 
 The [F80 copysign study](formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md) links ordinary proof roles, bounded native observations and an independently checked O3 word model.
 
+The [paired public marker trial](language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md) compares live field edits and sed submissions on two releases of Balance Transfer.
+
 The [pinned Toolchain agent workflow](language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md) checks actual structured and text submissions with generic and witness-guided repair on a bounded T01/T02 cohort.
 
 The [T11 sealed expiry preflight](language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md) checks ten private policy changes covering exact expiry, order and timing boundary observations.

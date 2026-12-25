@@ -302,7 +302,9 @@
         "r13": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/REPORT.md",
         "r14": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md",
         "r15": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/PREFLIGHT.md",
-        "r16": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/DEV-PROMPT-DIFF.md"
+        "r16": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/DEV-PROMPT-DIFF.md",
+        "r17": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/PROTOCOL.md",
+        "r18": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md"
       },
       "criteria": [
         {
@@ -332,7 +334,9 @@
             "r13",
             "r14",
             "r15",
-            "r16"
+            "r16",
+            "r17",
+            "r18"
           ]
         },
         {
@@ -345,7 +349,9 @@
             "r9",
             "r10",
             "r11",
-            "r12"
+            "r12",
+            "r17",
+            "r18"
           ]
         }
       ]
