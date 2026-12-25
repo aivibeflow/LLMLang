@@ -320,6 +320,59 @@ def subjects(k, case, t, full):
             assert report(e)["boogie_source_sha256"] in {sha256(s.encode()).hexdigest() for s in e["toolInputs"]["bpl"]}
 
 
+def imported(data, seed, solver, directory):
+    saved = json.load(gzip.open(directory / f"imported-{seed}.json.gz"))
+    assert saved["registration"] == "d2c7d9bec78cf9fa50572e554d746e8303f3fb6a" and saved["seed"] == seed
+    assert set(saved["cases"]) == {"sequence", "stdlib"}
+    result = {}
+    for name, entry in saved["cases"].items():
+        producer = entry["producer"]
+        events = entry["events"]
+        standard = name == "stdlib"
+        expected = "PARTIALLY_VERIFIED" if standard else "VERIFIED"
+        view, full, repeat = check_track(producer, solver, expected)
+        original = data["cases"][name + "-base"]["fresh"]["events"]
+        assert not repeat and full == queries(original[-4], solver)
+        package = producer["events"][-1]["package"]
+        assert events[-7]["response"]["snapshot_id"] == package["package.json"]["snapshot_id"]
+        assert events[-6]["request"]["snapshot_id"] == package["package.json"]["snapshot_id"]
+        assert source(view) == source(events[-5]["response"]) == source(original[-2]["response"])
+        t = events[-5]["response"]["tables"]
+        check_ids(t)
+        assert t["verification_runs"] == {r["runId"]: r for r in package["verification_runs.json"]}
+        assert t["verification_obligations"] == view["tables"]["verification_obligations"]
+        assert not entry["before"] and entry["after"] == entry["final"]
+        check_receipts(entry["after"])
+        first = events[-4]
+        assert status(first) == status(events[-3]) == expected
+        assert first["request"] == events[-3]["request"] == events[-1]["request"]
+        stats = first["response"]["cache_stats"]["verification_runs"]
+        assert not hits(first) and not stats["local_rows"]
+        assert stats["package_rows"] == stats["certificates_rechecked"] == (2 if standard else 0)
+        excluded = boolean_replay(events, original, view["manifest"]) if standard else []
+        assert queries(first, solver) == [q for i, q in enumerate(full) if i not in excluded]
+        assert not queries(events[-3], solver) and not queries(events[-1], solver)
+        assert events[-1]["error"] and events[-1]["response"]["code"] == "Conflict"
+        result[name] = {"checks": sum(len(q[2]) for q in full) - len(excluded),
+                        "certificates": len(excluded), "commit": "Conflict"}
+    return result
+
+
+def semantic(value):
+    if isinstance(value, list):
+        return [semantic(x) for x in value]
+    if isinstance(value, dict):
+        return {k: semantic(v) for k, v in value.items() if k not in {
+            "reused", "reused_procedures", "solver_check", "verification_run_reuse", "certificate_evidence"}}
+    return value
+
+
+def claim(r):
+    return semantic({k: r[k] for k in r if k.endswith("_checks") and isinstance(r[k], list)
+                     or k in ("checks", "identities", "calls", "contract_ir", "boogie_source_sha256",
+                              "primitive_boundaries", "syscall_boundaries", "unsupported")})
+
+
 def audit_case(k, case, a, c):
     family, edit = k.split("-")
     prime, fresh, warm = (case[x] for x in ("prime", "fresh", "warm"))
@@ -347,6 +400,9 @@ def audit_case(k, case, a, c):
     setup = {"stdlib-switch": 2, "stdlib-base": 4}.get(k, 0)
     assert len(overlap) == reused + setup + (2 if k == "floating-base" else 0), (len(overlap), reused)
     assert hits(warm["events"][-4]) == reused, (hits(warm["events"][-4]), reused)
+    assert claim(report(warm["events"][-4])) == claim(report(fresh["events"][-4]))
+    for track in (fresh, warm):
+        assert claim(report(track["events"][-4])) == claim(report(track["events"][-3]))
     subjects(k, case, new["tables"], full)
     assert again == residual
     # Positions in the frozen fresh job order, calibrated on development seed 37.
@@ -381,6 +437,7 @@ def audit_case(k, case, a, c):
 
 def audit(data, a, c):
     assert data["registration"] == REG and set(data["cases"]) == ROSTER
+    assert data["tools"]["server"] == "5c21a78d87d34d4406019516a880c8c10c952f02ac57b234a0beb81aa93c3c51"
     for key, path in [("z3_a", a), ("z3_c", c)]:
         assert data["tools"][key] == integer.PLAN["tools"][key] == sha256(Path(path).read_bytes()).hexdigest()
     summary = {}
@@ -456,4 +513,5 @@ if __name__ == "__main__":
     data = assemble(seed, Path(sys.argv[4]) if len(sys.argv) > 4 else HERE)
     summary = audit(data, a, c)
     controls(data, a, c)
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    imports = imported(data, seed, a, Path(sys.argv[4]) if len(sys.argv) > 4 else HERE)
+    print(json.dumps({"imports": imports, "paired": summary}, indent=2, sort_keys=True))
