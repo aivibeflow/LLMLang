@@ -142,9 +142,9 @@ The retained Stage 2 binaries independently re-emitted the exact
 The separate [open acquisition replay](../build/server/tests/active_linux_open_acquisition_e2e.py)
 passed the O0/O3 cases for descriptor flags, cleanup and path refusal
 from File and SQLite. This path uses the checked acquisition helper.
-The current standard library's public `stdlib.io.open` is still
-absent from that selected build. Linux metadata and the full
-applicable syscall and standard library package rosters remain open.
+That acquisition build omitted public `stdlib.io.open`. The following
+replay adds it to a new selection. The full applicable syscall and
+standard library package rosters remain open.
 
 ```sh
 python3 -B draft/build/server/tests/active_linux_net_boundary_e2e.py \
@@ -169,18 +169,51 @@ describe the narrowly scoped 144-byte exclusive output premise and the
 success-only mode read. [ADR-059](../adr/059-linux-syscall-result-domains.md)
 requires approval for the exact selected wrapper and catalog digest.
 
-File and SQLite restored the current `builtin` and `syscalls`
-publications, staged the exact unbound Linux LP64 stat layout, and tried
-both proposals against that selected package. The lexical and layout
-diagnostic returned `REFUSED_MISSING_ACTIVE_PROVIDER_PREMISE` for
-numbers 4 and 5. All rejected requests left the workspace revision,
-tables, and active catalog intact. The result identifies the first
-provider gate for public File.open. The remaining implementation
-requires a caller-owned fixed output on the ordinary wrapper, exact
-provider and copy-frame approval, and an ordinary whole-body check
-that composes the pathname, descriptor and cleanup continuations.
-The earlier private acquisition evidence remains scoped to the
-approved `openat` and `close` route.
+The earlier File and SQLite refusal test keeps its original selection.
+It reports `REFUSED_MISSING_ACTIVE_PROVIDER_PREMISE` for 4 and 5
+without changing the workspace or catalog. That selection lacks the
+two new ordinary wrappers.
+
+The [focused replay](../build/server/tests/active_linux_metadata_e2e.py)
+authors nine wrappers and the public export by HTTP MCP apply, verify
+and commit. The [metadata packet](implementation-073-075-linux-metadata-review.json)
+pins the raw binding, both source projections, effects and copy frame.
+Only the two matching ordinary wrappers use catalog
+`9509ef568203da09957cbd5e9ca5b19bd6c4f572d9e7be47e0308eca92be36f5`.
+The general registry is unchanged. Evidence remains conditional on
+native Linux x86-64 and no return interposition. Independent review
+and approval of the candidate premises remain open.
+
+Each loan covers one fresh, aligned 18-word array. The native check
+replays the wrapper operands and the caller's success-only read of
+the four mode bytes at offset 24. The caller retains the owned
+C-string conversion, File disposal and original error mapping.
+The test checks adjacent canaries on success and failure, rejects
+changed callers and stale imports, and observes stable descriptor
+counts through 32 rounds of directory and Unix socket refusals.
+
+| Focused File/O0 publication | VersionHash |
+| --- | --- |
+| syscalls | `e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d` |
+| stdlib with seek and open | `4f67ee52a86c5c669f179e414d4fac096ccd9e4a3d524f5cfd06ac0db61bcde0` |
+| 0001-hello-world | `6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc` |
+| bootstrap_scalar_stdio | `f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7` |
+
+A fresh File store imported clean Git exports of builtin and all
+four rows. O0 build receipts matched and the restored exports passed
+the native metadata, open, seek, greeting and four stdio checks.
+The combined File/SQLite × O0/O3 matrix and whole catalog remain
+for the final candidate. Reproduce the focused run from the repo root.
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml \
+  --features unified-conformance --bin llmlang-server
+python3 -B tools/check_linux_metadata.py
+python3 -B draft/build/server/tests/active_linux_metadata_e2e.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
+### Earlier stdio selection
 
 All four shipped `bootstrap_scalar_stdio` functions were authored
 from their named source on each independently restored exact

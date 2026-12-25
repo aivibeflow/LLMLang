@@ -30,6 +30,8 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 REVIEW = ROOT / "draft/reports/implementation-073-075-linux-transfer-review.json"
 LSEEK_REVIEW = ROOT / "draft/reports/implementation-073-075-linux-lseek-review.json"
+METADATA_REVIEW = REVIEW.with_name("implementation-073-075-linux-metadata-review.json")
+METADATA = {"stat": (4, "filename, statbuf"), "fstat": (5, "fd, statbuf")}
 PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
 OPERANDS = {
     "read": (0, "fd, buf, count"),
@@ -83,7 +85,7 @@ def author_builtin(client, reviewed):
     return result
 
 
-def author_syscalls(client, builtin, review, seek_review):
+def author_syscalls(client, builtin, review, seek_review, *, metadata=None):
     """Publish the reviewed returning wrappers and check each conditional premise."""
     staged = apply(client, create(client, "syscalls"), "retain-builtin", [
         PLAIN,
@@ -113,17 +115,36 @@ def author_syscalls(client, builtin, review, seek_review):
             "syscalls", name, reviewed[name]["signature"], f"{{ builtin::syscall({number}, {args}) }}",
         ))
     operations.extend(linux_function("syscalls", "lseek", seek["signature"], "{ builtin::syscall(8, fd, offset, whence) }"))
+    extra = METADATA if metadata is not None else {}
+    for name, (number, args) in extra.items():
+        wrapper = metadata["wrappers"][name]
+        operations.extend(linux_function("syscalls", name, wrapper["signature"],
+                                         f"{{ builtin::syscall({number}, {args}) }}"))
     staged = apply(client, staged, "author-syscalls", operations)
     checked = client.call("verify_workspace", scope(staged))["report"]
     require(checked["ok"] and checked["report"]["status"] == "ASSUMPTIONS_RECORDED",
             "the Linux syscall wrappers require their recorded primitive assumptions")
     evidence = checked["report"]["ordinary_transfers"]
     identities = {}
-    for name in (*OPERANDS, "lseek"):
+    for name in (*OPERANDS, "lseek", *extra):
         implementation = staged["identities"][name]
         checked_call = evidence[implementation]
         correspondence = checked_call["correspondence"]
-        if name == "lseek":
+        if name in extra:
+            wrapper = metadata["wrappers"][name]
+            comparison = wrapper["comparison"]["impl_hash"]
+            catalog = metadata["catalog"]["digest"]
+            obligation = wrapper["ordinary"]["primitive_obligation"]
+            fact, = (rule["predicate"]["syscall_boundary"] for rule in metadata["catalog"]["contract_rules"].values()
+                     if rule["predicate"]["syscall_boundary"]["implementation_hash"] == comparison)
+            require(implementation == wrapper["ordinary"]["impl_hash"]
+                    and staged["identities"][name + "_api"] == wrapper["interface_hash"]
+                    and checked_call["obligation_hash"] == obligation["obligation_hash"]
+                    and correspondence["verification_context_hash"] == obligation["verification_context_hash"]
+                    and correspondence["conditional_metadata"] == {
+                        "assumptions": fact["assumptions"], "rule": fact["entry"], "frame": metadata["frame"],
+                    }, f"{name}: wrong ABI, primitive edge or metadata premise")
+        elif name == "lseek":
             catalog = seek_review["candidate_catalog"]["digest"]
             comparison = seek["comparison"]["impl_hash"]
             primitive_obligation = seek["ordinary"]["primitive_obligation"]
@@ -161,7 +182,8 @@ def check_named_syscalls(client, implementations):
     functions = client.call("inspect_spg", {"package_name": "syscalls", "mode": "raw"})["tables"]["functions"]
     checked = {}
     transfers = {"read": "exclusive", "write": "shared"}
-    for name, (number, args) in (OPERANDS | {"lseek": (8, "fd, offset, whence")}).items():
+    extra = METADATA if METADATA.keys() & implementations.keys() else {}
+    for name, (number, args) in (OPERANDS | {"lseek": (8, "fd, offset, whence")} | extra).items():
         implementation = implementations[name]["implementation_hash"]
         row = functions[implementation]
         source = f"{{ builtin::syscall({number}, {args}) }}"
@@ -177,6 +199,10 @@ def check_named_syscalls(client, implementations):
         require(statement["kind"] == "return" and call["kind"] == "package_call"
                 and call["arguments"] == words and row["adapterReference"] == call["reference"],
                 f"{name}: named syscall changed the ordinary call")
+        if name in extra:
+            require(call["signature"]["abi_operands"][2] == {"kind": "stat_output_address"}
+                    and semantic["body"]["parameters"][1] == "ScopedStatOutput",
+                    f"{name}: missing fixed output loan")
         if name in transfers:
             require(call["signature"]["abi_operands"][2] == {
                 "kind": "buffer_address", "extent_operand": 3, "role": transfers[name],

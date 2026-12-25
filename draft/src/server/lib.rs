@@ -44,6 +44,7 @@ mod file_seek_diagnostic;
 mod bootstrap_read_tail;
 mod bootstrap_write_tail;
 mod bootstrap_stdio_forward;
+mod file_open_native;
 mod file_seek_native;
 mod linear_certificate;
 mod frame_layout;
@@ -451,6 +452,7 @@ struct Workspace {
 #[derive(Default)]
 struct FileResourceChecks {
     closes: BTreeMap<String, Value>,
+    opens: BTreeMap<String, Value>,
     seeks: BTreeMap<String, Value>,
     stdio_forwards: BTreeMap<String, Value>,
 }
@@ -1411,6 +1413,14 @@ impl Server {
             {
                 return Err(validation("owned File close requires its exact Linux contract and ordinary binding"));
             }
+            if function["canonical_body"]["body"]["kind"] == "file_open"
+                && (name != "stdlib.io.open" || program.name != "stdlib"
+                    || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some())
+            {
+                return Err(validation("File open requires its exact public Linux binding"));
+            }
             if function["canonical_body"]["body"]["kind"] == "file_seek"
                 && (name != "stdlib.io.seek" || program.name != "stdlib"
                     || interface["public_contract_hash"] != function["provided_contract_hash"]
@@ -1652,7 +1662,7 @@ impl Server {
     fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<FileResourceChecks> {
         let mut resources = program.tables["functions"].iter()
             .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
-                Some("file_release" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
+                Some("file_release" | "file_open" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
                 || llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()).peekable();
         if resources.peek().is_none() {
             return Ok(FileResourceChecks::default());
@@ -1660,7 +1670,12 @@ impl Server {
         let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
         for (implementation, row) in resources {
-            let expected = if row["canonical_body"]["body"]["kind"] == "stdio_entry" { 2 } else { 1 };
+            let expected = match row["canonical_body"]["body"]["kind"].as_str() {
+                Some("stdio_entry") => 2,
+                Some("file_open") if output.file_opens.contains_key(implementation) => 4,
+                Some("file_open") => return Err(validation("missing checked assembled File open")),
+                _ => 1,
+            };
             if !output.calls.get(implementation).is_some_and(|calls| calls.len() == expected) {
                 return Err(validation("File resource publication requires its checked operation in the Linux output"));
             }
@@ -1680,7 +1695,7 @@ impl Server {
                 return Err(validation("bootstrap stdio acquisition publication requires assembled caller and selected cleanup evidence"));
             }
         }
-        Ok(FileResourceChecks { closes: output.file_closes, seeks: output.file_seeks,
+        Ok(FileResourceChecks { opens: output.file_opens, closes: output.file_closes, seeks: output.file_seeks,
             stdio_forwards: output.stdio_forwards })
     }
 
@@ -1890,6 +1905,12 @@ impl Server {
                         let plan = native_resource::affine::owned_close::replay_staged(self, owner, implementation, row)?;
                         if catalog.file_closes.insert(implementation.clone(), plan).is_some() {
                             return Err(validation("ambiguous native owned close owner"));
+                        }
+                    }
+                    if row["canonical_body"]["body"]["kind"] == "file_open" && members.reaches(implementation) {
+                        let plan = file_open_native::derive(self, owner, implementation, row, true)?;
+                        if catalog.file_opens.insert(implementation.clone(), plan).is_some() {
+                            return Err(validation("ambiguous native File open owner"));
                         }
                     }
                     if row["canonical_body"]["body"]["kind"] == "file_seek" && members.reaches(implementation) {
@@ -2153,6 +2174,8 @@ impl Server {
                 calls.insert(caller.into(), native::dependent_tail::resolved_calls(package, row, &bindings, target)?);
             }
         }
+        // File open resolves its retained Linux C-string provider with the four checked edges below.
+        calls.retain(|caller, _| program.tables["functions"][caller]["canonical_body"]["body"]["kind"] != "file_open");
         // Scoped local writer calls have their own selection and replay below.
         // Keep the generic direct-call admission limited to portable implementations.
         calls.retain(|caller, _| !llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(
@@ -2405,6 +2428,10 @@ impl Server {
             }
             if row["canonical_body"]["body"]["kind"] == "file_seek" {
                 seeks.push((implementation, row));
+            }
+            if row["canonical_body"]["body"]["kind"] == "file_open" {
+                let plan = file_open_native::derive(self, program, implementation, row, false)?;
+                rows.extend(plan.obligations);
             }
             if let Some((replay, _)) = native_resource::stdio_shape::replay_staged(self, program, &local, implementation, row)? {
                 let obligation = &replay["provider"]["call_compatibility"]["row"];
@@ -3840,6 +3867,8 @@ impl Server {
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_acquisition");
         let closes = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_close");
+        let opens = program.tables["functions"].values()
+            .any(|row| row["canonical_body"]["body"]["kind"] == "file_open");
         let seeks = program.tables["functions"].values()
             .any(|row| row["canonical_body"]["body"]["kind"] == "file_seek");
         let reads = program.tables["functions"].values()
@@ -3861,7 +3890,7 @@ impl Server {
         let stdio_forwards = program.tables["functions"].values().any(|row| {
             llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()
         });
-        if acquisitions || closes || seeks || reads || writes || stdio_forwards || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
+        if acquisitions || opens || closes || seeks || reads || writes || stdio_forwards || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
@@ -3870,13 +3899,17 @@ impl Server {
                         report["report"]["file_close_native_source"] = json!("CHECKED_CONDITIONAL");
                         report["report"]["file_close"] = json!(checked.closes);
                     }
+                    if opens {
+                        report["report"]["file_open_native_source"] = json!("CHECKED_CONDITIONAL");
+                        report["report"]["file_open"] = json!(checked.opens);
+                    }
                     if seeks {
                         report["report"]["file_seek_native_source"] = json!("CHECKED_CONDITIONAL");
                         report["report"]["file_seek"] = json!(checked.seeks);
                     }
                     if let Some(ids) = report["report"]["no_behavioral_obligations"].as_array_mut() {
                         ids.retain(|id| !id.as_str().is_some_and(|id| {
-                            checked.closes.contains_key(id) || checked.seeks.contains_key(id)
+                            checked.opens.contains_key(id) || checked.closes.contains_key(id) || checked.seeks.contains_key(id)
                                 || checked.stdio_forwards.contains_key(id)
                         }));
                     }

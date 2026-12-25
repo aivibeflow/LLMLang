@@ -46,6 +46,7 @@ pub enum AbiOperand {
     ZeroExtendU16,
     ZeroExtendU32,
     CStringAddress,
+    StatOutputAddress,
     BufferAddress { extent_operand: u8, role: BorrowRole },
 }
 

@@ -101,6 +101,10 @@ jobs:
           python -B draft/build/server/run_timing.py linux-fixed-output-refusal -- \
             python -B draft/build/server/tests/active_linux_fixed_output_refusal_e2e.py \
             "$binary"
+          python -B tools/check_linux_metadata.py
+          python -B draft/build/server/run_timing.py linux-metadata-open -- \
+            python -B draft/build/server/tests/active_linux_metadata_e2e.py \
+            "$binary"
       - name: Exercise unified publication, replay and contract reuse over HTTP MCP
         if: matrix.group == 'authoring'
         run: |

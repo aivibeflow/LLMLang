@@ -137,7 +137,7 @@ pub fn prototype(signature: &FunctionSignature) -> Result<Option<Prototype>> {
         return Ok(None);
     }
     Ok(scoped_abi_prototype(signature)?
-        .filter(|prototype| !prototype.parameters.contains(&BodyType::ScopedCString)))
+        .filter(|prototype| !prototype.parameters.iter().any(|ty| matches!(ty, BodyType::ScopedCString | BodyType::ScopedStatOutput))))
 }
 
 /// Project a returning ABI wrapper prototype, including scalar descriptor operations.
@@ -161,6 +161,8 @@ pub fn scoped_abi_prototype(signature: &FunctionSignature) -> Result<Option<Prot
                 ByteBufferAccess::Write => BorrowRole::Exclusive,
             };
             projected.push(BodyType::DependentBytes { extent_parameter, role });
+        } else if parameter["type"] == "MutPtr<stat>" {
+            projected.push(BodyType::ScopedStatOutput);
         } else if parameter["type"] == "CString" {
             projected.push(BodyType::ScopedCString);
         } else if let Some(ty) = scalar(&parameter["type"]) {
@@ -262,6 +264,8 @@ fn validate_scoped_abi(
     let descriptor: &[(BodyType, AbiOperand)] = match value.as_str() {
         "2" => &[(ScopedCString, CStringAddress), (Scalar(I32), SignExtendI32), (Scalar(U16), ZeroExtendU16)],
         "3" => &[(Scalar(U32), ZeroExtendU32)],
+        "4" => &[(ScopedCString, CStringAddress), (BodyType::ScopedStatOutput, AbiOperand::StatOutputAddress)],
+        "5" => &[(Scalar(U32), ZeroExtendU32), (BodyType::ScopedStatOutput, AbiOperand::StatOutputAddress)],
         "8" => &[(Scalar(U32), ZeroExtendU32), (Scalar(I64), Word), (Scalar(U32), ZeroExtendU32)],
         "72" => &[(Scalar(U32), ZeroExtendU32), (Scalar(U32), ZeroExtendU32), (Scalar(U64), Word)],
         "257" => &[(Scalar(I32), SignExtendI32), (ScopedCString, CStringAddress),
@@ -283,6 +287,9 @@ fn validate_scoped_abi(
             return Err(invalid("scoped ABI descriptor call differs from the exact prototype or operands"));
         }
         return Ok(());
+    }
+    if body.parameters.contains(&BodyType::ScopedStatOutput) {
+        return Err(invalid("fixed stat output cannot be used in a dynamic transfer"));
     }
     let [Expression::Binding { id: buffer }, Expression::Binding { id: count }, padding @ ..] = rest else {
         return Err(invalid("scoped ABI comparison requires ordered direct byte-transfer operands"));
@@ -379,7 +386,7 @@ impl CheckedCall<'_> {
 fn validate_with(
     body: &ScalarBody, check: &mut impl FnMut(CheckedCall<'_>) -> Result<()>,
 ) -> Result<()> {
-    if body.parameters.contains(&BodyType::ScopedCString) || body.result == BodyType::ScopedCString {
+    if body.parameters.iter().any(|ty| matches!(ty, BodyType::ScopedCString | BodyType::ScopedStatOutput)) || matches!(body.result, BodyType::ScopedCString | BodyType::ScopedStatOutput) {
         return Err(invalid("scoped CString requires an exact returning ABI call"));
     }
     let BodyType::Scalar(result) = body.result else {
@@ -457,6 +464,16 @@ pub fn scoped_abi_reference(ast: &Value) -> Option<&Value> {
 /// Admit only the restricted ABI form, whose provider is checked separately.
 pub(crate) fn check_admission(function: &crate::semantic_identity::SemanticFunction) -> Result<()> {
     let ast = &function.canonical_body;
+    if scoped_abi_reference(ast).is_some() {
+        let expected = match ast["body"]["statements"][0]["value"]["arguments"][0]["value"].as_str() {
+            Some("4") => Some("c34b83bd8c36d3c5d07e0a045714fb7510eff7fcfaa5fa97a0d8e31a37616c8c"),
+            Some("5") => Some("a0515dde50c8f1bc9f4425141dadc35f776634d9ee41ef036a79560bfa07e2f5"),
+            _ => None,
+        };
+        if expected.is_some_and(|pin| pin != function.impl_hash) {
+            return Err(invalid("fixed Linux stat output requires the exact reviewed function"));
+        }
+    }
     if scoped_abi_reference(ast).is_some()
         && ast["body"]["statements"][0]["value"]["arguments"][0]["value"] == "8"
         && (function.impl_hash != "29329a0a8524261b263cb27e7a73a677df4ca9737f88d02dc1a97ac951e9482f"
@@ -468,7 +485,7 @@ pub(crate) fn check_admission(function: &crate::semantic_identity::SemanticFunct
         return Err(invalid("scoped Linux lseek ABI requires the exact reviewed function"));
     }
     let dependent = ast["body"]["parameters"].as_array().into_iter().flatten().filter_map(Value::as_str)
-        .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<") || name == "ScopedCString");
+        .any(|name| name.starts_with("ReadBuffer<") || name.starts_with("WriteBuffer<") || matches!(name, "ScopedCString" | "ScopedStatOutput"));
     if dependent {
         if scoped_abi_reference(ast).is_some() {
             return Ok(());

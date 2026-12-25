@@ -126,6 +126,9 @@ pub(super) fn ordinary_review(
     let (obligation_hash, row) = obligations::compatibility_row(&package.manifest,
         &ordinary.impl_hash, &ordinary.provided_contract_hash, &requirement.required_contract_hash, edge,
     )?;
+    if matches!(call.arguments[0], Operand::Literal { value: 4 | 5 }) {
+        return super::syscall_contracts::metadata::correspondence(ordinary, &comparison, edge, &row);
+    }
     if matches!(call.arguments[0], Operand::Literal { value: 8 }) {
         let Some((catalog_digest, seek)) = super::syscall_contracts::approved_lseek(
             ordinary, &comparison, edge, &row,
@@ -267,6 +270,8 @@ impl Call {
                     Operand::Unsigned { parameter: slot(*id)?, width: Width::U16 },
                 (AbiOperand::SignExtendI32, Expression::Binding { id }) =>
                     Operand::SignedI32 { parameter: slot(*id)? },
+                (AbiOperand::StatOutputAddress, Expression::Binding { id }) =>
+                    Operand::StatOutputAddress { parameter: slot(*id)? },
                 (AbiOperand::CStringAddress, Expression::Binding { id }) =>
                     Operand::CStringAddress { parameter: slot(*id)? },
                 (AbiOperand::BufferAddress { extent_operand, role }, Expression::Binding { id }) => {
@@ -350,6 +355,10 @@ impl Call {
                     },
                     Operand::SignedI32 { parameter } => Word::Integer { parameter, source: Integer::I32 },
                     Operand::SignedI64 { parameter } => Word::Integer { parameter, source: Integer::I64 },
+                    Operand::StatOutputAddress { parameter } => Word::Pointer {
+                        parameter, mutable: true, nullable: false,
+                        pointee: "stat".to_owned().try_into().map_err(validation)?,
+                    },
                     Operand::CStringAddress { parameter } => Word::CString { parameter, nullable: false },
                     Operand::BufferAddress {
                         parameter,
