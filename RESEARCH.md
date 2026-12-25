@@ -4112,6 +4112,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-07 — Maintained certificate profiles and ordinary first-event evidence](research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md)
   - [RT-07 mixed Boolean and numeric state premises in Alethe evidence](research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md)
   - [RT-07 — Mutable cursor claims and the scope of a co-packaged Boolean certificate](research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md)
+  - [RT-07 — Which source claims survive certificate replay?](research/formal-verification/RT-07/RT-07-PROFILE-REPLAY.md)
+  - [RT-07 — Axiom checks for the executable Logos binding](research/formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
