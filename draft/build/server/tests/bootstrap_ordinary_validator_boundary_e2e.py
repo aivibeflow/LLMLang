@@ -115,7 +115,7 @@ def checked_subject(receipts):
     return receipt
 
 
-def author(client, catalog, receipt, owner):
+def author(client, catalog, receipt, owner, *, stdlib=STDLIB):
     signature, portable, ordinary = candidates()
     untouched = create(client, OWNER)
     missing = refuse_edit(client, untouched, "missing-provider", [PLAIN, *operations(signature, ordinary, TARGET)])
@@ -146,7 +146,7 @@ def author(client, catalog, receipt, owner):
     assert checked_subject(committed["ordinary_frame_validator"]) == evidence
     current = package_tables(client, OWNER)
     assert current["functions"] == {**old["functions"], IMPLEMENTATION: staged}
-    assert committed["version_hash"] != COMPONENT and committed["imports"] == {"stdlib:native_package": STDLIB}
+    assert committed["version_hash"] != COMPONENT and committed["imports"] == {"stdlib:native_package": stdlib}
     return committed, named_row(current), evidence
 
 

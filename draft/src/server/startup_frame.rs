@@ -364,7 +364,7 @@ pub(super) fn check_requirements(
         && !report["dispatch"]["reserved_storage"].is_null()
     {
         let io = serde_json::from_value(report["requirements"].clone())?;
-        let frame = llmlang_spg::canonical_ast::ordinary_run_frame::Frame { io };
+        let frame = llmlang_spg::canonical_ast::ordinary_run_frame::Frame { io, open: ordinary_launcher::open_catalog(package)? };
         let named = llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_run_frame(
             source, signature, &frame,
         ).map_err(validation)?;

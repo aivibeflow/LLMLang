@@ -280,6 +280,9 @@ pub(crate) fn decode_unified_function_row(raw: &[u8]) -> Result<(String, Value)>
                 signature.ends_with(") -> Text")
                     || crate::canonical_ast::owned_text::Form::of_prototype(signature).is_some()
                     || signature == crate::canonical_ast::c_string::SIGNATURE
+                    || (matches!(signature, crate::canonical_ast::ordinary_launcher::SIGNATURE
+                        | crate::canonical_ast::ordinary_run_frame::SIGNATURE)
+                        && !text.package_references.is_empty())
             });
             let text = crate::named_function_text::NamedFunctionText {
                 version: text.version.ok_or_else(|| invalid("functions: missing text version"))?,

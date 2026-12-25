@@ -1,11 +1,41 @@
 //! Wire reconstruction for the closed typed frame record.
 
-use super::{NamedFunctionText, TEXT_VERSION};
+use super::{NamedFunctionText, ScalarReference, TEXT_VERSION};
 use crate::{
     canonical_ast::{ordinary_run_frame as frame, BOOTSTRAP_LENGTH_CONTRACT},
-    invalid, semantic_identity::SemanticFunction, FunctionSignature, Result,
+    invalid,
+    semantic_identity::SemanticFunction,
+    FunctionSignature, Result,
 };
 use serde_json::Value;
+
+/// The new edition records both local dispatch subjects, in source order.
+/// Empty references remain the earlier publication's exact representation.
+fn dispatch() -> Result<Vec<ScalarReference>> {
+    use crate::canonical_ast::{parse_body_type_annotation as ty, RecordCallSignature};
+    let [validator, renderer] = frame::Frame::direct_calls();
+    Ok(vec![
+        ScalarReference::RecordDirect {
+            reference: validator,
+            signature: RecordCallSignature {
+                parameters: vec![ty("ByteSlice")?, ty("U8")?],
+                result: ty("Bool")?,
+            },
+        },
+        ScalarReference::RecordDirect {
+            reference: renderer,
+            signature: RecordCallSignature {
+                parameters: vec![
+                    ty("ByteSlice")?,
+                    ty("Bool")?,
+                    ty("U8")?,
+                    ty("Allocation<U8>")?,
+                ],
+                result: ty("Result<Allocation<U8>, U8>")?,
+            },
+        },
+    ])
+}
 
 impl NamedFunctionText {
     pub fn reopen_ordinary_run_frame(key: &str, row: &Value) -> Result<SemanticFunction> {
@@ -31,7 +61,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: frame.io.to_vec(),
             scalar_signature: Some(frame::SIGNATURE.into()),
-            scalar_references: Vec::new(),
+            scalar_references: if frame.open { dispatch()? } else { Vec::new() },
             record_field_type: None,
             record_constructor_type_hash: None,
         };
@@ -53,7 +83,7 @@ impl NamedFunctionText {
             || self.primitive_reference.is_some()
             || self.adapter_reference.is_some()
             || self.vector_clone_trap.is_some()
-            || !self.scalar_references.is_empty()
+            || (!self.scalar_references.is_empty() && self.scalar_references != dispatch()?)
             || self.record_field_type.is_some()
             || self.record_constructor_type_hash.is_some()
             || contract != BOOTSTRAP_LENGTH_CONTRACT
@@ -65,7 +95,13 @@ impl NamedFunctionText {
             .clone()
             .try_into()
             .map_err(|_| invalid("ordinary frame requires four I/O references"))?;
-        let (named, body) = frame::project(&self.text, &frame::Frame { io })?;
+        let (named, body) = frame::project(
+            &self.text,
+            &frame::Frame {
+                io,
+                open: !self.scalar_references.is_empty(),
+            },
+        )?;
         if named != self.text {
             return Err(invalid("noncanonical named ordinary frame source"));
         }

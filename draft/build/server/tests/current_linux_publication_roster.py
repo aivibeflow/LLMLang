@@ -103,7 +103,7 @@ def observe_framing(work, artifact, level, store):
     check_search(work, artifact, level, store, catalog)
 
 
-def read_active_package(client, name, publication, expected=None, witness=None):
+def read_active_package(client, name, publication, expected=None, witness=None, *, levels=("O0", "O3")):
     tables = package_tables(client, name)
     ast_only = set()
     archived = archived_function_rows(publication["package_path"], ast_only=ast_only)
@@ -111,7 +111,7 @@ def read_active_package(client, name, publication, expected=None, witness=None):
     assert tables["functions"].keys() == archived.keys() | ast_only
     rows = {}
     builds = {}
-    for level in ("O0", "O3"):
+    for level in levels:
         recorded = publication.get("build_inputs")
         stored = None
         if expected is not None:
@@ -151,6 +151,26 @@ def read_active_package(client, name, publication, expected=None, witness=None):
     return {"version_hash": publication["version_hash"], "imports": publication["imports"], "rows": rows}, builds
 
 
+def author_framing(client, provider):
+    stdlib = package_tables(client, "stdlib")
+    specs = vector_sources()
+    pins = {}
+    for name, original, _, _, _ in specs:
+        interface, = (row["interfaceHash"] for row in stdlib["interfaces"].values()
+                      if row["name"] == f"stdlib.{name}")
+        candidates = [row for row in stdlib["bindings"].values()
+                      if row["interfaceHash"] == interface and row["arch"] in ("", "x86_64")
+                      and row["os"] in ("", "linux")]
+        specificity = max(bool(row["arch"]) + bool(row["os"]) for row in candidates)
+        pins[name], = (row["implHash"] for row in candidates
+                       if bool(row["arch"]) + bool(row["os"]) == specificity)
+        row = stdlib["functions"][pins[name]]
+        assert all(row[key] == original[key] for key in ("functionSignatureHash", "providedContractHash"))
+    author_callers(client, provider, specs, pins, check_digest_boundary=False)
+    author_framing_decimal(client)
+    return author_framing_utf8(client)
+
+
 def replay(args, workspace, catalog, compiler_receipt, store):
     graph = active_graph(args, catalog, compiler_receipt)
     with TemporaryDirectory(dir=workspace, prefix="author-") as directory, \
@@ -158,23 +178,7 @@ def replay(args, workspace, catalog, compiler_receipt, store):
         restore(client, graph)
         hello, _, process_cases = author_hello(client, graph["stdlib"])
         graph[HELLO] = {**hello, "package_path": clean_git_package(workspace / "hello", hello)}
-        stdlib = package_tables(client, "stdlib")
-        specs = vector_sources()
-        pins = {}
-        for name, original, _, _, _ in specs:
-            interface, = (row["interfaceHash"] for row in stdlib["interfaces"].values()
-                          if row["name"] == f"stdlib.{name}")
-            candidates = [row for row in stdlib["bindings"].values()
-                          if row["interfaceHash"] == interface and row["arch"] in ("", "x86_64")
-                          and row["os"] in ("", "linux")]
-            specificity = max(bool(row["arch"]) + bool(row["os"]) for row in candidates)
-            pins[name], = (row["implHash"] for row in candidates
-                           if bool(row["arch"]) + bool(row["os"]) == specificity)
-            row = stdlib["functions"][pins[name]]
-            assert all(row[key] == original[key] for key in ("functionSignatureHash", "providedContractHash"))
-        author_callers(client, graph["stdlib"], specs, pins, check_digest_boundary=False)
-        author_framing_decimal(client)
-        framing = author_framing_utf8(client)
+        framing = author_framing(client, graph["stdlib"])
         graph[FRAMING] = {**framing, "package_path": clean_git_package(workspace / "framing", framing)}
         authored = {name: read_active_package(client, name, publication) for name, publication in graph.items()}
     with TemporaryDirectory(dir=workspace, prefix="cold-") as directory, \

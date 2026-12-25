@@ -69,7 +69,7 @@ def archived_body(pin):
     return prototype, re.sub(r"\bUsize\b", "USize", body)
 
 
-def expect_validator_refusal(client, staged):
+def expect_validator_refusal(client, staged, component=COMPONENT):
     prototype, body = archived_body(VALIDATOR)
     for old, active in PROVIDERS.values():
         assert old in body
@@ -105,14 +105,14 @@ def expect_validator_refusal(client, staged):
     assert report["call_sites"] == expected, report
     return {
         "schema": "llmlang-frame-validator-authoring-probe/v1",
-        "owner": OWNER, "owner_version": COMPONENT, "archive_implementation": VALIDATOR,
+        "owner": OWNER, "owner_version": component, "archive_implementation": VALIDATOR,
         "shape": "archived guarded checked-match validator with USize and the four active portable providers",
         "comparison_body_hash": VALIDATOR_BODY_HASH, "source_sha256": digest, "target": target,
         "operation": operation, "observed_status": report["status"], "call_sites": expected,
     }
 
 
-def author(client, original):
+def author(client, original, *, stdlib=STDLIB, component=COMPONENT):
     workspace = open_workspace(client, OWNER)
     staged_changes = [PLAIN]
     for role in ("capacity", "stride", "signed_read"):
@@ -144,11 +144,11 @@ def author(client, original):
     leaves = {PROVIDERS["stride"][1], PROVIDERS["signed_read"][1]}
     assert proof["status"] == "VERIFIED" and proof["implementation_hash"] == PROVIDERS["layout"][1]
     assert {row["callee_impl_hash"] for row in proof["providers"]} == leaves, proof
-    probe = expect_validator_refusal(client, staged)
+    probe = expect_validator_refusal(client, staged, component)
 
     publication = publish(client, staged)
-    assert publication["version_hash"] == COMPONENT
-    assert publication["imports"] == {"stdlib:native_package": STDLIB}
+    assert publication["version_hash"] == component, publication["version_hash"]
+    assert publication["imports"] == {"stdlib:native_package": stdlib}
     current = package_tables(client, OWNER)
     assert len(original["functions"]) == 22 and len(current["functions"]) == 26
     assert current["functions"].keys() - original["functions"].keys() == {pin for _, pin in PROVIDERS.values()}

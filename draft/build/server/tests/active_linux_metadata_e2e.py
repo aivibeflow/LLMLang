@@ -18,7 +18,7 @@ from unified_bootstrap_guard_projector_e2e import current_spelling
 from unified_compound_text_e2e import stock_body
 
 
-def author_open(client, builtin, review, metadata):
+def author_open(client, builtin, review, metadata, *, providers_ready=False):
     w = client.call("open_workspace", {"package_name": "stdlib"})
 
     def shipped(name, prefix):
@@ -56,6 +56,8 @@ def author_open(client, builtin, review, metadata):
         *operations("first_byte", sig, src, SEARCH_RULE),
         *shipped("append_bytes", "b2328050"),
     ]
+    if providers_ready:
+        prepare = [io.PLAIN, *(op for op in prepare if op["op"] == "put_enum")]
     for name in ["stat", "fstat", "openat"]:
         wrapper = metadata["wrappers"].get(name) or review["descriptors"][name]
         prepare.append(
@@ -86,7 +88,7 @@ def author_open(client, builtin, review, metadata):
                 "copy_policy": "copyable",
                 "fields": fields,
             },
-            *shipped("cstring_from_bytes", "b4199476"),
+            *([] if providers_ready else shipped("cstring_from_bytes", "b4199476")),
         ],
     )
     opt = w["identities"]["options"]

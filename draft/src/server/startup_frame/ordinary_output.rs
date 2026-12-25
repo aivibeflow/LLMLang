@@ -61,15 +61,16 @@ pub(crate) fn selected_calls(
         .interfaces
         .get(id)
         .ok_or_else(|| validation("missing ordinary frame catalog"))?;
-    let mut calls = selected_io(package, id, &frame.io, bindings, target)?.to_vec();
+    let mut calls = selected_io(package, id, &frame.io, bindings, target, frame.open)?.to_vec();
     calls.extend(selected_dispatch(package, catalog, target)?);
     calls.try_into().map_err(|_| validation("ordinary frame requires six exact calls"))
 }
 
 pub(super) fn selected_io(
     package: &Package, id: &str, io: &[PackageCall; 4], bindings: &native::CallBindings,
-    target: native::Target<'_>,
+    target: native::Target<'_>, open: bool,
 ) -> Result<[ResolvedCall; 4]> {
+    let (version, inputs) = frame::provider(open);
     let mut calls = Vec::new();
     for (requirement, expected) in io.iter().zip(frame::IO_IMPLEMENTATIONS) {
         let key = (id.into(), requirement.clone());
@@ -85,8 +86,8 @@ pub(super) fn selected_io(
             .get(pin)
             .ok_or_else(|| validation("missing selected ordinary frame I/O row"))?;
         if pin != expected
-            || binding.interface.version_hash != frame::STDLIB
-            || binding.provider_inputs_hash.as_deref() != Some(frame::STDLIB_INPUTS)
+            || binding.interface.version_hash != version
+            || binding.provider_inputs_hash.as_deref() != Some(inputs)
             || binding.interface.interface_hash != requirement.required_interface_hash
             || binding.interface.required_contract_hash != requirement.required_contract_hash
             || binding.interface.name != requirement.qualified_interface

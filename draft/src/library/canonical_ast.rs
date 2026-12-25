@@ -202,7 +202,7 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     } else if ast["body"]["kind"] == ordinary_project_helper::KIND {
         ordinary_project_helper::body(&ordinary_project_helper::requirement(ast)?)?
     } else if ast["body"]["kind"] == ordinary_launcher::KIND {
-        ordinary_launcher::body(&ordinary_launcher::requirements(ast)?, ordinary_launcher::receive_window(ast)?,
+        ordinary_launcher::body(ordinary_launcher::uses_open_catalog(ast), &ordinary_launcher::requirements(ast)?, ordinary_launcher::receive_window(ast)?,
             &ordinary_launcher::projections(ast)?, ordinary_launcher::token_profile(ast)?.as_ref(), ordinary_launcher::callable_version(ast)?)?
     } else if ast["body"]["kind"] == frame_validator_archive::KIND {
         frame_validator_archive::canonical_body(ast)?
