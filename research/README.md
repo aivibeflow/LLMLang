@@ -104,6 +104,7 @@ The [T12 sealed recovery preflight](language-design/RT-01/RT-01-T12-SEALED-RECOV
 
 The [ordinary caller omission study](toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md) checks exact graph, selected export and entry identities under controlled omitted operations.
 
+The [floating verification study](formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md) checks MCP argument rejection and mid-request receipt reuse across five formats.
 The [ordinary state-certificate revision study](formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md) checks exact evidence and typed query relationships across independent runs and workspace revisions.
 
 The [first hosted ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md) verifies exact inputs, strict options and the failed document phase.

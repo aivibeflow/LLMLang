@@ -576,7 +576,8 @@
         "r32": "research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md",
         "r33": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md",
         "r34": "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md",
-        "r35": "research/formal-verification/RT-33/RT-33-BACKEND-INTEGER-REUSE.md"
+        "r35": "research/formal-verification/RT-33/RT-33-BACKEND-INTEGER-REUSE.md",
+        "r36": "research/formal-verification/RT-33/RT-33-BACKEND-ROUTES.md"
       },
       "criteria": [
         {
@@ -610,7 +611,8 @@
             "r29",
             "r30",
             "r32",
-            "r34"
+            "r34",
+            "r36"
           ]
         },
         {
@@ -623,7 +625,8 @@
             "r31",
             "r32",
             "r33",
-            "r35"
+            "r35",
+            "r36"
           ]
         }
       ]

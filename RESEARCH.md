@@ -4040,6 +4040,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Durable F32 verification across daemon and solver changes](research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md)
   - [F80 sign-copy source, solver and linked artifact correspondence](research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md)
   - [RT-33 — Ordinary integer claims across fresh verification and reuse](research/formal-verification/RT-33/RT-33-BACKEND-INTEGER-REUSE.md)
+  - [RT-33 — Production verification routes across publication and reuse](research/formal-verification/RT-33/RT-33-BACKEND-ROUTES.md)
 - **review-scenarios-provenance** (completed) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
@@ -4273,6 +4274,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 typed workspace recovery after a native solver resource limit](research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md)
   - [RT-33 — Typed verification under an ordinary MCP cancellation notice](research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md)
   - [Ordinary checked state evidence across an optimistic revision cut](research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md)
+  - [Floating proof reuse during ordinary MCP verification](research/formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md)
 - **smt-38-40-bootstrap** (partial) — Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)
