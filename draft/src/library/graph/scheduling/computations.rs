@@ -114,9 +114,36 @@ impl Graph {
         }
         let mut edges = vec![];
         let mut evidence = SchedulingEffectEvidence::from_masks(0, 0)?;
-        let mut cold = BTreeMap::new();
-        for step in &body.statements {
+        self.computation_block(
+            &body.statements,
+            &mut edges,
+            &mut evidence,
+            &mut BTreeMap::new(),
+        )?;
+        Ok((evidence, edges))
+    }
+
+    // Canonical validation checks consumption per path. Binding IDs are
+    // globally unique, so both arms can consult the same provenance map.
+    fn computation_block<'a>(
+        &'a self,
+        steps: &[Statement],
+        edges: &mut Vec<SchedulingBoundary<'a>>,
+        evidence: &mut SchedulingEffectEvidence,
+        cold: &mut BTreeMap<u32, SchedulingCall<'a>>,
+    ) -> Result<()> {
+        for step in steps {
             let value = match step {
+                Statement::If {
+                    condition,
+                    then_branch,
+                    else_branch,
+                } => {
+                    self.computation_edge(condition, false, edges)?;
+                    self.computation_block(then_branch, edges, evidence, cold)?;
+                    self.computation_block(else_branch, edges, evidence, cold)?;
+                    continue;
+                }
                 Statement::Let { initializer, .. } => initializer,
                 Statement::Return { value } => value,
                 _ => return Err(invalid("unclassified computation statement")),
@@ -127,9 +154,16 @@ impl Graph {
                 ..
             } = step
             {
+                if let Expression::Binding { id: source } = value {
+                    let target = *cold
+                        .get(source)
+                        .ok_or_else(|| invalid("unknown moved future"))?;
+                    cold.insert(*id, target);
+                    continue;
+                }
                 // Arguments run at construction. Only the computation itself
                 // is deferred. Polling that same instance activates it inline.
-                self.computation_edge(value, true, &mut edges)?;
+                self.computation_edge(value, true, edges)?;
                 let Some(SchedulingBoundary::Inline(target)) = edges.pop() else {
                     return Err(invalid("missing cold target"));
                 };
@@ -137,22 +171,17 @@ impl Graph {
                 cold.insert(*id, target);
             } else if let Expression::Await { operand } = value {
                 if let Expression::Binding { id } = operand.as_ref() {
-                    let target = cold
-                        .remove(id)
-                        .ok_or_else(|| invalid("unavailable future"))?;
+                    let target = *cold.get(id).ok_or_else(|| invalid("unavailable future"))?;
                     edges.push(SchedulingBoundary::Inline(target));
                 } else {
-                    self.computation_edge(operand, true, &mut edges)?;
+                    self.computation_edge(operand, true, edges)?;
                 }
-                evidence = SchedulingEffectEvidence::POTENTIAL_COROUTINE_WAIT;
+                *evidence = SchedulingEffectEvidence::POTENTIAL_COROUTINE_WAIT;
             } else {
-                self.computation_edge(value, false, &mut edges)?;
+                self.computation_edge(value, false, edges)?;
             }
         }
-        if !cold.is_empty() {
-            return Err(invalid("unconsumed future"));
-        }
-        Ok((evidence, edges))
+        Ok(())
     }
 
     pub(in crate::graph) fn check_computations(&self) -> Result<()> {

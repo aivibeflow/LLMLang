@@ -1605,7 +1605,7 @@ Run both Python tests from `draft/build/server` with the built
 
 ### Stored computations and hosted activation (005, 018)
 
-The extended computation test publishes VersionHash
+The first stored-computation run published VersionHash
 `cc2bccd952e0af527bb270f1dcef6cb3679aa66f15c37115e7d2cde9ff7271fc`.
 It verifies ten bodies and ten refinements with eleven exact edges,
 inhabited domains and no missing obligations. Seventeen authoring
@@ -1641,12 +1641,49 @@ hold its sender at that instant. A second take reports an already joined
 handle even if the sender remains alive. Focused tests hold cleanup
 open, cancel timed observers and check the surviving result.
 
-The unified scalar subset still excludes first-class future parameters,
-synchronous future factories, escaping captures, control-flow joins,
-affine task handles and stackful activation. The hosted ABI supplies the
-latter two operations within its existing scope and executor constraints.
-The runs do not prove scheduler progress, the runtime memory model,
-primitive implementations or compiler correspondence. All native builds
+### Affine transfer and conditional activation (005, 018)
+
+The [computation test](draft/build/server/tests/unified_computation_e2e.py)
+now publishes VersionHash
+`82e7bd5b8aa1e3407607dc4eac217a18ba9f3ef9135610e45320516fa1e622f7`.
+It verifies 16 bodies and 16 refinements with inhabited domains, 19
+distinct exact edges and no missing obligations. The 27 refusals include
+access after a move, one-sided consumption at a join, dropping a live
+future on a returning arm, stale pins in one arm and borrowing a future.
+Returning zero on the nonnegative arm after polling the moved future
+gives a confirmed counterexample at one and prevents commit.
+
+A local move transfers the original provider and its captured scalar
+values. The type checker removes the source binding from the live set.
+Both branches start with the same live set. Each returning arm consumes
+all its futures. Two continuing arms must agree on the remaining live
+bindings. A single continuing arm supplies the state after an early
+return. The verifier also compares the surviving capture maps. Named
+replay works backwards from polls through moves to the originating
+calls. The scheduling walk checks both arms including their conditions.
+The native compiler keeps each move and poll inside its original arm.
+
+After a cold restart the O0 Linux consumer checks both paths at the
+I64 limits, negative one, zero and one. A pre-cancelled task drops its
+captured future and cleanup guard before its peer observes completion.
+The [hosted completion test](draft/build/server/tests/completion_wait_e2e.py)
+passes a moved producer and an observer borrowing a live control to the
+existing `ComputationI64` parameters of the cancellable pair executor.
+The nine assumed boundaries remain explicit.
+
+[ADR-053](draft/adr/053-threads-coroutines-and-local-storage.md)
+defines the cold return of an async callable. The native witness passes
+that value through a synchronous Rust factory and a typed Rust consumer.
+The unified edition has no general signature binding a future parameter
+to its exact provider, effects, captures and result contract. MCP rejects
+both `ComputationI64` and `Computation<I64>` in those parameter and
+synchronous factory result positions. The former is a hosted runtime
+spelling and the latter encodes an inferred local in the typed AST.
+Escaping borrows, loop-carried futures and selection between different
+live providers at a join remain unsupported. Task handles and stackful
+activation retain their existing hosted scope and executor constraints.
+These tests do not prove scheduler progress, runtime memory ordering,
+primitive implementations or compiler correspondence. Native builds
 remain `unchecked`.
 
 ## Bootstrap byte vector comparison (018)

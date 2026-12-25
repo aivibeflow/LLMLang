@@ -1120,6 +1120,15 @@ pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computa
 
     fn expression(value: &Value, poll: Option<super::unified_computation::Activation>) -> Result<TokenStream> {
         use super::unified_computation::Activation::*;
+        if let Some(Transfer(id)) = poll {
+            if *value != serde_json::json!(["var", format!("v{id}")]) {
+                return Err(validation("native move changed its binding"));
+            }
+            return operand(value);
+        }
+        if matches!(poll, Some(Branch(..))) {
+            return Err(validation("lost an activation branch"));
+        }
         if let Some(Resume(id)) = poll {
             if *value != serde_json::json!(["var",format!("v{id}")]) {
                 return Err(validation("native resume changed its binding"));
@@ -1246,8 +1255,16 @@ pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computa
                 }
                 Some([tag, condition, yes, no]) if tag == "if" => {
                     let condition = operand(condition)?;
-                    let yes = statements(yes, &mut BTreeMap::new())?;
-                    let no = statements(no, &mut BTreeMap::new())?;
+                    let (mut left, mut right) = match polls.remove(&index) {
+                        Some(super::unified_computation::Activation::Branch(left, right)) => (left, right),
+                        None => Default::default(),
+                        _ => return Err(validation("expected branch activation sites")),
+                    };
+                    let yes = statements(yes, &mut left)?;
+                    let no = statements(no, &mut right)?;
+                    if !left.is_empty() || !right.is_empty() {
+                        return Err(validation("lost a branch poll"));
+                    }
                     Ok(quote!(if #condition { #(#yes)* } else { #(#no)* }))
                 }
                 _ => Err(validation("invalid checked statement")),

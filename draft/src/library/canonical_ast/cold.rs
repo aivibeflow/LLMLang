@@ -1,20 +1,35 @@
-//! Straight-line ownership of locally stored futures. Nested control flow
-//! requires a join/loop ownership proof and is outside this projection.
+//! Ownership across moves and control-flow joins. Only continuing paths
+//! participate in a join. Every normal exit must consume its live futures.
 use super::*;
 
-pub(super) fn validate(body: &ScalarBody) -> Result<BTreeSet<u32>> {
-    let locals: BTreeSet<_> = body
-        .statements
-        .iter()
-        .filter_map(|s| match s {
+type Live = BTreeSet<u32>;
+
+fn collect(steps: &[Statement], locals: &mut Live) {
+    for step in steps {
+        match step {
             Statement::Let {
                 id,
                 ty: BodyType::Computation(_),
                 ..
-            } => Some(*id),
-            _ => None,
-        })
-        .collect();
+            } => {
+                locals.insert(*id);
+            }
+            Statement::If {
+                then_branch,
+                else_branch,
+                ..
+            } => {
+                collect(then_branch, locals);
+                collect(else_branch, locals);
+            }
+            _ => (),
+        }
+    }
+}
+
+pub(super) fn validate(body: &ScalarBody) -> Result<Live> {
+    let mut locals = Live::new();
+    collect(&body.statements, &mut locals);
     if locals.is_empty() {
         return Ok(locals);
     }
@@ -23,9 +38,38 @@ pub(super) fn validate(body: &ScalarBody) -> Result<BTreeSet<u32>> {
     {
         return Err(invalid("cold locals require an async body"));
     }
-    let mut live = BTreeSet::new();
-    for step in &body.statements {
+    if flow(&body.statements, Live::new())?.is_some_and(|live| !live.is_empty()) {
+        return Err(invalid("unconsumed cold computation"));
+    }
+    Ok(locals)
+}
+
+fn take(live: &mut Live, id: &u32) -> Result<()> {
+    if !live.remove(id) {
+        return Err(invalid("future is not live or was already consumed"));
+    }
+    Ok(())
+}
+
+fn flow(steps: &[Statement], mut live: Live) -> Result<Option<Live>> {
+    for step in steps {
         let value = match step {
+            Statement::If {
+                then_branch,
+                else_branch,
+                ..
+            } => {
+                let yes = flow(then_branch, live.clone())?;
+                let no = flow(else_branch, live)?;
+                live = match (yes, no) {
+                    (Some(a), Some(b)) if a != b => {
+                        return Err(invalid("inconsistent future ownership at branch join"))
+                    }
+                    (Some(a), _) | (_, Some(a)) => a,
+                    (None, None) => return Ok(None),
+                };
+                continue;
+            }
             Statement::Let { initializer, .. } => initializer,
             Statement::Return { value } => value,
             _ => return Err(invalid("unclassified control flow across a cold binding")),
@@ -39,31 +83,31 @@ pub(super) fn validate(body: &ScalarBody) -> Result<BTreeSet<u32>> {
         }
         if let Expression::Await { operand } = value {
             if let Expression::Binding { id } = operand.as_ref() {
-                if !live.remove(id) {
-                    return Err(invalid("future is not live or was already consumed"));
-                }
+                take(&mut live, id)?;
             }
         }
         if let Statement::Let {
             id,
             ty: BodyType::Computation(_),
-            initializer,
+            ..
         } = step
         {
-            if !matches!(
-                initializer,
+            match value {
                 Expression::DirectCall {
                     signature: DirectCallSignature::Scalar(_),
                     ..
-                }
-            ) {
-                return Err(invalid("expected a direct cold provider"));
+                } => (),
+                Expression::Binding { id: source } => take(&mut live, source)?,
+                _ => return Err(invalid("expected a direct cold provider or move")),
             }
             live.insert(*id);
         }
+        if matches!(step, Statement::Return { .. }) {
+            if !live.is_empty() {
+                return Err(invalid("unconsumed cold computation"));
+            }
+            return Ok(None);
+        }
     }
-    if !live.is_empty() {
-        return Err(invalid("unconsumed cold computation"));
-    }
-    Ok(locals)
+    Ok(Some(live))
 }
