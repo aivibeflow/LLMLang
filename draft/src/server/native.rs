@@ -3487,7 +3487,12 @@ fn lower_body_inner(
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     let mut projected;
-    let row = if let Some(source) = super::unified_float::source(row) {
+    let row = if let Some(source) = super::unified_simd::source(row) {
+        super::unified_simd::selected("", package, row, bindings)?;
+        projected = row.clone();
+        projected["canonical_body"] = json!(source);
+        &projected
+    } else if let Some(source) = super::unified_float::source(row) {
         super::unified_float::references(package, row)?;
         projected = row.clone();
         projected["canonical_body"] = json!(source);
@@ -5288,7 +5293,7 @@ pub(super) fn lower(
         // Named floating bodies reuse the native floating lowerer after
         // cross-checking the source against the stored AST and call pins.
         let source = if super::unified_source::is_unified_row(package, row) {
-            super::unified_float::source(row)
+            super::unified_float::source(row).or_else(|| super::unified_simd::source(row))
         } else {
             Some(row["canonical_body"].as_str().expect("native function source"))
         };
@@ -5370,7 +5375,7 @@ pub(super) fn lower(
         requirements.requires_std |= requirements.managed_regions;
         let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
-        let unified = !wrapper && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none();
+        let unified = !wrapper && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none() && super::unified_simd::source(row).is_none();
         #[cfg(test)]
         let transfer_comparison = bindings.byte_transfer_comparisons.contains_key(&implementation);
         #[cfg(not(test))]
@@ -5492,7 +5497,7 @@ pub(super) fn lower(
             || primitive == Some(builtin::SYSCALL)).then(|| quote!(unsafe));
         let unsafe_lint = unsafe_call.then(|| quote!(#[deny(unsafe_op_in_unsafe_fn)]));
         let symbol = source_symbol(&implementation);
-        let inline = (row["canonical_body"].as_str().is_some_and(|source| {
+        let inline = (row["canonical_body"].as_str().or_else(|| super::unified_simd::source(row)).is_some_and(|source| {
             uses_register_asm(source) || uses_vector_conversion(source)
         })
             || resolved.iter().any(|call| call.binding.as_ref().is_some_and(|binding| {

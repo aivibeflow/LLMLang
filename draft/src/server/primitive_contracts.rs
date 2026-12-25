@@ -198,7 +198,7 @@ pub(super) fn resolve<'a>(
             BTreeSet::from(["c_import".into()])
         } else if let Some(name) = wrapper {
             BTreeSet::from([name.to_owned()])
-        } else if let Some(source) = function["canonical_body"].as_str().or_else(|| super::unified_float::source(function)) {
+        } else if let Some(source) = function["canonical_body"].as_str().or_else(|| super::unified_float::source(function)).or_else(|| super::unified_simd::source(function)) {
             let mut names = builtin::primitive_references(source)?;
             if builtin::uses_register_asm(source) {
                 names.insert("register_asm".into());

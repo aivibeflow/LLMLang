@@ -332,6 +332,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         let (_, calls) = llmlang_spg::canonical_ast::file_buffer::decode(&row["canonical_body"]).map_err(validation)?;
         return Ok(json!(calls.iter().map(|call| json!({"package_call":call})).collect::<Vec<_>>()));
     }
+    if super::unified_simd::source(row).is_some() {
+        return super::unified_simd::references(package, row);
+    }
     if super::unified_float::source(row).is_some() {
         return super::unified_float::references(package, row);
     }

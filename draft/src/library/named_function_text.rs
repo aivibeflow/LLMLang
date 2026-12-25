@@ -23,6 +23,7 @@ mod ordinary_project_helper;
 mod ordinary_launcher;
 mod layout_size;
 mod unit_store;
+pub mod simd;
 pub use unit_store::parameters as unit_simd_store_parameters;
 mod dependent;
 pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
@@ -821,6 +822,26 @@ impl NamedFunctionText {
         };
         text.check_signature(signature)?;
         Ok(Some(text))
+    }
+
+    /// Store a closed SIMD operation with its exact typed signature.
+    pub fn from_simd(
+        signature: &FunctionSignature, source: &str,
+    ) -> Result<(Self, AstEnvelope)> {
+        let (text, body) = simd::project(signature, source)?;
+        let named = Self {
+            version: TEXT_VERSION,
+            text,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+            scalar_signature: Some(crate::function_signature_text(&signature.typed)?),
+            scalar_references: Vec::new(),
+            record_field_type: None,
+            record_constructor_type_hash: None,
+        };
+        Ok((named, AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body }))
     }
 
     /// Store the closed whole-block SIMD assignment with its exact typed signature.
@@ -2146,7 +2167,7 @@ impl NamedFunctionText {
         if let Some(body) = self.file_release_body()? {
             return Ok(body);
         }
-        if let Some(prototype) = self.scalar_signature.as_deref().filter(|text| unit_store::is_signature(text)) {
+        if let Some(prototype) = self.scalar_signature.as_deref().filter(|text| unit_store::is_signature(text) || simd::recognizes(text, &self.text)) {
             if self.version != TEXT_VERSION || self.primitive_reference.is_some()
                 || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()
                 || !self.scalar_references.is_empty() || !self.package_references.is_empty()
@@ -2156,7 +2177,7 @@ impl NamedFunctionText {
             }
             return Ok(serde_json::to_value(AstEnvelope {
                 encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-                body: unit_store::replay(prototype, &self.text)?,
+                body: if unit_store::is_signature(prototype) { unit_store::replay(prototype, &self.text)? } else { simd::replay(prototype, &self.text)? },
             })?);
         }
         if let Some(reference) = &self.primitive_reference {
@@ -2296,7 +2317,7 @@ impl NamedFunctionText {
         }
         if let Some(expected) = &self.scalar_signature {
             let actual = if self.is_byte_program() || ordinary_validator::recognizes(self)
-                || unit_store::is_signature(expected)
+                || unit_store::is_signature(expected) || simd::recognizes(expected, &self.text)
                 || !self.package_references.is_empty()
                 || self.owned_text_body()?.is_some()
                 || self.decimal_write()?.is_some()
