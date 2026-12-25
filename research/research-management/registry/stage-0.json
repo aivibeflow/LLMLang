@@ -243,7 +243,8 @@
         "r38": "research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md",
         "r39": "research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md",
         "r40": "research/research-management/RT-00/RT-00-RT30-TRANSLATION-CLAIM-AUDIT.md",
-        "r41": "research/research-management/RT-00/RT-00-RT13-FFI-CLAIM-FAMILY-AUDIT.md"
+        "r41": "research/research-management/RT-00/RT-00-RT13-FFI-CLAIM-FAMILY-AUDIT.md",
+        "r42": "research/research-management/RT-00/RT-00-CLAIM-INVENTORY.md"
       },
       "criteria": [
         {
@@ -298,7 +299,8 @@
             "r38",
             "r39",
             "r40",
-            "r41"
+            "r41",
+            "r42"
           ]
         },
         {
@@ -325,7 +327,8 @@
             "r38",
             "r39",
             "r40",
-            "r41"
+            "r41",
+            "r42"
           ]
         }
       ]
