@@ -15,7 +15,7 @@ DIRECT = re.compile(r'\bcall\s*\(\s*"([0-9a-f]{64})"\s*,\s*"([0-9a-f]{64})"')
 PACKAGE = re.compile(r"\b(stdlib\s*::\s*(?:io\s*::\s*)?[a-z_]+)\s*\(")
 
 
-def selected(tables, name, version):
+def selected(tables, name, version, *, historical=False):
     api, = (r for r in tables["interfaces"] if r["name"] == name)
     by_scope = {(r["arch"], r["os"]): r for r in tables["bindings"]
                 if r["versionHash"] == version and r["interfaceHash"] == api["interfaceHash"]}
@@ -23,6 +23,10 @@ def selected(tables, name, version):
                                 for r in tables["bindings"])
     binding = by_scope.get(("x86_64", "linux")) or by_scope[("", "")]
     function, = (r for r in tables["functions"] if r["implHash"] == binding["implHash"])
+    if historical:
+        assert "functionSignatureHash" not in api
+    else:
+        assert function["functionSignatureHash"] == api["functionSignatureHash"], name
     assert function["providedContractHash"] == api["publicContractHash"], name
     return {**binding, "name": name, "requiredContractHash": api["publicContractHash"],
             "providedContractHash": function["providedContractHash"],
@@ -37,7 +41,7 @@ def providers():
     names = {re.sub(r"\s*::\s*", ".", name) for row in rows(FRAMING, "functions")
              for name in PACKAGE.findall(row["canonicalBody"])}
     assert len(names) == 8
-    return {name: selected(tables, name, version) for name in sorted(names)}
+    return {name: selected(tables, name, version, historical=True) for name in sorted(names)}
 
 
 def validate(functions, imports, obligations):
@@ -59,7 +63,8 @@ def validate(functions, imports, obligations):
     stored = {(r["callerImplHash"], r["calleeImplHash"], r["callerRequiredContractHash"]): r
               for r in obligations if r["kind"] == "call_compatibility"}
     assert len(stored) == len(obligations) and edges.keys() == stored.keys(), edges.keys() ^ stored.keys()
-    order = list(TopologicalSorter(graph).static_order())
+    assert len(stored) == 233 and sum(edges.values()) == 856
+    order = list(TopologicalSorter({pin: sorted(graph[pin]) for pin in sorted(graph)}).static_order())
     closures = {}
     for pin in order:
         closures[pin] = graph[pin].union(*(closures[key] for key in graph[pin]))

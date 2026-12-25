@@ -42,20 +42,85 @@ def name(key):
     return "helper_" + key
 
 
+def vector_proofs(result, report):
+    # Generic instantiations have a separate proof per substitution site.
+    # They must not be confused with monomorphic call_compatibility rows.
+    checked = set()
+    sites = set()
+    for item in result["dependency_upgrade"]["checks"]:
+        if item["caller_impl_hash"] not in report["active_pins"].values():
+            continue
+        name = item["qualified_interface"]
+        provider = report["active_providers"][name]
+        assert item["status"] == "VERIFIED" and item["caller_package"] == FRAMING
+        assert item["package_slot"] == "stdlib" and item["candidate_version"] == provider["versionHash"]
+        assert item["candidate_function_signature_hash"] == provider["functionSignatureHash"]
+        assert item["target"] == {"arch": "x86_64", "os": "linux"}
+        assert item["impl_hash"] == provider["implHash"]
+        assert item["required_interface_hash"] == provider["interfaceHash"]
+        assert item["candidate_interface_hash"] == provider["interfaceHash"]
+        assert item["function_signature_hash"] == provider["functionSignatureHash"]
+        assert item["required_contract_hash"] == provider["requiredContractHash"]
+        assert item["candidate_contract_hash"] == provider["providedContractHash"]
+        site = (item["caller_impl_hash"], item["call_site"], item["impl_hash"])
+        assert site not in sites
+        sites.add(site)
+        if name.startswith("stdlib.io."):
+            continue
+        assert item["refinement_proof"] == "identical_sequence_contract"
+        proofs = item["implementation_proof"]["checks"]
+        assert len(proofs) == 2 and {proof["kind"] for proof in proofs} == {
+            "body_conformance", "public_refinement",
+        }
+        for proof in proofs:
+            assert proof["status"] == "VERIFIED" and proof["implementation_hash"] == item["impl_hash"]
+            assert proof["contract_hash"] == item["required_contract_hash"]
+        caller = item["caller_impl_hash"]
+        checked.add((caller, item["impl_hash"], item["required_contract_hash"]))
+    report["vector_proofs"] = sorted(checked)
+    report["package_sites"] = sorted(sites)
+
+
+def check_sites(node, path, providers):
+    if isinstance(node, list):
+        for index, child in enumerate(node):
+            yield from check_sites(child, path + "/" + str(index), providers)
+    elif isinstance(node, dict):
+        if node.get("kind") == "package_call":
+            ref = node["reference"]
+            provider = providers[ref["qualified_interface"]]
+            assert ref["package_slot"] == "stdlib"
+            assert ref["required_interface_hash"] == provider["interfaceHash"]
+            assert ref["function_signature_hash"] == provider["functionSignatureHash"]
+            assert ref["required_contract_hash"] == provider["requiredContractHash"]
+            if "implementation" in node:
+                assert node["implementation"] == provider["implHash"]
+            yield path, provider["implHash"]
+        for key, child in node.items():
+            yield from check_sites(child, path + "/" + key, providers)
+
+
 def check_edges(tables, report):
     providers = report["active_providers"]
     required = set()
+    vectors = set()
+    sites = set()
     for pin, row in tables["functions"].items():
+        sites.update((pin, path, impl) for path, impl in check_sites(row["semanticBody"], "/canonical_body", providers))
         text = row["canonicalBody"]
         required.update((pin, target, contract) for target, contract in DIRECT.findall(text))
         for path in PACKAGE.findall(text):
             provider = providers[re.sub(r"\s*::\s*", ".", path)]
-            required.add((pin, provider["implHash"], provider["requiredContractHash"]))
+            edges = required if provider["name"].startswith("stdlib.io.") else vectors
+            edges.add((pin, provider["implHash"], provider["requiredContractHash"]))
     resolved = {(r["callerImplHash"], r["calleeImplHash"], r["callerRequiredContractHash"])
                 for r in tables["verification_obligations"].values() if r["kind"] == "call_compatibility"}
     assert required == resolved, required ^ resolved
+    assert len(sites) == 101 and sorted(sites) == report["package_sites"]
+    assert sorted(vectors) == report["vector_proofs"]
+    assert (len(resolved), len(vectors)) == (111, 83)
     report["active_edges"] = sorted(resolved)
-    print("resolved", len(resolved), "active obligations", flush=True)
+    print("resolved", len(resolved), "call obligations and", len(vectors), "vector dependencies", flush=True)
 
 
 def root_controls(client, workspace, pins, options, report):
@@ -70,6 +135,9 @@ def root_controls(client, workspace, pins, options, report):
         error = apply(client, workspace, "root-" + key,
                       [PLAIN, *function("dispatch_" + key, sig, text)], succeeds=False)
         assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
+        expected = ("the unified profile does not admit the ByteSlice type" if key == "4ed2"
+                    else "expected ordered LaunchArgs count and byte dispatch")
+        assert expected in error["message"], error
         refusals[PINS[key]] = error
         print("unadmitted", key, error["message"][:180], flush=True)
     report["unadmitted"] = refusals
@@ -133,8 +201,17 @@ def author(client, catalog, report, expected):
     print("verifying", len(pins), flush=True)
     report["active_pins"] = pins
     result = verify(client, workspace)
-    assert result["report"]["report"]["file_buffer_native_source"] == "CHECKED_CONDITIONAL"
+    checks = result["report"]["report"]
+    assert not result["failures"] and checks["file_cleanup_native_source"] == "CHECKED"
+    assert checks["file_buffer_native_source"] == "CHECKED_CONDITIONAL"
+    assert set(checks["no_behavioral_obligations"]) == {
+        pin for key, pin in pins.items() if PINS[key] not in (READ, WRITE)
+    }
+    report["workspace_status"] = checks["status"]
+    report["no_behavioral_obligations"] = sorted(checks["no_behavioral_obligations"])
+    vector_proofs(result, report)
     framing = publish(client, workspace)
+    assert framing["version_hash"] == result["publication_projection"]["version_hash"]
     print("published", framing["version_hash"], flush=True)
     tables = package_tables(client, FRAMING)
     records = tables["functions"]
@@ -150,7 +227,10 @@ def author(client, catalog, report, expected):
         if key not in PORTABLE:
             spec.update(arch="x86_64", os="linux")
         assert pin == digest("llmlang-implementation/v2", spec)
-        _, text = inputs(key, pins, options)
+        signature, text = inputs(key, pins, options)
+        declaration = tables["function_signatures"][row["functionSignatureHash"]]
+        assert declaration["functionSignatureContent"] == signature, key
+        assert (row["arch"], row["os"]) == (("", "") if key in PORTABLE else ("x86_64", "linux"))
         assert set(DIRECT.findall(row["canonicalBody"])) == set(DIRECT.findall(text)), key
         if row["semanticBody"]["body"].get("program", {}).get("record"):
             pattern = r"\blet\s+(?:mut\s+)?(\w+)"
@@ -185,10 +265,13 @@ def exercise(server, catalog, stage0, work, output, expected=None):
             assert restored["version_hash"] == package["version_hash"]
         recovered = package_tables(client, FRAMING)
         assert recovered["functions"] == tables["functions"]
+        assert recovered["function_signatures"] == tables["function_signatures"]
+        assert recovered["verification_obligations"] == tables["verification_obligations"]
         check_edges(recovered, report)
         built = client.call("build_package", {**BUILD, "package_name": FRAMING, "optimize": False,
                                              "expected_build_inputs": receipt})
         assert built["build_inputs"] == receipt
+        report["cold_build_status"] = built["verification_status"]
         witness(work, built, historical)
         print("recovered and executed", report["version"], flush=True)
     if output:

@@ -417,6 +417,24 @@ its prior pin. The [native witness](draft/build/server/tests/framing_dispatch_wi
 compares nested renderers, field spans, packed indexes, label writes
 and overlapping decompression against independently emitted stage0 code.
 
+Two File authoring runs produced the 53-helper version
+`75a3dbfe4c9a3d5d88e952d98cb4321da17429308242f683ed218c2d5dce1392`.
+The cold SQLite O0 build retained the same inputs and generated-source SHA-256
+`f4c9f5095635a3d7927a83a5cffa165a32c833c7a5615992b0edc2cb98fd5c04`.
+The active graph has 111 stored compatibility obligations and 83 distinct
+generic vector dependencies. Each of the 97 vector sites has a matching
+body and public sequence proof. Four other package sites are the File
+acquisitions and transfers. All 53 BodyHashes and implementation pins
+are recomputed from stored records. Five functions are portable and 48
+use Linux x86-64. Five signatures use active USize spelling in place of
+historical Usize.
+
+Workspace verification returned `PARTIALLY_VERIFIED` with no failures.
+The File buffer checks are conditional. The other 51 helpers have no
+behavioral obligations. The cold build reports `unchecked`. Running the
+witness checks concrete behavior and does not establish a proof for every
+input.
+
 The [exclusive transfer probe](draft/build/server/tests/unified_framing_transfer_e2e.py)
 calls the reader and decompressor from a single checked function.
 An exclusive argument can be reborrowed for one initializer. It cannot
@@ -428,7 +446,14 @@ files, output sentinels and descriptor counts.
 Neither helper stages with the vector requirements alone. The command
 body also calls open, read, stdin, stdout and write_all directly. Both
 dispatchers still require active control flow and checked direct calls
-across their full helper closures. The scoped helper publications do
+across their full helper closures. The eight-argument signed command
+has no admitted byte program prototype. It opens an index and then
+streams from a second File or stdin, retries interrupted reads and
+maps errors differently during export. Its 1,052,704-byte compressed
+and 1,048,576-byte raw buffers exceed the checked local-array budget.
+The launch source uses multiple guarded argument slices, a four-member
+bundle loop and status forwarding outside the ordered LaunchArgs grammar.
+Its command pin stays unresolved. The scoped helper publications do
 not close either dispatcher or change the historical comparison count.
 The unified scalar entry also rejects all five libm prototypes before
 body checks, including the controls with uppercase signed casts.
