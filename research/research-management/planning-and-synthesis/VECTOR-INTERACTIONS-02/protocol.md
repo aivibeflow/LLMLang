@@ -45,3 +45,12 @@ per native invocation. Record failed attempts and corrections separately.
 This is deterministic coverage, no sampling or human trials. The roster
 does not close c2. Publish the protocol on the isolated branch before
 observation. Shared integration and independent review remain with owner.
+
+## Pre-execution correction
+
+The first setup attempt under 7274333d8 refused the export during apply
+before verification or native execution. ValidationFailed required
+the hosted C symbol prefix llmlang_c_. Use llmlang_c_presence_route on
+both sides and repeat from empty state. No change to the two complete
+runs, layouts, source domain, provider logic, controls or predictions.
+The aborted setup used 0.764 seconds.
