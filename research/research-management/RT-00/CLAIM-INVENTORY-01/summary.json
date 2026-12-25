@@ -1,0 +1,392 @@
+{
+  "added_md": 93,
+  "groups": {
+    "(root)": {
+      "pending": 3
+    },
+    "PROTOTYPES": {
+      "pending": 1
+    },
+    "PROTOTYPES/DEPENDENCY-GRAPH-01": {
+      "artifact-pending": 153,
+      "pending": 16
+    },
+    "PROTOTYPES/RT-04-01": {
+      "artifact-pending": 105,
+      "pending": 1
+    },
+    "compiler-and-translation": {
+      "pending": 1
+    },
+    "compiler-and-translation/PROTOTYPES": {
+      "artifact-pending": 14
+    },
+    "compiler-and-translation/RT-09": {
+      "artifact-pending": 28,
+      "pending": 11
+    },
+    "compiler-and-translation/RT-13": {
+      "artifact-pending": 692,
+      "partial": 5,
+      "pending": 111,
+      "prior": 24
+    },
+    "compiler-and-translation/RT-28": {
+      "artifact-pending": 14,
+      "partial": 6
+    },
+    "compiler-and-translation/RT-29": {
+      "pending": 1
+    },
+    "compiler-and-translation/RT-30": {
+      "artifact-pending": 59,
+      "prior": 11
+    },
+    "compiler-and-translation/backends-and-implementation": {
+      "pending": 1
+    },
+    "compiler-and-translation/compiler-and-ir": {
+      "pending": 1
+    },
+    "compiler-and-translation/translation-and-migration": {
+      "pending": 1
+    },
+    "formal-verification": {
+      "pending": 7
+    },
+    "formal-verification/CONTRACT-CNL-01": {
+      "artifact-pending": 6
+    },
+    "formal-verification/CONTRACT-CNL-FULL-FORM-MUTATIONS-01": {
+      "artifact-pending": 2
+    },
+    "formal-verification/CONTRACT-CNL-MUTATION-MATRIX-01": {
+      "artifact-pending": 5
+    },
+    "formal-verification/CONTRACT-FORMALIZATION-CORPUS": {
+      "artifact-pending": 21,
+      "pending": 13
+    },
+    "formal-verification/PROOF-OBLIGATION-BENCHMARK": {
+      "artifact-pending": 835,
+      "pending": 79
+    },
+    "formal-verification/RT-07": {
+      "artifact-pending": 305,
+      "partial": 21,
+      "pending": 74
+    },
+    "formal-verification/RT-08": {
+      "pending": 2
+    },
+    "formal-verification/RT-32": {
+      "artifact-pending": 151,
+      "partial": 12,
+      "pending": 28
+    },
+    "formal-verification/RT-33": {
+      "artifact-pending": 863,
+      "pending": 173
+    },
+    "formal-verification/RT-34": {
+      "artifact-pending": 39,
+      "pending": 13
+    },
+    "formal-verification/RT-36": {
+      "artifact-pending": 10,
+      "pending": 4
+    },
+    "formal-verification/SCHEDULE-INVARIANCE-01": {
+      "artifact-pending": 3
+    },
+    "formal-verification/complexity-and-resource-guarantees": {
+      "pending": 1
+    },
+    "formal-verification/program-semantics-and-verification": {
+      "pending": 1
+    },
+    "formal-verification/proof-methods-and-trust": {
+      "pending": 1
+    },
+    "language-design": {
+      "pending": 1
+    },
+    "language-design/PROTOTYPES": {
+      "artifact-pending": 4
+    },
+    "language-design/RT-01": {
+      "artifact-pending": 1137,
+      "metadata": 83,
+      "pending": 166
+    },
+    "language-design/RT-02": {
+      "artifact-pending": 86,
+      "pending": 27
+    },
+    "language-design/RT-03": {
+      "artifact-pending": 106,
+      "partial": 7,
+      "pending": 36
+    },
+    "language-design/RT-04": {
+      "artifact-pending": 241,
+      "partial": 9,
+      "pending": 90
+    },
+    "language-design/RT-31": {
+      "artifact-pending": 103,
+      "metadata": 4,
+      "pending": 31
+    },
+    "language-design/goals-and-requirements": {
+      "pending": 1
+    },
+    "language-design/semantics-types-and-contracts": {
+      "pending": 1
+    },
+    "language-design/syntax-for-humans-and-agents": {
+      "pending": 1
+    },
+    "packages-and-ecosystem": {
+      "pending": 1
+    },
+    "packages-and-ecosystem/PROTOTYPES": {
+      "artifact-pending": 22,
+      "pending": 2
+    },
+    "packages-and-ecosystem/RT-12": {
+      "artifact-pending": 110,
+      "pending": 49
+    },
+    "packages-and-ecosystem/RT-18": {
+      "pending": 7
+    },
+    "packages-and-ecosystem/compatibility-and-evolution": {
+      "pending": 1
+    },
+    "packages-and-ecosystem/examples": {
+      "artifact-pending": 1
+    },
+    "packages-and-ecosystem/packages-and-distribution": {
+      "pending": 1
+    },
+    "preparation": {
+      "pending": 9
+    },
+    "quality-audit": {
+      "artifact-pending": 9,
+      "pending": 1
+    },
+    "references": {
+      "artifact-pending": 1,
+      "pending": 1
+    },
+    "references/snapshots": {
+      "artifact-pending": 8,
+      "pending": 5
+    },
+    "research-management": {
+      "artifact-pending": 1,
+      "pending": 20
+    },
+    "research-management/OPTION-EVIDENCE-01": {
+      "artifact-pending": 2
+    },
+    "research-management/RT-00": {
+      "artifact-pending": 511,
+      "pending": 251
+    },
+    "research-management/SCALABILITY-METRICS-01": {
+      "artifact-pending": 2
+    },
+    "research-management/inventory-quality-and-reproduction": {
+      "pending": 1
+    },
+    "research-management/planning-and-synthesis": {
+      "artifact-pending": 140,
+      "pending": 31
+    },
+    "research-management/registry": {
+      "artifact-pending": 11,
+      "pending": 1
+    },
+    "runtime-and-systems": {
+      "pending": 1
+    },
+    "runtime-and-systems/PROTOTYPES": {
+      "artifact-pending": 9
+    },
+    "runtime-and-systems/RT-10": {
+      "artifact-pending": 101,
+      "pending": 46
+    },
+    "runtime-and-systems/RT-25": {
+      "artifact-pending": 57,
+      "partial": 15
+    },
+    "runtime-and-systems/RT-26": {
+      "artifact-pending": 195,
+      "partial": 10,
+      "pending": 28
+    },
+    "runtime-and-systems/RT-37": {
+      "artifact-pending": 130,
+      "pending": 23
+    },
+    "runtime-and-systems/RT-38": {
+      "artifact-pending": 659,
+      "pending": 104
+    },
+    "runtime-and-systems/embedded-and-kernels": {
+      "pending": 1
+    },
+    "runtime-and-systems/execution-and-posix": {
+      "pending": 1
+    },
+    "runtime-and-systems/memory-and-resource-accounting": {
+      "pending": 1
+    },
+    "runtime-and-systems/pthread-publication": {
+      "artifact-pending": 3,
+      "pending": 1
+    },
+    "security": {
+      "pending": 1
+    },
+    "security/PROTOTYPES": {
+      "artifact-pending": 2
+    },
+    "security/RT-16": {
+      "artifact-pending": 21,
+      "pending": 11
+    },
+    "security/isolation-authorization-and-trust": {
+      "pending": 1
+    },
+    "semantic-representation": {
+      "pending": 1
+    },
+    "semantic-representation/PROTOTYPES": {
+      "artifact-pending": 2
+    },
+    "semantic-representation/RT-05": {
+      "artifact-pending": 248,
+      "pending": 93
+    },
+    "semantic-representation/RT-06": {
+      "artifact-pending": 42,
+      "pending": 34
+    },
+    "semantic-representation/RT-35": {
+      "artifact-pending": 69,
+      "partial": 17,
+      "pending": 4
+    },
+    "semantic-representation/dependencies-and-impact": {
+      "pending": 1
+    },
+    "semantic-representation/function-discovery": {
+      "pending": 1
+    },
+    "semantic-representation/spg-and-identity": {
+      "pending": 1
+    },
+    "templates": {
+      "template": 2
+    },
+    "toolchain-and-collaboration": {
+      "pending": 1
+    },
+    "toolchain-and-collaboration/PROTOTYPES": {
+      "artifact-pending": 4,
+      "pending": 1
+    },
+    "toolchain-and-collaboration/RT-11": {
+      "artifact-pending": 297,
+      "pending": 81
+    },
+    "toolchain-and-collaboration/RT-14": {
+      "artifact-pending": 91,
+      "pending": 29
+    },
+    "toolchain-and-collaboration/RT-15": {
+      "artifact-pending": 5,
+      "pending": 7
+    },
+    "toolchain-and-collaboration/RT-17": {
+      "artifact-pending": 18,
+      "pending": 9
+    },
+    "toolchain-and-collaboration/RT-19": {
+      "artifact-pending": 103,
+      "partial": 9,
+      "pending": 35
+    },
+    "toolchain-and-collaboration/RT-20": {
+      "artifact-pending": 69,
+      "partial": 11,
+      "pending": 16
+    },
+    "toolchain-and-collaboration/RT-21": {
+      "artifact-pending": 4,
+      "pending": 2
+    },
+    "toolchain-and-collaboration/RT-22": {
+      "pending": 1
+    },
+    "toolchain-and-collaboration/RT-23": {
+      "artifact-pending": 27,
+      "pending": 14
+    },
+    "toolchain-and-collaboration/RT-24": {
+      "artifact-pending": 238,
+      "partial": 9,
+      "pending": 91
+    },
+    "toolchain-and-collaboration/RT-27": {
+      "artifact-pending": 68,
+      "partial": 21
+    },
+    "toolchain-and-collaboration/api-and-workflows": {
+      "pending": 1
+    },
+    "toolchain-and-collaboration/benchmarks": {
+      "artifact-pending": 4,
+      "pending": 1
+    },
+    "toolchain-and-collaboration/build-and-bootstrap": {
+      "pending": 1
+    },
+    "toolchain-and-collaboration/git-and-storage": {
+      "pending": 1
+    }
+  },
+  "previous_paths": 187,
+  "previous_spans": 549,
+  "stale": [
+    [
+      "research/README.md",
+      "0ba3d18f2149cda933836760933159366fab54e8",
+      []
+    ],
+    [
+      "research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md",
+      "de789469a52625a41dd1a4b183acc64210b6a6e0",
+      []
+    ],
+    [
+      "research/language-design/README.md",
+      "0f486270725353cd4d4b7053b248d204464c63fb",
+      []
+    ]
+  ],
+  "total": 10466,
+  "totals": {
+    "artifact-pending": 8266,
+    "metadata": 87,
+    "partial": 152,
+    "pending": 1924,
+    "prior": 35,
+    "template": 2
+  }
+}
