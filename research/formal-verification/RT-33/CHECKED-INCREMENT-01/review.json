@@ -1,0 +1,114 @@
+{
+  "manifest": {
+    "language_version": "2.5.8.1.1",
+    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+    "dependencies": {}
+  },
+  "selection": {
+    "version": "1",
+    "entry_point": null
+  },
+  "fixed": {
+    "contract_rules": {
+      "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838:6405d8111ad19b87523b7daea80c8fcc81a0a7688e356862962e6f63bca762d7": {
+        "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+        "error_label": "ArithmeticOverflow",
+        "kind": "error_guard",
+        "predicate": "n == 9223372036854775807",
+        "rule_hash": "6405d8111ad19b87523b7daea80c8fcc81a0a7688e356862962e6f63bca762d7"
+      },
+      "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838:a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e": {
+        "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+        "kind": "ensures",
+        "predicate": "result == n + 1",
+        "rule_hash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+      },
+      "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838:f9df16f2f3219c7e85ebe879ce6d06a4591384fc408ac770476d0a678df851b3": {
+        "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+        "error_label": "ArithmeticOverflow",
+        "kind": "error_declaration",
+        "rule_hash": "f9df16f2f3219c7e85ebe879ce6d06a4591384fc408ac770476d0a678df851b3"
+      }
+    },
+    "contracts": {
+      "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838": {
+        "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+        "contract_kind": "function",
+        "review_records": [],
+        "user_request_texts": []
+      }
+    },
+    "function_signatures": {
+      "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069": {
+        "function_signature_content": "(n: I64) -> I64",
+        "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069"
+      }
+    },
+    "structure_bindings": {},
+    "structure_layouts": {},
+    "structure_types": {},
+    "structures": {}
+  },
+  "ir": {
+    "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838": {
+      "ensures": [
+        {
+          "args": [
+            {
+              "name": "result",
+              "op": "variable",
+              "type": "Int"
+            },
+            {
+              "args": [
+                {
+                  "name": "n",
+                  "op": "variable",
+                  "type": "Int"
+                },
+                {
+                  "op": "literal",
+                  "type": "Int",
+                  "value": "1"
+                }
+              ],
+              "op": "+",
+              "type": "Int"
+            }
+          ],
+          "op": "==",
+          "type": "Bool"
+        }
+      ],
+      "errors": {
+        "ArithmeticOverflow": [
+          {
+            "args": [
+              {
+                "name": "n",
+                "op": "variable",
+                "type": "Int"
+              },
+              {
+                "op": "literal",
+                "type": "Int",
+                "value": "9223372036854775807"
+              }
+            ],
+            "op": "==",
+            "type": "Bool"
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "n",
+          "type": "I64"
+        }
+      ],
+      "requires": [],
+      "returns": "I64",
+      "schema": "llmlang-contract-ir/scalar-v1"
+    }
+  }
+}

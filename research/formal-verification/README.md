@@ -48,6 +48,8 @@
 
 - [Ordinary certificate profile inventory and first-event replay](RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md) distinguishes two admitted certificate formats and checks cold replay of the same proof against separate exact first-event obligations.
 
+- [Checked I64 increment](RT-33/CHECKED-INCREMENT-01/REPORT.md) proves the reference successor and overflow cases and compares 41 verification and publication calls. Only the disposable overlay required complete Lean evidence. Production correspondence, persistent checked receipts and V7 remain open.
+
 - [Incremental SAT cancellation](RT-33/SAT-INCREMENTAL-01/REPORT.md) checks fresh and retained evidence across analysis, discharge and pop in a compiled research worker.
 
 - [Ordinary boolean boundary replay](RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md) checks 776 finite queries and independent witnesses, existing external solver scopes and ordinary timeout recovery while native conflict-driven search remains open.

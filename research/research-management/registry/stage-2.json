@@ -636,7 +636,8 @@
         "r11": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md",
         "r12": "research/formal-verification/RT-33/VCG-ORDINARY-CONSTRUCTION-RECEIPT-PHASE-01/REPORT.md",
         "r13": "research/formal-verification/RT-33/RT-33-VCG-RECORD-CHECKER-PHASE.md",
-        "r14": "research/formal-verification/RT-33/VCG-FAMILY-MATRIX-01/REPORT.md"
+        "r14": "research/formal-verification/RT-33/VCG-FAMILY-MATRIX-01/REPORT.md",
+        "r15": "research/formal-verification/RT-33/CHECKED-INCREMENT-01/REPORT.md"
       },
       "criteria": [
         {
@@ -671,7 +672,8 @@
             "r8",
             "r10",
             "r11",
-            "r14"
+            "r14",
+            "r15"
           ]
         },
         {
