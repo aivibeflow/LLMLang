@@ -217,6 +217,7 @@ mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
 mod unified_source;
+mod word_verification;
 mod dependent_buffer_source;
 mod dependent_syscall;
 mod unit_simd_store;
@@ -3449,7 +3450,7 @@ impl Server {
         if !package_declarations.is_empty() {
             tables.insert("package_declarations".into(), package_declarations);
         }
-        let request = json!({
+        let mut request = json!({
             "action": action,
             "package": {"manifest": package.manifest, "tables": tables},
             "entry_impl_hash": entry,
@@ -3463,6 +3464,10 @@ impl Server {
             "managed_region_jobs": managed_region_jobs,
             "concurrency_jobs": concurrency_jobs,
         });
+        if program.unified {
+            let inputs = word_verification::inputs(package, &request)?;
+            if !inputs.is_empty() { request["word_inputs"] = json!(inputs); }
+        }
         Ok(VerificationPlan {
             request, generic_projection,
             no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
@@ -3600,7 +3605,12 @@ impl Server {
                 self.with_z3_solver(|solver| floating_native::run(&floating_request, Some(solver), &self.public_float_queries))
             }
         };
-        let mut reply = match scalar_backend::handle(&request, &self.scalar_projections, &self.boogie_queries, solve, || self.check_state(&request, history.as_ref())) {
+        let run = |input: &Value| scalar_backend::handle(input, &self.scalar_projections,
+            &self.boogie_queries, solve, || self.check_state(input, history.as_ref()));
+        let result = if request.get("word_inputs").is_some() {
+            word_verification::check(package, &request, run)
+        } else { run(&request) };
+        let mut reply = match result {
             Err(error) if error.code == "ValidationFailed" => json!({
                 "ok": false, "code": error.code, "message": error.message,
             }),
@@ -4533,11 +4543,12 @@ impl Server {
         }
         let target = match args.target.as_str() {
             "linux-x86_64" => native::LINUX_X86_64,
+            "linux-i686" if program.unified && args.artifact_kind != ArtifactKind::CShared => native::LINUX_I686,
             "macos-aarch64" => native::MACOS_AARCH64,
             _ => {
                 return Err(ServerError::new(
                     "UnsupportedProfile",
-                    "expected linux-x86_64 or macos-aarch64",
+                    "expected linux-x86_64, unified linux-i686 or macos-aarch64",
                 ))
             }
         };
@@ -4595,8 +4606,15 @@ impl Server {
         let package_entry = bootstrap_package_entry::attach(self, program, &mut output)?;
         let native_receipt = unified_native::receipt(&output)?;
         let build_inputs = if program.unified {
-            let inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
+            if target == native::LINUX_I686 && (output.words.is_empty() || !output.imports.is_empty()
+                || output.calls.keys().any(|id| !output.words.contains_key(id))) {
+                return Err(validation("linux-i686 requires a closed scalar word package"));
+            }
+            let mut inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
                 &output.source, pinned_heavy_loop)?;
+            if !output.words.is_empty() {
+                inputs["word_receipts"] = json!(output.words);
+            }
             if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
                 return Err(ServerError::new("MissingDependency",
                     "recorded build inputs differ from the resolved build"));
@@ -4637,6 +4655,8 @@ impl Server {
             format!("libllmlang_{}{optimization}.so", artifact_base)
         } else if executable {
             format!("{}-{}{optimization}{heavy_variant}", artifact_base, args.target)
+        } else if target == native::LINUX_I686 {
+            format!("libllmlang_{}-linux-i686{optimization}.rlib", artifact_base)
         } else if target == native::MACOS_AARCH64 {
             format!("libllmlang_{}-macos-aarch64{optimization}.rlib", artifact_base)
         } else {

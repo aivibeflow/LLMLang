@@ -6,14 +6,14 @@ use syn::{BinOp, Block, Expr, Lit, Pat, Stmt, UnOp};
 
 /// Normalize the structured Change Set shorthand to the source stored in SPG.
 pub fn render(value: &Value) -> Result<String> {
-    render_body(value, false)
+    render_body(value, false, false)
 }
 
-pub(super) fn render_named(value: &Value) -> Result<String> {
-    render_body(value, true)
+pub(super) fn render_named(value: &Value, ast: &Value) -> Result<String> {
+    render_body(value, true, crate::target_word::uses_words(ast))
 }
 
-fn render_body(value: &Value, packages: bool) -> Result<String> {
+fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
     fn expr(value: &Value, packages: bool) -> Result<String> {
         match value.as_array().map(Vec::as_slice) {
             Some([tag, literal])
@@ -49,9 +49,10 @@ fn render_body(value: &Value, packages: bool) -> Result<String> {
                 ))
             }
             Some([tag, target, mode, _, _, operand])
-                if packages && tag == "integer_conversion" && target == "usize" && mode == "proof" =>
+                if packages && tag == "integer_conversion" && mode == "proof" =>
             {
-                Ok(format!("({} as USize)", expr(operand, packages)?))
+                let name = integer_type_name(target.as_str().ok_or_else(|| invalid("missing conversion type"))?)?;
+                Ok(format!("({} as {name})", expr(operand, packages)?))
             }
             _ if value.is_object() => {
                 let (callee, mut arguments) = if packages && value.get("package_call").is_some() {
@@ -73,7 +74,7 @@ fn render_body(value: &Value, packages: bool) -> Result<String> {
             _ => Err(invalid("invalid scalar expression")),
         }
     }
-    fn block(value: &Value, allow_empty: bool, packages: bool) -> Result<String> {
+    fn block(value: &Value, allow_empty: bool, packages: bool, words: bool) -> Result<String> {
         let items = value
             .as_array()
             .filter(|items| allow_empty || !items.is_empty())
@@ -86,10 +87,13 @@ fn render_body(value: &Value, packages: bool) -> Result<String> {
                     if let Some([tag, target, mode, _, _, operand]) =
                         value.as_array().map(Vec::as_slice).filter(|_| packages)
                     {
-                        if tag == "integer_conversion" {
+                        if words && tag == "integer_conversion" && mode == "proof" && target != "iword" && target != "uword" {
+                            format!("let {name} = {};", expr(value, packages)?)
+                        } else if tag == "integer_conversion" {
                             let spelling = integer_type_name(target.as_str().ok_or_else(|| invalid("missing conversion type"))?)?;
                             let operand = expr(operand, packages)?;
                             let initializer = match mode.as_str() {
+                                Some("proof") if target == "iword" || target == "uword" => format!("{operand} as {spelling}"),
                                 Some("proof") => operand,
                                 Some(mode @ ("runtime" | "disable")) if target != "usize" => {
                                     format!("narrow_{}({operand}, {mode})", target.as_str().unwrap())
@@ -115,9 +119,9 @@ fn render_body(value: &Value, packages: bool) -> Result<String> {
                     let tail = if no.as_array().is_some_and(Vec::is_empty) {
                         String::new()
                     } else {
-                        format!(" else {}", block(no, false, packages)?)
+                        format!(" else {}", block(no, false, packages, words)?)
                     };
-                    format!("if {} {}{tail}", expr(condition, packages)?, block(yes, false, packages)?)
+                    format!("if {} {}{tail}", expr(condition, packages)?, block(yes, false, packages, words)?)
                 }
                 _ => return Err(invalid("invalid scalar statement")),
             };
@@ -125,7 +129,7 @@ fn render_body(value: &Value, packages: bool) -> Result<String> {
         }
         Ok(format!("{{ {} }}", statements.join(" ")))
     }
-    block(value, false, packages)
+    block(value, false, packages, words)
 }
 
 fn body_signature(mut signature: FunctionSignature) -> Result<FunctionSignature> {
@@ -233,13 +237,13 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
         }
     }
     let ir = json!(statements(&block, &paths)?);
-    if render_named(&ir)? != text {
-        return Err(invalid("noncanonical ordinary scalar body text"));
-    }
     let body = crate::canonical_ast::project_scalar_ir_with_references(
         &parameters, result, &ir, &direct, &packages, &BTreeMap::new(),
     )?;
     let ast = serde_json::to_value(AstEnvelope { encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body })?;
+    if render_named(&ir, &ast)? != text {
+        return Err(invalid("noncanonical ordinary scalar body text"));
+    }
     if references(&ast)? != retained {
         return Err(invalid("noncanonical or unused named scalar reference"));
     }
@@ -260,7 +264,7 @@ fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<Value>> {
                         let name = ty.path.get_ident().filter(|_| ty.qself.is_none())
                             .ok_or_else(|| invalid("expected a named scalar conversion type"))?;
                         let name = name.to_string();
-                        let target = if name == "USize" { Some("usize") } else { crate::scalar_integer_kind(&name) }
+                        let target = crate::target_word::conversion_tag(&name)
                             .ok_or_else(|| invalid("unsupported named scalar conversion type"))?;
                         (pat.pat.as_ref(), Some(target))
                     }
@@ -309,12 +313,19 @@ fn integer_type_name(tag: &str) -> Result<&'static str> {
     Ok(match tag {
         "i8" => "I8", "i16" => "I16", "i32" => "I32", "i64" => "I64",
         "u8" => "U8", "u16" => "U16", "u32" => "U32", "u64" => "U64",
-        "usize" => "USize",
+        "usize" => "USize", "iword" => "IWord", "uword" => "UWord",
         _ => return Err(invalid("unsupported named scalar integer tag")),
     })
 }
 
 fn initializer(expr: &Expr, target: &str, paths: &PackagePaths<'_>) -> Result<Value> {
+    if matches!(target, "iword" | "uword") && !matches!(expr, Expr::Call(_)) {
+        let cast = expression(expr, paths)?;
+        if cast[0] != "integer_conversion" || cast[1] != target {
+            return Err(invalid("word initializer requires an explicit matching cast"));
+        }
+        return Ok(cast);
+    }
     if let Expr::Call(call) = expr {
         if matches!(call.func.as_ref(), Expr::Path(path)
             if path.path.is_ident(&format!("narrow_{target}")))
@@ -343,9 +354,15 @@ fn conversion(target: &str, mode: &str, operand: Value) -> Value {
 fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
     match value {
         Expr::Paren(value) => expression(&value.expr, paths),
-        Expr::Cast(value) if matches!(value.ty.as_ref(), syn::Type::Path(path)
-            if path.qself.is_none() && path.path.is_ident("USize")) =>
-            Ok(conversion("usize", "proof", expression(&value.expr, paths)?)),
+        Expr::Cast(value) if value.attrs.is_empty() => {
+            let name = match value.ty.as_ref() {
+                syn::Type::Path(path) if path.qself.is_none() => path.path.get_ident(),
+                _ => None,
+            };
+            let target = name.and_then(|name| crate::target_word::conversion_tag(&name.to_string()))
+                .ok_or_else(|| invalid("unsupported integer cast"))?;
+            Ok(conversion(target, "proof", expression(&value.expr, paths)?))
+        }
         Expr::Path(value) if value.qself.is_none() => value.path.get_ident()
             .map(|name| json!(["var", name.to_string()]))
             .ok_or_else(|| invalid("expected a scalar binding name")),

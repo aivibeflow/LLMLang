@@ -699,7 +699,7 @@ impl NamedFunctionText {
         ir: &Value, signature: &FunctionSignature, expected: &Value,
     ) -> Result<Option<Self>> {
         let Ok(signature) = ordinary_scalar::signature_text(signature) else { return Ok(None); };
-        let Ok(text) = ordinary_scalar::render_named(ir) else { return Ok(None); };
+        let Ok(text) = ordinary_scalar::render_named(ir, expected) else { return Ok(None); };
         let references = ordinary_scalar::references(expected)?;
         let Ok(body) = ordinary_scalar::replay(&signature, &text, &references) else { return Ok(None); };
         if body != *expected {

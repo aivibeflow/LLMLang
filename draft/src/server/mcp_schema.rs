@@ -442,8 +442,9 @@ pub(super) fn build_inputs() -> Value {
             ("pinned_heavy_loop", nullable(string())),
             ("pinned_heavy_quantum_ns", nullable(json!({"type": "integer"}))),
             ("pinned_heavy_policy", nullable(string())),
+            ("word_receipts", dictionary(json!({"type":"object"}))),
         ],
-        &[],
+        &["word_receipts"],
         false,
     );
     inputs["description"] = json!("Repeat the same build request with the complete build_inputs object as expected_build_inputs to check all inputs for equality.");

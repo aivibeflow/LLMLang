@@ -2133,6 +2133,10 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     let scalar_type = |spelling: &str| {
+        if matches!(spelling.to_ascii_lowercase().as_str(), "iword" | "uword")
+            && !matches!(spelling, "IWord" | "UWord") {
+            return Err(invalid("word names require IWord or UWord"));
+        }
         serde_json::from_value::<llmlang_spg::canonical_ast::ScalarType>(
             json!(spelling.to_lowercase()),
         )
@@ -2239,6 +2243,12 @@ pub(super) fn put_unified_function(
     } else {
         named_text
     };
+    if llmlang_spg::target_word::uses_words(&ast) {
+        if named_text.is_none() {
+            return Err(invalid("word scalars require canonical named text"));
+        }
+        super::scalar_source::check_word_initializers(source, &ast)?;
+    }
     stage_unified_function(package, parsed, ast, provided, (arch, os), named_text)
 }
 

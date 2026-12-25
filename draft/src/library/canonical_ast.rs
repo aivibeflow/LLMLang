@@ -316,12 +316,16 @@ pub fn decode_body(bytes: &[u8]) -> Result<Value> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum ScalarType { Bool, I8, I16, I32, I64, U8, U16, U32, U64, Usize }
+pub enum ScalarType {
+    Bool, I8, I16, I32, I64, U8, U16, U32, U64, Usize,
+    #[serde(rename = "iword")] IWord,
+    #[serde(rename = "uword")] UWord,
+}
 
 impl ScalarType {
     pub(crate) fn integer_bounds(self) -> Option<(i128, i128)> {
         let (signed, width) = match self {
-            Self::Bool => return None,
+            Self::Bool | Self::IWord | Self::UWord => return None,
             Self::I8 => (true, 8), Self::I16 => (true, 16),
             Self::I32 => (true, 32), Self::I64 => (true, 64),
             Self::U8 => (false, 8), Self::U16 => (false, 16),
@@ -342,6 +346,7 @@ impl ScalarType {
             "u8" => Some(Self::U8), "u16" => Some(Self::U16),
             "u32" => Some(Self::U32), "u64" => Some(Self::U64),
             "usize" => Some(Self::Usize),
+            "iword" => Some(Self::IWord), "uword" => Some(Self::UWord),
             _ => None,
         }
     }
@@ -704,6 +709,7 @@ impl BodyType {
             "u32" => ScalarType::U32,
             "u64" => ScalarType::U64,
             "usize" => ScalarType::Usize,
+            "iword" => ScalarType::IWord, "uword" => ScalarType::UWord,
             "u128" => return Ok(Self::U128),
             // The no-value surface rides the wire as the push result's ok
             // payload and the trap primitive's result; binding, parameter
@@ -787,6 +793,7 @@ impl BodyType {
             "U32" => ScalarType::U32,
             "U64" => ScalarType::U64,
             "Usize" => ScalarType::Usize,
+            "IWord" => ScalarType::IWord, "UWord" => ScalarType::UWord,
             "U128" => return Ok(Self::U128),
             "AbiResult" => return Ok(Self::AbiResult),
             "Never" => return Ok(Self::Never),
@@ -1149,6 +1156,7 @@ fn scalar_annotation_name(ty: ScalarType) -> &'static str {
         ScalarType::U32 => "U32",
         ScalarType::U64 => "U64",
         ScalarType::Usize => "Usize",
+        ScalarType::IWord => "IWord", ScalarType::UWord => "UWord",
     }
 }
 
@@ -1311,6 +1319,7 @@ fn parse_sum_leaf(text: &str, variables: &[String]) -> Result<BodyType> {
         "U32" => ScalarType::U32,
         "U64" => ScalarType::U64,
         "Usize" => ScalarType::Usize,
+        "IWord" => ScalarType::IWord, "UWord" => ScalarType::UWord,
         "U128" => return Ok(BodyType::U128),
         // The no-value payload of the allocation push result. Unit stays a
         // sum payload only: it never appears as a bare body surface.
@@ -1361,7 +1370,7 @@ impl WordType {
 
     fn from_scalar(ty: ScalarType) -> Option<Self> {
         match ty {
-            ScalarType::Bool | ScalarType::Usize => None,
+            ScalarType::Bool | ScalarType::Usize | ScalarType::IWord | ScalarType::UWord => None,
             ScalarType::I8 => Some(Self::I8),
             ScalarType::I16 => Some(Self::I16),
             ScalarType::I32 => Some(Self::I32),
@@ -1589,7 +1598,7 @@ impl CheckedArithmetic {
     }
 
     fn result_type(self, left: ScalarType, right: ScalarType) -> Result<ScalarType> {
-        if left != right || left.integer_bounds().is_none() {
+        if left != right || left == ScalarType::Bool {
             return Err(invalid("checked arithmetic requires matching integer operands"));
         }
         Ok(left)
@@ -1658,8 +1667,8 @@ fn byte_owner(kind: OwnerKind, borrow: OwnerBorrow) -> BodyType {
 }
 
 fn conversion_type(source: ScalarType, target: ScalarType) -> Result<ScalarType> {
-    if source.integer_bounds().is_none() || target.integer_bounds().is_none() {
-        return Err(invalid("conversion requires fixed-width integer types"));
+    if source == ScalarType::Bool || target == ScalarType::Bool {
+        return Err(invalid("conversion requires integer types"));
     }
     Ok(target)
 }
