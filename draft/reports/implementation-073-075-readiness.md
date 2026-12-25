@@ -1022,3 +1022,59 @@ read_exact remain refused. No syscall proposal, comparison receipt or
 foreign nonretention assumption is approved here. Re-author runtime-bound
 proofs after integration. Required CI, the combined four-way matrix, U128
 replay and independent U147 review remain open. Darwin is deferred.
+
+### Raw libc loan candidates after c8da8d1a
+
+The Linux MCP frontend checks the three exact C prototypes, owner and
+result rules, ordered operands, Linux error interval, active errno setter
+binding and provider requirements. It returns a structured refusal before
+staging a function. These are query hashes for refused proposals.
+
+| Candidate | Query hash |
+| --- | --- |
+| read | `db9e0af1eb576e4422918e763306e0e60a0b06c14975cbe6a2bb98592c64a38d` |
+| write | `1bc3d8348b40fb4dd817eb04a7cc9e859ad067ad393de23738c3d3173e1d1867` |
+| openat | `cafed362a590d079ebff1885d1f26674993c1e02e4ac9708694c14fc326360f3` |
+
+Each query binds the private Rust adapter source and the observed
+requirements. Given a live owner with length N ≤ I64 maximum, nonnegative
+offset i and length n and i+n+padding ≤ N, the checked linear sums
+establish the bounds on i, n and i+n. The fixture uses checked addition
+and subslicing of an actual initialized owner. The raw address must
+match the selected offset. Address equality alone supplies no provenance.
+An exclusive owner yields a mutable read destination and a shared owner
+yields a write source or a bounded CStr. Null is refused even for zero
+count. A non-null empty range at the end is permitted. The path check
+requires a NUL within 256 bytes and seven initialized bytes beyond it.
+Owners overlapping active errno storage are rejected before dispatch.
+
+The private fixture links the selected syscalls and the six-function
+libc from cold File/O0 recovery. Both rlibs use the same Rust crate
+identity, so a private Rust test bridge loads the errno operations and
+close in a separate shared object. No C ABI or public wrapper is added.
+A returning error sets the positive errno and yields −1. A successful
+count must fit the loan, and an open result must fit I32. Out-of-model
+return words fail the fixture. No bytes from a failed read are credited
+as progress. Successful reads expose only the returned prefix as fresh.
+
+```sh
+python -B tools/bootstrap/check_linux_loans.py "$server" "$catalog" "$work"
+```
+
+Use a fresh directory and a native Linux x86-64 host with a Unix stream
+send buffer below 4 MiB. The runner checks the three refusals and 21
+additional mutations before rebuilding the same six exports. Eight native
+tests cover range and offset overflow, pointer and ownership mismatches,
+null and zero counts, errno aliasing, short pathname boundaries, exclusive
+creation, EEXIST, EBADF, short reads, EOF, EAGAIN retry, invalid returns
+and a 4 MiB partial-write loop with exact byte and margin checks.
+
+The extra owner and offset are private fixture inputs. The ordinary raw
+C interface still needs a language witness from each caller for that
+owner, its lifetime, exclusion of interference and the supported descriptor
+and path scope. The [Linux v6.6 source review](implementation-073-075-linux-foreign-loan-proposal.md#primary-source-trace-for-a-restricted-candidate)
+identifies a candidate ramfs path, a local raw-copy frame and outstanding
+all-return obligations. The native directory and socket runs supply no
+such approval. The other eleven unadmitted libc roles, read_exact, 0004
+and 0005 remain gated as above. No shared branch, historical identity,
+broader matrix or U128 replay is part of this checkpoint.

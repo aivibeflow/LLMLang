@@ -67,3 +67,73 @@ second-open failure and check both close paths on transfer exit. The
 separate raw libc pointer interfaces also require explicit provenance,
 extent, alias and null/count contracts. No new syscall selection or
 historical publication change is requested.
+
+## Primary source trace for a restricted candidate
+
+Consider upstream Linux v6.6 at
+`ffc253263a1375a65fa6c9f62a893e9767fbebfa`, native x86-64, MMU,
+synchronous buffered I/O on regular ramfs files only. Exclude O_DIRECT,
+DAX, shared file mappings, concurrent descriptor replacement, tracing,
+audit, instrumented copies, loadable hooks and asynchronous access.
+Require separate private initialized user storage. For the two openat
+modes above require a stable trusted ramfs directory, a single ordinary
+component resolving there, no links or mount transitions, and at most
+256 bytes including NUL plus seven readable initialized padding bytes.
+This is a request for review, with no inference about the kernel running
+the fixture or about arbitrary inherited descriptors.
+
+* The [entry register map][entry] and [syscall table][table] give
+  RAX numbers 0, 1 and 257, then RDI, RSI, RDX and R10 for the first
+  four arguments. [MAX_ERRNO][errno] is 4095. This corroborates the
+  existing error interval and supplies no memory guarantee.
+* [VFS read and write][rw] bound the count and dispatch through the
+  selected file operations. In the iterator branches [new_sync_read][sr]
+  and [new_sync_write][sw] construct stack iterators for the supplied
+  range and reject queued completion. The [ramfs MMU operations][ramfs]
+  select the generic read and write iterators. The synchronous return
+  check alone does not exclude retained pointers.
+* [Buffered reads][read] copy folios into the iterator and advance by
+  the number copied. [Buffered writes][write] bound each copy by page
+  remainder and iterator count, prefault the source, and call
+  [copy_page_from_iter_atomic][atomic]. [Iterator advancement][iter]
+  clamps the requested size. Its [user copies][copy] use raw_copy_to_user
+  or raw_copy_from_user on the normal checked path. The [uaccess
+  specification][uaccess] explicitly forbids fetching or storing beyond
+  either area and requires the uncopied destination suffix to stay
+  unchanged. This local requirement is stronger evidence than an observed
+  short read. It still needs composition over retries, prefaults, faults,
+  interrupts, architecture-specific implementations and all early exits.
+* [Openat][open] calls getname before descriptor installation and
+  putname afterward. [getname_flags][name] copies the string but also
+  stores the original user address in result->uptr and calls audit_getname.
+  [The string copier][nul] can load an unsigned long before testing for
+  zero. Masking post-NUL bytes in the copy does not bound the original
+  load to the logical string. The extra seven bytes cover that word in
+  the proposed short-path model. A language-level CStr view alone does
+  not prove permission for wider reads through its derived pointer.
+  Review the actual pointer provenance through the ABI, lifetime of every
+  filename reference and absence of deferred readers before acceptance.
+
+Outstanding evidence includes a reviewed kernel configuration and path
+from every permitted entry to every return, proof that no observer keeps
+the user address or can access it afterward, and a way for callers to
+establish descriptor class, path scope, and noninterference. In particular
+these restrictions do not follow from 0004's stdio arguments or 0005's
+arbitrary argv. No general Linux, pipe, socket or device premise follows.
+
+[entry]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/arch/x86/entry/entry_64.S#L68-L77
+[table]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/arch/x86/entry/syscalls/syscall_64.tbl#L11-L268
+[errno]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/include/linux/err.h#L18-L28
+[rw]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/fs/read_write.c#L450-L649
+[sr]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/fs/read_write.c#L379-L393
+[sw]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/fs/read_write.c#L481-L495
+[ramfs]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/fs/ramfs/file-mmu.c#L41-L50
+[read]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/mm/filemap.c#L2617-L2832
+[write]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/mm/filemap.c#L3932-L4096
+[atomic]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/lib/iov_iter.c#L569-L601
+[iter]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/lib/iov_iter.c#L117-L160
+[copy]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/lib/iov_iter.c#L162-L198
+[uaccess]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/include/linux/uaccess.h#L35-L59
+[open]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/fs/open.c#L1406-L1455
+[name]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/fs/namei.c#L129-L206
+[nul]: https://github.com/torvalds/linux/blob/ffc253263a1375a65fa6c9f62a893e9767fbebfa/lib/strncpy_from_user.c#L28-L78

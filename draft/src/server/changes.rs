@@ -1,4 +1,6 @@
 //! Typed workspace changes and their canonical identities.
+#[path = "foreign_loan.rs"]
+mod foreign_loan;
 #[path = "fixed_output_diagnostic.rs"]
 mod fixed_output_diagnostic;
 
@@ -1765,6 +1767,9 @@ pub(super) fn put_unified_function(
             let text = profile.named(source).map_err(crate::validation)?;
             return stage_unified_function(package, parsed, profile.body(), provided, (arch, os), Some(text));
         }
+    }
+    if owner == "libc" {
+        foreign_loan::check(package, parsed, source, provided, (arch, os))?;
     }
     if owner == "libc" && source.contains("libc_task_errno_slot") {
         let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
