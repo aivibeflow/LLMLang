@@ -1,0 +1,26 @@
+{
+  "two": {
+    "snapshot": "993f28d656b2ba50a7b6febf44968dc02b27862c007a5a1793185c1a37625d64",
+    "worker": "c4a281e00c86c71ced3eda84db77ac9982e3764e025da04ced9bdb169abdd901",
+    "assumed_edges": 19,
+    "normal": "closed before readiness",
+    "panic": "caller unwound, close unobserved",
+    "stall": "unknown",
+    "termination": "unavailable"
+  },
+  "three": {
+    "snapshot": "a9dbaece2b287b6d637a4d572089c65746d74205268d84fb44110e06003be220",
+    "worker": "10430bbd2c09a180fcefd69f99bf0d235058ff383ebfabd0cb2196d55fedc32a",
+    "assumed_edges": 19,
+    "normal": "closed before readiness",
+    "panic": "caller unwound, close unobserved",
+    "stall": "unknown",
+    "termination": "unavailable"
+  },
+  "moved": {
+    "snapshot": "da48862add11ed3714f9fcc44dc92000016c9849907532e36643e914b0c521f2",
+    "worker": "fb5d399098d39a7f8433a149e4167b3934ca140ac1f89eb3811b9a388f3e77d0",
+    "assumed_edges": 19,
+    "refusal": "E0382"
+  }
+}

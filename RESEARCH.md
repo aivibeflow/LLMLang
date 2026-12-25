@@ -4059,6 +4059,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-03 — Source-loop budgets on the composed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md)
   - [RT-03 — One composed parsed cleanup path, and the maintained analyzer boundary](research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md)
   - [Ordinary LLMLang typed release and cancellation settlement](research/language-design/RT-03/RT03-TYPED-SETTLEMENT-STOCK-01/findings.md)
+  - [RT-03 · Cancellation while holding a returned owner](research/language-design/RT-03/RT03-TYPED-CANCEL-UNWIND-01/findings.md)
 - **execution-profile-oracles** (completed) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
