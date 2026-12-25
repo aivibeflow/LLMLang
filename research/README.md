@@ -66,6 +66,8 @@ The [pinned live SGLang comparison](language-design/RT-01/RT-01-SGLANG-PINNED-IN
 
 The [pinned three-profile trial](language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md) checks actual inference, refusal and paired outcomes with fixed semantic alternatives.
 
+The [competing Git child replay](toolchain-and-collaboration/RT-19/ADVANCED-HEAD-PUBLICATION-01/REPORT.md) distinguishes two publication outcomes behind the same workspace retry conflict.
+
 The [dirty-view import replay](toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md) distinguishes committed, indexed and physically imported package generations across restart.
 
 The [required scheduling replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md) checks ordinary migration leaves and records a reproducible resource limit.
@@ -128,7 +130,7 @@ The [first hosted ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-
 
 The [T13 sealed contention preflight](language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md) checks ten overlapping scenarios against an independent order and state model.
 
-The [RT-07 profile replay](formal-verification/RT-07/RT-07-PROFILE-REPLAY.md) traces both ordinary certificate formats through six cold history rechecks and individual premise controls. The [Logos binding audit](formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md) checks local theorem dependencies and separates the upstream rule proof.
+The [RT-07 profile replay](formal-verification/RT-07/RT-07-PROFILE-REPLAY.md) traces both ordinary certificate formats through six cold history rechecks and individual premise controls. The [Logos binding audit](formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md) checks local theorem dependencies and separates the upstream rule proof. The [Lean 4.34 rule audit](formal-verification/RT-07/RT-07-LOGOS-RULE-TRUST.md) tests native decisions, source binding and the limits of the upstream proof build.
 
 The [RT-07 adjacency audit](research-management/RT-00/RT-00-RT07-ADJACENCY.md) rechecks seventeen exact historical relationships and refines the Logos proof-availability boundary.
 

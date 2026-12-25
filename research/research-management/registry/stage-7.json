@@ -779,7 +779,8 @@
         "r15": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md",
         "r16": "research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md",
         "r17": "research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md",
-        "r18": "research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md"
+        "r18": "research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md",
+        "r19": "research/toolchain-and-collaboration/RT-19/ADVANCED-HEAD-PUBLICATION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -821,7 +822,8 @@
             "r15",
             "r16",
             "r17",
-            "r18"
+            "r18",
+            "r19"
           ]
         },
         {

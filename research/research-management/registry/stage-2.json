@@ -152,7 +152,8 @@
         "r10": "research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md",
         "r11": "research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md",
         "r12": "research/formal-verification/RT-07/RT-07-PROFILE-REPLAY.md",
-        "r13": "research/formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md"
+        "r13": "research/formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md",
+        "r14": "research/formal-verification/RT-07/RT-07-LOGOS-RULE-TRUST.md"
       },
       "criteria": [
         {
@@ -193,7 +194,8 @@
           "status": "open",
           "evidence": [
             "r7",
-            "r13"
+            "r13",
+            "r14"
           ]
         }
       ]

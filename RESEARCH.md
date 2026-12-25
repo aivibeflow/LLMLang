@@ -4116,6 +4116,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-07 — Mutable cursor claims and the scope of a co-packaged Boolean certificate](research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md)
   - [RT-07 — Which source claims survive certificate replay?](research/formal-verification/RT-07/RT-07-PROFILE-REPLAY.md)
   - [RT-07 — Axiom checks for the executable Logos binding](research/formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md)
+  - [RT-07 — Which assumptions connect the Logos verdict to the source?](research/formal-verification/RT-07/RT-07-LOGOS-RULE-TRUST.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
@@ -4736,6 +4737,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Authenticated Git receipt recovery after a lost response](research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md)
   - [RT-19 dirty worktree import after a persistent restart](research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md)
   - [Same-version worktree arbitration after Toolchain restart](research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md)
+  - [Competing Git child after a lost workspace publication reply](research/toolchain-and-collaboration/RT-19/ADVANCED-HEAD-PUBLICATION-01/REPORT.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)
