@@ -318,6 +318,10 @@ pub(super) fn prefix_rewrite(
     Ok(Some([clone.clone(), append.clone()]))
 }
 
+pub(super) fn is_empty_sequence(row: &Value) -> bool {
+    row["named_text"]["scalar_signature"] == llmlang_spg::named_function_text::sequence_empty::PROTOTYPE
+}
+
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
@@ -378,6 +382,22 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         }
         return Err(validation("unresolved callback parameter"));
     }
+    if let Some(op) = super::byte_output::Operation::decode(&row["canonical_body"]) {
+        super::byte_output::check(package, row, op)?;
+        return Ok(json!([]));
+    }
+    if is_empty_sequence(row) {
+        if decode_row(package, row)? != llmlang_spg::named_function_text::sequence_empty::envelope()
+            || row["provided_contract_hash"] != llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+            || llmlang_spg::target_scope(row).map_err(validation)? != ("", "")
+        {
+            return Err(validation("invalid portable sequence observation"));
+        }
+        return Ok(json!([]));
+    }
+    if super::generic_arithmetic::unified(row) {
+        return super::generic_arithmetic::checked_ir(package, row);
+    }
     if super::startup_frame::ordinary_launcher::covers(row) {
         return super::startup_frame::ordinary_launcher::reference_ir(row);
     }
@@ -402,8 +422,15 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         super::layout_size::check_reference_ir(row)?;
         return Ok(json!([]));
     }
+    if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
+        let entry = llmlang_spg::canonical_ast::write_loop::WriteLoop::from_body(&row["canonical_body"]).map_err(validation)?;
+        return Ok(json!({"package_call": entry.write}));
+    }
     if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
         let entry = llmlang_spg::canonical_ast::stdio_entry::StdioEntry::from_body(&row["canonical_body"]).map_err(validation)?;
+        if let Some(join) = entry.join {
+            return Ok(json!([{"package_call": join}, {"package_call": entry.stdout}, {"package_call": entry.write}]));
+        }
         return Ok(json!([{"package_call": entry.stdout}, {"package_call": entry.write}]));
     }
     if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
@@ -657,8 +684,9 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if super::startup_frame::ordinary_output::covers(row)
         || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row)
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
+        || super::byte_output::Operation::decode(&row["canonical_body"]).is_some()
         || super::owned_text::form(row).is_some() || super::owned_c_string::covers(row)
-        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "file_seek" | "stdio_entry"))
+        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "file_seek" | "stdio_entry" | "literal_write_loop"))
     {
         return Ok(false);
     }

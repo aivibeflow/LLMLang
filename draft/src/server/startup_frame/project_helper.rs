@@ -91,7 +91,7 @@ pub(crate) fn selected_calls(
     let provider = package.tables["functions"]
         .get(helper::APPEND_PIN)
         .ok_or_else(|| validation("missing exact project_helper append row"))?;
-    let (version, inputs) = frame::provider(binding.interface.version_hash == frame::OPEN_STDLIB);
+    let (version, inputs) = frame::Catalog::for_version(&binding.interface.version_hash).map_err(validation)?.provider();
     if ![
         "slice::len",
         "allocation::try_values",

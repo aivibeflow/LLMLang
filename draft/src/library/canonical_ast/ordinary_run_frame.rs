@@ -24,8 +24,29 @@ pub const STDLIB_INPUTS: &str = "f96fa2af4b7fdcbda29cafb36d94abf20dcf075e66a90c8
 pub const OPEN_STDLIB: &str = "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918";
 pub const OPEN_INPUTS: &str = "fd789f91b7e8f37ce589cd3778f971edbdef96ae3c48d2f1ab46bb10ab125889";
 
-pub fn provider(open: bool) -> (&'static str, &'static str) {
-    if open { (OPEN_STDLIB, OPEN_INPUTS) } else { (STDLIB, STDLIB_INPUTS) }
+pub const NUMERIC_STDLIB: &str = "5d7ae928a4221368b15f96b8042eef5c481bbb2bc42ae2d4cc6bf6b7fac8a9aa";
+pub const NUMERIC_INPUTS: &str = "0dcd17f8c4f784753c1cd41fd2d8b5e97f344eaa06b48e47af4ee01b34fd0f4d";
+
+/// The original two publications remain exact selections. A new stdlib
+/// version must have its own reviewed import closure and local guard pins.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Catalog { Original, FileOpen, Numeric }
+
+impl Catalog {
+    pub const ALL: [Self; 3] = [Self::Original, Self::FileOpen, Self::Numeric];
+
+    pub fn for_version(version: &str) -> Result<Self> {
+        Self::ALL.into_iter().find(|c| c.provider().0 == version)
+            .ok_or_else(|| invalid("unknown ordinary frame stdlib version"))
+    }
+
+    pub fn provider(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Original => (STDLIB, STDLIB_INPUTS),
+            Self::FileOpen => (OPEN_STDLIB, OPEN_INPUTS),
+            Self::Numeric => (NUMERIC_STDLIB, NUMERIC_INPUTS),
+        }
+    }
 }
 
 pub const IO_IMPLEMENTATIONS: [&str; 4] = [
@@ -50,7 +71,7 @@ pub const DISPATCH: [(&str, &str, &str); 2] = [
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Frame {
-    pub open: bool,
+    pub catalog: Catalog,
     pub io: [PackageCall; 4],
 }
 
@@ -69,7 +90,7 @@ impl Frame {
                 return Err(invalid("invalid ordered ordinary frame I/O reference"));
             }
         }
-        let (version, inputs) = provider(self.open);
+        let (version, inputs) = self.catalog.provider();
         let [stdin, read, stdout, write] = &self.io;
         let [validator, renderer] = Self::direct_calls();
         let single = super::byte_renderer_source::reserved::MAX_ADDITIONAL;
@@ -105,7 +126,7 @@ impl Frame {
     pub fn from_body(ast: &Value) -> Result<Self> {
         let body = &ast["body"];
         let frame = Self {
-            open: body["stdlib"]["version_hash"] == OPEN_STDLIB,
+            catalog: Catalog::for_version(body["stdlib"]["version_hash"].as_str().unwrap_or_default())?,
             io: [
                 serde_json::from_value(body["receive"]["acquire"]["reference"].clone())?,
                 serde_json::from_value(body["receive"]["read"]["reference"].clone())?,

@@ -45,33 +45,45 @@ pub const OPEN_PROJECTORS: [&str; 3] = [
     "5d727dccac8afe3e18d159ba970215031d362f477dc8fa7a0e15b31b2eecec50",
 ];
 
-pub fn sites(open: bool) -> [(&'static str, &'static str); 8] {
+pub const NUMERIC_FRAME: &str = "809e6e35dd334956d1cead77d2e4d27c7d84b16fbfeef336cc6640eb866be433";
+pub const NUMERIC_PROJECTORS: [&str; 3] = [
+    "3731a3173c14932c11ddc8e89e355d4535f8f88666ca74b88e4213765ffe4413",
+    "399ca6dbfa9580b05db34ee953b886b30f1db5c8b21b5e14751d79ce3cb73f56",
+    "e6c635d15fd731cbf475418ab644fef4e860d97152fc4c337386e85581708781",
+];
+
+pub fn sites(catalog: frame::Catalog) -> [(&'static str, &'static str); 8] {
     let mut sites = SITES;
-    if open {
-        sites[0].1 = OPEN_FRAME;
-        for (site, pin) in sites[2..5].iter_mut().zip(OPEN_PROJECTORS) {
-            site.1 = pin;
-        }
+    let (run_frame, projectors) = match catalog {
+        frame::Catalog::Original => return sites,
+        frame::Catalog::FileOpen => (OPEN_FRAME, OPEN_PROJECTORS),
+        frame::Catalog::Numeric => (NUMERIC_FRAME, NUMERIC_PROJECTORS),
+    };
+    sites[0].1 = run_frame;
+    for (site, pin) in sites[2..5].iter_mut().zip(projectors) {
+        site.1 = pin;
     }
     sites
 }
 
-pub fn uses_open_catalog(ast: &Value) -> bool {
-    ast["body"]["local_calls"][2]["reference"]["impl_hash"] == OPEN_PROJECTORS[0]
+pub fn catalog(ast: &Value) -> Result<frame::Catalog> {
+    frame::Catalog::ALL.into_iter()
+        .find(|c| ast["body"]["local_calls"][0]["reference"]["impl_hash"] == sites(*c)[0].1)
+        .ok_or_else(|| invalid("unknown ordinary launcher frame"))
 }
 
-pub fn direct_calls(open: bool) -> [DirectCall; 8] {
-    sites(open).map(|(_, pin)| DirectCall {
+pub fn direct_calls(catalog: frame::Catalog) -> [DirectCall; 8] {
+    sites(catalog).map(|(_, pin)| DirectCall {
         impl_hash: pin.into(),
         required_contract_hash: BOOTSTRAP_LENGTH_CONTRACT.into(),
     })
 }
 
 pub fn body(
-    open: bool,
+    catalog: frame::Catalog,
     io: &[PackageCall; 4], window: u64, projections: &[Projection], profile: Option<&Profile>, callable: Option<&str>,
 ) -> Result<Value> {
-    frame::Frame { open, io: io.clone() }.canonical_body()?;
+    frame::Frame { catalog, io: io.clone() }.canonical_body()?;
     if (window == bootstrap_launcher::FLOW_COMMAND_WINDOW) != matches!(callable, Some(bootstrap_callable::FLOW_VERSION | bootstrap_callable::VECTOR_VERSION | bootstrap_callable::OWNER_VERSION | bootstrap_callable::HOSTED_VERSION)) {
         return Err(invalid("flow launcher must use its checked receive window"));
     }
@@ -82,7 +94,7 @@ pub fn body(
         "kind": KIND, "parameters": ["LaunchArgs"], "result": "ExitStatus",
         "stdio": io.iter().zip(frame::IO_IMPLEMENTATIONS).map(|(call, pin)|
             json!({"kind": "package_call", "reference": call, "implementation": pin})).collect::<Vec<_>>(),
-        "local_calls": direct_calls(open).iter().zip(sites(open)).map(|(call, (name, _))|
+        "local_calls": direct_calls(catalog).iter().zip(sites(catalog)).map(|(call, (name, _))|
             json!({"kind": "direct_call", "reference": call, "interface": name})).collect::<Vec<_>>(),
         "ordered_argument_dispatch": "stock_linux_command_guards",
         "receive": {"owner": frame::FILE, "limits": [window, 16385, 12289, 8193, 1285],
@@ -178,20 +190,20 @@ pub fn requirements(ast: &Value) -> Result<[PackageCall; 4]> {
     let io = io
         .try_into()
         .map_err(|_| invalid("ordinary launcher requires four I/O references"))?;
-    if body(uses_open_catalog(ast), &io, receive_window(ast)?, &projections(ast)?, token_profile(ast)?.as_ref(), callable_version(ast)?)? != *ast {
+    if body(catalog(ast)?, &io, receive_window(ast)?, &projections(ast)?, token_profile(ast)?.as_ref(), callable_version(ast)?)? != *ast {
         return Err(invalid("noncanonical ordinary launcher"));
     }
     Ok(io)
 }
 
-pub(crate) fn project(source: &str, io: &[PackageCall; 4], open: bool) -> Result<(String, Value)> {
+pub(crate) fn project(source: &str, io: &[PackageCall; 4], catalog: frame::Catalog) -> Result<(String, Value)> {
     let mut authored: Block = syn::parse_str(source).map_err(|error| invalid(error.to_string()))?;
     let named = authored.to_token_stream().to_string();
     let window = bootstrap_launcher::ordinary_launch_window(&authored)?;
     let callable = bootstrap_callable::take(&mut authored)?.map(|branch| branch.version());
     let profile = bootstrap_source_tokens::take(&mut authored)?;
     let projections = owned_linux_projection::split(&mut authored)?;
-    Ok((named, body(open, io, window, &projections, profile.as_ref(), callable)?))
+    Ok((named, body(catalog, io, window, &projections, profile.as_ref(), callable)?))
 }
 
 #[test]
@@ -203,18 +215,25 @@ fn ordinary_launcher_rejects_mixed_catalogs() {
         required_contract_hash: "2".repeat(64),
         function_signature_hash: "3".repeat(64),
     });
-    for open in [true, false] {
-        let launcher = body(open, &io, bootstrap_launcher::COMMAND_WINDOW, &[], None, None).unwrap();
+    for catalog in frame::Catalog::ALL {
+        let launcher = body(catalog, &io, bootstrap_launcher::COMMAND_WINDOW, &[], None, None).unwrap();
         assert_eq!(requirements(&launcher).unwrap(), io);
-        for index in [0, 2, 3, 4] {
-            let mut mixed = launcher.clone();
-            mixed["body"]["local_calls"][index]["reference"] = json!(direct_calls(!open)[index]);
-            assert!(requirements(&mixed).is_err());
+        let mut unknown = launcher.clone();
+        unknown["body"]["local_calls"][0]["reference"]["impl_hash"] = json!("0".repeat(64));
+        assert!(requirements(&unknown).is_err());
+        assert!(frame::Catalog::for_version(&"0".repeat(64)).is_err());
+        for other in frame::Catalog::ALL {
+            if other == catalog { continue; }
+            for index in [0, 2, 3, 4] {
+                let mut mixed = launcher.clone();
+                mixed["body"]["local_calls"][index]["reference"] = json!(direct_calls(other)[index]);
+                assert!(requirements(&mixed).is_err());
+            }
+            let frame = frame::Frame { catalog, io: io.clone() };
+            let mut mixed = frame.canonical_body().unwrap();
+            assert_eq!(frame::Frame::from_body(&mixed).unwrap().catalog, catalog);
+            mixed["body"]["stdlib"]["provider_inputs_hash"] = json!(other.provider().1);
+            assert!(frame::Frame::from_body(&mixed).is_err());
         }
-        let frame = frame::Frame { open, io: io.clone() };
-        let mut mixed = frame.canonical_body().unwrap();
-        assert_eq!(frame::Frame::from_body(&mixed).unwrap().open, open);
-        mixed["body"]["stdlib"]["provider_inputs_hash"] = json!(frame::provider(!open).1);
-        assert!(frame::Frame::from_body(&mixed).is_err());
     }
 }

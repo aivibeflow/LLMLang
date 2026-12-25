@@ -329,6 +329,15 @@ pub(super) fn prove_bootstrap_vector_provider(
     } else {
         unified_source::check_vector_contract(&package, public, &signature.typed, unified_source::is_vector_clone(row))?;
     }
+    prove_sequence_provider(server, provider, implementation, public, evidence)
+}
+
+/// Replay both sequence obligations against the exact selected provider.
+fn prove_sequence_provider(
+    server: &Server, provider: &Program, implementation: &str, public: &str, evidence: &mut Value,
+) -> Result<()> {
+    let dependencies = server.dependency_packages(provider)?;
+    let package = server.combine_selected(provider, &dependencies)?;
     let roots = BTreeSet::from([implementation]);
     let plan = server.prepare_selected_backend(
         "verify", provider, &package, Some(&roots), &dependencies, false,
@@ -838,12 +847,12 @@ impl Gate<'_> {
                                     .map(|index| frame::IO_IMPLEMENTATIONS[index])
                             };
                             let selection = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
-                            let open = if buffer { true } else if super::startup_frame::ordinary_output::covers(row) {
-                                frame::Frame::from_body(&row["canonical_body"]).map_err(validation)?.open
+                            let catalog = if buffer { frame::Catalog::FileOpen } else if super::startup_frame::ordinary_output::covers(row) {
+                                frame::Frame::from_body(&row["canonical_body"]).map_err(validation)?.catalog
                             } else {
-                                llmlang_spg::canonical_ast::ordinary_launcher::uses_open_catalog(&row["canonical_body"])
+                                llmlang_spg::canonical_ast::ordinary_launcher::catalog(&row["canonical_body"]).map_err(validation)?
                             };
-                            let (selected_version, selected_inputs) = frame::provider(open);
+                            let (selected_version, selected_inputs) = catalog.provider();
                             if Some(implementation) != expected || version != selected_version
                                 || selection != selected_inputs || target != native::LINUX_X86_64
                                 || binding.pin.interface_hash != call.required_interface_hash
@@ -918,8 +927,32 @@ impl Gate<'_> {
                             check["assumptions"] = json!([format!("sha256:{catalog}")]);
                             return Ok(());
                         }
+                        if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
+                            let plan = write_loop::replay(self.server, owner, caller, row)?;
+                            let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
+                            if target != native::LINUX_X86_64 || path != "/canonical_body/body/write"
+                                || plan.call.callee_impl_hash != implementation
+                                || plan.call.required_contract_hash != call.required_contract_hash
+                                || plan.call.binding.as_ref().is_none_or(|actual| {
+                                    actual.interface != binding.pin || actual.provider_inputs_hash.as_deref() != Some(expected.as_str())
+                                })
+                            {
+                                return Err(validation("literal write replay selected a different provider"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({
+                                "backend": "checked_literal_write", "status": "CHECKED_CONDITIONAL",
+                                "query_hash": plan.evidence["query_hash"],
+                            });
+                            let catalog = plan.evidence["provider"]["catalog_digest"].as_str()
+                                .ok_or_else(|| validation("missing approved literal write catalog"))?;
+                            check["assumptions"] = json!([format!("sha256:{catalog}")]);
+                            return Ok(());
+                        }
                         if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                             let (index, role) = match path.as_str() {
+                                "/canonical_body/body/join" if row["canonical_body"]["body"]["join"].is_object() => (2, "join"),
                                 "/canonical_body/body/stdout" => (0, "stdout"),
                                 "/canonical_body/body/write" => (1, "write_all"),
                                 _ => return Err(validation("unrecognized hosted stdio call site")),
@@ -936,6 +969,10 @@ impl Gate<'_> {
                                 return Err(validation("hosted stdio replay selected a different provider"));
                             }
                             check["obligation"] = json!("dependency_compatibility");
+                            if role == "join" {
+                                return prove_sequence_provider(self.server, provider, implementation,
+                                    &call.required_contract_hash, &mut check);
+                            }
                             check["refinement_proof"] = json!("identical_empty_contract");
                             check["implementation_proof"] = json!({
                                 "backend": "checked_hosted_stdio", "status": "CHECKED_CONDITIONAL",

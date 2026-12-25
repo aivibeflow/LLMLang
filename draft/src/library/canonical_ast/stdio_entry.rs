@@ -11,17 +11,29 @@ use syn::{parse_quote, Block, Expr, LitByteStr, Stmt};
 pub struct StdioEntry {
     pub stdout: PackageCall,
     pub write: PackageCall,
+    pub join: Option<PackageCall>,
     pub bytes: Vec<u8>,
 }
 
 impl StdioEntry {
+    pub fn prototype(&self) -> &'static str {
+        if self.join.is_some() {
+            "(args: LaunchArgs) -> ExitStatus"
+        } else {
+            "() -> ExitStatus"
+        }
+    }
+
     /// Check the stored import and call edges before the server replays their providers.
     pub(crate) fn check_archive(package: &crate::Package, caller: &str, row: &Value) -> Result<()> {
         let entry = Self::from_body(&row["canonical_body"])?;
-        let mut requirements = [
+        let mut requirements = vec![
             entry.stdout.required_contract_hash.as_str(),
             entry.write.required_contract_hash.as_str(),
         ];
+        if let Some(join) = &entry.join {
+            requirements.push(&join.required_contract_hash);
+        }
         requirements.sort_unstable();
         let mut contracts = Vec::new();
         let mut callees = std::collections::BTreeSet::new();
@@ -44,9 +56,13 @@ impl StdioEntry {
                 && row["type"] == "native_package"
                 && row["version"].is_string()
         });
-        if !pinned || contracts != requirements || callees.len() != 2 || callees.contains("") {
+        if !pinned
+            || contracts != requirements
+            || callees.len() != requirements.len()
+            || callees.contains("")
+        {
             return Err(invalid(
-                "hosted stdio archive requires its pinned stdlib and both call obligations",
+                "hosted stdio archive requires its pinned stdlib and all call obligations",
             ));
         }
         Ok(())
@@ -63,6 +79,24 @@ impl StdioEntry {
                 return Err(invalid("invalid hosted stdio requirement"));
             }
         }
+        if let Some(join) = &self.join {
+            join.validate()?;
+            if join.package_slot != "stdlib"
+                || join.qualified_interface != "stdlib.join"
+                || self.bytes != b"\n"
+            {
+                return Err(invalid("invalid reserved output call or terminator"));
+            }
+            return Ok(json!({"encoding_version":AST_ENCODING_VERSION,"body":{
+                "kind":"stdio_entry","join":{"kind":"package_call","reference":join},
+                "input":"shared_launch_args","separator":32,"spare":1,"bytes":self.bytes,
+                "before_acquisition":["require_owner","push_reserved_terminator","fail_without_write"],
+                "stdout":{"kind":"package_call","reference":self.stdout},
+                "write":{"kind":"package_call","reference":self.write},
+                "write_operands":["exclusive_file_borrow","initialized_owner_prefix"],
+                "write_outcome":["return_success","return_failure"]
+            }}));
+        }
         Ok(json!({"encoding_version": AST_ENCODING_VERSION, "body": {
             "kind": "stdio_entry", "stdout": {"kind": "package_call", "reference": self.stdout},
             "write": {"kind": "package_call", "reference": self.write}, "bytes": self.bytes,
@@ -76,6 +110,10 @@ impl StdioEntry {
     pub fn from_body(ast: &Value) -> Result<Self> {
         let body = &ast["body"];
         let entry = Self {
+            join: body
+                .get("join")
+                .map(|call| serde_json::from_value(call["reference"].clone()))
+                .transpose()?,
             stdout: serde_json::from_value(body["stdout"]["reference"].clone())?,
             write: serde_json::from_value(body["write"]["reference"].clone())?,
             bytes: serde_json::from_value(body["bytes"].clone())?,
@@ -148,6 +186,7 @@ pub fn project_source(
         StdioEntry {
             stdout,
             write,
+            join: None,
             bytes: bytes.value(),
         },
     ))

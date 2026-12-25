@@ -37,6 +37,20 @@ fn dispatch() -> Result<Vec<ScalarReference>> {
     ])
 }
 
+// The numeric edition retains each actual call site in source order:
+// the pair path validates twice and renders twice, then the single path
+// validates and renders once. Do not infer a catalog from length alone.
+fn sites(catalog: frame::Catalog) -> Result<Vec<ScalarReference>> {
+    match catalog {
+        frame::Catalog::Original => Ok(Vec::new()),
+        frame::Catalog::FileOpen => dispatch(),
+        frame::Catalog::Numeric => {
+            let refs = dispatch()?;
+            Ok([0, 0, 1, 1, 0, 1].map(|index| refs[index].clone()).to_vec())
+        }
+    }
+}
+
 impl NamedFunctionText {
     pub fn reopen_ordinary_run_frame(key: &str, row: &Value) -> Result<SemanticFunction> {
         let encoded = crate::record::encode_unified_function_row(key, row)?;
@@ -61,7 +75,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: frame.io.to_vec(),
             scalar_signature: Some(frame::SIGNATURE.into()),
-            scalar_references: if frame.open { dispatch()? } else { Vec::new() },
+            scalar_references: sites(frame.catalog)?,
             record_field_type: None,
             record_constructor_type_hash: None,
         };
@@ -83,7 +97,6 @@ impl NamedFunctionText {
             || self.primitive_reference.is_some()
             || self.adapter_reference.is_some()
             || self.vector_clone_trap.is_some()
-            || (!self.scalar_references.is_empty() && self.scalar_references != dispatch()?)
             || self.record_field_type.is_some()
             || self.record_constructor_type_hash.is_some()
             || contract != BOOTSTRAP_LENGTH_CONTRACT
@@ -99,7 +112,15 @@ impl NamedFunctionText {
             &self.text,
             &frame::Frame {
                 io,
-                open: !self.scalar_references.is_empty(),
+                catalog: if self.scalar_references.is_empty() {
+                    frame::Catalog::Original
+                } else if self.scalar_references == dispatch()? {
+                    frame::Catalog::FileOpen
+                } else if self.scalar_references == sites(frame::Catalog::Numeric)? {
+                    frame::Catalog::Numeric
+                } else {
+                    return Err(invalid("invalid named frame dispatch sites"));
+                },
             },
         )?;
         if named != self.text {

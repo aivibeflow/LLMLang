@@ -512,3 +512,331 @@ python3 -B tools/bootstrap/check_linux_arithmetic.py "$server" "$run/base/catalo
 LLMLANG_NUMERIC_CATALOG="$numeric/run/catalog" cargo test --locked --manifest-path "$manifest" \
   --features unified-conformance --lib numeric_provider_examples -- --ignored --nocapture
 ```
+
+### Linux adoption after the numeric provider publication
+
+The shared predecessor `81c4b515f2ae9f721c5a551f331aa8c1010a30c7`
+passed [Required CI 51805154482](https://github.com/aivibeflow/LLMLang/actions/runs/51805154482)
+with 20 successful jobs and two skips. This evidence applies to the predecessor only.
+
+#### Portable stdlib candidate
+
+The ordinary MCP recipe [check_linux_result.py](../../tools/bootstrap/check_linux_result.py)
+starts with the 27-row numeric graph. It preserves the existing Linux
+`stdlib.result_ok` and adds the shipped generic `stdlib.ok` under its
+original name, signature and empty contract. The two negative edits discard
+a success payload and bind an error payload in its place. Both failed.
+The 28-row publication was
+`f3714d34494b63bd0785eb13a39258d708346bf041bbc5ab9d8f99645aa6c2fd`.
+
+The portable `push_value` and `append_bytes` pair verified both body
+conformance and public refinement in isolation at
+`81c7733ac30cc66e020314caf22ad7268d17189058118de761bf7b46f1b8fddc`.
+Adding their bindings to the same interfaces yielded 30 rows at
+`c9abb7f3fb74babb399e5ccdeae4be9d7e88b5e8ba5a8b92f99297cb43014f2f`.
+Cold File/O0 from a clean Git export reproduced the provider graph,
+semantic bodies, signatures and contract hashes. The two existing
+Linux-specific bindings still win on Linux. The public `ok` export
+preserved the payload allocation and dropped each non-copy value once.
+The isolated native push exercised all byte values and preserved the
+addresses and order of two boxed payloads. The combined candidate remains
+`PARTIALLY_VERIFIED` and is separate from the 27-row compiler selection.
+
+#### Read return evidence
+
+On the 27-row graph the named loop replay, return layout, private Linux
+O0/O3 comparison, staged obligations and seven return paths passed.
+One conditional packet had query hash
+`361f53bb75a0517efad15a648224a0fb3213c068172c93d2e447951225483dac`.
+It includes the local regeneration receipt in its evidence chain.
+The 18 existing solver queries still require explicit premises for
+outside-loan preservation. Twelve additional satisfiable cases cover
+progress, EOF, EINTR and EIO. For each outcome, the prefix contract
+allows a retained pointer with every observed byte unchanged, and permits
+counterexamples in either allocation margin without retention. These
+models show what the specification leaves open. They make no claim about
+observed kernel writes. The all-return footprint, absence of deferred
+access and interference assumptions remain external obligations.
+`read_exact` is still excluded from publication.
+
+#### Remaining public consumers
+
+Ordinary Linux MCP staging used the nine selected syscall declarations
+for raw consumers and retained File types and stdio interfaces for the
+portable process examples. All 20 public libc bodies and all nine main
+bodies from 0002 through 0010 were refused. For 0002, 0003 and 0010 the
+9, 27 and 14 process cases respectively reconstructed their exact public
+contract hashes before the body refusals. These are contract counts,
+not passed process cases.
+
+| Consumer | Missing compiler or library support | External dependencies |
+| --- | --- | --- |
+| libc.errno_message | The shipped ByteVec result is refused before the diagnostic allocation and append proof. | The selected numeric graph already provides the private diagnostic's arithmetic and byte operations. |
+| libc C wrappers and errno | C pointer signatures, task-local errno, raw pointer stores and wrapper calls lack ordinary support. Thread creation and join also require the callback and lifetime path. | Task-local storage and thread runtime contracts, plus additional syscall approvals for dup, dup3, fchmod, fsync, truncate, ftruncate, pipe2, pread64 and pwrite64. |
+| 0002 | LaunchArgs accepts a narrower dispatch. The join capacity loop, separator handling and borrowed sequence are missing. | Existing Linux stdout and write_all are selected. |
+| 0003 and 0010 | The hosted stdio and argv projections reject these mains. Generic checked arithmetic refuses the overflow-option body, and iterator, sequence and option/callback shapes remain unavailable. | No new syscall proposal supplies these missing language features. |
+| 0004 and 0005 | The raw transfer loop and copy argv branch fail staging. Both need the public diagnostic, exact slice and path loans and cleanup. | Read, write, openat and close are in the selected syscall set. |
+| 0006 through 0008 | Mutable buffer, raw process and socket control flows remain unsupported. | Respectively pipe2 and poll, fork/execve/exit/wait4, and socket/bind/getsockname/listen/connect/accept remain outside the selection. |
+| 0009 | The ordinary frontend refuses the raw write loop even with the exact writer prototype. Its signed retry, suffix loan and partial progress still need linked verification. | No additional syscall proposal is needed for write. |
+
+The 349 proposals and the 358-row comparison remain outside this approval
+decision. No historical publication was rewritten.
+
+#### Linux compiler and consumer selection
+
+The ordinary frame and launcher distinguish three exact stdlib graphs.
+The original and File.open records keep their existing encodings. The
+numeric frame records the six typed validator and renderer calls in source
+order. Replay checks the references and signatures, provider inputs and
+ordered local subjects. Library tests rejected each individual frame or
+projector substitution from either other graph and unknown frame and
+stdlib hashes. Both 8-package selections rejected mutations of every
+VersionHash and every declared import pin.
+
+Two base generations agreed on the four publication hashes, imports and
+136 archive files outside verification-run history. Both published the
+same 22-row base and 26-row validator providers. Independent numeric
+consumer assembly and fresh ordinary generation agreed on 272 such
+files across eight packages. The maintained generator ran File.open and
+File.seek, five greeting cases, the four stdio forwards, 65,812 framing
+samples, and all 65,536 port values. The separate three-row SIMD store
+selection does not cover the other libm functions.
+
+Earlier scratch artifacts from before the primitive runtime changed
+were also tested. The current daemon refused stale call obligations for
+the greeting and stdio forwards. Fresh MCP generation against File.open
+preserved all eight package versions and import sets. The only non-run
+file changes were the two obligation tables and their indexes. The old
+launcher receipt also differed in nested proof digests despite identical
+generated Rust. Reauthoring from the selected File.open helper preserved
+the main and helper rows, compiler VersionHash and all compiler files
+except verification-run history. The replacement receipt passed strict
+equality, launcher and frame cleanup checks and cold File/O0 replay of
+nine packages and 91 named rows. No archive was edited. Changes to the
+sources included by `primitive_contracts::resolve`, including `native.rs`,
+require fresh dependent proof evidence for the combined candidate.
+
+Use the same conformance server, manifest and numeric output directory
+as above. The portable candidate uses a separate store.
+
+```sh
+recipe=draft/build/server/tests/bootstrap_current_unified_regenerate.py
+python3 -B tools/bootstrap/check_linux_result.py "$server" "$numeric/run/catalog" "$numeric/portable"
+python3 -B "$recipe" numeric-base "$server" "$numeric/base" "$numeric/run/catalog"
+LLMLANG_ACTIVE_RENDERER_PACKAGES="$numeric/base/catalog/packages" \
+  LLMLANG_GUARDED_RENDERER_TEST_SOURCE="$numeric/guarded.txt" \
+  cargo test --locked --manifest-path "$manifest" --features unified-conformance --lib \
+  active_frame_renderer_vector_links_use_verified_current_publications -- --ignored
+python3 -B "$recipe" compiler "$server" "$numeric/compiler" "$numeric/base" "$numeric/guarded.txt"
+python3 -B tools/bootstrap/regenerate_linux_catalog.py "$server" "$numeric/base/catalog" "$numeric/public"
+python3 -B tools/bootstrap/regenerate_linux_catalog.py "$server" "$numeric/public/catalog" "$numeric/cold" \
+  --check-compiler "$numeric/compiler/receipt.json"
+LLMLANG_NUMERIC_CATALOG="$numeric/base/catalog" LLMLANG_READ_EXACT_FRAME_REVIEW="$numeric/frame-review.json" \
+  cargo test --locked --manifest-path "$manifest" --features unified-conformance --lib \
+  read_exact_loop_comparison::provider -- --include-ignored --skip combined_linux_read_exact_returns --nocapture
+```
+
+The numeric launcher published at
+`2f6eb5424d525c91e264a6bd3a6a562bcef086f04d1fd019167ac82bd6f3e59d`.
+Its main implementation is
+`c953c5c069f2ab176d1020b3bcb56c0209ae2ba253e8ba8a927778e5e3d496ce`.
+The File/O0 launcher proof matched the authoring proof and the generated
+Rust SHA-256 `c3bf03e8170312f3959c32009fd9d108f28b659af13c760457e8798fe5796ddc`.
+The compiler was authored through ordinary MCP with the maintained
+phase functions to measure the new pins. The maintained cold entry point
+then checked all six saved publications against the pinned selections.
+It rejected 13 independent receipt mutations in a separate control run.
+The cold run checked 49 selected compiler bindings, the 10,698-byte
+renderer output, stale publication pairs, reservation failures, I/O exits,
+and both frame and launcher cleanup traces. It also checked 768 SIMD stores.
+
+The roster contains 93 versioned named rows across nine publications.
+It covers 4 builtin, 9 syscalls, 27 stdlib, 35 compiler, 4 stdio, 8
+framing, 2 network, 3 SIMD and one greeting row. The portable candidate
+does not increase that count. The 694 historical rows remain a separate
+inventory. These results do not complete the public libc, examples or
+foreign frame gates. Required CI on the integrated candidate, the final
+cold matrix, U128 replay and independent U147 review remain outstanding.
+Darwin native confirmation remains deferred.
+
+### U147 Linux raw write and checked arithmetic follow-up
+
+This isolated candidate supersedes the 0009 refusal and the generic
+arithmetic part of the 0003 and 0010 dependency inventory above. It
+preserves the historical archives. The 93-row compiler selection still
+uses the 27-row stdlib.
+
+#### Raw write entry
+
+The MCP recipe reads the archived 0009 main, qualifies the retained
+`syscalls::write` reference, uses the current `USize` spelling and binds
+the function on Linux x86-64. The public and provided contracts retain
+the original empty rule set. Native execution and the conditional loop
+check are separate evidence.
+
+| Subject | Identity |
+| --- | --- |
+| 0009-syscall-hello-world | `22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc` |
+| main | `55b4db68b693408c7e0e584d4e166b13c0a6775279f5d64d68b584f30db2cfea` |
+| syscalls | `e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d` |
+| write | `65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c` |
+
+The typed loop borrows a static immutable literal from the current
+offset to the end. The selected wrapper takes the suffix length as
+its count. A positive result advances the offset within that extent
+under the approved transfer premise. Negative EINTR retries at the
+same offset. Every other nonpositive result fails. Native emission
+also refuses an oversized result before the cast. There is no caller
+allocation or owned descriptor. Safety does not establish termination
+under repeated interruption, general foreign nonretention or delivery
+to a peer.
+
+The cold File O0 executable printed the exact greeting and returned
+failure on /dev/full. Linux strace fault injection on the first write
+checked EINTR, five-byte progress, zero and an oversized count. The
+injected short result suppresses the first write, so the observed output
+must be exactly the remaining nine bytes. Six source mutations changed
+the offset, count, signed retry, zero guard, advance and type spelling.
+All failed ordinary MCP application, as did a macOS aarch64 binding.
+A separate library test covers
+renaming, alias rejection, descriptor overflow and stored AST mutations.
+
+#### Generic arithmetic
+
+| Public function | Portable implementation |
+| --- | --- |
+| stdlib.checked_add | `5e8596840885d783aabd722139fbbac0769392def749da160ba89a3e110ddb49` |
+| stdlib.checked_mul | `39330e8a8a93210c7da6d20e7f3aecb619b44f92d197d0a2a0ad3eeef5d1ef3b` |
+| stdlib.checked_sub | `b5e37518b6721d88d14f71a0b5123437ecd00a7e9fa54be38d3adfdd395eab43` |
+
+Each exact named body uses the same typed arithmetic IR for native
+emission and scalar specialization. The verifier discharged 48 checks
+across three bodies, their three public refinements and the eight signed
+and unsigned widths from 8 through 64 bits. The shared receiver is read
+once and overflow returns None. Each operation rejected reversed operands,
+division, Linux-only scope and deletion of the overflow guard. The native
+witness checked 840 combinations against Rust's checked operations.
+
+The fourth named provider, `stdlib.is_empty`, has implementation
+`2c44de07399afa3c9970e7befdcbed51069b8403ae1d7062407a2e49eeb11d90`.
+The ordinary typed source projector and named replay agreed on shared
+sequence length compared with zero. The shipped contract has no rules.
+The native check exercised empty and nonempty sequences, retained a
+boxed payload address and distinguished a nonempty zero-sized sequence
+from an empty one. Changing equality or the length constant failed
+application. The isolated four-row stdlib version
+`9ed0eea7b9c10967d7c1df6e1e2bad4e7da21514c2b2faea9dd3c7ec5f1abab9`
+reported VERIFIED and passed independent Git checkout, cold File import
+and native O0 execution.
+
+Adding those four providers to the portable 30-row candidate yielded
+34 rows at `f96461741c526807ab4eed20ccc1bde2ffbaa566769be0078d93f5aa0713db39`.
+The extended version retained the exact imports, passed the same 48
+arithmetic checks and cold O0 witness, and reported PARTIALLY_VERIFIED.
+The compiler has not been repinned to this candidate. The 381 library
+tests and four targeted server tests passed, including rejection of an
+unproved arithmetic import.
+
+Use the numeric generation paths defined above and a Linux x86-64
+conformance server. The raw process tests require strace injection.
+
+```sh
+python3 -B tools/bootstrap/check_linux_raw_write.py "$server" "$numeric/public/catalog" "$numeric/raw-write"
+python3 -B tools/bootstrap/check_linux_checked_integer.py "$server" "$numeric/integers"
+python3 -B tools/bootstrap/check_linux_checked_integer.py "$server" "$numeric/extended" \
+  --catalog "$numeric/portable/catalog"
+```
+
+#### Recoverable byte outputs and 0002 on Linux x86-64
+
+The archived plain ByteVec functions still use the fatal allocation
+policy of `allocation::values`. The following are new publications.
+They leave the historical signatures, functions and archives intact.
+
+| Public function | ImplHash | ContractHash |
+| --- | --- | --- |
+| libc.errno_message | `18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250` | `28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14` |
+| stdlib.join | `e2af93e4b2559c61ff7f959174427179a8333d53bc9da6f03710cea4288d9b64` | `c8d4672d8c5786e2d87cb1b8828d99ea7b0ce0a416ab53b67f41874e3ddc4dae` |
+| 0002-echo.main | `9fa81e123f985371de779b22cbad6603a2e9487a3f063e1966f9b0ed1ef4ef26` | `a7d4d998efa0c355cecdf63998637af06e7fbdedd6f1a9d74187a1c131b3b5cd` |
+
+* The single-function libc publication
+  `e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023`
+  writes the signed decimal diagnostic to an exclusive caller buffer.
+  `writes_errno_message(errno, dst)` requires the initialized length
+  and unchanged suffix on success. Insufficient space returns zero
+  before any destination store. A 43-byte destination always suffices.
+  The 19-byte digit scratch is on the stack, including for I64 minimum.
+* The 35-function stdlib
+  `dabed8955d13840a7f6db0cbdd4929b6554ca43ad03da80134588afb1f946944`
+  extends the 34-function publication above with unchanged imports.
+  `joins_reserved_bytes(values, separator, spare)` uses a shared input,
+  checks the complete sum before reservation and returns an initialized
+  owner with at least `spare` free slots. Empty segments count for
+  separator placement. Errors 1, 2 and 3 denote size overflow, reservation
+  refusal and a failed bounded push. No error returns a partial owner.
+* 0002-echo `1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0`
+  pins that stdlib, borrows LaunchArgs and requests one extra byte.
+  The newline is pushed before stdout acquisition. Only the initialized
+  prefix enters write_all. Allocation failure exits 1 without output.
+  The hosted runtime still constructs argv before the language entry.
+  A device failure during write_all can leave a partial external write.
+
+Both providers use closed named bodies, exact target and intrinsic checks
+and verified body and public sequence obligations. The solver checks
+the reservation and copy step at arbitrary segment boundaries, digit
+bounds, frame and returned range. The byte order and failure branches
+also rely on the exact source templates and native lowering. The echo
+entry retains CHECKED_CONDITIONAL stdout and write_all assumptions.
+Verification ran all nine original process cases. The new entry uses
+their public contract as its provided contract too.
+
+The independent Git and File/O0 checks exercised 5,400 diagnostic
+buffer cases with sentinels and no heap allocation, 3,840 joins with
+all byte separators, size overflow and forced reservation refusal.
+The isolated join witness adds an owner conversion export solely for
+observation at `54ff6f838ddafd030c06288689715cfe573c4b31e91c47340f55638f09688086`.
+The cold echo process preserved empty and non-UTF-8 arguments. Injecting
+a denial at the exact 2,053-byte reservation gave exit 1, empty stdout
+and the allocator marker. Mutations of sizes, digit construction, separator,
+failure handling, initialized range, target and empty contracts failed staging.
+The existing two-provider 0001 path also passed its five process cases
+via `bootstrap_current_dependency_e2e.author_hello` against the same
+35-function stdlib, yielding
+`6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc`.
+
+The library suite passed 381 tests. The focused hosted main and dependency
+upgrade run passed 13 with two fixture-dependent tests ignored. A wider
+server run overlapped a test binary rebuild and four tests that relaunch
+the executable failed. All four and the concurrent transaction test
+passed together on the stable binary. This is focused local evidence.
+No green required CI or combined matrix is claimed for this extension.
+
+Use the preceding 34-function checkout and the same conformance server.
+
+```sh
+python3 -B tools/bootstrap/check_linux_byte_output.py "$server" "$numeric/byte-output"
+python3 -B tools/bootstrap/check_linux_echo.py "$server" "$numeric/portable/catalog" \
+  "$numeric/extended/checkout/stdlib" "$numeric/echo"
+```
+
+#### Remaining consumer gates
+
+0003 still needs fallible record growth, position, split, filter and next.
+It shares zip, iter_mut and the checked-option callback with 0010, which
+also needs shared iteration, journal and balance publication and bounded
+report assembly. The four checked arithmetic and sequence providers above
+do not supply those operations. Neither hosted main has a current publication.
+
+0004 and 0005 can now use the bounded diagnostic, but the raw read loop
+still needs exact partial transfer and retry checks plus a loan that ends
+on every return. The selected read prefix contract does not establish
+foreign nonretention. 0005 also needs fallible NUL-terminated paths, dual
+openat loans and close checks for each acquisition and error branch.
+No additional syscall, comparison or general foreign premise is approved.
+
+The compiler remains pinned to the numeric graph. Named frame replay
+selects that graph by the six typed dispatch sites. The extended graph
+has the same dispatch and different provider inputs. A distinct replayable
+selection and regeneration of the frame, projectors and launcher are
+required before repinning. The combined cold matrix, self-build replay,
+Darwin confirmation and independent review remain outstanding.

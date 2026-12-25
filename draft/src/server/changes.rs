@@ -1567,6 +1567,26 @@ pub(super) fn put_unified_function(
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }
     }
+    if source.contains("EINTR") && source.contains("write")
+        && syn::parse_str::<syn::Block>(source).is_ok_and(|block| matches!(block.stmts.get(3),
+            Some(syn::Stmt::Expr(syn::Expr::While(_), None))))
+        && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
+    {
+        let write = pinned_package_requirement(package, "syscalls", "syscalls.write")?;
+        let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_write_loop(source, parsed, write)
+            .map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+    }
+    if source.contains("join") && source.contains("write_all")
+        && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "(args: LaunchArgs) -> ExitStatus"
+    {
+        let stdout = pinned_package_requirement(package, "stdlib", "stdlib.io.stdout")?;
+        let write = pinned_package_requirement(package, "stdlib", "stdlib.io.write_all")?;
+        let join = pinned_package_requirement(package, "stdlib", "stdlib.join")?;
+        let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_echo(source, [stdout, write, join])
+            .map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+    }
     if source.contains("stdout") && source.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
     {
@@ -1760,6 +1780,17 @@ pub(super) fn put_unified_function(
                 "required_release": reference,
                 "ownership": ownership,
             }})));
+    }
+    if matches!(owner, "libc" | "stdlib") {
+        let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        if let Some(op) = super::byte_output::Operation::recognize(&prototype) {
+            if !op.name().starts_with(&format!("{owner}.")) {
+                return Err(invalid("wrong bounded output owner"));
+            }
+            super::byte_output::check_contract(package, op, provided, (arch, os))?;
+            let text = op.named(source).map_err(crate::validation)?;
+            return stage_unified_function(package, parsed, op.body(), provided, (arch, os), Some(text));
+        }
     }
     if llmlang_spg::named_function_text::byte_reservation_signature(parsed) {
         super::byte_reservation::check_contract(package, provided, (arch, os))?;
@@ -2176,6 +2207,30 @@ pub(super) fn put_unified_function(
             return Err(invalid("portable total helper changed its checked scalar body"));
         }
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
+    if parsed.typed["result"] == "Bool" && parsed.typed.get("type_parameters").is_some()
+        && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == llmlang_spg::named_function_text::sequence_empty::PROTOTYPE
+    {
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_empty_sequence(source, provided)
+            .map_err(crate::validation)?;
+        let syntax = syn::parse_str(source).map_err(crate::validation)?;
+        let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &syntax)?;
+        let ast = llmlang_spg::named_function_text::sequence_empty::envelope();
+        if body != ast.body || (arch, os) != ("", "") {
+            return Err(invalid("expected a portable, shared length observation"));
+        }
+        return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(text));
+    }
+    if source.contains("try_arithmetic") && owner == "stdlib"
+        && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "<T>(value: FixedInteger<T>, other: T) -> Option<T>"
+    {
+        if (arch, os) != ("", "") {
+            return Err(invalid("checked fixed integer arithmetic requires portable scope"));
+        }
+        check_exact_function_contract(package, provided)?;
+        let (text, body) = llmlang_spg::named_function_text::NamedFunctionText::from_checked_integer(source, provided)
+            .map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
     if source.contains("total_scalar") || source.contains("try_arithmetic") {
         return Err(invalid(

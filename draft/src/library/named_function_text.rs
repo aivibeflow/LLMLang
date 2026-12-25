@@ -20,6 +20,8 @@ mod file_buffer;
 mod dispatch;
 mod ordinary_run_frame;
 mod portable_total;
+mod checked_integer;
+pub mod sequence_empty;
 mod ordinary_project_helper;
 mod ordinary_launcher;
 mod layout_size;
@@ -103,7 +105,7 @@ pub use launch_arguments::launch_args_parameter;
 use launch_arguments::LaunchArguments;
 use byte_control::ByteControl;
 
-const TEXT_VERSION: u32 = 1;
+pub(crate) const TEXT_VERSION: u32 = 1;
 const SYSCALL_TAIL: &str = "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }";
 const SYSCALL: &str = "builtin__syscall";
 const PRIMITIVE_TAILS: [(&str, &str, &str); 4] = [
@@ -2111,6 +2113,14 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(op) = self.scalar_signature.as_deref().and_then(crate::canonical_ast::byte_output::Operation::recognize) {
+            if let Ok(named) = op.named(&self.text) {
+                if *self != named {
+                    return Err(invalid("changed bounded output envelope"));
+                }
+                return Ok(op.body());
+            }
+        }
         if let Some(body) = self.dispatch_body(contract)? {
             return Ok(body);
         }
@@ -2129,6 +2139,9 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if let Some(body) = self.ordinary_project_helper_body(contract)? {
+            return Ok(body);
+        }
+        if let Some(body) = self.stdio_entry_body()? {
             return Ok(body);
         }
         if let Some(body) = self.ordinary_launcher_body(contract)? {
@@ -2156,9 +2169,6 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if let Some(body) = self.file_write_all_body()? {
-            return Ok(body);
-        }
-        if let Some(body) = self.stdio_entry_body()? {
             return Ok(body);
         }
         if let Some(body) = self.file_close_body()? {
@@ -2209,6 +2219,12 @@ impl NamedFunctionText {
                 || !self.package_references.is_empty()
             {
                 return Err(invalid("invalid ordinary scalar named-text envelope"));
+            }
+            if signature == sequence_empty::PROTOTYPE {
+                return self.empty_sequence(contract);
+            }
+            if signature == checked_integer::SIGNATURE {
+                return self.checked_integer(contract);
             }
             if let Some(context) = context::Context::parse(signature)? {
                 if !self.scalar_references.is_empty() {
@@ -2325,6 +2341,9 @@ impl NamedFunctionText {
             let actual = if self.is_byte_program() || ordinary_validator::recognizes(self)
                 || crate::canonical_ast::dispatch::candidate(expected)
                 || unit_store::is_signature(expected) || simd::recognizes(expected, &self.text)
+                || crate::canonical_ast::byte_output::Operation::recognize(expected).is_some()
+                || expected == sequence_empty::PROTOTYPE
+                || expected == checked_integer::SIGNATURE
                 || !self.package_references.is_empty()
                 || self.owned_text_body()?.is_some()
                 || self.decimal_write()?.is_some()

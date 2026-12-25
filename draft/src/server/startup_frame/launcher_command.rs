@@ -41,8 +41,9 @@ const STDIO: [&str; 4] = [
 
 pub(super) fn check(package: &Package, source: &syn::Block) -> Result<Value> {
     let (frame, interface) = launch_arguments::qualified_frame(package, FRAME_NAME)?;
-    let open = crate::startup_frame::ordinary_launcher::open_catalog(package)?;
-    let expected = llmlang_spg::canonical_ast::ordinary_launcher::sites(open)[0].1;
+    let catalog = crate::startup_frame::ordinary_launcher::selected_catalog(package)?;
+    let sites = llmlang_spg::canonical_ast::ordinary_launcher::sites(catalog);
+    let expected = sites[0].1;
     if frame.impl_hash != expected
         || !crate::startup_frame::ordinary_output::covers(&package.tables["functions"][expected])
     {
@@ -116,10 +117,8 @@ pub(super) fn check(package: &Package, source: &syn::Block) -> Result<Value> {
         report["link_storage"] = check_link_storage(&report["modes"])?;
         report["file_scope"]["helper_error"] = json!(["input"]);
         let mut pins = PROJECTORS;
-        if open {
-            for (slot, pin) in pins.iter_mut().zip(llmlang_spg::canonical_ast::ordinary_launcher::OPEN_PROJECTORS) {
-                *slot = Some(pin);
-            }
+        for (slot, (_, pin)) in pins.iter_mut().zip(&sites[2..5]) {
+            *slot = Some(*pin);
         }
         report["projectors"] = json!(COMMAND_INTERFACES
             .into_iter()

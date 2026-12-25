@@ -5,6 +5,7 @@ against its catalog with the existing Rust test, then run compiler.
 """
 
 import argparse
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import shutil
@@ -34,6 +35,37 @@ OPEN_VERSION = "2ef59756066084b94e0c534c9cb961df8762e9b61eb4b03215f57f47e8c3ed49
 OPEN_STDLIB = "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
 OPEN_SYSCALLS = "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
 VERSION = "7ba1fd1f0be18106aa61b89c90880e818ee616fc4cd15082137dde7f9f5364c5"
+
+
+@dataclass(frozen=True)
+class Selection:
+    base: str
+    component: str
+    validator: str
+    renderer: str
+    inputs: str
+    frame: str
+    projectors: str
+    helper: str
+    version: str
+
+
+NUMERIC_STDLIB = "5d7ae928a4221368b15f96b8042eef5c481bbb2bc42ae2d4cc6bf6b7fac8a9aa"
+SELECTED = {
+    OPEN_STDLIB: Selection(OPEN_BASE, OPEN_COMPONENT, OPEN_VALIDATOR, OPEN_RENDERER, OPEN_INPUTS,
+                           OPEN_FRAME, OPEN_PROJECTORS, OPEN_HELPER, OPEN_VERSION),
+    NUMERIC_STDLIB: Selection(
+        "8c41180138d21186d667f1e30ace8f0a09df9ffa51cfa1389c1bfcc12beb742a",
+        "ba4ec880a1b168e213d31aa354d489eba6665be008bcd793cec7a21daf288b64",
+        "2df4ca6d030a0b293cf925fce1511ecbbb3a670fd9f16ac089a2f022c50c1cfc",
+        "27c5a7baf1f354af17718cf7646b4e1485ced7a6f04b69dd8c80c6dfa06d798d",
+        "0dcd17f8c4f784753c1cd41fd2d8b5e97f344eaa06b48e47af4ee01b34fd0f4d",
+        "cfd998bc3bbe2539898b56c2ad78f12cc5cf8729f1180dfc769d0d00fbeb0457",
+        "a28213d82b1a06ba33a759f4da69b40855f91fc94ce83bd0ca4dc732b1cdf6eb",
+        "e9daa37cb7bf4174250af2273e88d51616fad7018aa454498cb24ef4de53e1b5",
+        "2f6eb5424d525c91e264a6bd3a6a562bcef086f04d1fd019167ac82bd6f3e59d",
+    ),
+}
 
 
 def save(path, data):
@@ -80,30 +112,76 @@ def regenerate_base(server, work, store="file", *, linux_open=False):
             io.check_file_seek_binding(io.build(client, stdlib, False), stdlib, seek_pin, implementations["lseek"])
         else:
             assert stdlib["version_hash"] == leaves.STDLIB, stdlib["version_hash"]
-        compiler = first.author_compiler(client, stdlib, vectors, first.selected_links(builtin, stdlib),
-                                         current_renderer=linux_open)
-        assert compiler["version_hash"] == (OPEN_BASE if linux_open else leaves.BASE_OWNER), compiler["version_hash"]
-        export_catalog(work, (builtin, syscalls, stdlib, compiler))
-        publication, _, _, _, _ = leaves.author(client, first.package_tables(client, COMPILER),
-                                                stdlib=stdlib["version_hash"],
-                                                component=OPEN_COMPONENT if linux_open else leaves.COMPONENT)
-        archive = clean_git_package(work / "leaves" / "archive", publication)
-        save(work / "leaves" / "receipt.json", {"publication": publication, "archive": str(archive)})
-        print("Published the first compiler and validator providers", flush=True)
+        publish_base(client, work, builtin, syscalls, stdlib, vectors)
+
+
+def regenerate_numeric_base(server, catalog, work):
+    """Consume the exact combined graph produced by check_linux_arithmetic.py."""
+    from unified_framing_vector_e2e import vector_sources
+    evidence = json.loads((catalog / "replay.json").read_bytes())
+    assert evidence["schema"] == "llmlang-first-block-regeneration/v1" and evidence["target"] == leaves.TARGET
+    graph = {}
+    with session(server, work / "author") as client:
+        assert client.call("inspect_spg", {})["packages"] == []
+        for name, version, providers in (
+            ("builtin", "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc", ()),
+            ("syscalls", OPEN_SYSCALLS, ("builtin",)),
+            ("stdlib", NUMERIC_STDLIB, ("builtin", "syscalls")),
+        ):
+            path = catalog / "packages" / name / "@unified"
+            expected = evidence["publications"][name]
+            assert leaves.archive_files(path) == expected["archive_files"]
+            restored = client.call("import_package", {"path": str(path)})
+            assert restored["version_hash"] == expected["version_hash"] == version
+            assert restored["imports"] == expected["imports"] == {
+                p + ":native_package": graph[p]["version_hash"] for p in providers
+            }
+            graph[name] = dict(restored, package_name=name, package_path=path)
+        publish_base(client, work, graph["builtin"], graph["syscalls"], graph["stdlib"], vector_sources())
+
+
+def publish_base(client, work, builtin, syscalls, stdlib, vectors):
+    selection = SELECTED.get(stdlib["version_hash"])
+    compiler = first.author_compiler(client, stdlib, vectors, first.selected_links(builtin, stdlib),
+                                     current_renderer=selection is not None)
+    assert compiler["version_hash"] == (selection.base if selection else leaves.BASE_OWNER), compiler["version_hash"]
+    export_catalog(work, (builtin, syscalls, stdlib, compiler))
+    publication, _, _, _, _ = leaves.author(client, first.package_tables(client, COMPILER),
+                                            stdlib=stdlib["version_hash"],
+                                            component=selection.component if selection else leaves.COMPONENT)
+    archive = clean_git_package(work / "leaves" / "archive", publication)
+    save(work / "leaves" / "receipt.json", {"publication": publication, "archive": str(archive)})
+    print("Published the first compiler and validator providers", flush=True)
+
+
+def check_compiler_receipts(work, stdlib):
+    """Each intermediate publication retains the exact selected graph."""
+    selection = SELECTED[stdlib]
+    for name in ("validator", "renderer", "frame", "projectors", "helper", "version"):
+        path = "receipt.json" if name == "version" else f"{name}-receipt.json"
+        receipt = json.loads((work / path).read_bytes())
+        publication = receipt["publication"]
+        assert publication["package_name"] == COMPILER
+        assert publication["version_hash"] == getattr(selection, name), name
+        assert publication["imports"] == {"stdlib:native_package": stdlib}, name
+        if name == "renderer":
+            append = receipt["evidence"]["subject"]["source_capacity"]["append"]
+            assert append["binding"]["provider_inputs_hash"] == selection.inputs
+            assert append["binding"]["interface"]["version_hash"] == stdlib
 
 
 def regenerate_compiler(server, base, guarded, work):
     catalog = base / "catalog"
     evidence = json.loads((catalog / "replay.json").read_text())
     stdlib = evidence["publications"]["stdlib"]["version_hash"]
-    assert stdlib in (leaves.STDLIB, OPEN_STDLIB)
-    linux_open = stdlib == OPEN_STDLIB
-    if linux_open:
-        assert evidence["publications"][COMPILER]["version_hash"] == OPEN_BASE
+    assert stdlib == leaves.STDLIB or stdlib in SELECTED
+    selection = SELECTED.get(stdlib)
+    if selection:
+        assert evidence["publications"][COMPILER]["version_hash"] == selection.base
         assert evidence["publications"]["syscalls"]["version_hash"] == OPEN_SYSCALLS
         assert evidence["publications"]["stdlib"]["imports"]["syscalls:native_package"] == OPEN_SYSCALLS
     provider = json.loads((base / "leaves" / "receipt.json").read_text())
-    assert provider["publication"]["version_hash"] == (OPEN_COMPONENT if linux_open else leaves.COMPONENT)
+    assert provider["publication"]["version_hash"] == (selection.component if selection else leaves.COMPONENT)
     with session(server, work / "author-validator") as client:
         assert client.call("inspect_spg", {})["packages"] == []
         publication, row, proof = validator.author(
@@ -112,45 +190,47 @@ def regenerate_compiler(server, base, guarded, work):
         validator_archive = clean_git_package(work / "validator", publication)
         save(work / "validator-receipt.json", {"publication": publication, "row": row, "evidence": proof})
         print("Published validator", publication["version_hash"], flush=True)
-    assert publication["version_hash"] == (OPEN_VALIDATOR if linux_open else renderer.COMPILER_VERSION)
+    assert publication["version_hash"] == (selection.validator if selection else renderer.COMPILER_VERSION)
     with session(server, work / "author-compiler") as client:
         assert client.call("inspect_spg", {})["packages"] == []
         publication, _, _, proof = renderer.author(
             client, catalog, evidence, renderer.candidate(guarded.read_text()), validator_archive, stdlib=stdlib,
             validator_version=publication["version_hash"],
         )
-        if linux_open:
-            assert publication["version_hash"] == OPEN_RENDERER
-            assert proof["subject"]["source_capacity"]["append"]["binding"]["provider_inputs_hash"] == OPEN_INPUTS
+        if selection:
+            assert publication["version_hash"] == selection.renderer
+            assert proof["subject"]["source_capacity"]["append"]["binding"]["provider_inputs_hash"] == selection.inputs
         save(work / "renderer-receipt.json", {"publication": publication, "evidence": proof})
         staged, frame, frame_proof = renderer.stage_frame(
             client, first.open_workspace(client, COMPILER), first.package_tables(client, "stdlib"),
             first.package_tables(client, COMPILER), proof,
         )
         publication = publish(client, staged)
-        if linux_open:
-            assert publication["version_hash"] == OPEN_FRAME
+        if selection:
+            assert publication["version_hash"] == selection.frame
         save(work / "frame-receipt.json", {"publication": publication, "frame": frame, "evidence": frame_proof})
         print("Published run_frame", publication["version_hash"], flush=True)
-        links = (evidence["publications"]["builtin"]["version_hash"] + stdlib).encode() if linux_open else None
+        links = (evidence["publications"]["builtin"]["version_hash"] + stdlib).encode() if selection else None
         publication, _ = projectors.author(client, renderer_links=links)
-        if linux_open:
-            assert publication["version_hash"] == OPEN_PROJECTORS
+        if selection:
+            assert publication["version_hash"] == selection.projectors
         save(work / "projectors-receipt.json", {"publication": publication})
         print("Published exact command projectors", publication["version_hash"], flush=True)
         publication, helper = author_helper(client)
-        if linux_open:
-            assert publication["version_hash"] == OPEN_HELPER
+        if selection:
+            assert publication["version_hash"] == selection.helper
         helper_archive = clean_git_package(work / "helper", publication)
         save(work / "helper-receipt.json", {"publication": publication, "row": helper,
                                           "archive": str(helper_archive)})
         print("Published caller-owned helper", publication["version_hash"], flush=True)
         publication, main, proof = author_main(client)
-        version = OPEN_VERSION if linux_open else VERSION
+        version = selection.version if selection else VERSION
         assert publication["version_hash"] == version, publication["version_hash"]
         archive = clean_git_package(work / "compiler", publication)
         save(work / "receipt.json", {"publication": publication, "main": main, "helper": helper,
                                       "archive": str(archive), "evidence": proof})
+        if selection:
+            check_compiler_receipts(work, stdlib)
         print("Published the current unified compiler", version, flush=True)
 
 
@@ -161,9 +241,11 @@ if __name__ == "__main__":
     base.add_argument("--linux-open", action="store_true")
     base.add_argument("--state-store", choices=("file", "sqlite"), default="file")
     compiler = commands.add_parser("compiler")
-    for command in (base, compiler):
+    numeric = commands.add_parser("numeric-base")
+    for command in (base, numeric, compiler):
         command.add_argument("server", type=Path)
         command.add_argument("output", type=Path)
+    numeric.add_argument("catalog", type=Path)
     compiler.add_argument("base", type=Path)
     compiler.add_argument("guarded_renderer", type=Path)
     args = parser.parse_args()
@@ -173,6 +255,8 @@ if __name__ == "__main__":
     server, output = args.server.resolve(strict=True), args.output.resolve(strict=True)
     if args.phase == "base":
         regenerate_base(server, output, args.state_store, linux_open=args.linux_open)
+    elif args.phase == "numeric-base":
+        regenerate_numeric_base(server, args.catalog.resolve(strict=True), output)
     else:
         regenerate_compiler(server, args.base.resolve(strict=True),
                             args.guarded_renderer.resolve(strict=True), output)

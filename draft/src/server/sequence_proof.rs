@@ -1617,6 +1617,8 @@ pub(super) fn buffer_proof_requirements<'a>(
             rule["contract_hash"] == *provided && rule["kind"] == "ensures"
                 && rule["predicate"].as_str().is_some_and(|predicate| {
                     predicate.starts_with("appends_bytes_within_capacity(")
+                        || predicate.starts_with("joins_reserved_bytes(")
+                        || predicate.starts_with("writes_errno_message(")
                         || predicate.starts_with("joins_byte_sequences(")
                         || predicate.starts_with("clones_sequence(")
                         || predicate.starts_with("copies_sequence(")
@@ -2546,6 +2548,14 @@ pub(super) fn job(
             };
             return Ok(Some(sequence_job(check, implementation, rule, query)));
         }
+    }
+    if let ([rule], Some(catalog), Some(op)) = (rules, catalog, super::byte_output::Operation::decode(&row["canonical_body"])) {
+        super::byte_output::check(package, row, op)?;
+        super::byte_output::intrinsics(package, catalog, op)?;
+        if rule["kind"] != "ensures" || rule["predicate"] != op.predicate() || !rule["check_boundary"].is_null() {
+            return Ok(None);
+        }
+        return Ok(Some(sequence_job(check, implementation, rule, super::byte_output::conditions(op))));
     }
     if let ([rule], Some(catalog), true) = (rules, catalog, super::owned_c_string::covers(row)) {
         let (calls, _) = super::owned_c_string::checked_row(package, row)?;
