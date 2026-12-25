@@ -11,6 +11,7 @@ use llmlang_spg::SchedulingEffectEvidence;
 pub(crate) struct SourceEffects {
     pub features: BTreeSet<&'static str>,
     registry_digest: String,
+    analysis_contexts: BTreeMap<String, String>,
     #[serde(skip)]
     links: BTreeMap<(String, PackageCall), String>,
     feature_paths: BTreeMap<&'static str, Vec<String>>,
@@ -78,6 +79,7 @@ pub(crate) fn resolve<'a>(
     root: &str,
     target: native::Target<'_>,
 ) -> Result<SourceEffects> {
+    let mut analysis_contexts = BTreeMap::new();
     let mut inline_calls = BTreeMap::<String, BTreeSet<String>>::new();
     let mut publication_inputs = BTreeMap::new();
     let mut links = BTreeMap::new();
@@ -111,6 +113,7 @@ pub(crate) fn resolve<'a>(
         let row = program.tables["functions"]
             .get(&id)
             .ok_or_else(|| validation(format!("missing callback helper {id}")))?;
+        analysis_contexts.insert(identity(program, &id), analysis_context(program, &id, row)?);
         let scope = llmlang_spg::target_scope(row).map_err(validation)?;
         if !llmlang_spg::target_matches(scope, target) {
             return Err(validation(format!(
@@ -142,6 +145,10 @@ pub(crate) fn resolve<'a>(
                 return Err(validation("incompatible callback consumer scope"));
             }
             let occurrence = format!("{}:{}", identity(program, &app.consumer.impl_hash), id);
+            analysis_contexts.insert(
+                occurrence.clone(),
+                analysis_context(program, &app.consumer.impl_hash, consumer)?,
+            );
             children.insert(occurrence.clone());
             direct
                 .entry(occurrence.clone())
@@ -240,6 +247,7 @@ pub(crate) fn resolve<'a>(
         }
     }
     Ok(SourceEffects {
+        analysis_contexts,
         registry_digest: hash(&("adr-076/v1", llmlang_spg::capabilities::NAMES))?,
         links,
         features: feature_paths.keys().copied().collect(),
@@ -352,22 +360,13 @@ impl SourceEffects {
         // No general hardware or runtime availability follows from a target
         // pair. Admit only the existing synchronous native scalar slice and
         // replay its real lowering without a main wrapper or lifecycle.
-        if target != native::LINUX_X86_64
-            || !cfg!(all(target_os = "linux", target_arch = "x86_64"))
-            || self
-                .features
-                .iter()
-                .any(|f| !matches!(*f, "lang.type.i64" | "lang.type.u64"))
-            || program.selection.entry_point.as_deref() == Some(root)
-        {
+        if program.selection.entry_point.as_deref() == Some(root) {
             return Err(ServerError::new(
                 "UnsupportedProfile",
-                format!(
-                    "only_features has no admitted runtime for {root} on {target:?} with {:?}",
-                    self.features
-                ),
+                "only_features needs an admitted startup and runtime closure",
             ));
         }
+        let profile = scalar_profile(target, &self.features)?;
         let mut deps = BTreeMap::new();
         for (name, inputs) in &self.publication_inputs {
             if name == &program.name {
@@ -448,10 +447,8 @@ impl SourceEffects {
             return Err(validation("missing only_features compiler identity"));
         }
         Ok(Some(hash(&(
-            "adr-076/native-scalar/v1",
-            target,
-            "x86_64-unknown-linux-gnu",
-            "x86-64",
+            "adr-076/native-scalar/v2",
+            profile,
             &owner.name,
             owner.publication_inputs()?,
             pin,
@@ -489,7 +486,7 @@ pub(crate) fn check_limits(
     let mut jobs = BTreeSet::new();
     for caller in graph.objects().filter(|n| n.object().table == "functions") {
         let id = &caller.object().storage_key;
-        if build.is_some_and(|(_, members)| !members.reaches(id)) {
+        if build.is_some_and(|(_, members)| !members.selects_function(&owner.name, id)) {
             continue;
         }
         let row = &owner.tables["functions"][id];
@@ -525,7 +522,9 @@ pub(crate) fn check_limits(
             }
             match binding.select(target, &owner.tables["functions"]) {
                 Ok((_, id)) => {
-                    if build.is_none_or(|(_, m)| m.reaches(id)) {
+                    if build.is_none_or(|(_, m)| {
+                        m.selects_binding(&owner.name, &binding.pin.interface_hash, id)
+                    }) {
                         jobs.insert((id, target, &binding.pin.required_contract_hash));
                     }
                 }
@@ -543,10 +542,8 @@ pub(crate) fn check_limits(
         }
     }
     if let Some((target, members)) = build {
-        for ((caller, call), id) in &members.links {
-            if !owner.tables["functions"].contains_key(caller)
-                || limit(owner, &call.required_contract_hash).is_none()
-            {
+        for (name, _, call, id) in &members.requirements {
+            if name != &owner.name || limit(owner, &call.required_contract_hash).is_none() {
                 continue;
             }
             let (_, provider) = server
@@ -614,7 +611,10 @@ fn direct_types(
 // Reconstructible projection in the workspace revision receipt. A draft
 // outside the classified fragment has no feature set, even an empty one.
 // Admission always recomputes from the selected canonical program.
-pub(crate) fn projection(owner: &Program, ids: &[String]) -> Result<Vec<Value>> {
+pub(crate) fn projection(
+    owner: &Program,
+    ids: &[String],
+) -> Result<Vec<llmlang_spg::capabilities::Summary>> {
     if ids.is_empty() || !owner.unified {
         return Ok(vec![]);
     }
@@ -624,40 +624,144 @@ pub(crate) fn projection(owner: &Program, ids: &[String]) -> Result<Vec<Value>> 
         let Some(row) = package.tables["functions"].get(id) else {
             continue;
         };
-        let context = hash(&(
-            "adr-076/direct-scalar/v1",
-            env!("CARGO_PKG_VERSION"),
-            &package.manifest.language_version,
-            &package.manifest.language_component_registry_digest,
-            llmlang_spg::capabilities::NAMES,
-            id,
-            &row["function_signature_hash"],
-            &row["provided_contract_hash"],
-        ))?;
+        let context = analysis_context(owner, id, row)?;
         let mut features = BTreeSet::new();
         let analysis = (|| -> Result<()> {
-            direct_types(&package, row, id, &mut features)?;
-            if llmlang_spg::checked_callback::Application::from_body(&row["canonical_body"])
-                .map_err(validation)?
-                .is_some()
-            {
-                return Err(validation(
-                    "callback features require selected consumer specialization",
-                ));
+            use llmlang_spg::checked_callback as checked;
+            if checked::invokes_callback(&row["canonical_body"]) {
+                let signature = package.function_signature(row).map_err(validation)?.typed;
+                if checked::requirement(&signature["parameters"][1]["type"])
+                    .map_err(validation)?
+                    .is_none()
+                    || checked::consumer_body(&signature).map_err(validation)?
+                        != row["canonical_body"]
+                {
+                    return Err(validation("unclassified callback consumer"));
+                }
+                features.insert("lang.indirect_call");
+                for ty in [&signature["parameters"][0]["type"], &signature["result"]] {
+                    match ty.as_str() {
+                        Some("I64") => {
+                            features.insert("lang.type.i64");
+                        }
+                        Some("U64") => {
+                            features.insert("lang.type.u64");
+                        }
+                        _ => {}
+                    }
+                }
+                return Ok(());
             }
+            direct_types(&package, row, id, &mut features)?;
             let ir = unified_source::proof_ir(&package, row)?;
             intermediates(&ir, &mut features)?;
             Ok(())
         })();
         let (status, direct, diagnostics) = match analysis {
-            Ok(()) => ("complete", json!(features), json!([])),
+            Ok(()) => (
+                "complete",
+                Some(features.into_iter().map(String::from).collect()),
+                vec![],
+            ),
             Err(e) => (
                 "incomplete",
-                Value::Null,
-                json!([format!("{}: {}", e.code, e.message)]),
+                None,
+                vec![format!("{}: {}", e.code, e.message)],
             ),
         };
-        rows.push(json!({"impl_hash":id,"analysis_context_digest":context,"status":status,"direct_features":direct,"diagnostics":diagnostics}));
+        rows.push(llmlang_spg::capabilities::Summary {
+            impl_hash: id.clone(),
+            analysis_context_digest: context,
+            status: status.into(),
+            direct_features: direct,
+            diagnostics,
+        });
     }
     Ok(rows)
+}
+
+// Only the existing native scalar lowering can supply this evidence. No
+// registered userspace profile has approved raw hardware grants. Never infer
+// one from a machine family, a contract allowlist or a caller's receipt.
+fn scalar_profile(target: native::Target<'_>, features: &BTreeSet<&str>) -> Result<Value> {
+    let names = features.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    llmlang_spg::capabilities::validate(&names).map_err(validation)?;
+    if let Some(feature) = features.iter().find(|f| f.starts_with("hw.")) {
+        return Err(ServerError::new(
+            "UnsupportedProfile",
+            format!("{feature} requires an approved hardware grant on {target:?}"),
+        ));
+    }
+    let unavailable = || {
+        ServerError::new(
+            "UnsupportedProfile",
+            format!("only_features has no admitted runtime on {target:?} for {names:?}"),
+        )
+    };
+    let (triple, cpu) = match target {
+        native::LINUX_X86_64
+            if cfg!(all(
+                target_arch = "x86_64",
+                target_os = "linux",
+                target_env = "gnu"
+            )) =>
+        {
+            ("x86_64-unknown-linux-gnu", Some("x86-64"))
+        }
+        native::MACOS_AARCH64 if cfg!(all(target_arch = "aarch64", target_os = "macos")) => {
+            ("aarch64-apple-darwin", None)
+        }
+        _ => return Err(unavailable()),
+    };
+    let available = ["lang.type.i64", "lang.type.u64"];
+    if features.iter().any(|name| !available.contains(name)) {
+        return Err(unavailable());
+    }
+    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+    let mut probe = std::process::Command::new(rustc);
+    probe.args(["--target", triple, "--print", "cfg"]);
+    if let Some(cpu) = cpu {
+        probe.args(["-C", &format!("target-cpu={cpu}")]);
+    }
+    let response = probe.output()?;
+    let cfg = std::str::from_utf8(&response.stdout)
+        .map_err(validation)?
+        .lines()
+        .collect::<BTreeSet<_>>();
+    if !response.status.success()
+        || !cfg.contains("target_pointer_width=\"64\"")
+        || !cfg.contains("target_endian=\"little\"")
+        || !cfg.contains(format!("target_arch={:?}", target.0).as_str())
+        || !cfg.contains(format!("target_os={:?}", target.1).as_str())
+        || (target == native::LINUX_X86_64 && !cfg.contains("target_env=\"gnu\""))
+    {
+        return Err(unavailable());
+    }
+    Ok(
+        json!({"target":target,"triple":triple,"cpu":cpu,"configuration_digest":hash(&cfg)?,
+        "available_features":available,"required_features":names,"hardware_grants":[],"runtime":"scalar_library"}),
+    )
+}
+
+#[test]
+fn function_features_availability_is_separate_from_grants() {
+    for flag in ["hw.port_io", "hw.mmio", "hw.interrupts"] {
+        let error = scalar_profile(native::LINUX_X86_64, &BTreeSet::from([flag])).unwrap_err();
+        assert!(error.message.contains("approved hardware grant"));
+    }
+    assert!(scalar_profile(native::LINUX_X86_64, &BTreeSet::from(["lang.recursion"])).is_err());
+    assert!(scalar_profile(native::LINUX_X86_64, &BTreeSet::from(["lang.type.I64"])).is_err());
+}
+
+fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
+    hash(&(
+        "adr-076/direct-scalar/v2",
+        env!("CARGO_PKG_VERSION"),
+        &owner.manifest.language_version,
+        &owner.manifest.language_component_registry_digest,
+        llmlang_spg::capabilities::NAMES,
+        id,
+        &row["function_signature_hash"],
+        &row["provided_contract_hash"],
+    ))
 }

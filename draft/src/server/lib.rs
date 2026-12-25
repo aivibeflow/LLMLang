@@ -4301,6 +4301,7 @@ impl Server {
                 Ok(id)
             })?
         } else {
+            program.feature_index()?.check_stored(path).map_err(validation)?;
             catalog_key(&program)?
         };
         Ok((program, id))
@@ -4574,6 +4575,7 @@ impl Server {
         let mut receipt = json!([]);
         let mut selected_bindings = json!([]);
         let mut feature_contexts = BTreeSet::new();
+        let mut capability_graph = Value::Null;
         let (mut package, selected) = if program.unified {
             publication::check_revision(self, program)?;
             changes::check_identities(&program.name, &program.package(), &program.selection)?;
@@ -4582,6 +4584,7 @@ impl Server {
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 feature_contexts.extend(dependency_upgrade::effects::check_limits(self,owner,Some((target,&members)))?);
             }
+            capability_graph = members.capability_graph(self, program, target, true)?;
             receipt = members.receipt();
             selected_bindings = members.selected_bindings();
             (self.combine_selected(program, &dependencies)?, Some((&dependencies, members)))
@@ -4608,6 +4611,7 @@ impl Server {
         let build_inputs = if program.unified {
             let mut inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
                 &output.source, pinned_heavy_loop)?;
+            inputs["capability_graph_digest"] = capability_graph["digest"].clone();
             if !feature_contexts.is_empty() {
                 inputs["feature_contexts"] = json!(feature_contexts);
             }
@@ -8393,7 +8397,7 @@ mod tests {
         assert_eq!(built["build_inputs"], rebuilt["build_inputs"]);
         assert_eq!(built["resolved_dependencies"], rebuilt["resolved_dependencies"]);
         for field in ["rustc", "generated_source_sha256", "language_version",
-            "language_component_registry_digest", "target", "runtime_profile"]
+            "language_component_registry_digest", "target", "runtime_profile", "capability_graph_digest"]
         {
             let mut forged = exact.clone();
             forged["expected_build_inputs"][field] = json!("changed");

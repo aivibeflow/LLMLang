@@ -29,7 +29,7 @@ mod cleanup_tests;
 #[cfg(test)]
 mod callback_tests;
 
-use super::{obligations, scalar_source, unified_source, validation, Program, Result, Server};
+use super::{hash, missing, obligations, scalar_source, unified_source, validation, Program, Result, Server};
 use llmlang_spg::canonical_ast::PackageCall;
 use llmlang_spg::graph_membership::{
     selected_manifest_from_graph, validate_membership_closure, ExportRoot, FunctionBindingRoot,
@@ -289,6 +289,8 @@ pub(super) struct ClosureMembers {
     receipts: BTreeMap<(String, String), Value>,
     bindings: BTreeSet<(String, String, String)>,
     implementations: BTreeMap<String, BTreeSet<String>>,
+    selected_functions: BTreeSet<(String, String)>,
+    pub(super) requirements: BTreeSet<(String, String, PackageCall, String)>,
     slots: BTreeMap<String, BTreeSet<String>>,
     imports: BTreeMap<String, Vec<Import>>,
     semantic: semantic::Selection,
@@ -317,6 +319,14 @@ impl ClosureMembers {
             slots.push((hash.clone(), parts));
         }
         Ok(super::native_static::Plan(slots))
+    }
+
+    pub(super) fn selects_function(&self, owner: &str, id: &str) -> bool {
+        self.selected_functions.contains(&(owner.to_owned(), id.to_owned()))
+    }
+
+    pub(super) fn selects_binding(&self, owner: &str, interface: &str, id: &str) -> bool {
+        self.bindings.contains(&(owner.to_owned(), interface.to_owned(), id.to_owned()))
     }
 
     /// Report whether a local or imported implementation is reached by this target.
@@ -386,6 +396,72 @@ pub(super) fn build_closures(server: &Server, program: &Program) -> Value {
 }
 
 impl ClosureMembers {
+    /// Bind only the declarations and implementations selected by this walk.
+    /// Missing classification is explicit. This inventory is not a grant.
+    pub(super) fn capability_graph(
+        &self,
+        server: &Server,
+        root: &Program,
+        target: (&str, &str),
+        check_disk: bool,
+    ) -> Result<Value> {
+        let mut owners = BTreeMap::from([(format!("{}[candidate]", root.name), root)]);
+        for key in &self.providers {
+            let provider = server
+                .state
+                .snapshots
+                .get(key)
+                .ok_or_else(|| missing("missing capability provider"))?;
+            owners.insert(format!("{}[{key}]", provider.name), provider);
+        }
+        let mut selected = BTreeMap::new();
+        let mut known = self
+            .semantic
+            .lifecycle_features
+            .iter()
+            .copied()
+            .map(str::to_owned)
+            .collect::<BTreeSet<_>>();
+        for (key, owner) in owners {
+            if !owner.unified {
+                selected.insert(key, json!({"status":"incomplete"}));
+                continue;
+            }
+            let index = owner.feature_index()?;
+            if check_disk {
+                index
+                    .check_stored(&server.package_path(owner)?)
+                    .map_err(validation)?;
+            }
+            let ids = self.implementations.get(&key);
+            let mut summaries = BTreeMap::new();
+            for row in index
+                .rows()
+                .values()
+                .filter(|row| ids.is_some_and(|ids| ids.contains(&row.impl_hash)))
+            {
+                if let Some(names) = &row.direct_features {
+                    known.extend(names.iter().cloned());
+                }
+                summaries.insert(&row.impl_hash, row);
+            }
+            if summaries.len() != ids.map_or(0, BTreeSet::len) {
+                return Err(validation("missing selected function feature row"));
+            }
+            selected.insert(
+                key,
+                json!({"inputs":owner.publication_inputs()?, "functions":summaries}),
+            );
+        }
+        let graph = json!({
+            "registry_digest":hash(&("adr-076/v1", llmlang_spg::capabilities::NAMES))?,
+            "target":target, "owners":selected, "declarations":self.semantic.rows,
+            "bindings":self.bindings, "requirements":self.requirements, "links":self.links.iter().collect::<Vec<_>>(),
+            "initialization":self.initialization, "known_features":known
+        });
+        Ok(json!({"digest":hash(&("adr-076/selected-graph/v1",&graph))?, "inventory":graph}))
+    }
+
     /// Capture selections during the target walk, before the lowerer consumes
     /// the owner-specific links. The same interface can have several targets.
     pub(super) fn selected_bindings(&self) -> Value {
@@ -495,10 +571,18 @@ fn build_closure(
             }
         }
     }
+    // A newly created workspace can describe an empty target closure before
+    // its first edit. It has no publication identity to bind to a receipt.
+    let inventory = (program.unified && !program.tables["versions"].is_empty())
+        .then(|| members.capability_graph(server, program, target, false))
+        .transpose()?;
     let implementations: Map<_, _> = members.implementations.into_iter()
         .map(|(owner, impls)| (owner, json!(impls)))
         .collect();
     let mut report = Map::new();
+    if let Some(inventory) = inventory {
+        report.insert("capability_graph".into(), inventory);
+    }
     // Lower bound only. An edition-wide capability inventory must be
     // complete before these facts can discharge an only_features rule.
     if !members.semantic.lifecycle_features.is_empty() {
@@ -561,6 +645,7 @@ fn visit_implementation<'a>(
                 }
             }
         }
+        members.selected_functions.insert((owner.name.clone(), hash.to_owned()));
         members.implementations.entry(owner_key.to_owned()).or_default().insert(hash.to_owned());
     }
     for dependency in edges.functions {
@@ -814,6 +899,9 @@ fn visit_requirements(
         if provider.unified {
             members.bindings.insert((provider.name.clone(),
                 selected.interface_hash.clone(), implementation.to_owned()));
+        }
+        if owner.unified {
+            members.requirements.insert((owner.name.clone(), impl_hash.to_owned(), reference.clone(), implementation.to_owned()));
         }
         if provider.unified && references.contains(reference) {
             let key = (impl_hash.to_owned(), reference.clone());
@@ -1327,6 +1415,9 @@ mod tests {
         let id = workspace["workspace_id"].as_str().unwrap();
         let empty = build_closures(&server, &server.state.workspaces[id].program);
         assert_eq!(empty["targets"]["portable"]["available"], true, "{empty}");
+        assert!(empty["targets"]["portable"].get("capability_graph").is_none());
+        let index = server.call("inspect_spg", json!({"workspace_id":id, "table":"function_features"})).unwrap();
+        assert_eq!(index["tables"]["function_features"], json!({}));
         let staged = server.call("apply_change_set", json!({
             "workspace_id": id, "expected_revision": 0, "idempotency_key": "mandatory",
             "operations": [

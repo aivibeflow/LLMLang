@@ -96,6 +96,12 @@ fn checked_callback_publication_union_and_selected_targets() -> Result<()> {
             .unwrap()
             .contains_key(&format!("client@{}", targets[no])));
         let reached = target_members(&server, &program, target, false)?;
+        let graph = reached.capability_graph(&server, &program, target, false)?;
+        let selected = &graph["inventory"]["owners"]["client[candidate]"]["functions"];
+        assert_eq!(selected[callee]["direct_features"], json!(["lang.indirect_call"]));
+        assert!(selected.get(&targets[yes]).is_some());
+        assert!(selected.get(&targets[no]).is_none());
+        assert!(selected.get(&targets["wrong"]).is_none());
         assert!(reached.reaches(callee));
         assert!(reached.reaches(&targets[yes]));
         assert!(!reached.reaches(&targets[no]));

@@ -1646,6 +1646,82 @@ mod tests {
     }
 
     #[test]
+    fn function_features_publication_lookup_import_and_recovery() -> Result<()> {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File)?;
+        let workspace = create(&mut server, "sample");
+        let staged = edit(
+            &mut server,
+            &workspace,
+            json!([
+                {"op":"put_contract","id":"plain","rules":[]},
+                {"op":"put_function","id":"value","signature":"() -> I64","canonical_body":"{ return 7i64; }","provided_contract":{"local":"plain"}},
+                {"op":"put_interface","id":"api","name":"sample.value","signature":"() -> I64","public_contract":{"local":"plain"}},
+                {"op":"bind","interface":{"local":"api"},"implementation":{"local":"value"},"expected_implementation":null,"arch":"x86_64","os":"linux"}
+            ]),
+        );
+        let row = &staged["function_features"][0];
+        let key = format!(
+            "{}:{}",
+            row["impl_hash"].as_str().unwrap(),
+            row["analysis_context_digest"].as_str().unwrap()
+        );
+        let lookup = json!({"package_name":"sample","table":"function_features","key":key});
+        let committed = server.call("commit_workspace", scope(&staged))?;
+        let path = PathBuf::from(committed["package_path"].as_str().unwrap());
+        let file = path.join(llmlang_spg::capabilities::INDEX_FILE);
+        let original = fs::read(&file)?;
+        let read = server.call("inspect_spg", lookup.clone())?;
+        assert_eq!(&read["tables"]["function_features"][&key], row);
+        let mut bad = lookup.clone();
+        bad["key"] = json!(format!("{}:{}", "a".repeat(64), "b".repeat(64)));
+        assert!(server.call("inspect_spg", bad).is_err());
+        let other = private_state_directory();
+        let mut importer = Server::open(other.path())?;
+        let mut forged = llmlang_spg::decode_object(&original).map_err(validation)?;
+        forged["rows"][&key]["direct_features"] = json!([]);
+        fs::write(
+            &file,
+            llmlang_spg::encode_object(&forged).map_err(validation)?,
+        )?;
+        for (method, args) in [
+            ("inspect_spg", lookup.clone()),
+            (
+                "build_package",
+                json!({"package_name":"sample","target":"linux-x86_64"}),
+            ),
+        ] {
+            assert!(server
+                .call(method, args)
+                .unwrap_err()
+                .message
+                .contains("function feature index"));
+        }
+        drop(server);
+        assert!(Server::open_with_store(directory.path(), StateStore::File).is_err());
+        assert!(importer
+            .call("import_package", json!({"path":path}))
+            .unwrap_err()
+            .message
+            .contains("function feature index"));
+        fs::write(&file, &original)?;
+        let mut server = Server::open_with_store(directory.path(), StateStore::File)?;
+        assert_eq!(server.call("inspect_spg", lookup.clone())?, read);
+        let imported = importer.call("import_package", json!({"path":path}))?;
+        assert_eq!(imported["version_hash"], committed["version_hash"]);
+        assert_eq!(importer.call("inspect_spg", lookup.clone())?, read);
+        assert_eq!(
+            fs::read(
+                importer
+                    .package_path(importer.active_unified("sample")?.unwrap().1)?
+                    .join(llmlang_spg::capabilities::INDEX_FILE)
+            )?,
+            original
+        );
+        Ok(())
+    }
+
+    #[test]
     fn only_features_machine_availability_and_receipt() {
         for (arch, os, permitted) in [("x86_64", "linux", true), ("aarch64", "macos", false)] {
             let directory = private_state_directory();

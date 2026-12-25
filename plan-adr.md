@@ -9410,13 +9410,13 @@ automatic release, and builds and runs the restored hello-world package.
 Its synthetic dependent forwarding case checks the reviewed comparison
 separately and requires the ordinary publication graph to reject it.
 
-Focused checks from `draft/` passed with 37 graph, 34 membership, scheduling
-and wire tests, 71 server library tests and one MCP schema test. These commands reproduce the scope.
+Focused checks from `draft/` passed with 37 graph, 35 membership, scheduling
+and wire tests, 74 server library tests and one MCP schema test. These commands reproduce the scope.
 
 ```sh
 cargo test --manifest-path build/library/Cargo.toml --test graph
-cargo test --manifest-path build/library/Cargo.toml --lib -- graph_membership scheduling:: only_features
-cargo test --manifest-path build/server/Cargo.toml --lib -- --include-ignored publication:: tests::publication_projection unified_build_conflicting unified_dependency_cycle unified_transitive_resolution unified_linux_build unified_mcp_cycle unified_import_slot unified_transitive_foreign aggregate_import unified_two_target_vertical checked_callback ordinary_cleanup native_static static_variable dependency_upgrade:: unified_build_replays_only_the_exact_active_dependency_receipt unified_replacement_invalidates_verified_and_replayed_transitive_inputs portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit exact_read_and_write_boundaries all_shipped_syscall_consumers_agree_with_the_registered_boundaries forwarding_reports_provider_pins forwarding_reports_exact_provider ordinary_dependent_calls_check_exact_prototypes
+cargo test --manifest-path build/library/Cargo.toml --lib -- graph_membership scheduling:: only_features function_features
+cargo test --manifest-path build/server/Cargo.toml --lib -- --include-ignored publication:: tests::publication_projection unified_build_conflicting unified_dependency_cycle unified_transitive_resolution unified_linux_build unified_mcp_cycle unified_import_slot unified_transitive_foreign aggregate_import unified_two_target_vertical checked_callback ordinary_cleanup native_static static_variable dependency_upgrade:: unified_build_replays_only_the_exact_active_dependency_receipt unified_replacement_invalidates_verified_and_replayed_transitive_inputs portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit exact_read_and_write_boundaries all_shipped_syscall_consumers_agree_with_the_registered_boundaries forwarding_reports_provider_pins forwarding_reports_exact_provider ordinary_dependent_calls_check_exact_prototypes unified_vertical_path_runs_a_minimal_package
 cargo test --manifest-path build/server/Cargo.toml --bin llmlang-server only_features
 cargo check --manifest-path build/server/Cargo.toml --bin llmlang-server
 ```
@@ -9462,14 +9462,52 @@ introducing I64 behind an unchanged I32 interface, recovery, unsupported
 machine selection and exact build receipt replay. The wire test checks
 presence, storage order, historical refusal and round trips.
 
-This slice leaves the rest of ADR-076 open. The apply receipt is a
-workspace projection, with no general SPG feature index or eligibility
-query. The scalar check has no admission for startup, indirect-call
-lowering, recursive stack bounds, other runtime profiles, hardware grants,
-state or domain limits. Checking generated calls and compiling a library
-does not establish exhaustive machine or runtime conformance. The
-independent Linux profile still uses ordinary freestanding startup.
-ADR-032 leaves direct-entry profiles open.
+Unified [publication](draft/src/server/publication_storage.rs) writes
+`function_features.pb` inside the staged package. This secondary SPG
+index uses the deterministic Protobuf object codec and the existing
+metadata size limit. It leaves the closed authoritative table set and
+publication identities unchanged. The server reconstructs the index
+from canonical data on import, restart, inspection and target build.
+Missing indexes on older packages are reconstructible. If present, the
+file must be regular and match the derivation byte for byte. The
+[inspection query](draft/src/server/inspection.rs) accepts
+`table = "function_features"` and an optional
+`impl_hash:analysis_context_digest` key. A complete empty set and an
+incomplete analysis have different representations.
+
+The [selected graph](draft/src/server/publication.rs) records exact
+owners, imports, selected functions and declarations, interface bindings,
+proof requirements, lowered links and initialization order. It associates
+direct summaries with the selected implementations and includes known
+lifecycle requirements. The bound callback consumer contributes
+`lang.indirect_call`. Each target's inventory excludes implementations
+selected only for another target. The inventory reports known features
+even when some classifications remain incomplete. The build receipt
+binds the graph digest. Dependency checks bind direct analysis contexts
+including specialized callback occurrences.
+
+For a restricted scalar library the checker asks the selected Rust
+compiler for its exact target configuration and checks architecture,
+OS, byte order and word width. The checked ABI, compiler configuration,
+available scalar names and empty hardware grant list enter the proof
+context. The Linux x86-64 path was exercised. The macOS AArch64 branch
+requires a matching host and remains untested on that host. Ordinary
+userspace has no registered approval for raw MMIO, port I/O or interrupt
+access. A hardware name in an allowlist cannot supply authorization.
+
+The persistent index test changes a stored feature set and checks refusal
+on inspection, build, import and restart. Restoration and import into a
+fresh catalog recover identical bytes and publication identity. Separate
+tests cover registry order, callback selection, approval refusal and stale
+build receipt replay.
+
+ADR-076 still lacks exhaustive classification and a profile-filtered
+eligibility query. The scalar check has no admission for startup, indirect-call
+lowering, recursive stack bounds, hardware grants, state or domain limits.
+Checking generated calls and compiling a library does not establish
+exhaustive machine or runtime conformance. The independent Linux profile
+still uses ordinary freestanding startup. ADR-032 leaves direct-entry
+profiles open.
 
 #### Static storage and cleanup
 

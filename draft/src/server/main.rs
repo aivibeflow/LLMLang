@@ -988,7 +988,7 @@ fn spg_inspection_tool() -> Value {
     );
     tool(
         "inspect_spg",
-        "List published packages or inspect the SPG tables and call graph of a unified package by name, a historical snapshot or a workspace. Inline mode resolves function signatures, contracts, and verification records. For a full raw selection, include_record_graph adds typed references between records and their pinned dependency targets.",
+        "List published packages or inspect the SPG tables and call graph of a unified package by name, a historical snapshot or a workspace. Select function_features in a unified package for direct capability summaries keyed by impl_hash:analysis_context_digest. Inline mode resolves function signatures, contracts, and verification records. For a full raw selection, include_record_graph adds typed references between records and their pinned dependency targets.",
         input,
         json!({"type": "object", "oneOf": [
             record(&[("packages", json!({"type": "array", "items": package}))], &[], false),

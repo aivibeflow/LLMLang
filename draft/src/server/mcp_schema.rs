@@ -112,7 +112,8 @@ fn dependency_site(verified: bool) -> Value {
             ("source_effects", record(&[
                 ("features", array(string())),
                 ("feature_paths", dictionary(array(string()))),
-                ("registry_digest", string()),
+                ("registry_digest", digest()),
+                ("analysis_contexts", dictionary(digest())),
                 ("inline_calls", dictionary(array(string()))),
                 ("publication_inputs", dictionary(publication_inputs())),
                 ("scheduling_scope", json!({"const":"typed_scalar_source"})),
@@ -480,6 +481,7 @@ pub(super) fn build_inputs() -> Value {
             ("language_component_registry_digest", digest()),
             ("rustc", string()),
             ("generated_source_sha256", digest()),
+            ("capability_graph_digest", digest()),
             ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
             ("runtime_profile", json!({"enum": ["auto", "independent"]})),
             ("optimize", json!({"type": "boolean"})),

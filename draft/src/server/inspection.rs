@@ -80,7 +80,8 @@ impl Server {
         if key.is_some() && table.is_none() {
             return Err(invalid("key requires table"));
         }
-        if let Some(table) = table {
+        let projection = table == Some("function_features") && program.unified;
+        if let Some(table) = table.filter(|_| !projection) {
             let rows = program
                 .tables
                 .get(table)
@@ -99,6 +100,26 @@ impl Server {
             }
         };
         let mut tables = Map::new();
+        if projection && !published && program.tables["functions"].is_empty() {
+            if key.is_some() {
+                return Err(missing("unknown function feature context"));
+            }
+            tables.insert("function_features".into(), json!({}));
+        } else if projection {
+            let index = program.feature_index()?;
+            if published {
+                index.check_stored(&self.package_path(program)?).map_err(validation)?;
+            }
+            let rows = index.rows();
+            let result = match key {
+                Some(k) => {
+                    let row = rows.get(k).ok_or_else(|| missing("unknown function feature context"))?;
+                    json!({(k):row})
+                }
+                None => json!(rows),
+            };
+            tables.insert("function_features".into(), result);
+        }
         for (name, rows) in &program.tables {
             if table.is_some_and(|table| table != name) {
                 continue;
