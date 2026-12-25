@@ -279,6 +279,8 @@ The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE
 
 [ADR-083](../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic native solver and independently certified checker. [Research protocol](formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](../plan-smt.md) track the open work.
 
+The [ordered LRAT text study](formal-verification/RT-33/LRAT-PARSER-CORRESPONDENCE-01/REPORT.md) proves canonical byte and live-reference checks in Lean. Next, prove the native decoder and checker agree on every admitted frame and exercise strict proof and model submission through the server.
+
 The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPORT.md) checks the complete witness languages of two shipped queries against Lean and records the ordinary strict policy boundary.
 
 ## Formal verification assumptions and trust boundaries
