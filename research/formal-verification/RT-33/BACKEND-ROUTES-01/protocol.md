@@ -53,3 +53,9 @@ on the same proven scalar candidate. Preserve receipt contents and inspect
 the candidate after repeat as well as before preview. Rerun all arms.
 For concurrency expect partial success with primitive assumptions. For
 sequence distinguish UNKNOWN from rejection. Both must refuse a bad edit.
+
+## Recovery of two incomplete families
+
+The unrelated scalar anchor needs an explicit return. Preserve non-JSON
+cache artifacts as hex bytes. Repeat only the entire composition and stdlib
+families at both seeds and retain the original cohort archives.

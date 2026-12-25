@@ -6,7 +6,7 @@
     "canonicalBody": "{ self.balance = -1i64; }"
   },
   "plain": {
-    "canonicalBody": "{ 0i32 }"
+    "canonicalBody": "{ return 0i32; }"
   },
   "weak": {
     "canonicalBody": "{ return 37i32; }"

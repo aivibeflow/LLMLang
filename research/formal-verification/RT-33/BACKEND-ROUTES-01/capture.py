@@ -139,7 +139,12 @@ def author(log, family, edit, dep):
 
 
 def receipts(path):
-    return {str(p.relative_to(path)): json.loads(p.read_bytes())
+    def read(p):
+        try:
+            return json.loads(p.read_bytes())
+        except (ValueError, UnicodeError):
+            return {"rawHex": p.read_bytes().hex()}
+    return {str(p.relative_to(path)): read(p)
             for folder in ("proof-cache", "portable-caller-cache")
             for p in (path / folder).rglob("*") if p.is_file()}
 
@@ -176,6 +181,8 @@ def capture(exe, boogie, a, c, destination, registration):
         data["wrappers"] = {k: v.read_text() for k, v in dict(solvers, boogie=proxy).items()}
         os.environ.update(BOOGIE=str(proxy), LC_ALL="C")
         for family, edits in CASES.items():
+            if family not in ("stdlib", "composition"):
+                continue
             for edit in ["base", "switch", *edits]:
                 label = family + "-" + edit
                 print(label, flush=True)
