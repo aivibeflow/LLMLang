@@ -1,0 +1,188 @@
+OPT 0
+
+running 1 test
+BEGIN early
+P A ThreadId(2) 451967 553878 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+E ack 3 0 0 0
+E repeat 3 0 0 0
+E denied2 3 0 0 0
+P B ThreadId(2) 569907 619612 false
+D A:1 ThreadId(3) 121968 762569 AZxy 2 8192 0 1
+E settled 0 0 0 0
+E old 0 0 0 0
+P B ThreadId(2) 642232 664070 false
+D B:3 ThreadId(4) 158370 287328 BCDz 3 8192 0 1
+E BCD 0 3 3 1
+P B ThreadId(2) 672001 680266 true
+END 0 0 3 1
+BEGIN late
+P A ThreadId(2) 729292 790792 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+P B ThreadId(2) 795429 830545 false
+D A:1 ThreadId(6) 58471 187349 AZxy 2 8192 0 1
+E ack 3 0 0 0
+E repeat 3 0 0 0
+E unavailable 0 0 0 0
+E discarded 0 0 0 0
+P A ThreadId(2) 839716 860897 true
+E settled 0 0 0 0
+E old 0 0 0 0
+P B ThreadId(2) 868557 889090 false
+D B:3 ThreadId(5) 276297 314451 BCDz 3 8192 0 1
+E BCD 0 3 3 1
+P B ThreadId(2) 896115 902944 true
+END 0 0 3 1
+BEGIN partial
+P A ThreadId(2) 944886 1058501 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+P B ThreadId(2) 1062875 1084666 false
+D A:1 ThreadId(7) 31209 70714 AZxy 2 8192 0 1
+E ack 3 0 0 0
+E repeat 3 0 0 0
+E unavailable 0 0 0 0
+E discarded 0 0 0 0
+P A ThreadId(2) 1091558 1101312 true
+E settled 0 0 0 0
+E old 0 0 0 0
+P B ThreadId(2) 1107058 1120746 false
+D B:3 ThreadId(8) 136034 160015 BCDz 3 8192 0 1
+E BCD 0 3 3 1
+P B ThreadId(2) 1128320 1135794 true
+END 0 0 3 1
+BEGIN after
+P A ThreadId(2) 1170573 1328777 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+P B ThreadId(2) 1332898 1356991 false
+D A:1 ThreadId(9) 44035 84726 AZxy 2 8192 0 1
+E AZ 0 2 2 1
+E ack 0 2 2 1
+E repeat 0 2 2 1
+E duplicate 0 2 2 1
+P A ThreadId(2) 1365107 1376189 true
+E settled 0 2 2 1
+E old 0 2 2 1
+P B ThreadId(2) 1382071 1396137 false
+D B:3 ThreadId(10) 29402 44849 BCDz 3 8192 0 1
+E BCD 0 5 5 2
+P B ThreadId(2) 1403386 1410558 true
+END 2 1 3 1
+BEGIN after_partial
+P A ThreadId(2) 1498610 1745825 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+P B ThreadId(2) 1751587 1773460 false
+D A:1 ThreadId(11) 45800 80126 AZxy 2 8192 0 1
+E errorAZ 0 2 2 1
+E ack 0 2 2 1
+E repeat 0 2 2 1
+E duplicate 0 2 2 1
+P A ThreadId(2) 1789029 1799484 true
+E settled 0 2 2 1
+E old 0 2 2 1
+P B ThreadId(2) 1805466 1825351 false
+D B:3 ThreadId(12) 19547 37035 BCDz 3 8192 0 1
+E BCD 0 5 5 2
+P B ThreadId(2) 1832229 1838024 true
+END 2 1 3 1
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.00s
+
+OPT 3
+
+running 1 test
+BEGIN early
+P A ThreadId(2) 114489 214725 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+E ack 3 0 0 0
+E repeat 3 0 0 0
+E denied2 3 0 0 0
+P B ThreadId(2) 221995 247728 false
+D A:1 ThreadId(3) 68599 209801 AZxy 2 8192 0 1
+E settled 0 0 0 0
+E old 0 0 0 0
+P B ThreadId(2) 258616 277593 false
+D B:3 ThreadId(4) 97214 177069 BCDz 3 8192 0 1
+E BCD 0 3 3 1
+P B ThreadId(2) 283129 287755 true
+END 0 0 3 1
+BEGIN late
+P A ThreadId(2) 318428 395726 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+P B ThreadId(2) 398839 418938 false
+D A:1 ThreadId(5) 39727 76460 AZxy 2 8192 0 1
+E ack 3 0 0 0
+E repeat 3 0 0 0
+E unavailable 0 0 0 0
+E discarded 0 0 0 0
+P A ThreadId(2) 425047 433141 true
+E settled 0 0 0 0
+E old 0 0 0 0
+P B ThreadId(2) 436638 456967 false
+D B:3 ThreadId(6) 52421 81987 BCDz 3 8192 0 1
+E BCD 0 3 3 1
+P B ThreadId(2) 462153 465872 true
+END 0 0 3 1
+BEGIN partial
+P A ThreadId(2) 488948 541848 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+P B ThreadId(2) 544714 560008 false
+D A:1 ThreadId(7) 27066 59975 AZxy 2 8192 0 1
+E ack 3 0 0 0
+E repeat 3 0 0 0
+E unavailable 0 0 0 0
+E discarded 0 0 0 0
+P A ThreadId(2) 565181 572050 true
+E settled 0 0 0 0
+E old 0 0 0 0
+P B ThreadId(2) 575400 591402 false
+D B:3 ThreadId(8) 38659 85774 BCDz 3 8192 0 1
+E BCD 0 3 3 1
+P B ThreadId(2) 597104 601367 true
+END 0 0 3 1
+BEGIN after
+P A ThreadId(2) 622466 669750 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+P B ThreadId(2) 672518 687046 false
+D A:1 ThreadId(9) 24954 56608 AZxy 2 8192 0 1
+E AZ 0 2 2 1
+E ack 0 2 2 1
+E repeat 0 2 2 1
+E duplicate 0 2 2 1
+P A ThreadId(2) 691801 699021 true
+E settled 0 2 2 1
+E old 0 2 2 1
+P B ThreadId(2) 702031 713933 false
+D B:3 ThreadId(10) 32283 50132 BCDz 3 8192 0 1
+E BCD 0 5 5 2
+P B ThreadId(2) 719404 723509 true
+END 2 1 3 1
+BEGIN after_partial
+P A ThreadId(2) 749440 796070 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+P B ThreadId(2) 798977 812840 false
+D A:1 ThreadId(11) 31161 60413 AZxy 2 8192 0 1
+E errorAZ 0 2 2 1
+E ack 0 2 2 1
+E repeat 0 2 2 1
+E duplicate 0 2 2 1
+P A ThreadId(2) 817748 824412 true
+E settled 0 2 2 1
+E old 0 2 2 1
+P B ThreadId(2) 827314 839112 false
+D B:3 ThreadId(12) 33067 47490 BCDz 3 8192 0 1
+E BCD 0 5 5 2
+P B ThreadId(2) 844326 848385 true
+END 2 1 3 1
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.00s
+
