@@ -210,7 +210,8 @@
         "r5": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md",
         "r6": "research/formal-verification/RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md",
         "r7": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md",
-        "r8": "research/formal-verification/RT-32/MAINTAINED-ISSUER-SURFACE-01/REPORT.md"
+        "r8": "research/formal-verification/RT-32/MAINTAINED-ISSUER-SURFACE-01/REPORT.md",
+        "r9": "research/formal-verification/RT-32/EXACT-CALL-REFERENCE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -239,7 +240,8 @@
           "evidence": [
             "r5",
             "r7",
-            "r8"
+            "r8",
+            "r9"
           ]
         }
       ]

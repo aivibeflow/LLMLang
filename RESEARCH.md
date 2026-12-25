@@ -4709,6 +4709,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [T04 diagnostic delivery and repair on the same workspace](research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md)
   - [RT-01 live A–F contract feedback on a bounded stock operation](research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md)
+  - [RT-01 contract feedback on public expiry predicates](research/language-design/RT-01/RT-01-EXPIRY-FEEDBACK.md)
 - **clean-authoring-and-review** (completed) — Reproduce first use, diagnostic repair and independent review from a clean checkout.
   - [RT-01 — Clean scalar authoring, diagnostic repair and local rollback](research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md)
 - **staged-release-rollback** (completed) — Test independent evidence checks and rollback before considering a staged release.

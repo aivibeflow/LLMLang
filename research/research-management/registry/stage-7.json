@@ -667,7 +667,8 @@
         "r1": "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
         "r2": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
         "r3": "research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md",
-        "r4": "research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md"
+        "r4": "research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md",
+        "r5": "research/language-design/RT-01/RT-01-EXPIRY-FEEDBACK.md"
       },
       "criteria": [
         {
@@ -685,7 +686,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         },
         {
@@ -694,7 +696,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]

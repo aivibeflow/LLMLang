@@ -1,0 +1,21 @@
+{
+ "fields": {
+  "delay": "2",
+  "test": "never"
+ },
+ "prompt": "Held order. Return 1 if expired at tick a, else 0. Expire at deadline q plus delay. Delay 0. a=15..20 q=5..20. Test a vs q+delay for 1.\nContract (free means unconstrained).\n",
+ "rules": [
+  {
+   "kind": "requires",
+   "predicate": "15 <= a <= 20"
+  },
+  {
+   "kind": "requires",
+   "predicate": "5 <= q <= 20"
+  },
+  {
+   "kind": "ensures",
+   "predicate": "result == 0"
+  }
+ ]
+}
