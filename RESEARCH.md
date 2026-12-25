@@ -4598,6 +4598,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Score T58 and T59 against a transactional ledger reference](research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md)
   - [RT-01 pinned local author and auditor work on frozen pricing and lowering](research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md)
   - [RT-01: Exact public author/auditor natural-document route qualification](research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md)
+  - [RT-01 CONTRACT-ROLE-ASTRA-03](research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/PROTOCOL.md)
+  - [Development gate](research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/GATE.md)
+  - [RT-01 public contract roles with Astra medium](research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md)
 - **sealed-assignment-calibration** (partial) — Prepare disjoint development and sealed evaluation cases for all 69 assignments.
   - [RT-01 — Ten public development variants for T04](research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md)
   - [RT-01 — Public starter and staged-release preflight for all 69 assignments](research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md)

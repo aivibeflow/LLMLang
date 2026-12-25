@@ -42,6 +42,8 @@ The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-
 
 The [direct-source ByteSlice model](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) distinguishes bounded computed indices, actual addresses and byte results for the open POB-025 obligations.
 
+The [Astra contract role trials](language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md) compare fourteen public first answers with independent project rules and separate scalar controls.
+
 The [pinned Guidance inference comparison](language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md) measures both released dependent-generation routes with actual local logits and independently checks each held-out edit.
 
 The [F32 verifier catalog restart study](formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares stored evidence across two actual same-version binaries and fresh JSON and SQLite daemons.

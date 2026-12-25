@@ -41,3 +41,15 @@ print('7 reference / negative pairs')
 # Verify the complete role roster before reporting any aggregate.
 assert len({row['sha256'] for row in answers}) == 14
 assert len({row['receipt']['candidate_sha256'] for row in answers}) == 14
+
+# Authorized local review only. No answer text is printed or stored.
+if len(sys.argv) == 2:
+    private = Path(sys.argv[1]).resolve()
+    for answer in answers:
+        packet = private / answer['role']
+        raw = (packet / answer['receipt']['output']).read_bytes()
+        assert len(raw) == answer['bytes'] and sha256(raw).hexdigest() == answer['sha256']
+        replay = subprocess.check_output([sys.executable, '-B', here.parents[3] / 'agent-test-tasks/assignment.py',
+                                          answer['role'], '--check', packet])
+        assert json.loads(replay) == answer['receipt']
+    print('14 private first submissions matched')
