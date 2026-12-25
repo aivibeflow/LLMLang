@@ -1,0 +1,173 @@
+[
+ {
+  "checks": {
+   "edge": {
+    "fields": {
+     "delay": "0",
+     "test": "<="
+    },
+    "freeze": {
+     "canonicalBody": "{ if a <= q + 0 { return 1; } return 0; }",
+     "content_hash": "ff06aa7aa160904ad9f3d24dd55b54545034fc5a75f71c5501a4f0256276c3a9",
+     "contract": "b0c1dd00bfdf0b73cbb9db0619a0da7d5755e54699f1ead441fd7341051e2556",
+     "implementation": "de88f2618f5e5f72cb5bec7d2accc71e2331104a5f1ff1de3bbb6797430c807e",
+     "interface": "16d606fe61716b7c7daab74609fd26947b44aed807c99368d5eafadb152f7fe4",
+     "label": "hold",
+     "revision": 1,
+     "sha256": "00733b1575345009971e566e047f683f427583e1d4cd46c58cbba89f703e9c7e",
+     "workspace": "workspace-218edd4924a006a48f0af3825e664118-3"
+    },
+    "proof": {
+     "revision": 1,
+     "status": "REJECTED",
+     "verified": false,
+     "witnesses": [
+      {
+       "arguments": {
+        "a": 15,
+        "q": 15
+       },
+       "kind": "body-postcondition",
+       "observed_outcome": {
+        "error": null,
+        "value": 1
+       },
+       "status": "confirmed-source"
+      }
+     ],
+     "workspace": "workspace-218edd4924a006a48f0af3825e664118-3"
+    }
+   },
+   "positive": {
+    "fields": {
+     "delay": "0",
+     "test": "<"
+    },
+    "freeze": {
+     "canonicalBody": "{ if a < q + 0 { return 1; } return 0; }",
+     "content_hash": "e00fd3001c74e006e77b074f0b6f5174329c61ba8d47bbc8cb43731a1e23069e",
+     "contract": "b0c1dd00bfdf0b73cbb9db0619a0da7d5755e54699f1ead441fd7341051e2556",
+     "implementation": "167312c0fa8255c3dc5f7790e8008b460c3042967fb1dae57aee623a9014998d",
+     "interface": "16d606fe61716b7c7daab74609fd26947b44aed807c99368d5eafadb152f7fe4",
+     "label": "hold",
+     "revision": 1,
+     "sha256": "93a5ecc951f3cd1df1f48906b0251579637fac3b9b88cbd4b61d3093929d9c7a",
+     "workspace": "workspace-218edd4924a006a48f0af3825e664118-2"
+    },
+    "proof": {
+     "revision": 1,
+     "status": "VERIFIED",
+     "verified": true,
+     "witnesses": [],
+     "workspace": "workspace-218edd4924a006a48f0af3825e664118-2"
+    }
+   }
+  },
+  "counts": {
+   "A": 71,
+   "B": 117,
+   "C": 146,
+   "D": 164,
+   "D/0/<": 164,
+   "D/0/<=": 164,
+   "D/0/>": 164,
+   "D/0/>=": 164,
+   "D/0/always": 145,
+   "D/0/free": 140,
+   "D/0/never": 145,
+   "D/2/<": 164,
+   "D/2/<=": 164,
+   "D/2/>": 164,
+   "D/2/>=": 164,
+   "D/2/always": 145,
+   "D/2/free": 140,
+   "D/2/never": 145,
+   "D_author": 77,
+   "E": 146,
+   "E/0/<": 146,
+   "E/0/<=": 146,
+   "E/0/>": 146,
+   "E/0/>=": 146,
+   "E/0/always": 127,
+   "E/0/free": 122,
+   "E/0/never": 127,
+   "E/2/<": 146,
+   "E/2/<=": 146,
+   "E/2/>": 146,
+   "E/2/>=": 146,
+   "E/2/always": 127,
+   "E/2/free": 122,
+   "E/2/never": 127,
+   "E_author": 77
+  }
+ },
+ {
+  "checks": {
+   "edge": {
+    "fields": {
+     "delay": "2",
+     "test": "<="
+    },
+    "freeze": {
+     "canonicalBody": "{ if a <= q + 2 { return 1; } return 0; }",
+     "content_hash": "8745b11485436ed00d8c1c57cd6fbf0c7ea61299a84d43f8897f5a3c5797e0bf",
+     "contract": "d75f4a309275d8ef91caa9406e44bac71831841b9aa36758c75d56eb0918a605",
+     "implementation": "10ab8447a5cd601d052b786dc81488e0b263c34167cfd8a959d1dc7d7f9c8427",
+     "interface": "4c57e0be58b12bfe321b68e2b45b4407ba2e0ea8d6d1a4bedcfe1bb21c89461f",
+     "label": "hold",
+     "revision": 1,
+     "sha256": "5e5543897a285d0d5e1a1f29ee65fe9eb75b5ac5d9a6aea268db0d587d08c20a",
+     "workspace": "workspace-218edd4924a006a48f0af3825e664118-5"
+    },
+    "proof": {
+     "revision": 1,
+     "status": "REJECTED",
+     "verified": false,
+     "witnesses": [
+      {
+       "arguments": {
+        "a": 15,
+        "q": 13
+       },
+       "kind": "body-postcondition",
+       "observed_outcome": {
+        "error": null,
+        "value": 1
+       },
+       "status": "confirmed-source"
+      }
+     ],
+     "workspace": "workspace-218edd4924a006a48f0af3825e664118-5"
+    }
+   },
+   "positive": {
+    "fields": {
+     "delay": "2",
+     "test": "<"
+    },
+    "freeze": {
+     "canonicalBody": "{ if a < q + 2 { return 1; } return 0; }",
+     "content_hash": "35c24a9dc5e1174de83f393b41235ea661966d5b144c6886a94f5be34bf0e773",
+     "contract": "d75f4a309275d8ef91caa9406e44bac71831841b9aa36758c75d56eb0918a605",
+     "implementation": "9e4bb1ce98ee6801f1b92c834c3624b8f656fe6c488aad0b414959f38dbcd24d",
+     "interface": "4c57e0be58b12bfe321b68e2b45b4407ba2e0ea8d6d1a4bedcfe1bb21c89461f",
+     "label": "hold",
+     "revision": 1,
+     "sha256": "9f15034f44cdaa72c0a6b15310dd422d49127b3ed45c4690333bd34d23fce5f4",
+     "workspace": "workspace-218edd4924a006a48f0af3825e664118-4"
+    },
+    "proof": {
+     "revision": 1,
+     "status": "VERIFIED",
+     "verified": true,
+     "witnesses": [],
+     "workspace": "workspace-218edd4924a006a48f0af3825e664118-4"
+    }
+   }
+  },
+  "counts": {
+   "F0": 134,
+   "F1": 163
+  }
+ }
+]
