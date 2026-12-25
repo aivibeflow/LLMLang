@@ -72,7 +72,7 @@ fn main() {
     print("Checked 21 SIMD exports including 65,536 EXTRQ control pairs")
 
 
-def standalone(binary, lanes=False):
+def standalone(binary, lanes=False, review=None):
     """Exercise platform binding checks before running the larger floating catalog."""
     from pathlib import Path
     from tempfile import TemporaryDirectory
@@ -121,9 +121,13 @@ def standalone(binary, lanes=False):
         assert result["ok"] and report["status"] == ("PARTIALLY_VERIFIED" if lanes else "ASSUMPTIONS_RECORDED")
         assert len(report["primitive_boundaries"]) == 15
         assert len(report["no_behavioral_obligations"]) == (0 if lanes else 11)
-        print("Standalone SIMD package", publish(client, edited)["version_hash"])
+        version = publish(client, edited)["version_hash"]
+        print("Standalone SIMD package", version)
         build = client.call("build_package", {"package_name": "libm", "target": "linux-x86_64"})
         simd_oracle(build, Path(temp))
+        if review is not None:
+            tables = client.call("inspect_spg", {"package_name": "libm", "mode": "raw"})["tables"]
+            return review(report, tables, version)
 
 
 if __name__ == "__main__":
