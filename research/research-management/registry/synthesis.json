@@ -45,7 +45,8 @@
         "r6": "research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md",
         "r7": "research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md",
         "r8": "research/research-management/planning-and-synthesis/CHECKED-READ-VECTOR-JOINS.md",
-        "r9": "research/research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md"
+        "r9": "research/research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md",
+        "r10": "research/research-management/planning-and-synthesis/VECTOR-INTERACTIONS-02/REPORT.md"
       },
       "criteria": [
         {
@@ -68,7 +69,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]
