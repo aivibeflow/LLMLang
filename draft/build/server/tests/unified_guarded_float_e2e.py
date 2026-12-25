@@ -50,6 +50,8 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
     interfaces = {i["interfaceHash"]: i["name"] for i in rows("interfaces")}
     providers = {interfaces[b["interfaceHash"]].split(".")[1]: b["implHash"]
                  for b in rows("bindings") if not b["arch"] and b["implHash"] in closure}
+    simd = {b["implHash"] for b in rows("bindings") if b["implHash"] in closure
+            and interfaces[b["interfaceHash"]].startswith("libm.simd_")}
     # Strengthen the four empty helper contracts and retain every original
     # public requirement. ADR-043 includes signed zeros and nonfinite bits.
     for name, operation in [("trunc", "trunc"), ("trunc_f32", "trunc"),
@@ -79,10 +81,11 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
     for op in functions.values():
         op["provided_contract"] = contracts[op["provided_contract"]["local"]]
     current = {}
-    while len(current) < len(closure):
+    dispatch = []
+    while len(current) + len(dispatch) < len(closure):
         layer = []
         for key, op in functions.items():
-            if key in current:
+            if key in current or op in dispatch:
                 continue
 
             def exact(match):
@@ -92,7 +95,11 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
             try:
                 body = re.sub(r'call\("([0-9a-f]{64})"', lambda m: f'call("{current[m.group(1)]}"',
                               op["canonical_body"])
-                body = re.sub(r"libm::(\w+)\(", exact, body)
+                if key not in simd:
+                    body = re.sub(r"libm::(\w+)\(", exact, body)
+                elif "libm::simd_" in body:
+                    dispatch.append(op)
+                    continue
             except KeyError:
                 continue
             layer.append({**op, "canonical_body": body})
@@ -119,7 +126,8 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
         print("Staging", len(layer), "implementations")
         edited = apply(client, edited, f"stage{len(current)}", layer)
         current.update({ids[o["id"]]: edited["identities"][o["id"]] for o in layer})
-    exports = []
+    # Stage the platform bindings alongside their two dispatchers.
+    exports = dispatch.copy()
     for op in ops:
         if op["op"] == "put_interface":
             implementation = next(b["implementation"]["local"] for b in ops
@@ -127,8 +135,10 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
             exports.append({**op, "signature": functions[ids[implementation]]["signature"],
                             "public_contract": contracts[op["public_contract"]["local"]]})
         if op["op"] == "bind":
-            exports.append({**op, "implementation": current[ids[op["implementation"]["local"]]]})
+            provider = ids[op["implementation"]["local"]]
+            exports.append({**op, "implementation": current.get(provider, op["implementation"])})
     edited = apply(client, edited, "exports", exports)
+    current.update({ids[o["id"]]: edited["identities"][o["id"]] for o in dispatch})
     print("Staged", len(current), "implementations")
     # A single family shares one verifier deadline. Retry only exhausted
     # deadlines while the same workspace is making progress. The verifier
@@ -168,7 +178,13 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
         assert not report["no_behavioral_obligations"]
         assert set(current.values()) == set(jobs)
         assert len(checks) == 69
-    assert len(report["primitive_boundaries"]) == 6
+    expected = {(current[k], primitive) for k in simd
+                for token, primitive in [("asm_", "register_asm"), ("cpu_supports(", "cpu_supports")]
+                if token in functions[k]["canonical_body"]}
+    actual = {(r["implementation_hash"], r["primitive"]) for r in report["primitive_boundaries"]
+              if r["implementation_hash"] in {current[k] for k in simd} and r["status"] == "ASSUMED"}
+    assert actual == expected, (actual, expected)
+    assert len(report["primitive_boundaries"]) == 6 + len(expected)
     assert all(row["target"] == {"arch": "x86_64", "os": "linux"}
                for row in report["primitive_boundaries"])
     assert all(row["status"] == "VERIFIED" for row in checks)
@@ -201,8 +217,18 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
             assert ("cpu_supports(" in row["canonicalBody"]) == (key in hardware)
     empty = sorted(pin for pin in current.values() if pin in report["no_behavioral_obligations"])
     if extended:
-        assert set(empty) == {current[k] for k in current if functions[k]["signature"].endswith(" -> Unit")}
-        assert set(current.values()) - set(empty) == set(jobs)
+        platform = {current[k] for k in simd}
+        assert set(empty) == platform - {pin for pin, _ in expected}
+        assert set(current.values()) - platform == set(jobs)
+    if simd:
+        tables = client.call("inspect_spg", {"package_name": "libm", "mode": "raw"})["tables"]
+        edges = {(current[r["callerImplHash"]], current[r["calleeImplHash"]], r["callerRequiredContractHash"])
+                 for r in rows("verification_obligations")
+                 if r["kind"] == "call_compatibility" and r["callerImplHash"] in simd}
+        assert len(edges) == 4
+        assert edges == {(r["callerImplHash"], r["calleeImplHash"], r["callerRequiredContractHash"])
+                         for r in tables["verification_obligations"].values()
+                         if r["kind"] == "call_compatibility" and r["callerImplHash"] in {current[k] for k in simd}}
     print("No behavioral obligations", len(empty))
     if packet:
         evidence = {"version": version, "language_version": "2.5.8.1.1",

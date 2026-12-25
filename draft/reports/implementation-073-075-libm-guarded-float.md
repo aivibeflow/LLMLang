@@ -182,7 +182,12 @@ consecutive ties and signed-range boundary samples. Widened NaNs
 are compared by class. These observations supplement the symbolic
 domain checks. They cannot establish the ISA premises.
 
-## Family replay and exclusions
+## Family replay and exclusions at the 111-function checkpoint
+
+The [subsequent SIMD replay](implementation-073-075-libm-simd.md) supersedes
+the exclusions and runtime digest in this historical checkpoint. Its
+family command now includes the SIMD operations and both independent
+F80 normalizers.
 
 The [family test](../build/server/tests/unified_libm_families_e2e.py)
 derives the inventory from bindings, interface aliases and local edges.

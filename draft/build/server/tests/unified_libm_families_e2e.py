@@ -1,23 +1,29 @@
 """Re-author the supported ordinary families of the shipped libm catalog."""
 from pathlib import Path
-import sys
+import shutil
 from tempfile import TemporaryDirectory
 
 from mcp_e2e import TestSession, connect_http
 from mcp_test_daemon import daemon
 from libm_guarded_float_e2e import operations
+from unified_libm_simd import simd_oracle
 from unified_guarded_float_e2e import apply, author, create, native, records, rows, session
 
 
-def families():
+def families(include_private=True):
     names = {i["interfaceHash"]: i["name"] for i in rows("interfaces")}
-    chosen = {b["implHash"] for b in rows("bindings")
-              if not names[b["interfaceHash"]].startswith("libm.simd_") or
-              names[b["interfaceHash"]].startswith("libm.simd_store_")}
+    chosen = {b["implHash"] for b in rows("bindings")}
     # The restoring F80 square root reaches U128 arithmetic. Both aliases
-    # select one implementation, whose four private callees stay out too.
+    # select one implementation. Keep its two independent normalizers private.
     chosen -= {b["implHash"] for b in rows("bindings")
                if names[b["interfaceHash"]] == "libm.sqrt_f80"}
+    if include_private:
+        _, _, reachable = operations(chosen)
+        private = {r["implHash"] for r in rows("functions")
+                   if r["implHash"] not in reachable and "f80::" in r["canonicalBody"]
+                   and "call(" not in r["canonicalBody"] and "u128" not in r["canonicalBody"]}
+        assert len(private) == 2
+        chosen.update(private)
     return chosen
 
 
@@ -25,22 +31,35 @@ def refusals(client):
     # Keep the original signature, target and contract, including the U128
     # helpers' preconditions. A rejected changeset must not move the workspace.
     ws = create(client, "libm")
-    _, _, supported = operations(families())
+    _, _, supported = operations(families(False))
     historical = {row["implHash"] for row in rows("functions")}
     ops, _, _ = operations(historical)
     by_id = {op["id"]: op for op in ops if "id" in op}
+    # These edits preserve the prototype. None can acquire the unedited
+    # instruction's identity or borrow its feature or target preconditions.
+    for before, after in [('cpu_supports("sse4a")', 'cpu_supports("sse3")'),
+                          ('cpu_supports("sse4.2")', 'cpu_supports("sse4.1")'),
+                          ('cpu_supports("ssse3")', 'cpu_supports("sse3")'),
+                          ('paddd {dst}', 'paddw {dst}'),
+                          ('<< 8u8) | ((width', '<< 7u8) | ((width'),
+                          ('0x82f6_3b78u32', '0x82f6_3b79u32'),
+                          ('right[3] as I64', 'right[2] as I64'),
+                          ('0x7ff8_0000i32', '0x7ff0_0000i32')]:
+        original, = [o for o in ops if before in o.get("canonical_body", "")]
+        contract = by_id[original["provided_contract"]["local"]]
+        changed = {**original, "canonical_body": original["canonical_body"].replace(before, after)}
+        error = apply(client, ws, f"edit{ops.index(original)}{len(before)}", [contract, changed], succeeds=False)
+        assert "unsupported SIMD" in error["message"], error
+    for arch, system in [("", ""), ("aarch64", "linux"), ("x86_64", "macos")]:
+        error = apply(client, ws, "target" + system, [contract, {**original, "arch": arch, "os": system}],
+                      succeeds=False)
+        assert "SIMD requires Linux x86-64" in error["message"], error
     counts = {}
     private = []
     for key in sorted(historical - supported):
         op = by_id["f" + key[:16]]
         signature = op["signature"]
-        if "Vector<" in signature:
-            expected = "the unified profile does not admit the Vector<"
-        elif "asm_xmm_u64" in op["canonical_body"]:
-            expected = "unsupported scalar operator"
-        elif "asm_reg_u32" in op["canonical_body"]:
-            expected = "expected a plain immutable local name"
-        elif "u128" in op["canonical_body"]:
+        if "u128" in op["canonical_body"]:
             expected = "arithmetic over U128 is not admitted"
         elif "call(" in op["canonical_body"]:
             expected = "unresolved exact float call"
@@ -56,7 +75,7 @@ def refusals(client):
             continue
         error = apply(client, ws, "refuse" + key[:16], ops, succeeds=False)
         assert expected in error["message"], (key, error)
-    assert sorted(counts.values()) == [1, 1, 1, 2, 2, 16]
+    assert sorted(counts.values()) == [1, 2, 2]
     assert client.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == 0
     assert apply(client, ws, "private_normalizers", private)["revision"] == 1
     print("Unsupported families and private dependencies", counts)
@@ -108,8 +127,13 @@ def small_oracle(build, root):
 
 def exercise(binary, packet, extended=False, wide=True):
     with TemporaryDirectory() as temp:
-        state = Path(temp)
         for recovery in (False, True):
+            state = Path(temp) / ("cold" if recovery else "author")
+            state.mkdir()
+            if recovery:
+                previous = Path(temp) / "author"
+                shutil.copytree(previous / "packages", state / "packages")
+                shutil.copyfile(previous / "state.pb", state / "state.pb")
             # Reconstructing the nested restoring-square-root programs in
             # a debug build can take longer than the small-test startup limit.
             with daemon(binary, "--state-store", "file", "--state-dir", state,
@@ -123,12 +147,13 @@ def exercise(binary, packet, extended=False, wide=True):
                                      if i["name"] in ("libm.sqrt_f32", "libm.sqrt_f64")}
                             chosen -= {b["implHash"] for b in rows("bindings") if b["interfaceHash"] in roots}
                         stored = author(client, additional=chosen, packet=packet, extended=extended)
-                        assert len(stored) == (111 if wide else 105)
+                        assert len(stored) == (131 if wide else 125)
                     else:
                         assert records(client) == stored
                         build = client.call("build_package", {"package_name": "libm", "target": "linux-x86_64"})
                         native(build, state)
                         small_oracle(build, state)
+                        simd_oracle(build, state)
                         print("Recovered and built", len(stored), "functions", len(build["exports"]), "exports")
 
 
