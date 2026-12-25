@@ -40,3 +40,16 @@ falsifies the corresponding claim. Reject missing, repeated, stale, swapped
 and verdict-only edits to evidence. Report every unresolved mapping,
 unavailable integration and unsupported negative separately. No closure
 from dispatch coverage alone.
+
+## Amendment after initial seed 37
+
+Keep the initial capture. Its composition author omitted the export needed
+for commit. Add an unrelated plain exported function. Import the bundled
+stdlib with its three direct dependencies before opening it and select a
+new version for publication. Include the layout premise and portable
+provider admission branch, with result >= 0 vs result == 37 over providers
+37 and 81 and an unsupported conditional caller. Include missing Boogie
+on the same proven scalar candidate. Preserve receipt contents and inspect
+the candidate after repeat as well as before preview. Rerun all arms.
+For concurrency expect partial success with primitive assumptions. For
+sequence distinguish UNKNOWN from rejection. Both must refuse a bad edit.

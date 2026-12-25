@@ -34,7 +34,7 @@ import state_observation_target as observe
 import state_composition_target as compose
 
 FIX = json.loads((HERE / "fixtures.json").read_text())
-CASES = dict(call=["equiv", "binding", "weak"], record=["B", "wrong"], floating=["invalid"],
+CASES = dict(portable=["literal", "conditional"], layout=["wide", "portable"], call=["missing", "equiv", "binding", "weak"], record=["B", "wrong"], floating=["invalid"],
              sequence=["value"], pointer=["offset"], mutation=["clear"], observation=["order"],
              composition=["lt"], region=["credit"], concurrency=["relaxed"], stdlib=[])
 
@@ -49,6 +49,8 @@ class Trace(legacy.Log):
             self.selected = request
             raise Stop
         if name == "apply_change_set":
+            if request["idempotency_key"] == "compose-structure":
+                request["operations"].extend(export("anchor", "plain", []))
             for op in request["operations"]:
                 if self.edit == "clear" and op.get("id") == "clear":
                     op["canonical_body"] = FIX["mutation"]["canonicalBody"]
@@ -63,10 +65,41 @@ class Trace(legacy.Log):
         return result
 
 
+def export(name, body, rules):
+    contract = m.local(name + "_provided")
+    return [{"op": "put_contract", "id": name + "_provided", "rules": rules},
+            {"op": "put_function", "signature": "() -> I32", "id": name,
+             "canonical_body": FIX[body]["canonicalBody"], "provided_contract": contract},
+            *legacy.publish_as(name, contract=contract)]
+
+
+def portable(log, edit, dep):
+    name = "portable_integer_providers"
+    version = {"op": "set_version", "version": "1", "expected_version": None}
+    def ensures(rule):
+        return [{"kind": "ensures", "predicate": rule}]
+    if not dep:
+        work = log.call("create_package", {"name": name, "language_version": "2.5.8.1.1"})
+        interface, binding = legacy.publish_as("weak", contract=m.local("public"))
+        entries = [version, *export("weak", "weak", ensures("result == 37"))[:2],
+                   *export("bounded", "bounded", ensures("result == 81"))[:2],
+                   {"op": "put_contract", "id": "public", "rules": ensures("result >= 0")},
+                   interface | {"name": "variant"}, binding,
+                   binding | {"implementation": m.local("bounded"), "arch": "aarch64", "os": "macos"}]
+        dep.update(log.call("commit_workspace", m.scope(log.apply(work, "providers", entries))))
+    work = log.call("create_package", {"name": "portable_variant", "language_version": "2.5.8.1.1"})
+    return log.apply(work, "consumer", [
+        version, {"op": "pin_dependency", "name": name, "version": dep["version"], "expected_version": None},
+        *export("probe", "conditional" if edit == "conditional" else "variant",
+                ensures("result == 37" if edit == "literal" else "result >= 0"))])
+
+
 def author(log, family, edit, dep):
     log.edit = edit
-    if family == "call":
-        arm = legacy.PLAN["arms"]["call_" + edit]
+    if family == "portable":
+        candidate = portable(log, edit, dep)
+    elif family in ("call", "layout"):
+        arm = legacy.PLAN["arms"][family + "_" + edit]
         candidate = legacy.author(log, edit, arm)
     elif family == "record":
         candidate = record.author(log, "A" if edit == "base" else edit, "1")
@@ -96,14 +129,19 @@ def author(log, family, edit, dep):
             body = body.replace("Acquire", "Relaxed").replace("Release", "Relaxed")
         candidate = atomic.author_atomic_probe(log, dep, atomic.PUBLICATION_NAME, body)
     elif family == "stdlib":
+        for name in ("builtin", "darwin_io", "syscalls", "stdlib"):
+            log.call("import_package", {"path": str(ROOT / "draft/packages" / name)})
         manifest = json.loads((ROOT / "draft/packages/stdlib/package.json").read_bytes())
         candidate = log.call("open_workspace", {"snapshot_id": manifest["snapshot_id"]})
+        candidate = log.apply(candidate, "version", [{"op": "set_version", "version": "route-study",
+                                                       "expected_version": candidate["version"]}])
     return m.scope(candidate)
 
 
 def receipts(path):
-    root = path / "proof-cache"
-    return {str(p.relative_to(root)): legacy.digest(p) for p in root.rglob("*") if p.is_file()}
+    return {str(p.relative_to(path)): json.loads(p.read_bytes())
+            for folder in ("proof-cache", "portable-caller-cache")
+            for p in (path / folder).rglob("*") if p.is_file()}
 
 
 def phase(exe, path, streams, solver, family, edit, out, dep, scope=None, prime=False):
@@ -119,6 +157,7 @@ def phase(exe, path, streams, solver, family, edit, out, dep, scope=None, prime=
                 out["after"] = receipts(path)
                 if not prime:
                     log.call("verify_workspace", scope)
+                    log.call("inspect_spg", {"workspace_id": scope["workspace_id"]})
                     log.call("commit_workspace", scope)
                     out["final"] = receipts(path)
                 return scope
@@ -144,10 +183,13 @@ def capture(exe, boogie, a, c, destination, registration):
                 dep = {}
                 solver = solvers["C" if edit == "switch" else "A"]
                 try:
+                    os.environ["BOOGIE"] = str(proxy)
                     path = root / label
                     selected = phase(exe, path, streams, solvers["A"], family, "base",
                                      track.setdefault("prime", {}), dep, prime=True)
-                    current = selected if edit in ("base", "switch") else None
+                    if edit == "missing":
+                        os.environ["BOOGIE"] = str(root / "missing-boogie")
+                    current = selected if edit in ("base", "switch", "missing") else None
                     phase(exe, path, streams, solver, family, edit, track.setdefault("warm", {}), dep, current)
                     phase(exe, root / ("fresh-" + label), streams, solver, family, "base" if current else edit,
                           track.setdefault("fresh", {}), {})
