@@ -44,6 +44,48 @@ pub(super) fn project(
         ));
     }
     let (text, body) = record_mutation::project(&sig.typed, source).map_err(validation)?;
+    if !claims.is_empty() {
+        result_fields(&body, &sig.typed, package)?;
+    }
+    let cleanup = sig.typed["parameters"][0]["name"] == "self";
+    if cleanup
+        && (body.parameters.len() != 1
+            || body.result != "Unit"
+            || !matches!(
+                body.steps.as_slice(),
+                [Step::Write {
+                    slot: 0,
+                    value: Read::I64(_),
+                    ..
+                }]
+            ))
+    {
+        return Err(validation(
+            "legacy cleanup requires one synchronous scalar write",
+        ));
+    }
+    let (checked, mut job) = plan(
+        package,
+        &body,
+        syn::parse_str(&text.text).map_err(validation)?,
+        cleanup,
+    )?;
+    if cleanup {
+        job["cleanup_provider"] = json!(true);
+    }
+    Ok((text, body.ast().map_err(validation)?, checked, job))
+}
+
+pub(super) fn plan(
+    package: &Package,
+    body: &record_mutation::Body,
+    syntax: syn::Block,
+    cleanup: bool,
+) -> Result<(CheckedRow, Value)> {
+    if matches!(body.steps.first(), Some(Step::ParentWrite { .. })) {
+        return super::parent_record::mutation(package, body, syntax);
+    }
+    let contracts = &package.tables["contract_rules"];
     let mut layouts = BTreeMap::new();
     let mut fields = BTreeMap::new();
     let mut rules = Vec::new();
@@ -54,7 +96,11 @@ pub(super) fn project(
             parameters[format!("a{i}")] = ty.clone();
             continue;
         };
-        let (decl, layout, type_hash) = record_layout(package, pin, "mutation", true)?;
+        let (decl, layout, type_hash) = if cleanup {
+            super::structural_result::cleanup_layout(package, pin)?
+        } else {
+            record_layout(package, pin, "mutation", true)?
+        };
         layouts.insert(pin.into(), layout);
         for f in decl.fields {
             let kind = serde_json::to_value(f.kind)?;
@@ -128,6 +174,7 @@ pub(super) fn project(
     let mut steps = Vec::new();
     for step in &body.steps {
         steps.push(match step {
+            Step::ParentWrite { .. } => return Err(validation("mixed parent and flat mutation")),
             Step::Bind(read) => {
                 let (ty, value, reads) = input(read, &types)?;
                 let name = format!("v{}", types.len());
@@ -147,11 +194,8 @@ pub(super) fn project(
     if input(&body.returned, &types)?.0 != body.result {
         return Err(validation("incorrect record mutation result type"));
     }
-    if !claims.is_empty() {
-        result_fields(&body, &sig.typed, package)?;
-    }
     let checked = CheckedRow {
-        body: syn::parse_str(&text.text).map_err(validation)?,
+        body: syntax,
         layouts,
     };
     let record_fields = fields
@@ -160,12 +204,12 @@ pub(super) fn project(
         .collect::<Vec<_>>();
     let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
         "mutation":{"record_fields":record_fields,"parameters":parameters,"steps":steps}});
-    Ok((text, body.ast().map_err(validation)?, checked, job))
+    Ok((checked, job))
 }
 
 pub(super) fn checked(package: &Package, row: &Value) -> Result<(CheckedRow, Value)> {
     let sig = package.function_signature(row).map_err(validation)?;
-    let (text, ast, checked, job) = project(
+    let (text, ast, mut checked, job) = project(
         package,
         &sig,
         row["provided_contract_hash"]
@@ -180,6 +224,17 @@ pub(super) fn checked(package: &Package, row: &Value) -> Result<(CheckedRow, Val
         return Err(validation(
             "record mutation differs from the exact named projection",
         ));
+    }
+    if job["cleanup_provider"] == true {
+        let (receiver, _) = super::native_record::receiver_binding(package, row)?
+            .ok_or_else(|| validation("missing cleanup receiver"))?;
+        let [syn::Stmt::Expr(syn::Expr::Assign(a), _)] = checked.body.stmts.as_mut_slice() else {
+            return Err(validation("missing cleanup assignment"));
+        };
+        let syn::Expr::Field(field) = &mut *a.left else {
+            return Err(validation("missing cleanup field"));
+        };
+        *field.base = syn::parse_quote!(#receiver);
     }
     Ok((checked, job))
 }

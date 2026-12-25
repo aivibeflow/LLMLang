@@ -98,6 +98,55 @@ The implementation rejects records requiring resource cleanup, parents,
 nested aggregates or runtime checks. It does not model calls through
 projected loans or concurrent observations.
 
+### Selected parent records and mutation calls (005, 008, 009, 011, 012, 014, 018)
+
+Unified `bind_structure` and `unbind_structure` compare the expected
+declaration revision against the current type's layout. An explicitly
+Linux x86-64 local binding requires one registered SysV type for the
+declaration. An absent or ambiguous representation fails the change.
+Store the exact type as a versioned publication root. Later edits and
+target-scoped name resolution recover the declaration through that
+same type. A target-independent interface can provide its exact
+declaration hash directly.
+
+A closed `parent_record` constructor has no parameters. Each initializer
+names its declaration and lists ordered members. Require the selected
+root type, each selected parent layout at its declared position, and
+host-order I64 leaves. Initialize parents in declaration order before
+own fields. The solver checks each occurrence and the enclosing record
+with complete paths, including two occurrences of the same declaration.
+A parent write uses the exact receiver slot and an explicit sequence of
+parent aliases ending in its own I64 field. A single exclusive parameter
+can support one or two literal writes under the same parent path when
+every component is copyable. Assume all entry invariants and check each
+applicable write and operation-exit rule on the affected path. Retain
+unwritten sibling facts and the root and component layout identities.
+
+A `record_forward` body binds a single qualified interface call to its
+selected implementation and required contract. Resolve the ordered
+argument positions, verify the exact types and passing modes, and
+check the callee's reads, writes and final transfer in caller slots.
+A shared reborrow uses `&*p`, an exclusive reborrow uses `&mut *p`, and
+a whole owner passes by value. Each argument must be used exactly once.
+This deliberately small profile rejects repeated places and subsequent
+statements. It handles no indirect, nested or external calls. A scalar
+or Unit result requires a borrow-only input list. An owner transfer
+requires the same returned record. The verifier records the slot map
+and exact provider on the caller's state checks.
+
+[ADR-063](063-structure-cleanup.md) preserves complete-owner cleanup
+in layout declaration order in 2.5.8.1.1. For a non-resource parent
+leaf with a static contract, the admitted cleanup body writes a single
+I64 literal through the legacy exclusive `self` parameter and completes
+with Unit. Require the exact selected operation, empty public and
+provided function contracts, and verification of the leaf mutation.
+Retain each cleanup path and selected pin in the constructor evidence.
+The native compiler emits the existing Drop implementation on each leaf.
+Ordinary mutation calls have no receiver preference. The legacy cleanup
+signature is specific to that edition's associated operation. Fallible
+constructors, resource effects, enclosing cleanup providers and the
+later edition's reverse order are outside this profile.
+
 ### AST nesting budget (014, 018)
 
 Ordinary logical record values retain the 24-edge implementation limit.

@@ -1906,7 +1906,7 @@ fn ast_pins<'a>(
                         }
                     }
                     "file_release" => ast_package_pins(&ir["close"], declared, pins)?,
-                    "record_literal" => {
+                    "record_literal" | crate::named_function_text::parent_record::KIND => {
                         let hash = object.get("type_hash").and_then(Value::as_str)
                             .ok_or_else(|| invalid("the record literal carries no type hash"))?;
                         pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(hash)));

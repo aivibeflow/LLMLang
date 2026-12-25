@@ -3826,6 +3826,14 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((body, resolved.into_iter().collect()));
         }
+        if super::record_call::covers(row) {
+            let call = super::record_call::checked(package, row)?;
+            let catalog = bindings.interfaces.get(row["impl_hash"].as_str().unwrap_or_default())
+                .ok_or_else(|| validation("missing record caller binding catalog"))?;
+            let calls = call.select(package, catalog)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            return Ok((call.outcome.body, calls.into_iter().collect()));
+        }
         if let Some(calls) = super::decimal_write::checked_calls(package, row)? {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing decimal caller pin"))?;
             let catalog = bindings.interfaces.get(implementation)

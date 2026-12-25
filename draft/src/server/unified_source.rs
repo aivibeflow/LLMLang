@@ -522,6 +522,11 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::decimal_text::applies(row) {
         return super::decimal_text::reference_ir(package, row);
     }
+    if super::record_call::covers(row) {
+        let call = super::record_call::checked(package, row)?.call;
+        return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
+                          "required_contract_hash": call.required_contract_hash}]));
+    }
     if let Some(calls) = super::decimal_write::checked_calls(package, row)? {
         return Ok(json!(calls.iter().map(|call| json!({
             "callee_impl_hash": call.callee_impl_hash,
@@ -640,7 +645,7 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
-    if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
+    if matches!(row["canonical_body"]["body"]["kind"].as_str(), Some(llmlang_spg::named_function_text::record_mutation::KIND | llmlang_spg::named_function_text::parent_record::KIND | llmlang_spg::named_function_text::record_call::KIND)) {
         return Ok(false);
     }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {

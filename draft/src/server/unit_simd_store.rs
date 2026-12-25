@@ -39,6 +39,7 @@ pub(super) fn check(
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<[syn::Ident; 2]>> {
     if !unified_source::is_unified_row(package, row)
+        || super::record_call::covers(row)
         || row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND
     {
         return Ok(None);

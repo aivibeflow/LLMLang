@@ -668,7 +668,7 @@ fn evaluate_construction(
                 result[key] = observation[key].clone();
             }
         }
-        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain"] {
+        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "cleanup_sequence"] {
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
             }
@@ -840,6 +840,11 @@ fn evaluate_composed_mutation(
                     add_goal(*at, *at, ComposedBoundary::StagedObservation(index))?;
                 }
             }
+            // Unwritten sibling invariants constrain entry. No write or
+            // transition on a sibling is implied by this parent projection.
+            if mutation["explicit_parent"] == true && !write_paths.iter().any(|path| path.starts_with(&prefix)) {
+                continue;
+            }
             if observation.is_some() {
                 continue;
             } else if rule["check_boundary"] == "write" {
@@ -880,6 +885,15 @@ fn evaluate_composed_mutation(
         result["component_path"] = scope["component_path"].clone();
         result["root_struct_impl_hash"] = job["struct_impl_hash"].clone();
         result["rule_kind"] = rule["kind"].clone();
+        if mutation["explicit_parent"] == true {
+            for key in ["type_hash", "layout_hash"] { result[key] = scope[key].clone(); }
+            for key in ["root_type_hash", "root_layout_hash"] { result[key] = job[key].clone(); }
+            if let Some(call) = job.get("record_call") {
+                for key in ["callee_impl_hash", "required_contract_hash", "argument_slots"] {
+                    result[key] = call[key].clone();
+                }
+            }
+        }
         let footprint = &paths[before..after];
         result["writes"] = json!(footprint);
         result["write"] = if let [path] = footprint { (*path).clone() } else { Value::Null };
@@ -1000,6 +1014,11 @@ fn evaluate_mutation(
             if let Some(i) = rule["parameter_index"].as_u64() {
                 // Shared inputs contribute entry facts. Only writes to this
                 // argument trigger its write and operation-exit obligations.
+                if let Some(call) = job.get("record_call") {
+                    for key in ["callee_impl_hash", "required_contract_hash", "argument_slots"] {
+                        result[key] = call[key].clone();
+                    }
+                }
                 let prefix = format!("p{i}_");
                 if !writes.iter().any(|w| w[0].as_str().is_some_and(|f| f.starts_with(&prefix))) {
                     continue;

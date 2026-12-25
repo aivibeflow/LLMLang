@@ -314,11 +314,23 @@ pub(super) fn record_layout(
     operation: &str,
     allow_state: bool,
 ) -> Result<(llmlang_spg::structure::Declaration, ExactLayout, String)> {
+    checked_layout(package, pin, operation, allow_state, false)
+}
+
+pub(super) fn cleanup_layout(package: &Package, pin: &str)
+    -> Result<(llmlang_spg::structure::Declaration, ExactLayout, String)>
+{
+    checked_layout(package, pin, "cleanup", true, true)
+}
+
+fn checked_layout(package: &Package, pin: &str, operation: &str, allow_state: bool, cleanup: bool)
+    -> Result<(llmlang_spg::structure::Declaration, ExactLayout, String)>
+{
     let declaration = native_record::declaration(package, pin)?;
     if !declaration.parents.is_empty()
         || declaration.variants.is_some()
         || declaration.resource.is_some()
-        || declaration.cleanup.is_some()
+        || declaration.cleanup.is_some() != cleanup
         || (!allow_state && declaration.contract_hash.is_some())
     {
         return Err(validation(format!(
@@ -433,6 +445,12 @@ pub(super) struct CheckedRow {
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
+    if super::record_call::covers(row) {
+        return Ok(Some(super::record_call::checked(package, row)?.outcome));
+    }
+    if row["canonical_body"]["body"]["kind"] == named_function_text::parent_record::KIND {
+        return Ok(Some(super::parent_record::checked(package, row)?.0));
+    }
     if row["canonical_body"]["body"]["kind"] == named_function_text::record_mutation::KIND {
         return Ok(Some(super::record_mutation::checked(package, row)?.0));
     }

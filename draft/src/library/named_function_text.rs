@@ -91,6 +91,8 @@ pub use result_option::parameter as result_option_parameter;
 use result_option::ResultOption;
 mod record_constructor;
 pub mod record_mutation;
+pub mod parent_record;
+pub mod record_call;
 pub use record_constructor::returned_literal as record_constructor_literal;
 mod record_field;
 mod record_suffix;
@@ -2111,6 +2113,8 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = record_call::replay(self)? { return Ok(body); }
+        if let Some(body) = parent_record::replay(self)? { return Ok(body); }
         if let Some(body) = record_mutation::replay(self)? { return Ok(body); }
         if let Some(body) = self.file_buffer_body(contract)? {
             return Ok(body);
@@ -2277,7 +2281,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
-        if record_mutation::replay(self)?.is_some() {
+        if record_mutation::replay(self)?.is_some() || parent_record::replay(self)?.is_some() || record_call::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("named record mutation signature mismatch"));
             }

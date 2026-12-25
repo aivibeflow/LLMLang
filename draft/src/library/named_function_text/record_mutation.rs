@@ -25,6 +25,10 @@ pub struct Body {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Step {
     Bind(Read),
+    ParentWrite {
+        path: Vec<String>,
+        value: i64,
+    },
     Write {
         slot: usize,
         field: String,
@@ -74,6 +78,34 @@ impl Body {
             Read::Unit => false,
             _ => true,
         };
+        if matches!(self.steps.first(), Some(Step::ParentWrite { .. })) {
+            let mut parent = None;
+            if self.kind != KIND
+                || self.result != "Unit"
+                || !matches!(self.returned, Read::Unit)
+                || self.parameters.len() != 1
+                || !matches!(
+                    receiver_type(&self.parameters[0]),
+                    Some((_, ReceiverMode::Exclusive))
+                )
+                || self.steps.len() > 2
+                || !self.steps.iter().all(|step| {
+                    let Step::ParentWrite { path, .. } = step else {
+                        return false;
+                    };
+                    if path.len() < 2 || !path.iter().all(|name| valid(name)) {
+                        return false;
+                    }
+                    let prefix = &path[..path.len() - 1];
+                    parent.replace(prefix).is_none_or(|p| p == prefix)
+                })
+            {
+                return Err(invalid(
+                    "expected one exclusive argument and writes to one explicit parent",
+                ));
+            }
+            return Ok(());
+        }
         for step in &self.steps {
             match step {
                 Step::Bind(read) if check(read, count) => count += 1,
@@ -176,7 +208,8 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
     let push = |names: &mut Vec<String>, name: String| -> Result<()> {
         if names.contains(&name)
             || name.starts_with("r#")
-            || syn::parse_str::<syn::Ident>(&name).is_err()
+            || (syn::parse_str::<syn::Ident>(&name).is_err()
+                && !(names.is_empty() && name == "self"))
         {
             return Err(bad());
         }
@@ -215,13 +248,38 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
                 Step::Bind(value)
             }
             Stmt::Expr(Expr::Assign(a), Some(_)) if a.attrs.is_empty() => {
-                let Read::Field { slot, field } = read(&a.left, &names)? else {
-                    return Err(bad());
-                };
-                Step::Write {
-                    slot,
-                    field,
-                    value: read(&a.right, &names)?,
+                if matches!(&*a.left,Expr::Field(f) if matches!(*f.base,Expr::Field(_))) {
+                    let mut path = Vec::new();
+                    let mut base = &*a.left;
+                    while let Expr::Field(f) = base {
+                        if !f.attrs.is_empty() {
+                            return Err(bad());
+                        }
+                        let syn::Member::Named(field) = &f.member else {
+                            return Err(bad());
+                        };
+                        path.push(field.to_string());
+                        base = &f.base;
+                    }
+                    path.reverse();
+                    if !matches!(read(base, &names)?, Read::Slot(0)) {
+                        return Err(bad());
+                    }
+                    let super::parent_record::Initializer::I64(value) =
+                        super::parent_record::Initializer::parse(&a.right)?
+                    else {
+                        return Err(bad());
+                    };
+                    Step::ParentWrite { path, value }
+                } else {
+                    let Read::Field { slot, field } = read(&a.left, &names)? else {
+                        return Err(bad());
+                    };
+                    Step::Write {
+                        slot,
+                        field,
+                        value: read(&a.right, &names)?,
+                    }
                 }
             }
             _ => return Err(bad()),

@@ -1646,6 +1646,56 @@ change set. Unified publication stamps exact structure types. The tests
 above rely on explicit declaration and layout pins and do not claim
 general structure binding persistence.
 
+## Unified structure selections, parents and calls (005, 008, 009, 011, 012, 014, 018)
+
+The earlier binding probe is fixed for explicitly targeted Linux
+x86-64 declarations with one registered SysV type. The
+[selection code](draft/src/server/changes.rs) persists the type in the
+versioned structure bindings. Subsequent operations compare the logical
+revision through the exact layout. The [implementation notes](draft/adr/implementation-073-075-ast.md#selected-parent-records-and-mutation-calls-005-008-009-011-012-014-018)
+give the bounds of this conformance profile.
+
+* [Parent construction and mutation](draft/build/server/tests/unified_parent_record.py)
+  exercise bind, stale edit, unbind, named lookup, rebinding, publication,
+  file and SQLite recovery. Missing and competing layouts, a changed
+  selected parent and reordered initialization are rejected. The native
+  checks inspect sizes, offsets and field values. Independent failures
+  distinguish two occurrences of the same parent, the root invariant
+  and an invalid write through an explicit parent path.
+* [Caller ownership](draft/build/server/tests/unified_record_call.py)
+  exercises argument permutation, reborrows, an owned return and a
+  changed provider. Overlapping loans and use after transfer fail during
+  MCP authoring. The solver records the selected call and checks the
+  mutation in caller slots. Native runs check behavior after recovery.
+* [Parent cleanup](draft/build/server/tests/unified_parent_cleanup.py)
+  checks two distinct legacy cleanup providers and refuses missing
+  selection and an invariant-breaking cleanup. Native callers check
+  ownership transfer, drop requirements and explicit provider effects
+  at O0 and O3. An additional O0 consumer LLVM check follows the normal
+  drop path in parent declaration order. This is separate from the
+  source contract evidence and does not establish optimized binary
+  equivalence or an O3 execution trace.
+
+The seven rows remain partial. This does not establish general alias
+analysis, arbitrary cleanup effects, partial or fallible initialization,
+cross-package forwarding, generic inheritance or concurrency. The
+production adoption gate and final combined matrix are unchanged.
+
+On Linux x86-64, 62 library tests, 37 graph tests, seven server tests
+and eight HTTP scripts passed. The shipped decimal constructor retained
+BodyHash `cb2c91b86ad110b2bc2a85660cee613173f6d06b8d5326adc9bc1683bf6a56c5`.
+Run the preceding library, graph, server, build and HTTP checks from
+`draft/`, adding `ordinary_cleanup_model_` to the server test filters
+and these HTTP MCP scripts and layout controls.
+
+```sh
+python3 -B build/server/tests/unified_parent_record.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_record_call.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_parent_cleanup.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/active_linux_net_boundary_e2e.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/active_linux_stat_layout_e2e.py build/server/target/debug/llmlang-server
+```
+
 ## Bootstrap byte vector comparison (018)
 
 The private helper `987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c`

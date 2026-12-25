@@ -275,7 +275,9 @@ mod write_all;
 mod stdio_entry;
 mod record_result;
 mod structural_result;
+mod record_call;
 mod record_mutation;
+mod parent_record;
 mod decimal_write;
 mod decimal_text;
 mod record_source;
@@ -1541,7 +1543,10 @@ impl Server {
             ) {
                 let version = binding["version_hash"].as_str().unwrap();
                 let scope = llmlang_spg::target_scope(binding).map_err(validation)?;
-                let selected = if function["canonical_body"]["body"]["kind"] == "file_release" {
+                let selected = if function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
+                    changes::structure_selections(&local)?.remove(&(structure.into(),scope.0.into(),scope.1.into()))
+                        .ok_or_else(||validation("missing selected cleanup structure"))?
+                } else if function["canonical_body"]["body"]["kind"] == "file_release" {
                     native_resource::stdio_shape::selected_file_layout(&local, version, structure, scope)?
                         .declaration_hash().to_owned()
                 } else {
@@ -2270,6 +2275,10 @@ impl Server {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing owned decimal Text binding catalog"))?;
                 *references = decimal_text::select(package, catalog, calls)?.into_iter().collect();
+            } else if record_call::covers(row) {
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing record caller binding catalog"))?;
+                *references = record_call::checked(package, row)?.select(package, catalog)?.into_iter().collect();
             } else if let Some(decimal) = decimal_write::checked_calls(package, row)? {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing exact decimal caller binding catalog"))?;
@@ -3124,6 +3133,14 @@ impl Server {
                             records.add_source(source)?;
                         }
                         for structure in records.cleanup_records(package)? {
+                            // These two projections validate their closed cleanup
+                            // obligations below. All other implicit drops stay unsupported.
+                            if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND
+                                || (row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND
+                                    && signature.typed["parameters"][0]["name"] == "self")
+                            {
+                                continue;
+                            }
                             state_checks.insert(hash);
                             unsupported.push(json!({
                                 "kind": "structure_cleanup",
@@ -3136,6 +3153,26 @@ impl Server {
                     if !checks.is_empty() {
                         state_checks.insert(hash);
                         let row = &package.tables["functions"][hash];
+                        if record_call::covers(row) {
+                            let call = record_call::checked(package, row)?;
+                            modeled_calls.entry(hash).or_default().insert((
+                                call.call.callee_impl_hash, call.call.required_contract_hash,
+                            ));
+                            state_mutation_jobs.push(call.job);
+                            modeled.push((hash, checks));
+                            continue;
+                        }
+                        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND {
+                            let jobs=parent_record::checked(package, row)?.1;
+                            for cleanup in jobs.first().and_then(|j| j["cleanup_sequence"].as_array()).into_iter().flatten() {
+                                if !cleanup["callee_impl_hash"].as_str().is_some_and(|pin| checked.contains(pin)) {
+                                    return Err(validation("missing selected parent cleanup proof scope"));
+                                }
+                            }
+                            state_construction_jobs.extend(jobs);
+                            modeled.push((hash, checks));
+                            continue;
+                        }
                         if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
                             let (_, mut job) = record_mutation::checked(package, row)?;
                             job["implementation_hash"] = json!(hash);
