@@ -1,6 +1,7 @@
-//! A synchronous unsafe package call with by-value parameters and an
-//! unchanged return. No pointer dereference, borrowed storage or capture occurs
-//! in this fragment. The callee type is resolved from the retained pin.
+//! A synchronous unsafe package call with by-value operands and an
+//! unchanged return. Explicit record reads copy the value. Raw pointer
+//! dereferences, borrowed results and captures are excluded.
+//! The callee type is resolved from the retained pin.
 use super::{DirectCall, PackageCall, AST_ENCODING_VERSION};
 use crate::{invalid, CallableKind, FunctionSignature, Result, CALLABLE_EFFECTS_LANGUAGE_VERSION as VERSION};
 use serde_json::{json, Value};
@@ -14,6 +15,7 @@ pub const KIND: &str = "unsafe_package_tail";
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Argument<T> {
     Binding { id: T },
+    BorrowCopy { id: T },
     Choice { condition: T, when_true: T, when_false: T },
 }
 
@@ -21,7 +23,10 @@ impl Argument<usize> {
     fn kind<'a>(&self, parameters: &'a [Value]) -> Result<&'a Value> {
         let get = |id: usize| parameters.get(id).ok_or_else(|| invalid("missing foreign parameter"));
         match *self {
-            Self::Binding { id } => get(id),
+            Self::Binding { id } if !borrowed(get(id)?) => get(id),
+            Self::BorrowCopy { id } if borrowed(get(id)?) => Ok(&get(id)?["type"]),
+            Self::Binding { .. } | Self::BorrowCopy { .. } =>
+                Err(invalid("only an explicit borrowed record read may supply a foreign copy")),
             Self::Choice { condition, when_true, when_false } => {
                 let kind = get(when_true)?;
                 if get(condition)? != "Bool" || get(when_false)? != kind
@@ -47,6 +52,11 @@ pub struct Tail {
     pub callbacks: BTreeMap<usize, DirectCall>,
 }
 
+fn borrowed(ty: &Value) -> bool {
+    crate::structure::receiver_type(ty).is_some_and(|(pin, mode)|
+        mode != crate::structure::ReceiverMode::Owned && crate::check_hash(pin).is_ok())
+}
+
 fn aggregate_or_pointer(ty: &Value) -> bool {
     ty.as_str().is_some_and(|s| crate::is_c_indirect_type(VERSION, s))
         || ty.as_object().is_some_and(|fields| fields.len() == 1
@@ -56,7 +66,7 @@ fn aggregate_or_pointer(ty: &Value) -> bool {
 pub fn candidate(signature: &FunctionSignature) -> bool {
     let typed = &signature.typed;
     typed["safety"] == "unsafe" && typed["parameters"].as_array().into_iter().flatten()
-        .map(|parameter| &parameter["type"]).chain([&typed["result"]]).any(aggregate_or_pointer)
+        .map(|parameter| &parameter["type"]).chain([&typed["result"]]).any(|ty| aggregate_or_pointer(ty) || borrowed(ty))
 }
 
 impl Tail {
@@ -68,7 +78,7 @@ impl Tail {
         for arg in &self.arguments {
             arg.kind(&self.parameters)?;
             match *arg {
-                Argument::Binding { id } => slots.push(id),
+                Argument::Binding { id } | Argument::BorrowCopy { id } => slots.push(id),
                 Argument::Choice { condition, when_true, when_false } =>
                     slots.extend([condition, when_true, when_false]),
             }
@@ -78,9 +88,10 @@ impl Tail {
             &call.qualified_interface, &call.required_contract_hash, &call.function_signature_hash,
         )? || !call.qualified_interface.starts_with(&format!("{}.", call.package_slot))
             || slots.into_iter().ne(0..self.parameters.len())
-            || (self.callbacks.is_empty() && !self.parameters.iter().chain([&self.result]).any(aggregate_or_pointer))
+            || (self.callbacks.is_empty() && !self.parameters.iter().chain([&self.result]).any(|ty| aggregate_or_pointer(ty) || borrowed(ty)))
+            || borrowed(&self.result)
             || !self.parameters.iter().chain([&self.result]).all(|ty|
-                aggregate_or_pointer(ty) || ty.as_str().and_then(crate::c_scalar_type).is_some())
+                aggregate_or_pointer(ty) || borrowed(ty) || ty.as_str().and_then(crate::c_scalar_type).is_some())
         {
             return Err(invalid("invalid typed foreign tail or retained interface"));
         }
@@ -264,6 +275,23 @@ mod tests {
         tail.parameters[1] = json!("CConstPtr<I32>");
         assert!(tail.body().is_err());
         tail.parameters[1] = json!("CMutPtr<I32>");
+        let record = json!({"struct_impl_hash": "4".repeat(64)});
+        tail.parameters = vec![json!({"borrow":"exclusive", "type":record})];
+        tail.arguments = vec![Argument::BorrowCopy { id: 0 }];
+        assert_eq!(Tail::decode(&tail.body().unwrap()).unwrap(), tail);
+        let raw_result = tail.result.clone();
+        tail.result = tail.parameters[0].clone();
+        assert!(tail.body().is_err());
+        tail.result = raw_result;
+        for invalid in [
+            json!("CMutPtr<I32>"), record.clone(), json!({"borrow":"shared","type":"CMutPtr<I32>"}),
+            json!({"borrow":"owned","type":record}), json!({"borrow":"shared","type":record,"retain":true}),
+        ] {
+            tail.parameters[0] = invalid;
+            assert!(tail.body().is_err());
+        }
+        tail.parameters[0] = json!({"borrow":"shared", "type":record});
+        assert!(tail.body().is_ok());
         tail.reference.function_signature_hash = "2".repeat(64);
         assert!(tail.body().is_err());
     }
