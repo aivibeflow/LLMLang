@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from byte_record_sources import PINS as RECORDS, active
+import framing_refusals as proof
 from framing_dispatch_graph import COMMAND, DIRECT, LAUNCH, PACKAGE, inventory, selected
 from framing_dispatch_sources import PINS, prepare
 from framing_dispatch_witness import archive, witness
@@ -139,11 +140,14 @@ def check_edges(tables, report):
                 pending.extend(new)
             assert reached == {pins[pin[:4]] for pin in report["closures"][root]}
             report["active_closures"][active] = sorted(reached)
+    if "verified_calls" in report:
+        targets = {r["implementation"] for r in report["verified_contracts"].values()}
+        assert report["verified_calls"] == sorted(edge for edge in resolved if edge[1] in targets)
     report["active_edges"] = sorted(resolved)
     print("resolved", len(resolved), "call obligations and", len(vectors), "vector dependencies", flush=True)
 
 
-def author(client, catalog, report, expected, *, executable=True):
+def author(client, catalog, report, expected, *, executable=True, refusals=False):
     base, requirements, selected_vectors = linux_providers(client, catalog)
     workspace = apply(client, create(client, FRAMING), "provider", requirements)
     tables = package_tables(client, "stdlib")
@@ -157,6 +161,17 @@ def author(client, catalog, report, expected, *, executable=True):
                        if r["callerImplHash"] == PINS[key] and r["calleeImplHash"] in report["functions"]}
                  for key in pending}
     pins = {}
+    provided = {}
+    if refusals:
+        workspace = apply(client, workspace, "contracts", proof.contracts())
+        provided = {k: workspace["identities"]["rule_" + k] for k in proof.RULES}
+
+    def source(key, active, options):
+        sig, body = inputs(key, active, options)
+        if refusals:
+            body = proof.repin(DIRECT, proof.guarded(key, body), active, provided)
+        return sig, body
+
     while pending:
         available = dict(pins)
         changes = [PLAIN]
@@ -164,13 +179,15 @@ def author(client, catalog, report, expected, *, executable=True):
         for key in pending:
             if not remaining[key] <= available.keys():
                 continue
-            sig, body = inputs(key, available, options)
+            sig, body = source(key, available, options)
             label = name(key)
             ops = public_function(FRAMING, label, sig, body) if key in PORTABLE else function(label, sig, body)
             # A literal implementation pin is not a local ID dependency.
             # Give same-batch callees earlier local IDs in the ready queue.
             local_id = f"row_{len(batch):03d}"
             ops[0]["id"] = ops[2]["implementation"]["local"] = local_id
+            if key in provided:
+                ops[0]["provided_contract"] = ops[1]["public_contract"] = provided[key]
             changes.extend(ops)
             batch.append((key, local_id))
             if key in expected:
@@ -186,7 +203,7 @@ def author(client, catalog, report, expected, *, executable=True):
             pending.remove(key)
             print("OK", key, pin, flush=True)
         if any(key == "9e61" for key, _ in batch):
-            sig, body = inputs("9e61", pins, options)
+            sig, body = source("9e61", pins, options)
             for label, decl, mutant in (
                 ("stale", sig, body.replace(pins["9923"], PINS["9923"])),
                 ("callee", sig, body.replace(pins["9923"], pins["a80b"])),
@@ -198,7 +215,7 @@ def author(client, catalog, report, expected, *, executable=True):
                 assert err["code"] in ("InvalidArguments", "ValidationFailed"), err
     assert len(pins) == 53
     if executable:
-        workspace = stage(client, workspace, pins, options, report, inputs, expected)
+        workspace = stage(client, workspace, pins, options, report, source, expected)
     print("verifying", len(pins), flush=True)
     report["active_pins"] = pins
     result = verify(client, workspace)
@@ -206,10 +223,12 @@ def author(client, catalog, report, expected, *, executable=True):
     assert not result["failures"] and checks["file_cleanup_native_source"] == "CHECKED"
     assert checks["file_buffer_native_source"] == "CHECKED_CONDITIONAL"
     assert set(checks["no_behavioral_obligations"]) == {
-        pin for key, pin in pins.items() if PINS[key] not in (READ, WRITE, COMMAND, LAUNCH)
+        pin for key, pin in pins.items() if key not in provided and PINS[key] not in (READ, WRITE, COMMAND, LAUNCH)
     }
     report["workspace_status"] = checks["status"]
     report["no_behavioral_obligations"] = sorted(checks["no_behavioral_obligations"])
+    if refusals:
+        proof.check_proofs(checks, report, provided)
     vector_proofs(result, report)
     framing = publish(client, workspace)
     assert framing["version_hash"] == result["publication_projection"]["version_hash"]
@@ -221,14 +240,14 @@ def author(client, catalog, report, expected, *, executable=True):
     report["active_bodies"] = {}
     for key, pin in pins.items():
         row = records[pin]
-        assert row["providedContractHash"] == EMPTY and row["canonicalTextVersion"] == 1
+        assert row["providedContractHash"] == provided.get(key, EMPTY) and row["canonicalTextVersion"] == 1
         assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"])
         spec = dict(body_hash=row["bodyHash"], function_signature_hash=row["functionSignatureHash"],
-                    provided_contract_hash=EMPTY)
+                    provided_contract_hash=provided.get(key, EMPTY))
         if key not in PORTABLE:
             spec.update(arch="x86_64", os="linux")
         assert pin == digest("llmlang-implementation/v2", spec)
-        signature, text = inputs(key, pins, options)
+        signature, text = source(key, pins, options)
         declaration = tables["function_signatures"][row["functionSignatureHash"]]
         assert declaration["functionSignatureContent"] == signature, key
         assert (row["arch"], row["os"]) == (("", "") if key in PORTABLE else ("x86_64", "linux"))
@@ -254,11 +273,20 @@ def graph_session(server, state, store):
             yield TestSession(connected, state)
 
 
-def exercise(server, catalog, stage0, work, output, expected=None, *, executable=True, bundle=None):
+def exercise(server, catalog, stage0, work, output, expected=None, *, executable=True, bundle=None, refusals=False):
     report = inventory()
+    if refusals:
+        from framing_contract_pins import PINS as edition
+
+        if expected:
+            assert all(edition[k] == v for k, v in expected.items())
+        expected = edition
+        assert executable
+        with graph_session(server, work / "invalid", "file") as client:
+            report["mutation_commit"] = proof.countermodels(client, inputs("55e7", {}, ""), inputs("51a0", {}, ""))
     historical = archive(stage0, work)
     with graph_session(server, work / "author", "file") as client:
-        packages, tables, receipt = author(client, catalog, report, expected or {}, executable=executable)
+        packages, tables, receipt = author(client, catalog, report, expected or {}, executable=executable, refusals=refusals)
         checkouts = [(p, clean_git_package(work / p["package_name"], p)) for p in packages]
     with graph_session(server, work / "cold", "sqlite") as client:
         for package, path in checkouts:
@@ -277,6 +305,10 @@ def exercise(server, catalog, stage0, work, output, expected=None, *, executable
             report["stage0_cases"] = execute(work, built["artifact"])
             if bundle:
                 report["bundle_cases"] = bundle_cases(work / "stage0-reference", built["artifact"], bundle)
+                if refusals:
+                    report["bundle_faults"] = proof.bundle_faults(
+                        work / "stage0-reference", built["artifact"], work / "historical-catalog",
+                    )
         else:
             witness(work, built, historical)
         print("recovered and executed", report["version"], flush=True)
@@ -292,10 +324,11 @@ if __name__ == "__main__":
     parser.add_argument("--prior", type=Path, help="Batch callers using a previous report and recheck every supplied pin")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--bundle", type=Path, help="Pinned v3 historical stage0 catalog and package directories")
+    parser.add_argument("--refusals", action="store_true", help="Verify the 51 active byte contracts and mutation controls")
     parser.add_argument("--helpers-only", action="store_true", help="Run the independent 53-export library witness")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
         exercise(args.server.resolve(strict=True), args.catalog.resolve(strict=True),
                  args.stage0.resolve(strict=True), Path(tmp), args.output,
                  json.loads(args.prior.read_bytes())["active_pins"] if args.prior else None,
-                 executable=not args.helpers_only, bundle=args.bundle)
+                 executable=not args.helpers_only, bundle=args.bundle, refusals=args.refusals)

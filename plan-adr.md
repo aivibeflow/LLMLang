@@ -495,6 +495,90 @@ python3 -B draft/build/server/tests/unified_framing_dispatch_e2e.py \
   "$server" "$linux_open_catalog" "$stage0" --bundle "$bundle" --output "$report"
 ```
 
+#### Active framing contracts and verification limits
+
+Pass `--refusals` to the command above to author a new 55-function
+edition. The [contract roster](draft/build/server/tests/framing_refusals.py)
+indexes the immutable source rows by unique four-digit prefix. The
+generated report maps each to its exact predicate, contract hash and
+implementation hash in `verified_contracts`. Every supplied pin is
+checked against MCP.
+The original edition and the historical package files remain unchanged.
+
+These are guarantees on normal returns. Callers may still supply malformed
+frames, truncated keys or short buffers. A success precondition would
+exclude the very inputs the parser must reject. The contract is therefore
+an `ensures` implication. In `reject_unless`, `nI` is argument I's byte
+length, `xI` its unsigned value and `bI[J]` byte J. Outside the specified
+domain the result must be zero, false or empty without writing a mutable
+argument. For example, the block decoder rejects compressed lengths
+outside 1 through 1,052,704 or output capacities outside 1 through
+1,048,576. The two record renderers require 132 through 8,192 bytes and
+the four tag and length bytes at offsets 0, 1, 66 and 67.
+
+The [byte program verifier](draft/src/library/canonical_ast/byte_program/refusal.rs)
+rechecks the typed program before deriving its path conditions. An
+unmodeled test has a fresh arbitrary value. Reaching an unmodeled effect
+or tail on a prohibited input leaves a counterexample possible. The
+[loop checks](draft/src/library/canonical_ast/byte_program/refusal/count.rs)
+establish two further properties. `cursor_or_zero(128)` bounds a nonzero
+cursor by 128 and strictly below input length. `framed_count_or_zero(41)`
+rejects missing opening brace, closing brace or final newline and bounds
+a nonzero one-based count by one plus the number of complete 41-byte
+entries that fit. The count proof checks the initial value, every nested
+write and exit, the capacity guard and the final increment.
+
+The [scalar verifier](draft/src/server/sequence_proof/framing.rs) checks
+guard exits, the comparator's three allowed results, empty UTF-8 input,
+exact path and content-envelope bytes, and the prefix invariant for
+decimal and JSON output. The digest renderer and shape renderer return
+empty or exactly 64 bytes. The active sources short-circuit empty wire
+fields, wrong key lengths and invalid shape lengths before further work.
+The rules retain the exact selected vector provider obligations.
+The separate refusal workspace changes a decoder return, applies a
+wrong length guarantee and increases the cursor limit. All three must
+produce countermodels and prevent commit with `VerificationFailed`.
+
+The active publication has VersionHash
+`7e9e249a2ac50a50e49dabb5ac573995b6948a10cfc903097625bd2523a8f4e3`.
+The Linux x86-64 O0 build has generated-source SHA-256
+`ffd9378230f39e3016a756933f07a9255b5946d0b38943da1757e9d0e99ea5bd`.
+The cold SQLite build after clean Git import matched the File build
+inputs and the executable code section. The complete ELF hashes differ.
+Read-only data includes the compiler's temporary source directory, and
+the debug links differ. The cold executable matched stage0 in 41 command
+cases and 11 bundle cases.
+
+The File workspace verified all 51 body guarantees and all 51 public
+refinements, 134 local call refinements and six additional provider
+checks. The [pin fixture](draft/build/server/tests/framing_contract_pins.py)
+records the exact active implementation for every source row. The four
+other functions are reader `1fad`, writer `0f72`, command `4ed2` and
+launch `2285`. Their resource, lifetime and linked-output checks remain
+separate. They have no new behavioral postcondition. The report's
+`no_behavioral_obligations` list is empty.
+
+The workspace remains `PARTIALLY_VERIFIED`. The trap and syscall
+primitives remain `ASSUMED`. The File read provider
+`90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e`
+and its reader and command call refinements remain
+`PROVED_UNDER_ASSUMPTION`. The generated report retains the provider,
+primitive contract, caller and query identities. File cleanup is
+`CHECKED` and the buffer check is `CHECKED_CONDITIONAL`. The ordinary
+`build_package` response sets `verification_status` to `unchecked`
+independently of this workspace proof.
+
+The refusal and range rules leave successful parsing, exact classification
+and count for every valid index, complete rendered bytes and digest
+correctness open. The typed dispatcher checks loans and cleanup. Universal
+bundle iteration and status forwarding would require a verifier model of
+the argument stream, member tables and File outcomes across loop iterations.
+The executable tests cover these paths on concrete inputs. Each bundle
+member is tested separately with a missing and a corrupted function dump
+and package descriptor. Those 16 cases require status 2 and 1 respectively,
+empty output and empty diagnostics on both executables. The historical
+comparison ledger remains unchanged.
+
 The unified scalar entry also rejects all five libm prototypes before
 body checks, including the controls with uppercase signed casts.
 

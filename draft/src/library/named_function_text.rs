@@ -2094,8 +2094,8 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if self.is_byte_program() {
-            if contract != crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT {
-                return Err(invalid("checked byte programs require the empty contract"));
+            if !crate::canonical_ast::byte_program::refusal::admitted(contract) {
+                return Err(invalid("unsupported byte program contract"));
             }
             return self.byte_program_body();
         }

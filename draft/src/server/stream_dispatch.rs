@@ -14,7 +14,7 @@ fn declaration(package: &Package, pin: &DirectCall) -> Result<RecordCallSignatur
     let row = package.tables["functions"]
         .get(&pin.impl_hash)
         .ok_or_else(|| validation("unknown stream implementation pin"))?;
-    if pin.required_contract_hash != open::EMPTY
+    if !llmlang_spg::canonical_ast::byte_program::refusal::direct(&pin.required_contract_hash)
         || row["provided_contract_hash"] != pin.required_contract_hash
         || row["named_text"].is_null()
         || !matches!(

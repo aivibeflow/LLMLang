@@ -727,11 +727,11 @@ fn check_semantic_record(
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
-                        || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                        || !crate::canonical_ast::byte_program::refusal::admitted(&function.provided_contract_hash)
                         || ((function.canonical_body["body"]["program"]["vectors"].is_array() || function.canonical_body["body"]["program"]["record"].is_object()) && function.arch.is_empty())
                         || !matches!((function.arch.as_str(), function.os.as_str()), ("", "") | ("x86_64", "linux"))
                     {
-                        return Err(invalid("byte program requires the empty contract and active portable or Linux x86-64 scope"));
+                        return Err(invalid("byte program requires a supported contract and active portable or Linux x86-64 scope"));
                     }
                     let prototype = function.named_text.as_ref().filter(|text| text.is_byte_program())
                         .and_then(|text| text.scalar_signature.as_deref())

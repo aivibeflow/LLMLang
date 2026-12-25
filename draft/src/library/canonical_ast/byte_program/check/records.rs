@@ -138,7 +138,7 @@ impl Checker {
         validate(&c.signature)?;
         if !self.record
             || c.arguments.len() != c.signature.parameters.len()
-            || c.reference.required_contract_hash != crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+            || !crate::canonical_ast::byte_program::refusal::direct(&c.reference.required_contract_hash)
         {
             return Err(invalid("bad shared byte call"));
         }

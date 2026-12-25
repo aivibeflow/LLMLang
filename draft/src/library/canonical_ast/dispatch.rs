@@ -372,7 +372,7 @@ pub fn decode(ast: &Value) -> Result<(Vec<ScalarReference>, Vec<PackageCall>)> {
         };
         reference.validate()?;
         if names.next().as_ref() != Some(&reference.impl_hash)
-            || reference.required_contract_hash != open::EMPTY
+            || !crate::canonical_ast::byte_program::refusal::direct(&reference.required_contract_hash)
         {
             return Err(bad());
         }

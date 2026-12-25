@@ -557,7 +557,7 @@ pub(super) fn lower_program(package: &Package, row: &Value, providers: &[syn::Id
     let prototype = llmlang_spg::function_signature_text(&declaration.typed).map_err(validation)?;
 
     if !matches!(llmlang_spg::target_scope(row).map_err(validation)?, ("", "") | super::native::LINUX_X86_64)
-        || row["provided_contract_hash"] != llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+        || !llmlang_spg::canonical_ast::byte_program::refusal::admitted(row["provided_contract_hash"].as_str().unwrap_or_default())
     {
         return Err(validation("invalid byte program scope or contract"));
     }

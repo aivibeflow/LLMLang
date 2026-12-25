@@ -6,6 +6,7 @@
 
 #[cfg(test)]
 pub(crate) mod validator_length;
+mod framing;
 
 use super::z3_solver::{Outcome, Solver};
 use super::{
@@ -2518,6 +2519,28 @@ pub(super) fn job(
         .typed;
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
+    }
+    if let [rule] = rules {
+        use llmlang_spg::canonical_ast::byte_program::{self, refusal};
+        let contract = check["contract_hash"].as_str().ok_or_else(unsupported)?;
+        let body = &row["canonical_body"];
+        if body["body"]["kind"] == byte_program::KIND {
+            if rule["kind"] != "ensures" { return Err(unsupported()); }
+            super::changes::check_exact_function_contract(package, contract)?;
+            let query = refusal::conditions(
+                body, contract, rule["predicate"].as_str().ok_or_else(unsupported)?,
+            ).map_err(super::validation)?;
+            return Ok(Some(sequence_job(check, implementation, rule, query)));
+        }
+        if let Some(predicate) = refusal::scalar_rule(contract) {
+            if rule["kind"] != "ensures" || rule["predicate"] != predicate {
+                return Err(unsupported());
+            }
+            super::changes::check_exact_function_contract(package, contract)?;
+            let query = framing::conditions(row, predicate).map_err(|_|
+                super::validation(format!("unsupported scalar byte proof for {predicate}")))?;
+            return Ok(Some(sequence_job(check, implementation, rule, query)));
+        }
     }
     if let ([rule], Some(catalog), true) = (rules, catalog, super::owned_c_string::covers(row)) {
         let (calls, _) = super::owned_c_string::checked_row(package, row)?;

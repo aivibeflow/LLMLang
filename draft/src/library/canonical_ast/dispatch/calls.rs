@@ -24,7 +24,7 @@ impl Checker<'_> {
                 required_contract_hash: pin(contract)?,
             };
             reference.validate()?;
-            if reference.required_contract_hash != open::EMPTY {
+            if !crate::canonical_ast::byte_program::refusal::direct(&reference.required_contract_hash) {
                 return Err(bad());
             }
             let hash = reference.impl_hash.clone();
