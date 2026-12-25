@@ -523,6 +523,7 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return super::decimal_text::reference_ir(package, row);
     }
     if super::record_call::covers(row) {
+        if let Some(reference) = super::record_call::external(row)? { return Ok(json!({"package_call":reference})); }
         let call = super::record_call::checked(package, row)?.call;
         return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
                           "required_contract_hash": call.required_contract_hash}]));
@@ -970,7 +971,7 @@ fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
             ScalarReference::LayoutSize { .. } => {
                 return Err(validation("named layout size requires checked target layout lowering"));
             }
-            ScalarReference::RecordDirect { .. } => {
+            ScalarReference::RecordPackage { .. } | ScalarReference::RecordDirect { .. } => {
                 return Err(validation("record direct calls must pass checked record lowering"));
             }
             ScalarReference::Package { reference, signature } =>

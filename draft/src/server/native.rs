@@ -3827,6 +3827,11 @@ fn lower_body_inner(
             return Ok((body, resolved.into_iter().collect()));
         }
         if super::record_call::covers(row) {
+            if super::record_call::external(row)?.is_some() {
+                let call = super::record_call::lower(package, row, bindings, target)?;
+                pending.insert(call.call.callee_impl_hash.clone());
+                return Ok((call.outcome.body, [call.call].into_iter().collect()));
+            }
             let call = super::record_call::checked(package, row)?;
             let catalog = bindings.interfaces.get(row["impl_hash"].as_str().unwrap_or_default())
                 .ok_or_else(|| validation("missing record caller binding catalog"))?;

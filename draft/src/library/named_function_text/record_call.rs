@@ -1,8 +1,8 @@
-//! A single tail call with disjoint whole places. The argument order maps
+//! A single tail call with disjoint whole places or exclusive parent projections. The argument order maps
 //! callee slots to caller slots, including the unique returned owner.
 use super::{compound, NamedFunctionText, ScalarReference, TEXT_VERSION};
 use crate::{
-    canonical_ast::{BodyType, DirectCall, RecordCallSignature},
+    canonical_ast::{BodyType, DirectCall, PackageCall, RecordCallSignature},
     invalid,
     structure::{receiver_type, ReceiverMode},
     Result,
@@ -12,33 +12,96 @@ use serde_json::{json, Value};
 use syn::{Expr, Stmt};
 
 pub const KIND: &str = "record_forward";
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Reference {
+    Direct(DirectCall),
+    Package(PackageCall),
+}
+
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Call {
     kind: String,
-    pub reference: DirectCall,
+    pub reference: Reference,
     pub signature: RecordCallSignature,
     pub arguments: Vec<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub projections: Vec<Vec<String>>,
 }
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Branch {
+    pub guard_slot: usize,
+    pub arguments: Vec<usize>,
+    pub projections: Vec<Vec<String>>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Body {
     kind: String,
     pub parameters: Vec<Value>,
     pub result: Value,
     pub call: Call,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub on_true: Option<Branch>,
 }
 
 impl Body {
     pub fn ast(&self) -> Result<Value> {
-        self.call.reference.validate()?;
+        if let Some(branch) = &self.on_true {
+            let mut arm = self.clone();
+            arm.on_true = None;
+            if arm.parameters.pop() != Some(json!("Bool"))
+                || branch.guard_slot != arm.parameters.len()
+            {
+                return Err(invalid("expected final Bool guard slot"));
+            }
+            arm.ast()?;
+            arm.call.arguments.clone_from(&branch.arguments);
+            arm.call.projections.clone_from(&branch.projections);
+            arm.ast()?;
+            return Ok(json!({"encoding_version":1,"body":self}));
+        }
+        match &self.call.reference {
+            Reference::Direct(r) if self.call.kind == "interface_call" => r.validate()?,
+            Reference::Package(r) if self.call.kind == "package_call" => r.validate()?,
+            _ => return Err(invalid("wrong record reference kind")),
+        }
         let mut slots = std::collections::BTreeSet::new();
         let mut owner = None;
+        let projected = !self.call.projections.is_empty();
+        if projected {
+            if self.parameters.len() != 1
+                || self.result != "Unit"
+                || self.call.projections.len() != self.call.arguments.len()
+                || !matches!(
+                    receiver_type(&self.parameters[0]),
+                    Some((_, ReceiverMode::Exclusive))
+                )
+            {
+                return Err(invalid(
+                    "expected exclusive parent projections returning Unit",
+                ));
+            }
+            for (i, path) in self.call.projections.iter().enumerate() {
+                if path.is_empty()
+                    || path
+                        .iter()
+                        .any(|s| syn::parse_str::<syn::Ident>(s).is_err())
+                    || self.call.projections[..i]
+                        .iter()
+                        .any(|p| p.starts_with(path) || path.starts_with(p))
+                {
+                    return Err(invalid("overlapping or invalid parent projections"));
+                }
+            }
+        }
         if self.kind != KIND
-            || self.call.kind != "interface_call"
             || self.parameters.is_empty()
-            || self.parameters.len() != self.call.arguments.len()
-            || self.parameters.len() != self.call.signature.parameters.len()
+            || (!projected && self.parameters.len() != self.call.arguments.len())
+            || self.call.arguments.len() != self.call.signature.parameters.len()
         {
             return Err(invalid("record call requires every argument exactly once"));
         }
@@ -54,7 +117,7 @@ impl Body {
                 .and_then(receiver_type)
                 .ok_or_else(|| invalid("invalid record argument slot"))?;
             crate::check_hash(pin)?;
-            if !slots.insert(slot) {
+            if !projected && !slots.insert(slot) {
                 return Err(invalid("overlapping record loan or repeated move"));
             }
             let BodyType::Record(layout) = ty else {
@@ -68,7 +131,8 @@ impl Body {
         match owner {
             Some((i, ty))
                 if self.result == self.parameters[i] && ty == &self.call.signature.result => {}
-            None if (super::record_mutation::scalar(&self.result) || self.result == "Unit")
+            None if self.result == "Unit" && self.call.signature.result == BodyType::Unit => {}
+            None if super::record_mutation::scalar(&self.result)
                 && crate::canonical_ast::parse_body_type_annotation(
                     self.result.as_str().unwrap(),
                 )? == self.call.signature.result => {}
@@ -92,8 +156,13 @@ fn tail(syntax: &syn::Block) -> Result<(&syn::ExprCall, String)> {
             "record mutation requires one qualified tail call without later use of moved values",
         )
     };
-    let [Stmt::Expr(Expr::Call(call), None)] = syntax.stmts.as_slice() else {
-        return Err(bad());
+    let call = match syntax.stmts.as_slice() {
+        [Stmt::Expr(Expr::Call(call), None)] => call,
+        [Stmt::Expr(Expr::Return(ret), _)] if ret.attrs.is_empty() => match ret.expr.as_deref() {
+            Some(Expr::Call(call)) => call,
+            _ => return Err(bad()),
+        },
+        _ => return Err(bad()),
     };
     let Expr::Path(p) = &*call.func else {
         return Err(bad());
@@ -118,20 +187,70 @@ fn tail(syntax: &syn::Block) -> Result<(&syn::ExprCall, String)> {
     ))
 }
 
+// Both branches terminate at the same interface. Neither may retain
+// a loan or use a moved value in a continuation.
+pub struct Arms {
+    pub guard: syn::Ident,
+    pub signature: crate::FunctionSignature,
+    pub yes: String,
+    pub no: String,
+}
+pub fn arms(sig: &Value, source: &str) -> Result<Option<Arms>> {
+    let syntax = compound::parse(source)?;
+    let [Stmt::Expr(Expr::If(branch), None), last] = syntax.stmts.as_slice() else {
+        return Ok(None);
+    };
+    let bad = || invalid("expected Bool guard with two terminal record calls");
+    let Expr::Path(cond) = &*branch.cond else {
+        return Err(bad());
+    };
+    let guard = cond.path.get_ident().ok_or_else(bad)?.clone();
+    let mut typed = sig.clone();
+    let params = typed["parameters"].as_array_mut().ok_or_else(bad)?;
+    let flag = params.pop().ok_or_else(bad)?;
+    if !branch.attrs.is_empty()
+        || branch.else_branch.is_some()
+        || cond.qself.is_some()
+        || !cond.attrs.is_empty()
+        || flag["name"] != guard.to_string()
+        || flag["type"] != "Bool"
+        || params.iter().any(|p| p["name"] == flag["name"])
+        || !matches!(
+            branch.then_branch.stmts.as_slice(),
+            [Stmt::Expr(Expr::Return(_), _)]
+        )
+    {
+        return Err(bad());
+    }
+    let mut other = syntax.clone();
+    other.stmts = vec![last.clone()];
+    if tail(&branch.then_branch)?.1 != tail(&other)?.1 {
+        return Err(invalid("record branches require one exact interface"));
+    }
+    Ok(Some(Arms {
+        guard,
+        signature: crate::FunctionSignature { typed },
+        yes: compound::render(&branch.then_branch)?,
+        no: compound::render(&other)?,
+    }))
+}
+
 pub fn candidate(sig: &Value, source: &str) -> bool {
     sig["parameters"].as_array().is_some_and(|args| {
-        !args.is_empty() && args.iter().all(|a| receiver_type(&a["type"]).is_some())
+        !args.is_empty() && receiver_type(&args[0]["type"]).is_some() &&
+            args.iter().enumerate().all(|(i,a)|receiver_type(&a["type"]).is_some() || (i+1==args.len() && a["type"]=="Bool"))
     }) && compound::parse(source).is_ok_and(|block| block.stmts.iter().any(|stmt| {
         let expr = match stmt {
             Stmt::Local(local) => local.init.as_ref().map(|init| &*init.expr),
             Stmt::Expr(expr, _) => Some(expr),
             _ => None,
         };
+        let expr=match expr {Some(Expr::Return(ret))=>ret.expr.as_deref(),other=>other};
         matches!(expr, Some(Expr::Call(call)) if matches!(&*call.func,Expr::Path(p) if p.path.segments.len()==2))
     }))
 }
 
-pub fn arguments(sig: &Value, source: &str) -> Result<(String, Vec<usize>)> {
+pub fn arguments(sig: &Value, source: &str) -> Result<(String, Vec<usize>, Vec<Vec<String>>)> {
     if sig.get("type_parameters").is_some()
         || sig.get("callable_kind").is_some()
         || sig["safety"] == "unsafe"
@@ -144,9 +263,30 @@ pub fn arguments(sig: &Value, source: &str) -> Result<(String, Vec<usize>)> {
         .as_array()
         .ok_or_else(|| invalid("missing caller parameters"))?;
     let mut slots = Vec::new();
+    let mut paths = Vec::new();
     for arg in &call.args {
         let bad = || invalid("expected a whole owner, shared reborrow or exclusive reborrow");
+        let mut path = Vec::new();
         let (place, mode) = match arg {
+            Expr::Reference(r)
+                if r.attrs.is_empty()
+                    && r.mutability.is_some()
+                    && matches!(*r.expr, Expr::Field(_)) =>
+            {
+                let mut base = &*r.expr;
+                while let Expr::Field(f) = base {
+                    let syn::Member::Named(member) = &f.member else {
+                        return Err(bad());
+                    };
+                    if !f.attrs.is_empty() {
+                        return Err(bad());
+                    }
+                    path.push(member.to_string());
+                    base = &f.base;
+                }
+                path.reverse();
+                (base, ReceiverMode::Exclusive)
+            }
             Expr::Reference(r) if r.attrs.is_empty() => {
                 let Expr::Unary(d) = &*r.expr else {
                     return Err(bad());
@@ -176,25 +316,57 @@ pub fn arguments(sig: &Value, source: &str) -> Result<(String, Vec<usize>)> {
             .iter()
             .position(|a| a["name"] == id)
             .ok_or_else(bad)?;
-        if slots.contains(&i) {
+        if slots
+            .iter()
+            .zip(&paths)
+            .any(|(slot, p): (&usize, &Vec<String>)| {
+                *slot == i && (path.starts_with(p) || p.starts_with(&path))
+            })
+        {
             return Err(invalid("overlapping record loans or use after move"));
         }
         if receiver_type(&params[i]["type"]).map(|(_, m)| m) != Some(mode) {
             return Err(invalid("record argument passing mode mismatch"));
         }
+        paths.push(path);
         slots.push(i);
     }
-    Ok((name, slots))
+    if paths.iter().all(Vec::is_empty) {
+        paths.clear()
+    }
+    Ok((name, slots, paths))
 }
 
 pub fn project(
     sig: &Value,
     source: &str,
-    reference: DirectCall,
+    reference: Reference,
     signature: RecordCallSignature,
 ) -> Result<(NamedFunctionText, Value)> {
-    let (_, arguments) = arguments(sig, source)?;
+    let (name, arguments, projections, on_true) = if let Some(arms) = arms(sig, source)? {
+        let (_, a, p) = arguments(&arms.signature.typed, &arms.yes)?;
+        let (name, b, q) = arguments(&arms.signature.typed, &arms.no)?;
+        (
+            name,
+            b,
+            q,
+            Some(Branch {
+                guard_slot: arms.signature.typed["parameters"].as_array().unwrap().len(),
+                arguments: a,
+                projections: p,
+            }),
+        )
+    } else {
+        let (name, a, p) = arguments(sig, source)?;
+        (name, a, p, None)
+    };
+    if matches!(&reference, Reference::Package(r) if r.qualified_interface != name) {
+        return Err(invalid(
+            "named record call differs from package requirement",
+        ));
+    }
     let body = Body {
+        on_true,
         kind: KIND.into(),
         parameters: sig["parameters"]
             .as_array()
@@ -204,10 +376,15 @@ pub fn project(
             .collect(),
         result: sig["result"].clone(),
         call: Call {
-            kind: "interface_call".into(),
+            kind: match &reference {
+                Reference::Direct(_) => "interface_call",
+                Reference::Package(_) => "package_call",
+            }
+            .into(),
             reference: reference.clone(),
             signature: signature.clone(),
             arguments,
+            projections,
         },
     };
     let named = NamedFunctionText {
@@ -218,9 +395,15 @@ pub fn project(
         vector_clone_trap: None,
         package_references: Vec::new(),
         scalar_signature: Some(crate::function_signature_text(sig)?),
-        scalar_references: vec![ScalarReference::RecordDirect {
-            reference,
-            signature,
+        scalar_references: vec![match reference {
+            Reference::Direct(reference) => ScalarReference::RecordDirect {
+                reference,
+                signature,
+            },
+            Reference::Package(reference) => ScalarReference::RecordPackage {
+                reference,
+                signature,
+            },
         }],
         record_field_type: None,
         record_constructor_type_hash: None,
@@ -229,12 +412,16 @@ pub fn project(
 }
 
 pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
-    let [ScalarReference::RecordDirect {
-        reference,
-        signature,
-    }] = named.scalar_references.as_slice()
-    else {
-        return Ok(None);
+    let (reference, signature) = match named.scalar_references.as_slice() {
+        [ScalarReference::RecordDirect {
+            reference,
+            signature,
+        }] => (Reference::Direct(reference.clone()), signature),
+        [ScalarReference::RecordPackage {
+            reference,
+            signature,
+        }] => (Reference::Package(reference.clone()), signature),
+        _ => return Ok(None),
     };
     let Some(text) = named
         .scalar_signature
@@ -247,7 +434,7 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
     if !candidate(&sig, &named.text) {
         return Ok(None);
     }
-    let (expected, ast) = project(&sig, &named.text, reference.clone(), signature.clone())?;
+    let (expected, ast) = project(&sig, &named.text, reference, signature.clone())?;
     if &expected != named {
         return Err(invalid("record mutation call projection mismatch"));
     }
@@ -276,7 +463,7 @@ mod tests {
         let (named, ast) = project(
             &sig,
             "{ records::move_to(source, &mut *dst) }",
-            reference,
+            Reference::Direct(reference),
             signature,
         )?;
         assert_eq!(named.project(&"d".repeat(64))?, ast);
@@ -294,6 +481,69 @@ mod tests {
             let mut forged = ast.clone();
             *forged.pointer_mut(path).unwrap() = value;
             assert!(encode_body(&forged).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn package_projection_rejects_changed_qualified_name() -> Result<()> {
+        let ty = json!({"borrow":"exclusive","type":{"struct_impl_hash":"a".repeat(64)}});
+        let sig = json!({"parameters":[{"name":"p","type":ty}],"result":"Unit"});
+        let call = PackageCall {
+            package_slot: "pkg".into(),
+            qualified_interface: "pkg.update".into(),
+            required_contract_hash: "b".repeat(64),
+            required_interface_hash: "c".repeat(64),
+            function_signature_hash: "d".repeat(64),
+        };
+        let signature = RecordCallSignature {
+            parameters: vec![BodyType::Record("e".repeat(64))],
+            result: BodyType::Unit,
+        };
+        let (mut named, ast) = project(
+            &sig,
+            "{pkg::update(&mut *p)}",
+            Reference::Package(call),
+            signature,
+        )?;
+        assert_eq!(named.project(&"b".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        named.text = named.text.replace("update", "other");
+        assert!(named.project(&"b".repeat(64)).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn guarded_projected_loans_bind_both_branches() -> Result<()> {
+        let parent = json!({"borrow":"exclusive","type":{"struct_impl_hash":"a".repeat(64)}});
+        let sig = json!({"parameters":[{"name":"p","type":parent},{"name":"flip","type":"Bool"}],"result":"Unit"});
+        let ty = BodyType::Record("d".repeat(64));
+        let source =
+            "{ if flip { return pkg::set(&mut p.b, &mut p.a); } pkg::set(&mut p.a, &mut p.b) }";
+        let (text, ast) = project(
+            &sig,
+            source,
+            Reference::Direct(DirectCall {
+                impl_hash: "b".repeat(64),
+                required_contract_hash: "c".repeat(64),
+            }),
+            RecordCallSignature {
+                parameters: vec![ty.clone(), ty],
+                result: BodyType::Unit,
+            },
+        )?;
+        assert_eq!(text.project(&"c".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        for (path, value) in [
+            ("/body/on_true/guard_slot", json!(0)),
+            ("/body/on_true/projections/0", json!(["a", "nested"])),
+            ("/body/call/projections/1", json!(["a"])),
+            ("/body/call/arguments/1", json!(1)),
+            ("/body/parameters/1", json!("I64")),
+        ] {
+            let mut changed = ast.clone();
+            *changed.pointer_mut(path).unwrap() = value;
+            assert!(encode_body(&changed).is_err());
         }
         Ok(())
     }

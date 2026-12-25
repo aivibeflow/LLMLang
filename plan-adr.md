@@ -1696,6 +1696,65 @@ python3 -B build/server/tests/active_linux_net_boundary_e2e.py build/server/targ
 python3 -B build/server/tests/active_linux_stat_layout_e2e.py build/server/target/debug/llmlang-server
 ```
 
+## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
+
+The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)
+describe the Linux x86-64 conformance subset. All seven rows remain partial.
+
+| Row | Additional evidence | Remaining scope |
+| --- | --- | --- |
+| U005 | Explicit guard, argument paths and error prefix in the semantic projection | Whole-edition node and effect coverage |
+| U008 | Typed package references, disjoint places and ordered initializer checks | General aggregate, effect and control-flow shapes |
+| U009 | Ordinary named MCP authoring and recovery of exact provider and parent types | Remaining frontend constructs |
+| U011 | Prefix local renaming retains canonical bytes and explicit terminal returns resolve to the same call | Broader syntax normalization |
+| U012 | Branch-specific moves and reborrows, simultaneous inherited invariants and error cleanup | General loan lifetimes, nonliteral and resource initialization, concurrency |
+| U014 | Canonical replay, wire round trips and rejection of forged paths, guard slots and prefix lengths | Full codec coverage |
+| U018 | Native O0 and O3 witnesses and historical decimal regression | Existing corpus counts unchanged |
+
+The [package test](draft/build/server/tests/unified_record_package.py)
+changes a provider's return value under the same exact prototype and empty
+function contract. The caller's ImplHash and VersionHash remain stable.
+The selected mutation and verification context change. The O0 and O3
+consumer returns 42 before repinning and 99 after cold SQLite import.
+The provider initially lacks a structure selection. Consumer authoring
+refuses the unbound type and then rejects the stale provider pin after
+the binding changes. Other controls cover missing type rows, incompatible
+loan modes, changed contract requirements and reuse after a move.
+
+The [parent test](draft/build/server/tests/unified_projected_parent.py)
+exercises both local projected loans and imported parent writes with
+file recovery. Reversing disjoint arguments violates the root invariant.
+A separate impossible composition needs the root and both parent
+occurrences in its conflict set. Ancestor and repeated loans fail at
+authoring. Existing tests retain the declaration-order checks.
+
+The [partial construction test](draft/build/server/tests/unified_partial_parent.py)
+checks all four prefixes of a three-parent record through HTTP MCP and
+cold SQLite recovery. For each O0 constructor it follows conditional
+and unconditional jumps to the normal returns in the compiled object
+and checks the drop relocations against the independently expected
+prefix. Success transfers the whole value. O0 and O3 consumers check
+returned errors and complete values. The O0 inspection excludes unwind
+edges and makes no claim about optimized drop traces or general backend
+correctness. The existing full-owner LLVM test checks normal destruction
+in declaration order for edition 2.5.8.1.1.
+
+Focused validation passed on Linux x86-64 with 65 library tests, 37 graph
+tests, seven server tests and 11 HTTP scripts. The historical decimal
+constructor retained BodyHash
+`cb2c91b86ad110b2bc2a85660cee613173f6d06b8d5326adc9bc1683bf6a56c5`.
+Production adoption and the combined matrix remain separate.
+
+Run the preceding focused library, graph, server, conformance build and
+eight HTTP checks from `draft/`, then add these three HTTP scripts.
+The O0 partial cleanup check uses GNU objdump on the generated archive.
+
+```sh
+python3 -B build/server/tests/unified_record_package.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_projected_parent.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_partial_parent.py build/server/target/debug/llmlang-server
+```
+
 ## Bootstrap byte vector comparison (018)
 
 The private helper `987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c`

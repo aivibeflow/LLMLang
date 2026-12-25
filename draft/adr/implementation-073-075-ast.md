@@ -117,7 +117,7 @@ own fields. The solver checks each occurrence and the enclosing record
 with complete paths, including two occurrences of the same declaration.
 A parent write uses the exact receiver slot and an explicit sequence of
 parent aliases ending in its own I64 field. A single exclusive parameter
-can support one or two literal writes under the same parent path when
+can support one or two literal writes through explicit parent paths when
 every component is copyable. Assume all entry invariants and check each
 applicable write and operation-exit rule on the affected path. Retain
 unwritten sibling facts and the root and component layout identities.
@@ -129,7 +129,7 @@ check the callee's reads, writes and final transfer in caller slots.
 A shared reborrow uses `&*p`, an exclusive reborrow uses `&mut *p`, and
 a whole owner passes by value. Each argument must be used exactly once.
 This deliberately small profile rejects repeated places and subsequent
-statements. It handles no indirect, nested or external calls. A scalar
+statements. This direct form handles no indirect or nested calls. A scalar
 or Unit result requires a borrow-only input list. An owner transfer
 requires the same returned record. The verifier records the slot map
 and exact provider on the caller's state checks.
@@ -143,9 +143,56 @@ provided function contracts, and verification of the leaf mutation.
 Retain each cleanup path and selected pin in the constructor evidence.
 The native compiler emits the existing Drop implementation on each leaf.
 Ordinary mutation calls have no receiver preference. The legacy cleanup
-signature is specific to that edition's associated operation. Fallible
-constructors, resource effects, enclosing cleanup providers and the
+signature is specific to that edition's associated operation. Resource effects, enclosing cleanup providers and the
 later edition's reverse order are outside this profile.
+
+### Imported records, conditional moves and partial construction (005, 008, 009, 011, 012, 014, 018)
+
+The unified Linux x86-64 conformance path now admits a second
+`record_forward` reference form. A package call carries the native slot,
+qualified interface, required interface and contract hashes, signature
+hash and ordered record type hashes. The named wire uses the existing
+package reference and record tags. Local direct references keep their
+existing encoding. The package call does not capture the selected
+implementation in its body.
+
+An importing workspace retains exact declarations, their contracts,
+layouts and types, and the required interface. A retained declaration
+must occur in the required argument types or their parent chain.
+Compare each declaration and unique Linux type against the pinned
+owner and its active ABI binding. No local binding is created for an
+imported type. The provider must implement the exact safe mutation
+prototype with the same empty function contract. Require the exact
+selected edge in the compatibility obligation and replay the provider
+writes in caller places. The dependency check establishes interface
+compatibility. The ordinary state solver separately checks invariants
+and transitions. Changing a provider pin can change the selected edge,
+proof context and executable while preserving the caller's ImplHash
+and local VersionHash.
+
+A single exclusive owner may supply disjoint explicit parent paths to
+a Unit operation with one or two I64 literal writes. Resolve each path
+through declaration identities and physical layouts. Reject overlaps
+including ancestor paths. Each affected parent and the enclosing record
+retain their own proof scopes. A final Bool argument can choose between
+a returning call and a terminal call to the same interface. Check each
+arm independently for argument permutation, moves, loans and writes.
+Include guard value and argument paths in the proof context.
+
+A fallible `parent_record` constructor accepts one Bool guard and
+returns a Result with a record success value and an I32 error. Bind
+complete parent literals to distinct locals in order. A guarded early
+return can produce a nonnegative I32 literal. Success moves each local
+once into the corresponding prefix position and constructs the remaining
+parents and own fields in order. The complete initializer and failure
+prefix length determine which portions exist. Check all component
+invariants on construction, including each prefix local before it can
+be dropped. The constructor evidence records both complete cleanup
+order and the reversed initialized prefix for the error path. Complete
+subobjects keep their own normal cleanup order. Native lowering uses
+lexical local destruction on early return and ordinary value moves on
+success. This scope excludes partially built individual parents,
+arbitrary calls during initialization, resource effects and unwinding.
 
 ### AST nesting budget (014, 018)
 

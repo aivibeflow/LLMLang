@@ -79,7 +79,6 @@ impl Body {
             _ => true,
         };
         if matches!(self.steps.first(), Some(Step::ParentWrite { .. })) {
-            let mut parent = None;
             if self.kind != KIND
                 || self.result != "Unit"
                 || !matches!(self.returned, Read::Unit)
@@ -96,12 +95,11 @@ impl Body {
                     if path.len() < 2 || !path.iter().all(|name| valid(name)) {
                         return false;
                     }
-                    let prefix = &path[..path.len() - 1];
-                    parent.replace(prefix).is_none_or(|p| p == prefix)
+                    true
                 })
             {
                 return Err(invalid(
-                    "expected one exclusive argument and writes to one explicit parent",
+                    "expected one exclusive argument and explicit parent writes",
                 ));
             }
             return Ok(());

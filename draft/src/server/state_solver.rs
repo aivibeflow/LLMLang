@@ -668,7 +668,7 @@ fn evaluate_construction(
                 result[key] = observation[key].clone();
             }
         }
-        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "cleanup_sequence"] {
+        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "partial_initialization", "cleanup_sequence"] {
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
             }
@@ -889,7 +889,8 @@ fn evaluate_composed_mutation(
             for key in ["type_hash", "layout_hash"] { result[key] = scope[key].clone(); }
             for key in ["root_type_hash", "root_layout_hash"] { result[key] = job[key].clone(); }
             if let Some(call) = job.get("record_call") {
-                for key in ["callee_impl_hash", "required_contract_hash", "argument_slots"] {
+                for key in ["callee_impl_hash", "required_contract_hash", "argument_slots", "argument_paths", "guard_value"] {
+                    if call.get(key).is_none() { continue; }
                     result[key] = call[key].clone();
                 }
             }
@@ -1015,7 +1016,8 @@ fn evaluate_mutation(
                 // Shared inputs contribute entry facts. Only writes to this
                 // argument trigger its write and operation-exit obligations.
                 if let Some(call) = job.get("record_call") {
-                    for key in ["callee_impl_hash", "required_contract_hash", "argument_slots"] {
+                    for key in ["callee_impl_hash", "required_contract_hash", "argument_slots", "guard_value"] {
+                        if call.get(key).is_none() { continue; }
                         result[key] = call[key].clone();
                     }
                 }

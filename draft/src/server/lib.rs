@@ -1361,6 +1361,7 @@ impl Server {
                 if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str())
                     && !stdio_entry::retains_declaration(self, program, "structures", id, name, structure)?
                     && !foreign_tail::retains_record(self, program, id, name, structure)?
+                    && !record_call::retain(self, program, id, name, structure)?
                 {
                     return Err(validation("structure declaration must belong to the package namespace"));
                 }
@@ -2445,6 +2446,21 @@ impl Server {
                 );
             }
         }
+        let records = package_calls.keys().filter(|id| record_call::covers(&program.tables["functions"][*id]))
+            .map(String::as_str).collect::<BTreeSet<_>>();
+        if !records.is_empty() {
+            let target = native::LINUX_X86_64;
+            let members = publication::verification_members(self, program, target, &records)?;
+            let bindings = native::CallBindings {
+                package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
+            };
+            for caller in records {
+                let edge = record_call::lower(package, &program.tables["functions"][caller], &bindings, target)?.call;
+                if !calls.insert(caller.into(), [edge].into_iter().collect()).unwrap_or_default().is_empty() {
+                    return Err(validation("unexpected additional calls in record forward"));
+                }
+            }
+        }
         // These edges are explicitly unsafe and are admitted only by the
         // typed tail checker. Keep the ordinary scalar guard above intact.
         let tails = package_calls.keys().filter(|id| foreign_tail::covers(&program.tables["functions"][*id]))
@@ -3158,7 +3174,7 @@ impl Server {
                             modeled_calls.entry(hash).or_default().insert((
                                 call.call.callee_impl_hash, call.call.required_contract_hash,
                             ));
-                            state_mutation_jobs.push(call.job);
+                            state_mutation_jobs.extend(call.jobs);
                             modeled.push((hash, checks));
                             continue;
                         }

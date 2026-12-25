@@ -15,6 +15,11 @@ pub enum Initializer {
         members: Vec<(String, Initializer)>,
     },
     I64(i64),
+    Fallible {
+        complete: Box<Initializer>,
+        initialized: usize,
+        error: i32,
+    },
 }
 
 impl Initializer {
@@ -66,6 +71,9 @@ impl Initializer {
         }
     }
     fn validate(&self) -> Result<()> {
+        if matches!(self, Self::Fallible { .. }) {
+            return Err(invalid("nested failure point"));
+        }
         if let Self::Record {
             struct_impl_hash,
             members,
@@ -84,6 +92,29 @@ impl Initializer {
     }
     pub fn ast(&self, ty: &str) -> Result<Value> {
         crate::check_hash(ty)?;
+        if let Self::Fallible {
+            complete,
+            initialized,
+            error,
+        } = self
+        {
+            let Self::Record { members, .. } = complete.as_ref() else {
+                return Err(invalid("expected complete record"));
+            };
+            if *error < 0
+                || *initialized
+                    > members
+                        .iter()
+                        .take_while(|(_, v)| matches!(v, Self::Record { .. }))
+                        .count()
+            {
+                return Err(invalid("invalid initialized prefix"));
+            }
+            complete.ast(ty)?;
+            return Ok(
+                json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}),
+            );
+        }
         self.validate()?;
         if !matches!(self,Self::Record{members,..} if members.iter().any(|(_,v)|matches!(v, Self::Record{..})))
         {
@@ -101,21 +132,124 @@ pub(crate) fn canonical(ast: &Value) -> Result<Value> {
     )
 }
 
-pub fn project(sig: &Value, source: &str, ty: &str) -> Result<(NamedFunctionText, Initializer)> {
-    let syntax = compound::parse(source)?;
-    let [Stmt::Expr(e, None)] = syntax.stmts.as_slice() else {
-        return Err(invalid("expected one complete parent record initializer"));
+// A guarded early return between complete parent initializations. Locals
+// are linear and can only occur once, in prefix order in the success literal.
+fn guarded(sig: &Value, syntax: &syn::Block) -> Result<Initializer> {
+    let bad = || {
+        invalid("expected a linear initialized parent prefix, Bool guard and Result constructor")
     };
-    let node = Initializer::parse(e)?;
+    let [param] = sig["parameters"].as_array().ok_or_else(bad)?.as_slice() else {
+        return Err(bad());
+    };
+    let flag = param["name"].as_str().ok_or_else(bad)?;
+    if param["type"] != "Bool" || matches!(flag, "Ok" | "Err" | "self") {
+        return Err(bad());
+    }
+    let [locals @ .., Stmt::Expr(Expr::If(branch), None), Stmt::Expr(Expr::Call(ok), None)] =
+        syntax.stmts.as_slice()
+    else {
+        return Err(bad());
+    };
+    let named = |e: &Expr, n: &str| matches!(e,Expr::Path(p) if p.attrs.is_empty() && p.qself.is_none() && p.path.is_ident(n));
+    let [Stmt::Expr(Expr::Return(ret), Some(_))] = branch.then_branch.stmts.as_slice() else {
+        return Err(bad());
+    };
+    let Some(Expr::Call(err)) = ret.expr.as_deref() else {
+        return Err(bad());
+    };
+    if !branch.attrs.is_empty()
+        || branch.else_branch.is_some()
+        || !named(&branch.cond, flag)
+        || !ret.attrs.is_empty()
+        || !ok.attrs.is_empty()
+        || !err.attrs.is_empty()
+        || !named(&ok.func, "Ok")
+        || !named(&err.func, "Err")
+        || ok.args.len() != 1
+        || err.args.len() != 1
+    {
+        return Err(bad());
+    }
+    let Expr::Lit(lit) = &err.args[0] else {
+        return Err(bad());
+    };
+    let syn::Lit::Int(code) = &lit.lit else {
+        return Err(bad());
+    };
+    if !lit.attrs.is_empty() || code.suffix() != "i32" {
+        return Err(bad());
+    }
+    let mut root = ok.args[0].clone();
+    let Expr::Struct(record) = &mut root else {
+        return Err(bad());
+    };
+    if locals.len() > record.fields.len() {
+        return Err(bad());
+    }
+    let mut names = BTreeSet::from([flag.to_string(), "Ok".into(), "Err".into()]);
+    for (stmt, field) in locals.iter().zip(&mut record.fields) {
+        let Stmt::Local(l) = stmt else {
+            return Err(bad());
+        };
+        let syn::Pat::Ident(id) = &l.pat else {
+            return Err(bad());
+        };
+        let init = l.init.as_ref().ok_or_else(bad)?;
+        let name = id.ident.to_string();
+        if !l.attrs.is_empty()
+            || !id.attrs.is_empty()
+            || id.mutability.is_some()
+            || id.by_ref.is_some()
+            || id.subpat.is_some()
+            || init.diverge.is_some()
+            || !matches!(*init.expr, Expr::Struct(_))
+            || !names.insert(name.clone())
+            || !named(&field.expr, &name)
+        {
+            return Err(bad());
+        }
+        field.expr = (*init.expr).clone();
+    }
+    let complete = Initializer::parse(&root)?;
     let Initializer::Record {
         struct_impl_hash, ..
-    } = &node
+    } = &complete
     else {
-        return Err(invalid("missing parent record result"));
+        return Err(bad());
     };
-    if sig["parameters"] != json!([])
-        || sig["result"] != json!({"struct_impl_hash":struct_impl_hash})
-        || sig.get("callable_kind").is_some()
+    if sig["result"] != json!({"result":[{"struct_impl_hash":struct_impl_hash},"I32"]}) {
+        return Err(bad());
+    }
+    Ok(Initializer::Fallible {
+        complete: Box::new(complete),
+        initialized: locals.len(),
+        error: code.base10_parse().map_err(|_| bad())?,
+    })
+}
+
+pub fn project(sig: &Value, source: &str, ty: &str) -> Result<(NamedFunctionText, Initializer)> {
+    let syntax = compound::parse(source)?;
+    let node = if sig["result"]["result"].is_array() {
+        guarded(sig, &syntax)?
+    } else {
+        let [Stmt::Expr(e, None)] = syntax.stmts.as_slice() else {
+            return Err(invalid("expected one complete parent record initializer"));
+        };
+        let node = Initializer::parse(e)?;
+        let Initializer::Record {
+            struct_impl_hash, ..
+        } = &node
+        else {
+            return Err(invalid("missing parent record result"));
+        };
+        if sig["parameters"] != json!([])
+            || sig["result"] != json!({"struct_impl_hash":struct_impl_hash})
+        {
+            return Err(invalid("wrong parent record constructor prototype"));
+        }
+        node
+    };
+    if sig.get("callable_kind").is_some()
         || sig.get("type_parameters").is_some()
         || sig["safety"] == "unsafe"
     {
@@ -141,7 +275,8 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
         return Ok(None);
     };
     let syntax = compound::parse(&named.text)?;
-    if !matches!(syntax.stmts.as_slice(), [Stmt::Expr(Expr::Struct(root),None)] if root.fields.iter().any(|field|matches!(field.expr,Expr::Struct(_))))
+    if !matches!(syntax.stmts.last(),Some(Stmt::Expr(Expr::Call(c),None)) if matches!(&*c.func,Expr::Path(p) if p.path.is_ident("Ok")))
+        && !matches!(syntax.stmts.as_slice(), [Stmt::Expr(Expr::Struct(root),None)] if root.fields.iter().any(|field|matches!(field.expr,Expr::Struct(_))))
     {
         return Ok(None);
     }
@@ -190,6 +325,27 @@ mod tests {
             *forged.pointer_mut(path).unwrap() = value;
             assert!(encode_body(&forged).is_err());
         }
+        Ok(())
+    }
+
+    #[test]
+    fn guarded_initializer_tracks_prefix_and_linear_moves() -> Result<()> {
+        let root = "a".repeat(64);
+        let child = "b".repeat(64);
+        let ty = "c".repeat(64);
+        let sig = json!({"parameters":[{"name":"fail","type":"Bool"}],"result":{"result":[{"struct_impl_hash":root},"I32"]}});
+        let source=format!("{{ let old = Record_{child} {{ x: 3i64 }}; if fail {{ return Err(2i32); }} Ok(Record_{root} {{ first: old, second: Record_{child} {{ x: 9i64 }} }}) }}");
+        let (text, node) = project(&sig, &source, &ty)?;
+        let ast = node.ast(&ty)?;
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(text.project(&"d".repeat(64))?, ast);
+        let renamed = source.replace("old", "tmp");
+        assert_eq!(project(&sig, &renamed, &ty)?.1.ast(&ty)?, ast);
+        let mut changed = ast.clone();
+        changed["body"]["initializer"]["fallible"]["initialized"] = json!(3);
+        assert!(encode_body(&changed).is_err());
+        let reused = source.replace(&format!("Record_{child} {{ x: 9i64 }}"), "old");
+        assert!(project(&sig, &reused, &ty).is_err());
         Ok(())
     }
 }

@@ -32,8 +32,13 @@ impl Plan<'_> {
                     && r["target_abi_profile"]["abi"] == llmlang_spg::LINUX_X86_64_C_ABI
                     && r["target_abi_profile"]["version"] == 1
             });
-        let ty = selections
-            .next()
+        let first = selections.next();
+        if first.is_none() && self.package.is_unified_profile() {
+            if let Some(layout) = super::record_call::retained_layout(self.package, name)? {
+                return Ok(layout);
+            }
+        }
+        let ty = first
             .and_then(|r| r["type_hash"].as_str())
             .filter(|_| selections.next().is_none())
             .ok_or_else(|| {
@@ -204,6 +209,7 @@ pub(super) fn project(
     };
     let root = sig.typed["result"]["struct_impl_hash"]
         .as_str()
+        .or_else(|| sig.typed["result"]["result"][0]["struct_impl_hash"].as_str())
         .ok_or_else(|| validation("missing parent record result"))?;
     let declaration = native_record::declaration(package, root)?;
     if declaration.parents.is_empty() {
@@ -217,8 +223,38 @@ pub(super) fn project(
         .type_hash()
         .map_err(validation)?;
     let (named, node) = parent_record::project(&sig.typed, source, &ty).map_err(validation)?;
-    plan.construct(&node, root, &layout, &mut Vec::new())?;
+    let mut failure = None;
+    let complete = if let Initializer::Fallible {
+        complete,
+        initialized,
+        error,
+    } = &node
+    {
+        if *initialized > declaration.parents.len() || declaration.contract_hash.is_none() {
+            return Err(validation("invalid partial constructor prefix"));
+        }
+        failure = Some((*initialized, *error));
+        complete.as_ref()
+    } else {
+        &node
+    };
+    plan.construct(complete, root, &layout, &mut Vec::new())?;
     for job in &mut plan.jobs {
+        if let Some((count, error)) = failure {
+            // Reverse completed subobjects. Each complete subobject retains
+            // its own normal destructor order, including its nested parents.
+            let prefix = &declaration.parents[..count];
+            let sequence = prefix
+                .iter()
+                .rev()
+                .flat_map(|parent| {
+                    plan.cleanups
+                        .iter()
+                        .filter(move |c| c["component_path"][0] == parent.name)
+                })
+                .collect::<Vec<_>>();
+            job["partial_initialization"] = json!({"initialized":prefix.iter().map(|p|&p.name).collect::<Vec<_>>(),"error":error,"cleanup_sequence":sequence});
+        }
         if !plan.cleanups.is_empty() {
             job["cleanup_sequence"] = json!(plan.cleanups);
         }
@@ -362,7 +398,7 @@ pub(super) fn mutation(
         return Err(validation("missing enclosing structure invariant"));
     }
     let job = json!({"struct_impl_hash":root,"root_type_hash":root_type,"root_layout_hash":root_layout,"signature":{"roles":[]},
-        "composed_mutation":{"scopes":scopes,"writes":writes,"explicit_parent":true}});
+        "composed_mutation":{"scopes":scopes,"writes":writes,"explicit_parent":true,"disjoint_parent_writes":writes.len()>1}});
     Ok((
         CheckedRow {
             body: syntax,
