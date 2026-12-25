@@ -324,7 +324,10 @@
         "r24": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/continuation-01/RESULT.md",
         "r25": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/continuation-01/PROTOCOL.md",
         "r26": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-01/PROTOCOL.md",
-        "r27": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-01/RESULT.md"
+        "r27": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-01/RESULT.md",
+        "r28": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/PROTOCOL.md",
+        "r29": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/RESULT.md",
+        "r30": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/REBUILD.md"
       },
       "criteria": [
         {
@@ -378,7 +381,10 @@
             "r24",
             "r25",
             "r26",
-            "r27"
+            "r27",
+            "r28",
+            "r29",
+            "r30"
           ]
         }
       ]

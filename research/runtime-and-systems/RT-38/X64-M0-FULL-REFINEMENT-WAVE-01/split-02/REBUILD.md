@@ -32,17 +32,18 @@ export RT38_PARSER_INPUT_DIR="/workspace/scratch/x64-m0-full-refinement-wave/l4v
 isabelle_directory '$RT38_PARSER_INPUT_DIR'
 SETTINGS
 isabelle/bin/isabelle build -c -b -v -j 1 -d "$PWD/l4v" CParser >parser.log 2>&1
-python3 -B "$study/sessions.py" parser.log >parser.json
+python3 -B "$study/parser-check.py" >parser.json
 ! grep -E 'Missing session sources entry|Consumer thread failure' parser.log || exit 1
 mv l4v/spec/cspec/c/build/X64/umm_types.txt first-umm.txt
 make -C l4v/spec c-kernel >regenerate.log 2>&1
 cmp first-umm.txt l4v/spec/cspec/c/build/X64/umm_types.txt
+python3 -B "$study/sessions.py" regenerate.log >regenerate.json
 bash "$study/replay.sh"
 ```
 
 The first parser run reproduces the diagnostics. For a fresh proof-only
 attempt install both directory aliases before the first make instead.
-Keep the parser and UMM logs. Require complete theory traces, zero
+Keep the parser and UMM logs. Record incomplete progress traces separately. Require parser heap readback, zero
 database results and no source diagnostic before relying on them.
 The script creates a new overlay, checks the release inputs, compares
 both resolver graphs and runs the actual build. Keep dry.log, build.log,

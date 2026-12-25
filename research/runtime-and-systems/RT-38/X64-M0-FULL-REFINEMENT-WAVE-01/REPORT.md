@@ -10,7 +10,9 @@ remains incomplete. [Final launcher receipt](receipt.json) ·
 Later evidence: the [unsplit continuation](continuation-01/RESULT.md)
 reached CBaseRefine. The [parent-heap split](split-01/RESULT.md)
 built and reused the intermediate heap, but CBaseRefine ran out of
-memory before a verdict. Criterion c3 remains open.
+memory before a verdict. The [four-parent replay](split-02/RESULT.md)
+checks the proposed boundaries against the pinned graph and records a
+cold parser heap readback. Criterion c3 remains open.
 
 The [protocol](PROTOCOL.md) was published and independently read back
 at [1413dd321938d2116d93df7d56411e91563ae61e](https://github.com/aivibeflow/LLMLang/commit/1413dd321938d2116d93df7d56411e91563ae61e)

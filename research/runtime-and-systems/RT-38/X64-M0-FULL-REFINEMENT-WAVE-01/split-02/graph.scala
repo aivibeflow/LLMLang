@@ -72,4 +72,8 @@ import isabelle.*
   }
   for (session <- stages :+ "CRefine")
     emit(session, used(b,session).keySet, b, session)
+  // The resolver starts non-daemon workers. All checks and rows must finish first.
+  System.out.flush()
+  require(!System.out.checkError())
+  System.exit(0)
 }
