@@ -236,6 +236,18 @@ pub(super) fn is_overflow_option(package: &Package, row: &Value) -> bool {
     })
 }
 
+pub(super) fn scalar_body_signature(
+    mut signature: llmlang_spg::FunctionSignature,
+) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
+    // Match ordinary_scalar::body_signature and native::lower_body. Only
+    // the result of the entry *body* is I32. The interface, exact pins and
+    // executable exit conversion retain the authored ExitStatus identity.
+    if signature.typed["result"] == "ExitStatus" && signature.typed["parameters"] == json!([]) {
+        signature.typed["result"] = json!("I32");
+    }
+    signature.into_unified_scalar()
+}
+
 pub(super) fn proof_signature(
     package: &Package, row: &Value,
 ) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
@@ -251,6 +263,14 @@ pub(super) fn proof_signature(
     if super::unified_source::is_unified_row(package, row)
         && matches!(super::unified_source::primitive_name(row), Ok(None))
     {
+        // The selected entry and its startup are checked separately by
+        // check_limits. Preserve the normal body/refinement VCs here.
+        if signature.typed["result"] == "ExitStatus"
+            && package.tables["contract_rules"].values().any(|rule|
+                rule["contract_hash"] == row["provided_contract_hash"] && rule["kind"] == "only_features")
+        {
+            return scalar_body_signature(signature);
+        }
         signature.into_unified_scalar()
     } else if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         project_signature(signature, row["canonical_body"].as_str().unwrap_or_default())

@@ -422,6 +422,9 @@ impl ClosureMembers {
             .copied()
             .map(str::to_owned)
             .collect::<BTreeSet<_>>();
+        for (_, parts) in &self.static_plan()?.0 {
+            known.extend(super::dependency_upgrade::effects::static_features(parts)?.into_iter().map(str::to_owned));
+        }
         for (key, owner) in owners {
             if !owner.unified {
                 selected.insert(key, json!({"status":"incomplete"}));
@@ -945,7 +948,7 @@ pub(super) struct SelectedPackageBinding<'a> {
     pub interface_hash: String,
     pub implementation_hash: &'a str,
     pub binding_target: (String, String),
-    pin: super::native::InterfacePin,
+    pub(super) pin: super::native::InterfacePin,
 }
 
 impl SelectedPackageBinding<'_> {

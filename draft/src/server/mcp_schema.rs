@@ -114,11 +114,12 @@ fn dependency_site(verified: bool) -> Value {
                 ("feature_paths", dictionary(array(string()))),
                 ("registry_digest", digest()),
                 ("analysis_contexts", dictionary(digest())),
+                ("startup_graph", digest()),
                 ("inline_calls", dictionary(array(string()))),
                 ("publication_inputs", dictionary(publication_inputs())),
                 ("scheduling_scope", json!({"const":"typed_scalar_source"})),
                 ("excluded_source_effects", array(string())),
-            ], &[], false)),
+            ], &["startup_graph"], false)),
             ("loan_frame", record(&[
                 ("entry_loan", json!({"type":"object"})),
                 ("transfer", json!({"type":"object"})),

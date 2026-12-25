@@ -1019,17 +1019,23 @@ fn parameter_discovery_tool() -> Value {
         ("function_signature_hash", string()),
         ("function_signature_content", string()),
         ("contract_hash", string()),
-    ], &["binding_version", "interface_name"], false);
+        ("eligibility", record(&[
+            ("required_features",json!({"type":"array","items":{"enum":llmlang_spg::capabilities::NAMES}})),
+            ("capability_graph_digest",string()), ("verification_context_hash",string())
+        ], &[], false)),
+    ], &["binding_version", "interface_name", "eligibility"], false);
     let mut definition = tool(
         "find_functions_by_parameter_types",
-        "Find visible concrete functions in a unified package, historical snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Omit target to search portable selections.",
+        "Find visible concrete functions in a unified package, historical snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Omit target to search portable selections. Supply runtime_profile auto and an exact native target for verified public scalar providers only. Optional only_features restricts the selected closure.",
         record(&[
             ("scope", scope),
             ("parameters", json!({"type": "array", "items": parameter})),
             ("target", string()),
+            ("runtime_profile",json!({"const":"auto"})),
+            ("only_features",json!({"type":"array","items":{"enum":llmlang_spg::capabilities::NAMES},"uniqueItems":true})),
             ("limit", json!({"type": "integer", "minimum": 1, "maximum": 100, "default": 50})),
             ("cursor", string()),
-        ], &["target", "limit", "cursor"], false),
+        ], &["target", "runtime_profile", "only_features", "limit", "cursor"], false),
         record(&[
             ("matches", json!({"type": "array", "items": matched})),
             ("next_cursor", string()),
@@ -1331,6 +1337,12 @@ mod tests {
 
     #[test]
     fn only_features_schema_preserves_ordinary_rules() {
+        let discovery = parameter_discovery_tool();
+        let input = &discovery["inputSchema"]["properties"];
+        assert_eq!(input["runtime_profile"]["const"], "auto");
+        assert_eq!(input["only_features"]["items"]["enum"],json!(llmlang_spg::capabilities::NAMES));
+        let matched = &discovery["outputSchema"]["properties"]["matches"]["items"]["properties"];
+        assert_eq!(matched["eligibility"]["properties"]["required_features"]["items"]["enum"], input["only_features"]["items"]["enum"]);
         let operations = operation_schema();
         let contract = operations["oneOf"].as_array().unwrap().iter()
             .find(|op| op["properties"]["op"]["const"] == "put_contract").unwrap();

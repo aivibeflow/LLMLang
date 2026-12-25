@@ -1707,7 +1707,11 @@ mod tests {
         fs::write(&file, &original)?;
         let mut server = Server::open_with_store(directory.path(), StateStore::File)?;
         assert_eq!(server.call("inspect_spg", lookup.clone())?, read);
+        // Packages predating the derived index keep the same identity.
+        let legacy = private_state_directory();
+        fs::rename(&file,legacy.path().join("saved"))?;
         let imported = importer.call("import_package", json!({"path":path}))?;
+        fs::rename(legacy.path().join("saved"),&file)?;
         assert_eq!(imported["version_hash"], committed["version_hash"]);
         assert_eq!(importer.call("inspect_spg", lookup.clone())?, read);
         assert_eq!(
@@ -1718,6 +1722,127 @@ mod tests {
             )?,
             original
         );
+        Ok(())
+    }
+
+    #[test]
+    fn eligibility_pins_context_and_feature_filter() -> Result<()> {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path())?;
+        let plain = replace_provider(&mut server, "result >= 1", 7, "");
+        let staged = scalar_caller(&mut server, &plain, "result >= 1");
+        let method = "find_functions_by_parameter_types";
+        let mut query = json!({"scope":scope(&staged),"parameters":[],"target":"linux-x86_64","runtime_profile":"auto","only_features":[],"limit":1});
+        let first = server.call(method, query.clone())?;
+        assert_eq!(
+            first["matches"][0]["interface_name"], "consumer.caller",
+            "{first}"
+        );
+        assert_eq!(server.call(method, query.clone())?, first);
+        query["cursor"] = first["next_cursor"].clone();
+        let second = server.call(method, query.clone())?;
+        assert_eq!(
+            second["matches"][0]["interface_name"], "provider.value",
+            "{second}"
+        );
+        let mut changed = query.clone();
+        changed["only_features"] = json!(["lang.type.i64"]);
+        assert!(server.call(method, changed).is_err());
+        query.as_object_mut().unwrap().remove("cursor");
+        for (field, value) in [
+            ("runtime_profile", json!("independent")),
+            ("only_features", json!(["lang.type.I64"])),
+            ("only_features", json!(["lang.type.i64", "lang.type.i64"])),
+            ("target", json!("macos-aarch64")),
+            (
+                "scope",
+                json!({"workspace_id":staged["workspace_id"],"expected_revision":0}),
+            ),
+        ] {
+            let mut bad = query.clone();
+            bad[field] = value;
+            assert!(server.call(method, bad.clone()).is_err(), "{bad}");
+        }
+        server.call("verify_workspace", scope(&staged))?;
+        server.call("commit_workspace", scope(&staged))?;
+        let wide = install_body(
+            &mut server,
+            "provider.value",
+            "() -> I32",
+            json!([{"kind":"ensures","predicate":"result >= 1"}]),
+            "{ let n = 7i64; if n == 7i64 { return 7i32; } else { return 0i32; } }",
+            "",
+        );
+        let opened = server.call("open_workspace", json!({"package_name":"consumer"}))?;
+        let next = edit(
+            &mut server,
+            &opened,
+            json!([{"op":"put_import","library":"provider","type":"native_package","version":wide}]),
+        );
+        query["scope"] = scope(&next);
+        assert_eq!(server.call(method, query.clone())?["matches"], json!([]));
+        query["only_features"] = json!(["lang.type.i64"]);
+        query["limit"] = json!(10);
+        let new = server.call(method, query.clone())?;
+        assert_eq!(new["matches"].as_array().unwrap().len(), 2, "{new}");
+        for (i, old) in [first, second].iter().enumerate() {
+            let current = &new["matches"][i]["eligibility"];
+            assert_eq!(current["required_features"], json!(["lang.type.i64"]));
+            for field in ["capability_graph_digest", "verification_context_hash"] {
+                assert_ne!(current[field], old["matches"][0]["eligibility"][field]);
+            }
+        }
+        Ok(())
+    }
+    #[test]
+    fn only_features_hosted_main() -> Result<()> {
+        for (allowed, missing) in [
+            (vec!["lang.static.package","lang.type.u64"], Some("lang.type.i64")),
+            (vec!["lang.type.i64","lang.type.u64"], Some("lang.static.package")),
+            (vec!["lang.static.package","lang.type.i64"], Some("lang.type.u64")),
+            (vec!["lang.static.package","lang.type.i64","lang.type.u64"], None),
+        ] {
+            let directory = private_state_directory();
+            let mut server = Server::open(directory.path())?;
+            let workspace = create(&mut server, "hosted");
+            let staged = edit(
+                &mut server,
+                &workspace,
+                json!([
+                {"op":"put_structure","id":"state","name":"hosted.State","parents":[],"copy_policy":"copyable","fields":[{"name":"n","type":"U64"}]},
+                {"op":"put_static_variable","id":"slot","name":"counter","structure":{"local":"state"},"canonical_initializer":"State { n: 12 }"},
+                {"op":"put_contract","id":"limited","rules":[{"kind":"only_features","allowed_features":allowed}]},
+                {"op":"put_function","id":"main","arch":"x86_64","os":"linux","signature":"() -> ExitStatus","canonical_body":"{ let n = 7i64; if n == 7i64 { return 7i32; } else { return 0i32; } }","provided_contract":{"local":"limited"}},
+                {"op":"put_interface","id":"api","name":"hosted.main","signature":"() -> ExitStatus","public_contract":{"local":"limited"}},
+                {"op":"bind","interface":{"local":"api"},"implementation":{"local":"main"},"expected_implementation":null,"arch":"x86_64","os":"linux"},
+                {"op":"set_entry_point","implementation":{"local":"main"},"expected_implementation":null}
+                ]),
+            );
+            let result = server.call("verify_workspace", scope(&staged));
+            if let Some(missing)=missing {
+                let e = result.unwrap_err();
+                assert!(e.message.contains(missing),"{e:?}");
+                assert!(server.call("commit_workspace", scope(&staged)).is_err());
+                continue;
+            }
+            let verified = result?;
+            assert_eq!(verified["report"]["ok"], true, "{verified}");
+            server.call("commit_workspace", scope(&staged))?;
+            let mut args = json!({"package_name":"hosted","target":"linux-x86_64"});
+            let built = server.call("build_package", args.clone())?;
+            assert_eq!(
+                built["build_inputs"]["feature_contexts"],
+                verified["dependency_upgrade"]["feature_contexts"]
+            );
+            assert_eq!(
+                std::process::Command::new(built["artifact"].as_str().unwrap())
+                    .status()?
+                    .code(),
+                Some(7)
+            );
+            args["runtime_profile"] = json!("independent");
+            assert!(server.call("build_package", args).is_err());
+        }
         Ok(())
     }
 

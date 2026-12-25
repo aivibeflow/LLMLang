@@ -98,6 +98,15 @@ impl Selection {
                     self.lifecycle_features.insert("lang.static.package");
                 }
                 Row::UnifiedFunction(function) => {
+                    let signature = owner.package()
+                        .function_signature(&owner.tables["functions"][hash])
+                        .map_err(validation)?;
+                    use llmlang_spg::CallableKind;
+                    match signature.callable_kind() {
+                        CallableKind::Async => { self.lifecycle_features.insert("lang.task_stackless"); }
+                        CallableKind::Suspending => { self.lifecycle_features.insert("lang.task_stackful"); }
+                        CallableKind::Synchronous => {}
+                    }
                     if llmlang_spg::checked_callback::invokes_callback(&function.canonical_body) {
                         if target != ("", "") && profile.is_none() {
                             return Err(validation(format!(
@@ -105,10 +114,6 @@ impl Selection {
                             )));
                         }
                         self.lifecycle_features.insert("lang.indirect_call");
-                        let signature = owner
-                            .package()
-                            .function_signature(&owner.tables["functions"][hash])
-                            .map_err(validation)?;
                         for kind in [
                             &signature.typed["parameters"][0]["type"],
                             &signature.typed["result"],

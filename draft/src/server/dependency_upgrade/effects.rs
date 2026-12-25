@@ -11,6 +11,10 @@ use llmlang_spg::SchedulingEffectEvidence;
 pub(crate) struct SourceEffects {
     pub features: BTreeSet<&'static str>,
     registry_digest: String,
+    #[serde(skip)]
+    startup: Option<native_static::Plan>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    startup_graph: Option<String>,
     analysis_contexts: BTreeMap<String, String>,
     #[serde(skip)]
     links: BTreeMap<(String, PackageCall), String>,
@@ -246,7 +250,48 @@ pub(crate) fn resolve<'a>(
             }
         }
     }
+    let mut startup = None;
+    let mut startup_graph = None;
+    let signature = owner
+        .package()
+        .function_signature(&owner.tables["functions"][root])
+        .map_err(validation)?;
+    // A selected manifest root may itself be an ordinary library export.
+    // Only an ExitStatus entry invokes the hosted startup model.
+    if signature.typed["result"] == "ExitStatus" {
+        let catalog = Server::native_catalog(owner)?;
+        let main = catalog
+            .get(&format!("{}.main", owner.name))
+            .ok_or_else(|| validation("missing selected hosted main"))?;
+        if owner.selection.entry_point.as_deref() != Some(root)
+            || signature.typed["parameters"] != json!([])
+            || main.select(target, &owner.tables["functions"])?.1 != root
+        {
+            return Err(validation(
+                "only_features requires exact zero-argument hosted main binding",
+            ));
+        }
+        let members = publication::target_members(server, owner, target, false)?;
+        let plan = members.static_plan()?;
+        let graph = members.capability_graph(server, owner, target, false)?;
+        startup_graph = Some(
+            graph["digest"]
+                .as_str()
+                .ok_or_else(|| validation("missing selected startup graph"))?
+                .to_owned(),
+        );
+        for (slot, parts) in &plan.0 {
+            for feature in static_features(parts)? {
+                feature_paths
+                    .entry(feature)
+                    .or_insert_with(|| vec![start.clone(), format!("static@{slot}")]);
+            }
+        }
+        startup = Some(plan);
+    }
     Ok(SourceEffects {
+        startup,
+        startup_graph,
         analysis_contexts,
         registry_digest: hash(&("adr-076/v1", llmlang_spg::capabilities::NAMES))?,
         links,
@@ -333,6 +378,20 @@ pub(super) fn limit<'a>(owner: &'a Program, pin: &str) -> Option<&'a Value> {
         .find(|r| r["contract_hash"] == pin && r["kind"] == "only_features")
 }
 
+// Check the emitted artifact as well as the subject compiled in isolation.
+// Additional exports can introduce runtime dependencies into a shared unit.
+pub(crate) fn check_runtime(output: &native::Output, executable: bool) -> Result<()> {
+    if !output.scalar_runtime_free
+        || output.executable != executable
+        || !output.imports.is_empty()
+        || !output.native_resolutions.is_empty()
+        || output.requires_state_verification
+    {
+        return Err(validation("only_features requires a closed scalar runtime"));
+    }
+    Ok(())
+}
+
 impl SourceEffects {
     pub(super) fn enforce(
         &self,
@@ -357,16 +416,27 @@ impl SourceEffects {
                 )));
             }
         }
-        // No general hardware or runtime availability follows from a target
-        // pair. Admit only the existing synchronous native scalar slice and
-        // replay its real lowering without a main wrapper or lifecycle.
-        if program.selection.entry_point.as_deref() == Some(root) {
+        self.compile_context(server, program, root, target, owner, pin)
+            .map(Some)
+    }
+
+    fn compile_context(
+        &self,
+        server: &Server,
+        program: &Program,
+        root: &str,
+        target: native::Target<'_>,
+        owner: &Program,
+        pin: &str,
+    ) -> Result<String> {
+        let executable = self.startup.is_some();
+        if !executable && program.selection.entry_point.as_deref() == Some(root) {
             return Err(ServerError::new(
                 "UnsupportedProfile",
-                "only_features needs an admitted startup and runtime closure",
+                "only_features entry requires the checked hosted startup model",
             ));
         }
-        let profile = scalar_profile(target, &self.features)?;
+        let profile = native_profile(target, &self.features, executable)?;
         let mut deps = BTreeMap::new();
         for (name, inputs) in &self.publication_inputs {
             if name == &program.name {
@@ -385,8 +455,13 @@ impl SourceEffects {
         bindings.package_links = self.links.clone();
         bindings.foreign = Some(BTreeMap::new());
         let owners = Server::selected_owners(program, &package, &deps)?;
-        let exports =
-            BTreeMap::from([(format!("{}.feature_subject", program.name), root.to_owned())]);
+        let export = if let Some(plan) = &self.startup {
+            bindings.statics = native_static::Plan(plan.0.clone());
+            format!("{}.main", program.name)
+        } else {
+            format!("{}.feature_subject", program.name)
+        };
+        let exports = BTreeMap::from([(export, root.to_owned())]);
         let output = native::lower(
             &program.name,
             &package,
@@ -399,14 +474,7 @@ impl SourceEffects {
             #[cfg(test)]
             None,
         )?;
-        if !output.scalar_runtime_free
-            || output.executable
-            || !output.imports.is_empty()
-            || !output.native_resolutions.is_empty()
-            || output.requires_state_verification
-        {
-            return Err(validation("only_features requires a closed scalar runtime"));
-        }
+        check_runtime(&output, executable)?;
         let mut expected = BTreeMap::new();
         for (parent, children) in &self.inline_calls {
             let id = parent.rsplit_once('@').unwrap().1;
@@ -433,7 +501,11 @@ impl SourceEffects {
         // Use the same compiler and target flags as build_package. Neither a
         // successful source proof nor a registry entry proves availability.
         let dir = tempfile::tempdir()?;
-        let artifact = dir.path().join("subject.rlib");
+        let artifact = dir.path().join(if executable {
+            "subject"
+        } else {
+            "subject.rlib"
+        });
         if native::compile(&output, &artifact, target, false, false, Some(&server.root))?.is_some()
             || !artifact.is_file()
         {
@@ -446,8 +518,8 @@ impl SourceEffects {
         if !compiler.status.success() || compiler.stdout.is_empty() {
             return Err(validation("missing only_features compiler identity"));
         }
-        Ok(Some(hash(&(
-            "adr-076/native-scalar/v2",
+        hash(&(
+            "adr-076/native-scalar/v3",
             profile,
             &owner.name,
             owner.publication_inputs()?,
@@ -460,7 +532,7 @@ impl SourceEffects {
             &program.manifest.language_component_registry_digest,
             hash(&output.source)?,
             compiler.stdout,
-        ))?))
+        ))
     }
 }
 
@@ -587,7 +659,9 @@ fn direct_types(
             "unsupported callback helper effect or ABI {id}"
         )));
     }
-    let signature = typed.into_unified_scalar().map_err(validation)?.typed;
+    let signature = crate::scalar_source::scalar_body_signature(typed)
+        .map_err(validation)?
+        .typed;
     let (params, result) = scalar_backend::signature(&signature)?;
     for kind in params.iter().map(|(_, ty)| *ty).chain([result]) {
         match kind {
@@ -683,7 +757,18 @@ pub(crate) fn projection(
 // Only the existing native scalar lowering can supply this evidence. No
 // registered userspace profile has approved raw hardware grants. Never infer
 // one from a machine family, a contract allowlist or a caller's receipt.
-fn scalar_profile(target: native::Target<'_>, features: &BTreeSet<&str>) -> Result<Value> {
+pub(crate) fn scalar_profile(
+    target: native::Target<'_>,
+    features: &BTreeSet<&str>,
+) -> Result<Value> {
+    native_profile(target, features, false)
+}
+
+fn native_profile(
+    target: native::Target<'_>,
+    features: &BTreeSet<&str>,
+    hosted: bool,
+) -> Result<Value> {
     let names = features.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     llmlang_spg::capabilities::validate(&names).map_err(validation)?;
     if let Some(feature) = features.iter().find(|f| f.starts_with("hw.")) {
@@ -713,7 +798,13 @@ fn scalar_profile(target: native::Target<'_>, features: &BTreeSet<&str>) -> Resu
         }
         _ => return Err(unavailable()),
     };
-    let available = ["lang.type.i64", "lang.type.u64"];
+    let mut available = vec!["lang.type.i64", "lang.type.u64"];
+    if hosted {
+        if target != native::LINUX_X86_64 {
+            return Err(unavailable());
+        }
+        available.insert(0, "lang.static.package");
+    }
     if features.iter().any(|name| !available.contains(name)) {
         return Err(unavailable());
     }
@@ -739,7 +830,7 @@ fn scalar_profile(target: native::Target<'_>, features: &BTreeSet<&str>) -> Resu
     }
     Ok(
         json!({"target":target,"triple":triple,"cpu":cpu,"configuration_digest":hash(&cfg)?,
-        "available_features":available,"required_features":names,"hardware_grants":[],"runtime":"scalar_library"}),
+        "available_features":available,"required_features":names,"hardware_grants":[],"runtime":if hosted {"hosted_main"}else{"scalar_library"}}),
     )
 }
 
@@ -755,7 +846,7 @@ fn function_features_availability_is_separate_from_grants() {
 
 fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
     hash(&(
-        "adr-076/direct-scalar/v2",
+        "adr-076/direct-scalar/v3",
         env!("CARGO_PKG_VERSION"),
         &owner.manifest.language_version,
         &owner.manifest.language_component_registry_digest,
@@ -764,4 +855,183 @@ fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
         &row["function_signature_hash"],
         &row["provided_contract_hash"],
     ))
+}
+
+pub(crate) fn static_features(
+    parts: &[llmlang_spg::structure_layout::StaticPart],
+) -> Result<BTreeSet<&'static str>> {
+    use llmlang_spg::structure_layout::StaticPart;
+    let mut features = BTreeSet::from(["lang.static.package"]);
+    for part in parts {
+        if let StaticPart::Scalar { kind, .. } = part {
+            match kind.as_str() {
+                "I64" => {
+                    features.insert("lang.type.i64");
+                }
+                "U64" => {
+                    features.insert("lang.type.u64");
+                }
+                "Bool" | "I8" | "U8" | "I16" | "U16" | "I32" | "U32" => {}
+                _ => return Err(validation(format!("unmapped startup scalar {kind}"))),
+            }
+        }
+    }
+    Ok(features)
+}
+
+#[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Eligibility {
+    required_features: BTreeSet<&'static str>,
+    capability_graph_digest: String,
+    verification_context_hash: String,
+}
+
+/// Discovery uses the same exact root, selected package links, static
+/// contracts, body verification and native compilation as admission. It
+/// cannot certify unbounded callbacks or use a private function as an API.
+pub(crate) fn eligible(
+    server: &Server,
+    owner: &Program,
+    root: &str,
+    pin: &native::InterfacePin,
+    target: native::Target<'_>,
+    filter: Option<&[String]>,
+    published: bool,
+) -> Result<Option<Eligibility>> {
+    if !owner.unified || owner.selection.entry_point.as_deref() == Some(root) {
+        return Ok(None);
+    }
+    let catalog = Server::native_catalog(owner)?;
+    let binding = catalog
+        .get(&pin.name)
+        .ok_or_else(|| validation("missing eligible binding"))?;
+    let (scope, selected) = binding.select(target, &owner.tables["functions"])?;
+    if selected != root
+        || binding.pin.interface_hash != pin.interface_hash
+        || binding.pin.required_contract_hash != pin.required_contract_hash
+        || pin.version_hash != Server::unified_version_hash(owner)?
+    {
+        return Err(validation("changed eligible root binding"));
+    }
+    let index = owner.feature_index()?;
+    if published {
+        index
+            .check_stored(&server.package_path(owner)?)
+            .map_err(validation)?;
+    }
+    let row = &owner.tables["functions"][root];
+    let context = analysis_context(owner, root, row)?;
+    let summary = index
+        .rows()
+        .get(&format!("{root}:{context}"))
+        .ok_or_else(|| validation("missing provider feature context"))?;
+    if summary.direct_features.is_none()
+        || llmlang_spg::checked_callback::invokes_callback(&row["canonical_body"])
+    {
+        return Ok(None);
+    }
+    let members =
+        publication::verification_members(server, owner, target, &BTreeSet::from([root]))?;
+    let dependencies = server.selected_providers(&members)?;
+    for provider in dependencies.values().filter(|p| p.unified) {
+        provider
+            .feature_index()?
+            .check_stored(&server.package_path(provider)?)
+            .map_err(validation)?;
+    }
+    let graph = members.capability_graph(server, owner, target, false)?;
+    let capability_graph_digest = graph["digest"]
+        .as_str()
+        .ok_or_else(|| validation("missing selected graph digest"))?
+        .to_owned();
+    let facts = resolve(server, owner, root, target)?;
+    // A selected package can add entry-independent storage, cleanup or
+    // suspension obligations outside the scalar expression traversal.
+    let inventory: BTreeSet<String> =
+        serde_json::from_value(graph["inventory"]["known_features"].clone()).map_err(validation)?;
+    if inventory
+        .iter()
+        .any(|name| !facts.features.contains(name.as_str()))
+    {
+        return Ok(None);
+    }
+    if filter.is_some_and(|allowed| {
+        facts
+            .features
+            .iter()
+            .any(|f| !allowed.iter().any(|a| a == f))
+    }) {
+        return Ok(None);
+    }
+    if let Some(rule) = limit(owner, &pin.required_contract_hash) {
+        let bound: Vec<String> =
+            serde_json::from_value(rule["allowed_features"].clone()).map_err(validation)?;
+        if facts.features.iter().any(|f| !bound.iter().any(|a| a == f)) {
+            return Ok(None);
+        }
+    }
+    if let Err(error) = scalar_profile(target, &facts.features) {
+        if error.code == "UnsupportedProfile" {
+            return Ok(None);
+        }
+        return Err(error);
+    }
+    let mut checks = BTreeSet::new();
+    let mut proofs = Vec::new();
+    for candidate in std::iter::once(owner).chain(dependencies.values().copied()) {
+        checks.extend(check_limits(server, candidate, Some((target, &members)))?);
+        for (caller, _, call, implementation) in &members.requirements {
+            if caller != &candidate.name {
+                continue;
+            }
+            let (_, provider) = server
+                .active_unified(&call.package_slot)?
+                .ok_or_else(|| validation("missing eligible provider"))?;
+            let selected = publication::select_package_binding(
+                provider,
+                call,
+                &call.qualified_interface,
+                target,
+            )?;
+            if selected.implementation_hash != implementation {
+                return Err(validation("changed eligible provider"));
+            }
+            let mut proof = json!({});
+            super::prove(
+                server,
+                candidate,
+                call,
+                provider,
+                implementation,
+                &selected.pin.required_contract_hash,
+                &mut proof,
+            )?;
+            proofs.push(proof);
+        }
+    }
+    let native = facts.compile_context(
+        server,
+        owner,
+        root,
+        target,
+        owner,
+        &pin.required_contract_hash,
+    )?;
+    let proof = super::prove_provider(server, owner, root, &pin.required_contract_hash)?;
+    let verification_context_hash = hash(&(
+        "adr-076/eligible/v1",
+        target,
+        (&pin.version_hash, &pin.interface_hash, scope, root),
+        &capability_graph_digest,
+        filter,
+        native,
+        checks,
+        proof,
+        proofs,
+    ))?;
+    Ok(Some(Eligibility {
+        required_features: facts.features,
+        capability_graph_digest,
+        verification_context_hash,
+    }))
 }

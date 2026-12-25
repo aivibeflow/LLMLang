@@ -9411,7 +9411,7 @@ Its synthetic dependent forwarding case checks the reviewed comparison
 separately and requires the ordinary publication graph to reject it.
 
 Focused checks from `draft/` passed with 37 graph, 35 membership, scheduling
-and wire tests, 74 server library tests and one MCP schema test. These commands reproduce the scope.
+and wire tests, 76 server library tests and one MCP schema test. These commands reproduce the scope.
 
 ```sh
 cargo test --manifest-path build/library/Cargo.toml --test graph
@@ -9419,6 +9419,8 @@ cargo test --manifest-path build/library/Cargo.toml --lib -- graph_membership sc
 cargo test --manifest-path build/server/Cargo.toml --lib -- --include-ignored publication:: tests::publication_projection unified_build_conflicting unified_dependency_cycle unified_transitive_resolution unified_linux_build unified_mcp_cycle unified_import_slot unified_transitive_foreign aggregate_import unified_two_target_vertical checked_callback ordinary_cleanup native_static static_variable dependency_upgrade:: unified_build_replays_only_the_exact_active_dependency_receipt unified_replacement_invalidates_verified_and_replayed_transitive_inputs portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit exact_read_and_write_boundaries all_shipped_syscall_consumers_agree_with_the_registered_boundaries forwarding_reports_provider_pins forwarding_reports_exact_provider ordinary_dependent_calls_check_exact_prototypes unified_vertical_path_runs_a_minimal_package
 cargo test --manifest-path build/server/Cargo.toml --bin llmlang-server only_features
 cargo check --manifest-path build/server/Cargo.toml --bin llmlang-server
+cargo build --locked --manifest-path build/server/Cargo.toml --bin llmlang-server --features unified-conformance
+python3 -B build/server/tests/capability_eligibility.py build/server/target/debug/llmlang-server
 ```
 
 #### ADR-076 callable limits and verification contexts
@@ -9456,7 +9458,7 @@ conditional transfer check still requires its approved frame and catalog.
 No general subtyping rule for aliasing, moves or resource release follows
 from equality of the typed boundaries.
 
-The three MCP tests under `only_features` cover rule identity and refusal,
+The MCP tests under `only_features` cover rule identity and refusal,
 an empty public limit with a wider retained requirement, a changed provider
 introducing I64 behind an unchanged I32 interface, recovery, unsupported
 machine selection and exact build receipt replay. The wire test checks
@@ -9501,10 +9503,45 @@ fresh catalog recover identical bytes and publication identity. Separate
 tests cover registry order, callback selection, approval refusal and stale
 build receipt replay.
 
-ADR-076 still lacks exhaustive classification and a profile-filtered
-eligibility query. The scalar check has no admission for startup, indirect-call
-lowering, recursive stack bounds, hardware grants, state or domain limits.
-Checking generated calls and compiling a library does not establish
+The optional [discovery filter](draft/src/server/parameter_discovery.rs)
+accepts `runtime_profile = "auto"` with an exact target on a unified scope.
+`only_features` is an optional additional upper bound, including the
+empty set. Unfiltered discovery retains the original parameter query.
+Filtered matches are public scalar bindings only. The checker validates
+published indexes against the selected versions, resolves each root and
+its package calls, enforces selected limits, checks body and refinement
+evidence, and compiles that root. A callback consumer or an incomplete
+direct summary cannot qualify. Each result exposes required names and
+digests for the selected graph and verification context. Pagination also
+binds the scope, filter and ordered results. This path rechecks candidates
+on each page. It has no separate eligibility verdict cache.
+
+The [MCP tests](draft/src/server/dependency_upgrade.rs) cover stale
+revisions and cursors, profile refusal and a compatible provider upgrade
+that changes the required features of both provider and caller. The
+[HTTP test](draft/build/server/tests/capability_eligibility.py) checks
+published discovery and exact build inputs. It mutates the on-disk
+index, checks that a false postcondition disqualifies only its own
+binding, and runs the selected executable with exit status 7.
+The conformance build enables these unified HTTP cases. The production
+server continues to enforce AG-3. The legacy import case omits
+the sidecar and checks reconstructed bytes and version. A present stale
+index, including a previous classifier context, is rejected.
+
+The zero-argument Linux x86-64 hosted entry path checks the exact
+`main` binding, selected initialization order and typed static images.
+Its evidence includes `lang.static.package`, I64 and U64 requirements
+from the body or initializer as applicable. The verifier projects the
+entry body to I32 while retaining the authored ExitStatus identity.
+The checker uses the normal native emitter and compiler. It checks
+runtime requirements again on the combined emission unit. A different artifact kind, pinned heavy loop
+or independent runtime cannot reuse this scalar profile. Known graph
+features also include stackless and stackful callable declarations.
+Recording such a requirement does not authorize its execution.
+
+ADR-076 still lacks exhaustive operation classification, indirect-call
+lowering evidence, recursive stack bounds, hardware grants, and general
+state or domain limits. Compiling a selected root does not establish
 exhaustive machine or runtime conformance. The independent Linux profile
 still uses ordinary freestanding startup. ADR-032 leaves direct-entry
 profiles open.

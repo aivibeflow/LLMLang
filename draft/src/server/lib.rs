@@ -3373,9 +3373,8 @@ impl Server {
             let (body, premises) = if let Some(plan) = layout_sizes.get(hash) {
                 plan.proof_body()
             } else if unified_source::is_unified_row(package, row) {
-                // A unified hosted main has no scalar proof signature; like
-                // the historical path, the main row stays out of the scalar
-                // program.
+                // Only entries with an admitted body projection participate
+                // in the scalar verifier. Keep the original signature pins.
                 match scalar_source::proof_signature(package, row) {
                     Ok(_) => {
                         let body = unified_source::proof_ir(package, row)?;
@@ -4584,6 +4583,12 @@ impl Server {
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 feature_contexts.extend(dependency_upgrade::effects::check_limits(self,owner,Some((target,&members)))?);
             }
+            if !feature_contexts.is_empty()
+                && (args.runtime_profile != RuntimeProfile::Auto || c_shared || pinned_heavy_loop.is_some())
+            {
+                return Err(ServerError::new("UnsupportedProfile",
+                    "only_features evidence requires the default native scalar artifact and runtime"));
+            }
             capability_graph = members.capability_graph(self, program, target, true)?;
             receipt = members.receipt();
             selected_bindings = members.selected_bindings();
@@ -4607,6 +4612,9 @@ impl Server {
             None,
         )?;
         let package_entry = bootstrap_package_entry::attach(self, program, &mut output)?;
+        if !feature_contexts.is_empty() {
+            dependency_upgrade::effects::check_runtime(&output, program.selection.entry_point.is_some())?;
+        }
         let native_receipt = unified_native::receipt(&output)?;
         let build_inputs = if program.unified {
             let mut inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,

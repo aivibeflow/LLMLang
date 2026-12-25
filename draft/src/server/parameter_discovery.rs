@@ -8,6 +8,10 @@ use std::collections::BTreeMap;
 #[serde(deny_unknown_fields)]
 struct Query {
     scope: Scope,
+    #[serde(default)]
+    runtime_profile: Option<super::RuntimeProfile>,
+    #[serde(default)]
+    only_features: Option<Vec<String>>,
     parameters: Vec<Parameter>,
     #[serde(default)]
     target: Option<String>,
@@ -67,14 +71,16 @@ struct Match<'a> {
     function_signature_hash: &'a str,
     function_signature_content: &'a str,
     contract_hash: &'a str,
+    #[serde(skip_serializing_if="Option::is_none")]
+    eligibility: Option<super::dependency_upgrade::effects::Eligibility>,
 }
 
 impl Server {
     pub(super) fn find_functions_by_parameter_types(&self, input: Value) -> Result<Value> {
-        if ["target", "cursor"].iter().any(|field| input.get(field).is_some_and(Value::is_null)) {
-            return Err(invalid("target and cursor must be strings when supplied"));
+        if ["target", "cursor", "runtime_profile", "only_features"].iter().any(|field| input.get(field).is_some_and(Value::is_null)) {
+            return Err(invalid("discovery selectors cannot be null"));
         }
-        let query: Query = serde_json::from_value(input)?;
+        let mut query: Query = serde_json::from_value(input)?;
         if !(1..=100).contains(&query.limit) {
             return Err(invalid("limit must be between 1 and 100"));
         }
@@ -102,6 +108,23 @@ impl Server {
             }
         };
 
+        let filtered = query.runtime_profile.is_some();
+        if query.only_features.is_some() && !filtered {
+            return Err(invalid("only_features requires runtime_profile and an exact target"));
+        }
+        if filtered {
+            if !program.unified || query.target.is_none() {
+                return Err(invalid("profile discovery requires a unified scope and exact target"));
+            }
+            if query.runtime_profile != Some(super::RuntimeProfile::Auto) {
+                return Err(ServerError::new("UnsupportedProfile", "independent runtime requires an executable, not a provider library"));
+            }
+            if let Some(names) = &mut query.only_features {
+                names.sort();
+                llmlang_spg::capabilities::validate(names).map_err(invalid)?;
+            }
+            super::dependency_upgrade::effects::scalar_profile(target, &Default::default())?;
+        }
         let dependencies = self.dependency_packages(program)?;
         let package = self.combined_package(program)?;
         let mut selectors = Vec::with_capacity(query.parameters.len());
@@ -125,19 +148,21 @@ impl Server {
         }
         selectors.sort_unstable();
         let mut matches = Vec::new();
-        for (implementation, function) in &program.tables["functions"] {
-            if !llmlang_spg::target_matches(llmlang_spg::target_scope(function).map_err(validation)?, target)
-                || (query.target.is_none() && native::requires_platform(&program.name, function)?)
-            {
-                continue;
-            }
-            if let Some((signature_hash, text)) = matching_signature(&package, function, &selectors) {
-                if let Some(contract) = function["provided_contract_hash"].as_str() {
-                    matches.push(Match {
-                        package_name: &program.name, binding_version: None, interface_name: None,
-                        impl_hash: implementation, function_signature_hash: signature_hash,
-                        function_signature_content: text, contract_hash: contract,
-                    });
+        if !filtered {
+            for (implementation, function) in &program.tables["functions"] {
+                if !llmlang_spg::target_matches(llmlang_spg::target_scope(function).map_err(validation)?, target)
+                    || (query.target.is_none() && native::requires_platform(&program.name, function)?)
+                {
+                    continue;
+                }
+                if let Some((signature_hash, text)) = matching_signature(&package, function, &selectors) {
+                    if let Some(contract) = function["provided_contract_hash"].as_str() {
+                        matches.push(Match {
+                            package_name: &program.name, binding_version: None, interface_name: None,
+                            impl_hash: implementation, function_signature_hash: signature_hash,
+                            function_signature_content: text, contract_hash: contract, eligibility: None,
+                        });
+                    }
                 }
             }
         }
@@ -173,7 +198,20 @@ impl Server {
                     continue;
                 }
                 if let Some((signature_hash, text)) = matching_signature(&package, function, &selectors) {
+                    let eligibility = if filtered {
+                        let published = !matches!(query.scope, Scope::Workspace{..}) || owner.name != program.name;
+                        match super::dependency_upgrade::effects::eligible(
+                            self, owner, implementation, &binding.pin, target,
+                            query.only_features.as_deref(), published,
+                        ) {
+                            Ok(Some(result)) => Some(result),
+                            Ok(None) => continue,
+                            Err(error) if matches!(error.code, "UnsupportedProfile" | "VerificationFailed") => continue,
+                            Err(error) => return Err(error),
+                        }
+                    } else { None };
                     matches.push(Match {
+                        eligibility,
                         package_name: &owner.name,
                         binding_version: Some(&binding.version),
                         interface_name: Some(&binding.pin.name),
@@ -189,7 +227,10 @@ impl Server {
         matches.sort_unstable();
         // A live name may resolve to different rows between pages. Bind the
         // cursor to the ordered matches, including unbound private functions.
-        let fingerprint = if program.unified {
+        let fingerprint = if filtered {
+            hash(&("llmlang-parameter-discovery/eligible/v1", &query.scope, program.publication_inputs()?,
+                target, &query.runtime_profile, &query.only_features, &selectors, &matches))?
+        } else if program.unified {
             hash(&("llmlang-parameter-discovery/v2", &query.scope, target, &selectors, &matches))?
         } else {
             hash(&("llmlang-parameter-discovery/v1", &query.scope, target, &selectors))?
