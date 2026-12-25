@@ -22,13 +22,16 @@ def run(exe, boogie, solver, seed, destination, registration):
         result["wrappers"] = [proxy.read_text(), wrappers["A"].read_text()]
         for family in ("sequence", "stdlib"):
             original = data["cases"][family + "-base"]["fresh"]["events"][-1]
-            package = root / family
-            package.mkdir()
-            for name, obj in original["package"].items():
-                assert Path(name).name == name
-                (package / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n")
+            source = root / ("source-" + family)
+            producer = {}
+            cap.phase(exe, source, streams, wrappers["A"], family, "base", producer, {})
+            candidate = producer["events"][-1]
+            package = Path(candidate["response"]["package_path"])
+            for name, rows in original["package"].items():
+                if not name.startswith("verification_runs") and name != "package.json":
+                    assert rows == candidate["package"][name], name
             state = root / (family + "-catalog")
-            record = result["cases"][family] = {}
+            record = result["cases"][family] = {"producer": producer}
             try:
                 with cap.m.server(exe, state, state_store="json", timeout=90) as client:
                     log = cap.Trace(client, streams)
@@ -37,7 +40,7 @@ def run(exe, boogie, solver, seed, destination, registration):
                         for name in ("builtin", "darwin_io", "syscalls"):
                             log.call("import_package", {"path": str(cap.ROOT / "draft/packages" / name)})
                     loaded = log.call("import_package", {"path": str(package)})
-                    assert loaded["snapshot_id"] == original["response"]["snapshot_id"]
+                    assert loaded["snapshot_id"] == candidate["response"]["snapshot_id"]
                     work = log.call("open_workspace", {"snapshot_id": loaded["snapshot_id"]})
                     log.inspect(work)
                     record["before"] = cap.receipts(state)

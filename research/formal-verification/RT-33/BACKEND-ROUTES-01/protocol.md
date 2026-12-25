@@ -81,3 +81,9 @@ query. Compare with the full fresh wire, saved run provenance and exact
 payload, including all six valuations of the two supported queries.
 Record version conflicts separately from verification refusal.
 Budget 360 seconds per seed. Preserve any import errors.
+
+The JSON-only import lacked authoritative binary dumps. Keep those errors.
+Reproduce the same source selection in a new production catalog and import
+its real package directory. Require equal source and obligation tables
+against the earlier capture and equal snapshot IDs across export and import.
+Save both transcripts. Timestamped histories make a new snapshot.
