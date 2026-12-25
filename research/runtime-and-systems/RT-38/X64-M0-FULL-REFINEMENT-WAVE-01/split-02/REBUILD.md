@@ -59,3 +59,9 @@ For offline readback run in split-02 without the proof home.
 python3 -B check.py graph.tsv
 python3 -B coverage.py | cmp - prior-coverage.json
 ```
+
+The measured replay stopped at a new OOM. Before discarding the home,
+record `python3 -B "$study/sessions.py" build.log >build.json` and run
+`isabelle/bin/isabelle build -b -v -j 1 -d "$PWD/overlay" -n RT38_PC99_Design`.
+Expect exit 1 and only Design unfinished for the observed prefix.
+Offline, run `python3 -B audit.py | cmp - audit.log` in split-02.

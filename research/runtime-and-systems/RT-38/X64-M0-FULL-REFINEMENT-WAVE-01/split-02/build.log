@@ -3631,3 +3631,33 @@ RT38_PC99_Design: theory Refine.ArchInvsDefs_H
 RT38_PC99_Design: theory Refine.InvariantsPre_H 100% (125.702s cumulated time)
 RT38_PC99_Design: theory Refine.Invariants_H
 RT38_PC99_Design: theory Refine.ArchInvsDefs_H 100% (41.750s cumulated time)
+RT38_PC99_Design: theory Refine.ArchInvsLemmas_H
+RT38_PC99_Design: theory Refine.Invariants_H 100% (210.797s cumulated time)
+RT38_PC99_Design: theory Refine.InvariantUpdates_H
+RT38_PC99_Design: theory Refine.ArchInvsLemmas_H 100% (125.285s cumulated time)
+RT38_PC99_Design: command ".." running for 20.092s (line 67 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 22.097s (line 67 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 24.101s (line 67 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 26.103s (line 67 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 28.104s (line 67 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 30.106s (line 67 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 32.108s (line 67 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 21.889s (line 90 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 23.891s (line 90 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 25.892s (line 90 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: command ".." running for 27.893s (line 90 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_Design: theory Refine.ArchInvariantUpdates_H
+RT38_PC99_Design: theory Refine.InvariantUpdates_H 100% (69.688s cumulated time)
+RT38_PC99_Design: theory Refine.StateRelationPre
+RT38_PC99_Design: theory Refine.ArchStateRelation
+RT38_PC99_Design: theory Refine.ArchInvariantUpdates_H 100% (7.927s cumulated time)
+RT38_PC99_Design: theory Refine.StateRelationPre 100% (0.146s cumulated time)
+RT38_PC99_Design: theory Refine.StateRelation
+RT38_PC99_Design: theory Refine.ArchStateRelation 100% (19.510s cumulated time)
+RT38_PC99_Design: theory Refine.ArchStateRelationLemmas
+RT38_PC99_Design: theory Refine.StateRelation 100% (11.383s cumulated time)
+RT38_PC99_Design: theory Refine.Corres
+RT38_PC99_Design: theory Refine.ArchStateRelationLemmas 100% (20.961s cumulated time)
+RT38_PC99_Design: theory Refine.Bits_R
+RT38_PC99_Design: theory Refine.Corres 100% (2.736s cumulated time)
+RT38_PC99_Design: command "lemma" running for 37.794s (line 30 of theory "Refine.Bits_R")

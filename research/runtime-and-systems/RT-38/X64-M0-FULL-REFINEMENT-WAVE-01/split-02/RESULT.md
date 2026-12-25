@@ -89,5 +89,22 @@ CKernel (63 theories), CSpec (8), Cut (120), Schedule (47) and Levity
 Levity add 65,965,198 and 135,159,567 bytes respectively. Design
 finished `Refine.InvariantsPre_H` (125.702 seconds cumulated theory
 time), where the earlier child stopped. The [samples](memory.csv)
-are shared cgroup observations. These are interim receipts during
-Design. No verdict is claimed for Design or either subsequent session.
+are shared cgroup observations. The [termination receipt](termination.json)
+records a new OOM after 13,937.10 s. Both OOM counters increased from
+zero to one. The supervisor sent SIGTERM and the build returned −15
+(wrapper exit 1). The kernel victim is unknown. Among 1,395 samples
+the maximum current was 17,179,869,184 bytes and maximum anonymous
+memory 14,944,940,032 bytes, distinct from the cgroup lifetime peak.
+The post-run [dry run](post.log) found only Design pending when
+targeting Design, confirming the current Levity parent.
+
+Design finished 17 of 70 theories. The last active command was a
+lemma at line 30 of `Refine.Bits_R`. Its session had no saved heap
+or database verdict row. CBaseRefine and CRefine never started. The
+[trace audit](audit.log) counts 255 finished markers across the 338
+post-CSpec theories, including 11 absent from the previous finished
+set. The new order deferred 29 previously finished theories. This is
+progress on a different dependency path. The total fell by 18. No new
+four-object or oracle, skip and initialization verdict follows.
+The original design oracle observation stands. The layout was
+insufficient on this 16 GiB worker.

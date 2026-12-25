@@ -1,6 +1,6 @@
 {
   "log": "build.log",
-  "sha256": "1fa57865bdb95d29bca6506dcb8291e13e25606befd8a5e3aa742d137736a887",
+  "sha256": "8561631da1689e09698ea73361004e156b765779c9f10ebcbaf3441fcfb9dd91",
   "sessions": {
     "CKernel": {
       "started": 63,
@@ -53,10 +53,10 @@
       "heap_bytes": 135159567
     },
     "RT38_PC99_Design": {
-      "started": 9,
-      "finished": 8,
+      "started": 18,
+      "finished": 17,
       "pending": [
-        "Refine.Invariants_H"
+        "Refine.Bits_R"
       ],
       "verdict": "unresolved"
     }
