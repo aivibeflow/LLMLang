@@ -816,6 +816,29 @@ The [cohort audit and physical replay cases](research/research-management/RT-00/
 
 **Dependencies:** RT-37, RT-03/04/07/08/09/10/13/16/32/33/34/36, Stage 6 lowering, native VCG and certified checking, Lean and trusted Toolchain plans. M0 and M1 enable M2/M3; M3 precedes M4; M4 precedes M5/M6; M7 requires composition. See the roadmap for exact exit criteria and SEL4-X64-B01–B12 mutations. A source proof or emulator success is not a binary or hardware theorem.
 
+### 6.5.2 General-purpose OS on a seL4-compatible LLMLang kernel
+
+The [RT-38 research plan](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md) separates the privileged LLMLang implementation from a control running LLMLang services on upstream seL4. Start with single-core PC99 and follow the existing X64 verification gates. Each study remains open until its registered tests and independent checks are reported.
+
+- [ ] [OS-01 Kernel and language boundary](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-01-kernel-and-language-boundary) — Compare a privileged LLMLang slice with seL4 and run a mixed-language client and server on the reference kernel.
+  [Study `os-kernel-boundary`](research/research-management/registry/stage-6.json)
+- [ ] [OS-02 Components and resources](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-02-components-and-resources) — Compare hierarchical delegation with central allocation under pressure, revocation and service replacement.
+  [Study `os-resource-domains`](research/research-management/registry/stage-6.json)
+- [ ] [OS-03 Asynchronous IPC](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-03-asynchronous-ipc) — Compare synchronous calls, readiness events and queued completions under load, cancellation and peer failure.
+  [Study `os-async-ipc`](research/research-management/registry/stage-6.json)
+- [ ] [OS-04 CPU policy and scaling](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-04-cpu-policy-and-scaling) — Test interactive, periodic and background work under competing schedulers and per-core queues.
+  [Study `os-scheduling`](research/research-management/registry/stage-6.json)
+- [ ] [OS-05 Namespaces and translators](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-05-namespaces-and-translators) — Compare a shared VFS with per-client roots, on-demand translators and resource remapping.
+  [Study `os-namespace-routing`](research/research-management/registry/stage-6.json)
+- [ ] [OS-06 Recovery and live update](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-06-recovery-and-live-update) — Inject crashes, hangs and incompatible upgrades and distinguish restart from state recovery.
+  [Study `os-recovery`](research/research-management/registry/stage-6.json)
+- [ ] [OS-07 Compatibility environments](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-07-compatibility-environments) — Check syscall interception and Linux behavior on the same unmodified ELF, separately from source compatibility and VM execution.
+  [Study `os-linux-abi`](research/research-management/registry/stage-6.json)
+- [ ] [OS-08 Drivers and virtualization](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-08-drivers-and-virtualization) — Compare a native device server and an isolated driver VM with explicit interrupt, DMA and reset boundaries.
+  [Study `os-driver-isolation`](research/research-management/registry/stage-6.json)
+- [ ] [OS-09 Integrated read across replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-09-integrated-read-across-replacement) — Replay a versioned read across namespace rebinding, server failure and delayed completion for native and Linux clients.
+  [Study `os-integrated-read`](research/research-management/registry/stage-6.json)
+
 ## 6.6 Cross-platform native interoperability and bidirectional FFI (cross-cutting)
 
 [ADR-019 — Bidirectional native library interoperability](draft/adr/019-bidirectional-native-library-abi.md) records the accepted architecture for this requirement.
