@@ -1,6 +1,6 @@
 # RT-33 — Learning and discharging Boolean clauses across scopes
 
-**Registry study ID** `smt-13-19-sat-search` · SAT-TRAIL-01 · 2026-12-25  
+**Registry study ID** `smt-13-19-sat-search` · SAT-TRAIL-01 · 2026-12-25
 **Status** Partial, supported for the measured roster. Executable and abstract
 proof evidence only. No admission change or decision under [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md).
 
@@ -21,7 +21,7 @@ matched the published [protocol](protocol.md) at
 The first mutation harness addressed a nonexistent conflict on the empty
 base. Moving those two controls to cold mask 192 let the audit finish,
 but it counted zero assumption discards. The [added opposite-assumption
-trial](amendment.md) at `fdb3acb5d43c89fa4ff05d3680a21e39b0c0cf7f`
+trial](amendment-protocol.md) at `fdb3acb5d43c89fa4ff05d3680a21e39b0c0cf7f`
 exposed zero pop discards. The positive frame extension at
 `4e513905ac6feac1f620a3fb8eff31689f23bc91` retained every earlier
 case and gate. Both amendment tips matched ls-remote before their trials.
