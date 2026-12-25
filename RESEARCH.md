@@ -4798,7 +4798,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Descriptor replacement across ownership and target profiles](research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md)
   - [Descriptor transfer through an ordinary LLMLang owner](research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md)
   - [Checked read composition: arithmetic, effects, ownership and logical quota](research/research-management/planning-and-synthesis/CHECKED-READ-VECTOR-JOINS.md)
-- **synthesis-specification-space** (partial) — Construct complete candidate specifications from compatible vectors.
+- **synthesis-specification-space** (completed) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)
   - [Selected archive identity in a finite artifact-reuse specification](research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md)
@@ -4806,6 +4806,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Versioned outcome specifications for an outstanding owner](research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md)
   - [Residual language vectors: conversion, presence, resolution and resource budgets](research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md)
   - [Typed construction and publication with two read-only owners](research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-SPECIFICATION.md)
+  - [Enumerating the normalized language specification space](research/research-management/planning-and-synthesis/NORMALIZED-SPECIFICATION-SPACE.md)
 - **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)

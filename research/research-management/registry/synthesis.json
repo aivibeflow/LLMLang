@@ -72,7 +72,7 @@
     {
       "id": "synthesis-specification-space",
       "goal": "Construct complete candidate specifications from compatible vectors.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md",
         "r2": "research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md",
@@ -80,7 +80,8 @@
         "r4": "research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md",
         "r5": "research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md",
         "r6": "research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md",
-        "r7": "research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-SPECIFICATION.md"
+        "r7": "research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-SPECIFICATION.md",
+        "r8": "research/research-management/planning-and-synthesis/NORMALIZED-SPECIFICATION-SPACE.md"
       },
       "criteria": [
         {
@@ -94,14 +95,15 @@
         {
           "id": "c2",
           "test": "Extend enumeration to the remaining language vectors. Document constraints, sampling or equivalence classes and preserve reasons for excluding each family of combinations.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
             "r3",
             "r4",
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]
