@@ -6,6 +6,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 # LLMLang Research Index
 
+The [U135 proof-bearing SPG baseline](semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/README.md) records stage timings and heap observations at `50671aae`. The study remains partial and does not measure the combined integration candidate.
+
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
 
 The [study registry](research-management/registry/README.md) lists goals and individual tests. The [index of study reports](../RESEARCH.md#study-reports-by-id) links evidence for completed and open work.
