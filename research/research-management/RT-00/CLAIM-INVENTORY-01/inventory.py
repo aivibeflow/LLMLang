@@ -1,6 +1,6 @@
 """Run from repository root. Rebuild the residual map from immutable Git inputs."""
 from collections import Counter, defaultdict
-from hashlib import sha256
+from hashlib import sha1, sha256
 from pathlib import Path
 from subprocess import check_output
 import json
@@ -114,6 +114,18 @@ def publish(path, text):
 def main():
     entries = roster()
     scopes, templates, stale, old = carry(entries)
+    previous_paths = len(scopes)
+    previous_spans = sum(len(v[0]) for v in scopes.values())
+    current = set()
+    for c in json.loads((HERE/'claims.json').read_text()):
+        path = c['path']
+        assert entries[path][0] == c['blob']
+        if path not in current:
+            assert path not in scopes
+            scopes[path] = [[],[]]
+            current.add(path)
+        scopes[path][0].append([HERE.name,c['id'],*c['lines']])
+    assert current == {str(x/'REPORT.md') for x in (P,Q)}
     counts = defaultdict(Counter)
     rows = []
     for path, (oid,size) in entries.items():
@@ -128,16 +140,21 @@ def main():
         elif not path.lower().endswith('.md'):
             status = 'artifact-pending'
         else:
-            n = len(Path(path).read_bytes().decode().splitlines())
-            assert git('hash-object', '--no-filters', path).decode().strip() == oid
+            raw = Path(path).read_bytes() if Path(path).is_file() else read(path)
+            n = len(raw.decode().splitlines())
+            if sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() != oid:
+                n = len(read(path).decode().splitlines())
             gaps = residual(n,spans,other)
             status = 'partial' if spans and gaps else 'prior' if spans else 'pending'
+        if path in current:
+            assert status == 'prior'
+            status = 'new'
         counts[group][status] += 1
         rows.append([group,path,oid,size,status,n,spans,other,gaps])
     assert [row[1] for row in rows] == list(entries)
     summary = dict(total=len(entries), groups=counts, totals=sum(counts.values(),Counter()),
-                   stale=stale, previous_paths=len(scopes),
-                   previous_spans=sum(len(v[0]) for v in scopes.values()),
+                   stale=stale, previous_paths=previous_paths,
+                   previous_spans=previous_spans,
                    added_md=sum(p.lower().endswith('.md') and p not in old for p in entries))
     publish(HERE/'inventory.jsonl',''.join(json.dumps(r,separators=(',',':'))+'\n' for r in rows))
     publish(HERE/'summary.json',json.dumps(summary,indent=2,sort_keys=True)+'\n')

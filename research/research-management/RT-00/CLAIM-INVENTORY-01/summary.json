@@ -117,7 +117,8 @@
     "language-design/RT-01": {
       "artifact-pending": 1137,
       "metadata": 83,
-      "pending": 166
+      "new": 1,
+      "pending": 165
     },
     "language-design/RT-02": {
       "artifact-pending": 86,
@@ -235,7 +236,8 @@
     },
     "runtime-and-systems/RT-38": {
       "artifact-pending": 659,
-      "pending": 104
+      "new": 1,
+      "pending": 103
     },
     "runtime-and-systems/embedded-and-kernels": {
       "pending": 1
@@ -384,8 +386,9 @@
   "totals": {
     "artifact-pending": 8266,
     "metadata": 87,
+    "new": 2,
     "partial": 152,
-    "pending": 1924,
+    "pending": 1922,
     "prior": 35,
     "template": 2
   }
