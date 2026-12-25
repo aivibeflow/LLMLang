@@ -1,0 +1,94 @@
+{
+  "additional": [
+    "_private.Cpc.Proofs.Canonical.Basic.0.Smtm.value_canonical_char_one._native.native_decide.ax_1_1",
+    "_private.Cpc.Proofs.Canonical.Basic.0.Smtm.value_canonical_char_zero._native.native_decide.ax_1_1",
+    "_private.Cpc.Proofs.TypePreservation.Common.0.Smtm.native_char_valid_zero._native.native_decide.ax_1_1"
+  ],
+  "bridge_steps": {
+    "bridge": 8,
+    "refutation": 11
+  },
+  "claims": 13,
+  "conversion_failed": [
+    "_private.Cpc.Proofs.Translation.Datatypes.0.TranslationProofs.smtx_typeof_tuple_unit_translation._native.native_decide.ax_1_1"
+  ],
+  "direct_kernel": 27,
+  "during_target_attempt": {
+    "additional": [
+      "_private.Cpc.Proofs.Canonical.Basic.0.Smtm.value_canonical_char_one._native.native_decide.ax_1_1",
+      "_private.Cpc.Proofs.Canonical.Basic.0.Smtm.value_canonical_char_zero._native.native_decide.ax_1_1",
+      "_private.Cpc.Proofs.TypePreservation.Common.0.Smtm.native_char_valid_zero._native.native_decide.ax_1_1"
+    ],
+    "claims": 13,
+    "conversion_failed": [
+      "_private.Cpc.Proofs.Translation.Datatypes.0.TranslationProofs.smtx_typeof_tuple_unit_translation._native.native_decide.ax_1_1"
+    ],
+    "direct_kernel": 27,
+    "matched": 28,
+    "missing": 2090,
+    "objects": 42,
+    "origins": 6,
+    "rules": 0
+  },
+  "matched": 28,
+  "missing": 2090,
+  "objects": 48,
+  "origins": 6,
+  "resources": {
+    "after_rules": {
+      "objects": 39,
+      "origins": 6,
+      "rules": 0
+    },
+    "exits": {
+      "cache": 143,
+      "compose": 1,
+      "extension": 0,
+      "parser": 0,
+      "post/available": 3,
+      "post/read": 1,
+      "post/targets": 124,
+      "prepare": 0,
+      "proof-hygiene": 0,
+      "proof-modularity": 0,
+      "refutation": 0,
+      "resume": 124,
+      "rules": 143,
+      "runtime": 0,
+      "witness": 0
+    },
+    "limits": {
+      "cpu.max": "400000 100000",
+      "memory.max": "17179869184"
+    },
+    "seconds": {
+      "compose": 2,
+      "extension": 159,
+      "gate": 310,
+      "interrupted": 283,
+      "post/available": 4,
+      "post/targets": 300,
+      "resume": 1800,
+      "witness": 119
+    }
+  },
+  "rules": 0,
+  "second_owner": {
+    "extra": 166,
+    "matched": 1,
+    "missing": 166
+  },
+  "witness_checkout": {
+    "additional": [
+      "_private.Cpc.Proofs.TypePreservation.Common.0.Smtm.native_char_valid_zero._native.native_decide.ax_1_1"
+    ],
+    "claims": 8,
+    "conversion_failed": [],
+    "direct_kernel": 22,
+    "matched": 22,
+    "missing": 2096,
+    "objects": 31,
+    "origins": 3,
+    "rules": 0
+  }
+}

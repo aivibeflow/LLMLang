@@ -34,7 +34,7 @@ def check(snapshot):
     for row in rows:
         name=row["name"]
         assert row["module"] in built and name.startswith("_private."+row["module"]+".0.")
-        assert row["claim"].startswith("decide") and " ".join(row["claim"].split()).endswith("= true")
+        assert " ".join(row["claim"].split()).startswith(("decide ","(decide ")) and " ".join(row["claim"].split()).endswith("= true")
         assert {"Eq","Bool","Decidable.decide","Bool.true"}<=set(row["constants"])
         result=row["kernel"]
         if "error" in result:
@@ -72,11 +72,69 @@ def semantic(receipt):
     return len(names)
 
 
+def conditional(results,review):
+    assert results["full"]["exit"]==1
+    assert "Unknown identifier `term_type_has_no_none_components_of_non_none`" in results["full"]["log"]
+    original,alternate = (results[name]["report"] for name in ("native","kernel"))
+    assert original["statement"]==alternate["statement"] and "type_has_no_none_components" in original["statement"]
+    assert set(alternate["assumptions"])<=STANDARD and not alternate["native"]
+    prefix="_private.Cpc.Proofs.Closed.IsClosedRec.0.smtx_typeof_uop_eo_list_cons_apply_eq_none."
+    archived={n for n in expected if n.startswith(prefix)}
+    names=set(original["assumptions"])-STANDARD
+    assert len(names)==len(archived)==len(review["imported"])==167
+    assert names=={r["name"] for r in review["imported"]}
+    assert review["archive"]==dict(matched=sorted(names&archived),extra=sorted(names-archived),missing=sorted(archived-names))
+    for row in review["imported"]:
+        assert row["claim"].replace("SmtEval.","")=="decide (native_zleq 0 (native_zneg 1) = false) = true"
+        assert row["kernel"]==dict(dependencies=[])
+    assert review["controls"]["same"]["exit"]==0
+    assert review["controls"]["altered"]["exit"]==1 and "Type mismatch" in review["controls"]["altered"]["stdout"]
+    return {k:len(v) for k,v in review["archive"].items()}
+
+
+def resource_checks(receipt):
+    files=receipt["files"]
+    for record in files.values():
+        assert sha(record["text"].encode())==record["sha256"]
+    def read(key):
+        return files[key]["text"]
+    statuses={name[:-5]:int(read(name)) for name in files if name.endswith(".exit")}
+    assert statuses["rules"]==statuses["cache"]==143
+    assert statuses["resume"]==124 and statuses["post/available"]==3
+    assert statuses["post/read"]==1 and statuses["post/targets"]==124
+    assert read("post/read.log").strip().endswith("before auditing: Cpc.ApiCorrect")
+    assert "Cpc.Proofs.TypePreservation.Nonvacuity" in json.loads(read("post/read/before.json"))["objects"]
+    assert statuses["compose"]==1 and read("compose.log").strip().endswith("before auditing: Cpc.ApiCorrect")
+    for label in ["prepare","proof-hygiene","proof-modularity","parser","runtime","witness","extension","refutation"]:
+        assert statuses[label]==0
+    assert "response 403" in read("cache.log")
+    assert "Rule count: 614" in read("resume.log") and "Rule batch 2/" not in read("resume.log")
+    assert "Local 4.34 checks matched" in read("gate.log")
+    assert "native_decide" not in read("extension.log")
+    assert "exists_wellFormed_agreeing_model" in read("extension.log")
+    assert "Build completed successfully (983 jobs)." in read("witness.log")
+    assert "Cpc.ApiCorrect" not in json.loads(read("post/read/before.json"))["objects"]
+    assert read("start.mem")==read("resume.mem")==read("post/targets.mem")
+    after=json.loads(read("post/after-rules.json"))
+    secs={label:int(read(label+".end"))-int(read(label+".start"))
+          for label in ("gate","witness","extension","compose","resume","post/available","post/targets")}
+    secs["interrupted"]=int(read("end"))-int(read("start"))
+    return dict(exits=statuses,seconds=secs,limits=receipt["limits"],after_rules=dict(
+        origins=len(after["built_origins"]),objects=len(after["objects"]),rules=len(after["built_rules"])))
+
+
 if __name__=="__main__":
     def load(name):
         return json.loads(gzip.decompress((HERE/(name+".json.gz")).read_bytes()))
     snapshot=load("upstream")
     summary=check(snapshot)
+    bundle=load("build")
+    summary["resources"]=resource_checks(bundle)
+    assert snapshot["inventory"]==json.loads(bundle["files"]["post/read/before.json"]["text"])
+    summary["second_owner"]=conditional(load("second-results"),load("second-controls"))
+    early=load("after-rules")
+    summary["during_target_attempt"]=check(early)
+    assert early["inspected"]==snapshot["inspected"]
     witness=load("witness-imported")
     summary["witness_checkout"]=check(witness)
     roots=[json.loads(line) for line in (HERE/"witness.jsonl").read_text().splitlines()]
