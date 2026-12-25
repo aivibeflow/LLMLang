@@ -1,0 +1,341 @@
+1 F In-memory server tests typed workspace changes against revision and hash preconditions, JSON remains fixture interchange|Treat fixture as normative syntax or persisted repository|Toolchain lifecycle
+2 I Direction index connects distinct workstreams|Link implies adoption|Navigation
+3 P Separate output bases test Bazel byte identity and execution|Same output despite missing declared input|Remote authority
+4 P Vary registry, input, tool and authority against clean outputs|Unauthorized hit|Transport
+5 M Estimated speedup depends on workload and completeness|Include validation and miss cost|Speed claim
+6 P Require selected dependency and exact contract even with stable provider|Drop requirement edge|Library reuse
+7 P Edited .text agreement motivates separate full-file comparison|Metadata drift|Bridge delivery
+8 P Incumbent and unavailable compiler discriminate ordinary attachment|Successful supported attachment|Build API
+9 N All twelve builds compile, including two exact repeats. Consumed edit changes Rust, unconsumed preserves it, all twelve return 41 and share deliverables. No action admissions to grade|Validated incumbent bypasses compiler|Ordinary action
+10 P Predict no native hit in ordinary build|Observe compiler skipped|Build route
+11 P Three reused products motivate comparing unequal full archives|Metadata-only delta|Incrementality
+12 P Probe downstream uses separately from decoding|v1-only export resolves in v2|Metadata transfer
+13 R Snapshot names inputs separately from result|Nondeterministic artifacts under one snapshot|Build identity
+14 R Cache envelopes require closure and trust checks|Authenticated incomplete closure|LL-021
+15 N Four 404/200/200 sequences support Bazel reuse. Clang produces 616 versus 992 bytes at unchanged probe outputs while modeled registry swap changes outputs|Stale object under changed authority|Transport
+16 N Copied action can outlive referenced output|Remove object while retaining record|Backup validity
+17 T Instrumentation measures subprocess overhead on fixture|Probe dominates task|Timing method
+18 N Contract interval shift changes action despite fixed 41|Reuse on provider alone|Authority
+19 R Existing invalidation counts cannot measure elapsed speed|Different costs per action|Benchmark
+20 F Binding changes require invalidation beyond textual edits|Stale rebound dependency|Selection
+21 T Build phase overhead affects end-to-end gain|Exclude setup|Speed claim
+22 N Stage replay retains compiler identities at dated versions|Change executable digest|Baseline
+23 F Object loss separates index presence from delivery over 35 outcomes|Collect live artifact|Lifetime
+24 F Six hits and three conflicts distinct from absent attestations|Accept conflict|Index
+25 M Ratios remain uncalibrated hypotheses|Measure contrary cold costs|Architecture
+26 M Span constrains gains from reduced work|Unchanged critical path|Scheduling
+27 F Final atomic comparison can avoid transient invalidations|Observe intermediate state|Batching
+28 T Concurrent rates describe one daemon only|Saturation reverses benefit|Scheduling
+29 N Fixed provider has three different consumer requirements. Changed caller edges and query digests coexist with same public interface|Provider-only hit|Contract key
+30 N All four requests compile 26282 Rust bytes, including incumbent replacement with identical 3550272-byte ELF and 162-byte header|Drop caller requirement|Shared library
+31 N Repeat eliminates 19 solver starts while rustc still runs. Edited provider restores 19 checks despite stable writes. Build receipts unchecked|Reuse old proof after upper bound weakens|Verification
+32 N Edited dependency allows partial backend reuse despite different default executable|Demand full-byte equality|Rust bridge
+33 N Cross-language receipt replay matched twice on fixture|Substitute foreign input|Interop
+34 N Weaker observation needs separate authorization across tools|Substitute unequal delivery|Portability
+35 R Five route blobs agree across three reported revisions, remote admission remains unexercised|Find maintained result attachment|Action API
+36 N Debug column can change independently of runtime|Request column-sensitive output|Debug reuse
+37 T Parent timing reduces probe overhead locally|Higher variance on shorter children|Instrumentation
+38 R Metadata variants condition downstream determinism|Consumer reads differing metadata|Reuse scope
+39 N Execution observation need not identify complete ELF|Inspect metadata|Artifact key
+40 N Wider I32 contract changes Rust but preserves header and skips warm C build, I64 changes both ABI and downstream work|ABI edit with stale C object|Invalidation
+41 N Lookup needs negative evidence for earlier search locations|Insert shadow header|Fallback
+42 F Process-only lookup misses layered hazards across 17 controls|Conflict across layers|Cache selection
+43 T In-process serial graph supports bounded hits|Include persistent startup|Throughput
+44 N Native edit locality depends on declared inputs|Change omitted include|Build scope
+45 T Same snapshot skips three compiler events but greeting edit approaches full cost|Generalize unchanged speed to edits|Package reuse
+46 T History and fresh daemon compare distinct priming paths|Attribute proof hit to native compiler|Timing
+47 N Runtime closure receipts repeated in two builds|Replace loader dependency|Delivery
+48 N Source location can affect objects despite matching output|Read debug locations|Metadata
+49 N Reordered registry fails. Optimized and unoptimized builds both return 41 with equal headers but distinct ELF sizes and unoptimized digest drift|Successful ordinary authorized reuse|Delivery
+50 F Scalar impact and synthetic authorization are independent|Applicable but unauthorized proof|Policy
+51 N Five decoded views agree on warm and clean v2 despite unequal archives. Changing v1 to v2 alters six item names and crate hash|Inspect unprinted MIR|Metadata
+52 N Three of four backend products reused yet edited archives differ|Compare lib.rmeta|Compiler reuse
+53 N Two direct metadata, two direct link, two bridge and four transitive v2 observations agree within route despite unequal upstream metadata|New consumer distinguishes tables|Rust delivery
+54 N Package determinism depends on serialization settings|Change archive metadata|Distribution
+55 N Package cache must satisfy delivered observations|Missing requested member|Delivery
+56 T Cold and broad misses lose on five trials|Count hits without overhead|Speedup
+57 T Database occupies 65536 bytes after policy edit and corruption tests integrity|Return corrupt entry|Persistence
+58 F Spawned readers and writers reproduce layered dispositions twice|Conflicting durable records|Cache merge
+59 N Ordered registry rejects unrecognized reordered digest|Treat coordinates as set|Action version
+60 N Default executable differs despite equal text while stripped profile restores equality|Demand original symbols|Linked delivery
+61 F Scoped fallback assumes correct completeness receipt|Misclassify unknown edge|Dependency policy
+62 F Semantic identity does not exhaust action or output identity|Change tool context|Key layers
+63 F Check input and import changes constrain proof freshness|Reuse obsolete premise|Verification
+64 T Shipped edits show stage-dependent priming gain|Include slower stages|Performance
+65 N Signatures and independent rebuilds test distinct admission conditions|Signed wrong output|Trust
+66 N Six-stage propagation tracks downstream changes by observation|Stop before changed consumer|Propagation
+67 N Stripped ELF carries sidecar identity via debuglink|Swap sidecar|Debug closure
+68 N Each of three profiles matches four edited and fresh ELF plus DWP pairs yet resolves zero of twenty plain and ten inline-aware source requests|Check requested line|Split delivery
+69 N Static archive contents affect native output beyond provider labels|Replace embedded member|Action identity
+70 T Synthetic C++ costs condition local gains|Change edit distribution|Calibration
+71 N Ordinary route rejects thin imports. Same 324-byte thin container and Command in five cases mask selected external member change. Successful links return 1504-byte objects|Mutate selected member in place|Discovery
+72 F Independent writes permit higher-order interference in bounded updates|Triple changes result despite pair checks|Batching
+73 T Priming changes unchanged verdicts from four misses to four hits|Rebind invalid target|Proof cache
+74 N Typed receipts separate action observations|Reuse weaker output for stronger request|Receipt type
+75 F Eight edits and negative typing control bound pipeline invalidation|Admit ill-typed tree|Compiler stages
+76 N Source path alone changes 21 unoptimized bytes per seed, optimized pairs agree|Change working directory alone|ELF reproducibility
+77 T Upstream builds supply workload-specific baselines|Vary dependency cache state|Calibration
+78 T Offline upstream cache excludes acquisition|Include registry cost|Speed scope
+79 N Edited requirement needs fresh authorization even at result 41|Reuse before verification|Consumed action
+80 R Semantic cache proposal separates backend and verification evidence|Consume backend-only proof|Cache design
+81 N Installed input reuse skips external C work but leaves rustc. Scalar VERIFIED coexists with assumed foreign boundary and unchecked builds|Compiler skipped on edit|Action distinction
+82 P Compare consumed static input edit against fresh build|Different linked result|Invalidation
+83 P Time authorization separately from lookup and build|Count lookup as verification|Latency
+84 R Structured patch requires concurrency preconditions|Stale accepted edit|Concurrency
+85 R Proposed engine refuses malformed operations before application|Partial mutation|LDE
+86 R Request states separate assumptions and confirmed intent|Repair silently alters original|Change authority
+87 F Typed purpose and read policy bind context separately from runtime closure and task completion|Well-shaped incomplete task|Context boundary
+88 F Candidate scope cannot substitute task ownership|Cross-task adoption|Ownership
+89 F Eight correct positives coexist with one miss and one false alarm|Claim perfect recall|Selection
+90 F Byte equality alone cannot renew disclosure|Revoke permission|Prompt reuse
+91 F Scope renewal can preserve prompt but change evidence|Stale grant|Integration
+92 F Minimization must preserve role coverage|Drop mandatory low-ranked item|Selection
+93 F Exact form alone fails 192 role checks versus 24 successes|Use support as requirement|Projection
+94 F Exact greedy token packing can lose optional utility|Exhaustive better subset|Budget
+95 F Ranked optional note can crowd out evidence under 23 bytes|Require complete inventory|Assembler
+96 F Page access binds exact manifest and session cursor|Cross-session cursor|MCP
+97 F Retained pinned bytes permit three pages despite snapshot advance|Remove pinned version|Pagination
+98 F Obligations require exact candidate inspection and mutation|Replay unrelated observation|Inspection
+99 F Independent task inventory grades pinned context|Substitute historical rule|Replay
+100 L Full and bounded accept 2 and 3 first, 3 and 4 final. Incomplete and stale start at zero strict despite two exact ungrounded guesses each|Admit stale guess|Model context
+101 R Calculator example grounds inventory roles|Source omission|Specification
+102 F Unsealed inventory cannot certify finalization|Tamper observed set|Trust
+103 F Completion alone cannot authorize Git effects across 120 checks|Revoke capability|Task authority
+104 F Labels and task ID still admit false completion|Wrong evidence for same task|Completion
+105 F Checking active row narrows SQLite errors relative to activity alone|Concurrent stale row|Persistence
+106 F Task identity and head movement constrain 512 combinations|Reversed stale write|Admission
+107 R Task lifecycle needs explicit transition boundaries|Resume terminal task|Lifecycle
+108 R Exact references connect intent and semantic targets across studies|Floating target|Task context
+109 F Ten inputs vary 1024 comparisons against separate table|Mismatched producer|Evidence
+110 F Delegation limits scope and sibling ownership|Overlapping owners|Delegation
+111 L All 16 attempts Wait with zero strict successes despite repair|Credit abstention|Qualification
+112 L Explicit lookup yields 6 full and 7 bounded first and final. Missing and stale recover four and three after zero first. Two stale exact guesses remain unsupported initially|Count two unsupported stale guesses|Qualification
+113 R Semantic merge proposal preserves representation distinctions|Text merge violates graph|Git design
+114 R Git storage and semantic identity are different contracts|Equal tree with stale semantic index|Repository
+115 R Prior art comparisons depend on identity granularity|Transfer storage guarantee without mapping|Design
+116 N Archived symmetric recursion refused E253299, DAG comparison conditional|Generalize refusal to all recursion|Transfer
+117 N Unison provider replacement and naming probe dependency identity|Treat rename as new content|Prior art
+118 P Unison transcript specifies rename and recursive edit queries|Missing dependent lookup|Identity probe
+119 P Symmetric recursive pair challenges naming independence|Accepted symmetric update|Recursion probe
+120 R LSP transport needs semantic evidence for repairs|Valid range wrong subject|Diagnostics
+121 R Diagnostic validation distinguishes unknown from passed|Promote unrun repair|Execution status
+122 F Contract diagnosis ties expected and observed failure to clause|Same code different clause|Impact
+123 F Publishing a diagnostic requires current scope|Late stale publish|Editor
+124 F Replay distinguishes candidate fixes from verified repairs|Pass shape only|Repair
+125 N 64 request pairs discriminate debug address from session applicability|Wrong session same address|Debug
+126 F Version and document result ID leave stale displays|Change dependency only|Freshness
+127 F Across 252 sessions range, token and occurrence gates retain 36 correct each and allow 26, 12 and zero wrong repairs|Change position encoding|LSP
+128 F Transactional client rejects changed second document|Partial first edit|Repair application
+129 P Bind Git observation to authenticated request after response loss|Foreign receipt|Recovery
+130 P Cross two stores and clients at marked process exits|Missing acknowledged package|Durability
+131 P Compare store launch and restart separately|Different endpoint boundary|Cost
+132 P Reopen selection independently of clone state|Dangling selected graph|Replica
+133 N Lost apply response requires distinguishing stored result from new mutation|Changed request same ID|Retry
+134 N Two publications per arm lack HTTP response bytes|Infer failure from disconnect|Receipt
+135 F Three edited values match typed snapshots within four source, policy and export tests|Bypass scope with valid edit|Boundary
+136 N Atomic writer still admits mixed direct read|Advance between reads|Coherence
+137 R Changeset parameter alone lacks persisted idempotency map|Retry after success|CAS
+138 N Darwin replay covers eight exits, seven controls and 133 interleavings despite changed prototype digest|Generalize to power loss|Recovery
+139 N Physical package view wins over staged or committed in sixteen imports|Resolve via index only|Import authority
+140 F Rolled-back receipt can coexist with external object|Retry against different digest|Outbox
+141 N Per-file replacement permits mixed generation|Switch while resolving names|Publication
+142 N Git exit status alone cannot settle intent|Observe intended refs after error|Fault handling
+143 F 864 typed round trips bind roots and files separately from publication|Valid wire stale state|Interchange
+144 N Upstream stdio client passes 42 assertions for negotiated version|Use unsupported schema|MCP
+145 R Nine existing tests cover narrower operations than multifile publication|Crash between files|Atomicity
+146 N One durable request can span several CAS movements|Partial observed batch|Recovery
+147 F Thirteen append schedules compare three recovery policies|Replay append without witness|Log
+148 N Pending catalog and published package require ordered recovery|Competing version installed|MCP restart
+149 T Median uninterrupted commits differ from paired delta of 31.70 ms|Subtract marginal medians|Store choice
+150 R Recovery requires complete nonconflicting witnesses|Contradictory current state|Settlement
+151 F Twelve schedules across four policies distinguish authority from presence|Unauthorized matching effect|Recovery
+152 N Pinned upstream and local selection are separate witnesses|Selected graph unavailable|Replica
+153 N Eight cuts preserve recoverable identities and competing requests yield one acceptance and one stale refusal|Both publish|SQLite Git
+154 R Index content storage does not confer workspace transaction semantics|Mutable concurrent writer|Storage contract
+155 F Offset, entity and operation permutations probe roundtrip independence|Order-dependent reconstructed root|Serialization
+156 R Server proposal separates validation and mutation|Malformed partial write|API
+157 N Four frontend and fixture sequences compare reopened tracked packages|Assume previous path fixes release|Restart
+158 N Joint selection needs exact consumer and dependency after movement|Mix package generations|Sync
+159 T Three predecessor-matched requests publish per store|Move predecessor|Sync cost
+160 T Restart cost includes fresh endpoint and persisted state|Reuse stale bearer|Store selection
+161 R One broad storage interface hides different transaction obligations|Treat immutable write as publication|Protocol
+162 N Independent remote progress can conflict during recovery|Overwrite advanced remote|Replication
+163 F Valid local edits can contend at target base and retries check principal before returning saved result|Revoke current grant|Disclosure
+164 N Owner-only directory and read-only observer bound permission claims|Assume cross-user isolation|Workspace
+165 R In-memory edit and persisted package have different commit boundaries|Crash after one store|Persistence
+166 N 72 cases vary edit, length and line endings|Normalize away external change|Worktree
+167 N Import-first admits 44 unchecked and blocks both commits. Commit-first publishes verified 43 and blocks import and competitor across both stores and clients|Treat unchecked as verified|Same version
+168 P Reverse import and publication order at same version|Overwrite occupied path|Recovery
+169 P Recover moved joint selection with unchanged worker|Different target accepted|Sync
+170 P Benchmark tracked package predecessor cases|Different request identity|Cost
+171 P Test old bearer after daemon restart|Stale token accepted|Restart
+172 P Compare owner and observer on supported local surface|Observer mutates state|Permissions
+173 R Rejection should preserve candidate atomically|Head changes on refusal|Acceptance
+174 P Inspect unchanged gate for actual execution receipts|Review authorizes unrun action|CIP
+175 F Six archived publications plus ten synthetic controls yield 16 status, 14 graph, eight per selector layer and two full acceptances|Substitute tree with same projection|Acceptance
+176 P Require canonical hashes and exact guarded edges|Unexpected caller edge|Split
+177 N Bound method can change effect under dependency-only edit|Keep unchanged local method without validation|Migration
+178 N Provider revisions require branch-local caller derivation|Reuse other branch graph|Migration
+179 R Exact callable hash addresses version separately from logical continuity|Conflate rename and rebinding|Call identity
+180 F Fail-closed validation accumulates decision diagnostics|Accept missing target|Call site
+181 F Prototype graph audit covers bounded dependency implementation|Infer full language closure|Candidate gate
+182 R Typed diff must compare alternatives within changed selection|Ignore retargeted call|Planning
+183 R Execution audit is proposed decomposition|Credit plan as execution|CIP
+184 F Canonical obligation identities constrain coverage|Swap action under same plan|CIP
+185 N Tree preparation alone cannot attest execution|Publish unreviewed action|CIP
+186 F Completion combines outbox and Git with separate file effects|Receipt without effect|Recovery
+187 F One base caller may fork into distinct consumer paths|Collapse sites by old slot|Lineage
+188 R Required contract hash and provided compatibility differ|Identity change despite refinement|Compatibility
+189 N Acceptance binds verified tree and current baseline|Replace tree after checking|Publication
+190 F Planner tracks observed snapshot and hash propagation|Stale base|Patch
+191 N Shared caller update propagates through chain and entry|Leave stale direct caller|Native migration
+192 N Direct, pointer-table and generated calls need separate discovery|Direct scan misses indirect|Reverse lookup
+193 N Dependency-only refusal can precede same-workspace repair|Reuse failed dependency change|Effects
+194 N Four missing definitions abort per cohort and missing version conflicts later. Missing bind or entry still publishes VERIFIED with different old and new targets|Saved state drifts|Apply
+195 N Earlier verification cannot bless changed typed caller|Commit stale verification|Revision
+196 N Nominal receiver and scalar contract omit projected state|Change selected projection|Migration
+197 R Empty reverse lookup requires complete call-kind coverage|Exclude indirect family|Reverse audit
+198 N Guarded split separates migrate and preserve exports|Wrong caller follows edited branch|Caller plan
+199 R Unknown compatibility differs from proved contradiction|Accept unknown as proof|Atomic verification
+200 R Bootstrap roadmap stages CIP and validation gates|Claim delivered self-hosting|Roadmap
+201 F Three-node inventory varies presence and root choice|Reach absent dependency|Bootstrap
+202 R Equivalent retries should preserve outcome|Rebind idempotency key|Git MCP
+203 N Concurrent receives can evade hook-only coordination|Incompatible pair after separate validations|Receive
+204 N OID return can conceal intervening movement|ABA under OID-only guard|Generation
+205 N Verify-only transaction can guard dependent ref|Change dependency before prepare|Publication
+206 N Frozen tree governs replay before ref movement|Restage modified worktree|Recovery
+207 N Both backends show retryable inspection after veto and kill, only kill blocks ordinary retry on locks. Final isolated recovery aligns both refs|Assume prepared equals visible|Git crash
+208 N Cumulative index accompanies journal tree|Drop prior entry|Recovery
+209 F Distinct mapping keys can collide in namespace|Merge duplicate symbol|Interfaces
+210 N Preflight rejects changed selected bytes without receipt|Publish stale linked worktree|Selection
+211 F Mapping blob can become stale under new root|Compare blob alone|Catalog
+212 N Pointer switch permits mixed independently resolved files|Advance between reads|Generation
+213 N Late acquisition loses moved branch target|Assume observed implies retained|Pinning
+214 N Ref commit visibility requires observation during writes|Infer isolation from final state|Publication
+215 R File observation includes kind, digest and generation|Same path new generation|Daemon
+216 N Single journal ref concentrates publication under process cuts|Reader follows independent refs|Recovery
+217 P Publish common version and divergent successors|Infer lineage from alias|Packages
+218 N Package publication and catalog import have separate cuts|Treat Git preparation as import|Recovery
+219 P Compare Git preparation with observed recovery|Switch before catalog ready|Cuts
+220 N Narrowed contract needs caller-specific recovery after cuts|Retry old requirement|Composition
+221 P Require refusal of incompatible old pin|Unacknowledged retry accepted|Recovery
+222 P Interrupt ordinary composed stages|Public tree lacks package|Composition
+223 P Join four named histories with archived decisions|Mismatch historical subject|Structure
+224 P Patch targets absent binding|Count patch as execution|Provider
+225 P Retarget changes outputs across displayed inputs|Accept unchanged behavior|Provider
+226 N Authored caller pins distinguish split and join outcomes|Invalid provider accepted|Structural edit
+227 R Automatic address propagation can lose intent|Migrate preserved caller|Target
+228 F Body-only incurs 600 false accepts and 600 false refusals, exact-callee zero of each with 9945 unknowns in 10530 checks|Change exact callee|Contracts
+229 N Packed and per-slot layouts touch different objects|Compare size without locality|Layout
+230 R Clean text may encode invalid graph|Trust Git alone|Semantic merge
+231 F Reordered equivalent encoding preserves review|Alter reviewed subject|Change scope
+232 F Coordination requires matched proposal and publication|Wrong parent|CIP
+233 N Receipt binds operation, common base, parents and candidate|Replay against moved tip|Recovery
+234 N Clean clone tests executable reconstruction for closed layout|Depend on old cache|Import
+235 F Closed three-way merge limits automatic composition|Unvalidated same-slot edit|Merge
+236 F One closed profile binds commit, tree and semantic root separately|Infer general authorization|Mapping
+237 F Seven field edits per profile yield 28 proof-input changes|Reuse proof after one change|Identity
+238 F Whole-head CAS rejects even independent intervening edits|Disjoint concurrent updates|Concurrency
+239 T WAL publication cost depends on writer count|Extrapolate single writer|Scheduling
+240 F Caller source alone misses configured dependencies|Select alternate provider|Coverage
+241 F Parent validation cannot replace merged contract check|New combination violates guarantee|Publication
+242 F Conflict replay checks incoming provider edges|Omit dependent caller|Resolution
+243 F Missing or truncated states leave four pending|Accept incomplete search|Merge
+244 F Contract-body combinations change value admissibility|Cross individually accepted branches|Composition
+245 N More native calls change clean-text opportunities across routes|Equate clean with correct|Contribution
+246 N Nine histories agree across two ref backends within export fixture|Transfer proof across changed export|Binding
+247 N Binding update can verify observed export separately|Export advances|Coordination
+248 F Seven valid comparisons and one rejection separate diff layers|Treat lexical change as semantic|Review
+249 N Both successors refuse explicit incompatible retarget|Assume common origin sufficient|Package
+250 N Effective attributes depend on precedence|Nested rule overrides root|Git driver
+251 F Exact fork source can outlive target freshness|Target branch advances|Handoff
+252 N Doctor checks broader repository context than path driver|Stale ordered parents|Coordination
+253 N Twenty-four coordinator cases include operation-specific refusals|Joint same-slot update|Merge
+254 N Eleven controls include equal overlapping edits|Treat same-key equality as independent|Mapping
+255 N Text replay alone cannot establish exact target closure|Changed upstream binding|Replay
+256 N Key reorder and indentation can produce empty semantic projection|Conflate raw and typed changes|Review
+257 N Tree agreement alone omits selection lifetime|Reused path new lineage|Selection
+258 N Producer-path reimport cannot certify tracked checkout sufficiency|Disconnect producer|Recovery
+259 N Three operations across stores and line endings test conflict controls|Clean workflow bypasses gate|Git
+260 F Guarded observation needs agreement at applicable input|Extrapolate one witness|Merge
+261 R Semantic identity evidence remains scope-specific|Infer persistent identity from blob|SPG
+262 R Module moves may retain ID despite scope changes|Ignore ownership|Identity
+263 F Five accepted profiles among 704 constrain lineage transfer|Unjustified rebind|Continuity
+264 F 1458 independent pairs commute but 24 of 384 with valid parents violate merged capacity. Another 1458 outside the rule differ by order|Accepted pair diverges by order|Merge
+265 N Four clones separate review from interrupted publication in three scenarios|Lose first reviewed change|Collaboration
+266 N LFS pointer admission requires reconstructible object|Missing payload|Import
+267 N Pin migration compares prefixes as well as final units|Skip invalid prefix|Rebase
+268 F Closed graph can omit source declaration|Delete entire caller|Admission
+269 N Missing local driver configuration changes merge route|Assume tracked attributes sufficient|Fallback
+270 R Git provenance and semantic locks need independent checks|Changed selection under intact lock|Mapping
+271 F Resolution choice interacts with independence evidence|Approve without required witness|Validation
+272 F Exact and permuted receipt arrival both publishable|Substitute receipt subject|Audit
+273 N Clean merge and object closure can miss source loss|Drop declaration before graph audit|Planning
+274 N Multi-commit replay needs intermediate prefix checks|Later fix hides invalid prefix|Replay
+275 N Seven scenarios cross tip order and backend in 28 repositories|Pick arbitrary base|Merge
+276 N Different Git operations dispatch different hooks|Assume pre-commit covers all|Gate
+277 N Path driver can observe identical local inputs despite different global obligations|Change other file|Driver
+278 N Coordinator distinguishes composable and ordinary conflict cases|Local success invalid globally|Mergetool
+279 N Three closed, three unclosed and six pending in twelve cases, with both reported replay hashes matching prior receipt|Open graph after successful merge|Driver
+280 N Tip-only receive admits closed tip above unclosed history|Inspect ancestors|Receive
+281 N Clone and push preserve exact initial ref tuple|Missing selected object after transfer|Transport
+282 F Eight equivalent retries retain weight while changed IDs require conflict handling|Same key different intent|Retry
+283 N Public ref and tracked package must be reconstructed together after cut|Mix generations|Composition
+284 N Four structural histories compare candidate choices against ordinary selections|Infer caller intent from import|Lineage
+285 N Prepared sibling selections test same-coordinate contention|Accept conflicting sibling|Prepare
+286 N Presentation and selected-provider edits need distinct mapping checks|Reuse unchanged presentation as proof|Worktree
+287 N Sparse omission differs from unavailable promised blob|Assume absent checkout means absent tree|Import
+288 N Gitlink pin alone does not provide dependency bytes|Missing submodule commit|Reconstruction
+289 F Path admission depends on collision profile|Case-fold collision|Portability
+290 F Pure core composes three pinned closed inventories|Unrecognized source outside inventory|Merge
+291 N Residual repair permits only exact caller retarget path|Additional source edit|Rebase
+292 T Lifecycle costs vary with graph and edit size|Extrapolate small repository|Layout
+293 N Five semantic cases vary rerere staging and ref backend|Staged resolution stale under new context|Review
+294 R Caller migration requires authoritative reverse coverage|Missing caller overlooked|Impact
+295 N Eight distinct packet digests separate unavailable invalid provider from checked binding retarget|Swap source pair|Review
+296 R Review needs revision pair, raw patch and typed dependencies|Typed projection hides source edit|Change set
+297 R Structural gate admits 110 of 165 before stronger checks|Infer safety from closure|Merge
+298 F Six finding subsets combine with coverage state|No findings with incomplete evidence|Classification
+299 F Composed patch detects missing caller or competing intent|Alter target outside declared patch|Reconciliation
+300 N Shallow acquisition can lose common ancestry evidence|Infer independent origin from missing base|Lineage
+301 N Four-record signed sequence verifies with omission controls|Remove reviewed record|Audit
+302 N Raw equality cannot establish cross-history continuity|Same slot independently introduced|Mapping
+303 F Foreign path label separates permissive and strict publication|Accept mismatched path|Split
+304 N Normal cases publish staged tree under synchronization|Crash after only one effect|Recovery
+305 R Linux Git workflow is candidate guidance|Transfer to unsupported backend|Integration
+306 N Closed textual clone seeks reconstruction without prior database|Hidden cache dependency|SPG
+307 N Caller plan alone cannot distinguish physical tree variants|Swap unreviewed tree|CIP
+308 F Across 84 competing callee edits 72 update conflicts and 12 retargets coexist with structural validation of all old keeps. I64 to U64 still needs argument checks|Negative argument|Typed migration
+309 F Ordered diff requires two pinned closed inventories|Swap direction|Diff
+310 N Typed tree comparison ties semantic observations to Git inputs|Wrong parent tree|Review
+311 F Versioned integer gate distinguishes valid histories and invalid candidates|Merge incompatible versions|Admission
+312 F Internal closure can omit source caller or required migration|Delete incoming edge|CIP
+313 P Test shallow divergence against known producer|Invent missing ancestry|Lineage
+314 P Interrupt mapping publication at exact cuts|Receipt disagrees with branch|Recovery
+315 P Reuse frozen 28-entry matrix for typed alternatives|Change history population|Caller
+316 P Compare one normal rebase and two controls|Final-only comparison|Pin migration
+317 M Immutable workload assumes addition and removal of objects|Modify existing object in place|Storage
+318 T Content boundaries localize unaligned insertions and deletions|Compare aligned fixed workloads|Chunking
+319 T 306 timed reconstructions match intended graphs|Divergent history loses retained root|Storage
+320 T Encoding, container and index jointly determine dump tradeoff|Compare size without recovery|Format
+321 T Per-record LZ4 checkout and Git storage differ|Rank by checkout only|Compression
+322 N Two fresh closed-representation runs reported under pinned SQLite and Git|Reconstructed root differs|Replay
+323 N Journal compaction must preserve exact deletion|Resurrect removed record|Retention
+324 R Offline program recovery requires selected revision closure|Fetch missing object externally|Envelope
+325 N Two fresh binary closure runs use pinned compiler and objcopy|Missing linked payload|Replay
+326 T Density can separate pack, checkout and traversal costs|Optimize pack alone|Scaling
+327 T Full cache leaves 20342 metadata bytes and zero payload in all layouts. Half cache still decodes 256 in scan versus 128 indexed or zip|Stale populated cache|Read cost
+328 T Offline histories exercise sixteen retained commits per layout|Lose divergent branch|Packs
+329 N Three versioned selections probe range lineage beyond single snapshots|Mix sibling ranges|Read authority
+330 N Manifest chooses table schema before decoding including v15 builtin|Use wrong record schema|Range reads
+331 N Two fresh Git runs reproduce segmented commit sequence|Reordered segments|Transport
+332 T Module shards localize concentrated edits differently from hash prefixes|Spread edits across modules|Sharding
+333 N Reader compares pinned Git metadata before cache coverage|Wrong cached profile|Records
+334 R Storage criteria precede codec choice|Nonrecoverable dump|Requirements
+335 N Two fresh clone replays reported for projection|Projection detached from source|Review
+336 T Reachability from every retained root constrains reclamation|Drop noncurrent live object|SQLite
+337 N Separate root, consumer and provider can compose invalid textually clean state|Trust clean merge|Gate
+338 I API guide routes change-management questions|Infer implementation|Navigation
+339 T Immutable workload harness separates mutable comparisons|Compare unlike edit models|Storage
+340 I Build guide links reuse and bootstrap studies|Infer speed evidence|Navigation
+341 I Git guide routes storage and merge questions|Infer accepted format|Navigation

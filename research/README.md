@@ -14,7 +14,9 @@ The [first formal verification audit](research-management/RT-00/RT-00-FORMAL-CLA
 
 The [language-design evidence review](research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md) covers 473 claim groups in 369 documents. It leaves 104 producer references unverified.
 
-The [research-management review](research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md) covers 371 claim groups in 304 documents and records historical discrepancies. Six RT-35 records lack separate supporting artifacts. Other directions retain 972 documents, 73,726 outstanding lines and 3,682 supporting candidates.
+The [research-management review](research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md) covers 371 claim groups in 304 documents and records historical discrepancies. Six RT-35 records lack separate supporting artifacts.
+
+The [toolchain and collaboration audit](research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md) covers 341 claim groups and records ten historical digest differences. Other directions retain 631 documents, 48,391 outstanding lines and 2,754 supporting candidates.
 
 The [claim inventory](research-management/RT-00/RT-00-CLAIM-INVENTORY.md) distinguishes file coverage from semantic review across 10,466 files at the pinned revision. The [caller migration study](toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md) shows how verified publication can omit a requested caller or add an unrequested one. The [matched recovery study](toolchain-and-collaboration/RT-24/CHAIN-HEAD-01/REPORT.md) follows the omitted wrapper through nine interruption points.
 
