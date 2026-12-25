@@ -194,7 +194,7 @@ impl VisitMut for Restore {
 pub(super) fn compare(
     bootstrap: &Bootstrap, file: &syn::File, id: &str,
     signature: &Value, source: &str, printed: &str,
-) -> Result<()> {
+) -> Result<Block> {
     let symbol = native::source_symbol(id);
     let (head, digest): (syn::Signature, &str) = match id {
         "22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d" => (
@@ -301,7 +301,7 @@ pub(super) fn compare(
         "archived framing program is available only for comparison",
     )?;
     println!("archived framing {id} native {digest} named {digest}");
-    Ok(())
+    Ok(archive)
 }
 
 

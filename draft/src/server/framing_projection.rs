@@ -2,6 +2,7 @@
 //! Lower the published entry point with its real dependencies. No
 //! synthetic export or binding exposes any helper.
 mod program;
+mod checked;
 
 use super::{
     changes, native,
@@ -292,6 +293,9 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     pairs.insert(super::bootstrap_order::ORDER.into(), order);
     let search = super::bootstrap_order::compare_search(package, &bootstrap, &file)?;
     pairs.insert(super::bootstrap_order::SEARCH.into(), search);
+    for (id, pair) in audit(package, &bootstrap, &file)? {
+        assert!(pairs.insert(id, pair).is_none());
+    }
     Ok(pairs)
 }
 
@@ -299,7 +303,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn shipped_private_validators_agree() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let pairs = compare(&package)?;
-    assert_eq!(pairs.len(), 47);
+    assert_eq!(pairs.len(), 50);
     assert_eq!(
         pairs[super::framing_structure_shape_archive_comparison::SHAPE].0,
         "8c674988bb53b2c25159a03e10f7aae4395e22719bf4dbd83415c72f04cc7510"
@@ -386,6 +390,20 @@ fn named_framing_gap_references_match_stored_obligations() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let bootstrap = lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    let pairs = audit(&package, &bootstrap, &file)?;
+    assert_eq!(pairs.len(), 3);
+    for (id, hash) in [
+        ("22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d", "674ba26523d54f3c7ce37299bbdc00363b0e7199c899f14931266160271813b7"),
+        ("ac8883388387438586d43ffdf1d6ab50231e77fefd8ca85e1fad7252c553d65c", "7bf99ccb9e161a771dc74ba061f731f3bdda889d3fb198c7cd3a70912dc9f02f"),
+        ("b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9", "5e7b58221b8c51756ada095f0315a4b91274cffa63ee50cd66c441903c9a42d5"),
+    ] {
+        assert_eq!(pairs[id], (hash.into(), hash.into()));
+    }
+    Ok(())
+}
+
+fn audit(package: &Package, bootstrap: &Bootstrap, file: &syn::File) -> Result<BTreeMap<String, (String, String)>> {
+    let mut pairs = BTreeMap::new();
     for (id, count) in [
         ("22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d", 7),
         ("4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc", 32),
@@ -413,12 +431,19 @@ fn named_framing_gap_references_match_stored_obligations() -> Result<()> {
             .map(|(key, edge)| (key.clone(), edge.clone()))
             .collect();
         assert_eq!(bootstrap.output.calls[id], expected);
-        if id != llmlang_spg::canonical_ast::framing_structure_shape_archive::PROVIDER {
-            program::compare(&bootstrap, &file, id, &signature.typed, source,
-                candidate["canonical_body"].as_str().unwrap())?;
+        let printed = candidate["canonical_body"].as_str().unwrap();
+        let native = if id == llmlang_spg::canonical_ast::framing_structure_shape_archive::PROVIDER {
+            let raw = llmlang_spg::canonical_ast::framing_digest_match_archive::PROVIDER;
+            crate::bootstrap_projector_equivalence::historical_body(
+                emitted(file, native::source_symbol(id))?, &[(raw, 2)])?
+        } else {
+            program::compare(bootstrap, file, id, &signature.typed, source, printed)?
+        };
+        if let Some(pair) = checked::compare(package, bootstrap, id, &native, source, printed)? {
+            pairs.insert(id.into(), pair);
         }
         let calls = BTreeMap::from([(id.to_owned(), expected)]);
         assert_eq!(obligations::rows(&bootstrap.linked, &calls)?, stored, "{id}");
     }
-    Ok(())
+    Ok(pairs)
 }
