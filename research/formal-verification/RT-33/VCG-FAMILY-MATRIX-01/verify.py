@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 import matrix
+import decode
 import controls
 
 HERE = Path(__file__).resolve().parent
@@ -55,7 +56,7 @@ def fault_tests(case, route, wire):
 
 def projected():
     raw = audit.read('matrix.gz')
-    assert raw['cases'] == matrix.digest('cases.tsv')
+    assert raw['cases'] == matrix.digest(HERE / 'cases.tsv')
     rows = iter(raw['rows'])
     stats = defaultdict(lambda: defaultdict(list))
     counts = defaultdict(Counter)
@@ -82,6 +83,7 @@ def projected():
                 row = next(rows)
                 assert (row['subject'], row['route'], row['phase']) == (name, route, phase)
                 assert row['wire'] == wire and row['size'] == len(wire.encode())
+                assert decode.failures(route, row["wire"], int(case["lo"]), int(case["hi"])) == bad
                 executable, *args = row['command']
                 assert executable in raw['tools']
                 assert Path(executable).name == ('why3-debian' if route == 'why3' else route)
@@ -112,7 +114,7 @@ def ordinary(tag):
     qualification = audit.read(tag+'.qualification.gz')
     assert batch['registration'] == '846f56e924f696d2fe9b202d988ce494d7e5fd3f'
     assert batch['baseline'] == '9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af'
-    assert batch['protocolSha256'] == matrix.digest('protocol.md')
+    assert batch['protocolSha256'] == matrix.digest(HERE / 'protocol.md')
     assert batch['captureSha256'] == matrix.digest(audit.HERE / 'capture.py')
     assert batch['fixtureSha256'] == matrix.digest(audit.HERE / 'fixture.json')
     assert batch['observerSha256'] == matrix.digest(audit.HERE / 'observe.py')
@@ -122,8 +124,9 @@ def ordinary(tag):
         for phase, metrics in bucket.items():
             values = []
             for pair in batch['pairs']:
+                assert pair[arm][phase]['request'] == dict(expected_revision=1, workspace_id='workspace-1')
                 events = [e for e in pair[arm][phase]['spans'] if e['category'] == 'encoder']
-                assert [e['step'] for e in events] == ([] if tag == 'stock' else
+                assert [e['step'] for e in events] == ([] if tag.endswith('stock') else
                                                        ['construct inputs','substitute predicate','assertion'])
                 assert all(e['status'] == 'passed' and e['elapsed_ns'] > 0 for e in events)
                 if events:

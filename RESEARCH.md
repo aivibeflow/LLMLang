@@ -4200,6 +4200,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-039 ordinary joint-law gate and complete finite roster](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md)
   - [RT-33 — ordinary cold/warm construction receipts and measured phases](research/formal-verification/RT-33/VCG-ORDINARY-CONSTRUCTION-RECEIPT-PHASE-01/REPORT.md)
   - [RT-33 — Cold and warm checking of an ordinary record certificate](research/formal-verification/RT-33/RT-33-VCG-RECORD-CHECKER-PHASE.md)
+  - [RT-33 paired obligations and ordinary construction encoding](research/formal-verification/RT-33/VCG-FAMILY-MATRIX-01/REPORT.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
