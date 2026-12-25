@@ -33,3 +33,13 @@ aliasing separately. Record elapsed costs including errors, no speed
 inference. Budget one ten-build series and one clean replay, up to three
 diagnostic retries per series, 180 seconds per series excluding setup.
 Keep c2 open absent actual maintained remote admission and mutation tests.
+
+## Clean replay instrumentation
+
+The initial setup stopped at required commit-time verification. Supply
+the normal verifier environment only to authoring and retain its package
+directory across both series. Never request verify_workspace. In the
+planned clean replay also record GNU sha256sum over each delivered file
+before teardown and the return values of publication attempts. Keep the
+same schedule, keys and decision rule. The first series checks writes by
+assertion only. Both series require Python assertions enabled.

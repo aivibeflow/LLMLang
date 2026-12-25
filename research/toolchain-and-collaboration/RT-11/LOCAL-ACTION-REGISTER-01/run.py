@@ -65,6 +65,7 @@ def build(directory, case, version, delta, arm):
                       staged={p:old["sha"](bytes.fromhex(v)) for p,v in capture["staged"].items()},
                       source=old["sha"](capture["source"].encode()), external=external)
         outputs = {k:Path(p).read_bytes() for k,p in row["file_paths"].items()}
+        row["independent"] = {k:old["invoke"]("sha256sum", p).split()[0] for k,p in row["file_paths"].items()}
         row.update(case=case, capture=capture, deps=deps, archive=installed.read_bytes().hex(),
                    opened=opened, execs=[s for s in trace.splitlines() if "execve(" in s],
                    external=external, c=inputs, driver=driver.read_text(), prep_ns=prep_ns,
@@ -81,7 +82,14 @@ def run(root):
     assert fixture == json.loads((here.parent/"STATIC-IMPORT-CONTRACT-01/fixture.json").read_bytes())
     del fixture["versions"]["3"]
     prior.update(export=exports, verify=lambda *args: None)
-    data["subjects"] = old["author"](prior, server, rustc, root/"author")
+    subjects = author/"subjects.json"
+    if not subjects.exists():
+        os.environ.update(author_env)
+        authored = old["author"](prior, server, rustc, author)
+        subjects.write_text(json.dumps(authored))
+        os.environ.clear()
+        os.environ.update(PATH="/usr/bin:/bin", REAL=str(rustc), LC_ALL="C")
+    data["subjects"] = json.loads(subjects.read_text())
     for version, subject in data["subjects"].items():
         packages = {}
         for role in ("provider","consumer"):
@@ -94,7 +102,8 @@ def run(root):
             outputs.append(build(root/(case+arm), case, version, delta, arm))
             save()
     from register import exercise
-    data["checks"] = exercise(data["rows"], outputs, data["registry"])
+    data["writes"] = []
+    data["checks"] = exercise(data["rows"], outputs, data["registry"], data["writes"])
 
 
 def save():
@@ -102,7 +111,8 @@ def save():
     dest.write_bytes(old["serial"](data))
 
 
-server, dest = [Path(p).resolve() for p in sys.argv[1:]]
+server, dest, author = [Path(p).resolve() for p in sys.argv[1:]]
+author_env = {k:os.environ[k] for k in ("PATH","DOTNET_ROOT","HOME","DOTNET_CLI_HOME","Z3","BOOGIE") if k in os.environ}
 start_all = now()
 rustc = Path(old["invoke"]("rustup","which","rustc"))
 os.environ.clear()

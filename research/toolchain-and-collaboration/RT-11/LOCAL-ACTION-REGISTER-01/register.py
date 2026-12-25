@@ -7,7 +7,7 @@ def inventory(files):
     return {k: sha256(v).hexdigest() for k,v in files.items()}
 
 
-def exercise(rows, outputs, registry):
+def exercise(rows, outputs, registry, writes):
     key = rows[0]["key"]
     good = outputs[0]
     pinned = inventory(good)
@@ -15,9 +15,11 @@ def exercise(rows, outputs, registry):
     checks = []
 
     def publish(subject, files, writer):
+        writes.append(dict(subject=subject, inventory=inventory(files), writer=writer, accepted=False))
         if writer != "local" or subject in cache or set(files) != {"artifact","header"}:
             return False
         cache[subject] = (subject, writer, 1, inventory(files), files.copy())
+        writes[-1]["accepted"] = True
         return True
 
     assert publish(key, good, "local")
