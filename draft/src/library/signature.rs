@@ -874,6 +874,32 @@ impl FunctionSignature {
         }).collect()
     }
 
+    /// Interface declarations can name opaque types. Neither the hosted
+    /// executor operand nor an inferred cold local carries a callable pin
+    /// across a unified function boundary. Check executable rows only.
+    pub fn check_unified_computation_signature(&self) -> Result<()> {
+        let check = |kind: &Value, role: &str| -> Result<()> {
+            let Some(name) = kind.as_str() else { return Ok(()) };
+            if self.typed["type_parameters"].as_array().is_some_and(|vars| vars.contains(kind)) {
+                return Ok(());
+            }
+            let origin = if name == "ComputationI64" {
+                "a hosted executor operand"
+            } else if name.starts_with("Computation<") && name.ends_with('>') {
+                "an inferred cold local"
+            } else {
+                return Ok(());
+            };
+            Err(invalid(format!(
+                "unsupported unified future {role}: {name} is {origin} without a signature-level provider, result contract, capture lifetime or activation effect binding"
+            )))
+        };
+        for param in self.typed["parameters"].as_array().into_iter().flatten() {
+            check(&param["type"], "parameter")?;
+        }
+        check(&self.typed["result"], "result")
+    }
+
     /// Return the execution mode of a validated canonical signature.
     pub fn callable_kind(&self) -> CallableKind {
         match self.typed["callable_kind"].as_str() {
@@ -1049,6 +1075,29 @@ pub(crate) fn validate_block(source: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn computation_spelling_is_not_an_executable_future_pin() {
+        let manifest = Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        for text in [
+            "async (held: Computation<I64>) -> I64",
+            "(value: I64) -> Computation<Bool>",
+            "(held: ComputationI64) -> I64",
+            "(value: I64) -> ComputationI64",
+        ] {
+            let signature = parse_function_signature(&manifest, text).unwrap();
+            assert_eq!(function_signature_text(&signature.typed).unwrap(), text);
+            assert!(signature.check_unified_computation_signature().is_err());
+        }
+        for text in ["async (value: I64) -> I64", "(value: I64) -> I64"] {
+            parse_function_signature(&manifest, text).unwrap()
+                .check_unified_computation_signature().unwrap();
+        }
+    }
 
     #[test]
     fn dependent_byte_buffers_resolve_separate_slots_for_access_and_extent() {

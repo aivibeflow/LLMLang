@@ -190,9 +190,9 @@ impl Graph {
             let Row::UnifiedFunction(f) = &object.row else {
                 continue;
             };
-            let kind = self
-                .pinned_signature(&f.function_signature_hash)?
-                .callable_kind();
+            let signature = self.pinned_signature(&f.function_signature_hash)?;
+            signature.check_unified_computation_signature()?;
+            let kind = signature.callable_kind();
             if kind == CallableKind::Async {
                 roots.insert(f.impl_hash.as_str());
             } else if kind == CallableKind::Suspending

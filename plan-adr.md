@@ -1686,6 +1686,50 @@ These tests do not prove scheduler progress, runtime memory ordering,
 primitive implementations or compiler correspondence. Native builds
 remain `unchecked`.
 
+### Executable future signatures and interface declarations (005, 018)
+
+The [signature test](draft/build/server/tests/unified_computation_signatures_e2e.py)
+runs against the same conformance binary. Its successful VersionHash is
+`36f5904c6154b99c5952a304b9bb2e8372277897ebc4606456d1d368b32ec7e2`.
+The provider, guarded caller and forwarding caller all have signature
+`async (value: I64) -> I64` with FunctionSignatureHash
+`311fcc98b1ff1b28465be73ca804ed18f690af1d4dcf5a5a9ee76bfaab8180e0`.
+Only the provider requires a nonnegative argument. The guard proves
+that domain before constructing and moving the cold value. Negative
+inputs take the other branch. The forwarding caller can therefore
+promise identity on all I64 values. Six procedures verify with
+inhabited domains and two exact call edges. After restart the test
+checks interface, implementation, signature and contract pins and
+executes both I64 limits through the native O0 library.
+
+An unguarded poll fails the provider precondition at negative one.
+Binding the same forwarding implementation to a public guarantee of
+a different result fails at zero. Both have confirmed source witnesses
+and both commits fail. Seven incompatible interface bindings fail,
+including changes to parameter type, result type and suspension kind.
+Four additional controls cover the required contract, argument type,
+borrow and use after move.
+
+[ADR-033](draft/adr/033-function-signature-storage.md) preserves
+declaration text and its identity. An unbound interface can record
+opaque type names. The [executable signature check](draft/src/library/signature.rs)
+runs for unified source and recovered function rows. The scratch
+declarations remain unbound. In particular, signature equality alone
+cannot establish the provider's input domain or result guarantee.
+
+A general future value crossing a signature boundary still needs an
+adopted representation for the provider and its contract, capture
+ownership and lifetime, and the effects of activation and cleanup.
+[ADR-053](draft/adr/053-threads-coroutines-and-local-storage.md)
+defines the async call and first poll. It gives no such general value
+signature or synchronous factory result rule.
+[ADR-052](draft/adr/052-ownership-and-memory-model.md) requires the
+loan to remain valid across every supported path, and
+[ADR-070](draft/adr/070-scheduling-effect-contracts.md) gives an
+unknown invocation no usable bound. The scalar result contract cannot
+justify an arbitrary future supplied by another caller. No public
+effect mask or runtime trust follows from these checks.
+
 ## Bootstrap byte vector comparison (018)
 
 The private helper `987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c`

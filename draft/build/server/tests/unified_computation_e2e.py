@@ -130,6 +130,10 @@ def author(client):
     refusals["inactive_mask"] = inactive["message"]
     assert "scheduling_effects" in inactive["message"], inactive
     assert "await kind" in refusals["mixed"] and "await kind" in refusals["cold_escape"]
+    for key, role in [("parameter", "parameter"), ("factory", "result"),
+                      ("abi_param", "parameter"), ("abi_factory", "result")]:
+        assert f"unsupported unified future {role}" in refusals[key], refusals[key]
+        assert "activation effect binding" in refusals[key]
     assert "branch join" in refusals["partial"]
     assert "already consumed" in refusals["moved_twice"]
     assert "already consumed" in refusals["branch_duplicate"]
