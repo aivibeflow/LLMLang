@@ -3880,6 +3880,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Complete scoped claim audit of the direct RT-30 translation family](research/research-management/RT-00/RT-00-RT30-TRANSLATION-CLAIM-AUDIT.md)
   - [RT-00 — Direct RT-13 FFI family: exact claims and independent archive checks](research/research-management/RT-00/RT-00-RT13-FFI-CLAIM-FAMILY-AUDIT.md)
   - [RT-00 claim inventory and two December publications](research/research-management/RT-00/RT-00-CLAIM-INVENTORY.md)
+  - [RT-00 evidence for contract, coverage, resource and trust claims](research/research-management/RT-00/RT-00-FORMAL-CLAIMS.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)

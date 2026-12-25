@@ -8,6 +8,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
 
+The [formal verification claim audit](research-management/RT-00/RT-00-FORMAL-CLAIMS.md) reviews four families and lists the remaining 397 documents and 2,170 supporting artifacts.
+
 The [claim inventory](research-management/RT-00/RT-00-CLAIM-INVENTORY.md) distinguishes file coverage from semantic review across 10,466 files at the pinned revision. The [caller migration study](toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md) shows how verified publication can omit a requested caller or add an unrequested one. The [matched recovery study](toolchain-and-collaboration/RT-24/CHAIN-HEAD-01/REPORT.md) follows the omitted wrapper through nine interruption points.
 
 The [study registry](research-management/registry/README.md) lists goals and individual tests. The [index of study reports](../RESEARCH.md#study-reports-by-id) links evidence for completed and open work.
