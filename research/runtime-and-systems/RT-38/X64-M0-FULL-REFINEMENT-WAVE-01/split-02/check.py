@@ -2,22 +2,25 @@
 from collections import Counter
 from pathlib import Path
 import sys
+import json
 
 
-def expected():
+def expected(extra=None):
     path = Path(__file__).resolve().parent.parent / "split-01/graph.tsv"
     rows = [line.split("\t") for line in path.read_text().splitlines()[5:]]
     base = {name: (digest, edges) for phase, name, digest, edges in rows if phase != "CRefine"}
     owners = {}
-    for suffix, root in [
-        ("Cut", "AInvs.ArchRetype_AI"),
-        ("Schedule", "AInvs.ArchDetSchedSchedule_AI"),
-        ("Levity", "Refine.LevityCatch"),
-        ("Design", "Refine.ArchRefine"),
-    ]:
-        if root not in base or root in owners:
-            raise ValueError(root)
-        stack = [root]
+    cuts = {
+        "Cut": ["AInvs.ArchRetype_AI"],
+        "Schedule": ["AInvs.ArchDetSchedSchedule_AI"],
+        "Levity": ["Refine.LevityCatch"],
+        **(extra or {}),
+        "Design": ["Refine.ArchRefine"],
+    }
+    for suffix, roots in cuts.items():
+        if not roots or any(root not in base or root in owners for root in roots):
+            raise ValueError(roots)
+        stack = list(roots)
         while stack:
             node = stack.pop()
             if node in base and node not in owners:
@@ -31,9 +34,9 @@ def expected():
             for phase, name, digest, edges in rows]
 
 
-def check(lines):
+def check(lines, extra=None):
     rows = [tuple(line.split("\t")) for line in lines]
-    delta = Counter(expected())
+    delta = Counter(expected(extra))
     delta.subtract(rows)
     if any(delta.values()):
         raise ValueError(next(item for item in delta if delta[item]))
@@ -42,7 +45,8 @@ def check(lines):
 
 if __name__ == "__main__":
     lines = Path(sys.argv[1]).read_text().splitlines()
-    print(check(lines))
+    extra = json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) == 3 else None
+    print(check(lines, extra))
     fields = lines[0].split("\t")
     for control, replacement in [
         ("omission", []), ("duplicate", [lines[0]] * 2),
@@ -51,7 +55,7 @@ if __name__ == "__main__":
         ("edge", [lines[0] + ",Main"]),
     ]:
         try:
-            check(replacement + lines[1:])
+            check(replacement + lines[1:], extra)
         except ValueError:
             print(control, "rejected")
         else:

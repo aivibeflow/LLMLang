@@ -65,3 +65,20 @@ record `python3 -B "$study/sessions.py" build.log >build.json` and run
 `isabelle/bin/isabelle build -b -v -j 1 -d "$PWD/overlay" -n RT38_PC99_Design`.
 Expect exit 1 and only Design unfinished for the observed prefix.
 Offline, run `python3 -B audit.py | cmp - audit.log` in split-02.
+
+## Bounded retry from the same private home
+
+After the observed Design failure and the post-run preflight, run
+`bash "$study/followup/run.sh"` in the same working directory.
+This archives the initial logs and partial database under prior,
+checks the five saved predecessor heaps and databases against build.json
+and inserts only [these cut requests](followup/cuts.json). The script
+refuses a changed predecessor, changed ROOT or unexpected dry-run roster.
+The measured private heaps are unavailable in Git. For an independent
+new run, prepare a separate checkout, reproduce the first attempt and
+freeze its independently checked build.json in that checkout before
+starting the bounded retry. Retain the original published evidence.
+If the first outcome differs, report that difference separately.
+Keep the overlay at the original path to retain the session identities.
+Repeat the sessions.py readback on the new log. Offline, run
+`python3 -B check.py followup/graph.tsv followup/cuts.json`.

@@ -24,6 +24,7 @@ def interrupt(*_):
 
 
 signal.signal(signal.SIGTERM, interrupt)
+limit = min(21600, int(os.environ.get("RT38_BUILD_SECONDS", "21600")))
 start = time.monotonic()
 reason = "process exited"
 argv = sys.argv[1:]
@@ -40,8 +41,8 @@ with open("build.log", "xb") as log, open("memory.csv", "x", buffering=1) as sam
             if row[-2:] != baseline[-2:]:
                 reason = "new cgroup OOM"
                 break
-            if row[0] >= 21600:
-                reason = "six-hour deadline"
+            if row[0] >= limit:
+                reason = "proof deadline"
                 break
             if row[0] >= next_sample:
                 out.writerow(row)

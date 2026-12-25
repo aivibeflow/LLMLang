@@ -1,7 +1,7 @@
 import isabelle.*
 
-@main def audit(original: String, overlay: String): Unit = {
-  val cuts = List("Cut", "Schedule", "Levity", "Design").map("RT38_PC99_" + _)
+@main def audit(original: String, overlay: String, additional: String*): Unit = {
+  val cuts = (List("Cut", "Schedule", "Levity") ++ additional.toList :+ "Design").map("RT38_PC99_" + _)
   val target = "CBaseRefine"
   val options = Options.init()
   def inspect(dir: String): (Sessions.Structure, Sessions.Deps) = {
