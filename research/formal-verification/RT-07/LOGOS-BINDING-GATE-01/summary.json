@@ -1,0 +1,33 @@
+{
+  "archived": {
+    "archive_sha256": "1e030c8201527fb4c8442039c6766dc83ff84bb2da54fb9b6330285cb8fa12d0",
+    "eligible": false,
+    "modules": 194,
+    "native_axioms": 2118,
+    "roots": [
+      "correct___logos_verdict",
+      "correct___logos_check_proof"
+    ]
+  },
+  "binding": {
+    "dependencies": {
+      "Classical.choice": 302,
+      "Quot.sound": 358,
+      "propext": 614
+    },
+    "entry_points": [
+      "CpcNullaryAliasesTests",
+      "LogosScalarDenotation",
+      "Main",
+      "SourceCpcRefutationTests",
+      "SourceQueryEnvelopeTests",
+      "SourceWireRefutationTests",
+      "SymbolicCpcCertificate"
+    ],
+    "modules": 42,
+    "modules_with_theorems": 29,
+    "named_source_theorems": 177,
+    "no_axioms": 571,
+    "theorem_declarations": 1185
+  }
+}

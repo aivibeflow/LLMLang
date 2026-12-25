@@ -23,9 +23,9 @@ For both formats [history lookup](../../../draft/src/server/verification_runs.rs
 
 ## Ordinary results and independent controls
 
-Each of two complete runs covered six certificate-bearing obligations. All six cold imports selected the original package evidence and avoided the selected solver call. In each run the six truncated and six foreign payloads produced zero history hits for these obligations and twelve fresh exact solver queries. The selected claims were true and verified again. Boolean evidence can be regenerated after a solver check. The damaged state cases had no checked certificate. The stdlib report as a whole remained PARTIALLY_VERIFIED. The initial audit assumed VERIFIED for that aggregate and was corrected to check both levels. An initial development capture lacked the full projection. Two fresh captures include it.
+Each of two complete runs covered six certificate-bearing obligations. Across three cold package imports, all six obligations selected the original evidence and avoided the corresponding solver call. In each run the six truncated and six foreign payloads produced zero history hits for these obligations and twelve fresh exact solver queries. The selected claims were true and verified again. Boolean evidence can be regenerated after a solver check. The damaged state cases had no checked certificate. The stdlib report as a whole remained PARTIALLY_VERIFIED. The initial audit assumed VERIFIED for that aggregate and was corrected to check both levels. An initial development capture lacked the full projection. Two fresh captures include it.
 
-| Source role | What the actual checker establishes | Discriminating control |
+| Source role | Source interpretation conditional on lowering | Discriminating control |
 |---|---|---|
 | First event | For the stored loop, one pull returns the same item on yield and None on exhaustion. Both valuations select false assertion zero. | Withholding either branch guard admits the opposite valuation. |
 | Zip | Left is pulled first, the right pull depends on the left event and both items form the ordered pair. All four valuations select false assertion zero. | Changing order, second-pull condition or pair correctness gives respectively 4, 2 and 1 violating valuations. |
