@@ -57,8 +57,7 @@ const ABI_PROFILES: &[AbiProfileSpec] = &[
         word: None,
     },
     AbiProfileSpec {
-        // Exact geometry exercised by the detached i686 comparison. The C
-        // target selector has no i686 target, so this does not enable a build.
+        // Pure scalar cross-builds only. C import support is independent.
         abi: "linux-i686-sysv",
         version: 1,
         selected_for_native: false,
@@ -84,6 +83,16 @@ impl TargetAbiProfile {
             abi: profile.abi.into(),
             version: profile.version,
         })
+    }
+
+    /// Word-only builds do not imply a supported foreign calling convention.
+    pub fn for_word_target(target: (&str, &str)) -> Result<Self> {
+        let profile = match target {
+            ("i686", "linux") => Self { abi: "linux-i686-sysv".into(), version: 1 },
+            _ => Self::for_native_target(target)?,
+        };
+        profile.word_layout()?;
+        Ok(profile)
     }
 
     /// Resolve word geometry from the exact profile identity, never the host.

@@ -703,8 +703,8 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
                         .path
                         .get_ident()
                         .and_then(|name| {
-                            if context.active_size && name == "USize" {
-                                Some("usize")
+                            if context.active_size {
+                                llmlang_spg::target_word::conversion_tag(&name.to_string())
                             } else {
                                 llmlang_spg::scalar_integer_kind(&name.to_string())
                             }
@@ -740,7 +740,15 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
                 .filter(|init| init.diverge.is_none())
                 .ok_or_else(|| diagnostic(local.span(), "expected one local initializer"))?;
             let value = if let Some(target) = target {
-                integer_initializer(&init.expr, target, context)?
+                if context.active_size && matches!(init.expr.as_ref(), Expr::Cast(_)) {
+                    let cast = expression_with_calls(&init.expr, context)?;
+                    if cast[0] != "integer_conversion" || cast[1] != target {
+                        return Err(diagnostic(init.expr.span(), "expected an explicit matching integer cast"));
+                    }
+                    cast
+                } else {
+                    integer_initializer(&init.expr, target, context)?
+                }
             } else {
                 expression_with_calls(&init.expr, context)?
             };
@@ -773,6 +781,24 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
     }
 }
 
+/// The existing fixed-integer annotation shorthand inserts a proof conversion.
+/// A word source must have an explicit cast before that shorthand erases syntax.
+pub(super) fn check_word_initializers(source: &str, ast: &Value) -> Result<()> {
+    let parsed = syn::parse_str::<Block>(source).map_err(validation)?;
+    for (index, statement) in parsed.stmts.iter().enumerate() {
+        let Stmt::Local(local) = statement else { continue };
+        let initializer = &ast["body"]["statements"][index]["initializer"];
+        if initializer["mode"] == "proof" && matches!(initializer["source"].as_str(), Some("iword" | "uword")) {
+            let mut value = local.init.as_ref().ok_or_else(|| validation("missing word initializer"))?.expr.as_ref();
+            while let Expr::Paren(inner) = value { value = &inner.expr; }
+            if !matches!(value, Expr::Cast(_)) {
+                return Err(diagnostic(value.span(), "word conversion requires an explicit cast"));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn integer_initializer(expr: &Expr, target: &str, context: SourceContext<'_>) -> Result<Value> {
     let expr = if let Expr::Paren(parens) = expr {
         if parens.attrs.is_empty() {
@@ -791,8 +817,9 @@ fn integer_initializer(expr: &Expr, target: &str, context: SourceContext<'_>) ->
                 unreachable!()
             };
             let name = path.path.get_ident().unwrap().to_string();
-            if integer_suffix(name.strip_prefix("narrow_").unwrap()).map(|(kind, _)| kind)
-                != Some(target)
+            let suffix = name.strip_prefix("narrow_").unwrap();
+            let word = context.active_size && matches!(target, "iword" | "uword");
+            if suffix != target || (!word && integer_suffix(suffix).is_none())
             {
                 return Err(diagnostic(
                     call.span(),
@@ -819,8 +846,13 @@ fn integer_initializer(expr: &Expr, target: &str, context: SourceContext<'_>) ->
             };
             (mode, &call.args[0])
         }
+        _ if matches!(target, "iword" | "uword") =>
+            return Err(diagnostic(expr.span(), "expected an explicit matching word conversion")),
         _ => ("proof", expr),
     };
+    if mode == "disable" && matches!(target, "iword" | "uword") {
+        return Err(diagnostic(expr.span(), "unchecked word conversion"));
+    }
     integer_conversion(expr.span(), target, mode, value, context)
 }
 
@@ -969,11 +1001,14 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
                 "unary minus requires an integer literal",
             ))
         }
-        Expr::Cast(cast) if context.active_size && cast.attrs.is_empty()
-            && matches!(cast.ty.as_ref(), syn::Type::Path(path)
-                if path.qself.is_none() && path.path.is_ident("USize")) =>
-        {
-            integer_conversion(cast.span(), "usize", "proof", &cast.expr, context)
+        Expr::Cast(cast) if context.active_size && cast.attrs.is_empty() => {
+            let name = match cast.ty.as_ref() {
+                syn::Type::Path(path) if path.qself.is_none() => path.path.get_ident(),
+                _ => None,
+            };
+            let target = name.and_then(|name| llmlang_spg::target_word::conversion_tag(&name.to_string()))
+                .ok_or_else(|| diagnostic(cast.span(), "unsupported scalar expression"))?;
+            integer_conversion(cast.span(), target, "proof", &cast.expr, context)
         }
         Expr::Paren(parens) if parens.attrs.is_empty() => expression_with_calls(&parens.expr, context),
         Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() => {

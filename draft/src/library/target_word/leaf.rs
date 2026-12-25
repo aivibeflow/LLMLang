@@ -392,8 +392,41 @@ mod tests {
         }
     }
 
+    use crate::target_word::WordReceipt;
+
+    fn ordinary(n: u64) -> serde_json::Value {
+        let ir = json!([
+            [
+                "let",
+                "word",
+                ["integer_conversion", "uword", "proof", 1, 1, ["u64", n]]
+            ],
+            [
+                "return",
+                ["integer_conversion", "u64", "proof", 1, 1, ["var", "word"]]
+            ]
+        ]);
+        let body = crate::canonical_ast::project_scalar_ir(&[], ScalarType::U64, &ir).unwrap();
+        let ast = json!({"encoding_version":1,"body":body});
+        let signature = crate::FunctionSignature {
+            typed: json!({"parameters":[],"result":"U64"}),
+        };
+        crate::named_function_text::NamedFunctionText::from_ordinary_scalar(&ir, &signature, &ast)
+            .unwrap()
+            .expect("canonical word text must replay");
+        ast
+    }
+
     #[test]
     fn named_projection_is_independent_of_target() {
+        let ast = ordinary(u32::MAX.into());
+        let id = "a".repeat(64);
+        let x = WordReceipt::derive(&id, &ast, &abi(32)).unwrap();
+        let y = WordReceipt::derive(&id, &ast, &abi(64)).unwrap();
+        assert_eq!(json!(x)["body_hash"], json!(y)["body_hash"]);
+        assert_eq!(ast["body"]["statements"][0]["ty"], "uword");
+        assert_eq!(x.rust_type(false).unwrap(), "u32");
+        assert_eq!(y.rust_type(false).unwrap(), "u64");
         let (signature, source) = source(false, "4294967295");
         let named = project(signature, &source).unwrap();
         assert_eq!(named, project(signature, &named.named_text()).unwrap());
@@ -428,6 +461,17 @@ mod tests {
 
     #[test]
     fn refusal_covers_implicit_escape_and_noncanonical_roles() {
+        let ast = ordinary(u64::MAX);
+        let id = "a".repeat(64);
+        assert!(WordReceipt::derive(&id, &ast, &abi(32)).is_err());
+        assert!(WordReceipt::derive(&id, &ast, &abi(64)).is_ok());
+        for target in ["uword", "iword", "usize"] {
+            let ir = json!([[
+                "return",
+                ["integer_conversion", target, "proof", 1, 1, ["u64", 42]]
+            ]]);
+            assert!(crate::canonical_ast::project_scalar_ir(&[], ScalarType::U64, &ir).is_err());
+        }
         let (signature, valid) = source(false, "4294967295");
         for input in [
             valid.replace(" as UWord", ""),
@@ -453,6 +497,17 @@ mod tests {
 
     #[test]
     fn replay_rejects_stale_target_subject_and_proof_inputs() {
+        let ast = ordinary(42);
+        let id = "a".repeat(64);
+        let receipt = WordReceipt::derive(&id, &ast, &abi(64)).unwrap();
+        receipt.replay(&id, &ast, &abi(64)).unwrap();
+        assert!(receipt.replay(&id, &ast, &abi(32)).is_err());
+        assert!(receipt.replay(&id, &ordinary(43), &abi(64)).is_err());
+        assert!(receipt.replay(&"b".repeat(64), &ast, &abi(64)).is_err());
+        let mut changed = json!(receipt);
+        changed["obligations"][0]["possible"][1] = json!("43");
+        let changed: WordReceipt = serde_json::from_value(changed).unwrap();
+        assert!(changed.replay(&id, &ast, &abi(64)).is_err());
         let (signature, input) = source(false, "42");
         let named = project(signature, &input).unwrap();
         let selected = abi(64);

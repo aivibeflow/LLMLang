@@ -1,4 +1,4 @@
-//! Detached ADR-080 checks. These types cannot reach the normal scalar parser or SPG loader.
+//! ADR-080 named integers and selected ABI conversion evidence.
 
 use crate::{
     invalid,
@@ -7,6 +7,7 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
+#[cfg(test)]
 const LINUX_I686_SYSV: &str = "linux-i686-sysv";
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -152,7 +153,7 @@ mod tests {
     }
 
     #[test]
-    fn ordinary_scalar_admission_remains_closed_and_signature_carriers_keep_the_name() {
+    fn ordinary_scalar_admission_preserves_signature_carriers() {
         let manifest = crate::Manifest {
             language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
             language_component_registry_digest: crate::language_component_registry_digest(),
@@ -171,8 +172,9 @@ mod tests {
                 crate::resolve_function_signature(&package.manifest, &hash, &text).unwrap();
             assert!(hashes.insert(hash));
             if matches!(name, "IWord" | "UWord") {
-                assert!(restored.into_unified_scalar().is_err());
-                assert!(crate::canonical_ast::parse_body_type_annotation(name).is_err());
+                assert!(restored.clone().into_scalar().is_err());
+                assert!(restored.into_unified_scalar().is_ok());
+                assert!(crate::canonical_ast::parse_body_type_annotation(name).is_ok());
             } else {
                 assert!(restored.into_unified_scalar().is_ok());
             }
@@ -221,4 +223,17 @@ mod tests {
     }
 }
 
+#[cfg(test)]
 mod leaf;
+mod ordinary;
+pub use ordinary::*;
+
+/// Only the active edition admits these conversion spellings.
+pub fn conversion_tag(name: &str) -> Option<&'static str> {
+    match name {
+        "IWord" => Some("iword"),
+        "UWord" => Some("uword"),
+        "USize" => Some("usize"),
+        _ => crate::scalar_integer_kind(name),
+    }
+}

@@ -578,6 +578,7 @@ pub(super) fn tag(kind: ScalarType) -> Result<&'static str> {
         ScalarType::U32 => Ok("u32"),
         ScalarType::U64 => Ok("u64"),
         ScalarType::Usize => Ok("usize"),
+        ScalarType::IWord => Ok("iword"), ScalarType::UWord => Ok("uword"),
     }
 }
 

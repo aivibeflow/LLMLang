@@ -224,6 +224,7 @@ fn identifier(name: &str) -> bool {
 pub(super) type Target<'a> = (&'a str, &'a str);
 pub(super) const SLICE_LEN: &str = "slice::len";
 
+pub(super) const LINUX_I686: Target<'static> = ("i686", "linux");
 pub(super) const LINUX_X86_64: Target<'static> = ("x86_64", "linux");
 pub(super) const MACOS_AARCH64: Target<'static> = ("aarch64", "macos");
 
@@ -2650,6 +2651,7 @@ pub(super) fn proof_call_names(
 
 #[derive(Default)]
 struct RuntimeRequirements {
+    words: BTreeMap<String, llmlang_spg::target_word::WordReceipt>,
     checked_bootstrap_prefix: bool,
     builtins: BTreeSet<String>,
     requires_std: bool,
@@ -3318,6 +3320,7 @@ impl VisitMut for Lower<'_> {
 }
 
 pub(super) struct Output {
+    pub words: BTreeMap<String, llmlang_spg::target_word::WordReceipt>,
     pub source: String,
     pub executable: bool,
     freestanding: bool,
@@ -3874,6 +3877,13 @@ fn lower_body(
         }
         let mut ir = super::unified_source::scalar_ir(package, row)?;
         let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing caller identity"))?;
+        if llmlang_spg::target_word::uses_words(&row["canonical_body"]) {
+            let profile = llmlang_spg::structure_layout::TargetAbiProfile::for_word_target(target).map_err(validation)?;
+            let receipt = llmlang_spg::target_word::WordReceipt::derive(caller, &row["canonical_body"], &profile)
+                .map_err(validation)?;
+            receipt.specialize_ir(&mut ir).map_err(validation)?;
+            requirements.words.insert(caller.to_owned(), receipt);
+        }
         let mut resolved = BTreeSet::new();
         super::obligations::collect_pins(&ir, &mut resolved);
         for call in &resolved {
@@ -5310,6 +5320,11 @@ pub(super) fn lower(
                     _ => Err(invalid("unsupported exact sum propagation type")),
                 };
             }
+            if unified && (kind == "IWord" || kind == "UWord") {
+                let receipt = requirements.words.get(&implementation)
+                    .ok_or_else(|| validation("missing word layout"))?;
+                return syn::parse_str(receipt.rust_type(kind == "IWord").map_err(validation)?).map_err(validation);
+            }
             if unified && kind == "USize" {
                 // The source size type has a fixed width independent of the host.
                 return Ok(parse_quote!(u64));
@@ -5718,6 +5733,7 @@ pub(super) fn lower(
         ordinary_helpers: Default::default(),
         ordinary_launchers: Default::default(),
         bootstrap_package_entry: None,
+        words: requirements.words,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,
@@ -5891,6 +5907,7 @@ pub(super) fn compile(
         "--target",
         match target {
             LINUX_X86_64 => "x86_64-unknown-linux-gnu",
+            LINUX_I686 => "i686-unknown-linux-musl",
             MACOS_AARCH64 => "aarch64-apple-darwin",
             _ => return Err(invalid("unsupported native compiler target")),
         },
@@ -5903,6 +5920,8 @@ pub(super) fn compile(
     ]);
     if target == LINUX_X86_64 {
         compiler.args(["-C", "target-cpu=x86-64"]);
+    } else if target == LINUX_I686 {
+        compiler.args(["-C", "linker=rust-lld"]);
     }
     if !link_inputs.static_libraries.is_empty() {
         compiler.arg("-L").arg(directory.path());

@@ -912,6 +912,8 @@ impl FunctionSignature {
             match value.as_str() {
                 Some("Bool") => Ok("bool"),
                 Some("USize") if unified => Ok("usize"),
+                Some("IWord") if unified => Ok("iword"),
+                Some("UWord") if unified => Ok("uword"),
                 Some(name) => scalar_integer_kind(name)
                     .ok_or_else(|| invalid("unsupported scalar signature type")),
                 None => Err(invalid("unsupported scalar signature type")),

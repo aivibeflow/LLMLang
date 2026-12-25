@@ -18,8 +18,7 @@ pub use c_abi::{is_c_import, same_imported_function, c_byte_slice, c_import_slic
 pub use c_abi::CTypeAlias as CIntegerAlias;
 pub mod structure;
 pub mod structure_layout;
-#[cfg(test)]
-mod target_word;
+pub mod target_word;
 pub mod constant;
 pub mod state_contract;
 mod graph;
