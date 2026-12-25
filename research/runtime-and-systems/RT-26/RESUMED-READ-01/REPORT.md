@@ -48,6 +48,8 @@ then exits before taking the waiter. Thus the same error seen when
 offload cannot start can also follow a completed callback. Replay here
 distinguishes Discarded from NeverStarted.
 
+Both saved test logs omit the final blank line from the Rust test runner.
+
 The follow-up protocol and fixture at e62d542a0e9ac2865edc5a5a09f1de17527d754e
 were pushed and read back before repeating all arms. [Raw rows](raw.txt)
 give one run at O0 and one at O3 per schedule. Both agree. Pairs are
