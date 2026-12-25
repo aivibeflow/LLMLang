@@ -1400,7 +1400,7 @@ impl Graph {
             calls.sort_unstable();
             calls.dedup();
         }
-        if self.unified { crate::checked_callback::check_graph(self)?; }
+        if self.unified { crate::checked_callback::check_graph(self, &exact_tables, &self.exact_structure_layouts)?; }
         Ok(())
     }
 

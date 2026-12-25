@@ -695,6 +695,7 @@ fn linux_shared_imports_require_one_selected_identity_per_library() {
     let key = "aa".repeat(32);
     let mut selected = ResolvedNativeImport {
         record_reads: BTreeMap::new(),
+        record_callbacks: BTreeMap::new(),
         pointer_callbacks: BTreeMap::new(),
         owners: BTreeMap::new(), impl_hash: key.clone(), assumed_contract_hash: "ab".repeat(32),
         symbol: import.symbol.clone(), library: import.library.clone(), kind: ImportType::SharedLibraryFirst,

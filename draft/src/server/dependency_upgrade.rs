@@ -819,7 +819,7 @@ impl Gate<'_> {
                             {
                                 return Err(validation("pointer callback requires an exact pinned interface and contract"));
                             }
-                            callbacks::pointer_leaf(&provider.package(), function)?;
+                            callbacks::identity_leaf(&provider.package(), function)?;
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = json!("identical_empty_contract");
                             check["implementation_proof"] = json!({"backend":"pointer_identity",

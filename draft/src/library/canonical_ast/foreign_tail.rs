@@ -175,13 +175,18 @@ impl Tail {
         let spelling = required.typed["parameters"][index]["type"].as_str().unwrap_or_default();
         let (inputs, result) = crate::c_function_type(VERSION, spelling)
             .ok_or_else(|| invalid("invalid C callback operand"))?;
+        let operand = |name: &str| crate::c_callback_record(name)
+            .map_or_else(|| json!(name), |(record, _)| json!({"struct_impl_hash":record}));
+        if crate::checked_callback::record_operand(&signature).is_some() && inputs.as_slice() != [result] {
+            return Err(invalid("aggregate callback requires the same input and result layout"));
+        }
         if crate::checked_callback::Application::from_body(&row["canonical_body"])?.is_none()
             || crate::target_scope(row)? != ("", "")
             || row["provided_contract_hash"] != reference.required_contract_hash
-            || (!crate::checked_callback::pointer_shape(&signature) && signature.as_object().map(|s| s.len()) != Some(2))
+            || (!crate::checked_callback::identity_shape(&signature) && signature.as_object().map(|s| s.len()) != Some(2))
             || signature["parameters"].as_array().map(Vec::len) != Some(1)
-            || inputs.len() != 1 || signature["parameters"][0]["type"] != inputs[0]
-            || signature["result"] != result
+            || inputs.len() != 1 || signature["parameters"][0]["type"] != operand(inputs[0])
+            || signature["result"] != operand(result)
         {
             return Err(invalid("C callback requires an exact portable checked application and ABI"));
         }

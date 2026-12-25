@@ -2304,7 +2304,7 @@ impl Server {
                     return Err(validation("generic checked arithmetic calls require a package binding"));
                 }
                 if native::requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee)
-                    && !dependency_upgrade::callbacks::pointer_edge(package, caller, call, callee)?
+                    && !dependency_upgrade::callbacks::identity_edge(package, caller, call, callee)?
                 {
                     return Err(validation("calls to unsafe functions require an unsafe block"));
                 }

@@ -53,14 +53,14 @@ fn project(source: &str, signature: &FunctionSignature, packages: &[PackageCall]
         Expr::Unsafe(scope) => (expression(&scope.block)?, true),
         _ => (expr, false),
     };
-    let pointer = checked::pointer_shape(typed);
-    let identity = pointer && !scoped && typed["parameters"].as_array().map(Vec::len) == Some(1);
-    if !identity && scoped != pointer {
+    let forwarding = checked::identity_shape(typed);
+    let identity = forwarding && !scoped && typed["parameters"].as_array().map(Vec::len) == Some(1);
+    if !identity && scoped != forwarding {
         return Err(invalid("checked call scope disagrees with signature"));
     }
     let (rendered, body) = if identity {
-        if !packages.is_empty() { return Err(invalid("unexpected pointer identity reference")); }
-        (input.to_owned(), checked::pointer_body(false))
+        if !packages.is_empty() { return Err(invalid("unexpected identity reference")); }
+        (input.to_owned(), checked::identity_body(checked::record_operand(typed).is_some(), false))
     } else if checked::requirement(&typed["parameters"][1]["type"])?.is_some() {
         if !packages.is_empty() { return Err(invalid("unexpected consumer package reference")); }
         (format!("{}({input})",name(1)?), checked::consumer_body(typed)?)
@@ -132,7 +132,7 @@ impl NamedFunctionText {
             || (self.scalar_signature.as_deref().is_some_and(|s| s.starts_with("unsafe ("))
                 && self.text.strip_prefix("{ return ").and_then(|t| t.strip_suffix("; }"))
                     .is_some_and(|name| syn::parse_str::<syn::Ident>(name).is_ok())
-                && self.signature_for_forwarding().is_ok_and(|s| checked::pointer_shape(&s.typed)))
+                && self.signature_for_forwarding().is_ok_and(|s| checked::identity_shape(&s.typed)))
             || ((self.text.starts_with("{ call(\"") || self.text.starts_with("{ unsafe { call(\""))
                 && self.text.contains(", |"))
     }
@@ -149,10 +149,10 @@ impl NamedFunctionText {
 
     pub(super) fn checked_forward_body(&self, contract: &str) -> Result<Value> {
         let signature = self.signature_for_forwarding()?;
-        if checked::pointer_shape(&signature.typed)
+        if checked::identity_shape(&signature.typed)
             && contract != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
         {
-            return Err(invalid("pointer forwarding requires the empty contract"));
+            return Err(invalid("identity forwarding requires the empty contract"));
         }
         let (expected, body) = project(&self.text, &signature, &self.package_references)?;
         if *self != expected { return Err(invalid("noncanonical checked forwarding text or references")); }
