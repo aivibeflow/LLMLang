@@ -3774,6 +3774,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Matched SGLang and vLLM prefix-trace protocol](research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md)
   - [RT-01 — Prefix accounting in SGLang and vLLM cache structures](research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md)
   - [RT-01 — CPU route preflight for matched SGLang and vLLM serving](research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md)
+  - [RT-01 — BF16 execution and local serving prerequisites](research/language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md)
 - **corpus-reconciliation** (completed) — Reconcile the research inventory and the claims that depend on each source at a pinned revision.
   - [RT-00 changed-role inventory queue replay](research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md)
   - [RT-00 verification archive routes and receipt boundaries](research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md)
