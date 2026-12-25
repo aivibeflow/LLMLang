@@ -77,6 +77,10 @@ pub(super) struct ResolvedNativeImport {
     /// The exact pins used for aggregate classification and native emission.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub layouts: BTreeMap<String, ExactLayout>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub record_reads: BTreeMap<String, Vec<super::foreign_tail::RecordRead>>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub pointer_callbacks: BTreeMap<String, BTreeMap<usize, llmlang_spg::canonical_ast::DirectCall>>,
 }
 
 impl ResolvedNativeImport {
@@ -251,6 +255,8 @@ pub(super) fn resolve_scoped_declaration(
     )
     .map_err(validation)?;
     let receipt = ResolvedNativeImport {
+        record_reads: BTreeMap::new(),
+        pointer_callbacks: BTreeMap::new(),
         owners: scoped.map(|binding| binding.owners.clone()).unwrap_or_default(),
         impl_hash: row["impl_hash"].as_str().ok_or_else(|| validation("missing foreign implementation"))?.to_owned(),
         assumed_contract_hash: provided.to_owned(),

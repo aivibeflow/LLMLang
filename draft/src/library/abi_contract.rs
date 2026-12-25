@@ -1876,6 +1876,12 @@ mod tests {
     fn callbacks_reject_convention_mismatch_and_incompatible_contracts() {
         let expected = function_pointer_contract(LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,Unit>").unwrap();
 
+        // No record layout is carried in the CFunction spelling. A record
+        // on the enclosing C call cannot implicitly supply that missing pin.
+        for unsupported in ["CFunction<Structure<vendor.Pair>,I32>", "CFunction<I32,Structure<vendor.Pair>>"] {
+            assert!(function_pointer_contract(LINUX, "C", CALLABLE_EFFECTS_LANGUAGE_VERSION, unsupported).is_err());
+        }
+
         // The outer pointer register alone cannot distinguish these surfaces.
         for target in [LINUX, MACOS] {
             let classify = |parameter: &str, result: &str| {

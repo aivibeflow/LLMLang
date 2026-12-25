@@ -2371,7 +2371,7 @@ impl Server {
                     .collect::<Result<_>>()?;
             }
         }
-        for call in calls.values().flatten() {
+        for (caller, call) in calls.iter().flat_map(|(id, edges)| edges.iter().map(move |edge| (id, edge))) {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
                 if call.binding.is_none() {
                     native::check_direct_target(callee)?;
@@ -2380,7 +2380,9 @@ impl Server {
                 if native::generic_arithmetic(package, callee, &signature.typed).is_some() {
                     return Err(validation("generic checked arithmetic calls require a package binding"));
                 }
-                if native::requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
+                if native::requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee)
+                    && !dependency_upgrade::callbacks::pointer_edge(package, caller, call, callee)?
+                {
                     return Err(validation("calls to unsafe functions require an unsafe block"));
                 }
                 if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous {
@@ -3998,8 +4000,11 @@ impl Server {
     fn verify_revision(&self, args: &RevisionInput) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
         let workspace = self.checked_workspace(args)?;
-        self.check_workspace_base(workspace)?;
         let program = &workspace.program;
+        // Verification persists evidence. A draft restored from a different
+        // daemon build cannot authorize new proof or history writes.
+        require_profile(program.unified, &program.manifest.language_version)?;
+        self.check_workspace_base(workspace)?;
         let package = self.validate(program)
             .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
         // The same closure check runs again on the final stamped candidate.
@@ -5044,6 +5049,15 @@ impl Server {
             if path.try_exists()? {
                 let (published, id) = Self::load_snapshot(&path)?;
                 if id == pending.catalog_key && published.same_stored_program(program) {
+                    // Finishing a switched publication has the same admission
+                    // requirements as its writer. Keep the journal intact for
+                    // an eligible daemon if this build can only inspect it.
+                    require_profile(program.unified, &program.manifest.language_version)?;
+                    if program.unified {
+                        if let Some((_, current)) = self.active_unified(&program.name)? {
+                            current.check_retained_functions(program)?;
+                        }
+                    }
                     self.revalidate_catalog(&pending.state)?;
                     let index = Self::rebuild_body_index(&pending.state.snapshots)?;
                     self.store(pending.state)?;
@@ -6511,6 +6525,12 @@ mod tests {
     pub(super) fn publish_unified_provider(
         server: &mut Server, name: &str, label: &str, result: i64,
     ) -> (String, String) {
+        publish_unified_source(server, name, label, &format!("{{ return {result}i32; }}"))
+    }
+
+    fn publish_unified_source(
+        server: &mut Server, name: &str, label: &str, source: &str,
+    ) -> (String, String) {
         let workspace = server.call("create_package", json!({
             "name": name,
             "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
@@ -6524,7 +6544,7 @@ mod tests {
                 {"op": "set_version", "version": label, "expected_version": null},
                 {"op": "put_contract", "id": "plain", "rules": []},
                 {"op": "put_function", "id": "value", "signature": "() -> I32",
-                 "canonical_body": format!("{{ return {result}i32; }}"),
+                 "canonical_body": source,
                  "provided_contract": {"local": "plain"}},
                 {"op": "put_interface", "signature": "() -> I32", "id": "entry", "name": format!("{name}.value"),
                  "public_contract": {"local": "plain"}},
@@ -8374,6 +8394,45 @@ mod tests {
                 assert!(!server.storage.has_pending().unwrap());
                 assert!(!staged.exists());
             }
+        }
+    }
+
+    #[test]
+    fn named_recovery_checks_the_retained_row_even_when_journal_matches_disk() {
+        for store in [StateStore::File, StateStore::Sqlite] {
+            let directory = private_state_directory();
+            let mut server = Server::open_with_store(directory.path(), store).unwrap();
+            let (slot, version) = publish_unified_source(
+                &mut server, "named", "1", "{ let total = 7i32; return total; }",
+            );
+            let other = private_state_directory();
+            let mut source = Server::open_with_store(other.path(), store).unwrap();
+            let (same, revision) = publish_unified_source(
+                &mut source, "named", "1", "{ let price = 7i32; return price; }",
+            );
+            assert_eq!((&slot, version), (&same, revision));
+            let old = server.package_path(&server.state.snapshots[&slot]).unwrap();
+            let replacement = source.package_path(&source.state.snapshots[&slot]).unwrap();
+            let saved = directory.path().join("prior");
+            let bytes = fs::read(old.join("functions.dump")).unwrap();
+            assert_ne!(bytes, fs::read(replacement.join("functions.dump")).unwrap());
+            // Simulate a journal left by a writer before the immutable row
+            // check. Both the staged publication and its dump are valid.
+            let mut next = server.state.clone();
+            next.activate(&slot, source.state.snapshots[&slot].clone());
+            server.storage.save_pending(PendingCommit { state: next, catalog_key: slot }).unwrap();
+            drop(source);
+            drop(server);
+            fs::rename(&old, &saved).unwrap();
+            fs::rename(&replacement, &old).unwrap();
+            let failure = Server::open_with_store(directory.path(), store).err().unwrap();
+            assert_eq!(failure.code, "Conflict");
+            assert!(failure.message.contains("immutable named function"));
+            fs::rename(&old, &replacement).unwrap();
+            fs::rename(&saved, &old).unwrap();
+            let server = Server::open_with_store(directory.path(), store).unwrap();
+            assert!(!server.storage.has_pending().unwrap());
+            assert_eq!(fs::read(old.join("functions.dump")).unwrap(), bytes);
         }
     }
 

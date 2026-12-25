@@ -138,6 +138,11 @@ fn body_signature(mut signature: FunctionSignature) -> Result<FunctionSignature>
     if signature.typed["result"] == "ExitStatus" {
         signature.typed["result"] = json!("I32");
     }
+    // The prototype retains all qualifiers. Only the scalar body projection
+    // needs the parameter and result types, exactly as during authoring.
+    let fields = signature.typed.as_object_mut().ok_or_else(|| invalid("missing scalar prototype"))?;
+    fields.remove("callable_kind");
+    fields.remove("safety");
     signature.into_unified_scalar()
 }
 
@@ -147,15 +152,12 @@ pub(super) fn signature_text(signature: &FunctionSignature) -> Result<String> {
 }
 
 pub(super) fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, ScalarType)> {
-    let (parameters, result) = text.strip_prefix('(')
-        .and_then(|text| text.split_once(") -> "))
-        .ok_or_else(|| invalid("missing ordinary scalar signature"))?;
-    let parameters = parameters.split(", ").filter(|item| !item.is_empty()).map(|item| {
-        let (name, ty) = item.split_once(": ")
-            .ok_or_else(|| invalid("missing scalar parameter type"))?;
-        Ok(json!({"name": name, "type": ty}))
-    }).collect::<Result<Vec<_>>>()?;
-    let signature = FunctionSignature { typed: json!({"parameters": parameters, "result": result}) };
+    let manifest = crate::Manifest {
+        language_version:crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest:crate::language_component_registry_digest(),
+        dependencies:Default::default(),
+    };
+    let signature = crate::parse_function_signature(&manifest, text)?;
     if signature_text(&signature)? != text {
         return Err(invalid("noncanonical ordinary scalar signature"));
     }

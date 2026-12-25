@@ -838,6 +838,38 @@ impl Gate<'_> {
                             }
                             return super::unified_simd::forward::dependency(self.server, provider, implementation, &call, &mut check);
                         }
+                        use llmlang_spg::checked_callback::{Application, Target};
+                        let callback = matches!(
+                            Application::from_body(&row["canonical_body"]).map_err(validation)?,
+                            Some(Application { target: Target::PackageCall(edge), .. }) if edge == call
+                        );
+                        if callback {
+                            callbacks::provider_closure(self.server, provider, implementation, target)?;
+                        }
+                        if callback && llmlang_spg::checked_callback::pointer_shape(
+                            &owner_package.function_signature(row).map_err(validation)?.typed)
+                        {
+                            let context = hash(&(
+                                "llmlang-dependency-verification/v2",
+                                &owner.manifest.language_version,
+                                &owner.manifest.language_component_registry_digest,
+                                &self.providers,
+                                &check,
+                            ))?;
+                            let empty = llmlang_spg::canonical_ast::bootstrap_stdio_forward::EMPTY;
+                            if binding.pin.interface_hash != call.required_interface_hash
+                                || binding.pin.required_contract_hash != empty || call.required_contract_hash != empty
+                                || pins.get(slot).and_then(|v| v.as_deref()) != Some(version)
+                            {
+                                return Err(validation("pointer callback requires an exact pinned interface and contract"));
+                            }
+                            callbacks::pointer_leaf(&provider.package(), function)?;
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({"backend":"pointer_identity",
+                                "query_hash":hash(&("pointer-identity/v1",&context,implementation,&inputs))?});
+                            return Ok(());
+                        }
                         if foreign_tail::covers(row) {
                             let context = hash(&(
                                 "llmlang-dependency-verification/v2",

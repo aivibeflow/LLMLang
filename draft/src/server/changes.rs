@@ -1539,7 +1539,9 @@ pub(super) fn put_unified_function(
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
     if let Some(body) = checked_callback::project(package, &parsed.typed, source)? {
-        return stage_unified_function(package, parsed, body, provided, (arch, os), None);
+        let named = llmlang_spg::named_function_text::NamedFunctionText::from_checked_forward(source, parsed, &body)
+            .map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
     if llmlang_spg::function_signature_text(&parsed.typed)
         .is_ok_and(|text| text == llmlang_spg::canonical_ast::frame_validator::SIGNATURE)
@@ -2025,7 +2027,13 @@ pub(super) fn put_unified_function(
     }
     // Only Linux-targeted byte record programs can select local
     // platform bindings. Keep existing dedicated forms on their own route.
-    if (arch, os) == native::LINUX_X86_64 && llmlang_spg::canonical_ast::byte_program::refusal::admitted(provided)
+    // A malformed prefix rewrite must still reach its exact writer below.
+    // Otherwise the general record printer can admit a changed bound,
+    // source or suffix under the dedicated bootstrap prototype.
+    let prefix_rewrite = super::unified_source::prefix_rewrite_signature(&parsed.typed)
+        && package.tables["imports"].values().any(|row| row["library"] == "stdlib");
+    if !prefix_rewrite && (arch, os) == native::LINUX_X86_64
+        && llmlang_spg::canonical_ast::byte_program::refusal::admitted(provided)
         && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s|
             llmlang_spg::canonical_ast::byte_program::records::prototype(&s).is_ok())
     {
@@ -2307,9 +2315,7 @@ pub(super) fn put_unified_function(
             }
         }
     }
-    if super::unified_source::prefix_rewrite_signature(&parsed.typed)
-        && package.tables["imports"].values().any(|row| row["library"] == "stdlib")
-    {
+    if prefix_rewrite {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("the exact bootstrap prefix rewrite requires Linux x86-64 scope"));
         }
@@ -2491,6 +2497,9 @@ fn stage_unified_function(
             return Err(invalid("conflicting immutable implementation"));
         }
         return Ok(identity);
+    }
+    if function.named_text.is_none() {
+        return Err(invalid("new unified functions require reversible named text"));
     }
     insert_row(package, "functions", &identity, row)?;
     Ok(identity)
@@ -4133,7 +4142,10 @@ mod tests {
         let source = "{ builtin__trap() }";
         let signature = llmlang_spg::parse_function_signature(&package.manifest, "() -> Never").unwrap();
         let body = llmlang_spg::primitive::wrapper_body("builtin__trap", contract).unwrap();
-        let id = stage_unified_function(&mut package, &signature, body.clone(), contract, ("", ""), None).unwrap();
+        let hash = package.stage_function_signature(&signature.typed).unwrap();
+        let archived = llmlang_spg::semantic_identity::SemanticFunction::new(&hash, body.clone(), contract, "", "").unwrap();
+        let id = archived.impl_hash.clone();
+        insert_row(&mut package, "functions", &id, archived.to_row().unwrap()).unwrap();
         let existing = package.tables["functions"][&id].clone();
         let named = super::super::unified_source::named_primitive(source, contract).unwrap();
         assert_eq!(

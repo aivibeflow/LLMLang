@@ -49,6 +49,7 @@ mod stdio_entry;
 mod bootstrap_stdio_forward;
 mod file_release;
 pub mod foreign_tail;
+mod checked_forward;
 mod file_close;
 mod file_seek;
 mod file_open;
@@ -729,7 +730,7 @@ impl NamedFunctionText {
     }
 
     /// Use the common compound printer and exact signature context. A
-    /// spelling outside the current text subset retains its validated AST.
+    /// spelling outside this subset needs another reversible renderer.
     pub fn from_typed_compound(
         source: &str, signature: &FunctionSignature, expected: &AstEnvelope,
     ) -> Result<Option<Self>> {
@@ -2113,6 +2114,38 @@ impl NamedFunctionText {
         Ok(Some(envelope))
     }
 
+    /// A guarded window can also parse as a later byte-record program.
+    /// The wire version predates that overlap. Reconstruct the original
+    /// checked range only when its canonical encoding proves the stored
+    /// identity. Never change the meaning of an existing byte record.
+    pub(crate) fn project_bound(&self, contract: &str, body_hash: &str) -> Result<Value> {
+        if self.scalar_signature.is_some() && self.package_references.is_empty()
+            && self.scalar_references.is_empty() && self.is_guarded_range()
+            && self.is_byte_program()
+        {
+            let signature = self.scalar_signature.as_deref().expect("checked range prototype");
+            if let Some(context) = context::Context::parse(signature)? {
+                let syntax = compound::parse(&self.text)?;
+                if let Ok(body) = context.body(&syntax) {
+                    let ast = serde_json::to_value(AstEnvelope {
+                        encoding_version: crate::canonical_ast::AST_ENCODING_VERSION, body,
+                    })?;
+                    if crate::semantic_identity::body_hash(&ast)? == body_hash {
+                        compound::check_canonical(&syntax, &self.text)?;
+                        if self.version != TEXT_VERSION || self.primitive_reference.is_some()
+                            || self.adapter_reference.is_some() || self.vector_clone_trap.is_some()
+                            || self.record_field_type.is_some() || self.record_constructor_type_hash.is_some()
+                        {
+                            return Err(invalid("unexpected guarded range metadata"));
+                        }
+                        return Ok(ast);
+                    }
+                }
+            }
+        }
+        self.project(contract)
+    }
+
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
         if self.package_references.iter().any(|r| r.qualified_interface == crate::canonical_ast::errno_adapter::TASK) {
             let op = self.scalar_signature.as_deref().and_then(crate::canonical_ast::errno_adapter::Op::recognize)
@@ -2138,6 +2171,7 @@ impl NamedFunctionText {
         if let Some(body) = self.dispatch_body(contract)? {
             return Ok(body);
         }
+        if self.checked_forward() { return self.checked_forward_body(contract); }
         if let Some(body) = self.file_buffer_body(contract)? {
             return Ok(body);
         }
@@ -2353,7 +2387,7 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if self.is_byte_program() || ordinary_validator::recognizes(self)
+            let actual = if self.checked_forward() || self.is_byte_program() || ordinary_validator::recognizes(self)
                 || crate::canonical_ast::dispatch::candidate(expected)
                 || unit_store::is_signature(expected) || simd::recognizes(expected, &self.text)
                 || crate::canonical_ast::byte_output::Operation::recognize(expected).is_some()

@@ -5931,6 +5931,7 @@ pub(super) fn lower(
             plan.check_assembled(&file, &main_wrapper)?;
         }
     }
+    super::foreign_tail::bind_native_reads(package, &resolved_calls, &mut resolutions, target)?;
     translation_unit.push_str(&record_source);
     let ordinary_validator = super::frame_validator::ordinary_output::check(
         package, &translation_unit, &resolved_calls, exports, &symbols, target,

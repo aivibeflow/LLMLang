@@ -1,6 +1,6 @@
 //! Direct, typed forwarding through a selected foreign declaration. The
 //! external implementation is an assumption. The checked part is the entire
-//! caller: one unsafe call on unchanged inputs, returning the exact result.
+//! caller: one unsafe call on values or explicit record copies, returning the exact result.
 use super::{changes, hash, native, obligations::{self, ResolvedCall}, publication,
     unified_native, validation, Package, Program, Result, Server};
 use llmlang_spg::{abi_contract::foreign_layouts, canonical_ast::{foreign_tail::{self, Argument, Tail}, PackageCall},
@@ -94,7 +94,8 @@ fn selected(package: &Package, tail: &Tail, edge: &ResolvedCall, target: native:
 // cleanup at lowering too, including for imported artifacts.
 fn checked_layouts(owner: &Package, tail: &Tail) -> Result<llmlang_spg::abi_contract::ForeignLayouts> {
     let layouts = foreign_layouts(&owner.tables, LINUX_X86_64_C_ABI,
-        tail.parameters.iter().chain([&tail.result])).map_err(validation)?;
+        tail.parameters.iter().chain([&tail.result]).map(|kind|
+            if kind.get("borrow").is_some() { &kind["type"] } else { kind })).map_err(validation)?;
     for pin in layouts.exact.keys() {
         let record = super::native_record::load(owner, pin)?;
         if record.resource.is_some() || record.cleanup.is_some() {
@@ -102,6 +103,99 @@ fn checked_layouts(owner: &Package, tail: &Tail) -> Result<llmlang_spg::abi_cont
         }
     }
     Ok(layouts)
+}
+
+/// Read-only use, even for an exclusive input. No address crosses the
+/// foreign edge. The export stub consumes this plan only after comparing
+/// it with the typed body and the layouts of the selected declaration.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub(super) struct RecordRead {
+    pub parameter: usize,
+    pub mode: llmlang_spg::structure::ReceiverMode,
+    pub record: String,
+    layout: String,
+    pub size: u64,
+    pub alignment: u64,
+    lifetime: &'static str,
+    alias: &'static str,
+}
+
+fn reads(package: &Package, tail: &Tail, receipt: &unified_native::ResolvedNativeImport) -> Result<Vec<RecordRead>> {
+    use llmlang_spg::structure::{receiver_type, ReceiverMode};
+    let layouts = checked_layouts(package, tail)?;
+    if layouts.exact != receipt.layouts {
+        return Err(validation("caller and provider require different record layouts"));
+    }
+    let mut plan = Vec::new();
+    for (parameter, ty) in tail.parameters.iter().enumerate() {
+        let Some((pin, mode)) = receiver_type(ty) else { continue };
+        if mode == ReceiverMode::Owned { continue; }
+        let layout = layouts.exact.get(pin).ok_or_else(|| validation("missing record read layout"))?;
+        if layout.geometry().size == 0 {
+            return Err(validation("borrowed C records require a nonempty extent"));
+        }
+        plan.push(RecordRead {
+            parameter, mode, record:pin.into(), layout:layout.layout_hash().into(),
+            size:layout.geometry().size, alignment:layout.geometry().alignment,
+            lifetime:"copy_before_foreign_call",
+            alias:if mode == ReceiverMode::Shared { "shared_reads" } else { "disjoint" },
+        });
+    }
+    Ok(plan)
+}
+
+fn bind_reads(package: &Package, caller: &str, tail: &Tail, receipt: &mut unified_native::ResolvedNativeImport) -> Result<()> {
+    for (slot, pin) in &tail.callbacks {
+        let app = &package.tables["functions"][&pin.impl_hash];
+        let signature = package.function_signature(app).map_err(validation)?;
+        if llmlang_spg::checked_callback::pointer_shape(&signature.typed) {
+            let kind = signature.typed["result"].as_str().ok_or_else(|| validation("missing pointer result"))?;
+            let spelling = format!("CFunction<{kind},{kind}>");
+            if !receipt.contract.callbacks.iter().any(|abi|
+                abi.slot == llmlang_spg::abi_contract::CallbackSlot::Parameter(*slot) && abi.spelling == spelling)
+            {
+                return Err(validation("pointer callback differs from the selected ABI slot"));
+            }
+            receipt.pointer_callbacks.entry(caller.into()).or_default().insert(*slot, pin.clone());
+        }
+    }
+    let plan = reads(package, tail, receipt)?;
+    if !plan.is_empty() {
+        receipt.record_reads.insert(caller.into(), plan);
+    }
+    Ok(())
+}
+
+pub(super) fn bind_native_reads(package: &Package, calls: &obligations::CallsByCaller,
+    resolutions: &mut BTreeMap<String, unified_native::ResolvedNativeImport>, target: native::Target<'_>) -> Result<()> {
+    for (caller, edges) in calls {
+        let Some(row) = package.tables["functions"].get(caller).filter(|row| covers(row)) else { continue };
+        let tail = checked(package, row)?;
+        if tail.callbacks.is_empty() && !tail.parameters.iter().any(|ty| ty.get("borrow").is_some()) { continue; }
+        let edge = edges.iter().find(|edge| edge.binding.is_some())
+            .ok_or_else(|| validation("missing selected record copy edge"))?;
+        selected(package, &tail, edge, target)?;
+        let receipt = resolutions.get_mut(&edge.callee_impl_hash)
+            .ok_or_else(|| validation("missing record copy provider"))?;
+        bind_reads(package, caller, &tail, receipt)?;
+    }
+    Ok(())
+}
+
+pub(super) fn export_reads(package: &Package, caller: &str, output: &native::Output) -> Result<Vec<RecordRead>> {
+    let row = &package.tables["functions"][caller];
+    if !covers(row) { return Ok(Vec::new()); }
+    let tail = checked(package, row)?;
+    if !tail.parameters.iter().any(|ty| ty.get("borrow").is_some()) { return Ok(Vec::new()); }
+    let edge = output.calls.get(caller).and_then(|edges| edges.iter().find(|edge| edge.binding.is_some()))
+        .ok_or_else(|| validation("missing export copy edge"))?;
+    let receipt = output.native_resolutions.get(&edge.callee_impl_hash)
+        .ok_or_else(|| validation("missing export copy provider"))?;
+    let plan = reads(package, &tail, receipt)?;
+    if receipt.record_reads.get(caller) != Some(&plan) {
+        return Err(validation("record read receipt differs from export"));
+    }
+    Ok(plan)
 }
 
 pub(super) fn lower(
@@ -130,6 +224,10 @@ pub(super) fn lower(
                 let name = parameter(id)?;
                 syn::parse_quote!(#name)
             }
+            Argument::BorrowCopy { id } => {
+                let name = parameter(id)?;
+                syn::parse_quote!(*#name)
+            }
             Argument::Choice { condition, when_true, when_false } => {
                 let test = parameter(condition)?;
                 let yes = parameter(when_true)?;
@@ -146,11 +244,14 @@ pub(super) fn lower(
         let input = native::library_type(version, &typed["parameters"][0]["type"], true)?;
         let result = native::library_type(version, &typed["result"], false)?;
         let application = native::source_symbol(&pin.impl_hash);
+        let invoke = if llmlang_spg::checked_callback::pointer_shape(&typed) {
+            quote::quote!(unsafe { #application(value) })
+        } else { quote::quote!(#application(value)) };
         // Like a C export, this noncapturing entry has static code lifetime
         // and terminates on a checked error. No Rust unwind crosses the ABI.
         args.insert(*index, syn::parse_quote!({
             unsafe extern "C" fn invoke(value: #input) -> #result {
-                match #application(value) {
+                match #invoke {
                     Ok(result) => result,
                     Err(_) => std::process::abort(),
                 }
@@ -227,10 +328,7 @@ pub(super) fn verify(
         1 => callbacks.remove(0),
         _ => Value::Array(callbacks),
     };
-    let layouts = checked_layouts(owner, &tail)?;
-    if layouts.exact != receipt.layouts {
-        return Err(validation("caller and provider require different record layouts"));
-    }
+    bind_reads(owner, caller, &tail, &mut receipt)?;
     let scratch = tempfile::tempdir_in(&server.root)?;
     let imports = BTreeMap::from([(receipt.impl_hash.clone(), import)]);
     let resolutions = BTreeMap::from([(receipt.impl_hash.clone(), receipt.clone())]);
@@ -254,7 +352,7 @@ pub(super) fn retains_record(
         let tail = checked(&local, row)?;
         let call = &tail.reference;
         if call.package_slot != slot || !tail.parameters.iter().chain([&tail.result])
-            .any(|ty| ty["struct_impl_hash"] == pin)
+            .any(|ty| llmlang_spg::structure::receiver_type(ty).is_some_and(|(id, _)| id == pin))
         {
             continue;
         }
