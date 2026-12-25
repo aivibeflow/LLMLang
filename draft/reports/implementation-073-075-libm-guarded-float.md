@@ -282,3 +282,32 @@ records, and the harness recomputed all 111 body and implementation
 identities, compared the five guarded sources with the packet and built
 all 133 exports. Both numeric harnesses passed again. This exercised
 the build's required proofs. The full cold matrix remains deferred.
+
+### Combined Linux, machine-word and framing replay
+
+At `e1a9b791e91ecc3a7649b7e5d5e01100de1b57d5`, the focused and extended
+commands above produced [18-function](implementation-073-075-libm-guarded-e1a9b791.json)
+and [111-function](implementation-073-075-libm-family-e1a9b791.json)
+packets on Linux x86-64. The two package versions, all implementation
+pins, named sources, guarded BodyHashes and provided contracts matched
+the packets at `174293fa5ccc3da0898676d18b818efb1ece0e0c`.
+The focused run verified 69 checks. The extended run reached its first
+deadline with 347 checks verified. A second request on the same revision
+verified all 363. Both packages recovered and passed the native harness.
+The extended build exposed 133 exports and passed the FP8 oracle. The
+inverted feature guard and both reversed parity controls were rejected.
+
+Both results remain `PARTIALLY_VERIFIED`. The three Unit stores still
+have no behavioral obligations. All six F16C premises remain assumed,
+and their identities changed. Of the 16 runtime sources in
+[primitive contracts](../src/server/primitive_contracts.rs), only
+`native.rs` changed between these checkpoints. An independent Python
+replay hashed the compact UTF-8 JSON array of the runtime domain and
+those ordered source strings at each revision. The digest changed from
+`b42b3bbaac4b066f4c2cb887177377a8e039eaf9ef1996e56ae2f8d9a9cb291b`
+to `451316949c8b353a79e2546c29cdceed2ebc5c3ae8d14654e53c6a617cc74ba8`.
+Recomputing each boundary from its schema, target, implementation, runtime
+digest, language version, component registry digest and correspondence
+entry reproduced the six new hashes in both packets. Each guarded job
+cites its own new premises. Earlier runtime evidence cannot authorize
+these bindings.
