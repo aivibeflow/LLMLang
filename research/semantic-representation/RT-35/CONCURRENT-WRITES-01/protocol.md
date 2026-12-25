@@ -73,3 +73,14 @@ identity and changed verdict. Retain interrupted attempts, publish any
 amendment before new runs. Report descriptive counts, no timing inference.
 No product changes. Keep c2 open without a maintained policy-consuming
 conditional publication endpoint. Check schema and dispatch on this pin.
+
+## Qualification correction
+
+The first collection at 60cb03a1df175c6715760a344c79125af5d1f085
+incorrectly took the first nullary discovery hit. This is a private
+implementation returning 43, distinct from the qualified public get
+returning 42. It also masked empty public tie results. Preserve the three
+initial receipts as a wrong-subject control, exclude them from policy
+comparisons and repeat all stores after publishing this correction. Filter
+by exact provider_revision.get and require at most one such match at
+every lookup. Keep full raw replies. No fixture, schedule or budget changes.

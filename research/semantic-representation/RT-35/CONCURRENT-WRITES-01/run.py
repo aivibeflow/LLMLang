@@ -57,7 +57,12 @@ def study(reader, writer, r):
         return rpc("reader", label, "inspect_spg", subject)
 
     def query(label, subject):
-        return rpc("reader", label, QUERY, dict(scope=subject, parameters=[], target="linux-x86_64"))
+        result = rpc("reader", label, QUERY, dict(scope=subject, parameters=[], target="linux-x86_64"))
+        if "matches" not in result:
+            return result
+        hits = [row for row in result["matches"] if row.get("interface_name") == f.QUALIFIED]
+        assert len(hits) <= 1
+        return {"matches": hits}
 
     def save(label, w):
         out = rpc("reader", label, "commit_workspace", scope(w))
