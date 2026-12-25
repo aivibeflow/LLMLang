@@ -71,6 +71,7 @@ def compare(runs):
     def line(label, get):
         a,b = [[get(records[arm+str(i)]) for i in (1,2)] for arm in "ab"]
         print(f"| {label} | {median(a):.3f} | {median(b):.3f} | {b[0]-a[0]:+.3f} | {b[1]-a[1]:+.3f} |")
+    print("# U135 request-scoped probe observations\n")
     print("| Request | A | B | B1 − A1 | B2 − A2 |\n|---|---:|---:|---:|---:|")
     for k in records["a1"]:
         line(k,lambda rs:rs[k]["wall_ns"]/1e6)

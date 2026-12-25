@@ -11,7 +11,11 @@
         "r3": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-control-blocked.md",
         "r4": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/protocol.md",
         "r5": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/observations.md",
-        "r6": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/allocation.md"
+        "r6": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/allocation.md",
+        "r7": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/reachable-1fdbc716/protocol.md",
+        "r8": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/reachable-1fdbc716/observations.md",
+        "r9": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/probes-fad805c6/protocol.md",
+        "r10": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/probes-fad805c6/observations.md"
       },
       "criteria": [
         {
@@ -24,7 +28,11 @@
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10"
           ]
         }
       ]

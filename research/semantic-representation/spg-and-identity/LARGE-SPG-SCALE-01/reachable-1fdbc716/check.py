@@ -72,6 +72,7 @@ def summarize(runs):
     def paired(label, get):
         a,b = [[get(runs[k+str(n)]) for n in range(1,4)] for k in "ab"]
         print(f"| {label} | {median(a):.3f} | {median(b):.3f} | {median(y-x for x,y in zip(a,b)):+.3f} |")
+    print("# U135 reachable graph stage observations\n")
     print("| Stage | A | B | Paired B − A |\n|---|---:|---:|---:|")
     for i,stage in enumerate(baseline):
         paired(stage, lambda d:d["records"][i]["wall_ns"]/1e6)

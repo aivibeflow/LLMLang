@@ -1,3 +1,5 @@
+# U135 reachable graph stage observations
+
 | Stage | A | B | Paired B − A |
 |---|---:|---:|---:|
 | providers.first | 1457.536 | 2200.028 | +742.491 |

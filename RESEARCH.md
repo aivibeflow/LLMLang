@@ -4270,6 +4270,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [U135 checkpoint baseline protocol](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/protocol.md)
   - [U135 stage observations](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/observations.md)
   - [U135 allocation diagnostic](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/allocation.md)
+  - [U135 reachable graph protocol](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/reachable-1fdbc716/protocol.md)
+  - [U135 reachable graph stage observations](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/reachable-1fdbc716/observations.md)
+  - [U135 request-scoped tool probe protocol](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/probes-fad805c6/protocol.md)
+  - [U135 request-scoped probe observations](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/probes-fad805c6/observations.md)
 - **replica-object-recovery** (completed) — Determine which SPG object envelopes support exact reconstruction of a replica from Git.
   - [Recovering publication to two Git repositories](research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md)
   - [RT-19 — Rebuild each SPG archive envelope from a pinned Git replica](research/toolchain-and-collaboration/RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md)
