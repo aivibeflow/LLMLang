@@ -5526,7 +5526,7 @@ mod published_rows_tests {
             };
             // Compare selected native families before the generic fallback.
             // Missing evidence aborts even during snapshot regeneration.
-            let mut native_hashes = match label.as_str() {
+            let compare_native = || match label.as_str() {
                 "packages/syscalls" => crate::syscall_projection::evaluate(&package)
                     .expect("typed comparison against the trusted syscall catalog").hashes,
                 "packages/libm" => {
@@ -5609,6 +5609,17 @@ mod published_rows_tests {
                 }
                 _ => BTreeMap::new(),
             };
+            let mut native_hashes = compare_native();
+            let replayed = if native_hashes.is_empty() || label == "packages/syscalls" {
+                BTreeSet::new()
+            } else {
+                let (pairs, lowered) = crate::named_catalog::replay_native(
+                    &package, native_hashes.keys().cloned(), compare_native,
+                );
+                assert_eq!(pairs, native_hashes, "changed native comparison for {label}");
+                println!("{label} named comparison replay {} of {}", lowered.len(), pairs.len());
+                lowered
+            };
             for (impl_hash, row) in package
                 .tables
                 .get("functions")
@@ -5671,7 +5682,8 @@ mod published_rows_tests {
                                     "callable_replay_other_projection"
                                 }
                             }
-                            (Err(_), Err(_)) => "named_syntax_only",
+                            (Err(_), Err(_)) if replayed.contains(impl_hash) => "native_comparison_replay",
+                            (Err(_), Err(_)) => panic!("missing named comparison for {label} {impl_hash}"),
                             _ => panic!("changed callable acceptance for {impl_hash}"),
                         }
                     }

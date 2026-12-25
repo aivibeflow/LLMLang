@@ -48,8 +48,11 @@ fn five_archived_float_refusals_have_exact_first_obstructions() {
         (WIDEN, "vcvtph2ps"),
     ] {
         let archived = source(&package, implementation);
-        assert!(lower(archived, Reader::ProofFragment).is_none());
-        assert!(lower(archived, Reader::CanonicalProjection).is_none());
+        let named = crate::named_catalog::round_trip(implementation, archived);
+        for text in [archived, &named] {
+            assert!(lower(text, Reader::ProofFragment).is_none());
+            assert!(lower(text, Reader::CanonicalProjection).is_none());
+        }
         let feature = archived.replacen("cpu_supports(\"f16c\")", "true", 1);
         assert_ne!(feature, archived);
         assert!(lower(&feature, Reader::ProofFragment).is_none());
@@ -61,8 +64,11 @@ fn five_archived_float_refusals_have_exact_first_obstructions() {
     for (implementation, spelling, kind) in [(ROUND32, "as i32", "F32"), (ROUND64, "as i64", "F64")]
     {
         let archived = source(&package, implementation);
-        assert!(lower(archived, Reader::ProofFragment).is_none());
-        assert!(lower(archived, Reader::CanonicalProjection).is_none());
+        let named = crate::named_catalog::round_trip(implementation, archived);
+        for text in [archived, &named] {
+            assert!(lower(text, Reader::ProofFragment).is_none());
+            assert!(lower(text, Reader::CanonicalProjection).is_none());
+        }
         let prefix = spelling.strip_prefix("as ").expect("cast spelling");
         let upper = archived.replacen(spelling, &format!("as {}", prefix.to_uppercase()), 1);
         assert_ne!(upper, archived);
@@ -115,7 +121,9 @@ fn fixture_item(
     let kind = format_ident!("{kind}");
     let body = source(package, implementation);
     assert_eq!(calls.pins[&format!("libm::{name}")].0, implementation);
-    let payload = resolved(body, calls);
+    let named = crate::named_catalog::round_trip(implementation, body);
+    let payload = resolved(&named, calls);
+    assert_eq!(payload.to_token_stream().to_string(), resolved(body, calls).to_token_stream().to_string());
     let expected = edges
         .iter()
         .map(|(callee, contract)| ((*callee).to_owned(), (*contract).to_owned()))
@@ -143,7 +151,7 @@ fn fixture_item(
     }
     Calls(&mut actual).visit_block_mut(&mut payload.clone());
     assert_eq!(actual, expected);
-    let body: Block = syn::parse_str(body).expect("whole archived source");
+    let body: Block = syn::parse_str(&named).expect("whole named archive replay");
     parse_quote!(pub(super) fn #symbol(value:#kind)->#kind #body)
 }
 

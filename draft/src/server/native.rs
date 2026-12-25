@@ -59,6 +59,7 @@ use syn::{
 };
 
 #[derive(Clone)]
+#[cfg_attr(test, derive(Debug, Eq, PartialEq))]
 struct Syscall {
     name: String,
     owner: String,
@@ -2648,6 +2649,7 @@ pub(super) fn proof_call_names(
 }
 
 #[derive(Default)]
+#[cfg_attr(test, derive(Clone, Debug, Eq, PartialEq))]
 struct RuntimeRequirements {
     checked_bootstrap_prefix: bool,
     builtins: BTreeSet<String>,
@@ -3437,6 +3439,36 @@ pub(super) fn bootstrap_vector_providers(
 }
 
 fn lower_body(
+    package: &Package,
+    row: &Value,
+    bindings: &CallBindings,
+    target: Target<'_>,
+    syscalls: &mut BTreeMap<syn::Ident, Syscall>,
+    pending: &mut BTreeSet<String>,
+    requirements: &mut RuntimeRequirements,
+    exact_graph: Option<&llmlang_spg::Graph>,
+    cleanup_owners: &BTreeMap<String, Option<String>>,
+) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
+    #[cfg(test)]
+    if let Some(replay) = super::named_catalog::lowering_input(row) {
+        let (original, edges) = lower_body_inner(
+            package, row, bindings, target, &mut syscalls.clone(), &mut pending.clone(),
+            &mut requirements.clone(), exact_graph, cleanup_owners,
+        )?;
+        let (mut body, resolved) = lower_body_inner(
+            package, &replay, bindings, target, syscalls, pending,
+            requirements, exact_graph, cleanup_owners,
+        )?;
+        assert_eq!(edges, resolved);
+        super::named_catalog::match_emitted_format(original, &mut body);
+        return Ok((body, resolved));
+    }
+    lower_body_inner(
+        package, row, bindings, target, syscalls, pending, requirements, exact_graph, cleanup_owners,
+    )
+}
+
+fn lower_body_inner(
     package: &Package,
     row: &Value,
     bindings: &CallBindings,
@@ -6384,4 +6416,33 @@ mod tests {
         .unwrap();
         assert!(Operation::Release.validate(&foreign_release).is_ok());
     }
+}
+
+/// Re-lower one authenticated source under its original signature, target
+/// and dependency selections. The alternate spelling is never installed
+/// under the archived identity. Compare all per-body lowering outputs.
+#[cfg(test)]
+pub(super) fn replay_named_body(
+    package: &Package, row: &Value, rendered: &str, bindings: &CallBindings,
+    owners: &BTreeMap<String, Option<String>>, target: Target<'_>,
+) -> Result<()> {
+    let project = |input: &Value| {
+        let mut syscalls = BTreeMap::new();
+        let mut pending = BTreeSet::new();
+        let mut requirements = RuntimeRequirements::default();
+        let (body, edges) = lower_body(
+            package, input, bindings, target, &mut syscalls, &mut pending,
+            &mut requirements, None, owners,
+        )?;
+        Ok::<_, super::ServerError>((super::named_catalog::normalized(body), edges, syscalls,
+            pending, requirements))
+    };
+    let expected = project(row)?;
+    let mut replay = row.clone();
+    replay["canonical_body"] = rendered.into();
+    let actual = project(&replay).map_err(|e| validation(format!("replay: {e}")))?;
+    if actual != expected {
+        return Err(validation("changed native lowering"));
+    }
+    Ok(())
 }

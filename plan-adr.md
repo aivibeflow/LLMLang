@@ -254,8 +254,12 @@ the original inventory and prints separate counts for the named replay.
 
 ```sh
 cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- \
-    --nocapture every_shipped_row named_framing_gap archived_identity_named five_archived_float named_body_text
+    --nocapture every_shipped_row named_lowering_catalog named_framing_gap archived_identity_named \
+    framing_program_binding five_archived_float archived_f16c_preserves archived_rounder_sources \
+    archived_round_cast the_shipped_darwin_io named_body_text
 python3 -B draft/build/server/tests/framing_identity_reference.py
+python3 -B draft/build/server/tests/darwin_variadic_abi_witness.py
+python3 -B draft/build/server/tests/sockaddr_projection_reference.py
 python3 -B tools/check_unified_coverage.py
 ```
 
@@ -266,15 +270,37 @@ handles the other 358 executable bodies, including five that use `type`
 as a parameter. The [syntax check](draft/src/server/named_catalog.rs)
 preserves identifiers, expression grouping, literal values and reference
 order through a second parse and print. The syscall check compares the
-typed adapter, BodyHash and ImplHash after replay. The ten declarations
-still require their own ABI evidence.
+typed adapter, BodyHash and ImplHash after replay.
+
+The [independent lowerings](draft/src/server/native.rs) cover all 322
+ordinary executable rows with the original signatures, target scopes and
+dependency selections. Each replay starts with empty lowering state and
+compares the emitted tree, resolved edges, syscalls, pending dependencies
+and runtime requirements. Together with four primitive wrappers and
+358 syscall adapters, this accounts for all 684 executable rows.
+The [Darwin migration test](draft/src/server/migration/tests.rs) separately
+checks ten declaration prototypes and their C ABI against the reopened
+records, named text, inspector and recomputed hashes. The two `fcntl`
+prototypes share one declaration body, giving nine distinct BodyHashes.
+Changing the library name invalidates the named declaration. This check
+does not execute a Darwin binary.
 
 Of the 671 historical pairs, 528 reproduce the matched BodyHash from
 printed text. These comprise the 358 syscall adapters, 124 rows checked
 by the general classifier and 46 with a matching callable projection.
-The remaining 143 pairs retain their historical comparison and pass the
-named syntax check only in this audit. The classifier reproduces the eight
-missing projections and five historical refusals separately.
+For the remaining 143 pairs, the catalog reruns the specialized
+comparisons with the printed lowering inputs. Two socket-address rows
+go through the [exact layout readers](draft/src/server/layout_projection.rs).
+The other 141 use the native comparison harness. The archived
+package and identity checks keep their original bytes. The harness
+records which implementations reach the second lowering. Some readers
+compare the exact emitted Rust tokens. Only after matching the entire
+lowered tree and edges does the harness restore the archived optional
+commas and literal escapes on that output. The two runs must reproduce
+the same pair map. A missing replay fails the test. These specialized
+checks do not extend the general callable parser or proof fragment.
+The classifier reproduces the eight missing projections and five
+historical refusals separately.
 
 The [framing reference check](draft/src/server/framing_projection.rs)
 re-resolves the eight historical gaps from named text and compares all
@@ -290,11 +316,47 @@ still refuses raw digest `b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf
 as an unsupported named byte sequence body. The caller comparison makes
 no claim about digest correctness.
 
-Keep the historical inventory at 671 matched pairs. The additional
-comparison above is separate evidence. The other seven framing bodies,
-the [five historical float refusals](draft/src/server/libm_archive_refusals.rs)
-and the remaining named storage paths stay open. A syntax match alone
-does not establish typed equivalence, proof, publication or native replay.
+The [seven other framing comparisons](draft/src/server/framing_projection/program.rs)
+invert the emitted native functions under the historical direct pins,
+arity, Linux I/O bindings and portable vector requirements. Each restored
+body must agree with the original and printed syntax. The projector
+numbers lexical bindings, preserves child order and records typed
+signatures and call requirements in a flat postorder tree. Only the
+[seven exact structures](draft/src/library/canonical_ast/framing_program_archive.rs)
+can be encoded. The separate structural seal covers the full tree.
+All three paths must reproduce the following BodyHashes and pass a
+canonical byte round trip. Mutated order or references must fail.
+All seven are refused by storage and both graph readers.
+
+| Historical implementation | Comparison BodyHash |
+| --- | --- |
+| `22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d` | `d9ab20b102826a3fa9aa705c5d6aa95aa27ff3a2f0b8bb2bb6ae75521a6a9b34` |
+| `4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc` | `7b1561967bf1eec9be61cb9e3f5afacf943f4e705673690d3e64b66c1af81c7d` |
+| `b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9` | `6178c2cd149c28f35d49be87d0b531f1bcf8d325fd455306522a191af1b46451` |
+| `b287925062b745c4d4f740d8f0e40c9a8d2299cfa66fd24a1ceb0371e59851d8` | `82c2d274761f068beb51b7d863937c9e10cecdf9bb31664b82fdfc8138a870df` |
+| `b8c5dde532656b215296d3a723dc23e79da411f3a7c0120250274e8c43185498` | `185a88364dc4c977582c208889ff3da8443be13acad1f592591dedcf96574717` |
+| `dcba8f545356617dc53d8d631976fdd9ccb253e58e0bc81ba1e3c11504fd0e34` | `cc910d8aa579bc28b1e6a58dfa57c4af589db696b1286bdfd7b1a4991e562c74` |
+| `fec6b6e4fc4d076f9e72daa5041ebb57e326df4a528ab3c55953ac160fcf7aef` | `ec42f14a2a926ce1d37bfebaddbeeb947c41e7342959fafbbe4e3d8875d48677` |
+
+The [historical float readers](draft/src/server/libm_archive_refusals.rs)
+refuse both the archived and reprinted inputs at the same boundaries.
+The [F16C paths](#archived-f16c-execution-paths-018) compare typed leaves
+and native execution. The rounders use reprinted source and their
+resolved providers against an independent bit oracle. None of the five
+has a matched canonical BodyHash or proof from these checks.
+
+| Historical implementation | Refusal |
+| --- | --- |
+| `077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a` | F16C square root and conversions |
+| `35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c` | F16C narrowing |
+| `9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a` | F16C widening |
+| `cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997` | Guarded F32 to i32 conversion |
+| `723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a` | Guarded F64 to i64 conversion |
+
+Keep the historical inventory at 671 matched pairs. The eight framing
+comparisons remain separate from that inventory. The strict coverage
+check continues to block on 13 rows. No published bytes, proof rules
+or production graph admission criteria change.
 
 ### Implementation batches
 

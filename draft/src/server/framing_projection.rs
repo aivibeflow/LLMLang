@@ -1,6 +1,8 @@
 //! U018 evidence for private ByteSlice validators and vector helpers.
 //! Lower the published entry point with its real dependencies. No
 //! synthetic export or binding exposes any helper.
+mod program;
+
 use super::{
     changes, native,
     native_projection::{hashes, shipped, PACKAGES},
@@ -378,12 +380,12 @@ fn changed_bounds_alphabet_case_or_call_edges_are_rejected() -> Result<()> {
     Ok(())
 }
 
-/// Replay the unresolved historical callers without changing the archived
-/// package or claiming a semantic body projection for a resolved edge set.
+/// Replay the eight historical gaps with the original package bindings.
 #[test]
 fn named_framing_gap_references_match_stored_obligations() -> Result<()> {
     let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
     let bootstrap = lower_entry(OWNER, &package)?;
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     for (id, count) in [
         ("22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d", 7),
         ("4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc", 32),
@@ -410,6 +412,11 @@ fn named_framing_gap_references_match_stored_obligations() -> Result<()> {
             .filter(|(_, edge)| edge["kind"] == "call_compatibility" && edge["caller_impl_hash"] == id)
             .map(|(key, edge)| (key.clone(), edge.clone()))
             .collect();
+        assert_eq!(bootstrap.output.calls[id], expected);
+        if id != llmlang_spg::canonical_ast::framing_structure_shape_archive::PROVIDER {
+            program::compare(&bootstrap, &file, id, &signature.typed, source,
+                candidate["canonical_body"].as_str().unwrap())?;
+        }
         let calls = BTreeMap::from([(id.to_owned(), expected)]);
         assert_eq!(obligations::rows(&bootstrap.linked, &calls)?, stored, "{id}");
     }
