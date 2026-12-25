@@ -4253,6 +4253,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Finite Boolean evidence and solver scope recovery](research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md)
   - [RT-33 — Learning and discharging Boolean clauses across scopes](research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md)
   - [RT-33 — A total executable DPLL reference and checked conflict transitions](research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md)
+  - [RT-33 — Terminating automatic CDCL on finite typed CNFs](research/formal-verification/RT-33/SAT-CDCL-01/REPORT.md)
 - **smt-20-31-theory-combination** (partial) — Check the admitted mathematical theories and the conditions under which their models and proofs compose.
   - [RT-33 array frame and extensionality baseline](research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md)
   - [RT-33 finite model replay for array witnesses](research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md)
@@ -4263,6 +4264,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Ordinary first-byte verification with arrays and bit-vectors](research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md)
   - [RT-33 — Shared lookup equality and integer consistency](research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md)
   - [RT-33 ordinary shared Boolean and integer state composition](research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md)
+  - [RT-33 Exact joins of theory models](research/formal-verification/RT-33/RT-33-SMT-EXACT-JOIN.md)
 - **smt-32-37-integration** (partial) — Integrate typed and SMT-LIB interfaces with incremental, cached and parallel solving and compare the results independently.
   - [RT-33 incremental SMT contexts for frozen typed scalar obligations](research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md)
   - [RT-33 typed witness binding across parallel SMT jobs](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md)
