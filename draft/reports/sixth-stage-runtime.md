@@ -37,3 +37,27 @@ CARGO_PROFILE_TEST_DEBUG=0 cargo test --offline --locked --manifest-path draft/b
 Publication already uses the field model for checked imported record transformations. The build replay attempted scalar refinement when the provider offered a changed public contract. The correction requires the precise package call in the checked application and the record operand. It revalidates the layout closure, contract implication and implementation, then binds both proof receipts and the selected pin to the target and capability graph. Other requirements retain the scalar path.
 
 **Focused repair result.** With the selected callback correction, the two failing tests and the imported record refusal test all passed (3 passed, 756 filtered out, 161.79 seconds). The positive tests exercise their own static-first and shared-first policies and O0/O3 witnesses with stale resolution controls. Only those three library tests ran again after the Rust edit. The MCP ledger describes the original stage and the separate U149 recheck. A conformance build and integration checks on the final source remain for the shared writer.
+
+## Sixth integration conformance
+
+The final server source at `b53e514fcff531876f80d92ecf0cb95126314429` includes the staged repair at `2f6aa0c97f36efff3e8e1656bdc52d0e5d24e2c3` and refreshes the pending instruction proposals for the merged C ABI and native runtime. The Linux x86-64 debug conformance server above had SHA-256 `2430b6f1d94a358a027d8322cfad0e761fd8e63f2654562ff05b24d4be8a1c71`. The original ledger and its failures remain specific to their recorded revisions.
+
+All 11 selected library tests passed, including the two previously failing cold builds, imported record refusals, exact callback repinning, mixed native receipts and instruction refusal controls. Reproduce with
+
+```sh
+CARGO_PROFILE_TEST_DEBUG=0 cargo test --offline --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- \
+  mixed_native_receipts native_candidate_filters_unreachable_policy typed_foreign_tail_nested_aggregate_callback \
+  typed_foreign_tail_checked_aggregate_callback typed_foreign_tail_checked_nested_aggregate_callback typed_foreign_tail_imported_ \
+  checked_callback_package_repin_replays_exact_binding instruction_selection_fails_closed --test-threads=3
+```
+
+Four focused drivers passed with this binary. Run them as above with the following arguments after the server path.
+
+| Driver | Additional arguments | Scope |
+| --- | --- | --- |
+| native_candidate_e2e.py | none | File and SQLite candidate and exact cold replay |
+| unified_selected_repin_e2e.py | `--evidence selected.json` | Scalar selected-provider replay |
+| unified_record_package.py | none | Record package and cold import |
+| builtin_instruction_e2e.py | `routing.json --qemu /path/to/qemu-x86_64` | SIMD publication, consumer routing and feature controls |
+
+The [fresh routing packet](implementation-073-075-libm-builtin-routing-b53e514f.json) retains the previous routes. Independent recomputation matched 13 provider proposal hashes and all 21 changed boundary hashes for runtime `sha256:7625f972b2f4901ed99b958f5a926746bb9b6f6cc64f35a564f1c03c865f2be5`. All outcomes remain unselected and pending review. Native output remains unchecked. These focused runs leave U147 and the final matrix open.
