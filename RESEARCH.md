@@ -4674,6 +4674,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T13 sealed preflight for concurrent reservation policies](research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md)
   - [T14 sealed preflight for rolling pricing changes](research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md)
   - [T15 sealed preflight for tagged promotion choices](research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md)
+  - [Paired contract calibration for T56–T69](research/language-design/RT-01/RT-01-PAIRED-SEALED.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)

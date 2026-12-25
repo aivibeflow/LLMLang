@@ -469,7 +469,8 @@
         "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md",
         "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md",
         "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md",
-        "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md"
+        "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md",
+        "r81": "research/language-design/RT-01/RT-01-PAIRED-SEALED.md"
       },
       "criteria": [
         {
@@ -563,7 +564,8 @@
             "r77",
             "r78",
             "r79",
-            "r80"
+            "r80",
+            "r81"
           ]
         },
         {
@@ -586,7 +588,8 @@
             "r77",
             "r78",
             "r79",
-            "r80"
+            "r80",
+            "r81"
           ]
         }
       ]
