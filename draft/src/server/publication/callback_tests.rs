@@ -1,0 +1,162 @@
+use super::*;
+use crate::changes::{apply, Selection};
+use llmlang_spg::{checked_callback::Application, Manifest, Package};
+
+#[test]
+fn checked_callback_publication_union_and_selected_targets() -> Result<()> {
+    let state = crate::tests::private_state_directory();
+    let server = Server::open(state.path())?;
+    let mut p = Package::empty(Manifest {
+        language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+        dependencies: Default::default(),
+    })
+    .as_unified_profile()
+    .unwrap();
+    let mut s = Selection::default();
+    let stage =
+        |p: &mut Package, s: &mut Selection, ops| apply("client", p, s, ops, |_| Ok(Vec::new()));
+    let targets=stage(&mut p,&mut s,json!([
+        {"op":"put_contract","id":"plain","rules":[]},
+        {"op":"put_function","id":"one","signature":"(value: I32) -> I32","canonical_body":"{ return 1i32; }","provided_contract":{"local":"plain"}},
+        {"op":"put_function","id":"two","signature":"(value: I32) -> I32","canonical_body":"{ return 2i32; }","provided_contract":{"local":"plain"}},
+        {"op":"put_function","id":"wrong","signature":"(value: I64) -> I64","canonical_body":"{ return 3i64; }","provided_contract":{"local":"plain"}}
+    ]))?.identities;
+    let plain = &targets["plain"];
+    let consumer = |body: &str| json!([{"op":"put_function","id":"apply","signature":format!(r#"(x: I32, cb: Callable<(value: I32) -> I32, "{plain}">) -> I32"#),"canonical_body":body,"provided_contract":plain}]);
+    assert!(stage(&mut p.clone(), &mut s.clone(), consumer("{ cb(x, x) }")).is_err());
+    let callee = &stage(&mut p, &mut s, consumer("{ cb(x) }"))?.identities["apply"];
+    let site = |id: &str, arch: &str, os: &str, target: &str, required: &str| {
+        json!({"op":"put_function","id":id,"signature":"(x: I32) -> I32","arch":arch,"os":os,
+        "canonical_body":format!(r#"{{ call("{callee}", "{plain}", x, |v| call("{target}", "{required}", v)) }}"#),"provided_contract":plain})
+    };
+    let linux = |t: &str, r: &str| site("linux", "x86_64", "linux", t, r);
+    for invalid in [
+        linux(&targets["wrong"], plain),
+        linux(&"ab".repeat(32), plain),
+        linux(&targets["one"], &"ac".repeat(32)),
+    ] {
+        assert!(stage(&mut p.clone(), &mut s.clone(), json!([invalid])).is_err());
+    }
+    let wrappers=stage(&mut p,&mut s,json!([
+        linux(&targets["one"],plain),site("mac","aarch64","macos",&targets["two"],plain),
+        {"op":"put_interface","id":"api","name":"client.apply","signature":"(x: I32) -> I32","public_contract":plain},
+        {"op":"bind","interface":{"local":"api"},"implementation":{"local":"linux"},"expected_implementation":null,"arch":"x86_64","os":"linux"},
+        {"op":"bind","interface":{"local":"api"},"implementation":{"local":"mac"},"expected_implementation":null,"arch":"aarch64","os":"macos"}
+    ]))?.identities;
+    let ast = &p.tables["functions"][&wrappers["linux"]]["canonical_body"];
+    let app = Application::from_body(ast).unwrap().unwrap();
+    assert_eq!(app.consumer.impl_hash, *callee);
+    let mut forged = ast.clone();
+    forged["body"]["callback"]["override"] = json!(true);
+    assert!(Application::from_body(&forged).is_err());
+    let program = Program {
+        name: "client".into(),
+        manifest: p.manifest,
+        tables: p.tables,
+        selection: s,
+        unified: true,
+    };
+    check_revision(&server, &program)?;
+    check_import(&server, &program)?;
+    let version = Server::unified_version_hash(&program)?;
+    let members = program.tables["versions"][version]["selected_manifest"]["implementations"].as_array().unwrap();
+    for pin in [callee, &targets["one"], &targets["two"], &wrappers["linux"], &wrappers["mac"]] {
+        assert!(members.contains(&json!(pin)));
+    }
+    assert!(!members.contains(&json!(targets["wrong"])));
+    for (target, yes, no) in [
+        (crate::native::LINUX_X86_64, "one", "two"),
+        (crate::native::MACOS_AARCH64, "two", "one"),
+    ] {
+        let reached = target_members(&server, &program, target, false)?;
+        assert!(reached.reaches(callee));
+        assert!(reached.reaches(&targets[yes]));
+        assert!(!reached.reaches(&targets[no]));
+        assert!(!reached.reaches(&targets["wrong"]));
+    }
+    Ok(())
+}
+
+#[test]
+fn checked_callback_exact_package_selection() -> Result<()> {
+    let state = crate::tests::private_state_directory();
+    let mut server = Server::open(state.path())?;
+    let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+    let workspace = server.call(
+        "create_package",
+        json!({"name":"math","unified":true,"language_version":edition}),
+    )?;
+    let id = &workspace["workspace_id"];
+    let staged = server.call("apply_change_set",json!({
+        "workspace_id":id,"expected_revision":0,"idempotency_key":"callback-provider",
+        "operations":[
+            {"op":"put_contract","id":"plain","rules":[]},
+            {"op":"put_function","id":"f","signature":"(value: I32) -> I32","canonical_body":"{ return 1i32; }","provided_contract":{"local":"plain"}},
+            {"op":"put_interface","id":"api","name":"math.f","signature":"(value: I32) -> I32","public_contract":{"local":"plain"}},
+            {"op":"bind","interface":{"local":"api"},"implementation":{"local":"f"},"expected_implementation":null}
+        ]
+    }))?;
+    let scope = json!({"workspace_id":id,"expected_revision":staged["revision"]});
+    let verified = server.call("verify_workspace", scope.clone())?;
+    assert_eq!(verified["report"]["ok"], true, "{verified}");
+    server.call("commit_workspace", scope)?;
+    let version = Server::unified_version_hash(server.active_unified("math")?.unwrap().1)?;
+    let mut p = Package::empty(Manifest {
+        language_version: edition.into(),
+        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+        dependencies: Default::default(),
+    })
+    .as_unified_profile()
+    .unwrap();
+    let mut s = Selection::default();
+    let stage =
+        |p: &mut Package, s: &mut Selection, ops| apply("client", p, s, ops, |_| Ok(Vec::new()));
+    let init=stage(&mut p,&mut s,json!([
+        {"op":"put_import","library":"math","type":"native_package","version":version},
+        {"op":"put_contract","id":"plain","rules":[]},
+        {"op":"put_interface","id":"req","name":"math.f","signature":"(value: I32) -> I32","public_contract":{"local":"plain"}}
+    ]))?.identities;
+    let plain = &init["plain"];
+    let callee=&stage(&mut p,&mut s,json!([
+        {"op":"put_function","id":"apply","signature":format!(r#"(x: I32, cb: Callable<(value: I32) -> I32, "{plain}">) -> I32"#),"canonical_body":"{ cb(x) }","provided_contract":plain}
+    ]))?.identities["apply"];
+    let app = json!([
+        {"op":"put_function","id":"wrapper","signature":"(x: I32) -> I32","canonical_body":format!(r#"{{ call("{callee}", "{plain}", x, |v| math::f(v)) }}"#),"provided_contract":plain},
+        {"op":"put_interface","id":"api","name":"client.apply","signature":"(x: I32) -> I32","public_contract":plain},
+        {"op":"bind","interface":{"local":"api"},"implementation":{"local":"wrapper"},"expected_implementation":null}
+    ]);
+    let mut ambiguous = p.clone();
+    let second = ambiguous.tables["interfaces"][&init["req"]].clone();
+    ambiguous
+        .tables
+        .get_mut("interfaces")
+        .unwrap()
+        .insert("f1".repeat(32), second);
+    let error = stage(&mut ambiguous, &mut s.clone(), app.clone())
+        .err()
+        .unwrap();
+    assert!(error.message.contains("ambiguous"), "{error}");
+    stage(&mut p, &mut s, app)?;
+    let mut program = Program {
+        name: "client".into(),
+        manifest: p.manifest,
+        tables: p.tables,
+        selection: s,
+        unified: true,
+    };
+    check_revision(&server, &program)?;
+    check_import(&server, &program)?;
+    let target = crate::native::LINUX_X86_64;
+    let reached = target_members(&server, &program, target, false)?;
+    assert!(reached.reaches(staged["identities"]["f"].as_str().unwrap()));
+    assert_eq!(reached.receipt()[0]["version_hash"], version);
+    program
+        .tables
+        .get_mut("imports")
+        .unwrap()
+        .get_mut("math:native_package")
+        .unwrap()["version"] = json!("ab".repeat(32));
+    assert!(target_members(&server, &program, target, false).is_err());
+    Ok(())
+}

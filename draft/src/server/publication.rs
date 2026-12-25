@@ -26,6 +26,8 @@
 mod semantic;
 #[cfg(test)]
 mod cleanup_tests;
+#[cfg(test)]
+mod callback_tests;
 
 use super::{obligations, scalar_source, unified_source, validation, Program, Result, Server};
 use llmlang_spg::canonical_ast::PackageCall;
@@ -439,6 +441,9 @@ pub(super) fn verification_members(
     for &root in roots {
         let function = program.tables["functions"].get(root)
             .ok_or_else(|| validation("unknown verification root"))?;
+        if llmlang_spg::checked_callback::invokes_callback(&function["canonical_body"]) {
+            return Err(validation("unbounded callback verification root"));
+        }
         if !llmlang_spg::target_matches(llmlang_spg::target_scope(function).map_err(validation)?, target) {
             return Err(validation("verification root has an incompatible target"));
         }
@@ -668,6 +673,29 @@ fn visit_requirements(
             string(interface, "name")?
         };
         let selected = select_package_binding(provider, reference, name, target)?;
+        if let Some(app) = llmlang_spg::checked_callback::Application::from_body(&function["canonical_body"]).map_err(validation)? {
+            if let llmlang_spg::checked_callback::Target::PackageCall(expected) = app.target {
+                if &expected == reference {
+                    let pin = llmlang_spg::checked_callback::Requirement {
+                        signature_hash: reference.function_signature_hash.clone(),
+                        required_contract_hash: reference.required_contract_hash.clone(),
+                    };
+                    let key = format!("{}:native_package", reference.package_slot);
+                    if !provider.unified || owner.tables["imports"].get(&key)
+                        .and_then(|row| row["version"].as_str()) != Some(Server::unified_version_hash(provider)?) {
+                        return Err(validation("callback provider requires the retained exact package version"));
+                    }
+                    if selected.interface_hash != reference.required_interface_hash {
+                        return Err(validation("callback provider changed its retained interface"));
+                    }
+                    let hash = selected.implementation_hash;
+                    let row = &provider.tables["functions"][hash];
+                    let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(hash, row).map_err(validation)?;
+                    let signature = provider.package().function_signature(row).map_err(validation)?;
+                    llmlang_spg::checked_callback::check_provider(&function, &signature.typed, &pin).map_err(validation)?;
+                }
+            }
+        }
         let implementation = selected.implementation_hash;
         if provider.unified {
             members.bindings.insert((provider.name.clone(),

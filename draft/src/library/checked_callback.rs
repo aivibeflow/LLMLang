@@ -1,0 +1,399 @@
+//! Closed, unary ADR-077 applications. Each application binds one exact
+//! receiver-free callback. The finite target set is the union of reached
+//! applications, never a search for functions with similar prototypes.
+use crate::canonical_ast::{AstEnvelope, DirectCall, PackageCall, AST_ENCODING_VERSION};
+use crate::semantic_identity::SemanticFunction;
+use crate::{invalid, FunctionSignature, Graph, Manifest, Package, Relation, Result, Row};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use syn::{
+    parenthesized,
+    parse::{Parse, ParseStream},
+    Ident, LitStr, Token,
+};
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Requirement {
+    pub signature_hash: String,
+    pub required_contract_hash: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(
+    tag = "kind",
+    content = "reference",
+    rename_all = "snake_case",
+    deny_unknown_fields
+)]
+pub enum Target {
+    DirectCall(DirectCall),
+    PackageCall(PackageCall),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Application {
+    pub consumer: DirectCall,
+    pub target: Target,
+}
+
+impl Application {
+    /// The sole value argument is the wrapper's first parameter. The second
+    /// argument is a noncapturing unary forwarding closure.
+    pub fn canonical_body(&self) -> Result<Value> {
+        self.consumer.validate()?;
+        match &self.target {
+            Target::DirectCall(call) => call.validate()?,
+            Target::PackageCall(call) => call.validate()?,
+        }
+        Ok(json!({"encoding_version":AST_ENCODING_VERSION,"body":{
+            "kind":"checked_apply","consumer":Target::DirectCall(self.consumer.clone()),
+            "argument":{"kind":"binding","id":0},"callback":self.target
+        }}))
+    }
+
+    /// Decode an exact application and reject any uncommitted override.
+    pub fn from_body(ast: &Value) -> Result<Option<Self>> {
+        if ast["body"]["kind"] != "checked_apply" {
+            return Ok(None);
+        }
+        let Target::DirectCall(consumer) = serde_json::from_value(ast["body"]["consumer"].clone())?
+        else {
+            return Err(invalid(
+                "a checked application requires an exact local consumer",
+            ));
+        };
+        let result = Self {
+            consumer,
+            target: serde_json::from_value(ast["body"]["callback"].clone())?,
+        };
+        if result.canonical_body()? != *ast {
+            return Err(invalid("noncanonical checked callback application"));
+        }
+        Ok(Some(result))
+    }
+}
+
+/// Read only the two identity-bearing fields. No selector or ABI belongs here.
+pub fn requirement(kind: &Value) -> Result<Option<Requirement>> {
+    let Some(inner) = kind.get("callable") else {
+        return Ok(None);
+    };
+    if kind.as_object().is_none_or(|o| o.len() != 1) {
+        return Err(invalid("unexpected checked callable type field"));
+    }
+    let pin: Requirement = serde_json::from_value(inner.clone())?;
+    crate::check_hash(&pin.signature_hash)?;
+    crate::check_hash(&pin.required_contract_hash)?;
+    Ok(Some(pin))
+}
+
+struct Authored {
+    value: Ident,
+    callback: Ident,
+    parameter: Ident,
+    scalar: Ident,
+    contract: String,
+}
+impl Parse for Authored {
+    fn parse(input: ParseStream) -> syn::Result<Self> {
+        let args;
+        parenthesized!(args in input);
+        let value = args.parse()?;
+        args.parse::<Token![:]>()?;
+        let scalar: Ident = args.parse()?;
+        args.parse::<Token![,]>()?;
+        let callback = args.parse()?;
+        args.parse::<Token![:]>()?;
+        if args.parse::<Ident>()? != "Callable" {
+            return Err(args.error("expected checked Callable"));
+        }
+        args.parse::<Token![<]>()?;
+        let inner;
+        parenthesized!(inner in args);
+        let parameter = inner.parse()?;
+        inner.parse::<Token![:]>()?;
+        if inner.parse::<Ident>()? != scalar || !inner.is_empty() {
+            return Err(inner.error("expected matching unary input"));
+        }
+        args.parse::<Token![->]>()?;
+        if args.parse::<Ident>()? != scalar {
+            return Err(args.error("expected matching callback result"));
+        }
+        args.parse::<Token![,]>()?;
+        let literal: LitStr = args.parse()?;
+        let contract = literal.value();
+        if literal.token().to_string() != format!("\"{contract}\"") {
+            return Err(args.error("nonliteral callable digest"));
+        }
+        args.parse::<Token![>]>()?;
+        input.parse::<Token![->]>()?;
+        if !args.is_empty() || input.parse::<Ident>()? != scalar || !input.is_empty() {
+            return Err(input.error("invalid callback consumer shape"));
+        }
+        Ok(Self {
+            value,
+            callback,
+            parameter,
+            scalar,
+            contract,
+        })
+    }
+}
+
+/// Intern the nested canonical signature in the actual owning package.
+/// Only the unified callable-effects profile opts into this graph subset.
+pub fn elaborate(package: &mut Package, source: &str) -> Result<FunctionSignature> {
+    if !package.is_unified_profile()
+        || package.manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    {
+        return Err(invalid(
+            "checked callable requires the unified callable-effects profile",
+        ));
+    }
+    let a = syn::parse_str::<Authored>(source)
+        .map_err(|e| invalid(format!("invalid checked callable: {e}")))?;
+    crate::check_hash(&a.contract)?;
+    if package.tables["contracts"]
+        .get(&a.contract)
+        .is_none_or(|c| c["contract_kind"] != "function")
+        || package.tables["contract_rules"]
+            .values()
+            .any(|r| r["contract_hash"] == a.contract)
+    {
+        return Err(invalid(
+            "checked callback requires a resolved rule-free function contract",
+        ));
+    }
+    let scalar = a.scalar.to_string();
+    check_scalar(&scalar)?;
+    let shape =
+        json!({"parameters":[{"name":a.parameter.to_string(),"type":scalar}],"result":scalar});
+    let inner = crate::function_signature_text(&shape)?;
+    let hash = crate::signature::digest(&package.manifest, &inner);
+    let typed = json!({"parameters":[{"name":a.value.to_string(),"type":scalar},
+        {"name":a.callback.to_string(),"type":{"callable":{"signature_hash":hash,"required_contract_hash":a.contract}}}],"result":scalar});
+    let parsed = crate::parse_function_signature(
+        &package.manifest,
+        &crate::function_signature_text(&typed)?,
+    )?;
+    package.stage_function_signature(&shape)?;
+    Ok(parsed)
+}
+
+fn check_scalar(kind: &str) -> Result<()> {
+    if !matches!(kind, "I32" | "I64") {
+        return Err(invalid("unsupported checked callback scalar"));
+    }
+    Ok(())
+}
+
+/// Reject misplaced operands, unadopted editions and unsupported effects.
+pub(crate) fn check_signature(manifest: &Manifest, typed: &Value) -> Result<Option<Requirement>> {
+    fn contains(v: &Value) -> bool {
+        match v {
+            Value::Object(m) => m.contains_key("callable") || m.values().any(contains),
+            Value::Array(a) => a.iter().any(contains),
+            _ => false,
+        }
+    }
+    if !contains(typed) {
+        return Ok(None);
+    }
+    let pin = requirement(&typed["parameters"][1]["type"])?
+        .ok_or_else(|| invalid("checked callable must be the second parameter"))?;
+    if manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || typed.as_object().map(|o| o.len()) != Some(2)
+        || typed["parameters"].as_array().map(Vec::len) != Some(2)
+        || typed["parameters"][0]["type"] != typed["result"]
+    {
+        return Err(invalid("unsupported checked callable signature"));
+    }
+    check_scalar(typed["result"].as_str().unwrap_or_default())?;
+    Ok(Some(pin))
+}
+
+/// Exact canonical consumer for the authored expression cb(x).
+pub fn consumer_body(typed: &Value) -> Result<Value> {
+    let ty = typed["result"].as_str().unwrap_or_default();
+    check_scalar(ty)?;
+    Ok(
+        json!({"encoding_version":AST_ENCODING_VERSION,"body":{"parameters":[ty.to_ascii_lowercase(),format!("Callable<{ty}, {ty}>")],
+        "result":ty.to_ascii_lowercase(),"statements":[{"kind":"return","value":{"kind":"callback_call","parameter":1,
+        "arguments":[{"kind":"binding","id":0}]}}]}}),
+    )
+}
+
+pub fn invokes_callback(ast: &Value) -> bool {
+    match ast {
+        Value::Object(m) => {
+            m.get("kind").is_some_and(|k| k == "callback_call") || m.values().any(invokes_callback)
+        }
+        Value::Array(a) => a.iter().any(invokes_callback),
+        _ => false,
+    }
+}
+
+fn signature(graph: &Graph, hash: &str) -> Result<Value> {
+    let node = graph
+        .get("function_signatures", &[hash])
+        .ok_or_else(|| invalid(format!("missing callback signature {hash}")))?;
+    let Row::SignatureRow(row) = &node.object().row else {
+        return Err(invalid("invalid callback signature row"));
+    };
+    Ok(
+        crate::resolve_function_signature(&graph.manifest, hash, &row.function_signature_content)?
+            .typed,
+    )
+}
+
+fn unary(typed: &Value, scalar: &Value) -> bool {
+    typed.as_object().is_some_and(|o| o.len() == 2)
+        && typed["parameters"].as_array().is_some_and(|a| a.len() == 1)
+        && typed["parameters"][0]["type"] == *scalar
+        && typed["result"] == *scalar
+}
+
+/// Verify the callback target's exact closed shape and provider commitment.
+pub fn check_provider(function: &SemanticFunction, typed: &Value, pin: &Requirement) -> Result<()> {
+    if function.function_signature_hash != pin.signature_hash
+        || function.provided_contract_hash != pin.required_contract_hash
+        || !unary(typed, &typed["result"])
+    {
+        return Err(invalid("callback provider signature or contract mismatch"));
+    }
+    let ty = typed["result"].as_str().unwrap_or_default();
+    check_scalar(ty)?;
+    let ast = &function.canonical_body;
+    let envelope: AstEnvelope = serde_json::from_value(ast.clone())
+        .map_err(|_| invalid("callback provider requires an ordinary scalar body"))?;
+    envelope.validate()?;
+    if ast["body"]["parameters"] != json!([ty.to_ascii_lowercase()])
+        || ast["body"]["result"] != ty.to_ascii_lowercase()
+        || ast["body"].get("callable_kind").is_some()
+        || ast["body"].get("callable_form").is_some()
+    {
+        return Err(invalid(
+            "callback provider body differs from its exact shape",
+        ));
+    }
+    Ok(())
+}
+
+/// Resolve only exact local references whose scope covers the binding site.
+fn local<'a>(
+    graph: &'a Graph,
+    site: &SemanticFunction,
+    reference: &DirectCall,
+) -> Result<&'a SemanticFunction> {
+    let node = graph
+        .get("functions", &[&reference.impl_hash])
+        .ok_or_else(|| invalid("missing callback implementation"))?;
+    let Row::UnifiedFunction(f) = &node.object().row else {
+        return Err(invalid("invalid callback implementation"));
+    };
+    if f.provided_contract_hash != reference.required_contract_hash
+        || !crate::target_matches((&f.arch, &f.os), (&site.arch, &site.os))
+    {
+        return Err(invalid(
+            "callback implementation contract or target mismatch",
+        ));
+    }
+    Ok(f)
+}
+
+pub(crate) fn check_graph(graph: &Graph) -> Result<()> {
+    for node in graph.objects() {
+        match &node.object().row {
+            Row::SignatureRow(row)
+                if node
+                    .outgoing()
+                    .any(|(relation, _)| relation == Relation::Signature) =>
+            {
+                let typed = signature(graph, &row.function_signature_hash)?;
+                if let Some(pin) = check_signature(&graph.manifest, &typed)? {
+                    let shape = signature(graph, &pin.signature_hash)?;
+                    if !unary(&shape, &typed["result"]) {
+                        return Err(invalid("incompatible nested callback signature"));
+                    }
+                    let contract = graph
+                        .get("contracts", &[&pin.required_contract_hash])
+                        .ok_or_else(|| invalid("missing callback contract"))?;
+                    if contract
+                        .incoming()
+                        .any(|(_, source)| matches!(source.object().row, Row::ContractRule(_)))
+                    {
+                        return Err(invalid("unsupported callback contract obligations"));
+                    }
+                }
+            }
+            Row::UnifiedFunction(f) => {
+                let ast = &f.canonical_body;
+                let invokes = invokes_callback(ast);
+                let sig = graph
+                    .get("function_signatures", &[&f.function_signature_hash])
+                    .ok_or_else(|| invalid("missing callback signature"))?;
+                if invokes
+                    || sig
+                        .outgoing()
+                        .any(|(relation, _)| relation == Relation::Signature)
+                {
+                    let typed = signature(graph, &f.function_signature_hash)?;
+                    if check_signature(&graph.manifest, &typed)?.is_none()
+                        || consumer_body(&typed)? != *ast
+                    {
+                        return Err(invalid(format!("unresolved callback_call parameter {}: expected a checked callable operand",ast["body"]["statements"][0]["value"]["parameter"])));
+                    }
+                    for (relation, source) in node.incoming() {
+                        if matches!(relation, Relation::Caller | Relation::Callee)
+                            && matches!(source.object().row, Row::VerificationObligation(_))
+                        {
+                            continue;
+                        }
+                        let Row::UnifiedFunction(caller) = &source.object().row else {
+                            return Err(invalid("unbounded callback entry or binding"));
+                        };
+                        if Application::from_body(&caller.canonical_body)?
+                            .is_none_or(|a| a.consumer.impl_hash != f.impl_hash)
+                        {
+                            return Err(invalid("unchecked callback invocation"));
+                        }
+                    }
+                }
+                if let Some(app) = Application::from_body(ast)? {
+                    let consumer = local(graph, f, &app.consumer)?;
+                    let typed = signature(graph, &consumer.function_signature_hash)?;
+                    let pin = check_signature(&graph.manifest, &typed)?
+                        .ok_or_else(|| invalid("missing checked callback parameter"))?;
+                    if !unary(
+                        &signature(graph, &f.function_signature_hash)?,
+                        &typed["result"],
+                    ) {
+                        return Err(invalid("application input does not match callback"));
+                    }
+                    match &app.target {
+                        Target::DirectCall(call) => check_provider(
+                            local(graph, f, call)?,
+                            &signature(graph, &pin.signature_hash)?,
+                            &pin,
+                        )?,
+                        Target::PackageCall(call)
+                            if call.function_signature_hash == pin.signature_hash
+                                && call.required_contract_hash == pin.required_contract_hash =>
+                        {
+                            let key = format!("{}:native_package", call.package_slot);
+                            if !graph.get("imports", &[&key]).is_some_and(|node| matches!(
+                                &node.object().row, Row::UnifiedImport(import) if import.version.is_some()
+                            )) {
+                                return Err(invalid("callback requires an exact package version"));
+                            }
+                        }
+                        _ => return Err(invalid("package callback requirement mismatch")),
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}

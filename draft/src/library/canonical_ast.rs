@@ -176,6 +176,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     crate::record::validate_ast_value(ast)?;
     let canonical = if ast.get("foreign").is_some() {
         crate::unified_imports::ForeignDeclaration::from_body(ast)?.canonical_body()?
+    } else if let Some(app) = crate::checked_callback::Application::from_body(ast)? {
+        app.canonical_body()?
     } else if ast["body"]["kind"] == "syscall_adapter" {
         syscall_adapter::canonical_body(ast)?
     } else if ast["body"]["kind"] == "file_release" {

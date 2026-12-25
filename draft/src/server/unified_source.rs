@@ -321,6 +321,29 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    use llmlang_spg::checked_callback::{self as checked, Application, Target};
+    let ast = &row["canonical_body"];
+    if let Some(application) = Application::from_body(ast).map_err(validation)? {
+        // The binding site owns both references. Preserve their requirements
+        // for invalidation and obligation derivation, independently of ABI.
+        let direct = |call: llmlang_spg::canonical_ast::DirectCall| json!({
+            "callee_impl_hash":call.impl_hash, "required_contract_hash":call.required_contract_hash
+        });
+        let target = match application.target {
+            Target::DirectCall(call) => direct(call),
+            Target::PackageCall(call) => json!({"package_call":call}),
+        };
+        return Ok(json!([direct(application.consumer), target]));
+    }
+    if checked::invokes_callback(ast) {
+        let signature = package.function_signature(row).map_err(validation)?;
+        if let Some(pin) = checked::requirement(&signature.typed["parameters"][1]["type"]).map_err(validation)? {
+            if checked::consumer_body(&signature.typed).map_err(validation)? == *ast {
+                return Ok(json!({"checked_callback":pin}));
+            }
+        }
+        return Err(validation("unresolved callback parameter"));
+    }
     if super::startup_frame::ordinary_launcher::covers(row) {
         return super::startup_frame::ordinary_launcher::reference_ir(row);
     }

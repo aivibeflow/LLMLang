@@ -1260,6 +1260,9 @@ impl Graph {
                 _ => None,
             };
             if let Some(signature) = &decoded_signature {
+                if !self.unified && crate::checked_callback::check_signature(&self.manifest, &signature.typed)?.is_some() {
+                    return Err(invalid("checked callable requires a unified graph"));
+                }
                 if self.unified || self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
                     exact_ir_pins(&signature.typed, &declared, &mut references.pins)?;
                 }
@@ -1372,6 +1375,7 @@ impl Graph {
             calls.sort_unstable();
             calls.dedup();
         }
+        if self.unified { crate::checked_callback::check_graph(self)?; }
         Ok(())
     }
 
@@ -1699,6 +1703,12 @@ fn ir_pins<'a>(
 ) -> Result<()> {
     match ir {
         Value::Object(object) => {
+            if crate::checked_callback::requirement(ir)?.is_some() {
+                let callable = &ir["callable"];
+                add(pins, Relation::Signature, "function_signatures", pin_str(&callable["signature_hash"])?);
+                add(pins, Relation::RequiredContract, "contracts", pin_str(&callable["required_contract_hash"])?);
+                return Ok(());
+            }
             if let Some(reference) = object.get("package_call") {
                 // ADR-073 package call reference: exact interface, required
                 // contract and signature pins plus a declared native package
@@ -1907,12 +1917,8 @@ fn ast_pins<'a>(
                     // Its reference resolves at row admission, and the AST
                     // walk still descends into every operand below.
                     "primitive_call" => {}
-                    "callback_call" => {
-                        return Err(invalid(format!(
-                            "unresolved {kind} parameter {}: missing exact callable target or package requirement",
-                            ir["parameter"]
-                        )));
-                    }
+                    // Checked after every signature and incoming binding has resolved.
+                    "callback_call" => {}
                     _ => {}
                 }
             } else {
