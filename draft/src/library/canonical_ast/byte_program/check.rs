@@ -244,7 +244,7 @@ impl Checker {
                 (quote!((#x #op #y)), Info::full(Word::Bool))
             }
             E::Order(op, call) => {
-                if call.reference.impl_hash != super::super::ACTIVE_BOOTSTRAP_BYTE_ORDER
+                if !super::refusal::comparator(&call.reference)
                     || super::records::tag(&call.signature.result)? != "i32"
                     || !matches!(op.as_str(), "<" | ">" | "<=" | ">=" | "==" | "!=")
                 {
@@ -285,8 +285,7 @@ impl Checker {
                     || !self.allow_calls
                     || call.input == call.output
                     || !self.slot(call.output)?.mutable
-                    || call.reference.required_contract_hash
-                        != super::super::BOOTSTRAP_LENGTH_CONTRACT
+                    || !crate::canonical_ast::byte_program::refusal::admitted(&call.reference.required_contract_hash)
                 {
                     return Err(invalid("invalid checked byte call roles or contract"));
                 }

@@ -45,6 +45,7 @@ mod bootstrap_read_tail;
 mod bootstrap_write_tail;
 mod bootstrap_stdio_forward;
 mod file_buffer;
+mod stream_dispatch;
 mod file_open_native;
 mod file_seek_native;
 mod foreign_tail;
@@ -1677,7 +1678,7 @@ impl Server {
     /// Require the checked Linux output for each File resource operation owned by a publication.
     fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<FileResourceChecks> {
         let mut resources = program.tables["functions"].iter()
-            .filter(|(_, row)| file_buffer::covers(row) || matches!(row["canonical_body"]["body"]["kind"].as_str(),
+            .filter(|(_, row)| stream_dispatch::covers(row) || file_buffer::covers(row) || matches!(row["canonical_body"]["body"]["kind"].as_str(),
                 Some("file_release" | "file_open" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
                 || llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()).peekable();
         if resources.peek().is_none() {
@@ -1687,6 +1688,10 @@ impl Server {
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
         for (implementation, row) in resources {
             let expected = match row["canonical_body"]["body"]["kind"].as_str() {
+                Some(llmlang_spg::canonical_ast::dispatch::KIND) => {
+                    let (direct, imports) = llmlang_spg::canonical_ast::dispatch::decode(&row["canonical_body"]).map_err(validation)?;
+                    direct.len() + imports.len()
+                }
                 Some("stdio_entry" | llmlang_spg::canonical_ast::file_buffer::KIND) => 2,
                 Some("file_open") if output.file_opens.contains_key(implementation) => 4,
                 Some("file_open") => return Err(validation("missing checked assembled File open")),
@@ -2224,7 +2229,7 @@ impl Server {
         calls.retain(|caller, _| !llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(
             &program.tables["functions"][caller]));
         let frames: BTreeSet<_> = program.tables["functions"].iter()
-            .filter(|(_, row)| file_buffer::covers(row) || startup_frame::ordinary_output::covers(row) || startup_frame::project_helper::covers(row) || startup_frame::ordinary_launcher::covers(row))
+            .filter(|(_, row)| stream_dispatch::covers(row) || file_buffer::covers(row) || startup_frame::ordinary_output::covers(row) || startup_frame::project_helper::covers(row) || startup_frame::ordinary_launcher::covers(row))
             .map(|(id, _)| id.as_str()).collect();
         if !frames.is_empty() {
             let target = native::LINUX_X86_64;
@@ -2235,7 +2240,9 @@ impl Server {
             };
             for caller in frames {
                 let row = &program.tables["functions"][caller];
-                let checked = if file_buffer::covers(row) {
+                let checked = if stream_dispatch::covers(row) {
+                    stream_dispatch::selected_calls(package, row, &bindings, target)?
+                } else if file_buffer::covers(row) {
                     file_buffer::selected_calls(package, row, &bindings, target)?
                 } else if startup_frame::ordinary_launcher::covers(row) {
                     startup_frame::ordinary_launcher::selected_calls(package, row, &bindings, target)?
@@ -3123,6 +3130,9 @@ impl Server {
                             records.add_source(source)?;
                         }
                         for structure in records.cleanup_records(package)? {
+                            if checks.is_empty() && file_buffer::transferred_or_borrowed(
+                                self, program, dependencies, &edges, hash, &structure, row,
+                            )? { continue; }
                             state_checks.insert(hash);
                             unsupported.push(json!({
                                 "kind": "structure_cleanup",
@@ -3993,7 +4003,7 @@ impl Server {
         let stdio_forwards = program.tables["functions"].values().any(|row| {
             llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()
         });
-        let buffers = program.tables["functions"].values().any(file_buffer::covers);
+        let buffers = program.tables["functions"].values().any(|row| file_buffer::covers(row) || stream_dispatch::covers(row));
         if buffers || acquisitions || opens || closes || seeks || reads || writes || stdio_forwards || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {

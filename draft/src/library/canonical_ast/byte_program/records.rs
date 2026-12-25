@@ -165,7 +165,7 @@ pub fn declaration(
         .ok_or_else(|| invalid("missing typed shared byte callee"))?;
     let ty = crate::function_signature_text(&package.function_signature(target)?.typed)?;
     if target["provided_contract_hash"] != reference.required_contract_hash
-        || reference.required_contract_hash != super::super::BOOTSTRAP_LENGTH_CONTRACT
+        || !crate::canonical_ast::byte_program::refusal::direct(&reference.required_contract_hash)
         || !matches!(crate::target_scope(target)?, ("", "") | ("x86_64", "linux"))
         || target["named_text"].is_null()
     {
@@ -173,7 +173,7 @@ pub fn declaration(
     }
     let text: crate::named_function_text::NamedFunctionText =
         serde_json::from_value(target["named_text"].clone())?;
-    if reference.impl_hash == super::super::ACTIVE_BOOTSTRAP_BYTE_ORDER {
+    if super::refusal::comparator(reference) {
         let (body, nested) = text.shared_order(&package.function_signature(target)?)?;
         if nested.is_some()
             || crate::target_scope(target)? != ("", "")

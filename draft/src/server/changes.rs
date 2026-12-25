@@ -1581,6 +1581,16 @@ pub(super) fn put_unified_function(
         super::stdio_entry::check_requirements(package, &operation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
+    if (arch, os) == native::LINUX_X86_64
+        && llmlang_spg::function_signature_text(&parsed.typed)
+            .is_ok_and(|s| llmlang_spg::canonical_ast::dispatch::candidate(&s))
+        && (llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_none()
+            || super::stream_dispatch::calls_command(source))
+    {
+        let sig = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        let (named, canonical) = super::stream_dispatch::author(package, &sig, source, provided)?;
+        return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
+    }
     if llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
@@ -1931,7 +1941,7 @@ pub(super) fn put_unified_function(
     }
     // Only Linux-targeted byte record programs can select local
     // platform bindings. Keep existing dedicated forms on their own route.
-    if (arch, os) == native::LINUX_X86_64 && provided == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+    if (arch, os) == native::LINUX_X86_64 && llmlang_spg::canonical_ast::byte_program::refusal::admitted(provided)
         && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s|
             llmlang_spg::canonical_ast::byte_program::records::prototype(&s).is_ok())
     {
@@ -1955,9 +1965,9 @@ pub(super) fn put_unified_function(
         let syntax: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         if NamedFunctionText::from_source_tokens(syntax.to_token_stream()).is_err() {
             if !matches!((arch, os), ("", "") | native::LINUX_X86_64)
-                || provided != contract_identity(&package.manifest, "function", &Value::Null, std::iter::empty())?
+                || !llmlang_spg::canonical_ast::byte_program::refusal::admitted(provided)
             {
-                return Err(invalid("checked byte programs require portable or Linux x86-64 scope and an empty contract"));
+                return Err(invalid("checked byte programs require portable or Linux x86-64 scope and a supported contract"));
             }
             let (text, body) = NamedFunctionText::from_byte_program(parsed, source).map_err(crate::validation)?;
             super::unified_source::byte_program_calls(package, &body)?;
@@ -2112,7 +2122,10 @@ pub(super) fn put_unified_function(
                 let (text, body) = NamedFunctionText::from_byte_program_refs(
                     parsed, source, vec![clone, append, push],
                 ).map_err(crate::validation)?;
-                super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+                check_exact_function_contract(package, provided)?;
+                if !llmlang_spg::canonical_ast::byte_program::refusal::admitted(provided) {
+                    return Err(invalid("unsupported byte builder contract"));
+                }
                 super::unified_source::byte_program_calls(package, &body)?;
                 return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
             }
@@ -2342,6 +2355,13 @@ fn stage_unified_function(
     ast: Value, provided: &str, (arch, os): native::Target<'_>,
     named_text: Option<llmlang_spg::named_function_text::NamedFunctionText>,
 ) -> Result<String> {
+    // A recognized behavioral hash permits a projection, never a missing
+    // or inconsistent rule preimage in the workspace.
+    if provided != llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+        && llmlang_spg::canonical_ast::byte_program::refusal::direct(provided)
+    {
+        check_exact_function_contract(package, provided)?;
+    }
     let signature_hash = package
         .stage_function_signature(&parsed.typed)
         .map_err(|error| invalid(error.to_string()))?;

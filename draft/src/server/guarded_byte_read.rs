@@ -57,9 +57,18 @@ pub(super) fn checked_lowering(
         std::iter::empty(),
     )?;
     if provided != empty {
-        return Err(validation(
-            "the guarded byte read requires the exact empty provided contract",
-        ));
+        let accepted = match llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(provided) {
+            Some("reject_unless(n0 == 40)" | "frame_header_le()") => is_framing_header(signature),
+            Some("reject_unless(n0 == 64)" | "accept_empty_input()" | "lower_hex_key()") =>
+                signature["result"] == "Bool" && body.parameters == [sequence()],
+            Some("reject_unless(1 <= n0 <= 64)" | "identifier_bytes()") => signature["result"] == "Bool"
+                && body.parameters == [sequence(), BodyType::Scalar(ScalarType::Bool)],
+            _ => false,
+        };
+        if !accepted {
+            return Err(validation("unsupported guarded byte read contract or signature"));
+        }
+        changes::check_exact_function_contract(package, provided)?;
     }
 
     if body.callable_form != ScalarCallableForm::Ordinary

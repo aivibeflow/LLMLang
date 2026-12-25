@@ -17,6 +17,7 @@ mod ordinary_scalar;
 pub mod floating;
 pub mod ordinary_validator;
 mod file_buffer;
+mod dispatch;
 mod ordinary_run_frame;
 mod portable_total;
 mod ordinary_project_helper;
@@ -2110,13 +2111,16 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.dispatch_body(contract)? {
+            return Ok(body);
+        }
         if let Some(body) = self.file_buffer_body(contract)? {
             return Ok(body);
         }
         if self.is_floating() { return self.floating_body(); }
         if self.is_byte_program() {
-            if contract != crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT {
-                return Err(invalid("checked byte programs require the empty contract"));
+            if !crate::canonical_ast::byte_program::refusal::admitted(contract) {
+                return Err(invalid("unsupported byte program contract"));
             }
             return self.byte_program_body();
         }
@@ -2319,6 +2323,7 @@ impl NamedFunctionText {
         }
         if let Some(expected) = &self.scalar_signature {
             let actual = if self.is_byte_program() || ordinary_validator::recognizes(self)
+                || crate::canonical_ast::dispatch::candidate(expected)
                 || unit_store::is_signature(expected) || simd::recognizes(expected, &self.text)
                 || !self.package_references.is_empty()
                 || self.owned_text_body()?.is_some()

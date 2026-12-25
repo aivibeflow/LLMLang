@@ -442,18 +442,249 @@ The caller retains the two direct pins. The reader owns the open and read
 bindings. The probe checks truncated input, saturated buffers, missing
 files, output sentinels and descriptor counts.
 
-Neither helper stages with the vector requirements alone. The command
-body also calls open, read, stdin, stdout and write_all directly. Both
-dispatchers still require active control flow and checked direct calls
-across their full helper closures. The eight-argument signed command
-has no admitted byte program prototype. It opens an index and then
-streams from a second File or stdin, retries interrupted reads and
-maps errors differently during export. Its 1,052,704-byte compressed
-and 1,048,576-byte raw buffers exceed the checked local-array budget.
-The launch source uses multiple guarded argument slices, a four-member
-bundle loop and status forwarding outside the ordered LaunchArgs grammar.
-Its command pin stays unresolved. The scoped helper publications do
-not close either dispatcher or change the historical comparison count.
+The [checked stream projection](draft/src/library/canonical_ast/dispatch.rs)
+and [binding selection](draft/src/server/stream_dispatch.rs) admit both
+roots in an active Linux x86-64 graph. The historical command has empty
+target fields. Its active counterpart explicitly selects Linux x86-64
+because it invokes scoped File providers. The original unscoped proposal
+remains refused. The command takes a USize count
+and seven ByteSlices and returns I32. Its active input makes the U8
+type of `wire_mode` explicit. Named source keeps local identifiers.
+The anonymous projection records lexical slots, typed subtrees,
+provider requirements and direct pins. Storage and native lowering
+replay the named tree against that projection. The command reserves
+the 1,052,704-byte compressed buffer and 1,048,576-byte output on the
+heap under a four MiB aggregate fixed-buffer limit. Reads borrow the
+File and a checked mutable window. The generated program retains
+interrupted-read retry, export-specific failures and scope cleanup.
+The entry iterates four members and forwards the command status.
+
+| Historical root | Active implementation | Active BodyHash |
+| --- | --- | --- |
+| Command `4ed2e20c` | `63e2cffd3879c2321aec760c413b42e2beb5ebdb1985236cf6e8de47fb3b3ebf` | `3d7eddb03364ae7861aaa29aa49bb47c8490e0bc3f2ac1d9f64dfffdf781b1c0` |
+| Launch `22859e6a` | `123d87d4b78f7ef71dbbe1e1d3e5e6933ac1c00209686ee28f727613e60359ed` | `987ba4c8cc7f4e148f9105080ce0e84041c45a4532be0b7747b92bc4ad1cf708` |
+
+The 55-function publication has VersionHash
+`91dceef42881c658133b83646c35a354a0094ea74d5818e18cc1a3239c082b39`.
+The File O0 build and cold SQLite rebuild matched all build inputs,
+including generated-source SHA-256
+`bb04522f4939c651917e401a2f11afd3fb27f3f5ef9d9a2abd0d9a4bb2a83de3`.
+All 147 compatibility obligations and 86 distinct generic dependencies
+match the active calls. The 109 package sites cover 100 vector requirements
+and nine File requirements. The read compatibility runs for the reader
+and command are `PROVED_UNDER_ASSUMPTION`. Workspace verification remains
+`PARTIALLY_VERIFIED` with 51 functions lacking behavioral obligations.
+The ordinary build response labels the artifact `unchecked`.
+The [executable controls](draft/build/server/tests/framing_dispatch_roots.py)
+compare output and status with a separate stage0 executable. They cover
+valid and malformed frames, insufficient capacity, pin mismatches,
+restricted descriptor availability and field export from each member.
+These active identities leave the eight historical comparison rows open.
+
+For a reproducible bundle, extract the four historical package directories
+from the same commit. The replay uses a separate temporary checkout for
+cold SQLite import. Use `--helpers-only` for the earlier library witness.
+
+```sh
+bundle=$(mktemp -d)
+git archive 5b1f6a97edac5af38715d53ee8def26f4e804163 \
+  draft/packages/builtin draft/packages/syscalls draft/packages/stdlib \
+  draft/packages/bootstrap_scalar | tar -x -C "$bundle" --strip-components=2
+python3 -B draft/build/server/tests/unified_framing_dispatch_e2e.py \
+  "$server" "$linux_open_catalog" "$stage0" --bundle "$bundle" --output "$report"
+```
+
+#### Active framing contracts and verification limits
+
+Pass `--refusals` to the command above to author a new 55-function
+edition. The [contract roster](draft/build/server/tests/framing_refusals.py)
+indexes the immutable source rows by unique four-digit prefix. The
+generated report maps each to its exact predicate, contract hash and
+implementation hash in `verified_contracts`. Every supplied pin is
+checked against MCP.
+The original edition and the historical package files remain unchanged.
+
+These are guarantees on normal returns. Callers may still supply malformed
+frames, truncated keys or short buffers. A success precondition would
+exclude the very inputs the parser must reject. The contract is therefore
+an `ensures` implication. In `reject_unless`, `nI` is argument I's byte
+length, `xI` its unsigned value and `bI[J]` byte J. Outside the specified
+domain the result must be zero, false or empty without writing a mutable
+argument. For example, the block decoder rejects compressed lengths
+outside 1 through 1,052,704 or output capacities outside 1 through
+1,048,576. The two record renderers require 132 through 8,192 bytes and
+the four tag and length bytes at offsets 0, 1, 66 and 67.
+
+The [byte program verifier](draft/src/library/canonical_ast/byte_program/refusal.rs)
+rechecks the typed program before deriving its path conditions. An
+unmodeled test has a fresh arbitrary value. Reaching an unmodeled effect
+or tail on a prohibited input leaves a counterexample possible. The
+[loop checks](draft/src/library/canonical_ast/byte_program/refusal/count.rs)
+establish two further properties. `cursor_or_zero(128)` bounds a nonzero
+cursor by 128 and strictly below input length. `framed_count_or_zero(41)`
+rejects missing opening brace, closing brace or final newline and bounds
+a nonzero one-based count by one plus the number of complete 41-byte
+entries that fit. The count proof checks the initial value, every nested
+write and exit, the capacity guard and the final increment.
+
+The [scalar verifier](draft/src/server/sequence_proof/framing.rs) checks
+guard exits, the comparator's three allowed results, empty UTF-8 input,
+exact path and content-envelope bytes. The digest renderer and shape
+renderer return empty or exactly 64 bytes. The active sources short-circuit
+empty wire fields, wrong key lengths and invalid shape lengths before
+further work. The rules retain the selected vector provider obligations.
+
+The [classification checks](draft/src/server/sequence_proof/framing/classification.rs)
+compare the 40-byte header with a little-endian bit-vector specification,
+including both nonzero bounds and the packed result. The two scans consume
+one byte per iteration. Their accepted prefixes consist of exactly the
+lowercase hex class, or the identifier class with its case flag and
+first-byte restriction. The final lengths are 64 and 1 through 64.
+
+The [append proofs](draft/src/server/sequence_proof/framing/render.rs)
+check the entire decimal or JSON string suffix. Decimal extraction leaves
+the quotient after each digit and pushes the saved digits in reverse
+order, including a single zero for zero. Signed inputs use ZigZag
+decoding. For strings the scanner's false branch returns an empty vector.
+On its true branch the proof checks both quotes and the first matching
+escape arm for all 256 bytes. This is conditional on the scanner result.
+The [literal record proof](draft/src/library/canonical_ast/byte_program/refusal/literal.rs)
+checks the complete I32 and U16 literal object. Each of one to five
+canonical varint groups contributes seven disjoint low bits. The last
+group must terminate and cannot be redundant. The resulting scalar
+must fit its tag. The verifier checks the type label, sign, digit positions,
+leading zero suppression and JSON delimiters. Invalid encodings return
+empty. These proofs concern source operations on normal return.
+
+The [dispatch proof](draft/src/library/canonical_ast/dispatch/assurance.rs)
+checks guarded argument slicing, internal command exclusion and the
+selected-field key permutation. Given successful validation guards, the
+catalog visits all four directories in order. Bundle export visits the
+other three in order and processes the selected directory last. Each
+regular call advances by one on zero and immediately forwards nonzero
+status. The terminal call returns its status directly. File and member
+validation can stop the traversal early with 1 or 2. Command returns
+are confined to 0, 1 and 2. The direct write match maps success to 0
+and failure to 1 for selected fields or 2 otherwise. The scoped writer
+maps success to 0 and failure to 2.
+
+File ownership is checked separately. For imported File providers,
+[provider replay](draft/src/server/file_buffer.rs) requires a unique
+owner and scoped incoming calls. Open and standard descriptor providers
+transfer a new File on success. The write loop only borrows its receiver.
+Replay checks the stored provider obligations before discharging the
+provider-local cleanup question. Caller loan, disposal and assembled
+source checks remain required.
+
+The refusal workspace changes a decoder return, applies a wrong length
+guarantee and increases the cursor limit. All three must produce
+countermodels and prevent commit. Run the same command with
+`--semantic-errors` in place of `--refusals` for the disposable semantic
+controls. Five variants change closed helper projections and must fail
+at authoring. Fifteen well-typed variants change the index overflow
+threshold, consumed flag, field location, length, JSON separator, SHA-256
+rotation, Base64 padding, record escape, output newline, literal tag,
+zero printing, continuation bit, write result, member order or child
+status test. Each must produce body and public countermodels and block
+commit.
+
+The earlier 51-contract edition had VersionHash
+`7e9e249a2ac50a50e49dabb5ac573995b6948a10cfc903097625bd2523a8f4e3`.
+The intermediate classification and literal edition had VersionHash
+`c47dba8782ecedda00182c17bc9e4e21cc6f63f2b6209bc276de492d8eb19c58`.
+Its Linux x86-64 O0 generated-source SHA-256 is
+`e04a1ea8341348bbd97b4af2424443e0651dfc0d70d09aab8c5d0720ea758856`.
+The active transition edition has VersionHash
+`07e55d139b9967704b1b204cb4cf4b60ef64ccd1ba3a61f56f3cf87e40103e94`.
+Its Linux x86-64 O0 generated-source SHA-256 is
+`b211a7516c1de4501b4baa4c6a62584cfdd86eb8435a03ec89a881428dc25156`.
+The File build and cold SQLite replay had identical build inputs and
+ELF `.text` SHA-256
+`b3364ba9c7119eb9367315c05d5e96d5c733a73c507466fbf04db8015d29ec73`.
+Their complete files differed at four temporary source paths in
+`.rodata`, the GNU build ID and the debug link.
+The [pin fixture](draft/build/server/tests/framing_contract_pins.py)
+records every implementation in that edition. The 53 body
+checks and 53 public refinements include both roots, with 135 local
+refinements and six provider sequence checks. Reader `1fad` and writer
+`0f72` retain their separate File checks. The report's
+`no_behavioral_obligations` list is empty.
+
+The workspace remains `PARTIALLY_VERIFIED`. The trap and syscall
+primitives remain `ASSUMED`. The File read provider
+`90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e`
+and its reader and command call refinements remain
+`PROVED_UNDER_ASSUMPTION`. The generated report retains the provider,
+primitive contract, caller and query identities. File cleanup is
+`CHECKED` and the buffer check is `CHECKED_CONDITIONAL`. The ordinary
+`build_package` response sets `verification_status` to `unchecked`
+independently of this workspace proof.
+
+The classification and literal edition had 37 refusal-only rules.
+The [transition verifier](draft/src/library/canonical_ast/byte_program/refusal/transition.rs)
+preserves the old invalid-domain check and adds obligations on the
+successful paths of the byte programs. It checks operations, destination
+slots, branches and loop bounds against protocol steps and asks the
+solver about arbitrary values at each step. A changed write or comparison
+can have a countermodel. An unsupported shape cannot discharge a rule.
+Contract hashes identify the exact required guarantees at helper calls.
+The scalar signature search uses the checked comparator projection and
+proves interval progress and preservation of any matching complete row
+in a sorted table. A trailing partial row is outside that search.
+
+The [index rule](draft/src/library/canonical_ast/byte_program/refusal/transition/index.rs)
+starts with an empty prefix after the opening brace. Every iteration
+consumes a quoted 64-digit lowercase key, colon, positive decimal offset
+of at least eight, and a comma only when another entry follows. The
+decimal step checks the last admissible digit at the unsigned 64-bit
+limit. The two nibbles write one key byte, adjacent keys must increase,
+and the offset and clear flag complete a 41-byte entry. At the loop
+head the written count is the number of complete entries in that prefix.
+A new entry must fit and advances the cursor by at least 68 bytes.
+A normal success returns that count plus one, including one for an empty
+object. A refusal returns zero and can leave a partial table. On the
+complete sorted prefix, lookup compares the key and offset and changes
+a matching clear flag once. A repeated lookup fails.
+
+The [location rule](draft/src/library/canonical_ast/byte_program/refusal/transition/layout.rs)
+checks the tag table, canonical length groups, optional zero locations,
+the wrapped predicate adjustment and the two four-byte little-endian
+lanes of each emitted location. The [material renderer](draft/src/library/canonical_ast/byte_program/refusal/transition/rows/record.rs)
+checks all 14 property orders, omission of field zero when requested,
+commas, quoting and escapes, boundary and certificate calls and the
+review suffix. The [aggregate rules](draft/src/library/canonical_ast/byte_program/refusal/transition/rows.rs)
+check normal successful output against the fields selected by the
+decoder. They cover type tokens, variants, constants, structures and
+rules. The certificate loop emits four alphabet or padding bytes for
+each group of up to three input bytes. The ten bounded schemas retain
+their own field and value checks. The digest rule checks padding, word
+schedule, compression and byte order. The identity rules check the
+material passed to the digest helpers.
+
+The [command rule](draft/src/library/canonical_ast/dispatch/assurance/output.rs)
+tracks the producer slots through the two export paths and the stdout
+path. Export writes the six length-prefixed function fields followed by
+the two signature fields. Resolve uses field two of the binding and
+interface locations, with 64 bytes and a line feed for each. These are
+the bytes passed to a reached write, conditional on the selected
+records. A successful kernel transfer is an external premise.
+
+Open semantic obligations include full validation of every input accepted
+or rejected by the aggregate decoders, UTF-8 recognition beyond the
+empty input, complete cursor recognition, and correctness of the shape
+and printable digest renderers beyond the empty-or-64 length rule.
+The output proof does not establish that every possible input selects
+the intended records or reaches a write. The build method in
+[draft/src/server/lib.rs](draft/src/server/lib.rs) checks package and
+dependency identities and emits an unchecked receipt. No accepted
+proof links these source obligations to the generated machine code.
+The native comparisons are separate execution evidence.
+Each bundle
+member is tested separately with a missing and a corrupted function dump
+and package descriptor. Those 16 cases require status 2 and 1 respectively,
+empty output and empty diagnostics on both executables. The historical
+comparison ledger remains unchanged.
+
 The five archived libm bodies now reach the guarded floating reader.
 Their empty contracts still fail the body proof requirement. The two
 uppercase signed-cast controls fail named source validation.

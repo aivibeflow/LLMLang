@@ -34,6 +34,24 @@ pub(super) fn selected_calls(
             "incorrect File buffer target or length operation",
         ));
     }
+    select_io(package, row, bindings, target, calls)
+}
+
+pub(super) fn select_io(
+    package: &Package,
+    row: &Value,
+    bindings: &native::CallBindings,
+    target: native::Target<'_>,
+    calls: impl IntoIterator<Item = llmlang_spg::canonical_ast::PackageCall>,
+) -> Result<BTreeSet<ResolvedCall>> {
+    let id = row["impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing File caller"))?;
+    if target != native::LINUX_X86_64
+        || llmlang_spg::target_scope(row).map_err(validation)? != target
+    {
+        return Err(validation("incorrect scoped File target"));
+    }
     calls
         .into_iter()
         .map(|call| {
@@ -116,4 +134,100 @@ pub(super) fn lower(
         })
     };
     Ok((body, selected))
+}
+
+/// Separate disposal in a provider's frame from the caller's ownership.
+/// On success the open and descriptor operations move a fresh owner into
+/// their result. On error there is no live File. write_all never takes
+/// ownership. Require the same stored premises as the native link, for
+/// every incoming edge, before discharging this provider-local question.
+/// Caller cleanup and resource output validation remain independent.
+pub(super) fn transferred_or_borrowed(
+    server: &super::Server,
+    program: &super::Program,
+    dependencies: &std::collections::BTreeMap<String, &super::Program>,
+    edges: &std::collections::BTreeMap<&str, Vec<&str>>,
+    id: &str,
+    structure: &str,
+    row: &Value,
+) -> Result<bool> {
+    use llmlang_spg::canonical_ast::{
+        dispatch, file_acquisition::FileAcquisition, file_write_all::FileWriteAll,
+    };
+    if structure != open::FILE || program.tables["functions"].contains_key(id) {
+        return Ok(false);
+    }
+    let mut incoming = false;
+    for (&caller, targets) in edges {
+        if !targets.contains(&id) {
+            continue;
+        }
+        let Some(user) = program.tables["functions"].get(caller) else {
+            return Ok(false);
+        };
+        let calls = if covers(user) {
+            io::decode(&user["canonical_body"])
+                .map_err(validation)?
+                .1
+                .into_iter()
+                .collect::<Vec<_>>()
+        } else if super::stream_dispatch::covers(user) {
+            dispatch::decode(&user["canonical_body"])
+                .map_err(validation)?
+                .1
+                .into_iter()
+                .collect()
+        } else {
+            return Ok(false);
+        };
+        if !calls
+            .iter()
+            .any(|call| io::provider(&call.qualified_interface) == Some(id))
+        {
+            return Ok(false);
+        }
+        incoming = true;
+    }
+    if !incoming {
+        return Ok(false);
+    }
+    let mut owners = dependencies
+        .values()
+        .filter(|owner| owner.tables["functions"].contains_key(id));
+    let Some(&owner) = owners.next() else {
+        return Ok(false);
+    };
+    if owners.next().is_some() || owner.name != "stdlib" || owner.tables["functions"][id] != *row {
+        return Ok(false);
+    }
+    let ast = &row["canonical_body"];
+    match ast["body"]["kind"].as_str() {
+        Some("file_open") => {
+            super::file_open_native::derive(server, owner, id, row, true)?;
+        }
+        Some("file_acquisition") => {
+            if FileAcquisition::from_body(ast)
+                .map_err(validation)?
+                .record_impl_hash
+                != structure
+            {
+                return Ok(false);
+            }
+            super::native_resource::stdio_shape::replay_acquisition(
+                server,
+                owner,
+                &owner.package(),
+                id,
+                row,
+            )?;
+        }
+        Some("file_write_all") => {
+            if FileWriteAll::from_body(ast).map_err(validation)?.file != structure {
+                return Ok(false);
+            }
+            super::write_all::replay(server, owner, id, row)?;
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
 }

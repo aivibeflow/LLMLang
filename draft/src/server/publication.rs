@@ -813,6 +813,7 @@ fn visit_requirements(
             let key = (impl_hash.to_owned(), reference.clone());
             if super::startup_frame::reserved_output::covers(function)
                 || super::file_buffer::covers(function)
+                || super::stream_dispatch::covers(function) && reference.qualified_interface.starts_with("stdlib.io.")
                 || super::startup_frame::ordinary_output::covers(function)
                 || super::startup_frame::project_helper::covers(function)
                 || super::startup_frame::ordinary_launcher::covers(function)

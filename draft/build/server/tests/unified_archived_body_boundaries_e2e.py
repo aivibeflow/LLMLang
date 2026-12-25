@@ -13,7 +13,7 @@ from unified_framing_vector_e2e import FRAMING, PLAIN, apply, create, public_fun
 # the recorded signature, contract and target, with the declared stdlib
 # requirements present for framing. Missing direct callees stay unresolved.
 FRAMES = {
-    "22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d": "ordered LaunchArgs",
+    "22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d": "incorrect stream stdlib selection",
     "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc": "ByteSlice type",
     "b287925062b745c4d4f740d8f0e40c9a8d2299cfa66fd24a1ceb0371e59851d8": "ByteVec type",
     "b8c5dde532656b215296d3a723dc23e79da411f3a7c0120250274e8c43185498": "stdlib.to_vec has no binding",
@@ -89,6 +89,12 @@ def exercise(client):
         assert row["providedContractHash"] == "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
         refuse(client, project, FRAMING, pin, signature.replace("Usize", "USize"),
                body.replace("Usize", "USize"), row, "size-spelling", expected)
+        if expected == "ByteSlice type":
+            # The unscoped historical command remains refused. Even a Linux
+            # declaration needs the full File publication, beyond vectors.
+            refuse(client, project, FRAMING, pin, signature.replace("Usize", "USize"),
+                   body.replace("Usize", "USize"), {"arch": "x86_64", "os": "linux"},
+                   "target-control", "incorrect stream stdlib selection")
         if expected == "requires Linux x86-64 scope":
             refuse(client, project, FRAMING, pin, signature, body.replace("Usize", "USize"),
                    {"arch": "x86_64", "os": "linux"}, "target-control", "unsupported checked byte program syntax")

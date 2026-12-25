@@ -1,0 +1,252 @@
+//! VCs for scalar byte projections. No source names or implementation
+//! identities are used to infer the expected behavior.
+use super::*;
+mod classification;
+mod render;
+use llmlang_spg::named_function_text::{NamedFunctionText, VectorConcatInput};
+
+fn expression(v: &Value) -> Result<String> {
+    let left = || expression(&v["left"]);
+    let right = || expression(&v["right"]);
+    Ok(match v["kind"].as_str().ok_or_else(unsupported)? {
+        "binding" => format!("x{}", v["id"].as_u64().ok_or_else(unsupported)?),
+        "slice_len" if v["operand"] == json!({"kind":"binding","id":0}) => "n".into(),
+        "integer" => v["value"]
+            .as_str()
+            .and_then(|s| s.parse::<i64>().ok())
+            .ok_or_else(unsupported)?
+            .to_string(),
+        "bool" => v["value"].as_bool().ok_or_else(unsupported)?.to_string(),
+        "compare" => {
+            let op = match v["operator"].as_str() {
+                Some("equal") => "=",
+                Some("not_equal") => "distinct",
+                Some("less_or_equal") => "<=",
+                Some("greater_or_equal") => ">=",
+                Some("greater") => ">",
+                Some("less") => "<",
+                _ => return Err(unsupported()),
+            };
+            format!("({op} {} {})", left()?, right()?)
+        }
+        "logical_and" => format!("(and {} {})", left()?, right()?),
+        "checked_arithmetic" if v["operator"] == "add" => format!("(+ {} {})", left()?, right()?),
+        "checked_arithmetic" if v["operator"] == "subtract" => {
+            format!("(- {} {})", left()?, right()?)
+        }
+        "checked_arithmetic" if v["operator"] == "multiply" => {
+            format!("(* {} {})", left()?, right()?)
+        }
+        "checked_arithmetic" if v["operator"] == "divide" && right()? == "2" => {
+            format!("(div {} 2)", left()?)
+        }
+        "logical_or" => format!("(or {} {})", left()?, right()?),
+        "logical_not" => format!("(not {})", expression(&v["operand"])?),
+        "checked_arithmetic"
+            if v["operator"] == "divide" && v["right"]["kind"] == "integer" && right()? == "64" =>
+        {
+            format!("(div {} 64)", left()?)
+        }
+        _ => return Err(unsupported()),
+    })
+}
+
+// Model just the scalar prefix needed to establish the exit. Entering an
+// unmodeled loop or continuing beyond an initial guard is adversarial.
+fn guard(stmts: &[Value], invalid: &str, expected: &str) -> Result<String> {
+    let mut query = format!("(declare-const n Int)\n(assert (and (>= n 0) {invalid}))\n");
+    for (i, s) in stmts.iter().enumerate() {
+        let (test, exit) = match s["kind"].as_str() {
+            Some("let") if s["ty"] == "usize" => {
+                let id = s["id"].as_u64().ok_or_else(unsupported)?;
+                query.push_str(&format!(
+                    "(define-fun x{id} () Int {})\n",
+                    expression(&s["initializer"])?
+                ));
+                continue;
+            }
+            Some("if") if s["then_branch"].as_array().is_some_and(|v| v.len() == 1) => {
+                (expression(&s["condition"])?, &s["then_branch"][0])
+            }
+            Some("while") => (
+                format!("(not {})", expression(&s["condition"])?),
+                stmts.get(i + 1).ok_or_else(unsupported)?,
+            ),
+            Some("loop") => {
+                let first = &s["body"][0];
+                if first["kind"] != "if" || first["then_branch"] != json!([{"kind":"break"}]) {
+                    return Err(unsupported());
+                }
+                (
+                    expression(&first["condition"])?,
+                    stmts.get(i + 1).ok_or_else(unsupported)?,
+                )
+            }
+            _ => return Err(unsupported()),
+        };
+        if exit["kind"] != "return" {
+            return Err(unsupported());
+        }
+        let value = expression(&exit["value"])?;
+        return Ok(format!(
+            "{query}(assert (or (not {test}) (distinct {value} {expected})))\n"
+        ));
+    }
+    Err(unsupported())
+}
+
+fn visit(v: &Value, check: &mut impl FnMut(&Value) -> Result<()>) -> Result<()> {
+    match v {
+        Value::Object(fields) => {
+            check(v)?;
+            for node in fields.values() {
+                visit(node, check)?
+            }
+        }
+        Value::Array(items) => {
+            for node in items {
+                visit(node, check)?
+            }
+        }
+        _ => (),
+    }
+    Ok(())
+}
+
+fn ordering(body: &Value) -> Result<String> {
+    let mut bad = vec![];
+    visit(body, &mut |s| {
+        if s["kind"] == "return" {
+            if s["value"]["kind"] != "integer" {
+                return Err(unsupported());
+            }
+            let value = expression(&s["value"])?;
+            bad.push(format!("(not (<= -1 {value} 1))"));
+        }
+        Ok(())
+    })?;
+    if bad.is_empty() {
+        return Err(unsupported());
+    }
+    Ok(format!("(assert (or {}))\n", bad.join(" ")))
+}
+
+fn bytes(data: &[u8]) -> String {
+    let mut s = String::from("(as seq.empty (Seq Int))");
+    for byte in data {
+        s = format!("(seq.++ {s} (seq.unit {byte}))")
+    }
+    s
+}
+
+fn concat(row: &Value, material: bool) -> Result<String> {
+    let named: NamedFunctionText =
+        serde_json::from_value(row["named_text"].clone()).map_err(super::super::validation)?;
+    let (ast, inputs) = named
+        .vector_concat()
+        .map_err(super::super::validation)?
+        .ok_or_else(unsupported)?;
+    if serde_json::to_value(ast)? != row["canonical_body"] {
+        return Err(unsupported());
+    }
+    let actual = inputs
+        .iter()
+        .map(|input| match input {
+            VectorConcatInput::Parameter(i) => format!("x{i}"),
+            VectorConcatInput::Literal(data) => bytes(data),
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    let expected = if material {
+        format!(
+            "(seq.++ {} x1 {} x0 {})",
+            bytes(b"llmlang-spg-content/v1\0{\"content\":"),
+            bytes(b",\"key\":\""),
+            bytes(b"\"}")
+        )
+    } else {
+        "(seq.++ x0 x1)".into()
+    };
+    Ok(format!("(declare-const x0 (Seq Int))\n(declare-const x1 (Seq Int))\n(assert (distinct (seq.++ {actual}) {expected}))\n"))
+}
+
+// Prefix preservation is inductive over both loops and conditional arms.
+// The unique owner must be initialized from the specified argument and
+// used only by tail extensions, pushes and the final return. Each vector
+// operation also carries its own checked provider obligation.
+fn prefix(stmts: &[Value], index: u64, empty: bool) -> Result<String> {
+    let first = stmts.first().ok_or_else(unsupported)?;
+    let owner = first["id"].as_u64().ok_or_else(unsupported)?;
+    let init = &first["initializer"];
+    if first["kind"] != "let"
+        || init["kind"] != "package_call"
+        || init["reference"]["qualified_interface"] != "stdlib.to_vec"
+        || init["arguments"] != json!([{"id":index,"kind":"binding"}])
+    {
+        return Err(unsupported());
+    }
+    let mut uses = 0;
+    let mut legal = 0;
+    let mut returned = false;
+    for stmt in &stmts[1..] {
+        visit(stmt, &mut |s| {
+            if s["kind"] == "binding" && s["id"] == owner {
+                uses += 1
+            }
+            if s["kind"] == "return" {
+                let v = &s["value"];
+                if *v == json!({"kind":"binding","id":owner}) {
+                    legal += 1;
+                    returned = true
+                } else if !(empty
+                    && v["kind"] == "package_call"
+                    && v["reference"]["qualified_interface"] == "stdlib.to_vec"
+                    && v["arguments"][0]["bytes"] == json!([]))
+                {
+                    return Err(unsupported());
+                }
+            }
+            if s["kind"] == "package_call"
+                && matches!(
+                    s["reference"]["qualified_interface"].as_str(),
+                    Some("stdlib.push_value" | "stdlib.extend_from_slice")
+                )
+                && s["arguments"][0] == json!({"kind":"binding","id":owner})
+            {
+                legal += 1
+            }
+            if s["id"] == owner && s["kind"] != "binding" {
+                return Err(unsupported());
+            }
+            Ok(())
+        })?;
+    }
+    if uses != legal || !returned {
+        return Err(unsupported());
+    }
+    Ok("(declare-const prefix (Seq Int))\n(declare-const old (Seq Int))\n(declare-const tail (Seq Int))\n(assert (or (not (seq.prefixof prefix prefix)) (and (seq.prefixof prefix old) (not (seq.prefixof prefix (seq.++ old tail))))))\n".into())
+}
+
+pub(super) fn conditions(row: &Value, predicate: &str) -> Result<String> {
+    let body = &row["canonical_body"]["body"];
+    let stmts = body["statements"].as_array().ok_or_else(unsupported)?;
+    match predicate {
+        "decimal_bytes()" => render::decimal(stmts),
+        "json_string_bytes()" => render::string(stmts),
+        "frame_header_le()" => classification::header(stmts),
+        "lower_hex_key()" => classification::scan(stmts, false),
+        "identifier_bytes()" => classification::scan(stmts, true),
+        "reject_unless(n0 == 40)" => guard(stmts, "(distinct n 40)", "0"),
+        "reject_unless(n0 == 64)" => guard(stmts, "(distinct n 64)", "false"),
+        "reject_unless(1 <= n0 <= 64)" => guard(stmts, "(not (<= 1 n 64))", "false"),
+        "reject_unless(n0 >= 64)" => guard(stmts, "(< n 64)", "false"),
+        "signature_search()" => classification::binary(stmts),
+        "accept_empty_input()" => guard(stmts, "(= n 0)", "true"),
+        "ordering_trit(result)" => ordering(body),
+        "concat_bytes(arg0, arg1)" => concat(row, false),
+        "spg_content_bytes(arg0, arg1)" => concat(row, true),
+        "extends_prefix(arg2)" => prefix(stmts, 2, false),
+        "empty_or_extends_prefix(arg1)" => prefix(stmts, 1, true),
+        _ => Err(unsupported()),
+    }
+}

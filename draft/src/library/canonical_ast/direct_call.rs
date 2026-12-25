@@ -340,8 +340,8 @@ impl DirectCallSignature {
                         && reference.impl_hash == BOOTSTRAP_BYTE_ORDER => "32",
                 _ => return Err(invalid("byte order requires its exact shared or temporary read window")),
             };
-            if !matches!(reference.impl_hash.as_str(), BOOTSTRAP_BYTE_ORDER | ACTIVE_BOOTSTRAP_BYTE_ORDER)
-                || reference.required_contract_hash != BOOTSTRAP_LENGTH_CONTRACT
+            if !(reference.impl_hash == BOOTSTRAP_BYTE_ORDER && reference.required_contract_hash == BOOTSTRAP_LENGTH_CONTRACT
+                || super::byte_program::refusal::comparator(reference))
                 || !active.get(key).is_some_and(shared_bytes)
                 || active.get(offset) != Some(&BodyType::Scalar(ScalarType::Usize))
                 || left.as_ref() != start.as_ref()

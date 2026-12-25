@@ -1,7 +1,7 @@
 //! Admit only the shipped read-only comparator and its 64-byte table search.
 use super::{changes, native, obligations::ResolvedCall, validation, Package, Result};
 use llmlang_spg::{
-    canonical_ast::{DirectCall, ACTIVE_BOOTSTRAP_BYTE_ORDER},
+    canonical_ast::{DirectCall, byte_program::refusal},
     named_function_text::NamedFunctionText,
 };
 use serde_json::Value;
@@ -20,12 +20,14 @@ pub(super) fn resolve(
     let empty = changes::contract_identity(
         &package.manifest, "function", &Value::Null, std::iter::empty(),
     )?;
-    if provided != empty {
-        return Err(validation("shared-byte comparison and search require the original empty contract"));
+    let rule = if reference.is_some() { "reject_unless(n0 >= 64)" } else { "ordering_trit(result)" };
+    if provided != empty && refusal::scalar_rule(provided) != Some(rule)
+        && !(reference.is_some() && refusal::scalar_rule(provided) == Some("signature_search()")) {
+        return Err(validation("shared-byte comparison and search require a supported contract"));
     }
     let Some(reference) = reference else { return Ok(None); };
-    if reference.impl_hash != ACTIVE_BOOTSTRAP_BYTE_ORDER || reference.required_contract_hash != empty {
-        return Err(validation("shared table search requires the active exact comparator and its original contract"));
+    if !refusal::comparator(&reference) {
+        return Err(validation("shared table search requires the active exact comparator and its exact contract"));
     }
     let row = package.tables["functions"].get(&reference.impl_hash)
         .ok_or_else(|| validation("missing active shared-byte comparator"))?;
@@ -33,14 +35,14 @@ pub(super) fn resolve(
     let signature = package.function_signature(row).map_err(validation)?;
     let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
     let (body, nested) = text.shared_order(&signature).map_err(validation)?;
-    if nested.is_some() || row["provided_contract_hash"] != empty
+    if nested.is_some() || row["provided_contract_hash"] != reference.required_contract_hash
         || super::unified_source::decode_row(package, row)? != body
     {
         return Err(validation("shared table search needs its exact named comparator body"));
     }
     Ok(Some(ResolvedCall {
         callee_impl_hash: reference.impl_hash,
-        required_contract_hash: empty,
+        required_contract_hash: reference.required_contract_hash,
         binding: None,
     }))
 }

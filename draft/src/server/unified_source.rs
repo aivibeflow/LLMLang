@@ -328,6 +328,13 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
             "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
         })).chain(refs.into_iter().map(|r| json!({"package_call":r}))).collect::<Vec<_>>()));
     }
+    if super::stream_dispatch::covers(row) {
+        let calls = super::stream_dispatch::direct(package, row)?;
+        let (_, refs) = llmlang_spg::canonical_ast::dispatch::decode(&row["canonical_body"]).map_err(validation)?;
+        return Ok(json!(calls.iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+        })).chain(refs.into_iter().map(|r| json!({"package_call":r}))).collect::<Vec<_>>()));
+    }
     if super::file_buffer::covers(row) {
         let (_, calls) = llmlang_spg::canonical_ast::file_buffer::decode(&row["canonical_body"]).map_err(validation)?;
         return Ok(json!(calls.iter().map(|call| json!({"package_call":call})).collect::<Vec<_>>()));
@@ -589,7 +596,7 @@ pub(super) fn lower_program(package: &Package, row: &Value, providers: &[syn::Id
     let prototype = llmlang_spg::function_signature_text(&declaration.typed).map_err(validation)?;
 
     if !matches!(llmlang_spg::target_scope(row).map_err(validation)?, ("", "") | super::native::LINUX_X86_64)
-        || row["provided_contract_hash"] != llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+        || !llmlang_spg::canonical_ast::byte_program::refusal::admitted(row["provided_contract_hash"].as_str().unwrap_or_default())
     {
         return Err(validation("invalid byte program scope or contract"));
     }
@@ -643,7 +650,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
         return Ok(false);
     }
-    if super::file_buffer::covers(row) || super::foreign_tail::covers(row) { return Ok(false); }
+    if super::stream_dispatch::covers(row) || super::file_buffer::covers(row) || super::foreign_tail::covers(row) { return Ok(false); }
     if llmlang_spg::checked_callback::Application::from_body(&row["canonical_body"]).map_err(validation)?.is_some() {
         return Ok(false);
     }

@@ -87,7 +87,13 @@ pub(super) fn check(
         if vectors.len() != 2 {
             return Err(validation("vector concatenation requires its two exact provider references"));
         }
-        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        if matches!(llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(provided),
+            Some("concat_bytes(arg0, arg1)" | "spg_content_bytes(arg0, arg1)"))
+        {
+            super::changes::check_exact_function_contract(package, provided)?;
+        } else {
+            super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        }
         return Ok(Calls { emitter: Emitter::Concat(inputs), vectors });
     }
     if let Some(literals) = text.literal_choice().map_err(validation)? {
@@ -125,9 +131,17 @@ pub(super) fn check(
         return Ok(Calls { emitter: Emitter::ScopedCommandProjector { source, direct }, vectors });
     }
     if let Some(scan) = text.framing_json_call().map_err(validation)? {
-        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        if matches!(llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(provided),
+            Some("empty_or_extends_prefix(arg1)" | "json_string_bytes()"))
+        {
+            super::changes::check_exact_function_contract(package, provided)?;
+        } else {
+            super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        }
         let scanner = package.tables["functions"].get(&scan.impl_hash)
-            .filter(|row| row["provided_contract_hash"] == provided && scan.required_contract_hash == provided)
+            .filter(|row| row["provided_contract_hash"] == scan.required_contract_hash
+                && (scan.required_contract_hash == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                    || llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(&scan.required_contract_hash) == Some("accept_empty_input()")))
             .ok_or_else(|| validation("missing exact UTF-8 scanner implementation or contract"))?;
         native::check_direct_target(scanner)?;
         let scanner_signature = package.function_signature(scanner).map_err(validation)?;
@@ -149,7 +163,13 @@ pub(super) fn check(
         return Ok(Calls { emitter: Emitter::CommandRewrite(text.text.clone()), vectors });
     }
     if text.is_framing_decimal() {
-        super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        if matches!(llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(provided),
+            Some("extends_prefix(arg2)" | "decimal_bytes()"))
+        {
+            super::changes::check_exact_function_contract(package, provided)?;
+        } else {
+            super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+        }
         return Ok(Calls { emitter: Emitter::FramingDecimal, vectors });
     }
     if let Some(direct) = text.call_projector_calls().map_err(validation)? {

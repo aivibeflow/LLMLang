@@ -675,15 +675,27 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_run_frame::KIND {
                     return Err(invalid("functions: archived bootstrap run_frame is available only for comparison"));
                 }
-                if function.canonical_body["body"]["kind"] == canonical_ast::file_buffer::KIND {
+                let stream = function.canonical_body["body"]["kind"] == canonical_ast::dispatch::KIND;
+                if stream || function.canonical_body["body"]["kind"] == canonical_ast::file_buffer::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
-                        || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                        || !(function.provided_contract_hash == canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                            || stream && canonical_ast::dispatch::assurance::admitted(&function.provided_contract_hash,
+                                function.canonical_body["body"]["launch"] == true))
                         || function.named_text.is_none()
                     {
-                        return Err(invalid("File buffer requires a named Linux x86-64 function with empty contract"));
+                        return Err(invalid("File buffer requires a named Linux x86-64 function with a supported contract"));
                     }
-                    let (sig, _) = canonical_ast::file_buffer::decode(&function.canonical_body)?;
+                    let sig = if stream {
+                        canonical_ast::dispatch::decode(&function.canonical_body)?;
+                        let named = function.named_text.as_ref().ok_or_else(|| invalid("missing stream text"))?;
+                        if named.project(&function.provided_contract_hash)? != function.canonical_body {
+                            return Err(invalid("changed stream projection"));
+                        }
+                        named.scalar_signature.as_deref().ok_or_else(|| invalid("missing stream signature"))?
+                    } else {
+                        canonical_ast::file_buffer::decode(&function.canonical_body)?.0
+                    };
                     resolve_function_signature(manifest, &function.function_signature_hash, sig)?;
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::ordinary_run_frame::KIND {
@@ -718,11 +730,11 @@ fn check_semantic_record(
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
-                        || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                        || !crate::canonical_ast::byte_program::refusal::admitted(&function.provided_contract_hash)
                         || ((function.canonical_body["body"]["program"]["vectors"].is_array() || function.canonical_body["body"]["program"]["record"].is_object()) && function.arch.is_empty())
                         || !matches!((function.arch.as_str(), function.os.as_str()), ("", "") | ("x86_64", "linux"))
                     {
-                        return Err(invalid("byte program requires the empty contract and active portable or Linux x86-64 scope"));
+                        return Err(invalid("byte program requires a supported contract and active portable or Linux x86-64 scope"));
                     }
                     let prototype = function.named_text.as_ref().filter(|text| text.is_byte_program())
                         .and_then(|text| text.scalar_signature.as_deref())
@@ -996,7 +1008,7 @@ fn check_semantic_record(
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
                     && !canonical_ast::byte_program::vectors(&function.canonical_body)?.is_empty()
                     && function.named_text.as_ref().is_some_and(|text| text.is_byte_program());
-                if specialized && !prefix_rewrite && !bootstrap_emitter && !reserved_renderer && !byte_builder {
+                if specialized && !prefix_rewrite && !bootstrap_emitter && !reserved_renderer && !byte_builder && !stream {
                     return Err(invalid("functions: specialized package calls are comparison-only"));
                 }
                 if matches!(function.canonical_body["body"]["kind"].as_str(), Some("generic_vector_extend" | "generic_vector_clone" | "generic_vector_push"))
