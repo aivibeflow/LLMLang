@@ -17,6 +17,9 @@ def lane_ops():
     assert len(selected) == 11
     ops, _, _ = operations(set(selected))
     by_id = {o["id"]: o for o in ops if "id" in o}
+    from unified_guarded_float_e2e import active_lane_casts
+    functions_by_id = {op["id"]: op for op in ops if op["op"] == "put_function"}
+    active_lane_casts({key: functions_by_id["f" + key[:16]] for key in selected})
     contracts = [{"op": "put_contract", "id": op, "rules": [
         {"kind": "ensures", "predicate": f"simd_{op}_lanes({args})"}]} for op, args in forms.items()]
     chosen = []

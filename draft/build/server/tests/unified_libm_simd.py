@@ -85,6 +85,9 @@ def standalone(binary, lanes=False, review=None):
     keys = {b["implHash"] for b in rows("bindings") if names[b["interfaceHash"]].startswith("libm.simd_")}
     functions = {"f" + k[:16] for k in keys}
     ops, _, _ = operations(keys)
+    from unified_guarded_float_e2e import active_lane_casts
+    functions_by_id = {op["id"]: op for op in ops if op["op"] == "put_function"}
+    active_lane_casts({key: functions_by_id["f" + key[:16]] for key in keys})
     bindings = {o["interface"]["local"]: o for o in ops if o["op"] == "bind"
                 and o["implementation"]["local"] in functions}
     chosen = [o for o in ops if o.get("id") in functions or o.get("id") in bindings or o in bindings.values()]
