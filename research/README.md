@@ -6,6 +6,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 # LLMLang Research Index
 
+The [RT-11 local action register](toolchain-and-collaboration/RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md) checks optimized native reuse against fresh delivery and policy changes. Remote admission remains open.
+
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
 
 The [formal verification claim audit](research-management/RT-00/RT-00-FORMAL-CLAIMS.md) reviews four families and lists the remaining 397 documents and 2,170 supporting artifacts.
