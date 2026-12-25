@@ -81,3 +81,16 @@ def pairSource (x : Nat) (s : String) : Nat × Nat :=
   else if s == head ++ "lower : x - (x / 16u8) * 16u8 , upper : x / 16u8 } }" then (q,r)
   else if s == head ++ "upper : x - (x / 16u8) * 16u8 , lower : x / 16u8 } }" then (r,q)
   else (257,257)
+
+-- Range obligations for folding the checked source and interpreting OF.
+theorem signedRange (n : Int) (lo : -(2^63) ≤ n) (hi : n < 2^63) :
+    ((n - 1 < -(2^63) ∨ 2^63 ≤ n - 1) ↔ n = -(2^63)) ∧
+    ((-n < -(2^63) ∨ 2^63 ≤ -n) ↔ n = -(2^63)) := by omega
+#print axioms signedRange
+
+theorem ratioRange (d : Int) (_nz : d ≠ 0) : (0 : Int) / d = 0 := by simp
+#print axioms ratioRange
+
+theorem unsignedRange (x : Nat) (bound : x < 256) :
+    x / 16 < 16 ∧ x / 16 * 16 ≤ x ∧ x - x / 16 * 16 < 16 := by omega
+#print axioms unsignedRange

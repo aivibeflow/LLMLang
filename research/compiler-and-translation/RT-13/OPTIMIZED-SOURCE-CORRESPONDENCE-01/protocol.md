@@ -80,3 +80,13 @@ The changed leaf uses F7 D9 (NEG RCX). The draft had reused FF C9's
 ModRM byte C9 for both DEC and NEG. Require the exact two opcode pairs.
 Keep the original observations from c3c984cb1 unchanged. Require
 the mutated error byte at offset 55 to decode specifically as division.
+
+### Reproduction check
+
+After successful local decoding, add signed and unsigned range lemmas
+and check the same frozen runner on a separate pair of clean trials.
+Compare to t2 using check.py. Require exact selected graphs, compiled
+source, symbol bytes, optimized linked hashes, complete outcomes and
+control classifications. Fresh snapshot identifiers must match their
+own commits, imports and builds. Whole O0 files and intermediate rlibs
+may vary. Keep reproduction separate from the original denominator.
