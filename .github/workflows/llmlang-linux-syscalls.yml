@@ -21,6 +21,8 @@ jobs:
   rust:
     runs-on: ubuntu-24.04
     env:
+      # Avoid emitting debug symbols for the two large test crates. Keep test assertions enabled.
+      CARGO_PROFILE_TEST_DEBUG: "0"
       LLMLANG_CI_CACHE_JOURNAL: ${{ github.workspace }}/ci-cache-stats.jsonl
     timeout-minutes: 20
     steps:
