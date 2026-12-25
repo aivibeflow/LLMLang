@@ -1677,6 +1677,11 @@ pub(super) fn put_unified_function(
         let (named, body) = super::foreign_tail::author(package, parsed, source, provided, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
+    if llmlang_spg::named_function_text::parametric_move::parameter(&parsed.typed).is_some() {
+        let text = llmlang_spg::named_function_text::parametric_move::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::parent_record::check_move_contract(package, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, llmlang_spg::named_function_text::parametric_move::body(), provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::vector_clone_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("generic vector clone requires Linux x86-64 scope for its exact trap"));

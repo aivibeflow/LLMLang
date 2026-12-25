@@ -252,8 +252,61 @@ by [ADR-063](063-structure-cleanup.md), edition 2.5.8.1.1 runs the owner
 operation before recursively dropping the parents and fields in layout
 order. On guarded failure, reverse the completed prefix and apply each
 complete component's own rules. No whole-owner operation runs in that
-case. There is no modeled failure within a single component or a
-cleanup operation.
+case. The nested failure form below extends this rule to a component
+that returns an explicit error during initialization.
+
+### Explicit record arguments and nested failure (005, 008, 009, 011, 012, 014, 018)
+
+The Linux x86-64 conformance build accepts a by-value move family under
+[ADR-046](046-generic-user-functions.md). For example, the declaration
+`<T>(item: T) -> T` has the entire body `{ item }`. The checker binds
+the sole abstract parameter to the result, checks one consumption and
+permits no field selection, arithmetic, copy or destructor on the
+abstract value. The body records type and value slot zero. Binder names
+remain part of the exact signature. This profile requires a rule-free
+function contract. The structural check establishes substitution of
+the argument itself. It supplies no arithmetic or general contract proof.
+
+Within a guarded prefix, write a call such as
+`let part = pkg::forward::<Record_PIN>(Record_PIN { amount: 1i64 });`,
+replacing both occurrences of PIN with the same exact declaration hash.
+The qualified interface selects one local implementation under the
+exact contract and target. The declaration must resolve through its
+selected layout to the same concrete type as the destination slot.
+Replay the provider under its own binder and the argument as a complete
+literal, recursively checking every component and inherited invariant.
+The typed factory records the argument, resolved TypeHash, required
+contract and ImplHash. The ordered singleton type argument enters the
+call compatibility context and the construction evidence. The native
+call retains the explicit substitution. Only concrete callers expose
+native symbols. The generic provider stays private. Neither argument nor return
+type can supply an omitted specialization.
+
+This is a generic function applied to an existing concrete structure.
+[ADR-054](054-structure-operations-and-object-behavior.md#composition-inheritance-and-specialization)
+leaves canonical structure template declarations and instantiation rules
+open. The current declaration has no ordered binders, template contract
+origin or explicit candidate selection. Reject template fields on
+`put_structure`. A concrete parent selected by declaration and layout
+does not establish template inheritance or template refinement.
+
+A second admitted prefix form calls a closed fallible constructor, for
+example `let base = pkg::start(inner)?;`. The first Bool is the inner
+guard. The second Bool controls the outer return after all prefix
+locals have completed. The provider takes one Bool and returns the
+selected record or I32. Replay its checked literal for the success path
+only. Preserve its own error value and completed prefix on failure.
+Prepend the component path to each inner cleanup step, then append the
+enclosing prefix in reverse completion order. Neither incomplete owner
+receives its own destructor. The outer guard runs only after success.
+When it fails, the now complete inner object receives its normal
+destruction sequence as one element of the outer prefix. Native code
+calls the selected provider and propagates the error through `?`.
+
+One call site is admitted in a constructor, with no recursive factories,
+implicit defaults, escaping loans, cleanup failure or exception unwinding.
+The trace tests use separate instrumented copies of the compiler input.
+Ordinary artifacts establish return values and successful field contents.
 
 ### AST nesting budget (014, 018)
 

@@ -89,7 +89,7 @@ def traced(work, level, rustc, providers, factory_pin):
     # Observe calls inside the exact selected provider bodies. Do not synthesize
     # drop glue or change the control flow of constructors or consumers.
     source = (work / f"input{level}.rs").read_text()
-    pattern = r"(fn\s+llmlang_source_" + factory_pin + r"\s*\(\s*\)[^{}]*\{)"
+    pattern = r"(fn\s+llmlang_source_" + factory_pin + r"\s*\([^()]*\)[^{}]*\{)"
     source, hits = re.subn(pattern, lambda m: m[1] + 'crate::record_drop("start",0,0);', source)
     assert hits == 1, factory_pin
     for key, pin in providers.items():

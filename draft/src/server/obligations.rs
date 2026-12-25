@@ -139,6 +139,7 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
         if !package.tables["contracts"].contains_key(caller_provided) {
             return Err(validation("missing caller contract"));
         }
+        let factory = super::parent_record::factory(&package.tables["functions"][caller])?;
         for call in calls {
             let callee = &call.callee_impl_hash;
             let required = &call.required_contract_hash;
@@ -151,7 +152,11 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
             {
                 return Err(validation("unresolved call contract"));
             }
-            let (id, row) = compatibility_row(&package.manifest, caller, caller_provided, provided, call)?;
+            let argument = factory.as_ref()
+                .filter(|factory| factory.call.callee_impl_hash == *callee
+                        && factory.call.required_contract_hash == *required)
+                .and_then(|factory| factory.type_argument.as_deref());
+            let (id, row) = compatibility_instance(&package.manifest, caller, caller_provided, provided, call, argument)?;
             rows.insert(id, row);
         }
     }
@@ -166,6 +171,17 @@ pub(super) fn compatibility_row(
     callee_provided: &str,
     call: &ResolvedCall,
 ) -> Result<(String, Value)> {
+    compatibility_instance(manifest, caller, caller_provided, callee_provided, call, None)
+}
+
+fn compatibility_instance(
+    manifest: &Manifest,
+    caller: &str,
+    caller_provided: &str,
+    callee_provided: &str,
+    call: &ResolvedCall,
+    type_argument: Option<&str>,
+) -> Result<(String, Value)> {
     let mut context = json!({
         "language_version": manifest.language_version,
         "language_component_registry_digest": manifest.language_component_registry_digest,
@@ -176,6 +192,10 @@ pub(super) fn compatibility_row(
         context["binding"] = json!(binding);
     } else {
         context["dependencies"] = json!(manifest.dependencies);
+    }
+    if let Some(pin) = type_argument {
+        llmlang_spg::check_hash(pin).map_err(validation)?;
+        context["type_arguments"] = json!([pin]);
     }
     let context_hash = hash(&("llmlang-verification-context/v1", context))?;
     let mut row = json!({

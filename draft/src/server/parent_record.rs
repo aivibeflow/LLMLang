@@ -200,6 +200,7 @@ impl Plan<'_> {
 
 pub(super) struct Factory {
     pub name: String,
+    pub type_argument: Option<String>,
     pub call: super::obligations::ResolvedCall,
 }
 
@@ -217,7 +218,7 @@ pub(super) fn factory(row: &Value) -> Result<Option<Factory>> {
     if row["canonical_body"]["body"]["kind"] != parent_record::KIND {
         return Ok(None);
     }
-    let Some(name) = parent_record::factory_name(
+    let Some(site) = parent_record::factory_site(
         row["named_text"]["text"]
             .as_str()
             .ok_or_else(|| validation("missing named initializer"))?,
@@ -226,7 +227,7 @@ pub(super) fn factory(row: &Value) -> Result<Option<Factory>> {
     else {
         return Ok(None);
     };
-    let invalid = || validation("expected a pinned first parent factory");
+    let invalid = || validation("expected a pinned parent factory");
     let init: Initializer =
         serde_json::from_value(row["canonical_body"]["body"]["initializer"].clone())?;
     let Initializer::Fallible { complete, .. } = init else {
@@ -235,18 +236,71 @@ pub(super) fn factory(row: &Value) -> Result<Option<Factory>> {
     let Initializer::Record { members, .. } = *complete else {
         return Err(invalid());
     };
-    let Some((_, Initializer::Factory { reference, .. })) = members.into_iter().next() else {
+    let Some((
+        _,
+        Initializer::Factory {
+            reference,
+            type_hash,
+            moved_argument,
+            ..
+        },
+    )) = members.into_iter().nth(site.index)
+    else {
         return Err(invalid());
     };
     reference.validate().map_err(validation)?;
     Ok(Some(Factory {
-        name,
+        name: site.name,
+        type_argument: moved_argument.map(|_| type_hash),
         call: super::obligations::ResolvedCall {
             callee_impl_hash: reference.impl_hash,
             required_contract_hash: reference.required_contract_hash,
             binding: None,
         },
     }))
+}
+
+pub(super) fn check_move_contract(
+    package: &Package,
+    contract: &str,
+    target: native::Target<'_>,
+) -> Result<()> {
+    changes::check_exact_function_contract(package, contract)?;
+    if target != native::LINUX_X86_64
+        || package.tables["contract_rules"]
+            .values()
+            .any(|r| r["contract_hash"] == contract)
+    {
+        return Err(validation(
+            "generic move requires Linux x86-64 and an empty contract",
+        ));
+    }
+    Ok(())
+}
+
+pub(super) fn checked_move(package: &Package, row: &Value) -> Result<syn::Block> {
+    use llmlang_spg::named_function_text::parametric_move;
+    check_move_contract(
+        package,
+        row["provided_contract_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing move contract"))?,
+        llmlang_spg::target_scope(row).map_err(validation)?,
+    )?;
+    let sig = package.function_signature(row).map_err(validation)?;
+    let text = parametric_move::project(
+        &sig.typed,
+        row["named_text"]["text"]
+            .as_str()
+            .ok_or_else(|| validation("missing generic move source"))?,
+    )
+    .map_err(validation)?;
+    if serde_json::to_value(&text)? != row["named_text"]
+        || row["canonical_body"] != parametric_move::body()
+    {
+        return Err(validation("generic move projection mismatch"));
+    }
+    syn::parse_str(&text.text).map_err(validation)
 }
 
 pub(super) fn project(
@@ -289,32 +343,13 @@ pub(super) fn project(
         .type_hash()
         .map_err(validation)?;
     use llmlang_spg::{
-        canonical_ast::{BodyType, DirectCall, RecordCallSignature},
+        canonical_ast::{BodyType, DirectCall, RecordCallSignature, ScalarType},
         named_function_text::ScalarReference,
     };
     let mut refs = Vec::new();
     let mut initializer = None;
-    if let Some(name) = parent_record::factory_name(source).map_err(validation)? {
-        let provider = super::decimal_write::provider(package, &name, provided)?;
-        let body = &provider["canonical_body"]["body"];
-        if body["kind"] != parent_record::KIND
-            || !body["initializer"]["record"].is_object()
-            || parent_record::factory_name(
-                provider["named_text"]["text"]
-                    .as_str()
-                    .ok_or_else(|| validation("missing factory source"))?,
-            )
-            .map_err(validation)?
-            .is_some()
-        {
-            return Err(validation("expected a closed nullary record factory"));
-        }
-        // Acyclic by construction: the selected factory has only literal
-        // inputs. Replay it before using its return value as a proof term.
-        checked(package, provider)?;
-        let type_hash = body["type_hash"]
-            .as_str()
-            .ok_or_else(|| validation("missing factory type"))?;
+    if let Some(site) = parent_record::factory_site(source).map_err(validation)? {
+        let provider = super::decimal_write::provider(package, &site.name, provided)?;
         let reference = DirectCall {
             impl_hash: provider["impl_hash"]
                 .as_str()
@@ -322,25 +357,94 @@ pub(super) fn project(
                 .into(),
             required_contract_hash: provided.into(),
         };
-        initializer = Some((
-            reference.clone(),
-            type_hash,
-            serde_json::from_value::<Initializer>(body["initializer"].clone())?,
-        ));
-        refs.push(ScalarReference::RecordDirect {
-            reference,
-            signature: RecordCallSignature {
-                parameters: Vec::new(),
-                result: BodyType::Record(type_hash.into()),
-            },
-        });
+        if let Some(argument) = site.moved_argument {
+            checked_move(package, provider)?;
+            let Initializer::Record {
+                struct_impl_hash, ..
+            } = argument.as_ref()
+            else {
+                return Err(validation("missing concrete record argument"));
+            };
+            let argument_decl = native_record::declaration(package, struct_impl_hash)?;
+            let argument_layout = plan.selected(&argument_decl.name)?;
+            let selected = plan
+                .available
+                .get(&argument_layout)
+                .ok_or_else(|| validation("missing concrete argument layout"))?;
+            if selected.declaration_hash() != struct_impl_hash {
+                return Err(validation("stale explicit record argument"));
+            }
+            let type_hash = selected.type_hash().map_err(validation)?;
+            let item = BodyType::Record(type_hash.clone());
+            initializer = Some((site.index, None, reference.clone(), type_hash, *argument));
+            refs.push(ScalarReference::RecordDirect {
+                reference,
+                signature: RecordCallSignature {
+                    parameters: vec![item.clone()],
+                    result: item,
+                },
+            });
+        } else {
+            let fallible = site.guard.is_some();
+            let body = &provider["canonical_body"]["body"];
+            if body["kind"] != parent_record::KIND
+                || !body["initializer"][if fallible { "fallible" } else { "record" }].is_object()
+                || parent_record::factory_site(
+                    provider["named_text"]["text"]
+                        .as_str()
+                        .ok_or_else(|| validation("missing factory source"))?,
+                )
+                .map_err(validation)?
+                .is_some()
+            {
+                return Err(validation("expected a closed matching record factory"));
+            }
+            // Acyclic by construction: the selected factory has only literal
+            // inputs. Replay it before using its return value as a proof term.
+            let (_, jobs) = checked(package, provider)?;
+            let type_hash = body["type_hash"]
+                .as_str()
+                .ok_or_else(|| validation("missing factory type"))?;
+            let value = serde_json::from_value::<Initializer>(body["initializer"].clone())?;
+            let result = BodyType::Record(type_hash.into());
+            let (value, nested, parameters, result) =
+                if let Initializer::Fallible { complete, .. } = value {
+                    let partial = jobs
+                        .first()
+                        .and_then(|j| j.get("partial_initialization"))
+                        .ok_or_else(|| validation("missing nested prefix proof"))?;
+                    (
+                        *complete,
+                        Some(partial.clone()),
+                        vec![BodyType::Scalar(ScalarType::Bool)],
+                        BodyType::Result(
+                            Box::new(result),
+                            Box::new(BodyType::Scalar(ScalarType::I32)),
+                        ),
+                    )
+                } else {
+                    (value, None, Vec::new(), result)
+                };
+            initializer = Some((
+                site.index,
+                nested,
+                reference.clone(),
+                type_hash.to_owned(),
+                value,
+            ));
+            refs.push(ScalarReference::RecordDirect {
+                reference,
+                signature: RecordCallSignature { parameters, result },
+            });
+        }
     }
     let (named, mut node) =
         parent_record::project_with_factory(&sig.typed, source, &ty, &refs).map_err(validation)?;
     let ast = node.ast(&ty).map_err(validation)?;
     let mut syntax: syn::Block = syn::parse_str(&named.text).map_err(validation)?;
     let mut evidence = None;
-    if let Some((reference, type_hash, value)) = initializer {
+    let mut nested_failure = None;
+    if let Some((index, nested, reference, type_hash, value)) = initializer {
         let Initializer::Fallible { complete, .. } = &mut node else {
             return Err(validation("missing guarded factory"));
         };
@@ -348,8 +452,8 @@ pub(super) fn project(
             return Err(validation("missing factory destination"));
         };
         let (field, slot) = members
-            .first_mut()
-            .ok_or_else(|| validation("missing first parent"))?;
+            .get_mut(index)
+            .ok_or_else(|| validation("missing factory component"))?;
         let selected = plan.available[&layout]
             .nested_layout_hash(field)
             .and_then(|h| plan.available.get(h))
@@ -361,18 +465,50 @@ pub(super) fn project(
                 "factory result differs from selected parent type",
             ));
         }
+        let specialized = matches!(
+            slot,
+            Initializer::Factory {
+                moved_argument: Some(_),
+                ..
+            }
+        );
         *slot = value;
-        let Some(syn::Stmt::Local(local)) = syntax.stmts.first_mut() else {
+        let Some(syn::Stmt::Local(local)) = syntax.stmts.get_mut(index) else {
             return Err(validation("missing factory local"));
         };
-        let Some(syn::Expr::Call(call)) = local.init.as_mut().map(|init| init.expr.as_mut()) else {
+        let expr = local
+            .init
+            .as_mut()
+            .ok_or_else(|| validation("missing initializer"))?
+            .expr
+            .as_mut();
+        let expr = if let (Some(partial), syn::Expr::Try(t)) = (nested, &mut *expr) {
+            nested_failure = Some((index, field.clone(), partial));
+            t.expr.as_mut()
+        } else {
+            expr
+        };
+        let syn::Expr::Call(call) = expr else {
             return Err(validation("missing factory call"));
         };
         let symbol = native::source_symbol(&reference.impl_hash);
-        call.func = Box::new(syn::parse_quote!(#symbol));
-        evidence = Some(
-            json!({"component_path":[field],"callee_impl_hash":reference.impl_hash,"required_contract_hash":provided,"type_hash":type_hash}),
-        );
+        call.func = if specialized {
+            let syn::Expr::Path(p) = &*call.func else {
+                return Err(validation("missing explicit specialization"));
+            };
+            let arguments = &p.path.segments[1].arguments;
+            Box::new(syn::parse_quote!(#symbol #arguments))
+        } else {
+            Box::new(syn::parse_quote!(#symbol))
+        };
+        let mut call = json!({
+            "component_path":[field], "callee_impl_hash":reference.impl_hash,
+            "required_contract_hash":provided, "type_hash":type_hash
+        });
+        if specialized {
+            call["type_arguments"] = json!([type_hash]);
+        }
+        evidence = Some(call);
     }
     let mut failure = None;
     let complete = if let Initializer::Fallible {
@@ -409,17 +545,39 @@ pub(super) fn project(
                 .chain(declaration.fields.iter().map(|f| &f.name))
                 .take(count)
                 .collect::<Vec<_>>();
-            let sequence = prefix
-                .iter()
-                .rev()
-                .flat_map(|parent| {
-                    plan.cleanups
-                        .iter()
-                        .filter(move |c| c["component_path"][0] == **parent)
-                })
-                .collect::<Vec<_>>();
+            let cleanup_prefix = |len: usize| {
+                prefix[..len]
+                    .iter()
+                    .rev()
+                    .flat_map(|parent| {
+                        plan.cleanups
+                            .iter()
+                            .filter(move |c| c["component_path"][0] == **parent)
+                    })
+                    .collect::<Vec<_>>()
+            };
+            let sequence = cleanup_prefix(count);
             job["partial_initialization"] =
                 json!({"initialized":prefix,"error":error,"cleanup_sequence":sequence});
+            if let Some((index, field, partial)) = &nested_failure {
+                // The callee has already dropped its own completed prefix
+                // before ? returns through the enclosing initialized locals.
+                let mut sequence = partial["cleanup_sequence"]
+                    .as_array()
+                    .ok_or_else(|| validation("missing nested cleanup"))?
+                    .clone();
+                for step in &mut sequence {
+                    step["component_path"]
+                        .as_array_mut()
+                        .ok_or_else(|| validation("missing cleanup path"))?
+                        .insert(0, json!(field));
+                }
+                sequence.extend(cleanup_prefix(*index).into_iter().cloned());
+                job["partial_initialization"]["nested_failure"] = json!({
+                    "initialized":prefix[..*index],"component_path":[field],"error":partial["error"],
+                    "inner_initialized":partial["initialized"],"cleanup_sequence":sequence
+                });
+            }
         }
         if !plan.cleanups.is_empty() {
             job["cleanup_sequence"] = json!(plan.cleanups);

@@ -5135,7 +5135,10 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             .is_some_and(|signature| signature.starts_with('<'));
         if generic {
             if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
-                return Err(validation("generic functions are currently limited to builtin and stdlib"));
+                if !program.unified || body["body"]["kind"] != llmlang_spg::named_function_text::parametric_move::KIND {
+                    return Err(validation("unsupported generic function outside builtin and stdlib"));
+                }
+                parent_record::checked_move(&program.package(), row)?;
             }
             if !body.as_str().is_some_and(builtin::uses_source_primitive) {
                 let package = program.package();
@@ -10452,7 +10455,7 @@ mod tests {
         assert!(
             (error.message.starts_with("builtin__")
                 && error.message.ends_with("(found in package stdlib)"))
-                || error.message == "generic functions are currently limited to builtin and stdlib"
+                || error.message == "unsupported generic function outside builtin and stdlib"
         );
         assert!(!server.state.snapshots.contains_key(&id));
 

@@ -33,6 +33,16 @@ fn block(body: &Block, depth: usize) -> Result<String> {
 }
 
 fn name(path: &Path) -> Result<String> {
+    if path.leading_colon.is_none() && path.segments.len() == 2 && path.segments[0].arguments.is_empty()
+        && matches!(&path.segments[1].arguments, syn::PathArguments::AngleBracketed(args)
+            if args.colon2_token.is_some() && args.args.len() == 1
+            && matches!(args.args.first(), Some(syn::GenericArgument::Type(Type::Path(ty)))
+                if ty.qself.is_none() && ty.path.get_ident().is_some_and(|name|
+                    crate::structure::source_record_pin(&name.to_string()).is_some())))
+    {
+        let tail = Path::from(path.segments[1].clone());
+        return Ok(format!("{}::{}", path.segments[0].ident, name(&tail)?));
+    }
     if path.leading_colon.is_none() && path.segments.len() == 1 {
         let segment = &path.segments[0];
         if let syn::PathArguments::AngleBracketed(args) = &segment.arguments {

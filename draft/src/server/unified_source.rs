@@ -453,6 +453,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         check_vector_contract(package, contract, &signature.typed, true)?;
         return Ok(json!({"package_call": vector_clone_trap(row)?}));
     }
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
+        super::parent_record::checked_move(package, row)?;
+        return Ok(json!([]));
+    }
     if is_vector_push(row) {
         let signature = package.function_signature(row).map_err(validation)?.typed;
         let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector push contract"))?;
@@ -651,6 +655,11 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
+        // Linear substitution is checked structurally under an abstract type.
+        super::parent_record::checked_move(package, row)?;
+        return Ok(false);
+    }
     if matches!(row["canonical_body"]["body"]["kind"].as_str(), Some(llmlang_spg::named_function_text::record_mutation::KIND | llmlang_spg::named_function_text::parent_record::KIND | llmlang_spg::named_function_text::record_call::KIND)) {
         return Ok(false);
     }

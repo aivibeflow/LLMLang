@@ -1813,6 +1813,65 @@ python3 -B build/server/tests/unified_nested_loans.py build/server/target/debug/
 python3 -B build/server/tests/unified_nested_cleanup.py build/server/target/debug/llmlang-server
 ```
 
+## Explicit record arguments and nested failure (005, 008, 009, 011, 012, 014, 018)
+
+All seven rows remain partial. The [implementation boundary](draft/adr/implementation-073-075-ast.md#explicit-record-arguments-and-nested-failure-005-008-009-011-012-014-018)
+covers Linux x86-64 in the unified conformance build.
+
+| Row | New evidence | Remaining scope |
+| --- | --- | --- |
+| U005 | Abstract move slots, exact concrete argument, typed nested failure guard | General generic and effect nodes |
+| U008 | Checked unary substitution and bound parent layout, two independent failure prefixes | General calls and control flow |
+| U009 | Named explicit calls through ordinary MCP authoring, publication and SQLite recovery | Broader generic syntax and candidate selection |
+| U011 | Abstract binder positions and normalized record arguments survive replay | General syntax normalization |
+| U012 | Inherited invariant countermodel and inner-before-outer cleanup | Arbitrary lifetime graphs and further factory or resource effects |
+| U014 | AST round trips, independent BodyHash checks and forged guard refusal | Full codec coverage |
+| U018 | O0 and O3 native witnesses and historical identity controls | Corpus count unchanged and no backend equivalence proof |
+
+[Explicit specialization](draft/build/server/tests/unified_parent_specialization.py)
+uses one local provider with two different record types, including a
+parent that owns its own parent. Both calls use explicit concrete
+arguments and have distinct verification contexts. The verifier rejects
+a negative grandparent field. Authoring refuses missing, excess,
+unresolved or mismatched types, an operation on an unconstrained binder
+and a contract outside the rule-free profile. ADR-054 leaves structure
+template declaration and instantiation rules open. The structure operation
+rejects undeclared template metadata. No template-level invariant or
+specialized structure identity is claimed.
+
+[Nested initialization](draft/build/server/tests/unified_nested_failure.py)
+tests both Bool values at both guards after recovery. Inner error 17
+takes precedence over outer error 11. Unmodified artifacts return the
+expected errors or complete field values. Separate instrumented copies
+at both optimization levels observe these cleanup orders after factory
+entry.
+
+| Return | Cleanup sequence |
+| --- | --- |
+| Inner error | Part, prior sibling |
+| Outer error after successful inner initialization | Branch, part, prior sibling |
+| Complete owner after success | Whole, prior sibling, branch, part |
+
+A wrong guard, missing propagation, swapped prefix locals, mismatched
+argument count and stale provider are refused. The generic declaration
+remains private in the native artifact. The test checks that its name
+is absent from the exported symbols.
+
+Focused validation passed with 68 library tests, 37 graph tests, eight
+server tests and 15 HTTP scripts. The historical decimal constructor
+retained BodyHash
+`cb2c91b86ad110b2bc2a85660cee613173f6d06b8d5326adc9bc1683bf6a56c5`.
+The production adoption gate and combined release matrix remain open.
+
+Run the preceding focused checks from `draft/`, adding
+`checks_native_builtin_access_at_import_and_build` to the server test
+filters, then run these scripts.
+
+```sh
+python3 -B build/server/tests/unified_parent_specialization.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_nested_failure.py build/server/target/debug/llmlang-server
+```
+
 ## Bootstrap byte vector comparison (018)
 
 The private helper `987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c`
