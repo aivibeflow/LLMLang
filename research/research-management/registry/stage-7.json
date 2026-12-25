@@ -847,7 +847,8 @@
         "r12": "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md",
         "r13": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md",
         "r14": "research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md",
-        "r15": "research/toolchain-and-collaboration/RT-20/EXACT-SELECTION-EVIDENCE-01/REPORT.md"
+        "r15": "research/toolchain-and-collaboration/RT-20/EXACT-SELECTION-EVIDENCE-01/REPORT.md",
+        "r16": "research/toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md"
       },
       "criteria": [
         {
@@ -885,7 +886,8 @@
             "r9",
             "r10",
             "r12",
-            "r14"
+            "r14",
+            "r16"
           ]
         },
         {
@@ -897,7 +899,8 @@
             "r11",
             "r12",
             "r13",
-            "r15"
+            "r15",
+            "r16"
           ]
         }
       ]
