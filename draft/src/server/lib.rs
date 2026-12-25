@@ -219,6 +219,7 @@ mod scalar_source;
 mod sequence_proof;
 mod unified_source;
 mod unified_float;
+mod unified_simd;
 mod dependent_buffer_source;
 mod dependent_syscall;
 mod unit_simd_store;
@@ -2203,7 +2204,9 @@ impl Server {
         }
         for (caller, references) in &mut calls {
             let row = &program.tables["functions"][caller];
-            if owned_c_string::covers(row) {
+            if unified_simd::source(row).is_some() {
+                *references = unified_simd::selected(&program.name, package, row, &catalogs)?;
+            } else if owned_c_string::covers(row) {
                 let (calls, _) = owned_c_string::checked_row(package, row)?;
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing C-string binding catalog"))?;

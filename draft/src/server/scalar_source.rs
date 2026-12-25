@@ -239,6 +239,9 @@ pub(super) fn is_overflow_option(package: &Package, row: &Value) -> bool {
 pub(super) fn proof_signature(
     package: &Package, row: &Value,
 ) -> llmlang_spg::Result<llmlang_spg::FunctionSignature> {
+    if super::unified_simd::source(row).is_some() {
+        return Err(llmlang_spg::Error::Invalid("register operations use native SIMD boundaries".into()));
+    }
     if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
         return Err(llmlang_spg::Error::Invalid(
             "ordinary compiler projection uses checked linked resource verification".into(),

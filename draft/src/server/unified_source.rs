@@ -321,6 +321,9 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::unified_simd::source(row).is_some() {
+        return super::unified_simd::references(package, row);
+    }
     if super::unified_float::source(row).is_some() {
         return super::unified_float::references(package, row);
     }
