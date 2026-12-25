@@ -2074,6 +2074,19 @@ pub(super) fn put_unified_function(
         ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), text);
     }
+    if owner == "libc" && (arch, os) == ("", "") && source.contains("total_scalar") {
+        check_exact_function_contract(package, provided)?;
+        let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let projection = super::scalar_source::project_canonical_source(parsed.clone(), source, edition)?;
+        let ir = super::scalar_source::lower(source, edition)?;
+        let (text, ast) = llmlang_spg::named_function_text::NamedFunctionText::from_libc_decision(
+            parsed, provided, &ir,
+        ).map_err(crate::validation)?;
+        if serde_json::to_value(projection)? != ast["body"] {
+            return Err(invalid("libc decision changed its checked scalar body"));
+        }
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     if source.contains("total_scalar") || source.contains("try_arithmetic") {
         return Err(invalid(
             "total and overflow-option unified bodies are outside this increment",

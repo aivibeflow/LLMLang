@@ -3896,7 +3896,12 @@ fn lower_body(
         pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
         let body = super::scalar_source::compile(&ir)?;
         let signature = package.function_signature(row).map_err(validation)?;
-        let body = if signature.typed["result"] == "ExitStatus" {
+        let body = if super::unified_source::is_total_row(package, row)? {
+            // Total scalar entry points return the value directly. The
+            // ordinary scalar emitter internally carries LlmlangError, as
+            // it does for the historical total form below.
+            parse_quote!({ (|| -> Result<_, LlmlangError> #body)().unwrap() })
+        } else if signature.typed["result"] == "ExitStatus" {
             // The unified hosted main is an ordinary scalar body whose
             // fixed-width integer result is the exit status (ADR-032 maps
             // the numeric status to the platform exit code); a scalar

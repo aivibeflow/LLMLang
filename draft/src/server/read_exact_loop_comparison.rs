@@ -12,6 +12,8 @@ mod return_layout;
 mod staged_plan;
 #[path = "read_exact_prefix_partition.rs"]
 mod prefix_partition;
+#[path = "read_exact_provider.rs"]
+mod provider;
 
 use crate::{
     hash, native, native_record, publication, read_prefix, syscall_contracts::ByteCountResult,
@@ -501,6 +503,10 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
     let state = tempfile::tempdir()?;
     let mut server = Server::open(&state.path().join("state"))?;
     import_receipt(&mut server, &path, &receipt)?;
+    check_loop(&server, receipt_bytes)
+}
+
+fn check_loop(server: &Server, receipt_bytes: Vec<u8>) -> Result<()> {
     let owner = server
         .active_unified("stdlib")?
         .expect("cold Linux stdlib")
@@ -510,7 +516,7 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
         required_contract_hash: PREFIX.into(),
     };
     let (operation, row) = selected_reader(owner, &reader)?;
-    let proof = read_prefix::replay_staged(&server, owner, READ, row)?;
+    let proof = read_prefix::replay_staged(server, owner, READ, row)?;
     let domain = selected_domain(&proof.evidence, proof.result_domain)?;
     let mut wrong_errno = proof.evidence.clone();
     wrong_errno["outcomes"]["errno"] = json!("unchanged");
@@ -539,7 +545,7 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
         .remove(&obligation)
         .is_some());
     assert!(
-        read_prefix::replay_staged(&server, &stale, READ, &stale.tables["functions"][READ])
+        read_prefix::replay_staged(server, &stale, READ, &stale.tables["functions"][READ])
             .is_err()
     );
 
@@ -568,7 +574,7 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
         "Exact ordinary read_exact named replay {}",
         named.evidence()["query_hash"]
     );
-    let rust = native_comparison::check(&server, owner, &evidence, &query, &operation, &proof)?;
+    let rust = native_comparison::check(server, owner, &evidence, &query, &operation, &proof)?;
     let native_query = rust.evidence()["query_hash"]
         .as_str()
         .expect("native comparison query");
@@ -577,12 +583,12 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
         rust.evidence()["status"], rust.evidence()["observed_kernel_profiles"]
     );
     let obligations =
-        obligation_comparison::check(&server, owner, &evidence, &query, &rust, &proof)?;
+        obligation_comparison::check(server, owner, &evidence, &query, &rust, &proof)?;
     let obligation_query = obligations["query_hash"]
         .as_str()
         .expect("candidate obligation query");
     println!("Exact ordinary read_exact candidate obligations {obligation_query}");
-    let plan = staged_plan::check(&server, owner, &reader, &named, &query, &layout, &rust)?;
+    let plan = staged_plan::check(server, owner, &reader, &named, &query, &layout, &rust)?;
     println!(
         "Exact ordinary read_exact staged plan {}",
         plan["query_hash"]
@@ -596,5 +602,10 @@ fn ordinary_read_exact_loop_replays_cold_selected_linux_reader() -> Result<()> {
     forged["query_hash"] = json!(hash(&("llmlang-read-exact-staged-plan/v1", &forged))?);
     assert!(prefix_partition::check(&forged, &proof).is_err());
     println!("Exact ordinary read_exact prefix partition {}", partition["query_hash"]);
+    let packet = provider::review(&partition, &plan)?;
+    println!("Conditional outside-loan review {}", packet["query_hash"]);
+    if let Some(path) = std::env::var_os("LLMLANG_READ_EXACT_FRAME_REVIEW") {
+        crate::write_atomic(Path::new(&path), &packet)?;
+    }
     Ok(())
 }

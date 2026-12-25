@@ -212,12 +212,23 @@ fn kernel_observations(operation: &FileTransfer) -> ItemFn {
             stream.set_nonblocking(true).unwrap();
             peer.write_all(b"ab").unwrap();
             let mut file = #file::__llmlang_resource_acquire(#access::ReadOnly, stream.into_raw_fd() as isize).unwrap();
+            // A fresh destination makes a lost or repeated prefix observable.
+            let mut dst = [0xa5; 7];
             let result = checked_read_exact(&mut file, &mut dst[1..6]).unwrap();
             let Err(error) = result else { panic!("expected nonblocking error"); };
             assert!(matches!(error.cause, #error::Other));
             assert_eq!(error.transferred, 2);
-            drop(peer);
+            assert_eq!(&dst[..3], &[0xa5, b'a', b'b']);
+            assert_eq!(dst[6], 0xa5);
+            // Do not inspect the error suffix. Reuse the same File and loan
+            // after EAGAIN, then confirm the owner releases its descriptor.
+            peer.write_all(b"cde").unwrap();
+            assert!(checked_read_exact(&mut file, &mut dst[3..6]).unwrap().is_ok());
+            assert_eq!(&dst, b"\xa5abcde\xa5");
             drop(file);
+            peer.set_nonblocking(true).unwrap();
+            assert_eq!(std::io::Read::read(&mut peer, &mut [0u8]).unwrap(), 0);
+            drop(peer);
 
             let (stream, _peer) = UnixStream::pair().unwrap();
             let mut file = #file::__llmlang_resource_acquire(#access::WriteOnly, stream.into_raw_fd() as isize).unwrap();

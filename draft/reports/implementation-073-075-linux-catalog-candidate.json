@@ -1,0 +1,43 @@
+{
+  "admission": false,
+  "bindings": 355,
+  "builtin": {
+    "implementations": {
+      "builtin.syscall": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+      "builtin.trap": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2"
+    },
+    "imports": {},
+    "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+    "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+  },
+  "catalog_digest": "4c52fb5edea0ca14bec9e8364b77d6324f4bcc836310ec75f9783113feec0878",
+  "comparison_edges": 359,
+  "comparison_rules": 358,
+  "comparison_version": "64bd5493ac2f86a015b7ba68fdecd715511b887d4227ea3681caca5b019e2d7f",
+  "historical_catalog": "syscall catalog 83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
+  "historical_snapshot": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
+  "modes": {
+    "ordinary": 355,
+    "rt_sigreturn": 1,
+    "uretprobe": 1,
+    "vfork": 1
+  },
+  "ordinary_active": [
+    "close",
+    "fcntl",
+    "fstat",
+    "lseek",
+    "open",
+    "openat",
+    "read",
+    "stat",
+    "write"
+  ],
+  "packet_digest": "ab89acfd5a07f6c6294ff1607899d24b60819734a0e0d08a754b5b4d6dc0c301",
+  "refused": 349,
+  "schema": "llmlang-linux-comparison-review/v1",
+  "target": {
+    "arch": "x86_64",
+    "os": "linux"
+  }
+}

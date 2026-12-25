@@ -305,12 +305,19 @@ reservation bounds. The original U128 publication remains selectable.
 These are focused checks. During development MCP resumed from the
 committed renderer in a fresh session after correcting decimal writer
 classification of typed frame and launcher calls. All intermediate
-version and import pins were checked against their receipts. The final
-combined recipe has not been rerun from an empty authoring directory.
+version and import pins were checked against their receipts. Fresh base and compiler authoring directories subsequently reproduced
+the combined compiler, main and helper pins with the guarded renderer
+from identical provider inputs. Only the verification_runs dump and index
+differed in compiler, stdlib and builtin. Two File/O0 recoveries matched
+the nine publications and 91 named rows with roster SHA-256
+`66c1dc1a4139a39c3a19b9384e7318468b73a1eeb98b07ae62f3f1c891b2402f`.
 The default server library suite passed with 649 passing and 27 ignored.
 [Required CI 51795903348](https://github.com/aivibeflow/LLMLang/actions/runs/51795903348)
 passed on the fixture-only predecessor `06df08147036fdba7c67b091c308fbb24fcd4a41`.
-The package changes require their own CI result.
+[Required CI 51798049572](https://github.com/aivibeflow/LLMLang/actions/runs/51798049572)
+passed on package head `50671aae5615bd80af067419c2546ba82904aa4e`
+with merge candidate `f50421dfb7e3856df53e29bdeafe6c3669592e4f`.
+Twenty jobs passed and two were skipped.
 
 The generated `roster.json` retains the full 20-package source inventory
 and separates historical rows from selected implementations. The
@@ -349,4 +356,81 @@ LLMLANG_ACTIVE_RENDERER_PACKAGES="$run/base/catalog/packages" \
 python3 -B "$recipe" compiler "$server" "$run/compiler" "$run/base" "$run/guarded.txt"
 python3 -B "$catalog" "$server" "$run/consumers/catalog" "$run/replay" \
   --check-compiler "$run/compiler/receipt.json"
+```
+
+## Linux provider review on the combined File graph
+
+The [candidate receipt](implementation-073-075-linux-catalog-candidate.json)
+identifies an **unapproved** ADR-059 comparison catalog. The generated
+`comparison` object contains all source keys, prototypes, register vectors,
+kernel sources, assumptions, outcomes, effects, boundary rules, selected
+manifest and call obligations. The packet digest hashes that object using
+sorted compact JSON. Its comparison VersionHash cannot select a publication.
+The separate MCP refusal log records each rejected proposal.
+
+The proposed scope is native Linux x86-64 without return interposition,
+under the recorded kernel revision
+`adc218676eef25575469234709c2d87185ca223a`. The 355 ordinary proposals
+use I64 results and active USize spelling, including nested pointers.
+The comparison codec retains the archived pointee identifier for
+`get_robust_list`. No active pointer layout follows from that identifier.
+The three unbound entries retain their dedicated conventions for signal
+restoration with trap fallback, shared-stack vfork and the return-probe
+trampoline. The selected raw binding is Linux x86-64 and the trap is
+portable. Each of 359 edges includes the exact builtin provider inputs.
+
+Review the 358 rekeyed declarations and their source conditions against
+catalog digest `4c52fb5edea0ca14bec9e8364b77d6324f4bcc836310ec75f9783113feec0878`.
+Any approval of that metadata would still leave ordinary body correspondence,
+borrow and layout proofs, continuations, retention and external interference
+to establish for each applicable operation. No trust registry changed.
+All 349 additional MCP proposals failed before staging. Some fail at type
+checking before the boundary gate. Cold builtin recovery and fresh MCP
+authoring reproduced all nine active comparisons, named bodies, conditional
+proof status, syscall version and import pins.
+
+The private Rust comparison compiled all 355 ordinary register adapters
+at O0 and O3. Fourteen archived libc callers exercised the restored raw
+primitive with disposable files and pipes, including offset preservation,
+short reads, EAGAIN, ESPIPE, EBADF, errno preservation, guard bytes and
+descriptor counts. The witness substitutes local errno storage and opaque
+addresses for unobserved layouts. It cannot establish task or thread
+selection, general C ABI safety, or authorization to publish libc.
+Three portable pthread decisions verified with their original contracts
+through MCP. Changed bodies and empty contracts failed. Temporary bindings
+`6aaecfc932c88f63de5963b00beec361490012bd7c9f83bf9a476d78d2ae7c48`
+survived clean Git recovery and native checks at both optimization levels.
+Those bindings exist only in the test directory.
+
+### Returning read errors
+
+The combined reader replay produced conditional outside-loan query
+`574122f2747585dac1089eee609c9d873adeb118ce5d386449c10c789bbacd98`.
+The packet binds both actual provider edges and the seven-way staged
+partition. For one arbitrary byte of the live allocation, the four Z3
+checks for progress, EOF, EINTR and other errors preserve every byte
+outside the current suffix **if** immediate writes stay within the loan,
+foreign access ends on return and no external mutation intervenes.
+Removing each premise independently permits prefix corruption on each
+path. Both errno cases permit a dirty suffix. No errno contents, loop
+termination, device behavior or universal foreign guarantee are inferred.
+The native EAGAIN witness checks guards and the previous prefix, reuses
+the same destination and File, then checks release from the peer.
+The all-return foreign premise still needs independent justification or
+explicitly scoped approval before read_exact can ship. The comparison
+adds no allocation or copying to the loop.
+
+Reproduce from the repository root with the conformance server and the
+combined catalog generated above. Use a fresh directory for the reports.
+
+```sh
+out=$(mktemp -d)
+LLMLANG_SYSCALL_PROJECTION_REPORT="$out/projection.json" \
+  cargo test --locked --manifest-path "$manifest" --lib \
+  syscall_projection::all_shipped_syscall_consumers_agree_with_the_registered_boundaries -- --nocapture
+python3 -B tools/bootstrap/review_linux_providers.py "$out/projection.json" "$server" "$out/catalog.json"
+python3 -B tools/bootstrap/check_libc_decisions.py --server "$server"
+LLMLANG_FILE_CATALOG="$run/consumers/catalog" LLMLANG_READ_EXACT_FRAME_REVIEW="$out/frame.json" \
+  cargo test --locked --manifest-path "$manifest" --features unified-conformance --lib \
+  read_exact_loop_comparison::provider -- --include-ignored --nocapture
 ```

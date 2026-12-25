@@ -16,6 +16,7 @@ pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
 pub mod ordinary_validator;
 mod ordinary_run_frame;
+mod libc_decision;
 mod ordinary_project_helper;
 mod ordinary_launcher;
 mod layout_size;
@@ -2179,6 +2180,9 @@ impl NamedFunctionText {
                     encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
                     body: context.body(&syntax)?,
                 })?);
+            }
+            if let Some(body) = self.libc_decision(signature, contract)? {
+                return Ok(body);
             }
             return ordinary_scalar::replay(signature, &self.text, &self.scalar_references);
         }
