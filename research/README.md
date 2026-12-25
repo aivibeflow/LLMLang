@@ -233,6 +233,7 @@ The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE
 - [RT-38 — Operating-system kernels and verified microkernel feasibility](runtime-and-systems/RT-38/README.md) — privileged memory and IPC, isolation, scheduler, conditional proofs and a bootable microkernel pilot building on RT-37. [Issue #441](https://github.com/aivibeflow/LLMLang/issues/441). Both are proposed, not validated.
 - [seL4 specification reuse and Isabelle/HOL evaluation](runtime-and-systems/RT-38/README.md#8-research-plan-for-implementing-against-an-existing-specification) — planned RT-38 / RT-07 study of implementing an LLMLang fragment against an existing formal contract and checking it with Isabelle/HOL.
 - [RT-38 X64 end-to-end verification roadmap](runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) — planned proof-preservation and binary, security, SMP and virtualization extension; existing RT-38 remains the owner.
+- [RT-38 general-purpose OS research plan](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md) — compare a seL4-compatible LLMLang kernel with upstream seL4 and test replaceable services, asynchronous IPC, recovery, namespaces and Linux compatibility.
 
 ## Contract formalization evaluation corpus
 

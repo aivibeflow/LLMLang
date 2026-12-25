@@ -721,6 +721,186 @@
       ]
     },
     {
+      "id": "os-kernel-boundary",
+      "goal": "Can a seL4-compatible LLMLang kernel and its services share a precise, freestanding interface?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Rebuild the pinned PC99 control, account for BootInfo capacity and check the four C and LLMLang endpoint pairings against an independent ABI decoder, including a wrong layout and a hidden hosted import.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Compare LLMLang capability lookup and a privileged endpoint transition with the pinned seL4 specification for admitted success, fault, authority and scheduling cases. Distinguish source, linked execution and remaining X64 proof obligations.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-resource-domains",
+      "goal": "Can independently replaceable LLMLang components confine authority and account for all delegated resources?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Run identical allocation and teardown traces under both policies. Independently reconcile untyped regions, kernel objects, slots, frames and outstanding leases after cancellation, quota exhaustion and partial construction.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Reconfigure a sandbox and test restricted delegation, stale handles, writable aliases, sibling progress and zeroed reuse against an independently derived authority graph. Measure fragmentation and reclamation cost.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-async-ipc",
+      "goal": "When do asynchronous protocols improve on a synchronous seL4 call while preserving delivery and buffer ownership?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Replay reordered replies, coalesced notifications, wraparound, queue saturation, cancellation and peer death against a separate operation model. Check terminal outcomes, authority transfer and buffer lifetime.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Compare all three transports on matched message sizes, outstanding work and copy strategies. Publish paired latency, throughput, CPU, memory and wakeup measurements on named hardware with failures and crossover regions.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-scheduling",
+      "goal": "Which policies preserve interactive response and fair service under mixed loads on each admitted CPU profile?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Compare priority scheduling, weighted user-level policy and a separately configured MCS budget experiment under contention and priority inversion. Independently reconstruct service shares, deadline misses and wait bounds from the schedule.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Measure one shared server versus sharded queues on pinned physical cores at fixed and increasing load. Separate queue contention, migration and kernel costs with local and remote IPC controls.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-namespace-routing",
+      "goal": "Can applications customize resource lookup without changing the authority or identity of existing open objects?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Compare central and delegated lookup using two roots, active and passive translators, per-client remaps and cold and warm opens. Check routing, activation counts and lookup costs from an independent graph.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Exercise cyclic delegation, parent traversal, symlinks, denied access and rebinding while a file is open. Compare old and new handles, rights and errors with a reference resolver.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-recovery",
+      "goal": "Which service state and external effects can be recovered safely across a change of process generation?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Compare cold restart, reconstruction, checkpoint, journal, replica and planned migration on a counter and a device operation. Reconstruct retained state and rollback from independent logs.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Inject failures before and after effects and replies, stalled progress and stale generations. Check retry limits, ambiguous outcomes, service recovery time and resource settlement against a separate effect ledger.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-linux-abi",
+      "goal": "Which Linux binary interface can a user-space LLMLang service reproduce safely on the selected x86-64 profile?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Map syscall and register conventions, test number collisions and native entry exposure, and document the interception strategy and required changes. Reject an unsafe route even when ordinary programs succeed.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Compare a fixed unmodified ELF on Linux and the candidate using direct calls, errors, shared offsets and positioned reads. Independently check the result bytes and report unsupported operations and separate follow-up profiles.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-driver-isolation",
+      "goal": "Can devices and legacy stacks be replaced without leaking memory or authority across domains?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Compare native and guest-backed device service against the same request oracle. Test blocked interrupt delivery, mid-transfer failure, buffer ownership and reset and account for porting cost and service overhead.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Check CPU and device quiescence for each lease, including stale acknowledgements and a missing device drain. Separate emulated traces, actual hardware effects and the outstanding X64-M5 through M7 obligations.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-integrated-read",
+      "goal": "Can the complete system preserve open-file identity across replacement for both a native and an unmodified Linux client?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Replay the versioned read matrix for both clients against a separate reference store. Check identifiers, offsets, data, errors, late replies, cancellation and resource balances after each fault.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Repeat the registered workloads on the admitted LLMLang kernel and the upstream control. Publish differences, missing profiles, change and revalidation costs and an independently checked recommendation per scope.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
       "id": "ffi-toolchain-coverage",
       "goal": "Identify the strongest import and export evidence available for each target and linkage mode.",
       "status": "completed",
