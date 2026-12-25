@@ -145,3 +145,9 @@ or hit unsupported recursor code generation. A transient edit also
 failed Python parsing. Explicit equality composition and a noncomputable
 kernel definition removed those dependencies. The full trace passed
 before fixture generation. No trial or decision rule was dropped.
+
+The first clean replay differed only in the OpenSSL error stack thread
+ID on the corrupted signature. The runner replaces that 16-hex-digit
+prefix with `<thread>` and retains the exit status and diagnostic.
+All cases were rerun with the same public inputs. This serialization
+fix changes no trial condition or decision.

@@ -1,6 +1,7 @@
 """Finite reference experiment. No ingestion, authorization or publication API."""
 from functools import cache
 import json
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -21,7 +22,9 @@ def openssl(files, args):
             Path(scratch, name).write_bytes(data if isinstance(data, bytes) else data.encode())
         result = subprocess.run(["openssl", *args], cwd=scratch, capture_output=True,
                                 text=True, timeout=30)
-        return [result.returncode, result.stdout + result.stderr]
+        # OpenSSL prefixes stack diagnostics with a per-process thread ID.
+        stderr = re.sub(r"(?m)^[0-9A-F]{16}:error:", "<thread>:error:", result.stderr)
+        return [result.returncode, result.stdout + stderr]
 
 
 @cache
