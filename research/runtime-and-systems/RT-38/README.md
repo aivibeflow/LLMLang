@@ -209,3 +209,7 @@ Use the same candidate theorem and adverse variants for tool evaluation. Record 
 ## 9. X86-64 end-to-end extension (planned)
 
 The [X64 roadmap](RT-38-SEL4-X64-END-TO-END.md) extends KRN-01–14 and the specification-reuse study with X64-M0–M7 and SEL4-X64-B01–B12. PC99 single-core non-MCS is the initial target; exact binary refinement, policy security, SMP, virtualization and DMA are separate open gates. The historical RISCV64 results above remain scoped and unchanged. See [proposed ADR-084](../../../draft/adr/084-sel4-x64-end-to-end-verification.md). The [profile composition audit](RT-38-X64-PROFILE-COMPOSITION-AUDIT.md) checks exact evidence links and requested versus realized topology settings. The [upstream X64 policy-proof scope audit](RT-38-SEL4-X64-SECURITY-SCOPE.md) checks registered policy targets, actual X64 selector refusal and the unresolved policy-proof scope.
+
+## 10. General-purpose OS and LLMLang kernel
+
+The [general-purpose OS research plan](GENERAL-PURPOSE-OS/README.md) adds nine open studies to [Stage 6.5.2](../../../PLAN.md#652-general-purpose-os-on-a-sel4-compatible-llmlang-kernel). OS-01 compares a privileged LLMLang kernel transition with the seL4 specification and uses services on upstream seL4 as a control. OS-02 through OS-08 vary resource delegation, IPC, scheduling, namespaces, recovery, binary compatibility and drivers. OS-09 tests whether an open file retains its identity and rights across a service restart and namespace change. The X64 proof gates above remain separate.

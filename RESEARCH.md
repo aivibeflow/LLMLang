@@ -849,6 +849,8 @@ The [bounded stream proof](research/formal-verification/RT-33/RT-33-LLMLANG-LRAT
 
 The [X64 end-to-end verification plan](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) defines X64-M0–M7 and benchmark families for proof preservation, binary correctness, policy, SMP and virtualization/DMA.
 
+The [general-purpose OS research plan](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md) defines OS-01–09 under [Stage 6.5.2](PLAN.md#652-general-purpose-os-on-a-sel4-compatible-llmlang-kernel). It pairs a privileged LLMLang kernel experiment with a reference system on seL4. The integration test asks whether an open file can retain its identity through a service restart and a namespace change. All nine studies are proposed.
+
 The [pinned PC99 build](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BUILD-SCOPE.md) and [CSpec input replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-CSPEC-INPUT.md) check exact X64 kernel artifacts and the preprocessor handoff. An [independent claim audit](research/research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md) reproduces the default C hashes under both normalization conventions. X64 Isabelle replay remains open.
 
 The [kernel configuration theory replay](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-KERNEL-CONFIG.md) compares three fresh PC99 profiles and records a stale 16-domain input when the direct Makefile target is reused with a one-domain override.
