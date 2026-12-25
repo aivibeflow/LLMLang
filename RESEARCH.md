@@ -4129,6 +4129,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 T41 — Independent hosted replay of archived proof inputs](research/language-design/RT-01/RT-01-T41-HOSTED-REPLAY.md)
   - [F80 sign-copy source, solver and linked artifact correspondence](research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md)
   - [RT-33: decode the optimized F80 sign-copy subject](research/formal-verification/RT-33/F80-OPTIMIZED-BYTE-DECODER-01/REPORT.md)
+  - [RT-33 · Live F80 sign-copy export](research/formal-verification/RT-33/F80-LIVE-EXPORT-01/REPORT.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)
@@ -4378,6 +4379,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [TCP transport after native task cancellation acknowledgment](research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md)
   - [RT-26 maintained executor quota reachability](research/runtime-and-systems/RT-26/EXECUTOR-PRODUCTION-QUOTA-REACHABILITY-01/REPORT.md)
   - [RT-26 — Maintained provider and interval-accounting wiring](research/runtime-and-systems/RT-26/RT-26-MAINTAINED-PROVIDER-WIRING.md)
+  - [RT-26 — Cancellation on the poll that consumes a delegated result](research/runtime-and-systems/RT-26/RESUMED-READ-01/REPORT.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4410,6 +4412,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Positioned I/O across two independent descriptors](research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md)
   - [RT-13 inherited pipe EOF and descriptor release across Linux and WASI](research/compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md)
   - [RT-13 inherited descriptor alias semantics across Linux and WASI](research/compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01/REPORT.md)
+  - [RT-13 inherited file cursors under LLVM and Cranelift](research/compiler-and-translation/RT-13/INHERITED-CODEGEN-02/REPORT.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
