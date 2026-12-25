@@ -1,0 +1,12 @@
+cf12e9000bcc52ea43d36ba5e0dbd02c9796f7baf8ccca0167e6493ac2fe647f  Search.lean
+2659306b27e9da1d29a5bb10a2780fc7e14e334149d020be2e3d44f491f2f91c  Search.olean
+replaying Search
+Search replay exit 0
+8fa39332da38f1a7c99d236dfc7cfe83156d8e1e1f1132cadbcd51c55ab456aa  CDCL.lean
+804ade60ae2b5dfc42704b8361eb4c4d6159338f5decb6c7c3f7503c9d906068  CDCL.olean
+replaying CDCL
+CDCL replay exit 0
+148bb7e5a3997ea6da0b4908cfe476eae2036dace88ab853107547feb1e5b86a  Watches.lean
+ae79f8156fea0231c56928d4366ef0c0d2b181378d7b2c13beffed8ee476b1d9  Watches.olean
+replaying Watches
+Watches replay exit 0

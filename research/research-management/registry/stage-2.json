@@ -942,7 +942,8 @@
         "r1": "research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md",
         "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md",
         "r3": "research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md",
-        "r4": "research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md"
+        "r4": "research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md",
+        "r5": "research/formal-verification/RT-33/SAT-CDCL-01/REPORT.md"
       },
       "criteria": [
         {
@@ -953,7 +954,8 @@
             "r1",
             "r2",
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         },
         {
@@ -963,7 +965,8 @@
           "evidence": [
             "r2",
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         },
         {
