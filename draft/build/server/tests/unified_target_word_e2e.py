@@ -11,11 +11,22 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 from unified_size_spelling_e2e import apply, digest, function, public_function
 
 
-def check_scopes(client, plain):
-    for arch, reason in [("i686", "range"), ("aarch64", "ABI"), ("x86_64", None)]:
-        name = "wide_" + arch
+def run_witness(build, bits, witness, source, emulator):
+    cross = ["--target", "i686-unknown-linux-musl", "-C", "linker=rust-lld"] if bits == 32 else []
+    subprocess.run(["rustc", "--edition=2021", *cross, "--extern", f"llmlang_native={build['artifact']}",
+                    "-o", witness, "-"], input=source, text=True, check=True, timeout=60)
+    runner = [emulator] if emulator and bits == 32 else []
+    subprocess.run([*runner, witness], check=True, timeout=15)
+
+
+def check_scopes(client, plain, work, emulator):
+    for arch, maximum, reason in [
+        ("i686", 2**64 - 1, "range"), ("aarch64", 2**64 - 1, "ABI"),
+        ("x86_64", 2**64 - 1, None), ("i686", 2**32 - 1, None),
+    ]:
+        name = ("invalid_" if reason else "wide_") + arch
         workspace = create(client, name)
-        ops = public_function(name, "wide", "() -> UWord", "{ return 18446744073709551615u64 as UWord; }")
+        ops = public_function(name, "wide", "() -> UWord", f"{{ return {maximum}u64 as UWord; }}")
         for index in (0, 2):
             ops[index].update(arch=arch, os="linux")
         staged = apply(client, workspace, "wide", [plain, *ops], succeeds=reason is None)
@@ -26,8 +37,13 @@ def check_scopes(client, plain):
         assert report["ok"], report
         instance, = report["report"]["word_checks"]
         client.call("commit_workspace", scope(staged))
-        artifact = client.call("build_package", {"package_name": name, "target": "linux-x86_64"})
+        artifact = client.call("build_package", {"package_name": name, "target": f"linux-{arch}", "optimize": False})
         assert instance["inputs"] == artifact["build_inputs"]["word_receipts"]
+        bits = 32 if arch == "i686" else 64
+        symbol = artifact["exports"][f"{name}.wide"]
+        source = f"use llmlang_native::*; fn main() {{ assert_eq!({symbol}().ok(), Some(u{bits}::MAX)); }}"
+        run_witness(artifact, bits, work / name, source, emulator)
+        print(arch, "scoped maximum ok", flush=True)
 
 
 def exercise(binary, work, emulator):
@@ -35,7 +51,7 @@ def exercise(binary, work, emulator):
     with session(binary, work / "state") as client:
         workspace = create(client, name)
         plain = {"op": "put_contract", "id": "plain", "rules": []}
-        check_scopes(client, plain)
+        check_scopes(client, plain, work, emulator)
         for index, (signature, body) in enumerate([
             ("(value: U64) -> UWord", "{ return value; }"),
             ("(value: IWord) -> I64", "{ return value; }"),
@@ -143,12 +159,8 @@ fn main() {{
     assert_eq!({exports['identity']}(i{bits}::MIN).ok(), Some(i{bits}::MIN));
     assert_eq!({exports['size']}(u{bits}::MAX).ok(), Some(u{bits}::MAX as u64));
 }}"""
-            cross = ["--target", "i686-unknown-linux-musl", "-C", "linker=rust-lld"] if bits == 32 else []
-            subprocess.run(["rustc", "--edition=2021", *cross, "--extern", f"llmlang_native={build['artifact']}",
-                            "-o", witness, "-"], input=source, text=True, check=True, timeout=60)
-            runner = [emulator] if emulator and bits == 32 else []
-            subprocess.run([*runner, witness], check=True, timeout=15)
-            print(target, runner, "ok", flush=True)
+            run_witness(build, bits, witness, source, emulator)
+            print(target, "ok", flush=True)
 
 
 if __name__ == "__main__":

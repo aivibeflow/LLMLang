@@ -42,10 +42,11 @@ impl NamedFunctionText {
         ir: &Value,
     ) -> Result<(Self, Value)> {
         let prototype = ordinary_scalar::signature_text(signature)?;
-        let inner = ordinary_scalar::render_named(ir)?;
-        let text = format!("{{ total_scalar({inner}) }}");
+        let (_, inner) = decision(&prototype).ok_or_else(|| invalid("unknown libc decision"))?;
+        let ordinary = ordinary_scalar::replay(&prototype, inner, &[])?;
+        let rendered = ordinary_scalar::render_named(ir, &ordinary)?;
+        let text = format!("{{ total_scalar({rendered}) }}");
         let body = replay(&prototype, contract, &text)?;
-        let ordinary = ordinary_scalar::replay(&prototype, &inner, &[])?;
         let mut named = Self::from_ordinary_scalar(ir, signature, &ordinary)?
             .ok_or_else(|| invalid("missing libc decision text"))?;
         named.text = text;

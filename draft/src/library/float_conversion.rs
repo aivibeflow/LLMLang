@@ -632,6 +632,15 @@ mod tests {
     }
 
     #[test]
+    fn f80_conversions_refuse_target_dependent_integer_widths() {
+        for payload in [ScalarType::IWord, ScalarType::UWord] {
+            assert!(f80_fits_integer(payload, 0, 0).is_err());
+            assert!(f80_checked_integer(payload, 0, 0).is_err());
+            assert!(widen_integer_to_f80(payload, 0).is_err());
+        }
+    }
+
+    #[test]
     fn word_casts_keep_bits_with_signedness_rules() {
         // Python: bit masks over the declared widths; signed extension
         // replicates the top bit.

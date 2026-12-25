@@ -1523,8 +1523,8 @@ fn evaluate(
                 if value.0 != *source {
                     return Err(OracleError::Invalid("integer conversion source type mismatch".to_owned()));
                 }
-                let source_width = 1u32 << scalar_width_exponent(*source);
-                let target_width = 1u32 << scalar_width_exponent(*target);
+                let (_, source_width) = integer_shape(*source)?;
+                let (_, target_width) = integer_shape(*target)?;
                 let bits = (value.1 as u128) & bits_mask(source_width);
                 let converted = reinterpret_bits(*target, target_width, bits);
                 if !integer_fits(*target, converted) {
@@ -1982,18 +1982,7 @@ fn word_operand(value: Value) -> Result<WordTerm, OracleError> {
             if !integer_fits(ty, number) {
                 return Err(OracleError::Invalid("word operands stay in their range".to_owned()));
             }
-            let (width, signed) = match ty {
-                ScalarType::I8 => (8, true),
-                ScalarType::I16 => (16, true),
-                ScalarType::I32 => (32, true),
-                ScalarType::I64 => (64, true),
-                ScalarType::U8 => (8, false),
-                ScalarType::U16 => (16, false),
-                ScalarType::U32 => (32, false),
-                ScalarType::U64 => (64, false),
-                ScalarType::Usize => (64, false),
-                ScalarType::Bool => return Err(OracleError::Invalid("words are integers".to_owned())),
-            };
+            let (signed, width) = integer_shape(ty)?;
             Ok(WordTerm { scalar: ty, width, signed, value: number, u128_bits: None })
         }
         Value::Word128(bits) => Ok(WordTerm {
@@ -2187,9 +2176,12 @@ fn compare_values(operator: Comparison, left: &Value, right: &Value) -> Result<b
 // Integer helpers
 // ---------------------------------------------------------------------------
 
-fn integer_bounds(ty: ScalarType) -> Option<(i128, i128)> {
-    let (signed, width) = match ty {
-        ScalarType::Bool => return None,
+/// This oracle has no target ABI and can only interpret fixed-width integers.
+fn integer_shape(ty: ScalarType) -> Result<(bool, u32), OracleError> {
+    Ok(match ty {
+        ScalarType::Bool | ScalarType::IWord | ScalarType::UWord => {
+            return Err(OracleError::Invalid("expected a fixed-width integer".to_owned()))
+        }
         ScalarType::I8 => (true, 8),
         ScalarType::I16 => (true, 16),
         ScalarType::I32 => (true, 32),
@@ -2199,7 +2191,11 @@ fn integer_bounds(ty: ScalarType) -> Option<(i128, i128)> {
         ScalarType::U32 => (false, 32),
         ScalarType::U64 => (false, 64),
         ScalarType::Usize => (false, 64),
-    };
+    })
+}
+
+fn integer_bounds(ty: ScalarType) -> Option<(i128, i128)> {
+    let (signed, width) = integer_shape(ty).ok()?;
     let limit = 1_i128 << (if signed { width - 1 } else { width });
     Some((if signed { -limit } else { 0 }, limit - 1))
 }
@@ -2216,21 +2212,22 @@ fn integer_fits(ty: ScalarType, value: i128) -> bool {
     integer_bounds(ty).is_some_and(|(low, high)| value >= low && value <= high)
 }
 
-/// The bit width of a fixed-width integer scalar as a power-of-two
-/// exponent (Usize shares the 64-bit width).
-fn scalar_width_exponent(ty: ScalarType) -> u32 {
-    match ty {
-        ScalarType::I8 | ScalarType::U8 => 3,
-        ScalarType::I16 | ScalarType::U16 => 4,
-        ScalarType::I32 | ScalarType::U32 => 5,
-        ScalarType::I64 | ScalarType::U64 | ScalarType::Usize => 6,
-        ScalarType::Bool => 0,
+#[test]
+fn floating_oracle_refuses_unresolved_machine_words() {
+    for ty in [ScalarType::IWord, ScalarType::UWord] {
+        assert!(integer_shape(ty).is_err());
+        assert!(!integer_fits(ty, 0));
+        assert!(integer_of(Value::Integer(ty, 0)).is_err());
+        assert!(word_operand(Value::Integer(ty, 0)).is_err());
     }
 }
 
 fn integer_of(value: Value) -> Result<(ScalarType, i128), OracleError> {
     match value {
-        Value::Integer(ty, number) => Ok((ty, number)),
+        Value::Integer(ty, number) => {
+            integer_shape(ty)?;
+            Ok((ty, number))
+        }
         other => Err(OracleError::Invalid(format!("expected an integer operand; got {other:?}"))),
     }
 }
@@ -2338,7 +2335,9 @@ mod equivalence_tests {
             ScalarType::U32 => (32, false),
             ScalarType::U64 => (64, false),
             ScalarType::Usize => (64, false),
-            ScalarType::Bool => panic!("word vectors never use Bool"),
+            ScalarType::Bool | ScalarType::IWord | ScalarType::UWord => {
+                panic!("word vectors require fixed-width integers")
+            }
         }
     }
 
