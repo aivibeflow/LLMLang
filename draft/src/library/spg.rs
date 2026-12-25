@@ -992,7 +992,7 @@ fn check_semantic_record(
                 let byte_builder = specialized
                     && function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND
                     && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
-                    && canonical_ast::byte_program::vectors(&function.canonical_body)?.len() == 3
+                    && !canonical_ast::byte_program::vectors(&function.canonical_body)?.is_empty()
                     && function.named_text.as_ref().is_some_and(|text| text.is_byte_program());
                 if specialized && !prefix_rewrite && !bootstrap_emitter && !reserved_renderer && !byte_builder {
                     return Err(invalid("functions: specialized package calls are comparison-only"));

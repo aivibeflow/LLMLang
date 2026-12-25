@@ -57,6 +57,7 @@ impl Word {
 enum Expr {
     Shared(Box<records::Call>),
     CompareBytes(bool, Bytes, Bytes),
+    Order(String, Box<records::Call>),
     Number(Word, u64),
     Read(usize),
     EqualBytes(usize, usize),
@@ -144,16 +145,23 @@ enum PackageKind {
     PackageCall,
 }
 
+pub const VECTOR_OPS: [&str; 3] = [
+    "stdlib.to_vec",
+    "stdlib.extend_from_slice",
+    "stdlib.push_value",
+];
+
 fn requirements(refs: &[super::PackageCall]) -> Result<Vec<VectorRequirement>> {
     if refs.is_empty() {
         return Ok(vec![]);
     }
-    if !refs.iter().map(|r| r.qualified_interface.as_str()).eq([
-        "stdlib.to_vec",
-        "stdlib.extend_from_slice",
-        "stdlib.push_value",
-    ]) {
-        return Err(invalid("expected exact byte vector operations"));
+    let mut names = VECTOR_OPS.into_iter();
+    for reference in refs {
+        if !names.any(|name| name == reference.qualified_interface) {
+            return Err(invalid(
+                "unexpected, duplicate or unordered vector operation",
+            ));
+        }
     }
     refs.iter()
         .map(|r| {
@@ -187,7 +195,7 @@ impl Program {
     }
 
     fn checked(&self) -> Result<TokenStream> {
-        self.emit(&[name(0), name(1), name(2)])
+        self.emit(&(0..self.vectors.len()).map(name).collect::<Vec<_>>())
     }
 
     fn emit(&self, providers: &[Ident]) -> Result<TokenStream> {
@@ -208,12 +216,18 @@ impl Program {
                     return Err(invalid("incorrect vector instance"));
                 }
             }
-            checker.vectors = Some(
-                providers
-                    .to_vec()
-                    .try_into()
-                    .map_err(|_| invalid("missing vector providers"))?,
-            );
+            if providers.len() != refs.len()
+                || self.record.is_none() && refs.len() != VECTOR_OPS.len()
+            {
+                return Err(invalid("incorrect vector provider count"));
+            }
+            checker.vectors = Some(VECTOR_OPS.map(|name| {
+                refs.iter()
+                    .position(|r| r.qualified_interface == name)
+                    .map(|i| providers[i].clone())
+            }));
+        } else if !providers.is_empty() {
+            return Err(invalid("unexpected vector providers"));
         }
         let ops = checker.block(&self.operations)?;
         if self.record.is_some() {

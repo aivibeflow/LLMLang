@@ -77,7 +77,7 @@ pub(super) struct Checker {
     record: bool,
     result: Option<Word>,
     facts: Vec<records::Fact>,
-    pub(super) vectors: Option<[syn::Ident; 3]>,
+    pub(super) vectors: Option<[Option<syn::Ident>; 3]>,
     used: [bool; 3],
     pub(super) allow_calls: bool,
 }
@@ -138,7 +138,9 @@ impl Checker {
                 min > 0 && self.slots[bound].value.length_of == Some(i)
             })
         {
-            return Err(invalid("byte program index is not proved in bounds"));
+            return Err(invalid(format!(
+                "byte program index is not proved in bounds for slot {i}"
+            )));
         }
         let array = name(i);
         Ok(quote!(#array[(#at) as usize]))
@@ -151,6 +153,11 @@ impl Checker {
         if (op == "||" && !truth) || (op == "&&" && truth) {
             self.refine(left, truth)?;
             return self.refine(right, truth);
+        }
+        // On the disjunctive path the right operand may never execute.
+        // It was checked under its short-circuit guard by expr().
+        if op == "&&" || op == "||" {
+            return Ok(());
         }
         let right_info = self.expr(right)?.1;
         let mut info = self.expr(left)?.1;
@@ -235,6 +242,17 @@ impl Checker {
                 let (x, y) = (self.bytes(a)?, self.bytes(b)?);
                 let op = if *equal { quote!(==) } else { quote!(!=) };
                 (quote!((#x #op #y)), Info::full(Word::Bool))
+            }
+            E::Order(op, call) => {
+                if call.reference.impl_hash != super::super::ACTIVE_BOOTSTRAP_BYTE_ORDER
+                    || super::records::tag(&call.signature.result)? != "i32"
+                    || !matches!(op.as_str(), "<" | ">" | "<=" | ">=" | "==" | "!=")
+                {
+                    return Err(invalid("invalid byte ordering comparison"));
+                }
+                let test = self.call(call)?;
+                let operator: TokenStream = op.parse().map_err(|_| bounds())?;
+                (quote!((#test #operator 0i32)), Info::full(Word::Bool))
             }
             E::Shared(call) => (
                 self.call(call)?,
@@ -363,7 +381,10 @@ impl Checker {
 
     fn provider(&mut self, index: usize) -> Result<syn::Ident> {
         self.used[index] = true;
-        Ok(self.vectors.as_ref().ok_or_else(bounds)?[index].clone())
+        self.vectors
+            .as_ref()
+            .and_then(|symbols| symbols[index].clone())
+            .ok_or_else(|| invalid("missing byte vector operation"))
     }
 
     fn owner(&self, id: usize) -> Result<syn::Ident> {
@@ -469,7 +490,13 @@ impl Checker {
                     quote!(if #test {return ::core::result::Result::Ok(#clone::<u8>(#arg));})
                 }
                 Op::Let(m, expr) => {
-                    let (init, value) = self.expr(expr)?;
+                    let (init, value) = match expr {
+                        E::Shared(call) => (
+                            self.emit_call(call, true)?,
+                            Info::full(super::records::scalar(&call.signature.result)?),
+                        ),
+                        _ => self.expr(expr)?,
+                    };
                     let mode = mutability(*m);
                     self.slots.push(Slot::scalar(value, *m));
                     quote!(let #mode #id = #init;)

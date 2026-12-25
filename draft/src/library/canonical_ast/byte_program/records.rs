@@ -1,4 +1,4 @@
-//! Typed, shared, non-escaping byte calls. Declaration names are retained
+//! Typed, non-escaping byte calls. Declaration names are retained
 //! only by the named reader. The semantic tree carries positional types.
 use super::*;
 use crate::canonical_ast::{DirectCall, RecordCallSignature};
@@ -17,6 +17,7 @@ pub(super) struct Call {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum Argument {
     Shared(Bytes),
+    Exclusive(usize),
     Value(Expr),
 }
 
@@ -54,8 +55,10 @@ pub fn prototype(text: &str) -> Result<(Vec<Ident>, RecordCallSignature)> {
         names.push(ident);
         let ty = match t {
             "ByteSlice" => "Sequence<U8>",
+            "\"&mut [U8]\"" => "MutSequence<U8>",
             "Bool" => "bool",
             "USize" => "usize",
+            "U64" => "u64",
             "U8" => "u8",
             _ => return Err(bad()),
         };
@@ -64,7 +67,9 @@ pub fn prototype(text: &str) -> Result<(Vec<Ident>, RecordCallSignature)> {
     let result = serde_json::from_value(json!(match result {
         "ByteVec" => "Vector<U8>",
         "Bool" => "bool",
+        "I32" => "i32",
         "U64" => "u64",
+        "USize" => "usize",
         _ => return Err(bad()),
     }))?;
     let sig = RecordCallSignature { parameters, result };
@@ -73,15 +78,41 @@ pub fn prototype(text: &str) -> Result<(Vec<Ident>, RecordCallSignature)> {
 }
 
 pub(super) fn validate(sig: &RecordCallSignature) -> Result<()> {
+    if tag(&sig.result)? == "i32"
+        && sig.parameters.len() == 2
+        && sig
+            .parameters
+            .iter()
+            .all(|ty| tag(ty).is_ok_and(|s| s == "Sequence<U8>"))
+    {
+        return Ok(());
+    }
     if sig.parameters.is_empty()
-        || sig.parameters.len() > 3
-        || tag(&sig.parameters[0])? != "Sequence<U8>"
-        || !matches!(tag(&sig.result)?.as_str(), "Vector<U8>" | "bool" | "u64")
+        || sig.parameters.len() > 4
+        || !sig
+            .parameters
+            .iter()
+            .any(|ty| tag(ty).is_ok_and(|s| s == "Sequence<U8>"))
+        || !matches!(
+            tag(&sig.result)?.as_str(),
+            "Vector<U8>" | "bool" | "u64" | "usize"
+        )
     {
         return Err(invalid("invalid byte record prototype"));
     }
+    let mut exclusive = false;
     for ty in &sig.parameters {
-        if !matches!(tag(ty)?.as_str(), "Sequence<U8>" | "bool" | "u8" | "usize") {
+        if tag(ty)? == "MutSequence<U8>" {
+            if exclusive || !matches!(tag(&sig.result)?.as_str(), "bool" | "usize") {
+                return Err(invalid("expected one nonescaping byte destination"));
+            }
+            exclusive = true;
+            continue;
+        }
+        if !matches!(
+            tag(ty)?.as_str(),
+            "Sequence<U8>" | "bool" | "u8" | "usize" | "u64"
+        ) {
             return Err(invalid("invalid byte record parameter"));
         }
     }
@@ -142,13 +173,63 @@ pub fn declaration(
     }
     let text: crate::named_function_text::NamedFunctionText =
         serde_json::from_value(target["named_text"].clone())?;
-    if target["canonical_body"]["body"]["kind"] != KIND
+    if reference.impl_hash == super::super::ACTIVE_BOOTSTRAP_BYTE_ORDER {
+        let (body, nested) = text.shared_order(&package.function_signature(target)?)?;
+        if nested.is_some()
+            || crate::target_scope(target)? != ("", "")
+            || serde_json::to_value(&body)? != target["canonical_body"]
+        {
+            return Err(invalid("expected exact portable byte comparator"));
+        }
+    } else if target["canonical_body"]["body"]["kind"] == super::super::file_buffer::KIND {
+        // The File and its package bindings belong to the callee. The
+        // caller only sees the typed, non-escaping byte buffer and status.
+        use super::super::file_buffer;
+        let (prototype, _) = file_buffer::decode(&target["canonical_body"])?;
+        if prototype != file_buffer::READ
+            || ty != prototype
+            || crate::target_scope(target)? != ("x86_64", "linux")
+        {
+            return Err(invalid("expected scoped File reader"));
+        }
+    } else if target["canonical_body"]["body"]["kind"] != KIND
         && !text.has_bootstrap_emitter_shape()
         && !text.is_framing_scan()
+        && !text.framing_utf8_scan()
     {
         return Err(invalid("unsupported typed byte callee"));
     }
     Ok(prototype(&ty)?.1)
+}
+
+/// Resolve vector requirements from calls, never from text in comments or literals.
+pub fn vector_operations(block: &syn::Block) -> Vec<&'static str> {
+    use syn::visit_mut::{self, VisitMut};
+    struct Calls([bool; 3]);
+    impl VisitMut for Calls {
+        fn visit_expr_call_mut(&mut self, call: &mut syn::ExprCall) {
+            if let syn::Expr::Path(p) = &*call.func {
+                let name = p
+                    .path
+                    .segments
+                    .iter()
+                    .map(|s| s.ident.to_string())
+                    .collect::<Vec<_>>()
+                    .join(".");
+                if let Some(i) = super::VECTOR_OPS.iter().position(|n| *n == name) {
+                    self.0[i] = true;
+                }
+            }
+            visit_mut::visit_expr_call_mut(self, call);
+        }
+    }
+    let mut calls = Calls([false; 3]);
+    calls.visit_block_mut(&mut block.clone());
+    super::VECTOR_OPS
+        .into_iter()
+        .zip(calls.0)
+        .filter_map(|(name, used)| used.then_some(name))
+        .collect()
 }
 
 pub fn project(
@@ -210,6 +291,65 @@ mod tests {
                 parse(params, &body.replace("data[i]", &format!("{op} data[i]"))).is_err(),
                 "{op}"
             );
+        }
+    }
+
+    #[test]
+    fn exclusive_bytes_require_their_own_bounds() {
+        let params = r#"(data: ByteSlice, dst: "&mut [U8]", i: USize) -> Bool"#;
+        let body = "{
+            if i >= slice::len(data) || i >= slice::len(dst) { return false; }
+            dst[i] = data[i];
+            true
+        }";
+        let ast = parse(params, body).unwrap();
+        lower(&ast, params, &[]).unwrap();
+        assert!(parse(params, &body.replace("len(dst)", "len(data)")).is_err());
+        assert!(parse(params, &body.replace("dst[i]", "data[i]")).is_err());
+        assert!(parse(params, &body.replace("dst[i]", "dst[i + 1]")).is_err());
+        assert!(parse(
+            &params.replace("i: USize", r#"other: "&mut [U8]", i: USize"#),
+            body
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn vector_roles_use_parsed_calls_in_provider_order() {
+        let block = syn::parse_quote!({
+            let text = "stdlib::extend_from_slice(x,y)";
+            stdlib::push_value(output, 3);
+            stdlib::to_vec(input);
+            stdlib::push_value(output, 5);
+        });
+        assert_eq!(
+            vector_operations(&block),
+            ["stdlib.to_vec", "stdlib.push_value"]
+        );
+    }
+
+    #[test]
+    fn exclusive_call_cannot_escape_or_alias_input() {
+        let params = r#"(input: ByteSlice, dst: "&mut [U8]") -> USize"#;
+        let body = format!(
+            r#"{{ let count = call("{}", "{}", input, &mut dst[..]); count }}"#,
+            "1".repeat(64),
+            super::super::super::BOOTSTRAP_LENGTH_CONTRACT
+        );
+        let check = |text: &str| {
+            project(&syn::parse_str(text).unwrap(), params, &[], &|_| {
+                Ok(prototype(params)?.1)
+            })
+        };
+        let ast = check(&body).unwrap();
+        lower(&ast, params, &[]).unwrap();
+        for bad in [
+            body.replace("input,", "dst,"),
+            body.replace("&mut dst", "&mut input"),
+            body.replace("&mut dst", "&dst"),
+            body.replace("let count = ", "").replace("; count", ""),
+        ] {
+            assert!(check(&bad).is_err(), "{bad}");
         }
     }
 }

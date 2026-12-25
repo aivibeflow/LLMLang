@@ -396,10 +396,63 @@ statuses and descriptor counts across repeated calls after cold import.
 | Reader | `55587ba6b58db6d332908f1da4f18f91251d09c562fc2ab1ece18ad2e74375c3` | `cc5337169421b6e16457646ea438c3bdbe2378d58b1f0de59bb39f89a1e87944` |
 | Writer | `4b741ecf4fce02339194368fea54515e45b3e0cb342469ad7393e05fbd74e787` | `64c672df44d88490d01f521e3ae9e7ff9ea112cbe3aaf42416ee5ce3539fcb20` |
 
+The [dispatcher inventory](draft/build/server/tests/framing_dispatch_graph.py)
+resolves each literal implementation and contract against the archived
+functions, then resolves the eight imported interfaces against the
+manifest's stdlib version and target. Its 856 call sites match all 233
+distinct compatibility obligations. The inventory includes both roots
+and the 53 other functions. A historical match says nothing about current
+admission.
+
+The [active dependency replay](draft/build/server/tests/unified_framing_dispatch_e2e.py)
+takes the unified server, Linux open catalog and stage0 executable. It
+uses [active inputs](draft/build/server/tests/framing_dispatch_sources.py)
+with explicit bounds on decoded windows and counted loops. Each body
+retains the direct calls it needs, with the selected active implementation
+and exact contract. The test derives each layer's pins via MCP. The
+optional `--output` report can serve as `--prior` to batch a later run.
+A batched run checks each implementation returned by the server against
+its prior pin. The [native witness](draft/build/server/tests/framing_dispatch_witness.py)
+compares nested renderers, field spans, packed indexes, label writes
+and overlapping decompression against independently emitted stage0 code.
+
+Two File authoring runs produced the 53-helper version
+`75a3dbfe4c9a3d5d88e952d98cb4321da17429308242f683ed218c2d5dce1392`.
+The cold SQLite O0 build retained the same inputs and generated-source SHA-256
+`f4c9f5095635a3d7927a83a5cffa165a32c833c7a5615992b0edc2cb98fd5c04`.
+The active graph has 111 stored compatibility obligations and 83 distinct
+generic vector dependencies. Each of the 97 vector sites has a matching
+body and public sequence proof. Four other package sites are the File
+acquisitions and transfers. All 53 BodyHashes and implementation pins
+are recomputed from stored records. Five functions are portable and 48
+use Linux x86-64. Five signatures use active USize spelling in place of
+historical Usize.
+
+Workspace verification returned `PARTIALLY_VERIFIED` with no failures.
+The File buffer checks are conditional. The other 51 helpers have no
+behavioral obligations. The cold build reports `unchecked`. Running the
+witness checks concrete behavior and does not establish a proof for every
+input.
+
+The [exclusive transfer probe](draft/build/server/tests/unified_framing_transfer_e2e.py)
+calls the reader and decompressor from a single checked function.
+An exclusive argument can be reborrowed for one initializer. It cannot
+alias a shared argument, enter a guard or index, or escape in the result.
+The caller retains the two direct pins. The reader owns the open and read
+bindings. The probe checks truncated input, saturated buffers, missing
+files, output sentinels and descriptor counts.
+
 Neither helper stages with the vector requirements alone. The command
 body also calls open, read, stdin, stdout and write_all directly. Both
 dispatchers still require active control flow and checked direct calls
-across their full helper closures. The scoped helper publications do
+across their full helper closures. The eight-argument signed command
+has no admitted byte program prototype. It opens an index and then
+streams from a second File or stdin, retries interrupted reads and
+maps errors differently during export. Its 1,052,704-byte compressed
+and 1,048,576-byte raw buffers exceed the checked local-array budget.
+The launch source uses multiple guarded argument slices, a four-member
+bundle loop and status forwarding outside the ordered LaunchArgs grammar.
+Its command pin stays unresolved. The scoped helper publications do
 not close either dispatcher or change the historical comparison count.
 The five archived libm bodies now reach the guarded floating reader.
 Their empty contracts still fail the body proof requirement. The two
