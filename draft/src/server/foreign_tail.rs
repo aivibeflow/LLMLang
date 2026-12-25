@@ -70,7 +70,19 @@ fn selected(package: &Package, tail: &Tail, edge: &ResolvedCall, target: native:
     let callee = package.tables["functions"].get(&edge.callee_impl_hash)
         .ok_or_else(|| validation("missing selected foreign implementation"))?;
     let function = SemanticFunction::from_row(&edge.callee_impl_hash, callee).map_err(validation)?;
-    ForeignDeclaration::from_body(&function.canonical_body).map_err(validation)?;
+    if covers(callee) {
+        // Intermediate relays pass existing values only. A loan or a
+        // newly created trampoline requires its own direct boundary.
+        let next = checked(package, callee)?;
+        for hop in [tail, &next] {
+            if !hop.callbacks.is_empty() || hop.parameters.iter().any(|ty| ty.get("borrow").is_some())
+                || !hop.arguments.iter().all(|arg| matches!(arg, Argument::Binding { .. })) {
+                return Err(validation("native relays require direct by-value arguments"));
+            }
+        }
+    } else {
+        ForeignDeclaration::from_body(&function.canonical_body).map_err(validation)?;
+    }
     if target != native::LINUX_X86_64
         || (binding.target_arch.as_str(), binding.target_os.as_str()) != target
         || !llmlang_spg::target_matches((binding.binding_arch.as_str(),binding.binding_os.as_str()), target)
@@ -283,6 +295,13 @@ pub(super) fn verify(
     server: &Server, owner: &Package, row: &Value, provider: &Program, target: native::Target<'_>,
     reference: &PackageCall, inputs: &Value,
 ) -> Result<Value> {
+    verify_hop(server, owner, row, provider, target, reference, inputs, &mut BTreeSet::new())
+}
+
+fn verify_hop(
+    server: &Server, owner: &Package, row: &Value, provider: &Program, target: native::Target<'_>,
+    reference: &PackageCall, inputs: &Value, seen: &mut BTreeSet<(String,String)>,
+) -> Result<Value> {
     let tail = checked(owner, row)?;
     let version = Server::unified_version_hash(provider)?;
     let imports = unified_imports::from_rows(&owner.tables["imports"], true).map_err(validation)?;
@@ -308,6 +327,23 @@ pub(super) fn verify(
         return Err(validation("foreign tail verification obligation differs from exact selection"));
     }
     let function = &package.tables["functions"][chosen.implementation_hash];
+    if covers(function) {
+        if !seen.insert((provider.name.clone(), chosen.implementation_hash.to_owned())) {
+            return Err(validation("cyclic native relay selection"));
+        }
+        let next = checked(&package, function)?;
+        if checked_layouts(owner, &tail)?.exact != checked_layouts(&package, &next)?.exact {
+            return Err(validation("native relay changes the selected layout closure"));
+        }
+        let (_, child) = server.active_unified(&next.reference.package_slot)?
+            .ok_or_else(|| validation("missing transitive native provider"))?;
+        let proof = verify_hop(server,&package,function,child,target,&next.reference,
+            &child.publication_inputs()?,seen)?;
+        let query = hash(&("llmlang-foreign-relay/v1",caller,&tail.arguments,&edge,&proof))?;
+        return Ok(json!({"backend":"typed_unsafe_package_relay","status":"CHECKED_CONDITIONAL",
+            "obligation_hash":id,"selected_edge":edge,"native_resolution":proof["native_resolution"],
+            "child_proof":proof,"query_hash":query}));
+    }
     let (import, mut receipt) = unified_native::resolve_scoped_declaration(
         &package, function, target, Some(&server.root), None,
     )?;

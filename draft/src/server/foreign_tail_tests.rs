@@ -183,6 +183,7 @@ fn exercise(case: Case) {
         let mut geometry = String::new();
         let mut frame = String::new();
         let mut verified = Value::Null;
+        let mut candidate = Value::Null;
         for owner in ["vendor", "client"] {
             let workspace = server.call("create_package", json!({
                 "name":owner, "language_version":llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,"unified":true
@@ -653,6 +654,13 @@ fn exercise(case: Case) {
                 let error = server.call("commit_workspace", scope.clone()).unwrap_err();
                 assert!(error.message.contains("native provider selection changed"), "{error}");
                 fs::rename(&held, &selected).unwrap();
+                if matches!(case, Case::NestedCallback) {
+                    let mut request = scope.clone();
+                    request["native_candidate"] = json!({"target":"linux-x86_64","artifact_kind":"c_shared","optimize":false});
+                    let prepared = server.call("verify_workspace",request).unwrap();
+                    candidate = prepared["native_candidate"]["build_inputs"].clone();
+                    assert_eq!(candidate["native_resolutions"],json!([verified]));
+                }
             }
             let commit = server.call("commit_workspace",scope).unwrap();
             let slot = published_slot(&commit);
@@ -667,6 +675,13 @@ fn exercise(case: Case) {
         for optimize in [false,true].into_iter().take(if aggregate { 2 } else { 1 }) {
             let mut args = args.clone();
             if aggregate { args["optimize"] = json!(optimize); }
+            if !optimize && matches!(case, Case::NestedCallback) {
+                args["expected_build_inputs"] = candidate.clone();
+                let mut stale = args.clone();
+                stale.as_object_mut().unwrap().remove("expected_native_resolutions");
+                stale["expected_build_inputs"]["native_resolutions"][0]["layouts"][&frame] = json!({});
+                assert_eq!(server.call("build_package",stale).unwrap_err().code,"MissingDependency");
+            }
             let built = server.call("build_package", args.clone()).unwrap();
             assert_eq!(built["native_resolutions"][0]["owners"]["vendor"],version);
             assert_eq!(built["native_resolutions"][0]["contract"]["calling_convention"],"C");

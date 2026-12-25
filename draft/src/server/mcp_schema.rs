@@ -326,12 +326,19 @@ fn publication() -> Value {
     projection
 }
 
+pub(super) fn native_candidate_request() -> Value {
+    record(&[("target",json!({"const":"linux-x86_64"})),("artifact_kind",json!({"const":"c_shared"})),
+        ("optimize",json!({"type":"boolean"}))],&[],false)
+}
+
 pub(super) fn verification() -> Value {
     record(
         &[
             ("workspace_id", string()),
             ("revision", revision()),
             ("report", verifier_report()),
+            ("native_candidate",record(&[("request",native_candidate_request()),("build_inputs",build_inputs()),
+                ("status",json!({"const":"INPUTS_CHECKED"})),("foreign_assumptions",json!({"const":"ASSUMED"}))],&[],false)),
             ("publication_projection", publication()),
             ("changed_package_pins", package_pins_schema()),
             ("dependency_upgrade", dependency_upgrade()),
@@ -344,7 +351,7 @@ pub(super) fn verification() -> Value {
                 ]})),
             ),
         ],
-        &["changed_package_pins", "dependency_upgrade", "run_ids"],
+        &["changed_package_pins", "dependency_upgrade", "run_ids","native_candidate"],
         true,
     )
 }
@@ -436,6 +443,9 @@ pub(super) fn build_inputs() -> Value {
             ("language_component_registry_digest", digest()),
             ("rustc", string()),
             ("generated_source_sha256", digest()),
+            ("generated_header_sha256", digest()),
+            ("native_compiler",record(&[("version",string()),("verbose",string()),
+                ("launcher_sha256",digest()),("compiler_sha256",digest())],&[],false)),
             ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
             ("runtime_profile", json!({"enum": ["auto", "independent"]})),
             ("optimize", json!({"type": "boolean"})),
@@ -444,7 +454,7 @@ pub(super) fn build_inputs() -> Value {
             ("pinned_heavy_policy", nullable(string())),
             ("word_receipts", dictionary(json!({"type":"object"}))),
         ],
-        &["word_receipts"],
+        &["word_receipts","generated_header_sha256","native_compiler"],
         false,
     );
     inputs["description"] = json!("Repeat the same build request with the complete build_inputs object as expected_build_inputs to check all inputs for equality.");
