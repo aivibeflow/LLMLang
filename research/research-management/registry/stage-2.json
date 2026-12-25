@@ -253,7 +253,8 @@
         "r6": "research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md",
         "r7": "research/language-design/RT-01/RT-01-T41-HOSTED-REPLAY.md",
         "r8": "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md",
-        "r9": "research/formal-verification/RT-33/F80-OPTIMIZED-BYTE-DECODER-01/REPORT.md"
+        "r9": "research/formal-verification/RT-33/F80-OPTIMIZED-BYTE-DECODER-01/REPORT.md",
+        "r10": "research/formal-verification/RT-33/F80-LIVE-EXPORT-01/REPORT.md"
       },
       "criteria": [
         {
@@ -276,7 +277,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]
