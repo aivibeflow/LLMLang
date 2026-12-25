@@ -5241,6 +5241,7 @@ The proposed RT-38 extension investigates full-kernel refinement against the pin
 - [ADR-073/074/075 implementation design — the unified SPG profile](adr/implementation-073-075-unified-profile.md) — the profile's tables, codec, identification and gates; the specification of the accepted new profile section and of its primitive-call family.
 - [Primitive-call family](adr/implementation-073-075-unified-profile.md#511-the-primitive-call-family)
 - [Bootstrap byte-vector specializations](adr/implementation-073-075-ast.md#byte-vector-calls-in-the-bootstrap-comparison-009-012-018)
+- [Imported records, conditional moves and partial construction](adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)
 - [Linux read/write transfer review](reports/implementation-073-075-linux-transfer-review.md)
 - [Unified profile migration algorithm](adr/implementation-073-075-migration-algorithm.md)
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)

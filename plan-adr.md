@@ -498,6 +498,10 @@ python3 -B draft/build/server/tests/unified_framing_dispatch_e2e.py \
 
 #### Historical framing body correspondence (018, 150)
 
+The integrated fifth-stage snapshot had 676 equivalent rows. These three
+additional matches bring it to 679 of 694, with 10 declarations and
+five historical framing gaps. Active replacements leave those gaps open.
+
 On the isolated framing base the previous 671 pairs become 674.
 The classifier reports 146 native comparison replays including these
 three checked projections. The 528 syscall, classifier and callable
