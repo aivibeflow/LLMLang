@@ -36,6 +36,12 @@ class AcceptanceTests(unittest.TestCase):
             del lines[line - 1]
             with self.assertRaisesRegex(ValueError, "missing profile check"):
                 audit.source_checks("\n".join(lines))
+        for call in ("self.build_selected(args, key, program, false)",
+                     "self.build_selected(build, catalog_key(program)?, program, true)?"):
+            with self.assertRaisesRegex(ValueError, "build delegation"):
+                audit.source_checks(code.replace(call, "Ok(Value::Null)"))
+        with self.assertRaisesRegex(ValueError, "missing profile check in build_selected"):
+            audit.source_checks(code.replace("require_profile(program.unified,", "require_profile(false,"))
         with self.assertRaisesRegex(ValueError, "recovery admission order"):
             audit.source_checks(code.replace("current.check_retained_functions(program)?", ""))
         with self.assertRaisesRegex(ValueError, "artifact status"):

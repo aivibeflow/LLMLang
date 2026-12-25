@@ -195,6 +195,22 @@ def source_checks(source):
     for route in ROUTES:
         start = source.index("\n    " + ("pub " if route == "call" else "") + "fn " + route + "(") + 1
         body = re.split(r"\n    (?:pub )?fn ", source[start:], 1)[0]
+        if route == "build":
+            # Committed and candidate builds share the guarded lowering path.
+            wrapper = """fn build(&self, args: Build) -> Result<Value> {
+                let key = self.selection_key(args.package_name.as_deref(), args.snapshot_id.as_deref())?;
+                let program = self.state.snapshots.get(&key)
+                    .filter(|program| program.unified || program.selection.binding_version.is_some())
+                    .ok_or_else(|| missing("unknown committed package"))?;
+                self.build_selected(args, key, program, false)
+            }"""
+            plan.require(body.split() == wrapper.split()
+                         and source.count("self.build_selected(build, catalog_key(program)?, program, true)?") == 1,
+                         "review build delegation")
+            start = source.index("\n    fn build_selected(") + 1
+            body = re.split(r"\n    (?:pub )?fn ", source[start:], 1)[0]
+            plan.require("require_profile(program.unified, &program.manifest.language_version)?;" in body,
+                         "missing profile check in build_selected")
         plan.require("require_profile(" in body, "missing profile check in " + route)
         checks[route] = source.count("\n", 0, start + body.index("require_profile(")) + 1
         if route == "recover":
