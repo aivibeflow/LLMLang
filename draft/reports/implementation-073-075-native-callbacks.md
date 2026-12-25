@@ -270,3 +270,153 @@ counts were 368, 34, 677 and 726. All 98 focused tests passed with
 zero ignored, including the previous 324 scalar and 100 pointer
 combinations. The four new native tests cover 16 combinations of
 callback source, record shape, linkage and optimization.
+
+## Imported behavioral record callbacks on Linux x86-64
+
+This extension starts at `0898de4fc097cff6a397572fdc2e06d1a5eea998`.
+It keeps the preceding ABI and exact layout syntax. The new form is
+a unary noncapturing callback with a concrete retained interface in
+an exact native-package import. The provider has a public contract and
+a portable unsafe implementation with that same contract. The importing
+consumer may require a different public contract. The provider body
+can reconstruct its result by copying fields of its owned argument
+in declaration order. Each source field must have the destination's
+exact type. Inline records can be copied as complete fields.
+
+For an exact record D and required contract H, the retained consumer
+and a possible target body have the following shapes. Replace the
+placeholders with their full digests.
+
+```text
+unsafe (x: Record_D, cb: Callable<unsafe (value: Record_D) -> Record_D, "H">) -> Record_D
+{ unsafe { cb(x) } }
+
+{ return Record_D { x: value.y, y: value.x }; }
+```
+
+The [constructor projection](../src/library/checked_record_transform.rs)
+checks the source against the canonical expression, binds input zero
+and records all ordered projections in body identity. The graph checks
+completeness, field typing and the exact nested signature. The
+application calls the selected interface through `|v| vendor::compute(v)`.
+A retained callback contract applies at this invocation. The application
+and consumer keep their rule-free outer contracts. The C-facing wrapper
+has no postcondition derived from the foreign implementation.
+
+### Proof obligations
+
+The [field model](../src/server/dependency_upgrade/callbacks/records.rs)
+expands every path of a host-order, copyable POD into a signed I32 or I64
+integer with the corresponding mathematical bounds. Predicates are single
+typed comparisons between field paths or a path and an in-range decimal
+integer. Requires clauses may use `value` paths. Ensures clauses can also
+refer to `result`. The verifier generates all symbols from field indices.
+Authored text never supplies a solver expression.
+
+* Ordinary record-result jobs in the Z3 state solver check body
+  conformance and the identical provider public commitment. Substituting
+  the reconstructed result into the postconditions must satisfy them for
+  every input meeting the provider preconditions. The job includes the
+  full input and output roles, exact declaration and implementation,
+  contract and query. Rejection gives the actual input and result fields.
+* At binding, Boogie checks the invocation premise for **every** valid
+  field tuple. The C declaration cannot justify a narrower input domain.
+  It proves that required premises imply provider premises and that the
+  provider postconditions imply the required ones under those premises.
+  Input and result are independently quantified for this implication.
+  A separate query establishes conformance for the selected projections.
+  The dependency report retains both query hashes with the exact
+  selection. Publication checks the provider and caller layout closures,
+  version and interface. Native emission checks the binding catalog,
+  selected function and linked rows.
+* A source can only reconstruct a record, with no nested calls, stores,
+  arithmetic, retained references, captures, cleanup or error outcomes.
+  The unchanged nested fields in the Frame example are explicit
+  postconditions. The foreign tail records the source mode, alias policy,
+  layout, extent, alignment and lifetime of each borrowed read. Copying
+  occurs before the foreign call. The callback receives only owned values.
+
+### Scope and remaining premises
+
+[ADR-077](../adr/077-checked-callback-contract-syntax.md) requires call
+premises independently of provider compatibility. In this profile an
+input bound such as `value.x >= 0` cannot be assumed at a foreign
+invocation. A checked enclosing adapter or an admitted foreign input
+contract would be required. Attached state invariants and transitions
+remain refused. [ADR-054](../adr/054-structure-operations-and-object-behavior.md)
+requires construction and exposure proofs including each nested
+occurrence. Its closed private observer model supplies no general
+external-input invariant. The existing native declaration loader
+rejects state-bearing records. This implementation proves field
+preservation for plain values only. It neither authorizes capture,
+loan retention, transfer or arbitrary state effects nor grants any
+new C implementation premise. An external provider's actual prototype,
+validity of memory, invocation choices, return behavior and the compiler
+transition remain assumptions. Darwin, general structure composition
+and scalar dependency lifecycle changes are outside this check.
+
+### Focused controls
+
+The [ordinary handler tests](../src/server/foreign_tail_tests.rs)
+publish the vendor, import its exact version, retain a public behavioral
+requirement with its own digest, verify and publish the client, and
+reopen the file store before building. They check that both provider
+record-result jobs are verified, that the public and retained contract
+digests differ, and that the implementation and refinement evidence are
+present on the selected dependency. These are in-process MCP calls.
+Reopening the store drops the live server. The persistent proof caches
+are left intact.
+
+The provider swaps Pair.x and Pair.y. For Frame it preserves both
+components of the embedded Pair and swaps the two I64 fields. The
+retained requirement includes the exact output field equations and a
+lower bound equal to the signed I32 minimum on the incoming x field.
+This is a whole-domain bound. The test for an actual restriction uses
+a nonnegative input requirement and must fail. The C fixture transforms
+inputs before invocation and combines the resulting fields afterward.
+
+| Imported callback | C client input (17, 30) | C client input (4, 7) |
+| --- | --- | --- |
+| Pair by value | (41, 23) | (18, -3) |
+| Frame by value | (108, 261) | (95, 225) |
+| Pair copied from shared or exclusive input | (41, 23) | (18, -3) |
+
+The negative cases distinguish four obligations.
+
+1. A provider returning the original x in the first position violates
+   `result.x == value.y`. The record-result counterexample has unequal
+   values for these fields. Commit fails and leaves no active vendor.
+2. Requiring `value.x >= 0` on the provider excludes negative values
+   accepted by the retained requirement.
+3. Removing the second projection from the public guarantee leaves
+   `result.y` unconstrained despite the correct body. For example, input
+   (1, 2) and hypothetical result (2, 0) satisfy the weakened guarantee
+   and contradict the retained one.
+4. A client requiring `value.y >= 0` lacks that bound at invocation,
+   even when the selected provider has no preconditions.
+
+Cases 2 through 4 fail at the application edit and preserve the active
+vendor version. Other controls cover a captured operand, missing unsafe
+scope, inconsistent prototype, changed provider selection before commit
+and stale build receipts. Borrowed inputs retain the original C client's
+fields. The borrowed tests check the selected read mode and alias policy,
+reject a forged retention lifetime, and require abort for null and
+misaligned addresses. Neither test asserts validity for arbitrary
+foreign addresses.
+
+Use the four focused reproduction commands in the preceding section.
+To isolate the new cases, run
+
+```sh
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed_foreign_tail_imported --test-threads=4
+```
+
+At implementation `ebf59ac7703bce4d284e865bcde5369c0eeec5b1` the
+four groups passed 29, 4, 61 and 8 tests with 368, 34, 677 and 730
+filtered out. All 102 passed with zero ignored. The two server runs
+overlapped and reported 498.76 and 326.43 seconds respectively.
+Repeated builds with altered expected receipts also replay the binding
+proofs, so these times include many negative checks. The previous 324
+scalar, 100 pointer and 16 aggregate combinations passed. Four imported
+forms times two linkages times two optimization settings add 16 native
+combinations.
