@@ -202,3 +202,52 @@ fn successful_classification_counterexamples() {
         }
     }
 }
+
+// shared_byte_order::checked_row verifies the comparator, call and exact
+// loop structure. In a sorted table any matching index survives every
+// interval update. The equal edge returns a witness even without sorting.
+pub(super) fn binary(stmts: &[Value]) -> Result<String> {
+    let [low, high, cycle, end] = stmts else {
+        return Err(unsupported());
+    };
+    let [middle, start, cmp, split] = cycle["body"].as_array().ok_or_else(unsupported)?.as_slice()
+    else {
+        return Err(unsupported());
+    };
+    let args = &cmp["initializer"]["arguments"];
+    let pos = &split["else_branch"][0];
+    let a = &split["then_branch"][0];
+    let b = &pos["then_branch"][0];
+    require(
+        args[0]["kind"] == "range_slice"
+            && expression(&args[0]["base"])? == "x0"
+            && expression(&args[1])? == "x1"
+            && a["place"]["id"] == 2
+            && b["place"]["id"] == 3
+            && end["kind"] == "return"
+            && pos["else_branch"][0]["kind"] == "return",
+    )?;
+    let initial = expression(&low["initializer"])?;
+    let bound = expression(&high["initializer"])?;
+    let more = expression(&cycle["condition"])?;
+    let mid = expression(&middle["initializer"])?;
+    let offset = expression(&start["initializer"])?;
+    let left = expression(&args[0]["start"])?;
+    let right = expression(&args[0]["end"])?;
+    let lt = expression(&split["condition"])?;
+    let gt = expression(&pos["condition"])?;
+    let advance = expression(&a["value"])?;
+    let shrink = expression(&b["value"])?;
+    let found = expression(&pos["else_branch"][0]["value"])?;
+    let miss = expression(&end["value"])?;
+    Ok(format!("(declare-const n Int)(declare-const x2 Int)(declare-const x3 Int)
+(declare-const x6 Int)(declare-const hit Int)
+(define-fun x4 () Int {mid})(define-fun x5 () Int {offset})
+(assert (<= 0 x2 x3 (div n 64)))
+(assert (or (distinct {initial} 0) (distinct {bound} (div n 64)) {miss}
+(distinct {more} (< x2 x3))
+(and {more} (or (not (and (<= x2 x4) (< x4 x3) (= {left} (* 64 x4)) (= {right} (+ {left} 64)) (<= {right} n)))
+(distinct {lt} (< x6 0)) (distinct {gt} (> x6 0)) (not {found})
+(and {lt} (or (not (< x2 {advance} (+ x3 1))) (and (< x4 hit x3) (< hit {advance}))))
+(and {gt} (or (not (and (<= x2 {shrink}) (< {shrink} x3))) (and (<= x2 hit) (< hit x4) (>= hit {shrink}))))))))\n"))
+}

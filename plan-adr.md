@@ -582,18 +582,30 @@ guarantee and increases the cursor limit. All three must produce
 countermodels and prevent commit. Run the same command with
 `--semantic-errors` in place of `--refusals` for the disposable semantic
 controls. Five variants change closed helper projections and must fail
-at authoring. Six well-typed variants change the literal tag, zero
-printing, continuation bit, write result, member order or child status
-test. Each must produce body and public countermodels and block commit.
+at authoring. Fifteen well-typed variants change the index overflow
+threshold, consumed flag, field location, length, JSON separator, SHA-256
+rotation, Base64 padding, record escape, output newline, literal tag,
+zero printing, continuation bit, write result, member order or child
+status test. Each must produce body and public countermodels and block
+commit.
 
 The earlier 51-contract edition had VersionHash
 `7e9e249a2ac50a50e49dabb5ac573995b6948a10cfc903097625bd2523a8f4e3`.
-The stronger edition has VersionHash
+The intermediate classification and literal edition had VersionHash
 `c47dba8782ecedda00182c17bc9e4e21cc6f63f2b6209bc276de492d8eb19c58`.
 Its Linux x86-64 O0 generated-source SHA-256 is
 `e04a1ea8341348bbd97b4af2424443e0651dfc0d70d09aab8c5d0720ea758856`.
+The active transition edition has VersionHash
+`07e55d139b9967704b1b204cb4cf4b60ef64ccd1ba3a61f56f3cf87e40103e94`.
+Its Linux x86-64 O0 generated-source SHA-256 is
+`b211a7516c1de4501b4baa4c6a62584cfdd86eb8435a03ec89a881428dc25156`.
+The File build and cold SQLite replay had identical build inputs and
+ELF `.text` SHA-256
+`b3364ba9c7119eb9367315c05d5e96d5c733a73c507466fbf04db8015d29ec73`.
+Their complete files differed at four temporary source paths in
+`.rodata`, the GNU build ID and the debug link.
 The [pin fixture](draft/build/server/tests/framing_contract_pins.py)
-records every implementation in the stronger edition. The 53 body
+records every implementation in that edition. The 53 body
 checks and 53 public refinements include both roots, with 135 local
 refinements and six provider sequence checks. Reader `1fad` and writer
 `0f72` retain their separate File checks. The report's
@@ -609,14 +621,65 @@ primitive contract, caller and query identities. File cleanup is
 `build_package` response sets `verification_status` to `unchecked`
 independently of this workspace proof.
 
-Of the 53 local contracts, 37 specify only required refusal conditions.
-The exact successful classification and count of every valid index in
-`46bd` remain open. The capacity invariant does not connect the parsed
-entry sequence to the input records. The ten bounded wire renderers,
-aggregate rows `b8c5` and `dcba`, identity validation and the mode table
-in `df1b` still lack complete byte specifications. The status and member
-proofs leave index contents, actual File results, exact command output,
-digest correctness and source-to-backend correspondence open.
+The classification and literal edition had 37 refusal-only rules.
+The [transition verifier](draft/src/library/canonical_ast/byte_program/refusal/transition.rs)
+preserves the old invalid-domain check and adds obligations on the
+successful paths of the byte programs. It checks operations, destination
+slots, branches and loop bounds against protocol steps and asks the
+solver about arbitrary values at each step. A changed write or comparison
+can have a countermodel. An unsupported shape cannot discharge a rule.
+Contract hashes identify the exact required guarantees at helper calls.
+The scalar signature search uses the checked comparator projection and
+proves interval progress and preservation of any matching complete row
+in a sorted table. A trailing partial row is outside that search.
+
+The [index rule](draft/src/library/canonical_ast/byte_program/refusal/transition/index.rs)
+starts with an empty prefix after the opening brace. Every iteration
+consumes a quoted 64-digit lowercase key, colon, positive decimal offset
+of at least eight, and a comma only when another entry follows. The
+decimal step checks the last admissible digit at the unsigned 64-bit
+limit. The two nibbles write one key byte, adjacent keys must increase,
+and the offset and clear flag complete a 41-byte entry. At the loop
+head the written count is the number of complete entries in that prefix.
+A new entry must fit and advances the cursor by at least 68 bytes.
+A normal success returns that count plus one, including one for an empty
+object. A refusal returns zero and can leave a partial table. On the
+complete sorted prefix, lookup compares the key and offset and changes
+a matching clear flag once. A repeated lookup fails.
+
+The [location rule](draft/src/library/canonical_ast/byte_program/refusal/transition/layout.rs)
+checks the tag table, canonical length groups, optional zero locations,
+the wrapped predicate adjustment and the two four-byte little-endian
+lanes of each emitted location. The [material renderer](draft/src/library/canonical_ast/byte_program/refusal/transition/rows/record.rs)
+checks all 14 property orders, omission of field zero when requested,
+commas, quoting and escapes, boundary and certificate calls and the
+review suffix. The [aggregate rules](draft/src/library/canonical_ast/byte_program/refusal/transition/rows.rs)
+check normal successful output against the fields selected by the
+decoder. They cover type tokens, variants, constants, structures and
+rules. The certificate loop emits four alphabet or padding bytes for
+each group of up to three input bytes. The ten bounded schemas retain
+their own field and value checks. The digest rule checks padding, word
+schedule, compression and byte order. The identity rules check the
+material passed to the digest helpers.
+
+The [command rule](draft/src/library/canonical_ast/dispatch/assurance/output.rs)
+tracks the producer slots through the two export paths and the stdout
+path. Export writes the six length-prefixed function fields followed by
+the two signature fields. Resolve uses field two of the binding and
+interface locations, with 64 bytes and a line feed for each. These are
+the bytes passed to a reached write, conditional on the selected
+records. A successful kernel transfer is an external premise.
+
+Open semantic obligations include full validation of every input accepted
+or rejected by the aggregate decoders, UTF-8 recognition beyond the
+empty input, complete cursor recognition, and correctness of the shape
+and printable digest renderers beyond the empty-or-64 length rule.
+The output proof does not establish that every possible input selects
+the intended records or reaches a write. The build method in
+[draft/src/server/lib.rs](draft/src/server/lib.rs) checks package and
+dependency identities and emits an unchecked receipt. No accepted
+proof links these source obligations to the generated machine code.
+The native comparisons are separate execution evidence.
 Each bundle
 member is tested separately with a missing and a corrupted function dump
 and package descriptor. Those 16 cases require status 2 and 1 respectively,

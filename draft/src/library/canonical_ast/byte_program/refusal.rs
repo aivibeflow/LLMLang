@@ -5,6 +5,7 @@
 use super::*;
 mod count;
 mod literal;
+mod transition;
 const LITERAL: &str = "literal_record_json()";
 const FRAME_COUNT: &str = "framed_count_or_zero(41)";
 const CURSOR: &str = "cursor_or_zero(128)";
@@ -58,6 +59,11 @@ fn rules() -> &'static Vec<(String, String, &'static str)> {
         RULES
             .iter()
             .map(|(condition, smt)| identity(format!("reject_unless({condition})"), smt))
+            .chain(
+                transition::CONTRACTS
+                    .iter()
+                    .map(|(name, guard)| identity((*name).into(), guard)),
+            )
             .chain([
                 identity("empty_or_length(64)".to_owned(), "false"),
                 identity(LITERAL.to_owned(), ""),
@@ -335,9 +341,12 @@ pub fn conditions(ast: &Value, hash: &str, predicate: &str) -> Result<String> {
     if s.output_length && ast["body"]["result"] != "Vector<U8>" {
         return Err(invalid("expected a vector result"));
     }
+    let transitions = transition::derive(&program, predicate, ast, &mut s.smt)?;
     let count_error = match predicate {
         CURSOR if ast["body"]["parameters"] == json!(["Sequence<U8>"]) => count::cursor(&program)?,
-        FRAME_COUNT if ast["body"]["parameters"] == json!(["Sequence<U8>", "MutSequence<U8>"]) => {
+        FRAME_COUNT | transition::INDEX
+            if ast["body"]["parameters"] == json!(["Sequence<U8>", "MutSequence<U8>"]) =>
+        {
             count::entries(&program)?
         }
         CURSOR | FRAME_COUNT => return Err(invalid("wrong cursor or count inputs")),
@@ -350,7 +359,7 @@ pub fn conditions(ast: &Value, hash: &str, predicate: &str) -> Result<String> {
         s.bad.push(s.path)
     }
     Ok(format!(
-        "{}(declare-const cursor Int)\n(assert (or {count_error} (and (not {required}) (or {}))))\n",
+        "{}(declare-const cursor Int)\n(assert (or {transitions} {count_error} (and (not {required}) (or {}))))\n",
         s.smt,
         s.bad.join(" ")
     ))
@@ -367,6 +376,7 @@ pub fn scalar_rule(hash: &str) -> Option<&'static str> {
                 "reject_unless(n0 == 64)",
                 "reject_unless(1 <= n0 <= 64)",
                 "reject_unless(n0 >= 64)",
+                "signature_search()",
                 "accept_empty_input()",
                 "frame_header_le()",
                 "lower_hex_key()",
@@ -374,6 +384,7 @@ pub fn scalar_rule(hash: &str) -> Option<&'static str> {
                 "json_string_bytes()",
                 "decimal_bytes()",
                 "command_exit_status()",
+                "command_output_bytes()",
                 "bundle_iteration_status()",
                 "ordering_trit(result)",
                 "concat_bytes(arg0, arg1)",
@@ -401,4 +412,11 @@ pub fn comparator(pin: &super::super::DirectCall) -> bool {
         && pin.required_contract_hash == super::super::BOOTSTRAP_LENGTH_CONTRACT)
         || (pin.impl_hash == "70ec1672d4a2b9337ab41ce047345ea5e9a399a92cf0a90b9156327c4b427dc4"
             && scalar_rule(&pin.required_contract_hash) == Some("ordering_trit(result)"))
+}
+
+/// Check the exact required contract on calls used as semantic premises.
+pub(crate) fn guarantees(hash: &str, predicate: &str) -> bool {
+    rules()
+        .iter()
+        .any(|(id, name, _)| id == hash && name == predicate)
 }

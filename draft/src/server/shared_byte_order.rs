@@ -21,7 +21,8 @@ pub(super) fn resolve(
         &package.manifest, "function", &Value::Null, std::iter::empty(),
     )?;
     let rule = if reference.is_some() { "reject_unless(n0 >= 64)" } else { "ordering_trit(result)" };
-    if provided != empty && refusal::scalar_rule(provided) != Some(rule) {
+    if provided != empty && refusal::scalar_rule(provided) != Some(rule)
+        && !(reference.is_some() && refusal::scalar_rule(provided) == Some("signature_search()")) {
         return Err(validation("shared-byte comparison and search require a supported contract"));
     }
     let Some(reference) = reference else { return Ok(None); };

@@ -1,64 +1,64 @@
-"""Independent success requirements from stage0 framing boundaries.
+"""Named postconditions keyed by the unambiguous source prefixes in this fixture.
 
-nI is byte length of argument I, xI its unsigned value and bI[J] its byte J.
-For reject_unless, outside its domain a normal return must be zero, false or empty,
-without writing a mutable argument. Inside the domain these rules make no
-claim of successful recognition.
+The active transition rules also require the original refusal boundaries.
+Use the old refusal-only contracts separately for negative controls.
 """
 
-HEADER = "132 <= n0 <= 8192 && b0[0] == 18 && b0[1] == 64 && b0[66] == 26 && b0[67] == 64"
-SCALAR = {
-    "4ed2": "command_exit_status()",
+RULES = {
+    "4ed2": "command_output_bytes()",
     "2285": "bundle_iteration_status()",
     "29f9": "frame_header_le()",
     "a4a6": "lower_hex_key()",
     "d164": "identifier_bytes()",
-    "39f1": "reject_unless(n0 >= 64)",
+    "39f1": "signature_search()",
     "a80b": "accept_empty_input()",
     "9923": "ordering_trit(result)",
     "987d": "concat_bytes(arg0, arg1)",
     "2746": "spg_content_bytes(arg0, arg1)",
     "4c2f": "decimal_bytes()",
     "8506": "json_string_bytes()",
-}
-
-RULES = {
-    **SCALAR,
-    **{key: "n0 <= 32768" for key in "0fbb 511e 6ec7 8004 877d 9702 a81e e2c7 f3e6 f899".split()},
-    **{key: "n0 > 0" for key in ("3c7d", "445c", "fec6", "c1d6", "c9fc")},
-    "7836": "n2 == 64",
-    "af32": "n0 == 64",
-    "ac88": None,
-    "3043": None,
-    "01cc": "n0 >= 8*(x1+1)",
-    "1d23": "n1 == 32",
-    "46bd": "framed_count_or_zero(41)",
-    "4999": "x1 < n0",
-    "4e81": "n0 <= 2048",
+    "0fbb": "clause_json()",
+    "511e": "syscall_declaration_json()",
+    "6ec7": "outcome_json()",
+    "8004": "abi_entry_json()",
+    "877d": "trap_action_json()",
+    "9702": "syscall_json()",
+    "a81e": "sourced_text_json()",
+    "e2c7": "command_declaration_json()",
+    "f3e6": "boundary_json()",
+    "f899": "syscall_wrapper_json()",
+    "3c7d": "bundle_catalog()",
+    "445c": "type_token_json()",
+    "fec6": "structure_json()",
+    "c1d6": "certificate_json()",
+    "c9fc": "json_key_value()",
+    "7836": "content_identity()",
+    "af32": "signature_identity()",
+    "ac88": "empty_or_length(64)",
+    "3043": "empty_or_length(64)",
+    "01cc": "field_location_le()",
+    "1d23": "matches_sha256()",
+    "46bd": "ordered_index_entries()",
+    "4999": "wire_field()",
+    "4e81": "enum_json()",
     "51a0": "cursor_or_zero(128)",
-    "55e7": "n0 <= 10",
-    "5afd": "x2 > 0",
-    "6a0f": "n0 == 64",
-    "8656": "n2 >= 322",
-    "8d26": "n0 >= 186",
-    "9e61": "n0 >= 41",
+    "55e7": "low_seven_bit_groups()",
+    "5afd": "length_delimited_fields()",
+    "6a0f": "matches_hex_digest()",
+    "8656": "snapshot_labels()",
+    "8d26": "package_profile()",
+    "9e61": "consume_index_entry()",
     "af52": "literal_record_json()",
-    "b137": "n0 <= 6291968 && n1 == 32",
-    "b287": "n0 >= 66 && n1 >= 24",
-    "b8c5": HEADER,
-    "c0c6": "n0 <= 1048576 && n2 >= 16 && x1 in {1,2,3,4,5,6,7,8,10,14,15,16,17,18}",
-    "c1b4": "1 <= n0 <= 1052704 && 1 <= n1 <= 1048576",
-    "dcba": HEADER,
-    "df1b": "(x1 != 8 || n2 >= 29) && (x1 != 18 || n2 >= 47)",
-    "eb67": "x1 < n0",
-    "f604": "n0 >= 66",
+    "b137": "sha256_bytes()",
+    "b287": "constant_row()",
+    "b8c5": "rule_row()",
+    "c0c6": "record_locations()",
+    "c1b4": "decompress_lz4()",
+    "dcba": "type_row()",
+    "df1b": "record_material()",
+    "eb67": "wire_span()",
+    "f604": "run_identity()",
 }
-
-
-def predicate(value):
-    if value in SCALAR.values() or value in ("literal_record_json()", "framed_count_or_zero(41)", "cursor_or_zero(128)"):
-        return value
-    return f"reject_unless({value})" if value else "empty_or_length(64)"
 
 
 def guarded(key, body):
@@ -78,7 +78,7 @@ def guarded(key, body):
 
 def contracts():
     return [dict(op="put_contract", id="rule_" + key,
-                 rules=[dict(kind="ensures", predicate=predicate(value))])
+                 rules=[dict(kind="ensures", predicate=value)])
             for key, value in RULES.items()]
 
 
@@ -98,7 +98,7 @@ def check_proofs(checks, report, provided):
             continue
         key = roster[target]
         assert item["status"] == "VERIFIED", item
-        assert item["predicate"] == predicate(RULES[key])
+        assert item["predicate"] == RULES[key]
         assert item["contract_hash"] == provided[key]
         if item["kind"] == "call_refinement":
             calls.add((item["caller_impl_hash"], target, provided[key]))
@@ -106,10 +106,18 @@ def check_proofs(checks, report, provided):
             found.add((key, item["kind"]))
     assert found == {(key, kind) for key in RULES for kind in ("body_conformance", "public_refinement")}
     report["verified_contracts"] = {
-        key: dict(predicate=predicate(value), contract=provided[key], implementation=pins[key])
+        key: dict(predicate=value, contract=provided[key], implementation=pins[key])
         for key, value in RULES.items()
     }
-    assert len(calls) == 135
+    # Build the expected edge set independently of the verifier report.
+    # Compare each exact repinned caller, callee and required contract.
+    expected = {
+        (pins[e["callerImplHash"][:4]], pins[e["calleeImplHash"][:4]], provided[e["calleeImplHash"][:4]])
+        for e in report["edges"]
+        if e["calleeImplHash"] in report["functions"] and e["calleeImplHash"][:4] in provided
+    }
+    assert calls == expected and len(calls) == 135
+    assert len(checks["sequence_checks"]) == 247
     report["verified_calls"] = sorted(calls)
     report["primitive_assumptions"] = checks["primitive_boundaries"]
     assert {(p["primitive"], p["status"]) for p in checks["primitive_boundaries"]} == {
@@ -128,6 +136,8 @@ def check_proofs(checks, report, provided):
         for x in checks["syscall_checks"] if "file_read" in x
     ]
     assert len(report["conditional_reads"]) == 3
+    read = report["active_providers"]["stdlib.io.read"]["implHash"]
+    assert all(x["provider"] == read and x["implementation"] == read for x in report["conditional_reads"])
     assert {x["caller"] for x in report["conditional_reads"] if x["kind"] == "call_refinement"} == {
         pins["1fad"], pins["4ed2"],
     }
@@ -149,7 +159,12 @@ def countermodels(client, decoder, cursor):
     ):
         parts = function(label, sig, source)
         parts[0]["provided_contract"] = parts[1]["public_contract"] = dict(local="rule_" + key)
-        ops.extend([next(op for op in contracts() if op["id"] == "rule_" + key), *parts])
+        contract = next(op for op in contracts() if op["id"] == "rule_" + key)
+        if key == "f604":
+            contract["rules"][0]["predicate"] = "reject_unless(n0 >= 66)"
+        if key == "55e7":
+            contract["rules"][0]["predicate"] = "reject_unless(n0 <= 10)"
+        ops.extend([contract, *parts])
     draft = apply(client, draft, "counterexamples", ops)
     result = client.call("verify_workspace", scope(draft))
     assert not result["report"]["ok"]
@@ -198,6 +213,15 @@ def semantic_errors(client, draft, pins, options, provided):
 
     ops = [PLAIN]
     controls = {
+        "wrong_u64_limit": ("46bd", "value > 5", "value > 4"),
+        "repeat_lookup": ("9e61", "entries[flag] = 1;", "entries[flag] = 0;"),
+        "wrong_location": ("c0c6", "base + 4 + part", "base + 3 + part"),
+        "wrong_length": ("5afd", "base + 4", "base + 3"),
+        "wrong_colon": ("0fbb", "b':'", "b';'"),
+        "wrong_rotation": ("b137", "e >> 6", "e >> 5"),
+        "wrong_padding": ("c1d6", "b'='", "b'!'"),
+        "wrong_record_escape": ("df1b", "byte == 10 {", "byte == 11 {"),
+        "wrong_separator": ("4ed2", r"push_value (out , b'\n')", r"push_value (out , b'\r')"),
         "wrong_header": ("29f9", "1052704", "1052703"),
         "wrong_key": ("a4a6", "b'f'", "b'e'"),
         "wrong_name": ("d164", "i > 0", "i >= 0"),
@@ -214,7 +238,7 @@ def semantic_errors(client, draft, pins, options, provided):
     admitted = set()
     for name, (key, old, new) in controls.items():
         sig, source = inputs(key, pins, options)
-        source = repin(DIRECT, source, pins, provided)
+        source = repin(DIRECT, guarded(key, source), pins, provided)
         assert old in source
         parts = function(name, sig, source.replace(old, new))
         parts[0]["provided_contract"] = parts[1]["public_contract"] = provided[key]

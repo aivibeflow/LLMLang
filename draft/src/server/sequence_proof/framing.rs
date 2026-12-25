@@ -31,6 +31,15 @@ fn expression(v: &Value) -> Result<String> {
         }
         "logical_and" => format!("(and {} {})", left()?, right()?),
         "checked_arithmetic" if v["operator"] == "add" => format!("(+ {} {})", left()?, right()?),
+        "checked_arithmetic" if v["operator"] == "subtract" => {
+            format!("(- {} {})", left()?, right()?)
+        }
+        "checked_arithmetic" if v["operator"] == "multiply" => {
+            format!("(* {} {})", left()?, right()?)
+        }
+        "checked_arithmetic" if v["operator"] == "divide" && right()? == "2" => {
+            format!("(div {} 2)", left()?)
+        }
         "logical_or" => format!("(or {} {})", left()?, right()?),
         "logical_not" => format!("(not {})", expression(&v["operand"])?),
         "checked_arithmetic"
@@ -231,6 +240,7 @@ pub(super) fn conditions(row: &Value, predicate: &str) -> Result<String> {
         "reject_unless(n0 == 64)" => guard(stmts, "(distinct n 64)", "false"),
         "reject_unless(1 <= n0 <= 64)" => guard(stmts, "(not (<= 1 n 64))", "false"),
         "reject_unless(n0 >= 64)" => guard(stmts, "(< n 64)", "false"),
+        "signature_search()" => classification::binary(stmts),
         "accept_empty_input()" => guard(stmts, "(= n 0)", "true"),
         "ordering_trit(result)" => ordering(body),
         "concat_bytes(arg0, arg1)" => concat(row, false),
