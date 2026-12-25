@@ -4365,6 +4365,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Explicit caller revisions on recovered split and merge histories](research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md)
   - [Git selection after an interrupted Toolchain publication](research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/REPORT.md)
   - [Narrowed caller contract across Git and Toolchain recovery](research/toolchain-and-collaboration/RT-24/NARROWED-CONTRACT-RECOVERY-01/REPORT.md)
+  - [RT-24 · A matching public binding can conceal a lost caller migration](research/toolchain-and-collaboration/RT-24/CHAIN-HEAD-01/REPORT.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
