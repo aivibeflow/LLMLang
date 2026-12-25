@@ -1,6 +1,6 @@
 # Planning and synthesis
 
-- [Compiled delivery comparison](COMPILED-DELIVERIES.md) finds no stable sole leader across four finite resource profiles. Comparison of integrated candidate implementations remains open.
+- [Compiled delivery comparison](COMPILED-DELIVERIES.md) finds no stable sole leader across four finite resource profiles. The [typed profile comparison](TYPED-PROFILES.md) adds candidate-specific checks and process isolation. Full-language ranking remains withheld.
 
 - [Vector compatibility](VECTOR-COMPATIBILITY.md) maps 59 normalized families and rechecks interactions for 14. The remaining 45 are unresolved.
 

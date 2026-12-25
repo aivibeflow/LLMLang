@@ -115,7 +115,7 @@
     {
       "id": "synthesis-candidate-comparison",
       "goal": "Determine whether complete candidates can be ranked on common workloads.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md",
         "r2": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
@@ -123,7 +123,8 @@
         "r4": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md",
         "r5": "research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md",
         "r6": "research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md",
-        "r7": "research/research-management/planning-and-synthesis/COMPILED-DELIVERIES.md"
+        "r7": "research/research-management/planning-and-synthesis/COMPILED-DELIVERIES.md",
+        "r8": "research/research-management/planning-and-synthesis/TYPED-PROFILES.md"
       },
       "criteria": [
         {
@@ -138,13 +139,14 @@
         {
           "id": "c2",
           "test": "Pin workloads and weights before scoring. Compare integrated implementations with independent checks and show how missing observations or changed weights affect any ranking.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r3",
             "r4",
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]
