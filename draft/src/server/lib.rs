@@ -3873,6 +3873,7 @@ impl Server {
 
     fn verify_revision(&self, args: &RevisionInput) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
+        let _probe_scope = boogie_verify::probe::Scope::start();
         let workspace = self.checked_workspace(args)?;
         self.check_workspace_base(workspace)?;
         let program = &workspace.program;

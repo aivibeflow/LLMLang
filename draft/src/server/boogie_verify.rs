@@ -1,5 +1,7 @@
 //! Check prepared scalar obligations and keep receipts for discharged procedures.
 
+pub(super) mod probe;
+
 use super::{
     boogie_lower, boogie_process, boogie_report,
     proof_receipts::{digest, ProofReceipts},
@@ -295,7 +297,12 @@ pub(super) fn verify(
     };
     let mut tools = Map::new();
     for (label, path) in [("Boogie", &boogie), ("Z3", &z3)] {
-        let result = boogie_process::run(&json!({"action":"version", "tool":label}));
+        let run = || boogie_process::run(&json!({"action":"version", "tool":label}));
+        let result = if label == "Boogie" && request["proof_cache"].is_object() {
+            probe::version(&boogie, &z3, run)
+        } else {
+            run()
+        };
         if result["status"] != "complete" || result["returncode"] != 0 {
             if result["status"] == "timeout" {
                 return Ok(verdict(
