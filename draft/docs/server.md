@@ -407,6 +407,29 @@ the placeholders with the actual witnesses, source digests and import hash.
   evidence, out-of-scope records and incompatible ABI classifications
   abort the run. No fallback policy is inferred.
 
+#### Reviewed Darwin declaration migration
+
+The [size roster runner](../../tools/bootstrap/regenerate_size_roster.py)
+supplies the [reviewed evidence](../../tools/bootstrap/darwin_io_0_3_0_evidence.json)
+only for a scope containing the exact shipped `darwin_io@0.3.0` snapshot.
+It checks the evidence bytes, both source digests, snapshot, import hash
+and provider row before invoking the offline CLI. The owner decision for
+this slot selects `System:shared_library_only` on `macos-aarch64-c`.
+The ABI witness supports declaration conversion only. SDK resolution and
+native execution still need Darwin evidence.
+
+From the repository root, run the historical scopes on disposable File
+copies and write the admitted packages, mappings and refusal ledger to
+a new directory.
+
+```sh
+python3 -B tools/bootstrap/regenerate_size_roster.py \
+  draft/build/server/target/debug/llmlang-server /tmp/size-migration --migration-only
+```
+
+An unknown scope, changed evidence or changed provenance needs review.
+The generic migration CLI continues to require explicit witnesses.
+
 #### Worked examples
 
 The dependency-chain fixture converts `fixture_builtin@1`, then

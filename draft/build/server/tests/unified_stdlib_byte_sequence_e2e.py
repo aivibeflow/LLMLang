@@ -42,8 +42,9 @@ def fixture(name, pin):
     version, registry = manifest["language_version"], manifest["language_component_registry_digest"]
     preimage = f"llmlang-function-signature/v2\0{version}\0sha256:{registry}\0{signature}"
     assert hashlib.sha256(preimage.encode()).hexdigest() == original["functionSignatureHash"]
-    # Framing and the renderer share this archive reader. Their exact
-    # vector providers have no size tokens to restamp.
+    # The framing and renderer publishers reuse this fixture for unchanged
+    # vector providers. Their exact signature and body need no restamping.
+    source = original["canonicalBody"]
     active, archived_source = {
         ("to_vec", "5e4ebcf68ee3c297ad5e16fd0fe6b421587212dedc598b04a1dc05a73925a832"): (
             "<T>(value: CloneSequence<T>) -> Vector<T>",
@@ -59,7 +60,6 @@ def fixture(name, pin):
             "ae730a03593f1902fb63da9b71280fd8b33f161df82355c04b8628bd3e2f8b30"),
     }[name, pin]
     assert signature == active.replace("USize", "Usize")
-    source = original["canonicalBody"]
     assert hashlib.sha256(source.encode()).hexdigest() == archived_source
     return original, active, source.replace("let mut index: Usize =", "let mut index: USize =")
 
