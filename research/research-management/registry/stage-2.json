@@ -1058,7 +1058,8 @@
         "r4": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md",
         "r5": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md",
         "r6": "research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md",
-        "r7": "research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md"
+        "r7": "research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md",
+        "r8": "research/formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md"
       },
       "criteria": [
         {
@@ -1086,7 +1087,8 @@
           "evidence": [
             "r3",
             "r5",
-            "r6"
+            "r6",
+            "r8"
           ]
         },
         {
@@ -1095,7 +1097,8 @@
           "status": "open",
           "evidence": [
             "r4",
-            "r7"
+            "r7",
+            "r8"
           ]
         }
       ]

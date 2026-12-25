@@ -35,7 +35,30 @@ def roster(label, matched):
                     yield tool, {"run_process_cases": value}, error
 
 
-def replay(events, width, witness):
+def queries(width, good):
+    """Construct domain, body negation and public implications from the source."""
+    bv = f"(_ BitVec {width})"
+    decl = [f"(declare-const v{i} {bv})" for i in (0, 1)]
+    truth = "(define-fun v2 () Bool true)"
+    prefix = decl + [truth]
+    if not good:
+        prefix.append(f"(define-fun v3 () {bv} (_ bv0 {width}))")
+    n = 3 if good else 4
+    rhs = "v0" if good else "v3"
+    public = prefix + [f"(define-fun v{n} () Bool (= v1 {rhs}))"]
+    body = public + [f"(define-fun v{n+1} () Bool (= v0 {rhs}))"]
+    domain = ["(assert v2)", ""]
+    return [
+        body + domain,
+        body + [f"(define-fun v{n+2} () Bool (not v{n+1}))", "(assert v2)", f"(assert v{n+2})", ""],
+        public + domain,
+        public + [f"(define-fun v{n+1} () Bool (not v2))", "(assert v2)", f"(assert v{n+1})", ""],
+        [truth, f"(declare-const v{n} Bool)", f"(define-fun v{n+2} () Bool (and v2 v{n}))",
+         f"(define-fun v{n+3} () Bool (not v{n}))", f"(assert v{n+2})", f"(assert v{n+3})", ""],
+    ]
+
+
+def replay(events, width, witness, expected):
     blocks = []
     versions = 0
     for event in events:
@@ -52,6 +75,8 @@ def replay(events, width, witness):
         else:
             assert wire == ["(get-value (v0))", ECHO]
             blocks[-1].append(event)
+    assert [b[0]["wire"][4:-2] for b in blocks] == expected
+    assert sum(len(b)-1 for b in blocks) == int(witness is not None)
     for block in blocks:
         lines = [line for e in block for line in e["wire"]]
         answer = [line for e in block for line in e["response"] + ["llmlang-response-end"]]
@@ -136,6 +161,7 @@ def check(path, matched):
                 report = p["report"]["report"]
                 timeout = label == "timeoutA" and not i
                 status = "UNKNOWN" if timeout else ("VERIFIED" if good else "REJECTED")
+                assert report["floating_solver"] == {"name": "Z3", "version": "4.13.3"}
                 assert report["status"] == status
                 rows = report["floating_checks"]
                 assert [r["kind"] for r in rows] == ["body_conformance", "public_refinement"]
@@ -159,7 +185,12 @@ def check(path, matched):
                 stats = p["cache_stats"]
                 assert stats["verdicts"]["hits"] == both + public
                 assert stats["certificates"] == {"generated": 0, "replayed": 0}
-                answers, starts = replay(call["wire"], WIDTH[kind], witness)
+                expected = queries(WIDTH[kind], good)
+                if timeout:
+                    del expected[1]
+                elif public:
+                    expected = [] if both else expected[:2]
+                answers, starts = replay(call["wire"], WIDTH[kind], witness, expected)
                 want = [] if both else ["sat", "unsat" if good else "sat"]
                 if timeout:
                     assert starts == 2
