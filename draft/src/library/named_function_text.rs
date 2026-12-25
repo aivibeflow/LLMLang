@@ -45,6 +45,7 @@ mod stdio_entry;
 mod bootstrap_stdio_forward;
 mod file_release;
 pub mod foreign_tail;
+mod checked_forward;
 mod file_close;
 mod file_seek;
 mod file_open;
@@ -2110,6 +2111,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if self.checked_forward() { return self.checked_forward_body(); }
         if let Some(body) = self.file_buffer_body(contract)? {
             return Ok(body);
         }
@@ -2318,7 +2320,7 @@ impl NamedFunctionText {
             return Ok(());
         }
         if let Some(expected) = &self.scalar_signature {
-            let actual = if self.is_byte_program() || ordinary_validator::recognizes(self)
+            let actual = if self.checked_forward() || self.is_byte_program() || ordinary_validator::recognizes(self)
                 || unit_store::is_signature(expected) || simd::recognizes(expected, &self.text)
                 || !self.package_references.is_empty()
                 || self.owned_text_body()?.is_some()

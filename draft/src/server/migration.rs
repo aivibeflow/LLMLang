@@ -1996,8 +1996,8 @@ fn convert_local_source_body(
     // the checked projection for cross-package direct pins so the existing
     // publication gate can diagnose the mapped provider and refuse it.
     let named_text = if catalog_pins.iter().all(|(callee, _)| tables["functions"].contains_key(callee)) {
-        llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_scalar(&ir, &signature, &ast)
-            .map_err(validation)?
+        Some(llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_scalar(&ir, &signature, &ast)
+            .map_err(validation)?.ok_or_else(|| validation(format!("legacy function {old_impl} lacks reversible named text")))?)
     } else {
         None
     };
@@ -2006,8 +2006,8 @@ fn convert_local_source_body(
 
 /// BD-8: validate the canonical projection under the unified identity
 /// formulas and replace the historical row in the candidate. An identical
-/// projection with ambiguous source names retains the existing AST
-/// representation inside this one offline conversion (ID-5, RF-38).
+/// projection keeps the already staged immutable row inside this one
+/// offline conversion. OR-7 orders the inputs before staging (ID-5, RF-38).
 fn finish_local_conversion(
     tables: &mut Tables,
     old_impl: &str,
@@ -2026,11 +2026,10 @@ fn finish_local_conversion(
     )
     .map_err(validation)?;
     function.named_text = named_text;
-    // Keep the renderer's candidate for the run report, even when the
-    // immutable staged row must retain its AST representation.
+    // Keep each spelling for the run report, including repeated identities.
     let candidate_text = function.named_text.as_ref().map(|named| named.text.clone());
     let new_impl = function.impl_hash.clone();
-    let mut new_row = function.to_row().map_err(validation)?;
+    let new_row = function.to_row().map_err(validation)?;
     let record = json!({
         "old_impl_hash": old_impl,
         "new_impl_hash": new_impl,
@@ -2039,31 +2038,20 @@ fn finish_local_conversion(
     let functions = tables.get_mut("functions").expect("unified table set");
     if let Some(prior) = functions.get(&new_impl).filter(|prior| **prior != new_row) {
         use llmlang_spg::semantic_identity::SemanticFunction;
-        let mut prior = SemanticFunction::from_row(&new_impl, prior).map_err(validation)?;
-        let ordinary_scalar_or_ast = |row: &SemanticFunction| row.named_text.as_ref().is_none_or(|text| {
-            text.scalar_signature.is_some()
-                && text.primitive_reference.is_none()
-                && text.adapter_reference.is_none()
-                && text.vector_clone_trap.is_none()
-                && text.package_references.is_empty()
-                && text.record_field_type.is_none()
-                && text.record_constructor_type_hash.is_none()
-        });
-        if !ordinary_scalar_or_ast(&prior) || !ordinary_scalar_or_ast(&function) {
+        let prior = SemanticFunction::from_row(&new_impl, prior).map_err(validation)?;
+        // This conversion has already written a row. Only the rendered
+        // spelling can vary. Compare the full validated AST, signature,
+        // contract, scope and every carried reference before reuse.
+        let (Some(existing), Some(proposed)) = (&prior.named_text, function.named_text.as_mut()) else {
+            return Err(validation("legacy implementations map to conflicting rows"));
+        };
+        proposed.text.clone_from(&existing.text);
+        if function != prior {
             return Err(validation("legacy implementations map to conflicting rows"));
         }
-        // No source spelling has precedence. Check the complete logical
-        // row without display names, then retain the pre-existing AST form
-        // for this ambiguous group. This touches only the staged candidate.
-        prior.named_text = None;
-        function.named_text = None;
-        if prior != function {
-            return Err(validation("legacy implementations map to conflicting rows"));
-        }
-        new_row = function.to_row().map_err(validation)?;
     }
     functions.remove(old_impl);
-    functions.insert(new_impl.clone(), new_row);
+    functions.entry(new_impl.clone()).or_insert(new_row);
     Ok((new_impl, record, candidate_text))
 }
 
@@ -2188,14 +2176,11 @@ fn convert_foreign_declaration(
         "foreign_abi": serde_json::to_value(&call_abi).map_err(validation)?,
     });
     let functions = tables.get_mut("functions").expect("unified table set");
-    functions.remove(old_impl);
-    if let Some(prior) = functions.insert(new_impl.clone(), new_row.clone()) {
-        if prior != new_row {
-            // ID-5: rows mapping to one new identity carry identical
-            // payloads by construction; anything else is a crafted archive.
-            return Err(validation("legacy implementations map to conflicting rows"));
-        }
+    if functions.get(&new_impl).is_some_and(|prior| prior != &new_row) {
+        return Err(validation("legacy implementations map to conflicting rows"));
     }
+    functions.remove(old_impl);
+    functions.entry(new_impl.clone()).or_insert(new_row);
     Ok((new_impl, record))
 }
 

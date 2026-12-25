@@ -548,6 +548,47 @@ mod unified_function_wire_tests {
     }
 
     #[test]
+    fn named_checked_forward_replays_operands_and_exact_pins() {
+        use crate::canonical_ast::DirectCall;
+        use crate::checked_callback::{Application, Target};
+        use crate::{named_function_text::NamedFunctionText, FunctionSignature};
+        let signature = FunctionSignature { typed: json!({
+            "parameters":[{"name":"amount","type":"I32"}], "result":"I32"
+        }) };
+        let contract = "cd".repeat(32);
+        let pin = |byte: &str| DirectCall {
+            impl_hash: byte.repeat(32), required_contract_hash: contract.clone(),
+        };
+        let ast = Application {
+            consumer: pin("ab"), target: Target::DirectCall(pin("ef")),
+        }.canonical_body().unwrap();
+        let source = format!(r#"{{ call("{}", "{contract}", amount, |price| call("{}", "{contract}", price)) }}"#,
+            pin("ab").impl_hash, pin("ef").impl_hash);
+        let render = |text: &str| NamedFunctionText::from_checked_forward(text, &signature, &ast);
+        let named = render(&source).unwrap();
+        assert_eq!(named.text, source);
+        assert_eq!(named, render(&source.replace("amount,", " amount , ")).unwrap());
+        assert!(render(&source.replace("price))", "amount))")).is_err());
+        let mut function = new_function(&"ac".repeat(32), &ast, &contract, "", "");
+        function.named_text = Some(named);
+        let row = function.to_row().unwrap();
+        let bytes = encode_unified_function_row(&function.impl_hash, &row).unwrap();
+        assert_eq!(decode_unified_function_row(&bytes).unwrap(), (function.impl_hash.clone(), row));
+        let record = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+        assert!(record.canonical_body.is_none());
+        for source in [source.replace("price))", "amount))"), source.replace("amount,", " amount,"),
+                       source.replace(&pin("ef").impl_hash, &pin("ab").impl_hash)] {
+            let mut invalid = record.clone();
+            invalid.canonical_text.as_mut().unwrap().text = Some(source);
+            assert!(decode_unified_function_row(&invalid.encode_to_vec()).is_err());
+        }
+        function.named_text = Some(render(&source.replace("price", "quantity")).unwrap());
+        let other = encode_unified_function_row(&function.impl_hash, &function.to_row().unwrap()).unwrap();
+        assert_ne!(bytes, other);
+        assert_eq!(decode_unified_function_row(&other).unwrap().0, function.impl_hash);
+    }
+
+    #[test]
     fn named_ordinary_scalar_wire_replays_the_carried_prototype() {
         use crate::{canonical_ast, named_function_text::NamedFunctionText, FunctionSignature};
         let ir = json!([["let", "total", ["bin", "+", ["var", "left"], ["var", "right"]]],

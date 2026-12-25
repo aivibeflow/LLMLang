@@ -135,7 +135,10 @@ pub(super) fn same_with_existing_ast(existing: &Value, candidate: &Value) -> boo
         });
     let named_syscall = candidate["named_text"]["adapter_reference"].is_object()
         && candidate["named_text"]["scalar_signature"].is_string();
-    if !(primitive || store || named_byte || named_syscall) {
+    let checked = candidate["named_text"]["scalar_signature"].is_string()
+        && (candidate["canonical_body"]["body"]["kind"] == "checked_apply"
+            || llmlang_spg::checked_callback::invokes_callback(&candidate["canonical_body"]));
+    if !(primitive || store || named_byte || named_syscall || checked) {
         return false;
     }
     let mut ast_row = candidate.clone();

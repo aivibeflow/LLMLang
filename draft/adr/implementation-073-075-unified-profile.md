@@ -456,9 +456,15 @@ Cross-package direct pins still fail the existing publication check. The
 named context retains the required contracts and the ordered arguments
 in the reconstructed body. When several source rows in the same
 conversion have identical semantic identity and conflicting display
-spellings, the staged output retains the previous experimental AST
-representation for that group. This fallback remains an open part of
-U150. Existing catalog rows retain their immutable bytes. The fixtures
+spellings, the converter checks each projection and reports every
+spelling. It leaves the first staged row in deterministic conversion
+order intact. Existing catalog rows retain their immutable bytes.
+A checked unary application retains the forwarding parameter and
+exact direct or package references. Replay checks the carried signature,
+operands and pins. Concurrent publications cannot replace one named
+row with a different spelling by presenting the same version and
+import pins. Explicit historical AST and named transitions still require
+the exact predecessor. Independent catalogs have no spelling precedence. The fixtures
 demonstrate conversion behavior under ADR-079 and carry no release
 designation.
 

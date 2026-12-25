@@ -1858,7 +1858,8 @@ fn identical_converted_payloads_collapse_into_one_implementation() {
         assert_eq!(common, mapping_impl(directory.path(), &pins[1]));
         assert_ne!(addition, subtraction);
         assert_eq!(functions.len(), 3);
-        assert!(functions[&common].get("named_text").is_none());
+        let retained = if pins[0] < pins[1] { sources[0].1 } else { sources[1].1 };
+        assert_eq!(functions[&common]["named_text"]["text"], retained);
         for control in [&addition, &subtraction] {
             assert_eq!(functions[control]["named_text"]["version"], 1);
             assert_ne!(functions[&common]["body_hash"], functions[control]["body_hash"]);
