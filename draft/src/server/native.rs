@@ -466,6 +466,7 @@ pub(super) struct CallBindings {
     pub file_seeks: BTreeMap<String, super::file_seek_native::admission::AdmissionInput>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
+    pub literal_writes: BTreeMap<String, super::write_loop::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
     pub stdio_forwards: BTreeMap<String, super::bootstrap_stdio_forward::Plan>,
     pub reserved_renderers: BTreeMap<String, super::startup_frame::reserved_output::Plan>,
@@ -3512,6 +3513,22 @@ fn lower_body(
         return Ok((body, resolved));
     }
 
+    if super::unified_source::is_empty_sequence(row) {
+        super::unified_source::reference_ir(package, row)?;
+        if !row["impl_hash"].as_str().and_then(|id| bindings.interfaces.get(id)).is_some_and(|catalog| {
+            slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+        }) {
+            return Err(validation("sequence observation requires intrinsic slice length"));
+        }
+        return Ok((parse_quote!({ <[_]>::len(value) == 0 }), BTreeSet::new()));
+    }
+    if super::generic_arithmetic::unified(row) {
+        let body = super::scalar_source::compile(&super::generic_arithmetic::checked_ir(package, row)?)?;
+        return Ok((parse_quote!({
+            let value = LlmlangChecked::read_value(value);
+            core::result::Result::ok((|| -> Result<_, LlmlangError> #body)())
+        }), BTreeSet::new()));
+    }
     if super::unified_source::is_unified_row(package, row) {
         if super::layout_size::covers(row) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing native layout size identity"))?;
@@ -4078,9 +4095,9 @@ fn generic_arithmetic_parameter(signature: &Value) -> Option<&str> {
 
 pub(super) fn generic_arithmetic<'a>(package: &Package, row: &Value, signature: &'a Value) -> Option<&'a str> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        || !row["canonical_body"].as_str().is_some_and(|source| {
+        || !(super::generic_arithmetic::unified(row) || row["canonical_body"].as_str().is_some_and(|source| {
             source.contains("try_arithmetic") && !uses_source_primitive(source)
-        })
+        }))
     {
         return None;
     }
@@ -4706,7 +4723,19 @@ pub(super) fn lower(
                     llmlang_spg::canonical_ast::ordinary_launcher::uses_hosted_abi(&row["canonical_body"])
                         .map_err(validation)?;
             }
-            let (body, resolved) = if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
+            let (body, resolved) = if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
+                let plan = bindings.literal_writes.get(implementation)
+                    .ok_or_else(|| validation("missing literal write evidence"))?;
+                let site = (implementation.clone(), plan.entry.write.clone());
+                if target != LINUX_X86_64 || bindings.package_links.get(&site) != Some(&plan.call.callee_impl_hash)
+                    || bindings.dependent_bindings.get(&site) != plan.call.binding.as_ref()
+                {
+                    return Err(validation("literal write changed its target or selected provider"));
+                }
+                pending.insert(plan.call.callee_impl_hash.clone());
+                requirements.requires_std = true;
+                (plan.body.clone(), BTreeSet::from([plan.call.clone()]))
+            } else if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                 let plan = bindings.stdio_entries.get(implementation)
                     .ok_or_else(|| validation("hosted stdio entry has no replayed evidence"))?;
                 if target != LINUX_X86_64 {
@@ -5379,8 +5408,10 @@ pub(super) fn lower(
             // hosted main (the ExitStatus result) returns its status
             // directly. Ordinary unified bodies compile with the same
             // checked-error channel as the scalar profile. Overflow-option
-            // unified bodies are rejected at authoring in this increment.
+            // generic integer bodies return an Option directly.
             signature["result"] != "ExitStatus"
+                && !super::generic_arithmetic::unified(row)
+                && !super::unified_source::is_empty_sequence(row)
                 && !utf8_transfer
                 && outcome.is_none()
                 && !super::unified_source::is_vector_extend(row)
@@ -5572,10 +5603,11 @@ pub(super) fn lower(
     let mut emitted_transfers = bindings.file_transfers.iter().filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
     let mut emitted_write_loops = bindings.file_write_loops.iter()
         .filter(|(implementation, _)| emitted.contains(*implementation)).peekable();
+    let literal_write = main.and_then(|implementation| bindings.literal_writes.get(implementation));
     let stdio_entry = main.and_then(|implementation| bindings.stdio_entries.get(implementation));
     if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
         || emitted_write_loops.peek().is_some() || emitted_closes.peek().is_some()
-        || emitted_seeks.peek().is_some() || emitted_stdio_forwards.peek().is_some() || stdio_entry.is_some()
+        || emitted_seeks.peek().is_some() || emitted_stdio_forwards.peek().is_some() || stdio_entry.is_some() || literal_write.is_some()
     {
         use super::native_resource::affine::checked_release;
 
@@ -5690,6 +5722,9 @@ pub(super) fn lower(
         }
         for (implementation, plan) in emitted_write_loops {
             super::write_all::native_loop::check_assembled(&file, implementation, plan)?;
+        }
+        if let Some(plan) = literal_write {
+            plan.check_assembled(&file, &main_wrapper)?;
         }
         if let Some(plan) = stdio_entry {
             if !emitted.contains(&plan.calls[0].callee_impl_hash)

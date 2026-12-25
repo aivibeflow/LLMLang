@@ -38,11 +38,43 @@ impl NamedFunctionText {
         ))
     }
 
+    /// Preserve the authored raw write operands and the selected interface.
+    pub fn from_write_loop(
+        source: &str,
+        signature: &FunctionSignature,
+        write: PackageCall,
+    ) -> Result<(Self, Value)> {
+        let prototype = crate::function_signature_text(&signature.typed)?;
+        if prototype != "() -> ExitStatus" {
+            return Err(invalid(
+                "hosted stdio entry requires its exact ExitStatus signature",
+            ));
+        }
+        let (text, operation) =
+            crate::canonical_ast::write_loop::WriteLoop::project(source, write.clone())?;
+        Ok((
+            Self {
+                version: TEXT_VERSION,
+                text,
+                primitive_reference: None,
+                adapter_reference: None,
+                vector_clone_trap: None,
+                package_references: vec![write],
+                scalar_signature: Some(prototype),
+                scalar_references: Vec::new(),
+                record_field_type: None,
+                record_constructor_type_hash: None,
+            },
+            operation,
+        ))
+    }
+
     /// Recheck source and ordered references before deriving the canonical entry.
     pub(super) fn stdio_entry_body(&self) -> Result<Option<Value>> {
+        let raw = matches!(self.package_references.as_slice(), [call] if call.qualified_interface == "syscalls.write")
+            && self.text.contains("while");
         if self.scalar_signature.as_deref() != Some("() -> ExitStatus")
-            || !self.text.contains("stdout")
-            || !self.text.contains("write_all")
+            || (!raw && (!self.text.contains("stdout") || !self.text.contains("write_all")))
         {
             return Ok(None);
         }
@@ -56,6 +88,17 @@ impl NamedFunctionText {
             || self.record_constructor_type_hash.is_some()
         {
             return Err(invalid("invalid named hosted stdio entry envelope"));
+        }
+        if raw {
+            let [write] = self.package_references.as_slice() else {
+                return Err(invalid("expected one raw write reference"));
+            };
+            let (canonical, body) =
+                crate::canonical_ast::write_loop::WriteLoop::project(&self.text, write.clone())?;
+            if canonical != self.text {
+                return Err(invalid("noncanonical write loop text"));
+            }
+            return Ok(Some(body));
         }
         let [stdout, write] = self.package_references.as_slice() else {
             return Err(invalid(

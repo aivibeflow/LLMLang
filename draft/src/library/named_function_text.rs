@@ -17,6 +17,8 @@ mod ordinary_scalar;
 pub mod ordinary_validator;
 mod ordinary_run_frame;
 mod portable_total;
+mod checked_integer;
+pub mod sequence_empty;
 mod ordinary_project_helper;
 mod ordinary_launcher;
 mod layout_size;
@@ -2170,6 +2172,12 @@ impl NamedFunctionText {
             {
                 return Err(invalid("invalid ordinary scalar named-text envelope"));
             }
+            if signature == sequence_empty::PROTOTYPE {
+                return self.empty_sequence(contract);
+            }
+            if signature == checked_integer::SIGNATURE {
+                return self.checked_integer(contract);
+            }
             if let Some(context) = context::Context::parse(signature)? {
                 if !self.scalar_references.is_empty() {
                     return Err(invalid("named compound body cannot have scalar references"));
@@ -2277,6 +2285,8 @@ impl NamedFunctionText {
         }
         if let Some(expected) = &self.scalar_signature {
             let actual = if ordinary_validator::recognizes(self)
+                || expected == sequence_empty::PROTOTYPE
+                || expected == checked_integer::SIGNATURE
                 || unit_store::is_signature(expected)
                 || !self.package_references.is_empty()
                 || self.owned_text_body()?.is_some()

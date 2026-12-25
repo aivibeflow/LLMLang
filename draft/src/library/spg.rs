@@ -828,7 +828,7 @@ fn check_semantic_record(
                     return Err(invalid("functions: checked C-string requires exact named Linux x86-64 source"));
                 }
                 canonical_ast::file_acquisition::check_admission(manifest, &function)?;
-                if function.canonical_body["body"]["kind"] == "stdio_entry" {
+                if matches!(function.canonical_body["body"]["kind"].as_str(), Some("stdio_entry" | "literal_write_loop")) {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
                         || function.named_text.is_none()
@@ -856,7 +856,7 @@ fn check_semantic_record(
                 {
                     return Err(invalid("scoped ABI publication requires the callable-effects profile on Linux x86-64"));
                 }
-                canonical_ast::fixed_integer_comparison::check_admission(&function.canonical_body)?;
+                canonical_ast::fixed_integer_comparison::check_admission(manifest, &function)?;
                 if canonical_ast::direct_call::comparison_remainder(&function.canonical_body) {
                     return Err(invalid("functions: U8 and USize remainders are comparison-only"));
                 }
@@ -1058,6 +1058,18 @@ fn check_local_rows(package: &Package) -> Result<()> {
             check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
             if canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some() {
                 canonical_ast::bootstrap_stdio_forward::Forward::check_ordinary_archive(package, key, row)?;
+            }
+            if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
+                let op = canonical_ast::write_loop::WriteLoop::from_body(&row["canonical_body"])?;
+                resolve_function_signature(&package.manifest, &op.write.function_signature_hash,
+                    "(fd: U32, buf: ReadBuffer<count>, count: USize) -> I64")?;
+                let mut edges = package.tables["verification_obligations"].values()
+                    .filter(|e| e["kind"] == "call_compatibility" && e["caller_impl_hash"] == *key);
+                if !package.tables["imports"].values().any(|r| r["library"] == "syscalls" && r["type"] == "native_package" && r["version"].is_string())
+                    || !edges.next().is_some_and(|e| e["caller_required_contract_hash"] == op.write.required_contract_hash)
+                    || edges.next().is_some() {
+                    return Err(invalid("literal write requires its pinned syscall and one call obligation"));
+                }
             }
             if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                 canonical_ast::stdio_entry::StdioEntry::check_archive(package, key, row)?;

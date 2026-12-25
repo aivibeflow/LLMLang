@@ -658,3 +658,113 @@ inventory. These results do not complete the public libc, examples or
 foreign frame gates. Required CI on the integrated candidate, the final
 cold matrix, U128 replay and independent U147 review remain outstanding.
 Darwin native confirmation remains deferred.
+
+### U147 Linux raw write and checked arithmetic follow-up
+
+This isolated candidate supersedes the 0009 refusal and the generic
+arithmetic part of the 0003 and 0010 dependency inventory above. It
+preserves the historical archives. The 93-row compiler selection still
+uses the 27-row stdlib.
+
+#### Raw write entry
+
+The MCP recipe reads the archived 0009 main, qualifies the retained
+`syscalls::write` reference, uses the current `USize` spelling and binds
+the function on Linux x86-64. The public and provided contracts retain
+the original empty rule set. Native execution and the conditional loop
+check are separate evidence.
+
+| Subject | Identity |
+| --- | --- |
+| 0009-syscall-hello-world | `22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc` |
+| main | `55b4db68b693408c7e0e584d4e166b13c0a6775279f5d64d68b584f30db2cfea` |
+| syscalls | `e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d` |
+| write | `65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c` |
+
+The typed loop borrows a static immutable literal from the current
+offset to the end. The selected wrapper takes the suffix length as
+its count. A positive result advances the offset within that extent
+under the approved transfer premise. Negative EINTR retries at the
+same offset. Every other nonpositive result fails. Native emission
+also refuses an oversized result before the cast. There is no caller
+allocation or owned descriptor. Safety does not establish termination
+under repeated interruption, general foreign nonretention or delivery
+to a peer.
+
+The cold File O0 executable printed the exact greeting and returned
+failure on /dev/full. Linux strace fault injection on the first write
+checked EINTR, five-byte progress, zero and an oversized count. The
+injected short result suppresses the first write, so the observed output
+must be exactly the remaining nine bytes. Six source mutations changed
+the offset, count, signed retry, zero guard, advance and type spelling.
+All failed ordinary MCP application, as did a macOS aarch64 binding.
+A separate library test covers
+renaming, alias rejection, descriptor overflow and stored AST mutations.
+
+#### Generic arithmetic
+
+| Public function | Portable implementation |
+| --- | --- |
+| stdlib.checked_add | `5e8596840885d783aabd722139fbbac0769392def749da160ba89a3e110ddb49` |
+| stdlib.checked_mul | `39330e8a8a93210c7da6d20e7f3aecb619b44f92d197d0a2a0ad3eeef5d1ef3b` |
+| stdlib.checked_sub | `b5e37518b6721d88d14f71a0b5123437ecd00a7e9fa54be38d3adfdd395eab43` |
+
+Each exact named body uses the same typed arithmetic IR for native
+emission and scalar specialization. The verifier discharged 48 checks
+across three bodies, their three public refinements and the eight signed
+and unsigned widths from 8 through 64 bits. The shared receiver is read
+once and overflow returns None. Each operation rejected reversed operands,
+division, Linux-only scope and deletion of the overflow guard. The native
+witness checked 840 combinations against Rust's checked operations.
+
+The fourth named provider, `stdlib.is_empty`, has implementation
+`2c44de07399afa3c9970e7befdcbed51069b8403ae1d7062407a2e49eeb11d90`.
+The ordinary typed source projector and named replay agreed on shared
+sequence length compared with zero. The shipped contract has no rules.
+The native check exercised empty and nonempty sequences, retained a
+boxed payload address and distinguished a nonempty zero-sized sequence
+from an empty one. Changing equality or the length constant failed
+application. The isolated four-row stdlib version
+`9ed0eea7b9c10967d7c1df6e1e2bad4e7da21514c2b2faea9dd3c7ec5f1abab9`
+reported VERIFIED and passed independent Git checkout, cold File import
+and native O0 execution.
+
+Adding those four providers to the portable 30-row candidate yielded
+34 rows at `f96461741c526807ab4eed20ccc1bde2ffbaa566769be0078d93f5aa0713db39`.
+The extended version retained the exact imports, passed the same 48
+arithmetic checks and cold O0 witness, and reported PARTIALLY_VERIFIED.
+The compiler has not been repinned to this candidate. The 381 library
+tests and four targeted server tests passed, including rejection of an
+unproved arithmetic import.
+
+Use the numeric generation paths defined above and a Linux x86-64
+conformance server. The raw process tests require strace injection.
+
+```sh
+python3 -B tools/bootstrap/check_linux_raw_write.py "$server" "$numeric/public/catalog" "$numeric/raw-write"
+python3 -B tools/bootstrap/check_linux_checked_integer.py "$server" "$numeric/integers"
+python3 -B tools/bootstrap/check_linux_checked_integer.py "$server" "$numeric/extended" \
+  --catalog "$numeric/portable/catalog"
+```
+
+#### Remaining consumer gates
+
+The [allocation rules](../docs/lang.md) give `allocation::values` the
+host's fatal allocation policy. Both `libc.errno_message` and
+`stdlib.join` use that operation and return a plain ByteVec. The exact
+capacity argument alone cannot establish recovery on allocation denial.
+A fallible path must reserve before writing, propagate failure through
+the caller and preserve each successful byte postcondition. The existing
+`allocation::try_values` returns an optional owner. Silently replacing a
+denied allocation with an empty vector would break both postconditions.
+No recovery or publication is claimed for either operation here.
+
+0002 still needs checked join and newline capacity, argv borrowing and
+hosted output. 0003 and 0010 still need process entry support and the
+iterator, callback and option dependencies, including the split and
+filter chain for 0003 and zip over exclusive and shared iterators for
+0010. 0004 and 0005 depend on the diagnostic and additional transfer,
+argv, path and cleanup support. The static literal loan in 0009 does
+not prove a frame for mutable read buffers. The earlier external
+obligations, provider approval boundaries and final integration gates
+are unchanged.

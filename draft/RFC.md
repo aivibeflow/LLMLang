@@ -2738,7 +2738,20 @@ receiver after argument evaluation. Position one supplies a value of
 the same fixed-width integer type `T`. The result is `Option<T>`,
 with overflow mapped to `None`. The comparison keeps the ordered
 return operands and requires the selected generic contract and
-prototype. FUNCTIONS admission for this form remains gated.
+prototype. Ordinary FUNCTIONS admission requires named portable source
+with the exact ordered operands, signature and corresponding success
+and overflow contract. The scalar verifier specializes each body and
+public refinement at I8, I16, I32, I64, U8, U16, U32 and U64. An absent
+or unsuccessful specialization prevents publication. Unnamed comparison
+bodies remain inadmissible.
+
+The ordinary Linux x86-64 literal-write entry binds one exact syscalls
+write requirement. It derives a shared suffix of a static byte literal,
+passes the suffix length as the count and checks the signed I64 result
+before converting positive progress to USize. Negative EINTR preserves
+the offset. Other nonpositive results fail. The conditional bound uses
+the selected transfer catalog and does not promise termination after
+unbounded interruptions. The archived raw entry remains separate.
 
 The portable generic vector comparison checks the original
 `stdlib.to_vec`, `stdlib.extend_from_slice` and `stdlib.push_value`

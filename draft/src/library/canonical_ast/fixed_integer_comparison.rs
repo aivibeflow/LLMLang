@@ -1,7 +1,6 @@
-//! Comparison form for a generic FixedInteger receiver and checked result.
+//! Checked arithmetic form for a generic FixedInteger receiver and checked result.
 use super::{BodyType, CheckedArithmetic, Expression, ScalarBody, ScalarCallableForm, ScalarCallableKind, Statement};
 use crate::{invalid, Result};
-use serde_json::Value;
 
 /// The first operand is read through the shared FixedInteger receiver.
 /// The second is a value. Both share the one scoped fixed-width integer
@@ -45,10 +44,26 @@ pub(super) fn validate(body: &ScalarBody) -> Result<()> {
     Ok(())
 }
 
-/// Preserve the generic FUNCTIONS admission boundary while allowing comparisons.
-pub(crate) fn check_admission(ast: &Value) -> Result<()> {
-    if ast["body"]["callable_form"] == "fixed_integer_option" {
+/// Admit only named portable functions with an exact signature and a matching
+/// operator, receiver, operand and overflow contract. The server must still
+/// discharge every width for both the body and the public interface.
+pub(crate) fn check_admission(manifest: &crate::Manifest, function: &crate::semantic_identity::SemanticFunction) -> Result<()> {
+    if function.canonical_body["body"]["callable_form"] != "fixed_integer_option" {
+        return Ok(());
+    }
+    let Some(named) = &function.named_text else {
         return Err(invalid("functions: fixed-integer option bodies require generic arithmetic admission"));
+    };
+    if manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || !function.arch.is_empty() || !function.os.is_empty() {
+        return Err(invalid("functions: checked integer requires portable arithmetic"));
+    }
+    crate::resolve_function_signature(manifest, &function.function_signature_hash,
+        "<T>(value: FixedInteger<T>, other: T) -> Option<T>")?;
+    let (expected, body) = crate::named_function_text::NamedFunctionText::from_checked_integer(
+        &named.text, &function.provided_contract_hash)?;
+    if &expected != named || body != function.canonical_body {
+        return Err(invalid("functions: checked integer differs from named source"));
     }
     Ok(())
 }
@@ -59,7 +74,7 @@ mod tests {
     use crate::canonical_ast::{decode_body, encode_body, AstEnvelope, AST_ENCODING_VERSION};
     use crate::semantic_identity::SemanticFunction;
 
-    /// Keep the comparison codec reversible and unavailable to FUNCTIONS.
+    /// Bare comparison bodies without named source remain unavailable to FUNCTIONS.
     #[test]
     fn fixed_integer_comparison_round_trips_without_function_admission() {
         let envelope = AstEnvelope {

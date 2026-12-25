@@ -863,6 +863,29 @@ impl Gate<'_> {
                             check["assumptions"] = json!([format!("sha256:{catalog}")]);
                             return Ok(());
                         }
+                        if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
+                            let plan = write_loop::replay(self.server, owner, caller, row)?;
+                            let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
+                            if target != native::LINUX_X86_64 || path != "/canonical_body/body/write"
+                                || plan.call.callee_impl_hash != implementation
+                                || plan.call.required_contract_hash != call.required_contract_hash
+                                || plan.call.binding.as_ref().is_none_or(|actual| {
+                                    actual.interface != binding.pin || actual.provider_inputs_hash.as_deref() != Some(expected.as_str())
+                                })
+                            {
+                                return Err(validation("literal write replay selected a different provider"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = json!({
+                                "backend": "checked_literal_write", "status": "CHECKED_CONDITIONAL",
+                                "query_hash": plan.evidence["query_hash"],
+                            });
+                            let catalog = plan.evidence["provider"]["catalog_digest"].as_str()
+                                .ok_or_else(|| validation("missing approved literal write catalog"))?;
+                            check["assumptions"] = json!([format!("sha256:{catalog}")]);
+                            return Ok(());
+                        }
                         if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                             let (index, role) = match path.as_str() {
                                 "/canonical_body/body/stdout" => (0, "stdout"),

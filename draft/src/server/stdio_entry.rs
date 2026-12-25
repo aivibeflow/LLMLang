@@ -34,7 +34,10 @@ pub(super) fn retains_declaration(
         || !matches!(
             (table, name),
             ("structures", "stdlib.File" | "stdlib.TransferError")
-                | ("constants", "stdlib.FileAccess" | "stdlib.IoError" | "stdlib.ReadOutcome")
+                | (
+                    "constants",
+                    "stdlib.FileAccess" | "stdlib.IoError" | "stdlib.ReadOutcome"
+                )
         )
     {
         return Ok(false);
@@ -152,46 +155,54 @@ impl Plan {
         source: &syn::File,
         wrapper: &proc_macro2::TokenStream,
     ) -> Result<()> {
-        let owned_items = source
-            .items
-            .iter()
-            .filter_map(|item| match item {
-                syn::Item::Mod(module) => module.content.as_ref().map(|(_, items)| items),
-                _ => None,
-            })
-            .flatten();
-        let mut mains = source
-            .items
-            .iter()
-            .chain(owned_items)
-            .filter_map(|item| match item {
-                syn::Item::Fn(function) if function.sig.ident == "llmlang_main" => Some(function),
-                _ => None,
-            });
-        let body = self.body();
-        let expected: [ItemFn; 2] = [
-            parse_quote!(fn llmlang_main() -> ExitStatus #body),
-            parse_quote!(pub(crate) fn llmlang_main() -> ExitStatus #body),
-        ];
-        let expected_wrapper: ItemFn = parse_quote!(
-            fn main() {
-                std::process::exit(llmlang_main());
-            }
-        );
-        if !mains.next().is_some_and(|main| {
-            let actual = main.to_token_stream().to_string();
-            expected
-                .iter()
-                .any(|candidate| actual == candidate.to_token_stream().to_string())
-        }) || mains.next().is_some()
-            || wrapper.to_string() != expected_wrapper.to_token_stream().to_string()
-        {
-            return Err(validation(
-                "assembled hosted stdio entry differs from the checked output",
-            ));
-        }
-        Ok(())
+        check_main(source, wrapper, self.body())
     }
+}
+
+pub(super) fn check_main(
+    source: &syn::File,
+    wrapper: &proc_macro2::TokenStream,
+    body: Block,
+) -> Result<()> {
+    let owned_items = source
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            syn::Item::Mod(module) => module.content.as_ref().map(|(_, items)| items),
+            _ => None,
+        })
+        .flatten();
+    let mut mains = source
+        .items
+        .iter()
+        .chain(owned_items)
+        .filter_map(|item| match item {
+            syn::Item::Fn(function) if function.sig.ident == "llmlang_main" => Some(function),
+            _ => None,
+        });
+
+    let expected: [ItemFn; 2] = [
+        parse_quote!(fn llmlang_main() -> ExitStatus #body),
+        parse_quote!(pub(crate) fn llmlang_main() -> ExitStatus #body),
+    ];
+    let expected_wrapper: ItemFn = parse_quote!(
+        fn main() {
+            std::process::exit(llmlang_main());
+        }
+    );
+    if !mains.next().is_some_and(|main| {
+        let actual = main.to_token_stream().to_string();
+        expected
+            .iter()
+            .any(|candidate| actual == candidate.to_token_stream().to_string())
+    }) || mains.next().is_some()
+        || wrapper.to_string() != expected_wrapper.to_token_stream().to_string()
+    {
+        return Err(validation(
+            "assembled hosted stdio entry differs from the checked output",
+        ));
+    }
+    Ok(())
 }
 
 /// Derive exact provider evidence for a named hosted entry.
