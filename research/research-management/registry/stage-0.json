@@ -248,7 +248,8 @@
         "r43": "research/research-management/RT-00/RT-00-FORMAL-CLAIMS.md",
         "r44": "research/research-management/RT-00/RT-00-RT33-RESIDUAL.md",
         "r45": "research/research-management/RT-00/RT-00-FORMAL-RESIDUAL.md",
-        "r46": "research/research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md"
+        "r46": "research/research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md",
+        "r47": "research/research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md"
       },
       "criteria": [
         {
@@ -308,7 +309,8 @@
             "r43",
             "r44",
             "r45",
-            "r46"
+            "r46",
+            "r47"
           ]
         },
         {
@@ -340,7 +342,8 @@
             "r43",
             "r44",
             "r45",
-            "r46"
+            "r46",
+            "r47"
           ]
         }
       ]

@@ -140,7 +140,7 @@ def mutations(data,actual,files,known,read):
 def main():
     assert sys.argv[1:] in ([],['--original'])
     raw=(HERE/'ledger.json').read_bytes()
-    assert digest(raw)=='1670fc71c6e2b330fa0b2900eae0be61fd74863107ccb9cb85a2e0f58abaa914'
+    assert digest(raw)=='4cc3da3c7c9de859d3e8a41ab39a82547bce09bb22cdeb82225cd57692432172'
     data=json.loads(raw)
     inventory=list(map(json.loads,previous('CLAIM-INVENTORY-01/inventory.jsonl').splitlines()))
     actual=population(data,inventory)

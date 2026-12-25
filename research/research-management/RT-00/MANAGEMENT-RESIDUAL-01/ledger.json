@@ -13459,7 +13459,7 @@
       "groups": [
         {
           "id": "85.1",
-          "claim": "Old convention resolves 71 new entries but leaves 63 labels",
+          "claim": "Old convention resolves 71 entries, producer roots and aliases recover all 63 others and expanded fields add 33 tracked matches",
           "lines": [
             1,
             46
@@ -15056,7 +15056,7 @@
       "groups": [
         {
           "id": "111.1",
-          "claim": "Pinned redirects connect run metadata but archive content requires separate acquisition",
+          "claim": "31 URLs in 55 positions across 24 documents match metadata from 26 runs but bytes require separate acquisition",
           "lines": [
             1,
             86
@@ -22981,7 +22981,7 @@
       "groups": [
         {
           "id": "220.1",
-          "claim": "Compare apparent replacement against specific Scenario 32 and 33 sections",
+          "claim": "95 pairs yield six section replacements and one execution update including bounded Scenario 32 to 33 supersession, 48 separate scopes and 40 contextual links",
           "lines": [
             1,
             40
