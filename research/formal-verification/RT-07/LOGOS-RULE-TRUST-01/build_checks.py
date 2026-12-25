@@ -77,6 +77,18 @@ if __name__=="__main__":
         return json.loads(gzip.decompress((HERE/(name+".json.gz")).read_bytes()))
     snapshot=load("upstream")
     summary=check(snapshot)
+    witness=load("witness-imported")
+    summary["witness_checkout"]=check(witness)
+    roots=[json.loads(line) for line in (HERE/"witness.jsonl").read_text().splitlines()]
+    assert [r["root"].split(".")[-1] for r in roots]==["model_wf_nonvacuous","exists_wellFormed_agreeing_model","acceptedAssumptions_upstreamSourcePair","checkedRefutation_noDependence"]
+    for i,root in enumerate(roots):
+        assert set(root["axioms"])==STANDARD.union(baseline["witness_native_axioms"] if i<2 else [])
+    assert "soundVerdict" in roots[-1]["statement"] or "logos_verdict" in roots[-1]["statement"]
+    tuple_proof=json.loads((HERE/"tuple.json").read_bytes())
+    typed=json.loads(tuple_proof["stdout"].splitlines()[-1])
+    assert typed["name"] in summary["conversion_failed"] and set(typed["checked"])==STANDARD
+    for key,kind in (("module","objects"),("private","private")):
+        assert tuple_proof[key]==snapshot["inventory"][kind]["Cpc.Proofs.Translation.Datatypes"]
     for edit in [lambda d:d["inspected"].pop(),lambda d:d["inspected"].append(d["inspected"][0]),
                  lambda d:d["inventory"].update(logos="stale"),
                  lambda d:d["inventory"]["private"].update({d["inventory"]["built_origins"][0]:"wrong"}),
