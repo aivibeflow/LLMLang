@@ -44,10 +44,23 @@ fn sites(catalog: frame::Catalog) -> Result<Vec<ScalarReference>> {
     match catalog {
         frame::Catalog::Original => Ok(Vec::new()),
         frame::Catalog::FileOpen => dispatch(),
-        frame::Catalog::Numeric => {
+        frame::Catalog::Numeric | frame::Catalog::Reserved => {
             let refs = dispatch()?;
             Ok([0, 0, 1, 1, 0, 1].map(|index| refs[index].clone()).to_vec())
         }
+    }
+}
+
+// The dispatch in both editions is identical. Retain the exact version
+// and closure in the named record, regenerated from the selected import.
+// The semantic AST independently binds both hashes. The header cannot
+// select a different provider or substitute for dependency admission.
+fn receipt(catalog: frame::Catalog) -> String {
+    if catalog == frame::Catalog::Reserved {
+        let (version, inputs) = catalog.provider();
+        format!("// stdlib {version} inputs {inputs}\n")
+    } else {
+        String::new()
     }
 }
 
@@ -69,7 +82,7 @@ impl NamedFunctionText {
         let (text, body) = frame::project(source, frame)?;
         let named = Self {
             version: TEXT_VERSION,
-            text,
+            text: receipt(frame.catalog) + &text,
             primitive_reference: None,
             adapter_reference: None,
             vector_clone_trap: None,
@@ -108,6 +121,7 @@ impl NamedFunctionText {
             .clone()
             .try_into()
             .map_err(|_| invalid("ordinary frame requires four I/O references"))?;
+        let reserved = receipt(frame::Catalog::Reserved);
         let (named, body) = frame::project(
             &self.text,
             &frame::Frame {
@@ -117,13 +131,18 @@ impl NamedFunctionText {
                 } else if self.scalar_references == dispatch()? {
                     frame::Catalog::FileOpen
                 } else if self.scalar_references == sites(frame::Catalog::Numeric)? {
-                    frame::Catalog::Numeric
+                    if self.text.starts_with(&reserved) {
+                        frame::Catalog::Reserved
+                    } else {
+                        frame::Catalog::Numeric
+                    }
                 } else {
                     return Err(invalid("invalid named frame dispatch sites"));
                 },
             },
         )?;
-        if named != self.text {
+        let decoded = frame::Frame::from_body(&body)?;
+        if receipt(decoded.catalog) + &named != self.text {
             return Err(invalid("noncanonical named ordinary frame source"));
         }
         Ok(Some(body))

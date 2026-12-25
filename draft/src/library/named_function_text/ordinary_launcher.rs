@@ -83,6 +83,8 @@ impl NamedFunctionText {
             Catalog::FileOpen
         } else if self.scalar_references == projectors(Catalog::Numeric)? {
             Catalog::Numeric
+        } else if self.scalar_references == projectors(Catalog::Reserved)? {
+            Catalog::Reserved
         } else {
             return Err(invalid("unknown ordinary launcher projectors"));
         };

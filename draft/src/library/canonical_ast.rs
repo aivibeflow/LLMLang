@@ -240,6 +240,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         argv_echo_archive::canonical_body(ast)?
     } else if ast["body"]["kind"] == f80_sqrt_archive::KIND {
         f80_sqrt_archive::canonical_body(ast)?
+    } else if let Some(profile) = borrowed_iterators::Profile::decode(ast) {
+        profile.body()
     } else if ast["body"]["kind"] == "borrowed_iterator_comparison" {
         borrowed_iterators::canonical_body(ast)?
     } else if ast["body"]["kind"] == "framing_index_comparison" {

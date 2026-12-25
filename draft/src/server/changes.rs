@@ -1555,6 +1555,21 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
+    if let Some(helper) = ["calculator_ops", "balance_ops"].into_iter().find(|h| source.contains(h) && source.contains("write_all")) {
+        let template = llmlang_spg::canonical_ast::stdio_entry::Numeric::template(helper).map_err(crate::validation)?;
+        if template["contract"] != provided || (arch, os) != native::LINUX_X86_64 {
+            return Err(invalid("numeric entry requires its exact Linux process cases"));
+        }
+        let calls = template["calls"].as_array().ok_or_else(|| invalid("missing numeric roles"))?.iter()
+            .map(|name| {
+                let name = name.as_str().ok_or_else(|| invalid("invalid numeric role"))?;
+                pinned_package_requirement(package, name.split('.').next().unwrap_or_default(), name)
+            }).collect::<Result<Vec<_>>>()?;
+        let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_numeric(source, helper, calls)
+            .map_err(crate::validation)?;
+        if named.scalar_signature.as_deref() != Some(&llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?) { return Err(invalid("wrong numeric entry signature")); }
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+    }
     if source.contains("join") && source.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "(args: LaunchArgs) -> ExitStatus"
     {
@@ -1741,6 +1756,15 @@ pub(super) fn put_unified_function(
                 "required_release": reference,
                 "ownership": ownership,
             }})));
+    }
+    if owner == "stdlib" && parsed.typed.get("type_parameters").is_some() {
+        let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        if let Some(profile) = llmlang_spg::canonical_ast::borrowed_iterators::Profile::recognize(&prototype) {
+            if (arch, os) != ("", "") { return Err(invalid("expected portable sequence provider")); }
+            super::unified_source::sequence_contract(package, profile, provided)?;
+            let text = profile.named(source).map_err(crate::validation)?;
+            return stage_unified_function(package, parsed, profile.body(), provided, (arch, os), Some(text));
+        }
     }
     if matches!(owner, "libc" | "stdlib") {
         let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;

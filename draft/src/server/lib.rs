@@ -199,6 +199,7 @@ mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
 mod byte_output;
+mod numeric_entry;
 mod byte_reservation;
 mod primitive_contracts;
 mod proof_certificates;
@@ -1439,6 +1440,12 @@ impl Server {
                     return Err(validation("File transfer requires its exact Linux contract and ordinary binding"));
                 }
             }
+            if let Some(profile) = unified_source::SequenceProfile::decode(&function["canonical_body"]) {
+                if name != profile.name || program.name != "stdlib" || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != ("", "") || program.native_export(interface_hash).is_some() {
+                    return Err(validation("sequence provider requires its exact portable binding"));
+                }
+            }
             if let Some(op) = byte_output::Operation::decode(&function["canonical_body"]) {
                 if name != op.name() || interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
@@ -1680,6 +1687,8 @@ impl Server {
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
         for (implementation, row) in resources {
             let expected = match row["canonical_body"]["body"]["kind"].as_str() {
+                Some("stdio_entry") if row["canonical_body"]["body"]["extra"].is_array() =>
+                    2 + row["canonical_body"]["body"]["extra"].as_array().unwrap().len(),
                 Some("stdio_entry") if row["canonical_body"]["body"]["join"].is_object() => 3,
                 Some("stdio_entry") => 2,
                 Some("file_open") if output.file_opens.contains_key(implementation) => 4,

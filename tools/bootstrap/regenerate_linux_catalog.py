@@ -253,12 +253,41 @@ def observe_compiler(client, graph, receipt, artifact, work):
         launcher.trace_cleanup(artifact["artifact"], observer, traces, frame=frame)
 
 
+def check_reserved_launcher(server, catalog, compiler, work):
+    """Cold File/O0 replay of the selected compiler and its three providers."""
+    replay = roster.read_json(catalog / "replay.json")
+    assert replay["schema"] == "llmlang-first-block-regeneration/v1" and replay["target"] == roster.io.TARGET
+    rows = replay["publications"]
+    stdlib = recipe.RESERVED_STDLIB
+    assert rows["stdlib"]["version_hash"] == stdlib
+    assert rows[roster.COMPILER]["version_hash"] == recipe.SELECTED[stdlib].base
+    recipe.check_compiler_receipts(compiler.parent, stdlib)
+    receipt = roster.read_json(compiler)
+    graph = {}
+    for name in ("builtin", "syscalls", "stdlib"):
+        path = catalog / "packages" / name / "@unified"
+        assert roster.io.archive_files(path) == rows[name]["archive_files"]
+        graph[name] = dict(**rows[name], package_name=name, package_path=path)
+    package = graph[roster.COMPILER] = {**receipt["publication"], "package_path": Path(receipt["archive"])}
+    with launcher.session(server, work / "cold", "file") as client:
+        roster.restore(client, graph)
+        def witness(artifact, level):
+            observe_compiler(client, graph, receipt, artifact, work)
+
+        active, _ = roster.read_active_package(client, roster.COMPILER, package, witness=witness, levels=("O0",))
+        assert len(active["rows"]) == 35 and all(
+            row["versioned_named_text"] and row["selected_as_binding"] == ["O0"] for row in active["rows"].values()
+        )
+        print("Checked 35 compiler rows, launcher, cleanup and renderer", package["version_hash"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("catalog", type=Path)
     parser.add_argument("work", type=Path)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reserved-launcher", type=Path, help="check a reserved-base launcher receipt")
     mode.add_argument("--check-consumers", action="store_true")
     mode.add_argument("--check-compiler", type=Path, help="restore the consumer catalog with the launcher receipt")
     args = parser.parse_args()
@@ -266,7 +295,9 @@ if __name__ == "__main__":
         parser.error("regeneration requires Python assertions")
     args.work.mkdir()
     paths = args.server.resolve(strict=True), args.catalog.resolve(strict=True)
-    if args.check_compiler or args.check_consumers:
+    if args.reserved_launcher:
+        check_reserved_launcher(*paths, args.reserved_launcher.resolve(strict=True), args.work.resolve())
+    elif args.check_compiler or args.check_consumers:
         check(*paths, args.check_compiler, args.work.resolve())
     else:
         consumers(*paths, args.work.resolve())

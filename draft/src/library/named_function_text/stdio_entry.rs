@@ -8,6 +8,44 @@ use crate::{
 use serde_json::Value;
 
 impl NamedFunctionText {
+    pub fn from_numeric(
+        source: &str,
+        helper: &str,
+        calls: Vec<PackageCall>,
+    ) -> Result<(Self, Value)> {
+        let [stdout, write, extra @ ..] = calls.as_slice() else {
+            return Err(invalid("missing numeric providers"));
+        };
+        let profile = stdio_entry::Numeric {
+            helper: helper.into(),
+            extra: extra.to_vec(),
+        };
+        let text = profile.text(source)?;
+        let signature = profile.prototype();
+        let entry = stdio_entry::StdioEntry {
+            stdout: stdout.clone(),
+            write: write.clone(),
+            join: None,
+            numeric: Some(profile),
+            bytes: vec![],
+        };
+        Ok((
+            Self {
+                version: TEXT_VERSION,
+                text,
+                primitive_reference: None,
+                adapter_reference: None,
+                vector_clone_trap: None,
+                package_references: calls,
+                scalar_signature: Some(signature.into()),
+                scalar_references: Vec::new(),
+                record_field_type: None,
+                record_constructor_type_hash: None,
+            },
+            entry.canonical_body()?,
+        ))
+    }
+
     pub fn from_echo(
         source: &str,
         [stdout, write, join]: [PackageCall; 3],
@@ -26,6 +64,7 @@ impl NamedFunctionText {
             stdout: stdout.clone(),
             write: write.clone(),
             join: Some(join.clone()),
+            numeric: None,
             bytes: vec![10],
         };
         Ok((
@@ -108,6 +147,21 @@ impl NamedFunctionText {
 
     /// Recheck source and ordered references before deriving the canonical entry.
     pub(super) fn stdio_entry_body(&self) -> Result<Option<Value>> {
+        if let Some(call) = self
+            .package_references
+            .iter()
+            .find(|call| matches!(call.package_slot.as_str(), "calculator_ops" | "balance_ops"))
+        {
+            let (named, body) = Self::from_numeric(
+                &self.text,
+                &call.package_slot,
+                self.package_references.clone(),
+            )?;
+            if named != *self {
+                return Err(invalid("changed numeric entry metadata"));
+            }
+            return Ok(Some(body));
+        }
         if self.scalar_signature.as_deref() == Some("(args: LaunchArgs) -> ExitStatus")
             && self
                 .package_references

@@ -50,8 +50,20 @@ class Selection:
     version: str
 
 
+RESERVED_STDLIB = "dabed8955d13840a7f6db0cbdd4929b6554ca43ad03da80134588afb1f946944"
 NUMERIC_STDLIB = "5d7ae928a4221368b15f96b8042eef5c481bbb2bc42ae2d4cc6bf6b7fac8a9aa"
 SELECTED = {
+    RESERVED_STDLIB: Selection(
+        "30eac11474f98a6e6bf3268db7fc0f175bd5b98cfd4a92344e7c1eb9fe785c71",
+        "9096570dbc82b1059f6d2005325e3b1e5d25773dfd251978bc8298460eca8039",
+        "d911096b77406049ce73068243f627431d47f0bc5cbad2afb5ef5be2271bab29",
+        "7cc90bd1aaada808f9521ed743678d4ec0057f49fed0488fbb763cde81153ec6",
+        "4e6d231b2840d0f03ead27ecb4a2dba02ce3d09f206d4c42caccedf221601772",
+        "f76732e99972bcf31d5d45b9b887972e78dee54f74ad9f7778ba0c7bd98a7c25",
+        "97de0d525c0ba6c6b9e8cd367f40326703758413a6cc332feabce050452f4707",
+        "0feb2241b5cd48dfc1eb22507574e9fe46a7a00ea350903f1d1a7f55fc6116cc",
+        "373738701508a36848448fb6740bb16433b0c0ca1aa3f6d6115309bff796c517",
+    ),
     OPEN_STDLIB: Selection(OPEN_BASE, OPEN_COMPONENT, OPEN_VALIDATOR, OPEN_RENDERER, OPEN_INPUTS,
                            OPEN_FRAME, OPEN_PROJECTORS, OPEN_HELPER, OPEN_VERSION),
     NUMERIC_STDLIB: Selection(
@@ -115,8 +127,8 @@ def regenerate_base(server, work, store="file", *, linux_open=False):
         publish_base(client, work, builtin, syscalls, stdlib, vectors)
 
 
-def regenerate_numeric_base(server, catalog, work):
-    """Consume the exact combined graph produced by check_linux_arithmetic.py."""
+def regenerate_numeric_base(server, catalog, work, reserved=None):
+    """Consume the exact arithmetic or reserved-join graph from its clean checkout."""
     from unified_framing_vector_e2e import vector_sources
     evidence = json.loads((catalog / "replay.json").read_bytes())
     assert evidence["schema"] == "llmlang-first-block-regeneration/v1" and evidence["target"] == leaves.TARGET
@@ -126,16 +138,19 @@ def regenerate_numeric_base(server, catalog, work):
         for name, version, providers in (
             ("builtin", "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc", ()),
             ("syscalls", OPEN_SYSCALLS, ("builtin",)),
-            ("stdlib", NUMERIC_STDLIB, ("builtin", "syscalls")),
+            ("stdlib", RESERVED_STDLIB if reserved else NUMERIC_STDLIB, ("builtin", "syscalls")),
         ):
             path = catalog / "packages" / name / "@unified"
-            expected = evidence["publications"][name]
-            assert leaves.archive_files(path) == expected["archive_files"]
+            expected_imports = {p + ":native_package": graph[p]["version_hash"] for p in providers}
+            if reserved and name == "stdlib":
+                path = reserved
+                expected = {"version_hash": RESERVED_STDLIB, "imports": expected_imports}
+            else:
+                expected = evidence["publications"][name]
+                assert leaves.archive_files(path) == expected["archive_files"]
             restored = client.call("import_package", {"path": str(path)})
             assert restored["version_hash"] == expected["version_hash"] == version
-            assert restored["imports"] == expected["imports"] == {
-                p + ":native_package": graph[p]["version_hash"] for p in providers
-            }
+            assert restored["imports"] == expected["imports"] == expected_imports
             graph[name] = dict(restored, package_name=name, package_path=path)
         publish_base(client, work, graph["builtin"], graph["syscalls"], graph["stdlib"], vector_sources())
 
@@ -242,10 +257,13 @@ if __name__ == "__main__":
     base.add_argument("--state-store", choices=("file", "sqlite"), default="file")
     compiler = commands.add_parser("compiler")
     numeric = commands.add_parser("numeric-base")
-    for command in (base, numeric, compiler):
+    reserved = commands.add_parser("reserved-base")
+    for command in (base, numeric, compiler, reserved):
         command.add_argument("server", type=Path)
         command.add_argument("output", type=Path)
     numeric.add_argument("catalog", type=Path)
+    reserved.add_argument("catalog", type=Path)
+    reserved.add_argument("stdlib", type=Path)
     compiler.add_argument("base", type=Path)
     compiler.add_argument("guarded_renderer", type=Path)
     args = parser.parse_args()
@@ -255,6 +273,8 @@ if __name__ == "__main__":
     server, output = args.server.resolve(strict=True), args.output.resolve(strict=True)
     if args.phase == "base":
         regenerate_base(server, output, args.state_store, linux_open=args.linux_open)
+    elif args.phase == "reserved-base":
+        regenerate_numeric_base(server, args.catalog.resolve(strict=True), output, args.stdlib.resolve(strict=True))
     elif args.phase == "numeric-base":
         regenerate_numeric_base(server, args.catalog.resolve(strict=True), output)
     else:

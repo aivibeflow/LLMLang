@@ -146,6 +146,9 @@ impl Plan {
     /// Return the verified body through the ordinary hosted Toolchain error channel.
     pub(super) fn body(&self) -> Block {
         let body = &self.item.block;
+        if self.entry.numeric.is_some() {
+            return *body.clone();
+        }
         if self.entry.join.is_some() {
             return parse_quote!({ (|| -> core::result::Result<i32, LlmlangError> #body)().unwrap_or(1) });
         }
@@ -158,6 +161,15 @@ impl Plan {
         source: &syn::File,
         wrapper: &proc_macro2::TokenStream,
     ) -> Result<()> {
+        if let Some(profile) = &self.entry.numeric {
+            let expected = super::numeric_entry::lower(&self.entry, profile, &self.calls)?;
+            return check_hosted_main(
+                source,
+                wrapper,
+                *expected.block,
+                profile.helper == "balance_ops",
+            );
+        }
         if self.entry.join.is_none() {
             return check_main(source, wrapper, self.body());
         }
@@ -410,7 +422,23 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
             "native_query_hash": written.native["query_hash"],
             "catalog_digest": written.evidence["writer_premise"]["catalog_digest"]},
     });
-    let item = if let Some(join) = &entry.join {
+    let item = if let Some(profile) = &entry.numeric {
+        if candidate.canonical_body["body"]["process_contract"] != candidate.provided_contract_hash
+        {
+            return Err(validation(
+                "numeric entry requires the complete process contract",
+            ));
+        }
+        super::numeric_entry::link(
+            server,
+            owner,
+            provider,
+            &entry,
+            profile,
+            &mut calls,
+            &mut evidence,
+        )?
+    } else if let Some(join) = &entry.join {
         changes::exact_package_requirement_admission(&package)(join).map_err(validation)?;
         let selected = publication::select_package_binding(provider, join, "stdlib.join", target)?;
         let id = selected.implementation_hash;

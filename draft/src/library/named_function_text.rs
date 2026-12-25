@@ -2087,6 +2087,12 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(profile) = self.scalar_signature.as_deref().and_then(crate::canonical_ast::borrowed_iterators::Profile::recognize) {
+            if profile.named(&self.text)? != *self {
+                return Err(invalid("changed sequence provider envelope"));
+            }
+            return Ok(profile.body());
+        }
         if let Some(op) = self.scalar_signature.as_deref().and_then(crate::canonical_ast::byte_output::Operation::recognize) {
             if let Ok(named) = op.named(&self.text) {
                 if *self != named {
@@ -2294,6 +2300,7 @@ impl NamedFunctionText {
         if let Some(expected) = &self.scalar_signature {
             let actual = if ordinary_validator::recognizes(self)
                 || crate::canonical_ast::byte_output::Operation::recognize(expected).is_some()
+                || crate::canonical_ast::borrowed_iterators::Profile::recognize(expected).is_some()
                 || expected == sequence_empty::PROTOTYPE
                 || expected == checked_integer::SIGNATURE
                 || unit_store::is_signature(expected)

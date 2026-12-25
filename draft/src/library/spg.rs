@@ -755,6 +755,13 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::f80_sqrt_archive::KIND {
                     return Err(invalid("functions: archived F80 square-root helper is available only for comparison"));
                 }
+                if let Some(profile) = canonical_ast::borrowed_iterators::Profile::decode(&function.canonical_body) {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || !function.arch.is_empty() || !function.os.is_empty() || function.named_text.is_none() {
+                        return Err(invalid("sequence provider requires portable named text"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash, profile.signature)?;
+                }
                 if function.canonical_body["body"]["kind"] == "borrowed_iterator_comparison" {
                     return Err(invalid("functions: borrowed iterators are available only for comparison"));
                 }

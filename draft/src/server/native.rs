@@ -3513,6 +3513,19 @@ fn lower_body(
         return Ok((body, resolved));
     }
 
+    // Only closed, reprojected portable sequence functions can enter
+    // the existing typed iterator lowerer through the named representation.
+    let sequence_row;
+    let sequence_profile = super::unified_source::SequenceProfile::decode(&row["canonical_body"]);
+    let row = if let Some(profile) = sequence_profile {
+        let source = super::unified_source::sequence_source(package, row, profile)?;
+        sequence_row = {
+            let mut typed = row.clone();
+            typed["canonical_body"] = Value::String(source);
+            typed
+        };
+        &sequence_row
+    } else { row };
     if super::unified_source::is_empty_sequence(row) {
         super::unified_source::reference_ir(package, row)?;
         if !row["impl_hash"].as_str().and_then(|id| bindings.interfaces.get(id)).is_some_and(|catalog| {
@@ -4022,6 +4035,10 @@ fn lower_body(
             .filter(|call| call.binding.is_none())
             .map(|call| call.callee_impl_hash.clone()),
     );
+    if sequence_profile.is_some_and(|profile| profile.name == "stdlib.position") {
+        // Native slice offsets fit the fixed USize result on both selected targets.
+        body = parse_quote!({ (|| -> Option<usize> #body)().map(|index| index as u64) });
+    }
     if suspending {
         // The extra option carries cooperative cancellation independently of
         // the provider's source return type.
@@ -4270,7 +4287,13 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
     for parameter in signature["parameters"].as_array().into_iter().flatten() {
         signature_rust_type(version, &parameter["type"], true, &variables)?;
     }
-    signature_rust_type(version, &signature["result"], false, &variables)?;
+    if !(version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && llmlang_spg::function_signature_text(signature).ok()
+            .and_then(|sig| super::unified_source::SequenceProfile::recognize(&sig))
+            .is_some_and(|profile| profile.name == "stdlib.position"))
+    {
+        signature_rust_type(version, &signature["result"], false, &variables)?;
+    }
     if let Some((element, exclusive)) = borrowed_iterator_item(&signature["result"]) {
         let parameters = signature["parameters"].as_array().expect("typed generic signature");
         let sequence = if exclusive { "MutSequence" } else { "Sequence" };
@@ -4749,7 +4772,8 @@ pub(super) fn lower(
                 if target != LINUX_X86_64 {
                     return Err(validation("hosted stdio entry requires Linux x86-64"));
                 }
-                for (reference, call) in [&plan.entry.stdout, &plan.entry.write].into_iter().chain(plan.entry.join.iter()).zip(&plan.calls) {
+                for (reference, call) in [&plan.entry.stdout, &plan.entry.write].into_iter().chain(plan.entry.join.iter())
+                    .chain(plan.entry.numeric.iter().flat_map(|profile| &profile.extra)).zip(&plan.calls) {
                     let site = (implementation.clone(), reference.clone());
                     if bindings.package_links.get(&site) != Some(&call.callee_impl_hash)
                         || bindings.dependent_bindings.get(&site) != call.binding.as_ref()
@@ -5419,6 +5443,7 @@ pub(super) fn lower(
             // generic integer bodies return an Option directly.
             signature["result"] != "ExitStatus"
                 && !super::generic_arithmetic::unified(row)
+                && super::unified_source::SequenceProfile::decode(&row["canonical_body"]).is_none()
                 && !super::unified_source::is_empty_sequence(row)
                 && !utf8_transfer
                 && outcome.is_none()
