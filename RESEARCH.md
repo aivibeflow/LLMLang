@@ -4281,6 +4281,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Clean rollback to the retained affine proof package](research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md)
   - [RT-33 qualification of shipped Boolean checker artifacts](research/formal-verification/RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md)
   - [RT-33 — Clean bounded LRAT package builds and exact-seed rollback](research/formal-verification/RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md)
+  - [RT-33 — Compiling a finite SAT checker to executable bytes](research/formal-verification/RT-33/SMT-CNF-COMPILER-01/REPORT.md)
 - **call-dependency-coverage** (completed) — Determine which call dependencies the Toolchain can recover from source and graph records.
   - [RT-06 — Exact call dependencies across recursion and native imports](research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md)
   - [RT-06 — Guarded calls across provider rebinding](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md)

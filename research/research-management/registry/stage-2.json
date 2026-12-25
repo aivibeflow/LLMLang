@@ -1118,7 +1118,8 @@
         "r2": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md",
         "r3": "research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md",
         "r4": "research/formal-verification/RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md",
-        "r5": "research/formal-verification/RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md"
+        "r5": "research/formal-verification/RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md",
+        "r6": "research/formal-verification/RT-33/SMT-CNF-COMPILER-01/REPORT.md"
       },
       "criteria": [
         {
@@ -1135,7 +1136,8 @@
           "status": "open",
           "evidence": [
             "r2",
-            "r4"
+            "r4",
+            "r6"
           ]
         },
         {
@@ -1143,7 +1145,8 @@
           "test": "Review each profile for mandatory coverage and evidence parity before promotion. Preserve uncovered routes and required gates.",
           "status": "open",
           "evidence": [
-            "r4"
+            "r4",
+            "r6"
           ]
         },
         {
@@ -1152,7 +1155,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r5"
+            "r5",
+            "r6"
           ]
         }
       ]
