@@ -14544,16 +14544,22 @@ mod callable_ast_tests {
             })],
         ).unwrap_err();
         assert_eq!(sync.to_string(), "await requires an async or suspending body");
-        // The awaited operand must be a direct computation call.
-        let unsupported = ScalarBody::normalize_with_callable_kind(
-            &[("x".into(), BodyType::Scalar(ScalarType::I64))],
-            BodyType::Scalar(ScalarType::I64),
-            &[AuthoredStatement::Return(AuthoredExpression::Await {
-                operand: Box::new(AuthoredExpression::Name("x".into())),
-            })],
-            ScalarCallableKind::Async,
-        ).unwrap_err();
-        assert_eq!(unsupported.to_string(), "await requires a direct computation call operand");
+        // Scalar bindings are not live computations. A literal cannot
+        // take the separate direct-call route either.
+        for (operand, expected) in [
+            (AuthoredExpression::Name("x".into()), "await requires a live computation binding"),
+            (AuthoredExpression::Bool(false), "await requires a direct computation call operand"),
+        ] {
+            let unsupported = ScalarBody::normalize_with_callable_kind(
+                &[("x".into(), BodyType::Scalar(ScalarType::I64))],
+                BodyType::Scalar(ScalarType::I64),
+                &[AuthoredStatement::Return(AuthoredExpression::Await {
+                    operand: Box::new(operand),
+                })],
+                ScalarCallableKind::Async,
+            ).unwrap_err();
+            assert_eq!(unsupported.to_string(), expected);
+        }
         // Await inside a closure fails closed regardless of the body kind.
         let in_closure = ScalarBody::normalize_with_callable_kind(
             &[("x".into(), BodyType::Scalar(ScalarType::I64))],
