@@ -168,3 +168,23 @@ theorem malformed {wire : List Char} (he : decode wire = none) (k p : List Nat) 
 
 #print axioms countermodel
 #print axioms malformed
+
+theorem outside (wire : List Char)
+    (h : 8192 < wire.length ∨ ∃ c ∈ wire, 128 ≤ c.toNat) : decode wire = none := by
+  have bad : (decide (wire.length ≤ 8192) && wire.all (fun c => c.toNat < 128)) = false := by
+    cases h with
+    | inl h => simp [Nat.not_le.mpr h]
+    | inr h =>
+      obtain ⟨c, mem, high⟩ := h
+      have rejected : wire.all (fun c => c.toNat < 128) = false := by
+        cases h' : wire.all (fun c => c.toNat < 128) with
+        | false => rfl
+        | true =>
+          have low := List.all_eq_true.mp h' c mem
+          simp [Nat.not_lt.mpr high] at low
+      simp [rejected]
+  unfold decode
+  rw [bad]
+  rfl
+
+#print axioms outside

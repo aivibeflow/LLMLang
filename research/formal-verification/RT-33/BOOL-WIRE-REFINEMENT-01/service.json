@@ -1,0 +1,296 @@
+{
+  "request": {
+    "workspace_id": "workspace-1",
+    "expected_revision": 0,
+    "evidence_policy": "strict"
+  },
+  "errors": {
+    "verify_workspace": {
+      "code": "InvalidArguments",
+      "message": "unknown field `evidence_policy`, expected one of `workspace_id`, `expected_revision`, `run_process_cases`"
+    },
+    "commit_workspace": {
+      "code": "InvalidArguments",
+      "message": "unknown field `evidence_policy`, expected one of `workspace_id`, `expected_revision`, `run_process_cases`"
+    }
+  },
+  "unchanged": true,
+  "subjects": {
+    "first": {
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and (not yielded) (not (not yielded)))))",
+      "manifest": {
+        "language_version": "2.5.8.1.1",
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+      },
+      "payload": [
+        100,
+        53,
+        55,
+        50,
+        56,
+        53,
+        51,
+        48,
+        97,
+        98,
+        57,
+        97,
+        99,
+        102,
+        101,
+        52,
+        100,
+        56,
+        52,
+        56,
+        49,
+        97,
+        54,
+        50,
+        102,
+        102,
+        102,
+        52,
+        99,
+        56,
+        57,
+        97,
+        49,
+        97,
+        56,
+        51,
+        97,
+        56,
+        57,
+        48,
+        49,
+        101,
+        54,
+        97,
+        55,
+        97,
+        48,
+        49,
+        57,
+        102,
+        48,
+        53,
+        100,
+        99,
+        97,
+        99,
+        102,
+        55,
+        48,
+        102,
+        49,
+        102,
+        97,
+        56,
+        0,
+        0
+      ],
+      "run_id": "1d946a0cb6df5dae1ef601b9800b7472dceb7f11e7edb58173a410c10254963e",
+      "obligation_hash": "9ccd785e3f0805efb16bab98c28225f824a0dc67cb1786e38c82488efa0331d2",
+      "verification_context_hash": "723dfddf09465ee0ad1849e71d111230d99647ec641984114c942a11917c09be",
+      "implementation": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745"
+    },
+    "zip": {
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))",
+      "manifest": {
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1"
+      },
+      "payload": [
+        52,
+        52,
+        49,
+        101,
+        49,
+        55,
+        54,
+        101,
+        54,
+        52,
+        54,
+        99,
+        100,
+        48,
+        54,
+        97,
+        100,
+        100,
+        101,
+        48,
+        51,
+        56,
+        56,
+        48,
+        100,
+        102,
+        101,
+        48,
+        102,
+        48,
+        52,
+        101,
+        57,
+        51,
+        55,
+        56,
+        49,
+        54,
+        53,
+        51,
+        98,
+        97,
+        48,
+        50,
+        101,
+        101,
+        97,
+        49,
+        102,
+        48,
+        48,
+        49,
+        48,
+        100,
+        56,
+        99,
+        97,
+        100,
+        97,
+        50,
+        97,
+        48,
+        52,
+        56,
+        0,
+        0,
+        0,
+        0
+      ],
+      "run_id": "4623f530ca1b40f8e3021b1588487b3c9908b87b44dec8fd48dfa0d7b5857511",
+      "obligation_hash": "a3e59db039b76abde93a0df7b8ba01688b42d3fc19be7460be61eacbdf88476a",
+      "verification_context_hash": "6014bd996676dc5e5738486a2a84985c354a481138b4092367034f1c1b932c05",
+      "implementation": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e"
+    }
+  },
+  "cold": {
+    "checks": {
+      "4623f530ca1b40f8e3021b1588487b3c9908b87b44dec8fd48dfa0d7b5857511": {
+        "certificate_evidence": {
+          "query_digest": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+          "source": "replayed",
+          "tools": {
+            "checker": "native-complete-valuation/v1",
+            "format": "llmlang-bool-enumeration/v1"
+          }
+        },
+        "checked_certificate": {
+          "format": "llmlang-bool-enumeration/v1",
+          "payload": "NDQxZTE3NmU2NDZjZDA2YWRkZTAzODgwZGZlMGYwNGU5Mzc4MTY1M2JhMDJlZWExZjAwMTBkOGNhZGEyYTA0OAAAAAA="
+        },
+        "contract_hash": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+        "history_query_digest": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+        "implementation_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+        "kind": "body_conformance",
+        "predicate": "pairs_in_order(left, right)",
+        "rule_hash": "9a262c9f0ece3d73aa06664181d06547e532b2fd00e4941e4176dc599174cb8c",
+        "solver": {
+          "fingerprint": {
+            "executable": "/tmp/tmpvjppqk58/z3",
+            "executable_digest": "6df386a4271aac15e717ae95e14b2035a5de2aca8ff6253864cb54742d658f5c",
+            "mapped_files": {
+              "/usr/bin/dash": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+              "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+              "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+            },
+            "version": "4.13.3"
+          },
+          "version": "4.13.3"
+        },
+        "solver_check": false,
+        "status": "VERIFIED",
+        "verification_run_reuse": {
+          "certificate_rechecked": true,
+          "obligation_hash": "a3e59db039b76abde93a0df7b8ba01688b42d3fc19be7460be61eacbdf88476a",
+          "run_id": "4623f530ca1b40f8e3021b1588487b3c9908b87b44dec8fd48dfa0d7b5857511",
+          "solver_check_avoided": true,
+          "source": "package"
+        }
+      },
+      "1d946a0cb6df5dae1ef601b9800b7472dceb7f11e7edb58173a410c10254963e": {
+        "certificate_evidence": {
+          "query_digest": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+          "source": "replayed",
+          "tools": {
+            "checker": "native-complete-valuation/v1",
+            "format": "llmlang-bool-enumeration/v1"
+          }
+        },
+        "checked_certificate": {
+          "format": "llmlang-bool-enumeration/v1",
+          "payload": "ZDU3Mjg1MzBhYjlhY2ZlNGQ4NDgxYTYyZmZmNGM4OWExYTgzYTg5MDFlNmE3YTAxOWYwNWRjYWNmNzBmMWZhOAAA"
+        },
+        "contract_hash": "a50b874877e3fe5f0d7090112980498dced352cdd48f15d94584b21677a2064f",
+        "history_query_digest": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+        "implementation_hash": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+        "kind": "body_conformance",
+        "predicate": "first_iterator_event(value)",
+        "rule_hash": "b4ee7ab29254cd6ec5cc9c4000fe9320b5581a03088caadf6b4293159c8d8083",
+        "solver": {
+          "fingerprint": {
+            "executable": "/tmp/tmpvjppqk58/z3",
+            "executable_digest": "6df386a4271aac15e717ae95e14b2035a5de2aca8ff6253864cb54742d658f5c",
+            "mapped_files": {
+              "/usr/bin/dash": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+              "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+              "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+            },
+            "version": "4.13.3"
+          },
+          "version": "4.13.3"
+        },
+        "solver_check": false,
+        "status": "VERIFIED",
+        "verification_run_reuse": {
+          "certificate_rechecked": true,
+          "obligation_hash": "9ccd785e3f0805efb16bab98c28225f824a0dc67cb1786e38c82488efa0331d2",
+          "run_id": "1d946a0cb6df5dae1ef601b9800b7472dceb7f11e7edb58173a410c10254963e",
+          "solver_check_avoided": true,
+          "source": "package"
+        }
+      }
+    },
+    "history": {
+      "package_rows": 2,
+      "local_rows": 0,
+      "certificates_rechecked": 2,
+      "solver_checks_avoided": 2
+    },
+    "other_actual_queries": [
+      "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627",
+      "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb",
+      "19b0cbe7a3f93b5125067ed653ae121e74c69458a43712352a09fd4921decda6",
+      "35366bcc0c279dc3f454b8e59fba7965f8a66c9427529d3db844795ee6f88415",
+      "354ce02f2e57e1fdce861af78d1280d03c8f47dbf458f54321cde82e74d9e9a9",
+      "445810030339971fc07211fadb29f3669720a811fef8abe43f5506df349e5d1a",
+      "49aefca849889f5fbfaa9d7e762064bd431bb738924056be9bf70d7bba085858",
+      "70c323720a44f0267ce49f4bfe5a3804a21c8f3c8d5ac2b61169cc2083d31c1a",
+      "72d66a015ee6d049d70abb3aa77775af1f1ead0695ed2f82c189c0b25b0d6877",
+      "778873eceed7c26b7e086ca674c1bf5ec14f07b733ca780e693567733262663a",
+      "9fe78684ecd8cd950bfce19e7f5a3edb0938e4a146b8bf32a5c4a21896e19bc4",
+      "a26d5dfe58f8c6b47d20a0134c6e83b64384937b118f79c166a6c08990683760",
+      "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e",
+      "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11",
+      "b096200c690a5cab1b39a7269c9b830eba53572787211bf9fedd36891c7b87d2",
+      "c2970a10509bdd96d06f9c86b74f87f83a9a01e5c72eeede18209ca4597d9e39",
+      "d33252178e2da1dc61c634acc116bab74c51684b74c7459181bc275066d26eb6",
+      "f4a2464c9bfad6bdf5bd43ad4828a9bc173e8d69f9550961267a2d2a1967cd50",
+      "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+    ],
+    "direct_solver_requests": 21
+  }
+}
