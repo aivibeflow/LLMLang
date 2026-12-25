@@ -133,7 +133,7 @@ def consumer(c,tag,ids,pub,policy='forbidden'):
     required=[dict(ops(ids,o)[1],public_contract=local('plain')) for o in [True,False]]
     retained=apply(c,'require',create(c,'desk'),declarations(tag,policy)+[pin(pub)]+required)
     call=ops(ids,True,client=True)+ops(ids,False,client=True)
-    w=apply(c,'link',retained,makers(ids,tag)+call)
+    w=apply(c,'link',retained,call)
     return w,check(c,w,'d1')
 
 

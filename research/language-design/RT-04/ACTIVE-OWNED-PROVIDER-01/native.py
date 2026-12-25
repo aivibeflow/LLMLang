@@ -10,13 +10,17 @@ def invoke(args, timeout):
     return dict(argv=list(map(str,args)),rc=p.returncode,stdout=p.stdout,stderr=p.stderr,ns=monotonic_ns()-start)
 
 
-def native(mod,c,root,tag,level):
+def native(mod,c,root,tag,level,ticket):
     built=mod.request(c,'build'+str(level),'build_package',package_name='desk',
                       optimize=bool(level),target='linux-x86_64')
     if 'artifact' not in built:
         return
-    names=[built['exports']['desk.'+name] for name in ('blank','active','send','peek')]
-    prefix='use llmlang_native::{'+', '.join(x+' as '+y for x,y in zip(names,('blank','active','send','peek')))+'};\n'
+    names=[built['exports']['desk.'+name] for name in ('send','peek')]
+    prefix='use llmlang_native::{'+', '.join(x+' as '+y for x,y in zip(names,('send','peek')))+'};\n'
+    for method,n in [('blank',0),('active',1)]:
+        ty='llmlang_native::Record_'+ticket
+        prefix+=f'fn {method}(x:i64) -> {ty} {{ {ty} {{ '+('stamp:73,' if tag else '')
+        prefix+=f'phase:{n},credit:x,ready:true'+' } }\n'
     body='fn main() {\n'
     for op in ['send','peek']:
         for a,b in [('blank','active'),('active','blank')]:

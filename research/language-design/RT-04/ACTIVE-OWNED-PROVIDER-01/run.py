@@ -36,7 +36,7 @@ def main(root,tag):
             restored=request(c,'restored','open_workspace',package_name='desk')
             check(c,restored,'cold',False)
             for level in (0,3):
-                native(m,c,root,tag,level)
+                native(m,c,root,tag,level,ids["ticket"])
 
 
 def controls(root):
