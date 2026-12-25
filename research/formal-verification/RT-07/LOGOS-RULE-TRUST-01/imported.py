@@ -18,7 +18,7 @@ TEMPLATE = (HERE/"Imported.lean.in").read_text()
 EXPECTED = set(json.loads(PRIOR.read_bytes())["verdict_native_axioms"])
 
 
-def read(directory,paths,module):
+def declarations(directory,paths,module):
     file = directory/"Inspect.lean"
     file.write_text(TEMPLATE.replace("IMPORTS","import all "+module).replace("ORIGIN",module))
     proc = subprocess.run(["lean","-j1","-DwarningAsError=true",file.name],cwd=directory,
@@ -27,8 +27,14 @@ def read(directory,paths,module):
     if proc.returncode or proc.stderr:
         raise RuntimeError((proc.returncode,proc.stdout[-1000:],proc.stderr[-1000:]))
     entries = sorted(map(json.loads,proc.stdout.splitlines()),key=lambda r:r["name"])
+    return entries
+
+
+def read(directory,paths,module):
+    entries = declarations(directory,paths,module)
     names = {r["name"] for r in entries}
-    expected = {n for n in EXPECTED if n.startswith("_private."+module+".0.")}
+    prefix = "_private."+module+".0."
+    expected = {n for n in EXPECTED if n.startswith(prefix)}
     assert expected and expected <= names and len(entries)==len(names)
     assert all(r["module"]==module for r in entries)
     return entries
