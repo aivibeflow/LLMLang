@@ -1,0 +1,195 @@
+{
+  "detached": {
+    "empty_guard": {
+      "key": "9e02118024b8ed26a240cac8d3d534e0543ce141eea166e73a5f9032bc746bcc",
+      "payload_sha256": "787e0a9fabfd4a88a5ca1e8204444e5b332609839ba337e2552953db492d09d1",
+      "valid": false,
+      "violating_valuations": [
+        1
+      ],
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and true (not (not yielded)))))",
+      "z3": "sat"
+    },
+    "filter": {
+      "key": "70c323720a44f0267ce49f4bfe5a3804a21c8f3c8d5ac2b61169cc2083d31c1a",
+      "payload_sha256": "b75e44ea18f7048a8adf7f2bc9e3b3eafab749e9038fd28239e4967114036f3d",
+      "valid": false,
+      "violating_valuations": [],
+      "wire": "(declare-const yielded Bool)\n(declare-const predicate_0 Bool)\n(declare-const predicate_1 Bool)\n(declare-const predicate_2 Bool)\n(declare-const predicate_3 Bool)\n(declare-const predicate_4 Bool)\n(declare-const predicate_5 Bool)\n(declare-const predicate_6 Bool)\n(declare-const predicate_7 Bool)\n(assert (or (and yielded true predicate_0 (not predicate_0))\n(and yielded true (not predicate_0) (not (not predicate_0)))))",
+      "z3": "unsat"
+    },
+    "first": {
+      "key": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+      "payload_sha256": "44715d6183caf70b8f09517a72b02e849d5ac31075e842b00eef0782bf3dd484",
+      "valid": true,
+      "violating_valuations": [],
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and (not yielded) (not (not yielded)))))",
+      "z3": "unsat"
+    },
+    "large_peak": {
+      "exit": 1,
+      "payload_sha256": "6f4ad76bf85fdc62071968799ea8a55df54a46cd8e4bbb6fb6724d129c812d83",
+      "stderr": "error: could not match term to any of the original problem premises: (<= arg_1 127)\n  --> in file proof.alethe\n  note: checking failed on step high with rule assume\n\n",
+      "stdout": "invalid",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 255))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n",
+      "z3": "sat"
+    },
+    "negative_floor": {
+      "exit": 1,
+      "payload_sha256": "6f4ad76bf85fdc62071968799ea8a55df54a46cd8e4bbb6fb6724d129c812d83",
+      "stderr": "error: could not match term to any of the original problem premises: (>= arg_0 0)\n  --> in file proof.alethe\n  note: checking failed on step low with rule assume\n\n",
+      "stdout": "invalid",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 128)))\n(assert (<= arg_0 127))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n",
+      "z3": "sat"
+    },
+    "omit_0": {
+      "exit": 1,
+      "payload_sha256": "6f4ad76bf85fdc62071968799ea8a55df54a46cd8e4bbb6fb6724d129c812d83",
+      "stderr": "error: could not match term to any of the original problem premises: (>= arg_0 0)\n  --> in file proof.alethe\n  note: checking failed on step low with rule assume\n\n",
+      "stdout": "invalid",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n",
+      "z3": "sat"
+    },
+    "omit_1": {
+      "exit": 0,
+      "payload_sha256": "6f4ad76bf85fdc62071968799ea8a55df54a46cd8e4bbb6fb6724d129c812d83",
+      "stderr": "",
+      "stdout": "valid",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n",
+      "z3": "unsat"
+    },
+    "omit_2": {
+      "exit": 0,
+      "payload_sha256": "6f4ad76bf85fdc62071968799ea8a55df54a46cd8e4bbb6fb6724d129c812d83",
+      "stderr": "",
+      "stdout": "valid",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n",
+      "z3": "unsat"
+    },
+    "omit_3": {
+      "exit": 1,
+      "payload_sha256": "6f4ad76bf85fdc62071968799ea8a55df54a46cd8e4bbb6fb6724d129c812d83",
+      "stderr": "error: could not match term to any of the original problem premises: (<= arg_1 127)\n  --> in file proof.alethe\n  note: checking failed on step high with rule assume\n\n",
+      "stdout": "invalid",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n",
+      "z3": "sat"
+    },
+    "omit_4": {
+      "exit": 1,
+      "payload_sha256": "6f4ad76bf85fdc62071968799ea8a55df54a46cd8e4bbb6fb6724d129c812d83",
+      "stderr": "error: could not match term to any of the original problem premises: (not (and (>= arg_0 0) (<= arg_1 127)))\n  --> in file proof.alethe\n  note: checking failed on step failed with rule assume\n\n",
+      "stdout": "invalid",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(check-sat)\n(exit)\n",
+      "z3": "sat"
+    },
+    "order": {
+      "key": "e0d6cc5676c7113988b40bcf34bb03eca98f643837b6868c1de1cf11946db810",
+      "payload_sha256": "c3131d2c2c32a9bb286c5b9ec3c0cbdd02a74f7499ea8c93c6d8f0078628b93b",
+      "valid": false,
+      "violating_valuations": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not false)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))",
+      "z3": "sat"
+    },
+    "pair": {
+      "key": "f2b2aec604f7a4db06cb0e55927c818fb8535737b93ad79551fa48dd4ce39a89",
+      "payload_sha256": "b2d1e37c9984a36fea98c1a0eaeeda1ae624e3d0980539195b54f948a922b5a6",
+      "valid": false,
+      "violating_valuations": [
+        3
+      ],
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not false))))",
+      "z3": "sat"
+    },
+    "paired": {
+      "exit": 0,
+      "payload_sha256": "6f4ad76bf85fdc62071968799ea8a55df54a46cd8e4bbb6fb6724d129c812d83",
+      "stderr": "",
+      "stdout": "valid",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n",
+      "z3": "unsat"
+    },
+    "second_pull": {
+      "key": "3475d28e89d4e5f3920e341211d96f72cba4b245a9654efa4fbd3bf9054b5400",
+      "payload_sha256": "cc947d0f04c6d3e75b752996317c1a11c45408d8ddb00ca47440da1b61a1cd0e",
+      "valid": false,
+      "violating_valuations": [
+        1,
+        2
+      ],
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields right_yields))\n                     (and left_yields right_yields (not true))))",
+      "z3": "sat"
+    },
+    "sort": {
+      "key": "05692d6949a29968148bf54a5440b3efe1c89165398c129ec4874c5a195e21b7",
+      "payload_sha256": "da3fa89b295e89418e176c35115bc5b8d13020be5064507cda62e5ec0dacfde9",
+      "valid": false,
+      "violating_valuations": [],
+      "wire": "(declare-const yielded Int)\n        (assert (or (and yielded (not yielded)) (and (not yielded) (not (not yielded)))))",
+      "z3": "error"
+    },
+    "yield_guard": {
+      "key": "f1c247f09fde4c795e7ee64c099244c3dc6b612c8119965bc5e2891dbbd82aaf",
+      "payload_sha256": "0d080074cc3e9d3c7e8f3b66a628a219ddf6f4a25e94f37226f6e6086dde5e30",
+      "valid": false,
+      "violating_valuations": [
+        0
+      ],
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and true (not yielded)) (and (not yielded) (not (not yielded)))))",
+      "z3": "sat"
+    },
+    "zip": {
+      "key": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+      "payload_sha256": "511ddae26ae33d64c05ddd7ab04000d111da12ed393984c44b8a7998e75df58b",
+      "valid": true,
+      "violating_valuations": [],
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))",
+      "z3": "unsat"
+    }
+  },
+  "refused": [
+    "omission",
+    "duplicate",
+    "stale",
+    "subject",
+    "verdict",
+    "query",
+    "premise"
+  ],
+  "subjects": {
+    "state": [
+      {
+        "callerImplHash": "fd2fef178bc4e586dafb088944d0241745f43bba14a07361bae8231758ab41cf",
+        "kind": "structure_contract_check",
+        "obligationHash": "a2c011ea86f1a57b52f196d0b63ac2df4caa3694d0d5bae412e4e8ff9f78ff2e",
+        "structImplHash": "3afb4816798eef8f69622d15ad5e31c8de55c2a9ca926b95d3c70475ae851a7c",
+        "verificationContextHash": "bb482a436ebe887318736b6944a9aaeaf3af04de43b4ce43fa0824e56b3f0db9"
+      }
+    ],
+    "stdlib": [
+      {
+        "callerImplHash": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+        "kind": "body_conformance",
+        "obligationHash": "9ccd785e3f0805efb16bab98c28225f824a0dc67cb1786e38c82488efa0331d2",
+        "verificationContextHash": "723dfddf09465ee0ad1849e71d111230d99647ec641984114c942a11917c09be"
+      },
+      {
+        "callerImplHash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+        "kind": "body_conformance",
+        "obligationHash": "a3e59db039b76abde93a0df7b8ba01688b42d3fc19be7460be61eacbdf88476a",
+        "verificationContextHash": "6014bd996676dc5e5738486a2a84985c354a481138b4092367034f1c1b932c05"
+      }
+    ]
+  },
+  "violations": {
+    "computed": null,
+    "large_peak": 32768,
+    "negative_floor": 32768,
+    "publish": 0,
+    "reference": 0
+  }
+}
