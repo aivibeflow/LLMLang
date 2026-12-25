@@ -185,7 +185,7 @@ def check_compiler_receipts(work, stdlib):
             assert append["binding"]["interface"]["version_hash"] == stdlib
 
 
-def regenerate_compiler(server, base, guarded, work):
+def regenerate_compiler(server, base, guarded, work, store="file"):
     catalog = base / "catalog"
     evidence = json.loads((catalog / "replay.json").read_text())
     stdlib = evidence["publications"]["stdlib"]["version_hash"]
@@ -197,7 +197,7 @@ def regenerate_compiler(server, base, guarded, work):
         assert evidence["publications"]["stdlib"]["imports"]["syscalls:native_package"] == OPEN_SYSCALLS
     provider = json.loads((base / "leaves" / "receipt.json").read_text())
     assert provider["publication"]["version_hash"] == (selection.component if selection else leaves.COMPONENT)
-    with session(server, work / "author-validator") as client:
+    with session(server, work / "author-validator", store) as client:
         assert client.call("inspect_spg", {})["packages"] == []
         publication, row, proof = validator.author(
             client, catalog, evidence, (Path(provider["archive"]), provider["publication"]), stdlib=stdlib,
@@ -206,7 +206,7 @@ def regenerate_compiler(server, base, guarded, work):
         save(work / "validator-receipt.json", {"publication": publication, "row": row, "evidence": proof})
         print("Published validator", publication["version_hash"], flush=True)
     assert publication["version_hash"] == (selection.validator if selection else renderer.COMPILER_VERSION)
-    with session(server, work / "author-compiler") as client:
+    with session(server, work / "author-compiler", store) as client:
         assert client.call("inspect_spg", {})["packages"] == []
         publication, _, _, proof = renderer.author(
             client, catalog, evidence, renderer.candidate(guarded.read_text()), validator_archive, stdlib=stdlib,

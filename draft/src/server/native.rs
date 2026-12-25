@@ -3498,7 +3498,7 @@ fn lower_body_inner(
     let row = if let Some(source) = super::unified_simd::source(row) {
         super::unified_simd::selected("", package, row, bindings)?;
         projected = row.clone();
-        projected["canonical_body"] = json!(source);
+        projected["canonical_body"] = json!(super::unified_simd::runtime_source(source));
         &projected
     } else if let Some(source) = super::unified_float::source(row) {
         super::unified_float::references(package, row)?;

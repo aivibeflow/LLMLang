@@ -160,10 +160,10 @@ pub(super) fn project(sig: &FunctionSignature, source: &str) -> Result<(String, 
         r#"{
     let lanes = vector_to_array(value);
     vector_from_array([
-        lanes[(control & 3u8) as Usize],
-        lanes[((control >> 2u8) & 3u8) as Usize],
-        lanes[((control >> 4u8) & 3u8) as Usize],
-        lanes[(control >> 6u8) as Usize],
+        lanes[(control & 3u8) as USize],
+        lanes[((control >> 2u8) & 3u8) as USize],
+        lanes[((control >> 4u8) & 3u8) as USize],
+        lanes[(control >> 6u8) as USize],
     ])
 }"#,
         shuffle(1, [2; 4]),
@@ -174,10 +174,10 @@ pub(super) fn project(sig: &FunctionSignature, source: &str) -> Result<(String, 
     let left = vector_to_array(a);
     let right = vector_to_array(b);
     vector_from_array([
-        left[(control & 3u8) as Usize],
-        left[((control >> 2u8) & 3u8) as Usize],
-        right[((control >> 4u8) & 3u8) as Usize],
-        right[(control >> 6u8) as Usize],
+        left[(control & 3u8) as USize],
+        left[((control >> 2u8) & 3u8) as USize],
+        right[((control >> 4u8) & 3u8) as USize],
+        right[(control >> 6u8) as USize],
     ])
 }"#,
         shuffle(2, [3, 3, 4, 4]),
@@ -237,7 +237,7 @@ pub(super) fn project(sig: &FunctionSignature, source: &str) -> Result<(String, 
         libm::simd_store_u8x16(&mut selectors, control);
         for lane in 0usize..16usize {
             let selector = selectors[lane];
-            selectors[lane] = if selector & 128u8 == 0u8 { input[(selector & 15u8) as Usize] } else { 0u8 };
+            selectors[lane] = if selector & 128u8 == 0u8 { input[(selector & 15u8) as USize] } else { 0u8 };
         }
         libm::simd_load_u8x16(&selectors)
     }

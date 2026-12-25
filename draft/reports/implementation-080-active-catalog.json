@@ -1,0 +1,277 @@
+{
+  "artifacts": "unchecked",
+  "assumed_primitives": [
+    "sha256:0a9f824001b7673238af22cfa8ecfb98c1de686cf8e12a9596812bed8ce7584e",
+    "sha256:0ab46c00d4dc3d9225cba0940067946ce61605f095e4ce8647ac5480a87ee13b",
+    "sha256:1166562ddf85060b63e4561c5603f50a64a3dd3fae18feae7a1ec5f28cd682d8",
+    "sha256:21d0ff457e958e747af9b42f26d2951dbf076bb7b82ef767198ca538b9f7ddbf",
+    "sha256:2ecfd3c03c492fd2c75c6943d22e17de5606561ee18166a3fb74754fa9b9fc6c",
+    "sha256:3b617c1deaf0790881fcb78096035c6d5cf7ace39b835a8c73853d7a7b2429ec",
+    "sha256:54002c5371a5eb07ab33105e4074fa57c5eea617217729a249a73e5bcb4c5250",
+    "sha256:64c27c1a0c5b79055a64549eea813a0be493d49b347543a2538811ae2db8854d",
+    "sha256:6c687df63062660a769a71f7f98f7538689ced3ae3fe42e1a092a084523df193",
+    "sha256:74e6d4dabcb73420f083e5b0e1db4b7092fca88d68755cbe24f664059af42a35",
+    "sha256:7831807e91f5ddf6944dc39c317b73cc75c3f2b6aef5d778b81496f782cb9f98",
+    "sha256:88dfac938267b6d60228a10e7ebfec134f58e0788fa14c3bdd71978f6effb103",
+    "sha256:99bdaef9888236ff1c518f62fb24c0f50ae82b87852a3081f0e1acbad43e369f",
+    "sha256:b874dbcb8af33fdac12b7871b2c965ff51ab27e757bd2ca291fd8a74c15205e9",
+    "sha256:ce09d3290a1db672d2aec4063bb269720b9cc4105bb907ee03f46f336a4c0246",
+    "sha256:dec85fe73f3cb2e1e9d0b772594040e144004d38a25b471f2b594ad547d54cbe",
+    "sha256:e919912642a0ac9812aced089e02d4881363a427d406ae6de44cec20eb0beb37",
+    "sha256:ea8ca9128f7e7f204271d1834aeb0fde54eac66bb461ac2f479edaaf0f9fe404",
+    "sha256:ec74843717706ff5fcb9fa53c24e039dcec8ebea03e093efa133dd3c64998799",
+    "sha256:edb773f2cdba8f588c8d6ee29c6ac3c506b1e9c6b7ae70783a880eb3dc643be9",
+    "sha256:fddf0190310af41d2fd1eb6fc117de245f2634f24b97862f8e5653133087d62c"
+  ],
+  "baseline": "5e2144946f3ee9010c02af122a81846b9935291658aa5cbc7e5aef7dab7091b6",
+  "compiler_evidence_sha256": "5bbd6edc899db4fb2bb96165917a06de8d39c17042341a4a2a3f8a9bfcddd25b",
+  "compiler_stages": {
+    "frame": "db34376851fbc1671ca6a4ed3d3e364b7cf96b914c695f858c10d5420d8da7cf",
+    "helper": "a1d7a5dbc480b708e457d1e2fda79fc4eea73f8376469fd7c149321294902aef",
+    "leaves": "083256beb7654935640eb386a41c9315ac05cfe9d6b87db5a147ea87fa7d0631",
+    "projectors": "e13c3823ab7ed786c16d822c573162dfa4f087417a97c63daba81628e91ecbcf",
+    "renderer": "634743b93279d008634c38d30508e939bc562474934e075f144ebcff41c671c2",
+    "validator": "be0c6c5b00fa5fada7ee03823c97af5180e33830ecf27b3ee6de15e456d4c633"
+  },
+  "float_evidence_sha256": "a5744fb20074ccddb426e14503d22d9a2d06d9714713e3bd1d663f5320ebf737",
+  "framing_refusals": {
+    "22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d": {
+      "code": "ValidationFailed",
+      "message": "expected ordered LaunchArgs count and byte dispatch: expected `:`"
+    },
+    "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc": {
+      "code": "InvalidArguments",
+      "message": "the unified profile does not admit the ByteSlice type"
+    }
+  },
+  "generic_refusals": {
+    "and_then": {
+      "original": "c3b1e3b6d4e4b61792b0c12a52de47336aab3507a46d044aa6737d2fe7b1636d",
+      "reason": "the unified profile does not admit the Option<U> type"
+    },
+    "checked_add": {
+      "original": "6c62e86fad64f5b29a0c3fe524d8161cb1dea4c51f5e35b8cc526052f1de2c85",
+      "reason": "total and overflow-option unified bodies are outside this increment"
+    },
+    "checked_mul": {
+      "original": "c0440759f7fe6c8a783e09fd80ffe8afdbe0ae6e351648100b8d8b8547320b02",
+      "reason": "total and overflow-option unified bodies are outside this increment"
+    },
+    "checked_sub": {
+      "original": "b2e22a1bf66f2680bd78c436f2c352f15df7f6f32bffe5a0597fa199d2374436",
+      "reason": "total and overflow-option unified bodies are outside this increment"
+    },
+    "filter": {
+      "original": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+      "reason": "the unified profile does not admit the Iterator<T> type"
+    },
+    "is_empty": {
+      "original": "eb5fd9f896223fa048c1d00a5560e7980b06ffd81bab97b73d8848331389c58f",
+      "reason": "the unified profile does not admit the Sequence<T> type"
+    },
+    "iter": {
+      "original": "99536059900a45d704e2563ac2643f6d47157f740ef90f6a39d170547d652846",
+      "reason": "the unified profile does not admit the Iterator<Shared<T>> type"
+    },
+    "iter_mut": {
+      "original": "13d2cafabf0d197bde35a4148da2caf57fb1d035ecde71a9eaf308c91565ef00",
+      "reason": "the unified profile does not admit the Iterator<Exclusive<T>> type"
+    },
+    "join": {
+      "original": "f27ec01958eefb6b9f4bfe21d502d8abeffcc4e9abc5a81b462fdb6bab4efc7c",
+      "reason": "the unified profile does not admit the ByteVec type"
+    },
+    "next": {
+      "original": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+      "reason": "the unified profile does not admit the Option<T> type"
+    },
+    "position": {
+      "original": "baa3e89b70a86ac98f228b93b8e82fb6749bd227cb96d8673abf85db02b445be",
+      "reason": "the unified profile does not admit the Option<USize> type"
+    },
+    "position_iter": {
+      "original": "ea58da5001fcb6274022318c6f38d7c613ea41a47c58de1d0917f2bfdfd44011",
+      "reason": "the unified profile does not admit the Option<USize> type"
+    },
+    "split": {
+      "original": "ca5e3364efc5310a787e901672e3c530960f787d75d6c38e84c7b281feba8265",
+      "reason": "the unified profile does not admit the Iterator<Sequence<T>> type"
+    },
+    "zip": {
+      "original": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+      "reason": "the unified profile does not admit the Iterator<Pair<T,U>> type"
+    }
+  },
+  "historical_counts": {
+    "0001-hello-world": 1,
+    "0002-echo": 1,
+    "0003-calculator": 5,
+    "0004-syscall-echo": 1,
+    "0005-syscall-copy": 1,
+    "0006-syscall-pipe-poll": 1,
+    "0007-syscall-child": 1,
+    "0008-syscall-tcp-echo": 1,
+    "0009-syscall-hello-world": 1,
+    "0010-balance-transfer": 5,
+    "bootstrap_rust_compiller": 33,
+    "bootstrap_scalar_stdio": 4,
+    "bootstrap_spg_framing": 55,
+    "builtin": 4,
+    "darwin_io": 10,
+    "libc": 23,
+    "libm": 134,
+    "linux_net": 2,
+    "stdlib": 53,
+    "syscalls": 358
+  },
+  "linux_across_profiles": 276,
+  "linux_compatible": 272,
+  "linux_counts": {
+    "0001-hello-world": {
+      "across_profiles": 1,
+      "base": 1,
+      "compatible": 1
+    },
+    "balance_ops": {
+      "across_profiles": 4,
+      "base": 0,
+      "compatible": 4
+    },
+    "bootstrap_rust_compiller": {
+      "across_profiles": 35,
+      "base": 22,
+      "compatible": 35
+    },
+    "bootstrap_scalar_stdio": {
+      "across_profiles": 4,
+      "base": 4,
+      "compatible": 4
+    },
+    "bootstrap_spg_framing": {
+      "across_profiles": 54,
+      "base": 8,
+      "compatible": 53
+    },
+    "builtin": {
+      "across_profiles": 4,
+      "base": 4,
+      "compatible": 4
+    },
+    "calculator_ops": {
+      "across_profiles": 4,
+      "base": 0,
+      "compatible": 4
+    },
+    "libm": {
+      "across_profiles": 131,
+      "base": 3,
+      "compatible": 131
+    },
+    "linux_net": {
+      "across_profiles": 2,
+      "base": 2,
+      "compatible": 2
+    },
+    "stdlib": {
+      "across_profiles": 28,
+      "base": 25,
+      "compatible": 25
+    },
+    "syscalls": {
+      "across_profiles": 9,
+      "base": 9,
+      "compatible": 9
+    }
+  },
+  "optimization": "O0",
+  "primitive_runtime": "sha256:64d601463216c8eee2b5e808c16ef9a48f93537846124c8a6d2c2af8d2f5bade",
+  "profiles": {
+    "arithmetic": {
+      "balance_ops": {
+        "archive": "c8badc2e40fe5fc191c60fa33ac6d267650d09e1353d0ae19bc0dfd2a780b6fa",
+        "exports": 3,
+        "implementations": 4,
+        "imports": {},
+        "replay_sha256": "b5032c0dd370791826f0a9d1709829f7cb55070ded04e5425d9790786379001f",
+        "selected": 3,
+        "version": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335"
+      },
+      "calculator_ops": {
+        "archive": "2fb158d0509f0f896f0f880127be662bccfcacc05a8bfc396659833e37ce7f90",
+        "exports": 4,
+        "implementations": 4,
+        "imports": {},
+        "replay_sha256": "ee4a84581b40eeeecbefaab2ae8b5eb404e42da7c191cb464460d6a8f198bfb3",
+        "selected": 4,
+        "version": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737"
+      },
+      "stdlib": {
+        "archive": "62d8fbdd67a217dc5949c76c605aa70f8a753cd87f295740ba8398aa05bc6c96",
+        "exports": 26,
+        "implementations": 27,
+        "imports": {
+          "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+          "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+        },
+        "replay_sha256": "0cb395e37d24cf22591540c2cafb49befd1b631293da44e85a8681e005ea1978",
+        "selected": 27,
+        "version": "5d7ae928a4221368b15f96b8042eef5c481bbb2bc42ae2d4cc6bf6b7fac8a9aa"
+      }
+    },
+    "dispatch": {
+      "bootstrap_spg_framing": {
+        "archive": "4fa5dfd4cd9471224a028eaf921d27777ca21d26d4dc3cfa919182f9d3e22ec0",
+        "exports": 53,
+        "implementations": 53,
+        "imports": {
+          "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+        },
+        "replay_sha256": "1e31f7663ebacae914255050b65bfdc14d50fff803fd1d2109a6cdea36f56c45",
+        "selected": 53,
+        "version": "75a3dbfe4c9a3d5d88e952d98cb4321da17429308242f683ed218c2d5dce1392"
+      }
+    },
+    "floats": {
+      "libm": {
+        "archive": "dff8981c43ef4381f7a2dced07ded74aaccf9c06087266df12d3ed2889d60102",
+        "exports": 151,
+        "implementations": 131,
+        "imports": {},
+        "replay_sha256": "f89117ea29627b03396d5b41121ec34b447bdacc57b0c4efc2c8c12a33753dca",
+        "selected": 122,
+        "version": "43e7a81f0ccbdf4c03d510fe073cf3c9bff7bd2b416edf85d8818b5004fd84f5"
+      }
+    },
+    "generics": {
+      "stdlib": {
+        "archive": "6d69b8e3873f0aa5fcdbc8de2197f3b3a2653d4fd1992e1eaea59923b2c0c181",
+        "exports": 1,
+        "implementations": 1,
+        "imports": {},
+        "replay_sha256": "21107088bf865cea9d7328af8d965237e618b2afa6ac7da7075f28edabd227fa",
+        "selected": 1,
+        "version": "476e51335a062e34dd6b6b07b67350c3e7ed30f437568e4a4ada3377d068f128"
+      }
+    },
+    "launcher": {
+      "bootstrap_rust_compiller": {
+        "archive": "572a080b7acd0e2938204a316c7f1f8804b3a81c26d8644e97990537ef7f33d0",
+        "exports": 34,
+        "implementations": 35,
+        "imports": {
+          "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+        },
+        "replay_sha256": "2ee93527163d2c8512d184a4fb5efe55caeb3b0ad218934cab2778e7d6265c6a",
+        "selected": 35,
+        "version": "2ef59756066084b94e0c534c9cb961df8762e9b61eb4b03215f57f47e8c3ed49"
+      }
+    }
+  },
+  "schema": "llmlang-size-expansion/v1",
+  "target": "linux-x86_64",
+  "unpublished_libm": [
+    "46487e6708ebf6fc11a153930c90a8546567a9a46efa7eae58eaed50bdfc85de",
+    "e9a75b321f93e7be6230a213eed018d64a3e1cde6fa55a1a32cd720d2eac4a26",
+    "fa63d5a6d86aa364261c2cc0c272322ffcb0219d0046211f5d234cde1b401e67"
+  ]
+}

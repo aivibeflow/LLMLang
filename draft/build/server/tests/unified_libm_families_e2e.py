@@ -8,7 +8,7 @@ from mcp_e2e import TestSession, connect_http
 from mcp_test_daemon import daemon
 from libm_guarded_float_e2e import operations
 from unified_libm_simd import simd_oracle
-from unified_guarded_float_e2e import apply, author, create, native, records, rows, session
+from unified_guarded_float_e2e import LANE_CASTS, active_lane_casts, apply, author, create, native, records, rows, session
 
 
 def families(include_private=True):
@@ -36,6 +36,16 @@ def refusals(client):
     historical = {row["implHash"] for row in rows("functions")}
     ops, _, _ = operations(historical)
     by_id = {op["id"]: op for op in ops if "id" in op}
+    selectors = {key: by_id["f" + key[:16]] for key in LANE_CASTS}
+    active_lane_casts(selectors)
+    for key, op in selectors.items():
+        contract = by_id[op["provided_contract"]["local"]]
+        for spelling in ("Usize", "usize", "ISize", "IWord", "UWord", "U64"):
+            changed = op["canonical_body"].replace(" as USize]", f" as {spelling}]", 1)
+            assert changed != op["canonical_body"]
+            error = apply(client, ws, key[:12] + spelling, [contract, {**op, "canonical_body": changed}],
+                          succeeds=False)
+            assert "unsupported SIMD" in error["message"], error
     # These edits preserve the prototype. None can acquire the unedited
     # instruction's identity or borrow its feature or target preconditions.
     for before, after in [('cpu_supports("sse4a")', 'cpu_supports("sse3")'),
