@@ -78,6 +78,8 @@ The [T08 sealed order preflight](language-design/RT-01/RT-01-T08-SEALED-ORDER.md
 
 The [X64 proof-admission census](runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md) traces scoped proof commands and initialization assumptions in exact upstream source.
 
+The [PC99 staged refinement replay](runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/RESULT.md) records saved sessions covering 284 of 338 post-CSpec theories through Untyped. CNode reached the deadline without a verdict. All 49 CRefine theories remain unrun.
+
 The [T09 sealed journal preflight](language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md) checks ten prepared held development cases and records the available preflight and custody evidence.
 
 The [compiled delivery comparison](research-management/planning-and-synthesis/COMPILED-DELIVERIES.md) finds no stable sole leader across four finite resource profiles. The later [typed profile study](research-management/planning-and-synthesis/TYPED-PROFILES.md) compares candidate-specific checking, execution and publication. Missing observations still preclude a complete-vector rank.

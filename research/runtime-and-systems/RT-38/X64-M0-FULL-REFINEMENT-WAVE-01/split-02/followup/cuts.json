@@ -1,0 +1,10 @@
+{
+  "State": ["Refine.ArchStateRelationLemmas", "Refine.Corres"],
+  "Access": ["Refine.ArchCSpace_I"],
+  "First": ["Refine.CSpace1_R"],
+  "Space": ["Refine.ArchCSpace_R"],
+  "Retype": ["Refine.ArchRetype_R", "Refine.ArchSchedule_R"],
+  "Untyped": ["Refine.ArchUntyped_R"],
+  "CNode": ["Refine.ArchCNodeInv_R"],
+  "Objects": ["Refine.ArchArch_R", "Refine.ArchTcb_R", "Refine.ArchInterrupt_R"]
+}

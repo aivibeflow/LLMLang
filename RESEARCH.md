@@ -4513,6 +4513,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Strict PC99 C-chain continuation 01](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/continuation-01/PROTOCOL.md)
   - [PC99 CBaseRefine parent-heap split](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-01/PROTOCOL.md)
   - [PC99 CBaseRefine parent-heap split result](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-01/RESULT.md)
+  - [RT-38 PC99 strict multi-parent replay](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/PROTOCOL.md)
+  - [PC99 cold replay with four saved-heap boundaries](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/RESULT.md)
+  - [Cold replay from the registered release](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/REBUILD.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
