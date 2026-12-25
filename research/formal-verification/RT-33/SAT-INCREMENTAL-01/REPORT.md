@@ -11,7 +11,7 @@ that answer would have missed all eight unauthorized commits.
 ## Question and evidence boundary
 
 The registered test is “Compare incremental assumptions, scoped learned
-clauses and interruption recovery with fresh solving.” This records
+clauses and interruption recovery with fresh solving.” This completes
 that comparison for the finite research reference. It leaves production
 admission and self-hosting under [ADR-083](../../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md)
 unchanged. The source base is `17ac035a809a40acd5ff17b7b97290075aaaa34e`.
@@ -166,7 +166,7 @@ on enumeration, scoped proof replay and the counterexamples above.
 
 ## Decision and limits
 
-Review of c3 remains pending for the stated finite experiment
+This meets the registered c3 comparison for the stated finite experiment
 under [SMT-19](../../../../plan-smt.md#c-sat-core). Preserve atomic
 scope publication and check evidence against the complete active input.
 The executable, trusted parser, compiler, ABI, signal handling and Python
@@ -176,3 +176,18 @@ latency or performance. A product follow-up should replay the same
 sequences through the typed LLMLang session with authenticated state and
 interrupts during its own propagation and analysis. No verification policy,
 draft or accepted architecture changes here.
+
+```research-verdict
+{
+  "study": "smt-13-19-sat-search",
+  "criterion": "c3",
+  "protocol": {"commit": "08f268cd10b1018dcfe8881eaf1aeb0c36a36a4b", "path": "research/formal-verification/RT-33/SAT-INCREMENTAL-01/protocol.md"},
+  "observations": ["research/formal-verification/RT-33/SAT-INCREMENTAL-01/attempts.jsonl.gz", "research/formal-verification/RT-33/SAT-INCREMENTAL-01/controls.jsonl.gz"],
+  "independent_check": "research/formal-verification/RT-33/SAT-INCREMENTAL-01/audit.py",
+  "controls": "All complete controls fit. Fifteen transcript edits and four compiled defects across eight presentations were rejected.",
+  "paired_analysis": "336 completed incremental solves agree with fresh processes and enumeration. All 56 cancellations preserve committed state. One finite family, no population estimate.",
+  "cost": "One primary build and five control builds including collection took 12.641 seconds. One full repeat took 12.588 seconds. No timed out or excluded case.",
+  "outcome": "Scoped learning, assumptions, discharge and actual cancellation inside resolution and pop matched fresh solving and the uninterrupted arm.",
+  "limitations": "Seven variables, trusted signed fixtures and cooperative signal boundaries in a separate C++ research worker. No LLMLang product admission or proof transfer."
+}
+```

@@ -958,7 +958,7 @@
     {
       "id": "smt-13-19-sat-search",
       "goal": "Implement and verify propositional search, certificate and model production, and incremental solving.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md",
         "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md",
@@ -996,7 +996,7 @@
         {
           "id": "c3",
           "test": "Compare incremental assumptions, scoped learned clauses and interruption recovery with fresh solving.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
             "r3",

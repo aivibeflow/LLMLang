@@ -4268,7 +4268,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Alethe proof and countermodels across ordinary constructor changes](research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md)
   - [RT-33 — Stock Boolean decoder and witness conformance](research/formal-verification/RT-33/RT-33-BOOL-DECODER-CONFORMANCE.md)
   - [RT-33 — Exact Boolean wire and witness languages](research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPORT.md)
-- **smt-13-19-sat-search** (partial) — Implement and verify propositional search, certificate and model production, and incremental solving.
+- **smt-13-19-sat-search** (completed) — Implement and verify propositional search, certificate and model production, and incremental solving.
   - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
   - [RT-33 — Finite Boolean evidence and solver scope recovery](research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md)
   - [RT-33 — Learning and discharging Boolean clauses across scopes](research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md)
