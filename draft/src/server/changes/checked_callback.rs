@@ -37,7 +37,8 @@ fn direct(call: &ExprCall) -> Result<DirectCall> {
 pub(super) fn project(package: &Package, typed: &Value, source: &str) -> Result<Option<Value>> {
     let checked =
         checked::requirement(&typed["parameters"][1]["type"]).map_err(crate::validation)?;
-    if checked.is_none() && !(source.contains('|') && source.contains("call")) {
+    let pointer = checked::pointer_shape(typed);
+    if !pointer && checked.is_none() && !(source.contains('|') && source.contains("call")) {
         return Ok(None);
     }
     let block: syn::Block = match syn::parse_str(source) {
@@ -50,13 +51,29 @@ pub(super) fn project(package: &Package, typed: &Value, source: &str) -> Result<
         [Stmt::Expr(expr, None)] => Some(expr),
         _ => None,
     };
+    let name = typed["parameters"][0]["name"].as_str().unwrap_or_default();
+    let expr = if pointer {
+        if checked.is_none() && typed["parameters"].as_array().map(Vec::len) == Some(1)
+            && expr.is_some_and(|e| variable(e, name))
+        {
+            return Ok(Some(checked::pointer_body(false)));
+        }
+        if checked.is_none() && !source.contains('|') { return Ok(None); }
+        let Some(Expr::Unsafe(scope)) = expr else {
+            return Err(invalid("pointer callback invocation requires explicit unsafe scope"));
+        };
+        let [Stmt::Expr(inner, None)] = scope.block.stmts.as_slice() else {
+            return Err(invalid("pointer callback invocation must be the entire unsafe expression"));
+        };
+        if !scope.attrs.is_empty() { return Err(invalid("unexpected pointer callback attributes")); }
+        Some(inner)
+    } else { expr };
     let Some(Expr::Call(call)) = expr else {
         if checked.is_some() {
             return Err(invalid("expected a unary callback invocation"));
         }
         return Ok(None);
     };
-    let name = typed["parameters"][0]["name"].as_str().unwrap_or_default();
     if let Some(pin) = checked {
         check_exact_function_contract(package, &pin.required_contract_hash)?;
         if !call.attrs.is_empty()

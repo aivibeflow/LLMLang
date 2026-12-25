@@ -1869,6 +1869,54 @@ mod unified_admission {
     }
 
     #[test]
+    fn checked_callback_pointer_identity_is_closed_and_preserves_mutability() {
+        use llmlang_spg::{canonical_ast::{bootstrap_stdio_forward::EMPTY, DirectCall},
+            checked_callback::{consumer_body, elaborate, pointer_body, requirement, Application, Target}};
+        let mut package = Package::empty(fixture().package.manifest).as_unified_profile().unwrap();
+        package.tables.get_mut("contracts").unwrap().insert(EMPTY.into(), contract_row(EMPTY));
+        let signature = |kind: &str| format!(
+            r#"unsafe (x: {kind}, cb: Callable<unsafe (p: {kind}) -> {kind}, "{EMPTY}">) -> {kind}"#);
+        let base = signature("CConstPtr<U8>");
+        for invalid in [
+            base.replacen("unsafe ", "", 1),
+            base.replace("Callable<unsafe ", "Callable<"),
+            base.replacen("CConstPtr", "CMutPtr", 1),
+            base.replace("CConstPtr<U8>", "CFunction<U8,U8>"),
+            base.replace("CConstPtr<U8>", "CMutPtr<CConstPtr<Void>>"),
+            base.replace("CConstPtr<U8>", "Structure<vendor.Pair>"),
+        ] {
+            assert!(elaborate(&mut package, &invalid).is_err(), "{invalid}");
+        }
+        let mut targets = Vec::new();
+        for kind in ["CConstPtr<U8>", "CMutPtr<U8>", "CMutPtr<CMutPtr<Void>>"] {
+            let typed = elaborate(&mut package, &signature(kind)).unwrap().typed;
+            let pin = requirement(&typed["parameters"][1]["type"]).unwrap().unwrap();
+            let hash = package.stage_function_signature(&typed).unwrap();
+            let consumer = SemanticFunction::new(&hash, consumer_body(&typed).unwrap(), EMPTY, "", "").unwrap();
+            let leaf = SemanticFunction::new(&pin.signature_hash, pointer_body(false), EMPTY, "", "").unwrap();
+            let direct = |f: &SemanticFunction| DirectCall {
+                impl_hash:f.impl_hash.clone(), required_contract_hash:EMPTY.into(),
+            };
+            let apply = |target: &SemanticFunction| {
+                let app = Application {consumer:direct(&consumer), target:Target::DirectCall(direct(target))};
+                SemanticFunction::new(&pin.signature_hash, app.canonical_body().unwrap(), EMPTY, "", "").unwrap()
+            };
+            let application = apply(&leaf);
+            for node in [&consumer,&application,&leaf] {
+                package.tables.get_mut("functions").unwrap().insert(node.impl_hash.clone(),node.to_row().unwrap());
+            }
+            Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
+            for other in targets.iter().chain([&application]) {
+                let mut bad = package.clone();
+                let wrong = apply(other);
+                bad.tables.get_mut("functions").unwrap().insert(wrong.impl_hash.clone(),wrong.to_row().unwrap());
+                assert!(Graph::from_named_package(&bad, Some(PACKAGE_NAME)).is_err());
+            }
+            targets.push(leaf);
+        }
+    }
+
+    #[test]
     fn checked_callback_wire_pins_nested_signature_and_contract() {
         use llmlang_spg::checked_callback::{consumer_body, elaborate, requirement};
         let fixture = fixture();

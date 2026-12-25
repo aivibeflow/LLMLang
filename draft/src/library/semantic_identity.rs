@@ -164,7 +164,7 @@ impl SemanticFunction {
         if let Some(text) = &self.named_text {
             crate::named_function_text::ordinary_validator::check_function_scope(self)?;
             crate::named_function_text::ordinary_syscall::check_function_scope(self)?;
-            if text.project(&self.provided_contract_hash)? != self.canonical_body {
+            if text.project_bound(&self.provided_contract_hash, &self.body_hash)? != self.canonical_body {
                 return Err(invalid("named text disagrees with semantic function body"));
             }
         }

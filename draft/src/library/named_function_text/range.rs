@@ -163,4 +163,54 @@ mod tests {
         assert!(replay(&source.replace("width: USize", "width: U64")).is_err());
         assert!(replay(&source.replace("slice::len(input) <= width || ", "")).is_err());
     }
+
+    #[test]
+    fn named_guarded_range_and_byte_record_retain_distinct_wire_identities() {
+        use crate::canonical_ast::AstEnvelope;
+        use crate::named_function_text::NamedFunctionText;
+        use crate::record::{decode_unified_function_row, encode_unified_function_row};
+        use crate::semantic_identity::SemanticFunction;
+        use serde_json::json;
+        let mut package = crate::Package::empty(crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        }).as_unified_profile().unwrap();
+        let signature = crate::FunctionSignature { typed: json!({
+            "parameters":[{"name":"source","type":"ByteSlice"}], "result":"Bool"
+        }) };
+        let pin = package.stage_function_signature(&signature.typed).unwrap();
+        let text = r#"{
+            let prefix = b"pub fn scalar";
+            let width = slice::len(prefix);
+            if slice::len(source) <= width || &source[..width] != prefix {
+                return false;
+            }
+            true
+        }"#;
+        let range = AstEnvelope { encoding_version: 1,
+            body: project(&syn::parse_str(text).unwrap(), &[syn::parse_str("source").unwrap()]).unwrap(),
+        };
+        let named = NamedFunctionText::from_typed_compound(text, &signature, &range).unwrap().unwrap();
+        let (record, program) = NamedFunctionText::from_byte_record(&package, &signature, text, vec![]).unwrap();
+        assert_eq!(named, record);
+        let range = serde_json::to_value(range).unwrap();
+        assert_ne!(range, program);
+        let mut hashes = Vec::new();
+        for body in [range, program] {
+            let mut f = SemanticFunction::new(&pin, body, crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT,
+                "x86_64", "linux").unwrap();
+            f.named_text = Some(named.clone());
+            hashes.push(f.body_hash.clone());
+            let row = f.to_row().unwrap();
+            let bytes = encode_unified_function_row(&f.impl_hash, &row).unwrap();
+            let (key, restored) = decode_unified_function_row(&bytes).unwrap();
+            assert_eq!(key, f.impl_hash);
+            assert_eq!(restored, row);
+            assert_eq!(encode_unified_function_row(&key, &restored).unwrap(), bytes);
+            f.named_text.as_mut().unwrap().text.push(' ');
+            assert!(f.validate().is_err());
+        }
+        assert_ne!(hashes[0], hashes[1]);
+    }
 }

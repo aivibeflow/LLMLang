@@ -44,6 +44,31 @@ impl State {
     }
 }
 
+impl Program {
+    /// A version and its package pins do not identify a spelling. Never
+    /// authorize a replacement of an existing named row by another spelling
+    /// under those same credentials. Explicit historical AST imports remain
+    /// subject to the existing predecessor and full on-disk checks.
+    pub(super) fn check_retained_functions(&self, candidate: &Self) -> Result<()> {
+        for (id, row) in &candidate.tables["functions"] {
+            let Some(old) = self.tables["functions"].get(id) else { continue };
+            if old == row { continue; }
+            use llmlang_spg::semantic_identity::SemanticFunction;
+            let mut existing = SemanticFunction::from_row(id, old).map_err(validation)?;
+            let mut proposed = SemanticFunction::from_row(id, row).map_err(validation)?;
+            let before = existing.named_text.take();
+            let after = proposed.named_text.take();
+            if existing != proposed {
+                return Err(validation(format!("conflicting semantic function {id}")));
+            }
+            if before.is_some() && after.is_some() {
+                return Err(conflict(format!("cannot replace immutable named function {id}")));
+            }
+        }
+        Ok(())
+    }
+}
+
 impl Server {
     /// Look up the current publication by name before examining a pin.
     /// Two entries are invalid even if only one satisfies the requested pin.
@@ -77,7 +102,7 @@ impl Server {
             (None, None) => Ok(()),
             (Some((_, current)), None) if current.same_publication(program) => Ok(()),
             (Some((_, current)), Some(inputs)) if current.publication_inputs()? == *inputs => {
-                Ok(())
+                current.check_retained_functions(program)
             }
             _ => Err(conflict(format!(
                 "stale unified publication for {}",

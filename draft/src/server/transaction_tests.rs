@@ -277,3 +277,48 @@ fn concurrent_import_and_commit_compare_the_same_predecessor() {
         check_generation(&reopened, current);
     }
 }
+
+#[test]
+fn named_and_archived_presentations_require_the_exact_predecessor_after_restart() {
+    let source_dir = private_state_directory();
+    let mut source = Server::open(source_dir.path()).unwrap();
+    let (slot, _) = publish_unified_provider(&mut source, "presentation", "1", 7);
+    let original = &source.state.snapshots[&slot];
+    let named = source.package_path(original).unwrap();
+    let inputs = original.publication_inputs().unwrap();
+    let mut historical = original.clone();
+    for row in historical.tables.get_mut("functions").unwrap().values_mut() {
+        assert!(row.as_object_mut().unwrap().remove("named_text").is_some());
+    }
+    let archive = source_dir.path().join("archived");
+    llmlang_spg::save(&archive, &historical.package(), SaveOptions::default()).unwrap();
+    write_package_metadata(&archive, &historical).unwrap();
+    let dump = |path: &Path| fs::read(path.join("functions.dump")).unwrap();
+    assert_ne!(dump(&archive), dump(&named));
+
+    for store in [StateStore::File, StateStore::Sqlite] {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), store).unwrap();
+        server.call("import_package", json!({"path": archive})).unwrap();
+        let ws = server.call("open_workspace", json!({"package_name": "presentation"})).unwrap();
+        let scope = json!({"workspace_id": ws["workspace_id"], "expected_revision": 0});
+        assert_eq!(server.call("verify_workspace", scope.clone()).unwrap()["report"]["ok"], true);
+        let active = server.package_path(original).unwrap();
+        for (prior, next) in [(&archive, &named), (&named, &archive)] {
+            let error = server.call("import_package", json!({"path": next})).unwrap_err();
+            assert_eq!(error.code, "Conflict");
+            assert_eq!(dump(&active), dump(prior));
+            drop(server);
+            interrupt(directory.path(), "publication-switched", json!({
+                "sqlite": store == StateStore::Sqlite, "tool": "import_package",
+                "args": {"path": next, "expected_current": inputs},
+            }));
+            server = Server::open_with_store(directory.path(), store).unwrap();
+            assert_eq!(dump(&active), dump(next));
+            assert!(!server.storage.has_pending().unwrap());
+            let stale = server.call("commit_workspace", scope.clone()).unwrap_err();
+            assert_eq!(stale.code, "Conflict");
+            assert!(stale.message.contains("superseded"));
+        }
+    }
+}

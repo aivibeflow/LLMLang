@@ -284,6 +284,16 @@ impl<'a> Records<'a> {
             .iter()
             .enumerate()
             .map(|(index, parameter)| {
+                if super::foreign_tail::covers(function) && parameter["type"].get("borrow").is_some() {
+                    if aliases.and_then(|a| a.parameters[index].alias()).is_some() {
+                        return Err(validation("record borrows cannot use scalar C aliases"));
+                    }
+                    let (hash, mode) = llmlang_spg::structure::receiver_type(&parameter["type"])
+                        .ok_or_else(|| validation("missing borrowed record pin"))?;
+                    self.require(hash)?;
+                    let qualifier = if mode == ReceiverMode::Shared { "const " } else { "" };
+                    return Ok(format!("{qualifier}struct {} *", tag(hash)));
+                }
                 self.check_type(
                     &parameter["type"],
                     aliases.and_then(|aliases| aliases.parameters[index].alias()),
@@ -317,9 +327,11 @@ impl<'a> Records<'a> {
         } else {
             self.check_type(result, alias)?
         };
-        let checked_scalar = self.package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION
+        let pointer_forward = llmlang_spg::checked_callback::pointer_shape(&typed)
+            && matches!(function["canonical_body"]["body"]["kind"].as_str(), Some("pointer_identity" | "checked_apply"));
+        let checked_scalar = pointer_forward || (self.package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION
             && scalar_source::supported_signature(self.package, function)
-            && !scalar_source::is_total_source(self.package, function);
+            && !scalar_source::is_total_source(self.package, function));
         if function["canonical_body"]
             .as_str()
             .is_some_and(super::builtin::uses_source_primitive)
@@ -670,6 +682,8 @@ fn linux_shared_imports_require_one_selected_identity_per_library() {
     };
     let key = "aa".repeat(32);
     let mut selected = ResolvedNativeImport {
+        record_reads: BTreeMap::new(),
+        pointer_callbacks: BTreeMap::new(),
         owners: BTreeMap::new(), impl_hash: key.clone(), assumed_contract_hash: "ab".repeat(32),
         symbol: import.symbol.clone(), library: import.library.clone(), kind: ImportType::SharedLibraryFirst,
         abi: LINUX_X86_64_C_ABI, linkage: "shared", identity: "ef".repeat(32),
@@ -1175,6 +1189,7 @@ pub(super) fn wrap(
     let mut prototypes = String::new();
     let mut has_pointers = false;
     let mut has_exact_borrows = false;
+    let mut has_record_reads = false;
     for (index, (name, implementation)) in exports.iter().enumerate() {
         let declaration = &declarations[name];
         if !names.insert(&declaration.symbol) {
@@ -1190,6 +1205,9 @@ pub(super) fn wrap(
         let mut c_parameters = Vec::new();
         let mut arguments = Vec::new();
         let mut pointer_checks = Vec::new();
+        let reads = super::foreign_tail::export_reads(package, implementation, output)?;
+        let mut ranges = Vec::new();
+        let mut copies = Vec::new();
         for (index, parameter) in signature["parameters"]
             .as_array()
             .unwrap()
@@ -1201,7 +1219,32 @@ pub(super) fn wrap(
             let record_borrow = exact
                 .then(|| llmlang_spg::structure::exact_receiver_type(kind)).flatten()
                 .filter(|(_, mode)| *mode != ReceiverMode::Owned);
-            if let Some((hash, mode)) = record_borrow {
+            if let Some(read) = reads.iter().find(|read| read.parameter == index) {
+                let record = native_record::symbol(&read.record);
+                let exclusive = read.mode == ReceiverMode::Exclusive;
+                let snapshot = format_ident!("snapshot_{index}");
+                let mutable = exclusive.then(|| quote!(mut));
+                let raw = if exclusive { quote!(*mut #record) } else { quote!(*const #record) };
+                let size = read.size;
+                let alignment = read.alignment;
+                rust_parameters.push(quote!(#argument: #raw));
+                arguments.push(quote!(&#mutable #snapshot));
+                pointer_checks.push(quote! {
+                    const _: () = {
+                        assert!(core::mem::size_of::<#record>() as u64 == #size);
+                        assert!(core::mem::align_of::<#record>() as u64 == #alignment);
+                    };
+                    if #argument.is_null() || !#argument.is_aligned() { std::process::abort(); }
+                });
+                ranges.push(quote!({
+                    let start = #argument as usize;
+                    let end = start.checked_add(#size as usize).unwrap_or_else(|| std::process::abort());
+                    (start, end, #exclusive)
+                }));
+                copies.push(quote!(let #mutable #snapshot = unsafe { core::ptr::read(#argument) };));
+                has_record_reads = true;
+                has_pointers = true;
+            } else if let Some((hash, mode)) = record_borrow {
                 let record = native_record::symbol(hash);
                 let exclusive = mode == ReceiverMode::Exclusive;
                 let (raw_type, value) = if exclusive {
@@ -1228,6 +1271,18 @@ pub(super) fn wrap(
                 .map(str::to_owned)
                 .unwrap_or_else(|| argument.to_string());
             c_parameters.push(format!("{} {c_name}", provider.parameters[index]));
+        }
+        if !ranges.is_empty() {
+            pointer_checks.push(quote! {
+                let ranges = [#(#ranges),*];
+                for (index, &(start, end, exclusive)) in ranges.iter().enumerate() {
+                    for &(other, limit, unique) in &ranges[..index] {
+                        if (exclusive || unique) && start < limit && other < end {
+                            std::process::abort();
+                        }
+                    }
+                }
+            });
         }
         let result = &signature["result"];
         let rust_result = native::library_type(&package.manifest.language_version, result, false)?;
@@ -1264,6 +1319,7 @@ pub(super) fn wrap(
                 pub #safety extern #calling_convention fn #wrapper(#(#rust_parameters),*) -> #rust_result {
                     #foreign
                     #(#pointer_checks)*
+                    #(#copies)*
                     #body
                 }
             }
@@ -1285,6 +1341,13 @@ pub(super) fn wrap(
     header.push_str(HEADER);
     if has_pointers {
         header.push_str("_Static_assert(sizeof(void *) == 8 && _Alignof(void *) == 8, \"LLMLang C pointer ABI mismatch\");\n\n");
+    }
+    if has_record_reads {
+        header.push_str(
+            "/* Supply live, initialized, aligned records readable throughout the call.\n\
+               Mutable record inputs require exclusive access. Const inputs permit shared reads.\n\
+               The adapter copies records before calling C and retains no record address. */\n\n",
+        );
     }
     if has_exact_borrows {
         header.push_str(
