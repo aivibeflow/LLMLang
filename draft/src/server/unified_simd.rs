@@ -119,6 +119,12 @@ pub(super) fn references(package: &Package, row: &Value) -> Result<Value> {
     Ok(Value::Array(references))
 }
 
+/// The Linux x86-64 Rust runtime names its 64-bit index alias Usize.
+/// Translate only the closed lane selectors after exact operation replay.
+pub(super) fn runtime_source(checked: &str) -> String {
+    checked.replace(" as USize]", " as Usize]")
+}
+
 /// Select platform calls through the owning interface catalog. Verify both
 /// exact implementations again after selection, before any native lowering.
 pub(super) fn selected(
@@ -130,7 +136,7 @@ pub(super) fn selected(
     let mut expected = std::collections::BTreeSet::new();
     super::obligations::collect_pins(&references(package, row)?, &mut expected);
     let mut projected = row.clone();
-    projected["canonical_body"] = Value::String(source(row).unwrap().to_owned());
+    projected["canonical_body"] = Value::String(runtime_source(source(row).unwrap()));
     let calls = native::resolved_calls(owner, package, &projected, bindings)?;
     if calls.len() != expected.len()
         || calls.iter().any(|call| {
@@ -172,7 +178,15 @@ fn named_simd_matches_independent_archive_readers() -> Result<()> {
                 text,
             )
         } else {
-            NamedFunctionText::from_simd(&signature, text)
+            let active = super::size_spelling::restamp_source(text)?;
+            if active != text {
+                assert!(NamedFunctionText::from_simd(&signature, text).is_err());
+                for wrong in ["Usize", "U64", "UWord", "ISize", "usize"] {
+                    let bad = active.replacen("as USize", &format!("as {wrong}"), 1);
+                    assert!(NamedFunctionText::from_simd(&signature, &bad).is_err());
+                }
+            }
+            NamedFunctionText::from_simd(&signature, &active)
         }
         .map_err(validation)?;
         assert_eq!(historical, parsed);

@@ -1,4 +1,5 @@
 """Re-author archived local calls as ordinary typed, pinned unified calls."""
+from hashlib import sha256
 import json
 import os
 import re
@@ -12,6 +13,25 @@ from mcp_e2e import scope
 from unified_duplicates_e2e import create, session
 from unified_size_spelling_e2e import apply, digest
 from unified_cycle_e2e import publish
+
+
+# These historical lane selectors alone use the old source cast spelling.
+# Leave the shared historical plan and its serialized evidence unchanged.
+LANE_CASTS = {
+    "22bf7c0c1b9469beeeca9afd3ef9158d811a21a463c0c31826b23037688e2323":
+        ("ae892c5121b55f1d0551cc3f8d9771b548dad28010d277acca6010d1ac531123", 4),
+    "a8ae6c219a1f0e8b5f38d5dd0daf359e683aef318a62bdf19fde103a14be3860":
+        ("fd6390580c7f7ae356a1e7ceb02d390b9679d9dd0a0bd5f312f4123caea52025", 4),
+    "eeedef72e2b30986167a46115aa9486adfcd339935e7ed7189d9b8eafb4a1f24":
+        ("ef02ef8e41d8ff91eb0b88713f223a835a58d5647f7f5255d938ebab5e4556fa", 1),
+}
+
+
+def active_lane_casts(functions):
+    for key in LANE_CASTS.keys() & functions.keys():
+        source = functions[key]["canonical_body"]
+        assert (sha256(source.encode()).hexdigest(), source.count(" as Usize")) == LANE_CASTS[key]
+        functions[key]["canonical_body"] = source.replace(" as Usize", " as USize")
 
 
 def strengthen(ops, functions, providers):
@@ -47,6 +67,7 @@ def strengthen(ops, functions, providers):
 def author(client, mutate=False, additional=(), packet=None, extended=False):
     ops, ids, roots, closure, hardware = plan(True, mutate, additional)
     functions = {ids[o["id"]]: o for o in ops if o["op"] == "put_function"}
+    active_lane_casts(functions)
     interfaces = {i["interfaceHash"]: i["name"] for i in rows("interfaces")}
     providers = {interfaces[b["interfaceHash"]].split(".")[1]: b["implHash"]
                  for b in rows("bindings") if not b["arch"] and b["implHash"] in closure}

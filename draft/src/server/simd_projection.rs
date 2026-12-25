@@ -418,7 +418,7 @@ fn emitted_simd_leaves_preserve_shapes_instructions_and_operand_slots() -> Resul
 }
 
 #[test]
-fn libm_size_cast_restamp_preserves_bodies_and_leaves_unified_admission_closed() -> Result<()> {
+fn libm_size_cast_restamp_preserves_bodies_and_requires_active_lane_casts() -> Result<()> {
     let (shipped, _) = Server::load_snapshot(&Path::new(PACKAGES).join("libm"))?;
     let package = shipped.package();
     let (exports, emitted_source) = lower(&package)?;
@@ -474,12 +474,10 @@ fn libm_size_cast_restamp_preserves_bodies_and_leaves_unified_admission_closed()
             "workspace_id": workspace["workspace_id"], "expected_revision": 0, "idempotency_key": name,
             "operations": [
                 {"op":"put_contract","id":"plain","rules":[]},
-                {"op":"put_function","id":"candidate","signature":signature,"canonical_body":restamped,
+                {"op":"put_function","id":"candidate","signature":signature,"canonical_body":original,
                  "arch":row["arch"],"os":row["os"],"provided_contract":{"local":"plain"}},
             ],
         })).unwrap_err();
-        // The SIMD profile now recognizes the vector signature. Restamping
-        // only its index casts still fails exact operation reconstruction.
         assert_eq!(refused.code, "ValidationFailed", "{refused}");
         assert_eq!(refused.message, "unsupported SIMD signature, guard or operation");
         println!("{name} {body_hash} {}", binding.pin.interface_hash);
