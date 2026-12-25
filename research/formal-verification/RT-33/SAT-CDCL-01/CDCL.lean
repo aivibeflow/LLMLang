@@ -315,13 +315,37 @@ theorem cutSafe {d : DB n} {i : Fin n} {rest : Trail n} (cut : Cut d i rest)
     (safe : Safe d (i::rest)) : Safe d (i::cut.retained) :=
   safeSub safe (List.cons_subset_cons _ cut.suffix.subset)
 
+theorem deleteLearned {d : DB n} {t : Trail n} (valid : Blocks d t) (m : Model n) :
+    Holds (pos t::d) m ↔ Holds d m := by
+  constructor
+  · exact fun h c hc => h c (List.mem_cons_of_mem _ hc)
+  · intro h c hc
+    rcases List.mem_cons.mp hc with rfl | old
+    · exact entailsPos valid m h
+    · exact h c old
+
+def Valid (d : DB n) (r : Bool) (e : Event n) : Prop :=
+  Entails d (pos e.learned) ∧ Blocks d e.decisions ∧
+  e.retained <+: e.decisions ∧
+  (r = false → ∃ i, asserting (pos e.learned) (neg e.retained) = [(i,true)])
+
+structure Result (d : DB n) (budget : Option Nat) (r : Bool) where
+  answer : Answer d budget
+  events : List (Event n)
+  verified : ∀ e ∈ events, Valid d r e
+
+theorem pull {d : DB n} {t : Trail n} {r : Bool} {e : Event n} (valid : Blocks d t)
+    (h : Valid (pos t::d) r e) : Valid d r e :=
+  ⟨fun m hm => h.1 m ((deleteLearned valid m).mpr hm),
+   fun m hm => h.2.1 m ((deleteLearned valid m).mpr hm), h.2.2⟩
+
 def loop (restart : Bool) (d : DB n) (t : Trail n) (nd : t.Nodup)
-    (safe : Safe d t) (budget : Option Nat) : Answer d budget × List (Event n) := by
+    (safe : Safe d t) (budget : Option Nat) : Result d budget restart := by
   if stop : budget = some 0 then
-    exact (.unknown (by simp [stop]), [])
+    exact ⟨.unknown (by simp [stop]), [], by simp⟩
   else
     match start d t nd safe with
-    | .sat m h => exact (.sat m h, [])
+    | .sat m h => exact ⟨.sat m h, [], by simp⟩
     | .conflict ds _ unique sound fresh =>
       have valid := backwards sound
       have free := safeReverse fresh
@@ -329,7 +353,7 @@ def loop (restart : Bool) (d : DB n) (t : Trail n) (nd : t.Nodup)
       match he : ds.reverse with
       | [] =>
         rw [he] at valid
-        exact (.unsat fun m hm => by simpa using valid m hm, [])
+        exact ⟨.unsat fun m hm => by simpa using valid m hm, [], by simp⟩
       | i::rest =>
         rw [he] at valid free uniq
         let cut := minimize d i rest valid
@@ -345,14 +369,26 @@ def loop (restart : Bool) (d : DB n) (t : Trail n) (nd : t.Nodup)
           · exact safeNil _
           · exact newSafe cut uniq free
         let result := loop restart (pos (i::cut.retained)::d) keep nd' safe' (tick budget)
-        exact (restore cut.valid result.1, ⟨ds, i::cut.retained, keep⟩ :: result.2)
+        refine ⟨restore cut.valid result.answer,
+          ⟨ds, i::cut.retained, keep⟩ :: result.events, ?_⟩
+        intro e mem
+        rcases List.mem_cons.mp mem with rfl | prior
+        · refine ⟨entailsPos cut.valid, sound, ?_, ?_⟩
+          · change keep <+: ds
+            unfold keep
+            split
+            · exact List.nil_prefix
+            · simpa [← he] using retained cut
+          · intro noRestart
+            exact ⟨i, by simpa [keep,noRestart] using assertingCut cut uniq⟩
+        · exact pull cut.valid (result.verified e prior)
 termination_by (pool d).length
 decreasing_by exact progress (cutSafe cut (by rw [← he]; exact free))
 
 def run (d : DB n) (budget : Option Nat) (restart := false) :=
   loop restart d [] List.nodup_nil (safeNil d) budget
 
-def cdcl (d : DB n) (restart := false) := expose (run d none restart).1
+def cdcl (d : DB n) (restart := false) := expose (run d none restart).answer
 
 theorem exactCDCL (d : DB n) (r : Bool) : Correct d (cdcl d r) := by
   unfold cdcl
@@ -386,15 +422,10 @@ theorem jumpEquivalent {d : DB n} {i : Fin n} {rest : Trail n} (cut : Cut d i re
     Holds (underTrail d (neg cut.retained.reverse)) m :=
   jump (entailsPos cut.valid) (assertingCut cut nd) m
 
-theorem deleteLearned {d : DB n} {t : Trail n} (valid : Blocks d t) (m : Model n) :
-    Holds (pos t::d) m ↔ Holds d m := by
-  constructor
-  · exact fun h c hc => h c (List.mem_cons_of_mem _ hc)
-  · intro h c hc
-    rcases List.mem_cons.mp hc with rfl | old
-    · exact entailsPos valid m h
-    · exact h c old
+theorem traceSound (d : DB n) (b : Option Nat) (r : Bool) :
+    ∀ e ∈ (run d b r).events, Valid d r e := (run d b r).verified
 
+#print axioms traceSound
 #print axioms phase
 #print axioms minimize
 #print axioms progress
