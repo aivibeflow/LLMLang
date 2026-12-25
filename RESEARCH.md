@@ -4286,6 +4286,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Clean rollback to the retained affine proof package](research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md)
   - [RT-33 qualification of shipped Boolean checker artifacts](research/formal-verification/RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md)
   - [RT-33 — Clean bounded LRAT package builds and exact-seed rollback](research/formal-verification/RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md)
+  - [RT-33 — Compiling a finite SAT checker to executable bytes](research/formal-verification/RT-33/SMT-CNF-COMPILER-01/REPORT.md)
 - **call-dependency-coverage** (completed) — Determine which call dependencies the Toolchain can recover from source and graph records.
   - [RT-06 — Exact call dependencies across recursion and native imports](research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md)
   - [RT-06 — Guarded calls across provider rebinding](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md)
@@ -4456,6 +4457,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-35 provider policy replay through ordinary binding](research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md)
   - [RT-35 maintained selection-to-publication boundary](research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md)
   - [RT-35 ordinary discovery and exact application dependencies](research/semantic-representation/RT-35/LOCAL-DISCOVERY-DEPENDENCY-01/findings.md)
+  - [RT-35 published provider races and native consumers](research/semantic-representation/RT-35/PUBLISHED-RACES-01/REPORT.md)
 - **rv64-kernel-pilot** (completed) — Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.
   - [Exact archive replay of the RV64 emulator and reuse cohort](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md)
 - **x64-m0-upstream-refinement** (partial) — Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.
