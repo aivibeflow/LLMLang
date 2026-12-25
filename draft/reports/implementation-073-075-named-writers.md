@@ -148,10 +148,15 @@ again on the final code with three threads. The final library selection
 passed 72 unit, 38 graph, 11 persistence and 41 unified profile tests.
 The additional 21 server tests passed and overlap the first selection.
 
-Twenty-four HTTP controls passed through this integration, including the
+Twenty-five HTTP controls passed through this integration, including the
 word witnesses and the rerun of the guarded float checks after the first
 attempt reached the verification deadline under concurrent load.
 The two new named suites, guarded ranges and general byte programs passed
-again on the final daemon. The longer stdlib vector control passed its
-prefix negative checks and reached the row projector after the dedicated
-writer fix. Its remaining checks are recorded separately.
+again on the final daemon. The longer stdlib vector control passed on merge
+`4f3b384ebee910c2194634c150c9312c8ecf36ce`. It refused the altered
+source, bound and suffix, restored the builtin, stdlib and bootstrap
+packages from clean Git checkouts with both stores, and checked all
+14 bootstrap functions for named text. The original prefix rewrite
+and source rewrite oracles executed at O0 and O3. The optional historical
+stage0 comparison and external size-boundary inputs were omitted. The
+suite selection does not cover every release artifact or edition.
