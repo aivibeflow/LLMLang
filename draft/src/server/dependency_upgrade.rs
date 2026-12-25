@@ -154,7 +154,21 @@ fn prove_provider(
     }))
 }
 
-fn prove(
+/// Prove contract implication separately from implementation conformance.
+/// Identical verifier IR is reflexive. Otherwise require the same universal
+/// VC as the dependency upgrade gate, including normal and error outcomes.
+fn implication(signature: &Value, required: &Value, candidate: &Value) -> Result<Value> {
+    if candidate == required {
+        return Ok(json!("identical_scalar_contract_ir"));
+    }
+    let vc = boogie_lower::dependency_refinement(signature, required, candidate)?;
+    boogie_verify::dependency_refinement(&vc)?;
+    Ok(json!({"backend": "Boogie", "query_hash": hash(&vc)?}))
+}
+
+pub(super) mod callbacks;
+
+pub(super) fn prove(
     server: &Server,
     owner: &Program,
     call: &PackageCall,
@@ -187,13 +201,7 @@ fn prove(
     scalar_contract(&provider.tables, provided, &signature)?;
 
     evidence["obligation"] = json!("caller_contract_refinement");
-    if candidate == required {
-        evidence["refinement_proof"] = json!("identical_scalar_contract_ir");
-    } else {
-        let vc = boogie_lower::dependency_refinement(&signature, &required, &candidate)?;
-        boogie_verify::dependency_refinement(&vc)?;
-        evidence["refinement_proof"] = json!({"backend": "Boogie", "query_hash": hash(&vc)?});
-    }
+    evidence["refinement_proof"] = implication(&signature, &required, &candidate)?;
     evidence["obligation"] = json!("implementation_conformance_and_public_refinement");
     evidence["implementation_proof"] = prove_provider(server, provider, implementation, public)?;
     evidence["obligation"] = json!("dependency_compatibility");
@@ -359,21 +367,19 @@ fn native_pins(program: &Program) -> Result<BTreeMap<String, Option<String>>> {
         .collect())
 }
 
-/// Select bindings before following implementation pins. Direct proof
-/// edges were independently re-derived from the canonical bodies in
-/// validate_sources. An unbound verification root uses its full scope.
+/// Follow admitted semantic call references, including both edges at each
+/// checked application. Verification rows are derived evidence and cannot
+/// add or suppress a caller's target. Unbound roots use their full scope.
 fn caller_targets(owner: &Program) -> Result<BTreeMap<String, BTreeSet<native::Target<'static>>>> {
     let catalog = Server::native_catalog(owner)?;
     let functions = &owner.tables["functions"];
+    let mut view = owner.package();
+    publication::prune_external_verification(&mut view);
+    let graph = llmlang_spg::Graph::from_named_package(&view, Some(&owner.name)).map_err(validation)?;
     let mut edges = BTreeMap::<&str, Vec<&str>>::new();
-    for row in owner.tables["verification_obligations"].values() {
-        if row["kind"] == "call_compatibility" {
-            if let (Some(caller), Some(callee)) = (
-                row["caller_impl_hash"].as_str(),
-                row["callee_impl_hash"].as_str(),
-            ) {
-                edges.entry(caller).or_default().push(callee);
-            }
+    for caller in graph.objects().filter(|node| node.object().table == "functions") {
+        for (callee, _) in caller.call_references() {
+            edges.entry(&caller.object().storage_key).or_default().push(&callee.object().storage_key);
         }
     }
     let mut targets = BTreeMap::<String, BTreeSet<_>>::new();
@@ -668,6 +674,9 @@ impl Gate<'_> {
         selected: &BTreeMap<&str, &Program>,
         incoming_only: bool,
     ) -> Result<()> {
+        if !incoming_only {
+            callbacks::check(self.server, owner)?;
+        }
         let before = previous.map(native_pins).transpose()?.unwrap_or_default();
         let pins = native_pins(owner)?;
         if pins.is_empty() {
@@ -769,6 +778,13 @@ impl Gate<'_> {
                             return Err(validation(
                                 "candidate prototype differs from caller signature",
                             ));
+                        }
+                        use llmlang_spg::checked_callback::{Application, Target};
+                        if matches!(
+                            Application::from_body(&row["canonical_body"]).map_err(validation)?,
+                            Some(Application { target: Target::PackageCall(edge), .. }) if edge == call
+                        ) {
+                            callbacks::provider_closure(self.server, provider, implementation, target)?;
                         }
                         let context = hash(&(
                             "llmlang-dependency-verification/v2",
@@ -1988,6 +2004,67 @@ mod tests {
             );
             assert!(server.active_unified("consumer").unwrap().is_none());
         }
+    }
+
+    #[test]
+    fn checked_callback_package_repin_replays_exact_binding() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let install = |server: &mut Server, predicate: &str| install_provider(
+            server, "provider.value", "(value: I32) -> I32",
+            json!([{"kind":"ensures","predicate":predicate}]), 7, "",
+        );
+        let original = install(&mut server, "result >= 1");
+        let workspace = create(&mut server, "consumer");
+        let retained = edit(&mut server, &workspace, json!([
+            {"op":"put_import","library":"provider","type":"native_package","version":original},
+            {"op":"put_contract","id":"plain","rules":[]},
+            {"op":"put_contract","id":"required","rules":[{"kind":"ensures","predicate":"result >= 1"}]},
+            {"op":"put_interface","id":"required_api","name":"provider.value","signature":"(value: I32) -> I32",
+             "public_contract":{"local":"required"}}
+        ]));
+        let required = retained["identities"]["required"].as_str().unwrap();
+        let plain = retained["identities"]["plain"].as_str().unwrap();
+        let staged = edit(&mut server, &retained, json!([
+            {"op":"put_function","id":"invoke","signature":format!(r#"(x: I32, cb: Callable<(value: I32) -> I32, "{required}">) -> I32"#),
+             "canonical_body":"{ cb(x) }","provided_contract":plain}
+        ]));
+        let invoke = staged["identities"]["invoke"].as_str().unwrap();
+        let bound = edit(&mut server, &staged, json!([
+            {"op":"put_function","id":"wrapper","signature":"(x: I32) -> I32","provided_contract":required,
+             "canonical_body":format!(r#"{{ call("{invoke}", "{plain}", x, |v| provider::value(v)) }}"#)},
+            {"op":"put_interface","id":"api","name":"consumer.run","signature":"(x: I32) -> I32","public_contract":required},
+            {"op":"bind","interface":{"local":"api"},"implementation":{"local":"wrapper"},"expected_implementation":null,
+             "arch":"x86_64","os":"linux"}
+        ]));
+        let before = server.call("verify_workspace",scope(&bound)).unwrap();
+        assert_eq!(before["report"]["ok"],true,"{before}");
+        let first = server.call("commit_workspace",scope(&bound)).unwrap();
+        let replacement = install(&mut server,"result >= 3");
+        let repin = |server: &mut Server, version: &str| {
+            let opened = server.call("open_workspace",json!({"package_name":"consumer"})).unwrap();
+            edit(server,&opened,json!([{"op":"put_import","library":"provider","type":"native_package","version":version}]))
+        };
+        let next = repin(&mut server,&replacement);
+        let after = server.call("verify_workspace",scope(&next)).unwrap();
+        assert_eq!(after["report"]["ok"],true,"{after}");
+        let old = &before["dependency_upgrade"]["checks"][0];
+        let new = &after["dependency_upgrade"]["checks"][0];
+        assert_eq!(new["call_site"],"/canonical_body/body/callback");
+        assert_eq!(new["caller_impl_hash"],bound["identities"]["wrapper"]);
+        assert_eq!(new["required_contract_hash"],required);
+        assert_eq!(new["candidate_version"],replacement);
+        assert_ne!(new["verification_context_hash"],old["verification_context_hash"]);
+        assert_ne!(new["candidate_contract_hash"],old["candidate_contract_hash"]);
+        assert_eq!(new["refinement_proof"]["backend"],"Boogie");
+        let current = server.call("commit_workspace",scope(&next)).unwrap();
+        assert_eq!(current["version_hash"],first["version_hash"]);
+        let weak = install(&mut server,"result >= 0");
+        let incompatible = repin(&mut server,&weak);
+        let rejected = server.call("verify_workspace",scope(&incompatible)).unwrap();
+        assert_eq!(rejected["dependency_upgrade"]["ok"],false,"{rejected}");
+        assert!(rejected["dependency_upgrade"]["failures"][0]["message"].as_str().unwrap().contains("weaker"));
+        assert!(server.call("commit_workspace",scope(&incompatible)).is_err());
     }
 
     #[test]

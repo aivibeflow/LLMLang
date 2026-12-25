@@ -979,6 +979,7 @@ impl Server {
         obligations::replace(&mut candidate, rows);
         program.tables = candidate.tables;
         self.validate(program)?;
+        dependency_upgrade::callbacks::check(self, program)?;
         self.check_linked_publication_outputs(program)?;
         Ok(())
     }

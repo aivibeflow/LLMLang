@@ -257,4 +257,96 @@ mod tests {
         );
         Ok(())
     }
+
+    /// The current native interface offers hosted C exports. The explicit
+    /// host test symbol is a fixture, not an adopted ADR-032 machine profile.
+    #[test]
+    fn native_static_host_entry_image() -> Result<()> {
+        let dir = crate::tests::private_state_directory();
+        let mut server = Server::open(dir.path())?;
+        let (_, hash) = publish(&mut server, "embedded", &[], 41, false)?;
+        let reopened = server.call("open_workspace", json!({"package_name":"embedded"}))?;
+        let api = server.active_unified("embedded")?.unwrap().1.tables["interfaces"]
+            .keys()
+            .next()
+            .unwrap()
+            .to_owned();
+        let id = &reopened["workspace_id"];
+        let staged=server.call("apply_change_set",json!({"workspace_id":id,"expected_revision":0,"idempotency_key":"export",
+            "operations":[{"op":"put_export","interface":api,"declaration":{"abi":"linux-x86_64-sysv","symbol":"llmlang_c_entry"}}]}))?;
+        server.call(
+            "commit_workspace",
+            json!({"workspace_id":id,"expected_revision":staged["revision"]}),
+        )?;
+        let program = server.active_unified("embedded")?.unwrap().1;
+        let target = native::LINUX_X86_64;
+        let storage = publication::target_members(&server, program, target, true)?
+            .static_plan()?
+            .definitions(false)?;
+        let (output, _) = server.native_output_for(
+            program,
+            &mut server.validate(program)?,
+            target,
+            true,
+            RuntimeProfile::Auto,
+            None,
+            None,
+        )?;
+        assert!(output.source.contains(&storage) && storage.contains(&hash));
+        assert!(!output.source.contains("llmlang_initialize_statics"));
+        let artifact = server.call(
+            "build_package",
+            json!({"package_name":"embedded","target":"linux-x86_64","artifact_kind":"c_shared"}),
+        )?;
+        // Use the exact same storage definitions to exercise the first read
+        // before any LLMLang startup code, then mutate and read again.
+        let path = dir.path().join("probe.rs");
+        fs::write(
+            &path,
+            format!(
+                r#"{storage}
+            #[no_mangle] pub extern "C" fn _entry() -> i32 {{
+                unsafe {{
+                    let slot=core::ptr::addr_of_mut!(llmlang_slot_{hash});
+                    if !(*slot).0 {{return -1;}}
+                    let n=(*slot).1.0;
+                    (*slot).1.0=n+1;
+                    n as i32
+                }}
+            }}"#
+            ),
+        )?;
+        let lib = dir.path().join("probe.so");
+        let compile = Command::new("rustc")
+            .args(["--edition=2021", "--crate-type=cdylib", "-O"])
+            .arg(path)
+            .arg("-o")
+            .arg(&lib)
+            .output()?;
+        assert!(
+            compile.status.success(),
+            "{}",
+            String::from_utf8_lossy(&compile.stderr)
+        );
+        let run = Command::new("python3")
+            .args([
+                "-c",
+                r#"
+from ctypes import CDLL
+from sys import argv
+entry = CDLL(argv[1])._entry
+assert (entry(), entry()) == (41, 42)
+assert CDLL(argv[2]).llmlang_c_entry() == 8
+"#,
+            ])
+            .arg(lib)
+            .arg(artifact["artifact"].as_str().unwrap())
+            .output()?;
+        assert!(
+            run.status.success(),
+            "{}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        Ok(())
+    }
 }

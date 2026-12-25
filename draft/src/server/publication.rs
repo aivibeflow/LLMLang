@@ -537,6 +537,15 @@ fn visit_implementation<'a>(
         return Ok(());
     }
     if let Some(hash) = root {
+        if first && owner.unified {
+            let body = &owner.tables["functions"][hash]["canonical_body"];
+            if let Some(app) = llmlang_spg::checked_callback::Application::from_body(body).map_err(validation)? {
+                if let llmlang_spg::checked_callback::Target::DirectCall(reference) = app.target {
+                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure(
+                        server, owner, &reference.impl_hash, target)?);
+                }
+            }
+        }
         members.implementations.entry(owner_key.to_owned()).or_default().insert(hash.to_owned());
     }
     for dependency in edges.functions {
@@ -705,17 +714,23 @@ fn visit_requirements(
                 if &expected == reference {
                     let pin = llmlang_spg::checked_callback::Requirement {
                         signature_hash: reference.function_signature_hash.clone(),
-                        required_contract_hash: reference.required_contract_hash.clone(),
+                        required_contract_hash: selected.pin.required_contract_hash.clone(),
                     };
                     let key = format!("{}:native_package", reference.package_slot);
                     if !provider.unified || owner.tables["imports"].get(&key)
                         .and_then(|row| row["version"].as_str()) != Some(Server::unified_version_hash(provider)?) {
                         return Err(validation("callback provider requires the retained exact package version"));
                     }
+                    // Never substitute a changed public revision on prototype
+                    // equality alone. Replay the upgrade gate against the old
+                    // caller-owned requirement and this target's pinned body.
                     if selected.interface_hash != reference.required_interface_hash {
-                        return Err(validation("callback provider changed its retained interface"));
+                        super::dependency_upgrade::prove(server, owner, reference, provider,
+                            selected.implementation_hash, &selected.pin.required_contract_hash, &mut json!({}))?;
                     }
                     let hash = selected.implementation_hash;
+                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure(
+                        server,provider,hash,target)?);
                     let row = &provider.tables["functions"][hash];
                     let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(hash, row).map_err(validation)?;
                     let signature = provider.package().function_signature(row).map_err(validation)?;
