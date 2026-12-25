@@ -578,9 +578,11 @@ fn c_function_rust_type(version: &str, spelling: &str) -> Result<Option<Type>> {
     let Some((parameters, result)) = llmlang_spg::c_function_type(version, spelling) else {
         return Ok(None);
     };
-    let parameters = parameters.into_iter().map(|name| library_type(version, &json!(name), true))
+    let operand = |name: &str| llmlang_spg::c_callback_record(name)
+        .map_or_else(|| json!(name), |(pin, _)| json!({"struct_impl_hash":pin}));
+    let parameters = parameters.into_iter().map(|name| library_type(version, &operand(name), true))
         .collect::<Result<Vec<_>>>()?;
-    let result = library_type(version, &json!(result), false)?;
+    let result = library_type(version, &operand(result), false)?;
     Ok(Some(parse_quote!(Option<unsafe extern "C" fn(#(#parameters),*) -> #result>)))
 }
 

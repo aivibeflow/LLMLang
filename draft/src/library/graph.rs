@@ -1263,6 +1263,28 @@ impl Graph {
                 _ => None,
             };
             if let Some(signature) = &decoded_signature {
+                let callback_pins: Vec<_> = signature.typed["parameters"].as_array().into_iter().flatten()
+                    .map(|p| &p["type"]).chain([&signature.typed["result"]])
+                    .flat_map(crate::callback_records).collect();
+                if !callback_pins.is_empty() {
+                    if !self.unified || signature.typed["safety"] != "unsafe"
+                        || signature.typed.get("callable_kind").is_some()
+                        || signature.typed.get("type_parameters").is_some()
+                    {
+                        return Err(invalid("aggregate callbacks require a unified synchronous unsafe signature"));
+                    }
+                    let selected = crate::abi_contract::admitted_foreign_layouts(
+                        &exact_tables, &self.exact_structure_layouts, crate::LINUX_X86_64_C_ABI,
+                        callback_pins.iter().map(|p| p.0))?;
+                    for (pin, hash) in callback_pins {
+                        let layout = &selected.exact[pin];
+                        if layout.layout_hash() != hash || layout.geometry().size == 0 {
+                            return Err(invalid("callback layout does not match selected nonempty record"));
+                        }
+                        references.pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin)));
+                        references.pins.insert((Relation::StructureLayout, "structure_layouts", Cow::Borrowed(hash)));
+                    }
+                }
                 if !self.unified && crate::checked_callback::check_signature(&self.manifest, &signature.typed)?.is_some() {
                     return Err(invalid("checked callable requires a unified graph"));
                 }

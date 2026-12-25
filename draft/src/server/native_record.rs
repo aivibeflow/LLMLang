@@ -588,6 +588,7 @@ impl Reachable {
 
     fn add_signature_pins(&mut self, kind: &Value, exact_source: Option<&str>) {
         match kind {
+            Value::String(_) => self.pins.extend(llmlang_spg::callback_records(kind).map(|(pin, _)| pin.to_owned())),
             Value::Array(values) => values.iter().for_each(|value| self.add_signature_pins(value, exact_source)),
             Value::Object(fields) => {
                 if let Some(hash) = fields.get("struct_impl_hash").and_then(Value::as_str) {

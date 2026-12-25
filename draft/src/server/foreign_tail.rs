@@ -352,7 +352,8 @@ pub(super) fn retains_record(
         let tail = checked(&local, row)?;
         let call = &tail.reference;
         if call.package_slot != slot || !tail.parameters.iter().chain([&tail.result])
-            .any(|ty| llmlang_spg::structure::receiver_type(ty).is_some_and(|(id, _)| id == pin))
+            .any(|ty| llmlang_spg::structure::receiver_type(ty).is_some_and(|(id, _)| id == pin)
+                || llmlang_spg::callback_records(ty).any(|(id, _)| id == pin))
         {
             continue;
         }

@@ -51,13 +51,25 @@ fn typed_foreign_tail_borrowed_record_pointer() {
     exercise(Case::BorrowedPointer)
 }
 
-enum Case { BorrowedPointer, Borrowed, Function, Record, Pointer, Closed, ClosedRecord, MixedWidth, RecordChoice, PointerChoice }
+#[test]
+fn typed_foreign_tail_aggregate_callback() {
+    exercise(Case::AggregateCallback)
+}
+
+#[test]
+fn typed_foreign_tail_nested_aggregate_callback() {
+    exercise(Case::NestedCallback)
+}
+
+enum Case { NestedCallback, AggregateCallback, BorrowedPointer, Borrowed, Function, Record, Pointer, Closed, ClosedRecord, MixedWidth, RecordChoice, PointerChoice }
 
 fn exercise(case: Case) {
     let borrowed_pointer = matches!(case, Case::BorrowedPointer);
     let borrowed = matches!(case, Case::Borrowed);
     let choice = matches!(case, Case::RecordChoice | Case::PointerChoice);
-    let record = borrowed_pointer || borrowed || matches!(case, Case::Record | Case::ClosedRecord | Case::RecordChoice);
+    let nested = matches!(case, Case::NestedCallback);
+    let aggregate = nested || matches!(case, Case::AggregateCallback);
+    let record = aggregate || borrowed_pointer || borrowed || matches!(case, Case::Record | Case::ClosedRecord | Case::RecordChoice);
     let data = matches!(case, Case::Pointer | Case::PointerChoice);
     let mixed = matches!(case, Case::MixedWidth);
     let closed = borrowed || matches!(case, Case::Closed | Case::ClosedRecord | Case::MixedWidth);
@@ -66,7 +78,22 @@ fn exercise(case: Case) {
     let fixtures = tempfile::tempdir().unwrap();
     let source = fixtures.path().join("provider.c");
     let object = fixtures.path().join("provider.o");
-    fs::write(&source, if borrowed_pointer {
+    fs::write(&source, if nested {
+        "typedef struct { int x,y; } Pair;
+         typedef struct { Pair p; long a,b; } Frame;
+         Pair adapt(Frame (*fn)(Frame,int), Pair p) {
+             if (!fn) return p;
+             Frame q = fn((Frame){p,100,200},11);
+             return (Pair){q.p.y + q.a, q.p.x + p.x + q.b};
+         }"
+    } else if aggregate {
+        "typedef struct { int x,y; } Pair;
+         Pair adapt(Pair (*fn)(Pair,int), Pair p) {
+             if (!fn) return p;
+             Pair q = fn(p,11);
+             return (Pair){q.y, q.x + p.x};
+         }"
+    } else if borrowed_pointer {
         "typedef struct { int x,y; } Pair; const int *adapt(Pair p, const int *v) {
             return p.x < p.y ? v : 0;
         }"
@@ -98,6 +125,8 @@ fn exercise(case: Case) {
         let mut version = String::new();
         let mut tag = String::new();
         let mut pair = Value::Null;
+        let mut geometry = String::new();
+        let mut frame = String::new();
         let mut verified = Value::Null;
         for owner in ["vendor", "client"] {
             let workspace = server.call("create_package", json!({
@@ -108,11 +137,22 @@ fn exercise(case: Case) {
                 json!({"op":"put_contract","id":"plain","rules":[]}),
                 json!({"op":"set_version","version":"1","expected_version":null}),
             ];
-            let definitions = [json!({"op":"put_structure","name":"vendor.Pair","id":"pair","parents":[],
+            let mut definitions = vec![json!({"op":"put_structure","name":"vendor.Pair","id":"pair","parents":[],
                 "fields":[{"name":"x","type":"I32"},{"name":"y","type":"I32"}],"copy_policy":"copyable"}),
                 json!({"op":"put_structure_layout","id":"geometry","structure":{"local":"pair"},
                     "target_abi_profile":{"abi":"linux-x86_64-sysv","version":1},"fields":[]}),
                 json!({"op":"put_structure_type","id":"pair_type","layout":{"local":"geometry"}})];
+            if nested {
+                definitions.extend([
+                    json!({"op":"put_structure","name":"vendor.Frame","id":"frame","parents":[],
+                        "fields":[{"name":"p","type":{"struct_impl_hash":{"local":"pair"}}},
+                            {"name":"a","type":"I64"},{"name":"b","type":"I64"}],"copy_policy":"copyable"}),
+                    json!({"op":"put_structure_layout","id":"outer","structure":{"local":"frame"},
+                        "target_abi_profile":{"abi":"linux-x86_64-sysv","version":1},
+                        "fields":[{"name":"p","options":[{"layout_hash":{"local":"geometry"}}]}]}),
+                    json!({"op":"put_structure_type","id":"frame_type","layout":{"local":"outer"}}),
+                ]);
+            }
             if record && owner == "vendor" { ops.extend(definitions.clone()); }
             ops.push(if owner == "vendor" {
                 json!({"op":"put_import","library":"foreign_tail_fixture","type":policy})
@@ -183,11 +223,19 @@ fn exercise(case: Case) {
                 application = setup["identities"]["application"].as_str().unwrap().into();
             }
             let (foreign, local) = if record {
-                if owner == "vendor" { pair = setup["identities"]["pair"].clone(); }
+                if owner == "vendor" {
+                    pair = setup["identities"]["pair"].clone();
+                    if nested { frame = setup["identities"]["frame"].as_str().unwrap().into(); }
+                    geometry = setup["identities"][if nested {"outer"} else {"geometry"}].as_str().unwrap().into();
+                }
                 let pin = &pair;
                 tag = format!("llmlang_record_{}", pin.as_str().unwrap());
                 let ty = json!({"struct_impl_hash":pin});
-                if borrowed_pointer {
+                if aggregate {
+                    let operand = format!("Structure<{}:{geometry}>", if nested {&frame} else {pin.as_str().unwrap()});
+                    let cb = format!("CFunction<{operand},I32,{operand}>");
+                    (format!("unsafe (x: {cb}, p: {ty}) -> {ty}"), format!("unsafe (n: {ty}, arg: {cb}) -> {ty}"))
+                } else if borrowed_pointer {
                     let shared = json!({"borrow":"shared","type":ty});
                     (format!("unsafe (p: {ty}, v: CConstPtr<I32>) -> CConstPtr<I32>"),
                         format!("unsafe (n: CConstPtr<I32>, arg: {shared}) -> CConstPtr<I32>"))
@@ -309,6 +357,30 @@ fn exercise(case: Case) {
                         })).is_err(),"{key}");
                     }
                 }
+                if aggregate {
+                    let mut bad_contract = ops.clone();
+                    bad_contract[1]["provided_contract"] = json!({"local":"changed"});
+                    bad_contract.push(json!({"op":"put_contract","id":"changed","rules":[
+                        {"kind":"requires","predicate":"false"}]}));
+                    server.call("apply_change_set", json!({
+                        "workspace_id":id,"expected_revision":setup["revision"],
+                        "idempotency_key":"contract","operations":bad_contract
+                    })).unwrap_err();
+                    for (key, from, to) in [
+                        ("wrong_layout", geometry.as_str(), "00".repeat(32)),
+                        ("wrong_arity", ",I32,", ",".into()),
+                        ("loan", "Structure<", "Shared<".into()),
+                        ("effect", "unsafe (", "async (".into()),
+                    ] {
+                        let mut changed = ops.clone();
+                        for op in &mut changed[..3] {
+                            op["signature"] = json!(op["signature"].as_str().unwrap().replace(from, &to));
+                        }
+                        server.call("apply_change_set", json!({
+                            "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":key,"operations":changed
+                        })).unwrap_err();
+                    }
+                }
                 if data {
                     // Both caller and retained interface agree locally. Only
                     // the pinned provider can show that the binding is wrong.
@@ -409,6 +481,9 @@ fn exercise(case: Case) {
         let mut server = Server::open_with_store(state.path(), StateStore::File).unwrap();
         let mut args = json!({"package_name":"client","target":"linux-x86_64","artifact_kind":"c_shared",
             "expected_native_resolutions":[verified]});
+        for optimize in [false,true].into_iter().take(if aggregate { 2 } else { 1 }) {
+        let mut args = args.clone();
+        args["optimize"] = json!(optimize);
         let built = server.call("build_package", args.clone()).unwrap();
         assert_eq!(built["native_resolutions"][0]["owners"]["vendor"],version);
         assert_eq!(built["native_resolutions"][0]["contract"]["calling_convention"],"C");
@@ -416,6 +491,29 @@ fn exercise(case: Case) {
             let mut stale = args.clone();
             stale["expected_native_resolutions"][0]["contract"]["callbacks"][0]["contract"]["calling_convention"] = json!("stdcall");
             assert_eq!(server.call("build_package", stale).unwrap_err().code, "MissingDependency");
+        }
+        if aggregate {
+            let callback = &verified["contract"]["callbacks"][0];
+            let abi = &callback["contract"];
+            let bytes = if nested { 24 } else { 8 };
+            assert_eq!(callback["slot"], json!({"parameter":0}));
+            assert!(callback["spelling"].as_str().unwrap().contains(&geometry));
+            assert_eq!(abi["parameters"][0]["byte_size"], bytes);
+            assert_eq!(abi["result"]["byte_size"], bytes);
+            assert_eq!(abi["parameters"][1]["placement"], json!({"registers":["rsi"]}));
+            if nested {
+                assert_eq!(abi["parameters"][0]["placement"], "stack");
+                assert_eq!(abi["result"]["placement"], json!({"indirect":"rdi"}));
+            } else {
+                assert_eq!(abi["parameters"][0]["placement"], json!({"registers":["rdi"]}));
+                assert_eq!(abi["result"]["placement"], json!({"registers":["rax"]}));
+            }
+            for path in ["/contract/callbacks/0/spelling","/contract/callbacks/0/contract/result/placement",
+                         "/assumed_contract_hash","/identity"] {
+                let mut stale = args.clone();
+                *stale["expected_native_resolutions"][0].pointer_mut(path).unwrap() = json!("stale");
+                assert_eq!(server.call("build_package",stale).unwrap_err().code,"MissingDependency");
+            }
         }
         if record {
             let mut stale = args.clone();
@@ -441,7 +539,36 @@ fn exercise(case: Case) {
         assert_eq!(server.call("build_package",args).unwrap_err().code,"MissingDependency");
         let client = fixtures.path().join("client.c");
         let binary = fixtures.path().join("client");
-        fs::write(&client, if borrowed_pointer {
+        fs::write(&client, if nested {
+            format!(r#"typedef struct {tag} Pair;
+                typedef struct llmlang_record_{frame} Frame;
+                static int count;
+                static Frame transform(Frame p, int k) {{
+                    ++count;
+                    Pair v = p.llmlang_field_p;
+                    return (Frame){{{{v.llmlang_field_y + k, v.llmlang_field_x - k}},
+                        p.llmlang_field_b + 2, p.llmlang_field_a + 3}};
+                }}
+                int main(void) {{
+                    Pair p = {{17,30}}, r = llmlang_c_adapt(p,transform);
+                    Pair z = llmlang_c_adapt(p,0);
+                    return count!=1 || r.llmlang_field_x!=208 || r.llmlang_field_y!=161
+                        || z.llmlang_field_x!=17 || z.llmlang_field_y!=30;
+                }}"#)
+        } else if aggregate {
+            format!(r#"typedef struct {tag} Pair;
+                static int count;
+                static Pair transform(Pair p, int k) {{
+                    ++count;
+                    return (Pair){{p.llmlang_field_y + k, p.llmlang_field_x - k}};
+                }}
+                int main(void) {{
+                    Pair p = {{17,30}}, r = llmlang_c_adapt(p,transform);
+                    Pair z = llmlang_c_adapt(p,0);
+                    return count!=1 || r.llmlang_field_x!=6 || r.llmlang_field_y!=58
+                        || z.llmlang_field_x!=17 || z.llmlang_field_y!=30;
+                }}"#)
+        } else if borrowed_pointer {
             format!(r#"int main(void) {{
                 struct {tag} p = {{1,2}}, q = {{3,2}};
                 int value = 7;
@@ -493,5 +620,6 @@ fn exercise(case: Case) {
             }
         }
         assert!(Command::new(binary).status().unwrap().success());
+        }
     }
 }

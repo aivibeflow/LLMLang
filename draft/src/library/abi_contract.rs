@@ -178,6 +178,10 @@ pub struct SelectedLayout {
     pub geometry: RecordLayout,
     /// Classified members in `geometry.field_offsets` order.
     pub members: Vec<SelectedMember>,
+    // Only selection from admitted rows supplies these pins. The resolution
+    // already serializes exact layouts and the callback spelling separately.
+    #[serde(skip)]
+    pins: Option<(String, String)>,
 }
 
 /// Validate and assemble the selected layout of one aggregate from its
@@ -220,7 +224,7 @@ pub fn selected_layout(geometry: RecordLayout, members: Vec<SelectedMember>) -> 
             }
         }
     }
-    Ok(SelectedLayout { geometry, members })
+    Ok(SelectedLayout { geometry, members, pins: None })
 }
 
 /// Layouts selected for a unified foreign declaration. The native emitter
@@ -238,11 +242,21 @@ pub struct ForeignLayouts {
 pub fn foreign_layouts<'a>(
     tables: &crate::Tables, abi: &str, kinds: impl Iterator<Item = &'a Value>,
 ) -> Result<ForeignLayouts> {
-    let mut records = kinds.filter_map(|kind| kind.get("struct_impl_hash")?.as_str()).peekable();
+    let mut records = kinds.flat_map(|kind| kind.get("struct_impl_hash").and_then(Value::as_str)
+        .map(|pin| (pin, None)).into_iter().chain(crate::callback_records(kind)
+            .map(|(pin, layout)| (pin, Some(layout))))).peekable();
     if records.peek().is_none() {
         return Ok(ForeignLayouts::default());
     }
-    admitted_foreign_layouts(tables, &admit_exact_structure_rows(tables)?, abi, records)
+    let layouts = admit_exact_structure_rows(tables)?;
+    let records: Vec<_> = records.collect();
+    let selected = admitted_foreign_layouts(tables, &layouts, abi, records.iter().map(|r| r.0))?;
+    for (pin, expected) in records {
+        if expected.is_some_and(|hash| selected.exact[pin].layout_hash() != hash) {
+            return Err(invalid("callback layout differs from target selection"));
+        }
+    }
+    Ok(selected)
 }
 
 /// Resolve only records crossing this boundary. A selected structure
@@ -295,7 +309,7 @@ pub(crate) fn admitted_foreign_layouts<'a>(
             continue;
         }
         let declaration = declaration_for(pin)?;
-        if declaration.copy_policy != CopyPolicy::Copyable {
+        if declaration.copy_policy != CopyPolicy::Copyable || declaration.resource.is_some() || declaration.cleanup.is_some() {
             return Err(invalid(format!("C record {} requires copy policy copyable", declaration.name)));
         }
         if !expanded {
@@ -337,7 +351,8 @@ pub(crate) fn admitted_foreign_layouts<'a>(
             };
             members.push(SelectedMember { name: field.name, kind });
         }
-        let classified = selected_layout(layout.geometry().clone(), members)?;
+        let mut classified = selected_layout(layout.geometry().clone(), members)?;
+        classified.pins = Some((pin.into(), layout.layout_hash().into()));
         selected.classified.insert(pin.into(), classified);
         selected.exact.insert(pin.into(), layout.clone());
     }
@@ -464,7 +479,7 @@ pub fn function_abi_contract(
         parameter_values.push(value);
     }
 
-    // CFunction operands are scalar or data pointers only, so recursion
+    // CFunction operands cannot themselves be function pointers, so recursion
     // stops at one level. The enclosing call's attributes do not propagate.
     let mut callbacks = Vec::new();
     for (slot, kind) in parameters.iter().enumerate()
@@ -475,7 +490,7 @@ pub fn function_abi_contract(
             callbacks.push(CallbackAbi {
                 slot,
                 spelling: spelling.to_owned(),
-                contract: function_pointer_contract(profile.abi, calling_convention, language_version, spelling)?,
+                contract: function_pointer_contract_with_layouts(profile.abi, calling_convention, language_version, spelling, layouts)?,
             });
         }
     }
@@ -1134,10 +1149,9 @@ fn darwin_result(
 
 /// Compute the Function ABI Contract of a `CFunction<…>` function pointer
 /// type (plan item 052): the callable surface a callback crosses the
-/// native boundary with. The spelling grammar of `c_function_type` bounds
-/// the surface to scalar and pointer operands with a scalar, pointer or
-/// Unit result; the foreign ABI attributes do not apply to a fixed
-/// function pointer type, and no layout can appear inside the spelling.
+/// native boundary with. This convenience form has no selected layouts.
+/// Use `function_pointer_contract_with_layouts` for aggregate operands.
+/// The outer call's attributes do not apply to the callback frame.
 /// The declared convention must be the registered C convention: a
 /// callback surface declared with another convention fails closed instead
 /// of being silently treated as C (ADR-073 — function pointers and
@@ -1149,20 +1163,41 @@ pub fn function_pointer_contract(
     language_version: &str,
     spelling: &str,
 ) -> Result<FunctionAbiContract> {
+    function_pointer_contract_with_layouts(target_abi, calling_convention, language_version, spelling, &BTreeMap::new())
+}
+
+/// Classify a fresh callback frame. Only selected host-order POD layouts
+/// may satisfy a pinned operand, even if another declaration has equal geometry.
+pub fn function_pointer_contract_with_layouts(
+    target_abi: &str, calling_convention: &str, language_version: &str, spelling: &str,
+    layouts: &BTreeMap<String, SelectedLayout>,
+) -> Result<FunctionAbiContract> {
     let Some((operands, result)) = c_function_type(language_version, spelling) else {
         return Err(invalid(format!(
             "function pointer type {spelling} has no supported C ABI representation"
         )));
     };
-    let parameters: Vec<Value> = operands.iter().map(|kind| Value::String((*kind).into())).collect();
-    let result_kind = Value::String(result.into());
+    let resolve = |name: &str| -> Result<Value> {
+        let Some((pin, hash)) = crate::c_callback_record(name) else {
+            return Ok(Value::String(name.into()));
+        };
+        let layout = checked_layout(layouts, pin)?;
+        if target_abi != LINUX_X86_64_C_ABI || layout.geometry.size == 0
+            || !layout.pins.as_ref().is_some_and(|(p, h)| p == pin && h == hash)
+        {
+            return Err(invalid("callback requires an exact nonempty Linux C record layout"));
+        }
+        Ok(serde_json::json!({"struct_impl_hash":pin}))
+    };
+    let parameters = operands.into_iter().map(resolve).collect::<Result<Vec<_>>>()?;
+    let result_kind = resolve(result)?;
     function_abi_contract(
         target_abi,
         calling_convention,
         language_version,
         &parameters,
         &result_kind,
-        &BTreeMap::new(),
+        layouts,
         &CImportCallAbi::default(),
     )
 }
@@ -1873,10 +1908,36 @@ mod tests {
     }
 
     #[test]
+    fn callback_aggregate_pins_are_required_in_both_directions() {
+        let decl = "ab".repeat(32);
+        let pin = "cd".repeat(32);
+        let record = format!("Structure<{decl}:{pin}>");
+        let input = format!("CFunction<{record},Unit>");
+        let output = format!("CFunction<I32,{record}>");
+        let mut selected = layout(8, 8, &[0], vec![member("f", ValueClass::Floating, 8)]);
+        let classify = |abi, selected: &SelectedLayout| contract(
+            abi, &[json!(input)], &json!(output), &BTreeMap::from([(decl.clone(), selected.clone())]),
+            &Default::default());
+        assert!(classify(LINUX, &selected).is_err());
+        selected.pins = Some((decl.clone(), "ff".repeat(32)));
+        assert!(classify(LINUX, &selected).is_err());
+        selected.pins = Some((decl.clone(), pin.clone()));
+        let outer = classify(LINUX, &selected).unwrap();
+        assert_eq!(registers(&outer.parameters[0]), ["rdi"]);
+        assert_eq!(registers(&outer.callbacks[0].contract.parameters[0]), ["xmm0"]);
+        assert_eq!(registers(outer.callbacks[1].contract.result.as_ref().unwrap()), ["xmm0"]);
+        assert!(classify(MACOS, &selected).is_err());
+        for operand in [format!("Structure<{decl}>"), format!("Structure<{}:{pin}>", decl.to_uppercase()),
+            format!("&{record}"), format!("CMutPtr<{record}>"), format!("CFunction<{record}>")] {
+            assert!(c_function_type(CALLABLE_EFFECTS_LANGUAGE_VERSION, &format!("CFunction<{operand},Unit>")).is_none());
+        }
+    }
+
+    #[test]
     fn callbacks_reject_convention_mismatch_and_incompatible_contracts() {
         let expected = function_pointer_contract(LINUX, C_CALLING_CONVENTION, CALLABLE_EFFECTS_LANGUAGE_VERSION, "CFunction<I64,Unit>").unwrap();
 
-        // No record layout is carried in the CFunction spelling. A record
+        // No layout is carried in these name-only spellings. A record
         // on the enclosing C call cannot implicitly supply that missing pin.
         for unsupported in ["CFunction<Structure<vendor.Pair>,I32>", "CFunction<I32,Structure<vendor.Pair>>"] {
             assert!(function_pointer_contract(LINUX, "C", CALLABLE_EFFECTS_LANGUAGE_VERSION, unsupported).is_err());
