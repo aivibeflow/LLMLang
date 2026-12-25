@@ -82,3 +82,9 @@ If the first outcome differs, report that difference separately.
 Keep the overlay at the original path to retain the session identities.
 Repeat the sessions.py readback on the new log. Offline, run
 `python3 -B check.py followup/graph.tsv followup/cuts.json`.
+
+After the measured interruption, the postflight targeted
+`RT38_PC99_CNode` with the same dry-run options. The archived raw
+trace and samples can be checked without Isabelle by running
+`python3 -B retry-audit.py | cmp - followup/audit.log` in split-02.
+Offline checks cannot reopen uncommitted heap or database bytes.

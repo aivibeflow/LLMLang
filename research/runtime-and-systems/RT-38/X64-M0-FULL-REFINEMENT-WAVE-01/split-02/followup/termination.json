@@ -1,0 +1,16 @@
+{
+  "command": [
+    "isabelle/bin/isabelle",
+    "build",
+    "-b",
+    "-v",
+    "-j",
+    "1",
+    "-d",
+    "/workspace/scratch/x64-m0-full-refinement-wave/overlay",
+    "CRefine"
+  ],
+  "reason": "proof deadline",
+  "exit": -15,
+  "elapsed_s": 7500.46
+}

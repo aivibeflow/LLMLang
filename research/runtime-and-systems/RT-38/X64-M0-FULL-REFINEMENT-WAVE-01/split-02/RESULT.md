@@ -2,7 +2,8 @@
 
 **RT-38 · x64-m0-upstream-refinement/c3 · partial · 2026-12-25**
 
-The layout preserves the pinned Isabelle dependency graph. Memory
+The bounded retry verified saved heaps covering 284 of the 338 post-CSpec
+theories. It stopped at the deadline in [CNode](#bounded-retry). Memory
 sufficiency and end-to-end theorem coverage remain unresolved. The
 [protocol](PROTOCOL.md) was pushed and checked with `git ls-remote` at
 `1571d4c30b8caa949cd0f2320691aa3e205064f7` on
@@ -108,3 +109,51 @@ progress on a different dependency path. The total fell by 18. No new
 four-object or oracle, skip and initialization verdict follows.
 The original design oracle observation stands. The layout was
 insufficient on this 16 GiB worker.
+
+## Bounded retry
+
+The [continuation protocol](PROTOCOL.md#separate-continuation-after-the-terminal-oom)
+and [cuts](followup/cuts.json) were published and read back at
+`028b58159b84b06ffc18cdaa4a4faba0b48876d2` before the retry.
+[All five predecessor hashes](followup/prefix.sha256) matched for both
+heaps and databases. The [new graph](followup/graph.tsv) again matched
+all 387 original nodes and imports. The five [mutations](followup/checks.log)
+were rejected. [Preflight](followup/dry.log) required exactly the eight
+new sessions, Design, CBaseRefine and CRefine.
+
+| New parent | Finished / planned | Session result |
+| --- | ---: | --- |
+| State | 15 / 15 | saved, exit 0 |
+| Access | 13 / 13 | saved, exit 0, including Refine.Bits_R |
+| First | 1 / 1 | saved, exit 0 |
+| Space | 3 / 3 | saved, exit 0 |
+| Retype | 8 / 8 | saved, exit 0 |
+| Untyped | 6 / 6 | saved, exit 0 |
+| CNode | 5 / 8 | interrupted in Refine.ArchIpc_R |
+
+[Terminal trace](followup/build.log) · [live heap and database receipts](followup/build.json) ·
+[independent roster audit](followup/audit.log). The six new heaps add
+46 theories to the verified 238. Of the 284, 42 were absent from the
+split-01 finished set and 31 previously finished theories remain deferred.
+The 289 progress markers including partial work are not session verdicts.
+The [post-run preflight](followup/post.log) listed only CNode pending
+when targeting it. Its partial database had no verdict row and no
+CNode heap was present.
+
+The [deadline](followup/termination.json) triggered SIGTERM at
+7,500.46 seconds including polling and shutdown (child −15, wrapper 1).
+The two build commands took 21,437.56 seconds combined. This excludes
+setup, parser rebuilds, graph checks and dry runs. The [751 samples](followup/memory.csv)
+reached 16,995,160,064 bytes current and 13,521,727,488 bytes anonymous.
+The prior lifetime peak persisted and both OOM counters stayed at one.
+This supports a saved boundary beyond Bits_R on this worker. It cannot
+establish a lower peak under equivalent workloads.
+
+**Next test.** Verify the Untyped heap and its ancestors against the
+receipts and repeat the same strict command with a separately published
+budget. A new worker must rebuild the private prefix. The remaining
+54 theories after the last saved heap span CNode, Objects, Design and
+CBaseRefine. All 49 CRefine theories remain unrun. Require all verdicts,
+the independent design checks and the unchanged four-object inspection
+including oracle, skip and initialization dependencies. No new
+theorem-object admission or product decision follows. c3 stays open.
