@@ -1,0 +1,5 @@
+{
+  "canonicalBody": "{ record::paired_bounds::Entry { low: floor, high: peak } }",
+  "computed": {"canonicalBody": "{ record::paired_bounds::Entry { low: floor + 0u8, high: peak } }"},
+  "domains": {"reference": ["U8", "I8"], "negative_floor": ["I8", "I8"], "large_peak": ["U8", "U8"]}
+}
