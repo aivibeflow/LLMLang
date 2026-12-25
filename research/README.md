@@ -66,6 +66,8 @@ The [T09 sealed journal preflight](language-design/RT-01/RT-01-T09-SEALED-JOURNA
 
 The [compiled delivery comparison](research-management/planning-and-synthesis/COMPILED-DELIVERIES.md) finds no stable sole leader across four finite resource profiles. The later [typed profile study](research-management/planning-and-synthesis/TYPED-PROFILES.md) compares candidate-specific checking, execution and publication. Missing observations still preclude a complete-vector rank.
 
+The [typed question review](research-management/planning-and-synthesis/QUESTION-REVIEW.md) gives conditional choices and distinguishing tests for all 29 LL questions.
+
 The [vector compatibility study](research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md) maps dependencies for four bundles and distinguishes bounded interactions from unresolved pairs.
 
 The [normalized specification space](research-management/planning-and-synthesis/NORMALIZED-SPECIFICATION-SPACE.md) enumerates 59 language decisions across 112 axes and records why combinations are excluded or withheld. Surviving the finite screen leaves production compatibility unresolved.
