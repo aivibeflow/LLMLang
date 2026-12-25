@@ -2,7 +2,7 @@
 
 Study `smt-13-19-sat-search`, c1–c3 unchanged in stage-2.json at
 `1233bb1dc2c38873df7735e62ec8f39e9300a982` (research/registry-completion-wave-1).
-Exploratory Python reference and Lean model only. Publish to work/1098-sat-dec25
+Exploratory Python reference and Lean model only. Publish to work-1098-sat-dec25
 and compare ls-remote before collecting. Preserve this commit on integration.
 
 Can decision-clause learning give the same exact dispositions as splitting
