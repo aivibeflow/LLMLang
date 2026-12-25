@@ -79,3 +79,18 @@ generalization, benchmark completion or proof of the toolchain. Audit
 the archived trials separately with negative mutations, including
 missing event, changed version, changed proof, wrong native result and
 altered state, and recompile the proof independently of the server.
+
+## Executable registration
+
+Standalone uncommitted schema pilots for both bodies supplied
+[exact SPGs](profile.json) before replacement trials. They also exposed
+the earlier hook's UNSUPPORTED_PROFILE for unified tables. The
+[hook](hook.rs) adds the predecessor and live projection to its request.
+The [adapter](adapter.py) checks the pinned typed AST and named text
+before mapping exactly that expression to the Lean grammar. The stock
+comparator receives no packet. The weak candidate changes both public
+and provided rules. Restage an identical function to advance revision.
+Use a separate daemon and move aside the generated artifact directory
+while stopped before each cold read. No change to the live package or
+state files outside the server. Use [run.py](run.py) for the ordered
+operations, with [build.py](build.py) for three binaries.
