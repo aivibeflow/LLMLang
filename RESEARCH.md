@@ -4821,10 +4821,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Standalone and C-callable delivery of the same stdout workload](research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md)
   - [Four compiled resource profiles through full delivery publication](research/research-management/planning-and-synthesis/COMPILED-DELIVERIES.md)
   - [Candidate-specific typing and execution on two ledger workloads](research/research-management/planning-and-synthesis/TYPED-PROFILES.md)
-- **synthesis-recommendations** (partial) — Derive whole-language recommendations from integrated evidence.
+- **synthesis-recommendations** (completed) — Derive whole-language recommendations from integrated evidence.
   - [Architecture recommendations for a future LLMLang RFC](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md)
   - [Recommendation reversals for ordered resource observations](research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md)
   - [Recommendation reversals at native evidence boundaries](research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md)
+  - [What changes after typed integration?](research/research-management/planning-and-synthesis/QUESTION-REVIEW.md)
 - **feature-audit-snapshot** (completed) — Reconcile the published feature audit with its evidence, interactions and unresolved questions.
   - [Research plan reconciliation and remaining evidence](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md)
   - [LLMLang feature compatibility and feasibility audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md)

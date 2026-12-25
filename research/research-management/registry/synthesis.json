@@ -154,11 +154,12 @@
     {
       "id": "synthesis-recommendations",
       "goal": "Derive whole-language recommendations from integrated evidence.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
         "r2": "research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md",
-        "r3": "research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md"
+        "r3": "research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md",
+        "r4": "research/research-management/planning-and-synthesis/QUESTION-REVIEW.md"
       },
       "criteria": [
         {
@@ -172,10 +173,11 @@
         {
           "id": "c2",
           "test": "Revisit each affected question after integrated comparison. Publish supported trade-offs, conditions that reverse the recommendation and unresolved ties with the smallest distinguishing test.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]
