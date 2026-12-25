@@ -26,12 +26,12 @@ Logical formula (domain-separated, versioned canonical serialization, not concat
         sorted export tuples excluding versionHash,
         sorted selected ConstantHashes,
         sorted selected StructImplHashes,
-        sorted selected StaticVariableHashes,
+        sorted selected (name, ContentHash) pairs,
         sorted contract request tuples (contractHash, canonical userRequestTexts),
         other selected semantic roots not transitively committed by these inputs
     )
 
-Include CONSTANTS via constantHash and STRUCTURES via structImplHash directly. Include STATIC_VARIABLES via staticVariableHash, which identifies the declaration under ADR-062. The precise formula remains open under AG-1. Runtime mutable values are excluded. Include userRequestTexts for every selected contract, associated with its contractHash. This is a separate direct version input, not a change to the behavioral ContractHash; changing request text changes VersionHash even when the behavioral contract and ImplHash remain unchanged. Preserve exact request text; use the existing canonical collection semantics, and do not silently discard or rewrite requests. Review records, verification obligations and runs are excluded. The precise root membership/codec must be enumerated in the implementation specification; do not hash the entire historical catalog or mutable verification history. Include entry/root selection and any semantic profile identity not already committed by these inputs. Hash the complete published selection across targets, not the closure of a particular build.
+Include CONSTANTS via constantHash and STRUCTURES via structImplHash directly. Include STATIC_VARIABLES via exact local name and generic record ContentHash pairs under ADR-062. Runtime mutable values are excluded. Include userRequestTexts for every selected contract, associated with its contractHash. This is a separate direct version input, not a change to the behavioral ContractHash; changing request text changes VersionHash even when the behavioral contract and ImplHash remain unchanged. Preserve exact request text; use the existing canonical collection semantics, and do not silently discard or rewrite requests. Review records, verification obligations and runs are excluded. The precise root membership/codec must be enumerated in the implementation specification; do not hash the entire historical catalog or mutable verification history. Include entry/root selection and any semantic profile identity not already committed by these inputs. Hash the complete published selection across targets, not the closure of a particular build.
 
 The current EXPORTS schema has versionHash, interfaceHash and declaration, with primary key (versionHash, interfaceHash). Include each selected export as the canonical tuple (interfaceHash, declaration), preserving every semantically significant declaration field, including native symbol and ABI attributes where present. Exclude only the enclosing versionHash and other derived identity fields. Adding, removing or changing an export changes VersionHash even if all functions and bindings remain unchanged; an export-only change does not change ImplHash. Sort by canonical encoded keys and reject conflicting duplicate export keys.
 
@@ -122,5 +122,5 @@ creates a release or a requirement to build a previous development revision.
 The [unified profile](implementation-073-075-unified-profile.md) defines
 the selected manifest, wire representation and reconstruction checks.
 The conformance server supports publication, replacement and exact input
-replay. The static variable identity decision, full lifecycle coverage and
+replay. Full lifecycle coverage and
 production adoption remain open in the [implementation plan](../../plan-adr.md).

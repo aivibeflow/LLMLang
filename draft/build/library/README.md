@@ -170,7 +170,7 @@ and index for every empty table. These keys follow
 | `functions` | `SemanticFunctionRecord` | `impl_hash` |
 | `imports` | `UnifiedImportRecord` | `library:type` |
 | `interfaces` | `UnifiedInterfaceRecord` | `interface_hash` |
-| `static_variables` | `StaticVariableRecord` | `static_variable_hash` |
+| `static_variables` | `StaticVariableRecord` | canonical [package,name,ContentHash] |
 | `structure_bindings` | `ExactStructureBindingRecord` | `version_hash:structure_name:abi:version` |
 | `structure_layouts` | `ExactStructureLayoutRecord` | `layout_hash` |
 | `structure_types` | `ExactStructureTypeRecord` | `type_hash` |
@@ -204,15 +204,13 @@ tighter logical record and AST limits still apply.
 For each domain below, hash the UTF-8 domain, one zero byte and the
 specified input with SHA-256. The [semantic identities](../../src/library/semantic_identity.rs)
 and [publication projection](../../src/library/selected_manifest.rs)
-use canonical JSON for their hash preimages. AG-1 leaves the static
-variable formula open for owner approval.
+use canonical JSON for their hash preimages. Static declarations use T-5 with the canonical JSON string [package,name] as logical key.
 
 | Identity | Domain | Input |
 | --- | --- | --- |
 | BodyHash | `llmlang-semantic-ast/v1` | Canonical AST envelope bytes, including the encoding version |
 | ImplHash | `llmlang-implementation/v2` | Object with `function_signature_hash`, `body_hash` and `provided_contract_hash`. Include both `arch` and `os` if either is nonempty. |
 | InterfaceHash | `llmlang-server-interface-v2` | Object with `name`, `public_contract_hash` and `function_signature_hash` |
-| Static variable hash (proposed inputs) | `llmlang-static-variable-v1` | Object with `package`, `language_version`, `language_component_registry_digest`, `name`, `struct_impl_hash` and `canonical_initializer` |
 | VersionHash | `llmlang-selected-publication/v1` | Canonical `SelectedManifest::projection()` bytes |
 
 The selected manifest includes the roots, member identities, binding tuples,

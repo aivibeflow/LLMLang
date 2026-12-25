@@ -1804,9 +1804,7 @@ and match them exactly.
 Profile recognition, conformance testing and production adoption are
 separate. The first candidate edition is `2.5.8.1.1`. The server limits
 unified authoring, import, publication and native builds to its explicit
-conformance build (`unified-conformance`). AG-1 still requires separate
-owner approval of the static-variable identity formula in section 4.6
-of the implementation specification.
+conformance build (`unified-conformance`). AG-1 requires implementation and review of the approved section 4.6 rule.
 The [fixed vectors](build/library/tests/support/unified_vectors.json)
 and [independent encoder](../tools/check_unified_vectors.py) check
 candidate behavior. They confer no approval. Semantic equivalence and
@@ -2237,13 +2235,13 @@ VersionHash = Hash(
     sorted export tuples (interfaceHash, declaration),
     sorted selected ConstantHashes,
     sorted selected StructImplHashes,
-    sorted selected StaticVariableHashes,
+    sorted selected (name, ContentHash) pairs,
     sorted contract request tuples (contractHash, canonical userRequestTexts),
     other selected semantic roots not transitively committed above
 )
 ```
 
-Use framed collections, canonical ordering and collision/content checks. Structure bindings include the name, target selector and selected type or structure identity under their applicable schema. Exclude enclosing versionHash and other derived identity fields from all tuples. Export declarations include all semantic fields including symbol and ABI attributes. The projection carries the manifest's `profile` member, which equals its `language_version`, so the published version commits to the edition through the existing manifest member; the registry digest is validated at admission and does not enter VersionHash. Include entry/root selection and semantic profile identity when not already committed. Selected internal objects count; unrelated historical objects do not. Include constants via constantHash, structures directly via structImplHash and static declarations via staticVariableHash. The static identity formula awaits owner approval under AG-1. Runtime mutable values, review records, obligations and verification runs are excluded. Preserve exact selected userRequestTexts with their contractHash in the selected publication; their change alters VersionHash but not behavioral ContractHash. The physical association and complete root membership/codec remain implementation specification items.
+Use framed collections, canonical ordering and collision/content checks. Structure bindings include the name, target selector and selected type or structure identity under their applicable schema. Exclude enclosing versionHash and other derived identity fields from all tuples. Export declarations include all semantic fields including symbol and ABI attributes. The projection carries the manifest's `profile` member, which equals its `language_version`, so the published version commits to the edition through the existing manifest member; the registry digest is validated at admission and does not enter VersionHash. Include entry/root selection and semantic profile identity when not already committed. Selected internal objects count; unrelated historical objects do not. Include constants via constantHash, structures directly via structImplHash and static declarations via exact local name and ContentHash pairs. Runtime mutable values, review records, obligations and verification runs are excluded. Preserve exact selected userRequestTexts with their contractHash in the selected publication; their change alters VersionHash but not behavioral ContractHash. The physical association and complete root membership/codec remain implementation specification items.
 
 Exclude the enclosing VersionHash, old label, bindingHash and resolved
 IMPORTS.version. Stamp the digest into BINDINGS, STRUCTURE_BINDINGS
@@ -2377,7 +2375,7 @@ diagnostic reports remains independent of storage.
 | `<table>.dump` | Independently framed and compressed Protobuf records in primary-key order, including an empty dump with its header for an empty table. Limit each complete raw record to 1 MiB in this implementation. |
 | `<table>.index.pb` | `UnifiedTableIndex.entries` (1), repeated `UnifiedIndexEntry` with strictly increasing 32-byte `content_hash` (1) and the matching frame's unsigned 64-bit byte `offset` (2). An empty table has a zero-byte index. |
 | `SemanticFunctionRecord.canonical_body` | Required versioned canonical LLMLang text carried in Protobuf, with an exact parse back to the typed AST. The draft nested-AST schema is experimental. Section 5.5 of the unified profile implementation specification tracks the codec work. |
-| `SelectedVersionRecord.selected_manifest` (2) | Required `SelectedManifestRecord` with profile (1), implementation and interface hashes (2–3), function and structure bindings (4–5), unversioned import keys (6), exports (7), constant, structure and static declaration hashes (8–10), contract requests (11) and explicit roots (12). Validate canonical ordering and reconstruct VersionHash (1) and the stamped rows. |
+| `SelectedVersionRecord.selected_manifest` (2) | Required `SelectedManifestRecord` with profile (1), implementation and interface hashes (2–3), function and structure bindings (4–5), unversioned import keys (6), exports (7), constant and structure hashes (8–9), reserved tag 10, contract requests (11), explicit roots (12) and selected static pairs (13). Validate canonical ordering and reconstruct VersionHash (1) and the stamped rows. |
 | `package.pb` | Server descriptor with the owning `name` and `selection`, including optional label metadata and entry point. Validate against the admitted tables. |
 
 The [record schema](build/library/proto/spg.proto) and
@@ -3506,19 +3504,17 @@ define how a static selects its exact type and layout.
 
 | Column | Type | Constraints |
 | --- | --- | --- |
-| `static_variable_hash` | SHA-256 digest | Semantic declaration identity and primary key. |
 | `name` | ASCII string | One unqualified identifier under the selected language grammar. Unique in the owning package. Reject non-ASCII input. |
 | `struct_impl_hash` | SHA-256 digest | Foreign key to an exact `STRUCTURES.struct_impl_hash` in the selected, validated package and dependency closure. Apply ordinary type visibility rules. |
 | `canonical_initializer` | ASCII string | One canonical structure literal expression in the selected initializer grammar. Reject non-ASCII input. The owning language definition fixes parsing and canonical spelling. The resolved type must equal `struct_impl_hash`, and the admission rules above apply to every occurrence. |
 
-The precise static declaration identity formula remains open under
-AG-1. The conformance candidate checks the declaration's name,
-structure, initializer, owner and language context. Validate canonical
-content on hash reuse and recheck identity at graph admission.
+The owner approved this rule on 2026-12-25 at 22:58 MSK. Logical identity is the owning package and local name. Encode the T-5 key as the UTF-8 string of CanonicalJSON([package,name]). The logical Protobuf row contains exactly `name`, `struct_impl_hash` and `canonical_initializer`. Its immutable revision is the generic record ContentHash, SHA-256 of ASCII `llmlang-spg-content/v1`, a zero byte and CanonicalJSON({"key":key,"content":row}). The key in that object is a string. The physical dump and index use the canonical JSON string [package,name,ContentHash] to retain revisions. Check the key, row and frame/index digest on read and compare canonical content on reuse. Neither the physical suffix nor any hash of this row enters its own preimage.
 
-Compute the record Content Hash separately using the repository profile's generic record hash over the storage key and complete logical row. The storage key is `static_variable_hash`. Use the record Content Hash for the frame and index. In a repository profile supporting the table, emit one dump and one index per package, including an empty pair. The repository profile must assign versioned Protobuf encoding and physical names before implementation. Existing profiles remain readable, with no static declarations in their semantic model. The language component registry must identify the new syntax and semantics before use.
+Each selected package version chooses one revision per declared local name. SelectedManifest commits to objects with `name` and `content_hash` sorted by name. Reject duplicate names, foreign owners, missing revisions and mismatches. Language version and registry context remain separate manifest and action or proof inputs. Neither they nor VersionHash nor runtime values enter declaration identity. Preserve historical codecs and archives without restamping. Reject obsolete experimental encodings on unified admission.
 
-A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes `static_variable_hash` and, in the unified profile, the selected VersionHash, while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current `static_variable_hash`. Verification inputs include the exact information consumed by each proof, including the current `static_variable_hash` for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initial values. The loaded instance holds the current runtime state.
+An initializer change from 0 to 1 changes ContentHash and VersionHash and rebuilds startup initialization while preserving unchanged function ImplHash. Recheck proofs that consume the initial value against the selected ContentHash. Unrelated proofs and proofs using only type or invariant facts may replay when all exact consumed premises and other proof inputs still match. A VersionHash change alone does not invalidate them.
+
+A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes declaration ContentHash and, in the unified profile, the selected VersionHash, while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current declaration ContentHash. Verification inputs include the exact information consumed by each proof, including the current declaration ContentHash for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initial values. The loaded instance holds the current runtime state.
 
 #### Platform-specific bindings
 

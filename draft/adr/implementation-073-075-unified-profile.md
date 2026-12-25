@@ -1,6 +1,6 @@
 # ADR-073/074/075 implementation design — the unified SPG profile
 
-Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. By owner decisions of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark (section 2), the manifest `dependencies` member is prohibited, including empty (sections 5.2 and 8.2). By owner decision of 2026-12-15 the profile admits the primitive-call family of the canonical AST with typed outcomes: the raw system-call, trap and errno-slot wrappers of `builtin` are representable as registered `primitive_call` nodes (section 5.11). The later owner decision of 2026-12-15 requires Protobuf storage for all unified objects, removes whole-package identity, and keeps the static-variable identity formula open. The owner decision of 2026-12-16 supersedes experimental AST storage: unified function rows carry versioned canonical LLMLang text, and restore reconstructs the existing AST for semantic identity (section 5.5). Section 3 distinguishes build inputs from proof premises. Historical observations below refer to their stated baselines.
+Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. By owner decisions of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark (section 2), the manifest `dependencies` member is prohibited, including empty (sections 5.2 and 8.2). By owner decision of 2026-12-15 the profile admits the primitive-call family of the canonical AST with typed outcomes: the raw system-call, trap and errno-slot wrappers of `builtin` are representable as registered `primitive_call` nodes (section 5.11). The later owner decision of 2026-12-15 requires Protobuf storage for all unified objects, removes whole-package identity, and left static identity open until the 2026-12-25 decision in section 4.6. The owner decision of 2026-12-16 supersedes experimental AST storage: unified function rows carry versioned canonical LLMLang text, and restore reconstructs the existing AST for semantic identity (section 5.5). Section 3 distinguishes build inputs from proof premises. Historical observations below refer to their stated baselines.
 
 ## 1. Problem, objective and scope
 
@@ -198,7 +198,6 @@ Every identity that the profile defines or adopts is `SHA-256(domain ‖ 0x00 �
 | Storage Content Hash | `llmlang-spg-content/v1` | Canonical JSON object with `key` and `content` (the logical row) | Existing, unchanged (P021) |
 | VersionHash | `llmlang-selected-publication/v1` | Canonical SelectedManifest v1 projection | Existing primitive, adopted (A075, P020) |
 | Manifest `profile` member | none — a manifest value, not a hash | Equals the manifest's `language_version` (section 2.2) | Owner decision, 2026-12-12 |
-| static_variable_hash | `llmlang-static-variable-v1` | Section 4.6 | Conformance candidate only, formula deferred under AG-1 |
 | PrimitiveContractHash | `llmlang-primitive-contract/v1` | Section 5.11: the registration schema, the primitive name and the registered entry | proposed; it enters `BodyHash` as the `reference` of a `primitive_call` |
 | Verification context identity, obligation and run identities | `llmlang-verification-context/v2` and the existing obligation, input, toolchain and run tags | Versioned proof and verification inputs | See section 3.3 |
 
@@ -289,7 +288,7 @@ The profile has a closed set of 17 tables: the 15 tables every profile has today
 | `functions` | `SemanticFunctionRecord` | New, proposed | `impl_hash` |
 | `imports` | `UnifiedImportRecord` | Existing message, first profile use | `library:type` |
 | `interfaces` | `UnifiedInterfaceRecord` | New | `interface_hash` |
-| `static_variables` | `StaticVariableRecord` | New, proposed | `static_variable_hash` |
+| `static_variables` | `StaticVariableRecord` | New | canonical [package,name,ContentHash] |
 | `structure_bindings` | `ExactStructureBindingRecord` | Reused unchanged (exact family) | `version_hash:structure_name:abi:version` |
 | `structure_layouts` | `ExactStructureLayoutRecord` | Reused unchanged (exact family) | `layout_hash` |
 | `structure_types` | `ExactStructureTypeRecord` | Reused unchanged (exact family) | `type_hash` |
@@ -308,7 +307,7 @@ Rules that apply to every table:
 | T-2 | The storage key equals the primary-key columns joined by `:`. Records are stored in strictly ascending storage-key order, one record per key. | baseline |
 | T-3 | The logical row has exactly the columns of the table; an unknown column is rejected, and every column is present unless marked optional below. | baseline |
 | T-4 | Every column whose name ends in `_hash` or `_digest` is a Hash. | baseline |
-| T-5 | The storage Content Hash of a record is `SHA-256("llmlang-spg-content/v1" ‖ 0x00 ‖ CanonicalJSON({"key": storage key, "content": logical row}))`. It is stored in the frame header and in the index, and it is distinct from every semantic identity. | baseline, P021 |
+| T-5 | The storage Content Hash of a record is `SHA-256("llmlang-spg-content/v1" ‖ 0x00 ‖ CanonicalJSON({"key": logical storage key (section 4.6 for statics), "content": logical row}))`. It is stored in the frame header and in the index, and identifies the immutable revision in section 4.6. | baseline, P021 |
 | T-6 | A record is the Protobuf encoding of the table's message. Decoding it and encoding the result again must reproduce the exact bytes, which rejects unknown fields, duplicated fields, noncanonical varints and unknown enum spellings. | baseline |
 | T-7 | Repeated fields preserve sequence order or the canonical key order of their collection. A map field must be registered as a sorted map in the build configuration, as the existing map fields are, or the encoding is not canonical. | proposed, baseline build configuration |
 | T-8 | A record with an embedded encoding version that the reader does not support is rejected. A reader never skips such a record or reads it partially. | A074 |
@@ -545,30 +544,24 @@ The table is specified by ADR-062 and has no production table at the baseline. T
 
 | Column | Logical type | Protobuf field | Constraint |
 |---|---|---|---|
-| `static_variable_hash` | Hash | `optional string static_variable_hash = 1` | Primary key |
 | `name` | String | `optional string name = 2` | ASCII identifier, unique in the owning package |
 | `struct_impl_hash` | Hash | `optional string struct_impl_hash = 3` | Foreign key to an exact `STRUCTURES` row |
 | `canonical_initializer` | String | `optional string canonical_initializer = 4` | One canonical structure literal in ASCII, typed as `struct_impl_hash` |
 
 | Rule | Statement | Basis |
 |---|---|---|
-| U-SV-1 | All four columns are required. Non-ASCII names and initializers are rejected. | A062 |
-| U-SV-2 | The formula below describes the conformance candidate only. The owner has deferred adoption of the static-variable identity formula under AG-1. | A062, proposed |
-
-```text
-static_variable_hash = SHA-256(
-    "llmlang-static-variable-v1" ‖ 0x00 ‖ CanonicalJSON({
-        "name": n, "struct_impl_hash": s, "canonical_initializer": i,
-        "package": p, "language_version": L,
-        "language_component_registry_digest": R }))
-```
-
-| Rule | Statement | Basis |
-|---|---|---|
+| U-SV-1 | All three columns are required. Non-ASCII names and initializers are rejected. | A062 |
+| U-SV-2 | Use the generic T-5 ContentHash of the declaration under its logical key. | A062 |
 | U-SV-3 | The table carries no version stamp. A static variable enters `VersionHash` through the `static_variables` list of the selected manifest. | A062, A075 |
-| U-SV-4 | A change of the initializer changes `static_variable_hash` and `VersionHash` and leaves every `ImplHash` unchanged. | A062 |
+| U-SV-4 | A change of the initializer changes declaration ContentHash and `VersionHash` and leaves every `ImplHash` unchanged. | A062 |
 | U-SV-5 | The owning package name is an explicit input of admission. It is not a `manifest.pb` member and it is never inferred from a directory name. | proposed, A062 |
-| U-SV-6 | The storage key is the semantic `static_variable_hash`. Compute the record Content Hash separately under T-5 from the storage key and complete logical row. Recompute the semantic identity under U-SV-2 at graph admission with the owning package and manifest context. | A062, T-5 |
+| U-SV-6 | Recompute T-5 and resolve the exact local selection on graph admission. | A062, T-5 |
+
+The owner approved this rule on 2026-12-25 at 22:58 MSK. Logical identity is the owning package and local name. Encode the T-5 key as the UTF-8 string of CanonicalJSON([package,name]). The logical Protobuf row contains exactly `name`, `struct_impl_hash` and `canonical_initializer`. Its immutable revision is the generic record ContentHash, SHA-256 of ASCII `llmlang-spg-content/v1`, a zero byte and CanonicalJSON({"key":key,"content":row}). The key in that object is a string. The physical dump and index use the canonical JSON string [package,name,ContentHash] to retain revisions. Check the key, row and frame/index digest on read and compare canonical content on reuse. Neither the physical suffix nor any hash of this row enters its own preimage.
+
+Each selected package version chooses one revision per declared local name. SelectedManifest commits to objects with `name` and `content_hash` sorted by name. Reject duplicate names, foreign owners, missing revisions and mismatches. Language version and registry context remain separate manifest and action or proof inputs. Neither they nor VersionHash nor runtime values enter declaration identity. Preserve historical codecs and archives without restamping. Reject obsolete experimental encodings on unified admission.
+
+An initializer change from 0 to 1 changes ContentHash and VersionHash and rebuilds startup initialization while preserving unchanged function ImplHash. Recheck proofs that consume the initial value against the selected ContentHash. Unrelated proofs and proofs using only type or invariant facts may replay when all exact consumed premises and other proof inputs still match. A VersionHash change alone does not invalidate them.
 
 Excluded: a version stamp, any initializer outside the closed literal profile of ADR-062, and any access from another package.
 
@@ -663,7 +656,7 @@ erDiagram
         CExportDeclaration declaration
     }
     STATIC_VARIABLES {
-        string static_variable_hash PK
+        string physical_revision_key PK
         string name
         string struct_impl_hash FK
         string canonical_initializer
@@ -876,7 +869,8 @@ message SelectedManifestRecord {
   repeated SelectedExport exports = 7;
   repeated string constants = 8;
   repeated string structures = 9;
-  repeated string static_variables = 10;
+  reserved 10;
+  repeated SelectedStatic static_variables = 13;
   repeated SelectedContractRequest contract_requests = 11;
   repeated SelectedRoot roots = 12;
 }
@@ -925,7 +919,8 @@ The projection is the schema of plan item 020, restated for self-containment. Re
 | Member | Content and key |
 |---|---|
 | `profile` | The `language_version` of the package manifest (U-VER-4) |
-| `implementations`, `interfaces`, `constants`, `structures`, `static_variables` | Sorted arrays of hashes; identical entries collapse |
+| `implementations`, `interfaces`, `constants`, `structures` | Sorted arrays of hashes with identical entries collapsed |
+| `static_variables` | Objects with name and content_hash sorted by unique name |
 | `bindings` | Records `interface_hash`, `arch`, `os`, `impl_hash`, keyed by interface hash, architecture and OS |
 | `structure_bindings` | Records `structure_name`, `target_abi_profile {abi, version}`, `type_hash`, keyed by structure name and target ABI profile |
 | `imports` | Records `library`, `type`, keyed by the exact pair; no version |
@@ -952,15 +947,16 @@ Proposed message:
 
 ```proto
 // Unified profile STATIC_VARIABLES row (ADR-062).
+message SelectedStatic { optional string name = 1; optional string content_hash = 2; }
 message StaticVariableRecord {
-  optional string static_variable_hash = 1;
+  reserved 1;
   optional string name = 2;
   optional string struct_impl_hash = 3;
   optional string canonical_initializer = 4;
 }
 ```
 
-The storage key is `static_variable_hash`. The dump follows the container's ordinary storage-key order.
+Order by the physical revision key in section 4.6.
 
 ### 5.9 JSON projections
 
@@ -1633,7 +1629,7 @@ flowchart TD
     U2 -- "no" --> X1["Reject: manifest"]
     U2 -- "yes" --> U3["Require the closed set of 17 tables,<br/>each with dump and index"]
     U3 --> U4["Per record: frame, Protobuf decode,<br/>canonical re-encode, key, storage Content Hash"]
-    U4 --> U5["Per table: semantic validation,<br/>BodyHash and ImplHash, VersionHash,<br/>stamped rows, static variable hashes"]
+    U4 --> U5["Per table: semantic validation,<br/>BodyHash and ImplHash, VersionHash,<br/>stamped rows, static declaration ContentHashes"]
     U5 --> U6["Graph: primary keys, reference closure,<br/>target scopes, contract membership"]
     U6 --> L["Linking and reachability,<br/>plan items 040 and later"]
     L --> G["Admitted unified-profile graph"]
@@ -1651,7 +1647,7 @@ flowchart TD
 | A-2 | Dispatch on the manifest members: require `profile` equal to `language_version`, a supported edition and the current registry digest. | I-3, I-5 |
 | A-3 | Require exactly the 17 tables, each with a dump and an index. | T-1 |
 | A-4 | For every record: frame check, decode, canonical re-encode, key equality, storage Content Hash, ascending unique keys. | V-3 to V-11 |
-| A-5 | Apply the table rules: import keys and versions; `BodyHash` and `ImplHash` recomputation and target scopes; `VersionHash` recomputation, `profile` equality and stamped-table equality; local membership; static variable hashes and name uniqueness. | V-12 |
+| A-5 | Apply the table rules: import keys and versions; `BodyHash` and `ImplHash` recomputation and target scopes; `VersionHash` recomputation, `profile` equality and stamped-table equality; local membership; static declaration ContentHashes and name uniqueness. | V-12 |
 | A-6 | Build the graph: primary-key uniqueness, rejection of conflicting payloads under one identity, reference resolution of section 4.8, binding scopes against implementation scopes, contract membership, and for a `primitive_call` the reference re-derivation and the `builtin` owner rule of section 5.11. | V-13 |
 | A-7 | Link authorized providers by package name and exact `VersionHash`. Apply edition and registry checks. For replay compare the recorded root, reached dependency edges and native selections against the resolved inputs. | P022, A061 |
 | A-8 | Reject the candidate atomically on any failure, leaving the previously committed state unchanged. | A073 |
@@ -1722,7 +1718,7 @@ corresponding evidence and remaining acceptance criteria.
 | O-2 | **Edition admission.** The complete family-by-edition matrix remains open. | Apply existing edition checks. The ability to encode a node cannot establish its legality in an edition. |
 | O-3 | **Structure family per edition.** Unified storage requires exact declarations, types, bindings and layouts. Conversion of general legacy structures is incomplete. | Refuse legacy families without an exact conversion. Additional editions require the matrix in O-2. |
 | O-4 | **Foreign declarations per edition.** Unified conformance covers the C convention in edition `2.5.8.1.1`. Historical import rules retain their original edition restrictions. | Opening other editions requires O-2. |
-| O-6 | **Static variable identity.** The owner has deferred the complete formula. | Use section 4.6 only for conformance experiments. The owning package is an explicit input of the candidate (U-SV-5). |
+| O-6 | **Static identity resolved.** Owner decision of 2026-12-25 in section 4.6. | Verify exact revision selection and proof applicability. |
 | O-8 | **Publication closure.** The baseline deferred projection and validation. W-3 now computes membership and W-5 computes `VersionHash` across all selected targets. | Validate closure at verification, commit and import. Complete coverage of lifecycle dependencies beyond the current typed graph remains open (items 045, 057 and AG-4). |
 | O-9 | **Record size.** A selected manifest or a body larger than 1 MiB is rejected by the unchanged record limit. | A large package may need a limit decision before publication. |
 | O-10 | **Cross-edition system packages.** The registered historical exception requires the exact historical version, source identity, edition pair and registry. | No exception transfers to a unified provider. Refuse cross-edition conversion until a separate rule is admitted. |
@@ -1737,7 +1733,7 @@ The profile is enabled in the production wire only when every gate holds. A part
 
 | Gate | Must hold | Evidence |
 |---|---|---|
-| AG-1 | Owner approval of the static-variable identity formula (section 4.6, O-6) is outstanding. The manifest profile equals the language version (section 2). The unified profile has no whole-package identity. | Owner decision recorded in the plan |
+| AG-1 | Implement and review the approved O-6 ContentHash rule. The manifest profile equals the language version. The unified profile has no whole-package identity. | Recorded decision and conformance evidence |
 | AG-2 | Semantic equivalence (item 018): every supported program passes from the old frontend representation to the canonical AST with no detected change of semantics, package-wide and for each edition to be enabled. | Item 018 criteria met |
 | AG-3 | AST family completeness for the initially enabled edition `2.5.8.1.1` (owner decision of 2026-12-12): every row of the AST coverage contract is implemented and admitted for that edition, including the families of O-1. Enabling any further edition requires the edition admission matrix of O-2 and the same completeness for that edition. | Items 005 to 017 criteria met |
 | AG-4 | Publication closure: the production membership projection, closure validation and `VersionHash` computation omit no semantically significant object. | Items 019 and 020 criteria met |
@@ -1854,7 +1850,7 @@ Performed:
 Not performed:
 
 - No rendering on GitHub was checked.
-- The original baseline did not provide a reference vector for `static_variable_hash`. The initial assessment of the primitive-call extensions in section 5.11 was a code review at `0975fccd`.
+- The original baseline did not provide a reference vector for static declarations. The initial assessment of the primitive-call extensions in section 5.11 was a code review at `0975fccd`.
 - At `85fc2742` the proposed messages, validators and graph integration were design work. The current conformance implementation uses the [record](../build/library/proto/spg.proto) and [storage](../build/library/proto/storage.proto) schemas, [record validators](../src/library/record.rs) and [graph membership checks](../src/library/graph_membership.rs). The remaining limits are in section 9.
 - The server-side framings were inspected only at the cited places.
 - The owner decisions recorded in the status line and in sections 2, 5.2, 5.5, 5.11, 10 and 12 are adopted; the owner has not reviewed the rest of this document.
