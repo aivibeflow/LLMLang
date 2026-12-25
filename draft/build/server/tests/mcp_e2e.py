@@ -1726,19 +1726,38 @@ def check_floating_contracts(client, state):
     operations = [{"op": "set_version", "version": "3", "expected_version": None}]
     declare("unknown_math", "(x: F32) -> F32", "{ let mut value = x; value = x; value }",
             "is_finite(result)", "x == 4")
+    unsupported = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], 0, "unsupported-float-body", operations,
+    ))
+    report = client.call("verify_workspace", scope(unsupported))["report"]
+    assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
+
+    # The F16C guard checks capability only. A finite input can still be
+    # subnormal, outside the verified domain of hardware widening.
+    operations = []
     declare("unreviewed_register", "(x: F16) -> F32",
             '{ if cpu_supports("f16c") { asm_xmm_f16c("vcvtph2ps", x) } else { 0.0f32 } }',
-            "exact(x, result)", "is_finite(x)")
-    for operation in operations:
-        if (operation.get("id") == "unreviewed_register"
-                or operation.get("implementation") == local("unreviewed_register")):
-            operation.update(arch="x86_64", os="linux")
-    edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "unsupported-float-body", operations))
+            "exact(x, result)", "is_finite(x)", **linux_x86_64)
+    edited = client.call("apply_change_set", apply_request(
+        workspace["workspace_id"], unsupported["revision"], "unguarded-f16c-widening", operations,
+    ))
     report = client.call("verify_workspace", scope(edited))["report"]
-    assert not report["ok"] and report["report"]["status"] == "UNSUPPORTED", report
-    primitives = {row["primitive"] for row in report["report"]["primitive_boundaries"]
-                  if row["implementation_hash"] == edited["identities"]["unreviewed_register"]}
-    assert primitives == {"cpu_supports", "register_asm"}, primitives
+    assert not report["ok"] and report["report"]["status"] == "REJECTED", report
+    pin = edited["identities"]["unreviewed_register"]
+    bodies = {row["implementation_hash"]: row for row in report["report"]["floating_checks"]
+              if row["kind"] == "body_conformance"}
+    assert bodies[unsupported["identities"]["unknown_math"]]["status"] == "UNSUPPORTED", bodies
+    failed = bodies[pin]
+    assert failed["status"] == "REJECTED" and failed["failed"] == "word-definedness", failed
+    assert failed["contract_hash"] == edited["identities"]["unreviewed_register_contract"], failed
+    x = failed["counterexample"]["x"]
+    assert x["type"] == "F16" and 0 < (int(x["bits"], 16) & 0x7fff) < 0x0400, x
+    boundaries = [row for row in report["report"]["primitive_boundaries"] if row["implementation_hash"] == pin]
+    assert sorted(row["primitive"] for row in boundaries) == ["cpu_supports", "register_asm"], boundaries
+    assert all(row["status"] == "ASSUMED" and row["target"] == linux_x86_64 for row in boundaries)
+    assert sorted(failed["primitive_assumptions"]) == sorted(row["primitive_contract_hash"] for row in boundaries)
+    refused = client.call("commit_workspace", scope(edited), succeeds=False)
+    assert refused["code"] == "VerificationFailed", refused
 
 
 def check_f80(client, root):
