@@ -533,13 +533,39 @@ pub(super) fn target_members_in(
     server: &Server, program: &Program, target: (&str, &str), shared: bool,
     replacement: Option<&Program>,
 ) -> Result<ClosureMembers> {
+    let entry = program.selection.entry_point.as_deref().filter(|_| !shared);
+    walk_target(server, program, target, shared, replacement, entry)
+}
+
+/// Publication checks the union of the declared targets. A portable export
+/// does not make a platform-specific entry executable on every target.
+pub(super) fn publication_entry<'a>(
+    program: &'a Program, target: (&str, &str),
+) -> Result<Option<&'a str>> {
+    let Some(entry) = program.selection.entry_point.as_deref() else { return Ok(None) };
+    let row = program.tables["functions"].get(entry)
+        .ok_or_else(|| validation("missing publication entry implementation"))?;
+    let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+    Ok(llmlang_spg::target_matches(scope, target).then_some(entry))
+}
+
+pub(super) fn lifecycle_members(
+    server: &Server, program: &Program, target: (&str, &str), replacement: Option<&Program>,
+) -> Result<ClosureMembers> {
+    walk_target(server, program, target, false, replacement, publication_entry(program, target)?)
+}
+
+fn walk_target(
+    server: &Server, program: &Program, target: (&str, &str), shared: bool,
+    replacement: Option<&Program>, entry: Option<&str>,
+) -> Result<ClosureMembers> {
     let view = Walk { server, replacement };
     let candidate_key = format!("{}[candidate]", program.name);
     let mut members = ClosureMembers::default();
     members.required.path.push(program.name.clone());
     let mut walked = BTreeSet::new();
     visit_implementation(view, program, &candidate_key, None, None, target, &mut walked, &mut members)?;
-    if let Some(entry) = program.selection.entry_point.as_ref().filter(|_| !shared) {
+    if let Some(entry) = entry {
         if program.unified || program.tables["functions"].contains_key(entry) {
             visit_implementation(view, program, &candidate_key, Some(entry), None, target, &mut walked, &mut members)?;
         }

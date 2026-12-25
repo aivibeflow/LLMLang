@@ -427,8 +427,8 @@ fn caller_targets(owner: &Program) -> Result<BTreeMap<String, BTreeSet<native::T
     let mut targets = BTreeMap::<String, BTreeSet<_>>::new();
     for &target in llmlang_spg::BUILD_TARGETS {
         let mut pending = Vec::new();
-        if let Some(entry) = &owner.selection.entry_point {
-            pending.push(entry.as_str());
+        if let Some(entry) = publication::publication_entry(owner, target)? {
+            pending.push(entry);
         }
         for binding in catalog.values() {
             match binding.select(target, functions) {
@@ -1569,6 +1569,43 @@ mod tests {
 
     fn scope(workspace: &Value) -> Value {
         json!({"workspace_id":workspace["workspace_id"], "expected_revision":workspace["revision"]})
+    }
+
+    #[test]
+    fn portable_binding_does_not_expand_platform_entry_scope() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let workspace = create(&mut server, "mixed");
+        let staged = edit(&mut server, &workspace, json!([
+            {"op":"put_contract","id":"plain","rules":[]},
+            {"op":"put_function","id":"value","signature":"() -> I32",
+             "canonical_body":"{ return 7i32; }","provided_contract":{"local":"plain"}},
+            {"op":"put_interface","id":"api","name":"mixed.value","signature":"() -> I32",
+             "public_contract":{"local":"plain"}},
+            {"op":"bind","interface":{"local":"api"},"implementation":{"local":"value"},
+             "expected_implementation":null},
+            {"op":"put_function","id":"entry","signature":"() -> ExitStatus","arch":"x86_64","os":"linux",
+             "canonical_body":"{ return 1i32; }","provided_contract":{"local":"plain"}},
+            {"op":"set_entry_point","implementation":{"local":"entry"},"expected_implementation":null}
+        ]));
+        let program = &server.state.workspaces[staged["workspace_id"].as_str().unwrap()].program;
+        let value = staged["identities"]["value"].as_str().unwrap();
+        let entry = staged["identities"]["entry"].as_str().unwrap();
+        let targets = caller_targets(program).unwrap();
+        for &target in llmlang_spg::BUILD_TARGETS {
+            let selected = target == native::LINUX_X86_64;
+            assert!(lifecycle::selected_target(program, target));
+            assert!(targets[value].contains(&target));
+            assert_eq!(targets[entry].contains(&target), selected);
+            let members = publication::lifecycle_members(&server, program, target, None).unwrap();
+            assert!(members.reaches(value));
+            assert_eq!(members.reaches(entry), selected);
+            // An explicit executable request must still check the entry.
+            assert_eq!(publication::target_members(&server, program, target, false).is_ok(), selected);
+        }
+        let mut bad = program.clone();
+        bad.selection.entry_point = Some("0".repeat(64));
+        assert!(publication::lifecycle_members(&server, &bad, native::LINUX_X86_64, None).is_err());
     }
 
     /// Imports deliberately carry no trusted verdict. The dependency gate

@@ -58,7 +58,7 @@ pub(crate) fn check(
         if !selected_target(owner, target) {
             continue;
         }
-        let members = publication::target_members_in(server, owner, target, false, replacement)?;
+        let members = publication::lifecycle_members(server, owner, target, replacement)?;
         if incoming_limits {
             // Discard tentative contexts. A rejected repin cannot authorize
             // a later build, even when the relay's VersionHash is unchanged.
