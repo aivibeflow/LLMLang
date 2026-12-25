@@ -1,5 +1,5 @@
 //! Explicit nested parent initializers with ordered, independently pinned subobjects.
-use super::{compound, NamedFunctionText, TEXT_VERSION};
+use super::{compound, NamedFunctionText, ScalarReference, TEXT_VERSION};
 use crate::{invalid, structure::source_record_pin, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -15,6 +15,11 @@ pub enum Initializer {
         members: Vec<(String, Initializer)>,
     },
     I64(i64),
+    Factory {
+        kind: String,
+        reference: crate::canonical_ast::DirectCall,
+        type_hash: String,
+    },
     Fallible {
         complete: Box<Initializer>,
         initialized: usize,
@@ -24,6 +29,9 @@ pub enum Initializer {
 
 impl Initializer {
     pub(super) fn parse(expr: &Expr) -> Result<Self> {
+        Self::parse_root(expr, None)
+    }
+    fn parse_root(expr: &Expr, mut factory: Option<Self>) -> Result<Self> {
         let bad = || invalid("expected explicit parent record or I64 initializer");
         match expr {
             Expr::Struct(s)
@@ -42,7 +50,12 @@ impl Initializer {
                     if !field.attrs.is_empty() || field.colon_token.is_none() {
                         return Err(bad());
                     }
-                    members.push((name.to_string(), Self::parse(&field.expr)?));
+                    let child = match factory.take() {
+                        Some(call) if matches!(field.expr, Expr::Call(_)) => call,
+                        Some(_) => return Err(bad()),
+                        None => Self::parse(&field.expr)?,
+                    };
+                    members.push((name.to_string(), child));
                 }
                 Ok(Self::Record {
                     struct_impl_hash: pin.into(),
@@ -70,7 +83,10 @@ impl Initializer {
             }
         }
     }
-    fn validate(&self) -> Result<()> {
+    fn validate(&self, first_call: bool) -> Result<()> {
+        if matches!(self, Self::Factory { .. }) {
+            return Err(invalid("unexpected initializer call"));
+        }
         if matches!(self, Self::Fallible { .. }) {
             return Err(invalid("nested failure point"));
         }
@@ -81,11 +97,24 @@ impl Initializer {
         {
             crate::check_hash(struct_impl_hash)?;
             let mut seen = BTreeSet::new();
-            for (name, node) in members {
+            for (index, (name, node)) in members.iter().enumerate() {
                 if !seen.insert(name) || syn::parse_str::<syn::Ident>(name).is_err() {
                     return Err(invalid("invalid or duplicate parent initializer"));
                 }
-                node.validate()?;
+                if let Self::Factory {
+                    kind,
+                    reference,
+                    type_hash,
+                } = node
+                {
+                    if !first_call || index != 0 || kind != "interface_call" {
+                        return Err(invalid("expected one initial factory call"));
+                    }
+                    reference.validate()?;
+                    crate::check_hash(type_hash)?;
+                } else {
+                    node.validate(false)?;
+                }
             }
         }
         Ok(())
@@ -105,17 +134,25 @@ impl Initializer {
                 || *initialized
                     > members
                         .iter()
-                        .take_while(|(_, v)| matches!(v, Self::Record { .. }))
+                        .take_while(|(_, v)| {
+                            matches!(v, Self::Record { .. } | Self::Factory { .. })
+                        })
                         .count()
             {
                 return Err(invalid("invalid initialized prefix"));
             }
-            complete.ast(ty)?;
+            complete.validate(*initialized > 0)?;
+            if !members
+                .iter()
+                .any(|(_, v)| matches!(v, Self::Record { .. } | Self::Factory { .. }))
+            {
+                return Err(invalid("missing parent initializer"));
+            }
             return Ok(
                 json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}),
             );
         }
-        self.validate()?;
+        self.validate(false)?;
         if !matches!(self,Self::Record{members,..} if members.iter().any(|(_,v)|matches!(v, Self::Record{..})))
         {
             return Err(invalid("missing parent initializer"));
@@ -132,9 +169,44 @@ pub(crate) fn canonical(ast: &Value) -> Result<Value> {
     )
 }
 
+pub fn factory_name(source: &str) -> Result<Option<String>> {
+    let syntax = compound::parse(source)?;
+    let Some(Stmt::Local(local)) = syntax.stmts.first() else {
+        return Ok(None);
+    };
+    let Some(init) = &local.init else {
+        return Ok(None);
+    };
+    let Expr::Call(call) = &*init.expr else {
+        return Ok(None);
+    };
+    let bad = || invalid("expected qualified nullary parent factory");
+    let Expr::Path(p) = &*call.func else {
+        return Err(bad());
+    };
+    if !call.attrs.is_empty()
+        || !call.args.is_empty()
+        || !p.attrs.is_empty()
+        || p.qself.is_some()
+        || p.path.leading_colon.is_some()
+        || p.path.segments.len() != 2
+        || p.path.segments.iter().any(|s| !s.arguments.is_empty())
+    {
+        return Err(bad());
+    }
+    Ok(Some(
+        p.path
+            .segments
+            .iter()
+            .map(|s| s.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("."),
+    ))
+}
+
 // A guarded early return between complete parent initializations. Locals
 // are linear and can only occur once, in prefix order in the success literal.
-fn guarded(sig: &Value, syntax: &syn::Block) -> Result<Initializer> {
+fn guarded(sig: &Value, syntax: &syn::Block, factory: Option<Initializer>) -> Result<Initializer> {
     let bad = || {
         invalid("expected a linear initialized parent prefix, Bool guard and Result constructor")
     };
@@ -187,7 +259,7 @@ fn guarded(sig: &Value, syntax: &syn::Block) -> Result<Initializer> {
         return Err(bad());
     }
     let mut names = BTreeSet::from([flag.to_string(), "Ok".into(), "Err".into()]);
-    for (stmt, field) in locals.iter().zip(&mut record.fields) {
+    for (index, (stmt, field)) in locals.iter().zip(&mut record.fields).enumerate() {
         let Stmt::Local(l) = stmt else {
             return Err(bad());
         };
@@ -202,7 +274,8 @@ fn guarded(sig: &Value, syntax: &syn::Block) -> Result<Initializer> {
             || id.by_ref.is_some()
             || id.subpat.is_some()
             || init.diverge.is_some()
-            || !matches!(*init.expr, Expr::Struct(_))
+            || !(matches!(*init.expr, Expr::Struct(_))
+                || (index == 0 && factory.is_some() && matches!(*init.expr, Expr::Call(_))))
             || !names.insert(name.clone())
             || !named(&field.expr, &name)
         {
@@ -210,7 +283,7 @@ fn guarded(sig: &Value, syntax: &syn::Block) -> Result<Initializer> {
         }
         field.expr = (*init.expr).clone();
     }
-    let complete = Initializer::parse(&root)?;
+    let complete = Initializer::parse_root(&root, factory)?;
     let Initializer::Record {
         struct_impl_hash, ..
     } = &complete
@@ -228,9 +301,39 @@ fn guarded(sig: &Value, syntax: &syn::Block) -> Result<Initializer> {
 }
 
 pub fn project(sig: &Value, source: &str, ty: &str) -> Result<(NamedFunctionText, Initializer)> {
+    project_with_factory(sig, source, ty, &[])
+}
+
+pub fn project_with_factory(
+    sig: &Value,
+    source: &str,
+    ty: &str,
+    refs: &[ScalarReference],
+) -> Result<(NamedFunctionText, Initializer)> {
+    use crate::canonical_ast::BodyType;
     let syntax = compound::parse(source)?;
+    let factory = match (factory_name(source)?, refs) {
+        (None, []) => None,
+        (
+            Some(_),
+            [ScalarReference::RecordDirect {
+                reference,
+                signature,
+            }],
+        ) if signature.parameters.is_empty() => {
+            let BodyType::Record(type_hash) = &signature.result else {
+                return Err(invalid("missing factory result type"));
+            };
+            Some(Initializer::Factory {
+                kind: "interface_call".into(),
+                reference: reference.clone(),
+                type_hash: type_hash.clone(),
+            })
+        }
+        _ => return Err(invalid("missing or unexpected initializer reference")),
+    };
     let node = if sig["result"]["result"].is_array() {
-        guarded(sig, &syntax)?
+        guarded(sig, &syntax, factory)?
     } else {
         let [Stmt::Expr(e, None)] = syntax.stmts.as_slice() else {
             return Err(invalid("expected one complete parent record initializer"));
@@ -263,7 +366,7 @@ pub fn project(sig: &Value, source: &str, ty: &str) -> Result<(NamedFunctionText
         vector_clone_trap: None,
         package_references: Vec::new(),
         scalar_signature: Some(crate::function_signature_text(sig)?),
-        scalar_references: Vec::new(),
+        scalar_references: refs.to_vec(),
         record_field_type: None,
         record_constructor_type_hash: Some(ty.into()),
     };
@@ -286,7 +389,7 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
             .as_deref()
             .ok_or_else(|| invalid("missing parent signature"))?,
     )?;
-    let (expected, node) = project(&sig, &named.text, ty)?;
+    let (expected, node) = project_with_factory(&sig, &named.text, ty, &named.scalar_references)?;
     if &expected != named {
         return Err(invalid("parent initializer replay mismatch"));
     }
@@ -346,6 +449,40 @@ mod tests {
         assert!(encode_body(&changed).is_err());
         let reused = source.replace(&format!("Record_{child} {{ x: 9i64 }}"), "old");
         assert!(project(&sig, &reused, &ty).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn initial_factory_requires_a_pinned_linear_result() -> Result<()> {
+        use crate::canonical_ast::{BodyType, DirectCall, RecordCallSignature};
+        let root = "b".repeat(64);
+        let ty = "c".repeat(64);
+        let sig = json!({"parameters":[{"name":"fail","type":"Bool"}],"result":{"result":[{"struct_impl_hash":root},"I32"]}});
+        let source=format!("{{ let x = owner::base(); if fail {{return Err(1i32);}} Ok(Record_{root} {{ first:x, total:7i64 }}) }}");
+        let refs = [ScalarReference::RecordDirect {
+            reference: DirectCall {
+                impl_hash: "d".repeat(64),
+                required_contract_hash: "e".repeat(64),
+            },
+            signature: RecordCallSignature {
+                parameters: vec![],
+                result: BodyType::Record("a".repeat(64)),
+            },
+        }];
+        assert!(project(&sig, &source, &ty).is_err());
+        let (text, node) = project_with_factory(&sig, &source, &ty, &refs)?;
+        let ast = node.ast(&ty)?;
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(text.project(&"e".repeat(64))?, ast);
+        for (path,bad) in [
+            ("/body/initializer/fallible/initialized",json!(0)),
+            ("/body/initializer/fallible/complete/record/members/0/1/factory/reference/impl_hash",json!("missing")),
+            ("/body/initializer/fallible/complete/record/members/0/1/factory/kind",json!("package_call")),
+        ]{
+            let mut forged=ast.clone();
+            *forged.pointer_mut(path).unwrap()=bad;
+            assert!(encode_body(&forged).is_err());
+        }
         Ok(())
     }
 }

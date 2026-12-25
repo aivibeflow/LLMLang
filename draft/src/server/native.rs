@@ -3826,6 +3826,13 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((body, resolved.into_iter().collect()));
         }
+        if let Some(factory) = super::parent_record::factory(row)? {
+            let catalog = bindings.interfaces.get(row["impl_hash"].as_str().unwrap_or_default())
+                .ok_or_else(|| validation("missing parent initializer binding catalog"))?;
+            let calls = factory.select(package, catalog)?;
+            pending.extend(calls.iter().map(|c| c.callee_impl_hash.clone()));
+            return Ok((super::parent_record::checked(package, row)?.0.body, calls.into_iter().collect()));
+        }
         if super::record_call::covers(row) {
             if super::record_call::external(row)?.is_some() {
                 let call = super::record_call::lower(package, row, bindings, target)?;

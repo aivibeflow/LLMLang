@@ -1755,6 +1755,64 @@ python3 -B build/server/tests/unified_projected_parent.py build/server/target/de
 python3 -B build/server/tests/unified_partial_parent.py build/server/target/debug/llmlang-server
 ```
 
+## Nested component loans and callable initialization (005, 008, 009, 011, 012, 014, 018)
+
+The [typed subset and proof boundaries](draft/adr/implementation-073-075-ast.md#nested-component-loans-and-callable-initialization-005-008-009-011-012-014-018)
+advance these seven partial rows in the Linux x86-64 conformance build.
+
+| Rows | New evidence | Remaining scope |
+| --- | --- | --- |
+| U005, U008, U009 | Typed first-parent factory calls, ordered record fields, explicit shared and exclusive paths and a two-arm loan merge | Whole-edition coverage and general control flow |
+| U011, U014 | Canonical bytes survive renaming the joined loan. Wire tests reject invalid guard roles, overlapping paths and forged initializer pins | General normalization and codec coverage |
+| U012 | Disjoint moves and reborrows, state reads at the point of assignment, exact cleanup on both returns | Escaping loans, resources, arbitrary factory and destructor effects, unwinding and concurrency |
+| U018 | Five pre-extension ImplHash controls, the decimal BodyHash and independent execution witnesses | Corpus counts unchanged and no general backend equivalence claim |
+
+[Projected-loan MCP checks](draft/build/server/tests/unified_nested_loans.py)
+send a shared source to two disjoint destinations and switch only one
+invariant's boundary. An intermediate mismatch rejects the write policy.
+The operation-exit variant proves the final equality while another rule
+still checks each write. A separate imported mutation chooses either a
+shared or exclusive projection at a branch merge. A bounded destination
+produces a countermodel for each possible out-of-range source. Aliasing
+in either arm, a moved field, a missing initializer and bad paths fail
+during authoring.
+
+[Constructor and cleanup MCP checks](draft/build/server/tests/unified_nested_cleanup.py)
+use a selected factory, an enclosing cleanup operation, a nested parent
+and an owned record field. They reject a missing factory, a stale factory
+pin and a cleanup that violates its own invariant. Both new scripts
+publish, recover via SQLite and run O0 and O3 native consumers.
+
+The cleanup test first runs the unmodified package. It also captures
+the compiler input without changing it and builds a separate instrumented
+copy at each optimization level. The copy records factory entry and
+each selected cleanup provider's field values before and after its
+write. It leaves the constructor control flow and generated Drop glue
+unchanged. The resulting traces test actual execution of the instrumented
+copy. They do not identify optimized-away calls in the unmodified build.
+No foreign library, approval or production tracing hook is added.
+
+| Execution | Events in order at O0 and O3 |
+| --- | --- |
+| Failure before any parent | None |
+| Failure after the nested parent | Factory, branch 2→12, part 1→11 |
+| Failure after the parent and own field | Factory, last 3→13, branch 2→12, part 1→11 |
+| Successful owner destruction after a move | Whole 4→14, branch 2→12, part 1→11, last 3→13 |
+
+Focused validation passed with 67 library tests, 37 graph tests, seven
+server tests and 13 HTTP scripts. Four literal partial constructor pins
+and the cross-package copy caller retained their previous identities.
+The shipped decimal constructor retained BodyHash
+`cb2c91b86ad110b2bc2a85660cee613173f6d06b8d5326adc9bc1683bf6a56c5`.
+The production adoption gate and combined release matrix remain separate.
+
+Run the preceding focused checks and these scripts from `draft/`.
+
+```sh
+python3 -B build/server/tests/unified_nested_loans.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_nested_cleanup.py build/server/target/debug/llmlang-server
+```
+
 ## Bootstrap byte vector comparison (018)
 
 The private helper `987d54e8780cd92bda863e5242f2c2f41a9ceb6a8b067a516002976794a8dc0c`

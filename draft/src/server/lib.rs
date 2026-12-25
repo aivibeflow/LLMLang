@@ -2276,6 +2276,10 @@ impl Server {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing owned decimal Text binding catalog"))?;
                 *references = decimal_text::select(package, catalog, calls)?.into_iter().collect();
+            } else if let Some(factory) = parent_record::factory(row)? {
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing parent initializer binding catalog"))?;
+                *references = factory.select(package, catalog)?.into_iter().collect();
             } else if record_call::covers(row) {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing record caller binding catalog"))?;
@@ -3180,6 +3184,14 @@ impl Server {
                         }
                         if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND {
                             let jobs=parent_record::checked(package, row)?.1;
+                            if let Some(factory) = parent_record::factory(row)? {
+                                if !checked.contains(factory.call.callee_impl_hash.as_str()) {
+                                    return Err(validation("missing parent factory proof scope"));
+                                }
+                                modeled_calls.entry(hash).or_default().insert((
+                                    factory.call.callee_impl_hash, factory.call.required_contract_hash,
+                                ));
+                            }
                             for cleanup in jobs.first().and_then(|j| j["cleanup_sequence"].as_array()).into_iter().flatten() {
                                 if !cleanup["callee_impl_hash"].as_str().is_some_and(|pin| checked.contains(pin)) {
                                     return Err(validation("missing selected parent cleanup proof scope"));

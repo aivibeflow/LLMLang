@@ -82,8 +82,19 @@ pub(super) fn plan(
     syntax: syn::Block,
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
-    if matches!(body.steps.first(), Some(Step::ParentWrite { .. })) {
-        return super::parent_record::mutation(package, body, syntax);
+    let composed_cleanup = if cleanup {
+        let (pin, _) = receiver_type(&body.parameters[0])
+            .ok_or_else(|| validation("missing cleanup record"))?;
+        let d = super::native_record::declaration(package, pin)?;
+        !d.parents.is_empty()
+            || d.fields
+                .iter()
+                .any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
+    } else {
+        false
+    };
+    if composed_cleanup || matches!(body.steps.first(), Some(Step::ParentWrite { .. })) {
+        return super::parent_record::mutation(package, body, syntax, &[], cleanup);
     }
     let contracts = &package.tables["contract_rules"];
     let mut layouts = BTreeMap::new();

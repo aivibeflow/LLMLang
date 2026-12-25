@@ -668,7 +668,7 @@ fn evaluate_construction(
                 result[key] = observation[key].clone();
             }
         }
-        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "partial_initialization", "cleanup_sequence"] {
+        for key in ["type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "initializer_call", "partial_initialization", "cleanup_sequence"] {
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
             }
@@ -797,7 +797,19 @@ fn evaluate_composed_mutation(
             before.insert(field.clone(), name);
         }
         let mut updated = changes.last().expect("entry state present").clone();
-        updated.insert(field, constant(&write["value"])?);
+        let value = if let Some(source) = write.get("source") {
+            let key = list(source)?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
+            if let Some(value) = updated.get(&key).or_else(|| before.get(&key)) {
+                value.clone()
+            } else {
+                let value = variable(&mut script, format!("before_{}", before.len()), "I64")?;
+                before.insert(key, value.clone());
+                value
+            }
+        } else {
+            constant(&write["value"])?
+        };
+        updated.insert(field, value);
         changes.push(updated);
     }
     let mut guarantees = Vec::new();
@@ -889,7 +901,7 @@ fn evaluate_composed_mutation(
             for key in ["type_hash", "layout_hash"] { result[key] = scope[key].clone(); }
             for key in ["root_type_hash", "root_layout_hash"] { result[key] = job[key].clone(); }
             if let Some(call) = job.get("record_call") {
-                for key in ["callee_impl_hash", "required_contract_hash", "argument_slots", "argument_paths", "guard_value"] {
+                for key in ["callee_impl_hash", "required_contract_hash", "argument_slots", "argument_paths", "shared_arguments", "guard_value"] {
                     if call.get(key).is_none() { continue; }
                     result[key] = call[key].clone();
                 }
@@ -898,7 +910,7 @@ fn evaluate_composed_mutation(
         let footprint = &paths[before..after];
         result["writes"] = json!(footprint);
         result["write"] = if let [path] = footprint { (*path).clone() } else { Value::Null };
-        result["reads"] = json!([]);
+        result["reads"] = json!(writes[before..after].iter().filter_map(|write| write.get("source")).collect::<Vec<_>>());
         let call = match boundary {
             ComposedBoundary::Observation => {
                 result["declared_boundary"] = rule["check_boundary"].clone();

@@ -194,6 +194,67 @@ lexical local destruction on early return and ordinary value moves on
 success. This scope excludes partially built individual parents,
 arbitrary calls during initialization, resource effects and unwinding.
 
+### Nested component loans and callable initialization (005, 008, 009, 011, 012, 014, 018)
+
+The Linux x86-64 unified conformance subset now admits nested host-order
+I64 components reached through explicit parents and ordinary record
+fields. Each hop checks its declaration, selected SysV layout and
+position in the containing layout. A retained foreign component must
+occur in an exact required argument or in its transitive parent and
+field closure. The existing package selection checks still apply.
+Factory and destructor providers in this subset are local.
+
+#### Loans and control flow
+
+A projected `record_forward` borrows one exclusive root. The argument
+paths identify occurrences, including repeated occurrences of one
+declaration. Shared positions form a sorted set of argument indices.
+Omitting the set preserves the earlier encoding for exclusive loans.
+Shared projections may coincide. If either loan is exclusive, reject
+identical paths and either prefix direction. Resolve the mode and type
+against every selected callee parameter. The callee may copy a host I64
+field between borrowed components. No component moves out of the root.
+Resource-bearing and cleanup-bearing values remain outside this loan
+profile.
+
+One local loan may merge two projection expressions chosen by the
+final Bool parameter. Require both initializers, a fresh immutable
+binding, and exactly one whole-argument use in a terminal call. Split
+the continuation over the pure projections and recheck each arm.
+This makes the binding name immaterial and preserves the branch and
+the selected place. Arbitrary continuations and escaping aliases
+remain unsupported.
+
+Read each source using the exact value at that step, with distinct
+initial symbols for distinct full paths. Assert simultaneous initial
+invariants. Prove each affected component and enclosing invariant or
+transition at its declared boundary. Preserve reads, writes, guard,
+shared positions, provider and layout pins in the proof evidence.
+An explicit operation-exit rule permits temporary private inconsistency
+only in the absence of an intervening observation. No rule is
+automatically weakened.
+
+#### Initialization and cleanup
+
+A guarded constructor can invoke a selected nullary factory for its
+first parent. The factory returns an exact complete parent literal and
+has an empty function contract. The typed direct reference pins its
+implementation, contract and result type. Replay its checked return
+value for construction proofs. The native body calls the actual provider.
+The call is a dependency and a verification obligation. Rebinding a
+different implementation requires updating the caller.
+
+Complete prefix locals may include own record fields after the parents.
+An enclosing non-resource owner can supply its own synchronous legacy
+cleanup operation. It writes an I64 literal to an own scalar field under
+exclusive access and must satisfy the applicable state rules. As required
+by [ADR-063](063-structure-cleanup.md), edition 2.5.8.1.1 runs the owner
+operation before recursively dropping the parents and fields in layout
+order. On guarded failure, reverse the completed prefix and apply each
+complete component's own rules. No whole-owner operation runs in that
+case. There is no modeled failure within a single component or a
+cleanup operation.
+
 ### AST nesting budget (014, 018)
 
 Ordinary logical record values retain the 24-edge implementation limit.

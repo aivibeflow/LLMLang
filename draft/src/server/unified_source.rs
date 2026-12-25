@@ -522,6 +522,11 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::decimal_text::applies(row) {
         return super::decimal_text::reference_ir(package, row);
     }
+    if let Some(factory) = super::parent_record::factory(row)? {
+        super::parent_record::checked(package, row)?;
+        return Ok(json!([{"callee_impl_hash": factory.call.callee_impl_hash,
+                          "required_contract_hash": factory.call.required_contract_hash}]));
+    }
     if super::record_call::covers(row) {
         if let Some(reference) = super::record_call::external(row)? { return Ok(json!({"package_call":reference})); }
         let call = super::record_call::checked(package, row)?.call;

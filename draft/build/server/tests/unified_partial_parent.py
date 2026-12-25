@@ -9,6 +9,15 @@ from unified_parent_cleanup import (TARGET, apply, cleanup, create, declaration,
                                     run_native_witness, scope, session)
 
 
+# Pre-extension implementation identities for all four literal prefixes.
+LITERAL_PINS = [
+    "2242d25562a42946a2b767176135603c94475cbab3a973fcb6dff45a08867845",
+    "d28420082012804b27bc4be897f37faddf7b8128039493f4ac7a93355b964cea",
+    "261212b28692170c96d81fe979dd53af11684d890b0036dd01872f64b9a7afcd",
+    "38a1cf6cfabf90deeedde18ff56ffeb6495710c9aa618b499f99773a3395d435",
+]
+
+
 def drop_paths(assembly, symbol):
     """Trace the two O0 paths from the Bool guard to ret, excluding unwind pads."""
     match = re.search(r"^0+ <[^\n]*::" + re.escape(symbol) + r">:\n(.*?)\n\n", assembly, re.M | re.S)
@@ -74,6 +83,7 @@ def exercise(server, work):
         for order in ["aac", "bac"]:
             apply(client, drops, order, attempt(ids, 2, order), succeeds=False)
         draft = apply(client, drops, "attempt", [op for count in range(4) for op in attempt(ids, count)])
+        assert [draft["identities"]["make" + str(i)] for i in range(4)] == LITERAL_PINS
         report = client.call("verify_workspace", scope(draft))
         assert report["report"]["ok"], report
         checks = report["report"]["report"]["state_construction_checks"]

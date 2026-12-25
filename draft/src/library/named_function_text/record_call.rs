@@ -1,4 +1,4 @@
-//! A single tail call with disjoint whole places or exclusive parent projections. The argument order maps
+//! A single tail call with disjoint whole places or parent projections. The argument order maps
 //! callee slots to caller slots, including the unique returned owner.
 use super::{compound, NamedFunctionText, ScalarReference, TEXT_VERSION};
 use crate::{
@@ -28,11 +28,15 @@ pub struct Call {
     pub arguments: Vec<usize>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub projections: Vec<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shared: Vec<usize>,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Branch {
     pub guard_slot: usize,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shared: Vec<usize>,
     pub arguments: Vec<usize>,
     pub projections: Vec<Vec<String>>,
 }
@@ -60,6 +64,7 @@ impl Body {
             }
             arm.ast()?;
             arm.call.arguments.clone_from(&branch.arguments);
+            arm.call.shared.clone_from(&branch.shared);
             arm.call.projections.clone_from(&branch.projections);
             arm.ast()?;
             return Ok(json!({"encoding_version":1,"body":self}));
@@ -72,6 +77,15 @@ impl Body {
         let mut slots = std::collections::BTreeSet::new();
         let mut owner = None;
         let projected = !self.call.projections.is_empty();
+        let shared = &self.call.shared;
+        if !shared.is_empty()
+            && (!projected
+                || shared.len() >= self.call.arguments.len()
+                || shared.windows(2).any(|w| w[0] >= w[1])
+                || shared.iter().any(|i| *i >= self.call.arguments.len()))
+        {
+            return Err(invalid("invalid shared projection positions"));
+        }
         if projected {
             if self.parameters.len() != 1
                 || self.result != "Unit"
@@ -90,9 +104,10 @@ impl Body {
                     || path
                         .iter()
                         .any(|s| syn::parse_str::<syn::Ident>(s).is_err())
-                    || self.call.projections[..i]
-                        .iter()
-                        .any(|p| p.starts_with(path) || path.starts_with(p))
+                    || self.call.projections[..i].iter().enumerate().any(|(j, p)| {
+                        (!shared.contains(&i) || !shared.contains(&j))
+                            && (p.starts_with(path) || path.starts_with(p))
+                    })
                 {
                     return Err(invalid("overlapping or invalid parent projections"));
                 }
@@ -195,8 +210,83 @@ pub struct Arms {
     pub yes: String,
     pub no: String,
 }
+// Split a single, definitely initialized loan at its join. Substitution
+// is safe only for a pure field borrow used as a whole argument exactly
+// once. No branch can leave an outstanding loan past the terminal call.
+fn joined(sig: &Value, syntax: &syn::Block) -> Result<Option<Arms>> {
+    let [Stmt::Local(local), Stmt::Expr(Expr::Call(call), None)] = syntax.stmts.as_slice() else {
+        return Ok(None);
+    };
+    let Some(init) = &local.init else {
+        return Ok(None);
+    };
+    let Expr::If(branch) = &*init.expr else {
+        return Ok(None);
+    };
+    let bad = || invalid("expected one initialized projected loan on both paths");
+    let syn::Pat::Ident(id) = &local.pat else {
+        return Err(bad());
+    };
+    let Some((_, other)) = &branch.else_branch else {
+        return Err(bad());
+    };
+    let Expr::Block(other) = &**other else {
+        return Err(bad());
+    };
+    if !local.attrs.is_empty()
+        || init.diverge.is_some()
+        || !id.attrs.is_empty()
+        || id.mutability.is_some()
+        || id.by_ref.is_some()
+        || id.subpat.is_some()
+        || !branch.attrs.is_empty()
+        || other.label.is_some()
+        || !other.attrs.is_empty()
+        || sig["parameters"]
+            .as_array()
+            .ok_or_else(bad)?
+            .iter()
+            .any(|p| p["name"] == id.ident.to_string())
+    {
+        return Err(bad());
+    }
+    let replace = |block: &syn::Block| -> Result<syn::ExprCall> {
+        let [Stmt::Expr(Expr::Reference(r), None)] = block.stmts.as_slice() else {
+            return Err(bad());
+        };
+        if !matches!(*r.expr, Expr::Field(_)) {
+            return Err(bad());
+        }
+        let mut call = call.clone();
+        let mut uses = 0;
+        for arg in &mut call.args {
+            if matches!(arg,Expr::Path(p) if p.qself.is_none() && p.attrs.is_empty() && p.path.is_ident(&id.ident))
+            {
+                uses += 1;
+                *arg = Expr::Reference(r.clone());
+            }
+        }
+        if uses != 1 {
+            return Err(bad());
+        }
+        Ok(call)
+    };
+    let yes = replace(&branch.then_branch)?;
+    let no = replace(&other.block)?;
+    let guard = &branch.cond;
+    let split = syn::parse_quote!({if #guard { return #yes; } #no});
+    split_arms(sig, &split)
+}
+
 pub fn arms(sig: &Value, source: &str) -> Result<Option<Arms>> {
     let syntax = compound::parse(source)?;
+    if matches!(syntax.stmts.first(), Some(Stmt::Local(_))) {
+        return joined(sig, &syntax);
+    }
+    split_arms(sig, &syntax)
+}
+
+fn split_arms(sig: &Value, syntax: &syn::Block) -> Result<Option<Arms>> {
     let [Stmt::Expr(Expr::If(branch), None), last] = syntax.stmts.as_slice() else {
         return Ok(None);
     };
@@ -250,7 +340,10 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
     }))
 }
 
-pub fn arguments(sig: &Value, source: &str) -> Result<(String, Vec<usize>, Vec<Vec<String>>)> {
+pub fn arguments(
+    sig: &Value,
+    source: &str,
+) -> Result<(String, Vec<usize>, Vec<Vec<String>>, Vec<usize>)> {
     if sig.get("type_parameters").is_some()
         || sig.get("callable_kind").is_some()
         || sig["safety"] == "unsafe"
@@ -264,15 +357,12 @@ pub fn arguments(sig: &Value, source: &str) -> Result<(String, Vec<usize>, Vec<V
         .ok_or_else(|| invalid("missing caller parameters"))?;
     let mut slots = Vec::new();
     let mut paths = Vec::new();
+    let mut shared = Vec::new();
     for arg in &call.args {
         let bad = || invalid("expected a whole owner, shared reborrow or exclusive reborrow");
         let mut path = Vec::new();
         let (place, mode) = match arg {
-            Expr::Reference(r)
-                if r.attrs.is_empty()
-                    && r.mutability.is_some()
-                    && matches!(*r.expr, Expr::Field(_)) =>
-            {
+            Expr::Reference(r) if r.attrs.is_empty() && matches!(*r.expr, Expr::Field(_)) => {
                 let mut base = &*r.expr;
                 while let Expr::Field(f) = base {
                     let syn::Member::Named(member) = &f.member else {
@@ -285,7 +375,14 @@ pub fn arguments(sig: &Value, source: &str) -> Result<(String, Vec<usize>, Vec<V
                     base = &f.base;
                 }
                 path.reverse();
-                (base, ReceiverMode::Exclusive)
+                (
+                    base,
+                    if r.mutability.is_some() {
+                        ReceiverMode::Exclusive
+                    } else {
+                        ReceiverMode::Shared
+                    },
+                )
             }
             Expr::Reference(r) if r.attrs.is_empty() => {
                 let Expr::Unary(d) = &*r.expr else {
@@ -316,16 +413,25 @@ pub fn arguments(sig: &Value, source: &str) -> Result<(String, Vec<usize>, Vec<V
             .iter()
             .position(|a| a["name"] == id)
             .ok_or_else(bad)?;
-        if slots
-            .iter()
-            .zip(&paths)
-            .any(|(slot, p): (&usize, &Vec<String>)| {
-                *slot == i && (path.starts_with(p) || p.starts_with(&path))
-            })
-        {
+        let read_only = !path.is_empty() && mode == ReceiverMode::Shared;
+        if slots.iter().zip(&paths).enumerate().any(
+            |(j, (slot, p)): (usize, (&usize, &Vec<String>))| {
+                *slot == i
+                    && !(read_only && shared.contains(&j))
+                    && (path.starts_with(p) || p.starts_with(&path))
+            },
+        ) {
             return Err(invalid("overlapping record loans or use after move"));
         }
-        if receiver_type(&params[i]["type"]).map(|(_, m)| m) != Some(mode) {
+        if read_only {
+            shared.push(slots.len())
+        }
+        let required = if !path.is_empty() {
+            ReceiverMode::Exclusive
+        } else {
+            mode
+        };
+        if receiver_type(&params[i]["type"]).map(|(_, m)| m) != Some(required) {
             return Err(invalid("record argument passing mode mismatch"));
         }
         paths.push(path);
@@ -334,7 +440,7 @@ pub fn arguments(sig: &Value, source: &str) -> Result<(String, Vec<usize>, Vec<V
     if paths.iter().all(Vec::is_empty) {
         paths.clear()
     }
-    Ok((name, slots, paths))
+    Ok((name, slots, paths, shared))
 }
 
 pub fn project(
@@ -343,22 +449,24 @@ pub fn project(
     reference: Reference,
     signature: RecordCallSignature,
 ) -> Result<(NamedFunctionText, Value)> {
-    let (name, arguments, projections, on_true) = if let Some(arms) = arms(sig, source)? {
-        let (_, a, p) = arguments(&arms.signature.typed, &arms.yes)?;
-        let (name, b, q) = arguments(&arms.signature.typed, &arms.no)?;
+    let (name, arguments, projections, shared, on_true) = if let Some(arms) = arms(sig, source)? {
+        let (_, a, p, read) = arguments(&arms.signature.typed, &arms.yes)?;
+        let (name, b, q, shared) = arguments(&arms.signature.typed, &arms.no)?;
         (
             name,
             b,
             q,
+            shared,
             Some(Branch {
+                shared: read,
                 guard_slot: arms.signature.typed["parameters"].as_array().unwrap().len(),
                 arguments: a,
                 projections: p,
             }),
         )
     } else {
-        let (name, a, p) = arguments(sig, source)?;
-        (name, a, p, None)
+        let (name, a, p, shared) = arguments(sig, source)?;
+        (name, a, p, shared, None)
     };
     if matches!(&reference, Reference::Package(r) if r.qualified_interface != name) {
         return Err(invalid(
@@ -384,6 +492,7 @@ pub fn project(
             reference: reference.clone(),
             signature: signature.clone(),
             arguments,
+            shared,
             projections,
         },
     };
@@ -544,6 +653,49 @@ mod tests {
             let mut changed = ast.clone();
             *changed.pointer_mut(path).unwrap() = value;
             assert!(encode_body(&changed).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn joined_loan_checks_each_origin_and_preserves_roles() -> Result<()> {
+        let owner = json!({"borrow":"exclusive","type":{"struct_impl_hash":"a".repeat(64)}});
+        let sig = json!({"parameters":[{"name":"p","type":owner},{"name":"flag","type":"Bool"}],"result":"Unit"});
+        let source="{ let src = if flag { &p.group.left } else { &p.group.right }; pkg::copy(src,&mut p.dest) }";
+        let ty = BodyType::Record("b".repeat(64));
+        let make = |text: &str| {
+            project(
+                &sig,
+                text,
+                Reference::Direct(DirectCall {
+                    impl_hash: "c".repeat(64),
+                    required_contract_hash: "d".repeat(64),
+                }),
+                RecordCallSignature {
+                    parameters: vec![ty.clone(), ty.clone()],
+                    result: BodyType::Unit,
+                },
+            )
+        };
+        let (named, ast) = make(source)?;
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(named.project(&"d".repeat(64))?, ast);
+        assert_eq!(make(&source.replace("src", "from"))?.1, ast);
+        assert_eq!(ast["body"]["call"]["shared"], json!([0]));
+        assert_eq!(ast["body"]["on_true"]["shared"], json!([0]));
+        for change in ["&p.group.left", "&p.group.right"] {
+            assert!(make(&source.replace(change, "&p.dest")).is_err());
+        }
+        assert!(make(&source.replace("src,&mut p.dest", "src,src")).is_err());
+        assert!(make(&source.replace("&p.group.right", "p.group.right")).is_err());
+        for (path, bad) in [
+            ("/body/on_true/shared", json!([0, 1])),
+            ("/body/call/shared", json!([2])),
+            ("/body/call/projections/1", json!(["group"])),
+        ] {
+            let mut forged = ast.clone();
+            *forged.pointer_mut(path).unwrap() = bad;
+            assert!(encode_body(&forged).is_err())
         }
         Ok(())
     }

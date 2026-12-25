@@ -116,12 +116,14 @@ fn requirements(local: &Package, slot: &str, pin: &str) -> Result<Vec<PackageCal
                 calls.push(changes::pinned_package_requirement(local, slot, qualified)?);
                 break;
             }
-            pending.extend(
-                super::native_record::declaration(local, &h)?
-                    .parents
-                    .into_iter()
-                    .map(|p| p.struct_impl_hash),
-            );
+            let d = super::native_record::declaration(local, &h)?;
+            pending.extend(d.parents.into_iter().map(|p| p.struct_impl_hash));
+            pending.extend(d.fields.into_iter().filter_map(|f| match f.kind {
+                llmlang_spg::structure::MemberType::Structure { struct_impl_hash } => {
+                    Some(struct_impl_hash)
+                }
+                _ => None,
+            }));
         }
     }
     Ok(calls)
@@ -211,7 +213,8 @@ fn arguments(
     sig: &FunctionSignature,
     source: &str,
 ) -> Result<(String, Vec<usize>, Vec<Vec<String>>, Vec<Value>)> {
-    let (name, slots, paths) = record_call::arguments(&sig.typed, source).map_err(validation)?;
+    let (name, slots, paths, shared) =
+        record_call::arguments(&sig.typed, source).map_err(validation)?;
     let mut types = Vec::new();
     for (i, slot) in slots.iter().enumerate() {
         let mut ty = sig.typed["parameters"][*slot]["type"].clone();
@@ -220,12 +223,19 @@ fn arguments(
                 let (pin, _) =
                     receiver_type(&ty).ok_or_else(|| validation("expected exclusive parent"))?;
                 let decl = super::native_record::declaration(package, pin)?;
-                let parent = decl
-                    .parents
-                    .iter()
-                    .find(|p| p.name == *field)
-                    .ok_or_else(|| validation("unknown explicit parent projection"))?;
-                ty = json!({"borrow":"exclusive","type":{"struct_impl_hash":parent.struct_impl_hash}});
+                let Some(llmlang_spg::structure::MemberType::Structure { struct_impl_hash }) =
+                    super::native_record::member_type(&decl, field)
+                else {
+                    return Err(validation(
+                        "unknown explicit parent projection or record field",
+                    ));
+                };
+                let mode = if shared.contains(&i) {
+                    "shared"
+                } else {
+                    "exclusive"
+                };
+                ty = json!({"borrow":mode,"type":{"struct_impl_hash":struct_impl_hash}});
             }
         }
         types.push(ty);
@@ -432,37 +442,22 @@ fn project(
         _ => {}
     };
     body.parameters = parameters.iter().map(|p| p["type"].clone()).collect();
-    for step in &mut body.steps {
-        if !paths.is_empty() {
-            let Step::Write {
-                slot,
-                field,
-                value: Read::I64(value),
-            } = step
-            else {
-                return Err(validation(
-                    "projected call requires explicit literal field writes",
-                ));
-            };
-            let mut path = paths[*slot].clone();
-            path.push(field.clone());
-            *step = Step::ParentWrite {
-                path,
-                value: *value,
-            };
-            continue;
-        }
-        match step {
-            Step::ParentWrite { .. } => {}
-            Step::Bind(value) => remap(value),
-            Step::Write { slot, value, .. } => {
-                *slot = slots[*slot];
-                remap(value);
+    // A projected call retains callee slots until each field has been
+    // qualified by its caller path. Whole arguments use a slot permutation.
+    if paths.is_empty() {
+        for step in &mut body.steps {
+            match step {
+                Step::ParentWrite { .. } => {}
+                Step::Bind(value) => remap(value),
+                Step::Write { slot, value, .. } => {
+                    *slot = slots[*slot];
+                    remap(value);
+                }
             }
         }
+        remap(&mut body.returned);
+        body.ast().map_err(validation)?;
     }
-    remap(&mut body.returned);
-    body.ast().map_err(validation)?;
     let mut syntax: syn::Block = syn::parse_str(&text.text).map_err(validation)?;
     let call = match syntax.stmts.as_mut_slice() {
         [syn::Stmt::Expr(syn::Expr::Call(c), None)] => c,
@@ -474,7 +469,11 @@ fn project(
     };
     let function = native::source_symbol(pin);
     call.func = Box::new(syn::parse_quote!(#function));
-    let (outcome, mut job) = record_mutation::plan(package, &body, syntax, false)?;
+    let (outcome, mut job) = if paths.is_empty() {
+        record_mutation::plan(package, &body, syntax, false)?
+    } else {
+        super::parent_record::mutation(package, &body, syntax, &paths, false)?
+    };
     job["record_call"] =
         json!({"callee_impl_hash":pin,"required_contract_hash":provided,"argument_slots":slots});
     if !paths.is_empty() {
@@ -496,6 +495,9 @@ fn project(
             }
         }
         job["record_call"]["argument_paths"] = json!(paths);
+        if let Some(indices) = ast["body"]["call"].get("shared") {
+            job["record_call"]["shared_arguments"] = indices.clone();
+        }
     }
     let call = ResolvedCall {
         callee_impl_hash: pin.into(),

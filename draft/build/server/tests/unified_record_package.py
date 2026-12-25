@@ -126,6 +126,7 @@ def exercise(server, work):
         refusal = apply(client, retained, "mode", alias, succeeds=False)
         assert "loan mode" in refusal["message"], refusal
         draft = apply(client, retained, "caller", constructor(retained, "consumer", BODY) + caller)
+        assert draft["identities"]["copyfrom"] == "694860d339e435c39bafc8a8c2eec8b6328457930d785f09c8d2e12cf531a4eb"
         before = verify(client, draft, provider["identities"]["replace"])
         original = client.call("commit_workspace", scope(draft))
         witness(client, work, 42)
