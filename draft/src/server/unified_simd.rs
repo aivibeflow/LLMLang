@@ -1,4 +1,5 @@
 //! Ordinary named ADR-049 operations. Keep the same target restrictions on replay.
+pub(super) mod lanes;
 use super::{changes, native, validation, Package, Result};
 use llmlang_spg::{
     named_function_text::{simd, NamedFunctionText},
@@ -32,13 +33,14 @@ pub(super) fn author(
         &Value::Null,
         std::iter::empty(),
     )?;
-    if provided != empty {
+    let (named, envelope) = NamedFunctionText::from_simd(sig, source).map_err(validation)?;
+    if provided != empty && !lanes::matches_contract(package, &sig.typed, &envelope.body, provided)?
+    {
         return Err(validation(
-            "SIMD requires the empty contract until behavioral semantics are supported",
+            "SIMD requires the matching lane contract or the empty contract",
         ));
     }
     changes::check_exact_function_contract(package, provided)?;
-    let (named, envelope) = NamedFunctionText::from_simd(sig, source).map_err(validation)?;
     Ok((named, serde_json::to_value(envelope)?))
 }
 
@@ -95,7 +97,28 @@ pub(super) fn references(package: &Package, row: &Value) -> Result<Value> {
                 .iter()
                 .find(|(_, s)| s["function_signature_content"] == prototype)
                 .ok_or_else(|| validation("missing exact SIMD block signature"))?;
-            let required = row["provided_contract_hash"].as_str().unwrap();
+            // Bind the source spelling to exactly one local interface. Its
+            // requirement may be the original empty contract or the exact
+            // lane relation. Never use a mutable provider to infer a pin.
+            let interface_name = format!("libm.simd_{operation}_{suffix}");
+            let mut candidates = package.tables["interfaces"]
+                .iter()
+                .filter(|(_, item)| item["name"] == interface_name);
+            let (key, item) = candidates
+                .next()
+                .ok_or_else(|| validation(format!("missing {interface_name}")))?;
+            let interface = llmlang_spg::semantic_identity::UnifiedInterface::from_row(key, item)
+                .map_err(validation)?;
+            let required = &interface.public_contract_hash;
+            if candidates.next().is_some()
+                || &interface.function_signature_hash != hash
+                || (row["provided_contract_hash"] != *required
+                    && !lanes::matches_contract(package, &signature.typed, &body.body, required)?)
+            {
+                return Err(validation(format!(
+                    "invalid exact {interface_name} requirement"
+                )));
+            }
             let (arch, os) = native::LINUX_X86_64;
             let mut function = llmlang_spg::semantic_identity::SemanticFunction::new(
                 hash,

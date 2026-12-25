@@ -125,7 +125,7 @@ def small_oracle(build, root):
     subprocess.run([executable], check=True, timeout=30)
 
 
-def exercise(binary, packet, extended=False, wide=True):
+def exercise(binary, packet, extended=False, wide=True, lanes=False):
     with TemporaryDirectory() as temp:
         for recovery in (False, True):
             state = Path(temp) / ("cold" if recovery else "author")
@@ -146,7 +146,7 @@ def exercise(binary, packet, extended=False, wide=True):
                             roots = {i["interfaceHash"] for i in rows("interfaces")
                                      if i["name"] in ("libm.sqrt_f32", "libm.sqrt_f64")}
                             chosen -= {b["implHash"] for b in rows("bindings") if b["interfaceHash"] in roots}
-                        stored = author(client, additional=chosen, packet=packet, extended=extended)
+                        stored = author(client, additional=chosen, packet=packet, extended=extended, lanes=lanes)
                         assert len(stored) == (131 if wide else 125)
                     else:
                         assert records(client) == stored
@@ -164,8 +164,9 @@ if __name__ == "__main__":
     parser.add_argument("packet", type=Path, nargs="?")
     parser.add_argument("--extended", action="store_true", help="Strengthen every empty floating contract")
     parser.add_argument("--skip-wide-sqrt", action="store_true", help="Omit F32/F64 square roots and private callees")
+    parser.add_argument("--lanes", action="store_true", help="Add lane contracts to the extended family")
     args = parser.parse_args()
     binary = args.binary.resolve()
     with TemporaryDirectory() as temp, session(binary, Path(temp)) as client:
         refusals(client)
-    exercise(binary, args.packet, args.extended, not args.skip_wide_sqrt)
+    exercise(binary, args.packet, args.extended or args.lanes, not args.skip_wide_sqrt, args.lanes)

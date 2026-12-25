@@ -1615,7 +1615,8 @@ pub(super) fn buffer_proof_requirements<'a>(
         rules.values().filter(move |rule| {
             rule["contract_hash"] == *provided && rule["kind"] == "ensures"
                 && rule["predicate"].as_str().is_some_and(|predicate| {
-                    predicate.starts_with("appends_bytes_within_capacity(")
+                    super::unified_simd::lanes::covers(predicate)
+                        || predicate.starts_with("appends_bytes_within_capacity(")
                         || predicate.starts_with("joins_byte_sequences(")
                         || predicate.starts_with("clones_sequence(")
                         || predicate.starts_with("copies_sequence(")
@@ -2518,6 +2519,12 @@ pub(super) fn job(
         .typed;
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
+    }
+    if let [rule] = rules {
+        if rule["predicate"].as_str().is_some_and(super::unified_simd::lanes::covers) {
+            return Ok(super::unified_simd::lanes::query(package, row, &signature, rule)?
+                .map(|query| sequence_job(check, implementation, rule, query)));
+        }
     }
     if let ([rule], Some(catalog), true) = (rules, catalog, super::owned_c_string::covers(row)) {
         let (calls, _) = super::owned_c_string::checked_row(package, row)?;

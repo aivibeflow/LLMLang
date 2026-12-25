@@ -72,7 +72,7 @@ fn main() {
     print("Checked 21 SIMD exports including 65,536 EXTRQ control pairs")
 
 
-def standalone(binary):
+def standalone(binary, lanes=False):
     """Exercise platform binding checks before running the larger floating catalog."""
     from pathlib import Path
     from tempfile import TemporaryDirectory
@@ -95,18 +95,32 @@ def standalone(binary):
         if op["op"] == "put_interface":
             provider = bindings[op["id"]]["implementation"]["local"]
             op["signature"] = next(o["signature"] for o in chosen if o.get("id") == provider)
+    contracts = [plain]
+    if lanes:
+        from unified_libm_lanes import lane_ops, check_lanes
+        rules, proven = lane_ops()
+        replacements = {op["id"]: op for op in proven if "id" in op}
+        chosen = [replacements.get(op.get("id"), op) for op in chosen]
+        contracts.extend(rules)
     with TemporaryDirectory() as temp, session(Path(binary).resolve(), Path(temp)) as client:
         ws = create(client, "libm")
         # The provider still exists. A different binding name must fail selection.
         load = next(o for o in chosen if o.get("name") == "libm.simd_load_i32x4")
         wrong = [{**o, "name": "libm.other_load"} if o == load else o for o in chosen]
-        failure = apply(client, ws, "missing_load", [plain, *wrong], succeeds=False)
+        failure = apply(client, ws, "missing_load", [*contracts, *wrong], succeeds=False)
         assert "simd_load_i32x4" in failure["message"], failure
-        edited = apply(client, ws, "simd", [plain, *chosen])
+        if lanes:
+            wrong = [{**o,"public_contract":{"local":"store"}} if o == load else o for o in chosen]
+            failure = apply(client, ws, "bad_requirement", [*contracts,*wrong], succeeds=False)
+            assert "simd_load_i32x4" in failure["message"], failure
+        edited = apply(client, ws, "simd", [*contracts, *chosen])
         result = client.call("verify_workspace", scope(edited))["report"]
         report = result["report"]
-        assert result["ok"] and report["status"] == "ASSUMPTIONS_RECORDED"
-        assert len(report["primitive_boundaries"]) == 15 and len(report["no_behavioral_obligations"]) == 11
+        if lanes:
+            check_lanes(report)
+        assert result["ok"] and report["status"] == ("PARTIALLY_VERIFIED" if lanes else "ASSUMPTIONS_RECORDED")
+        assert len(report["primitive_boundaries"]) == 15
+        assert len(report["no_behavioral_obligations"]) == (0 if lanes else 11)
         print("Standalone SIMD package", publish(client, edited)["version_hash"])
         build = client.call("build_package", {"package_name": "libm", "target": "linux-x86_64"})
         simd_oracle(build, Path(temp))
@@ -114,4 +128,4 @@ def standalone(binary):
 
 if __name__ == "__main__":
     import sys
-    standalone(sys.argv[1])
+    standalone(sys.argv[1], "--lanes" in sys.argv)

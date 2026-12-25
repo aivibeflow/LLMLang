@@ -44,7 +44,7 @@ def strengthen(ops, functions, providers):
         ops.append({"op": "put_contract", "id": contract, "rules": [{"kind": "ensures", "predicate": rule}]})
         op["provided_contract"] = {"local": contract}
 
-def author(client, mutate=False, additional=(), packet=None, extended=False):
+def author(client, mutate=False, additional=(), packet=None, extended=False, lanes=False):
     ops, ids, roots, closure, hardware = plan(True, mutate, additional)
     functions = {ids[o["id"]]: o for o in ops if o["op"] == "put_function"}
     interfaces = {i["interfaceHash"]: i["name"] for i in rows("interfaces")}
@@ -75,6 +75,14 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
                           f"not ({guard}) or (bits(result) == bits(round_ties_even(value)))"})
     if extended:
         strengthen(ops, functions, providers)
+    if lanes:
+        from unified_libm_lanes import lane_ops, check_lanes
+        lane_contracts, lane_providers = lane_ops()
+        replacements = {o["id"]: o for o in lane_providers if "id" in o}
+        for op in ops:
+            if op.get("id") in replacements:
+                op.update(replacements[op["id"]])
+        ops.extend(lane_contracts)
     workspace = create(client, "libm")
     edited = apply(client, workspace, "contracts", [o for o in ops if o["op"] == "put_contract"])
     contracts = edited["identities"]
@@ -218,11 +226,16 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
     empty = sorted(pin for pin in current.values() if pin in report["no_behavioral_obligations"])
     if extended:
         platform = {current[k] for k in simd}
-        assert set(empty) == platform - {pin for pin, _ in expected}
+        if lanes:
+            check_lanes(report)
+            assert not empty
+        else:
+            assert set(empty) == platform - {pin for pin, _ in expected}
         assert set(current.values()) - platform == set(jobs)
     if simd:
         tables = client.call("inspect_spg", {"package_name": "libm", "mode": "raw"})["tables"]
-        edges = {(current[r["callerImplHash"]], current[r["calleeImplHash"]], r["callerRequiredContractHash"])
+        edges = {(current[r["callerImplHash"]], current[r["calleeImplHash"]],
+                  functions[r["calleeImplHash"]]["provided_contract"] if lanes else r["callerRequiredContractHash"])
                  for r in rows("verification_obligations")
                  if r["kind"] == "call_compatibility" and r["callerImplHash"] in simd}
         assert len(edges) == 4
@@ -240,6 +253,10 @@ def author(client, mutate=False, additional=(), packet=None, extended=False):
                                              "assumptions": jobs[current[k]].get("primitive_assumptions", [])}
                                 for k in sorted(roots)},
                     "boundaries": report["primitive_boundaries"]}
+        if lanes:
+            evidence["lane_checks"] = len(report["sequence_checks"])
+            evidence["lane_contracts"] = {r["implementation_hash"]: r["predicate"]
+                                          for r in report["sequence_checks"] if r["kind"] == "body_conformance"}
         packet.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
     return stored
 
