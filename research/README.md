@@ -219,6 +219,8 @@ The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE
 
 [ADR-083](../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic native solver and independently certified checker. [Research protocol](formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](../plan-smt.md) track the open work.
 
+The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPORT.md) checks the complete witness languages of two shipped queries against Lean and records the ordinary strict policy boundary.
+
 ## Formal verification assumptions and trust boundaries
 
 - [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) — P0 research on typed assumptions, foreign bindings, proof closure and discharge, independent evidence/status dimensions, policy-controlled admission and adversarial benchmark. [Issue #436](https://github.com/aivibeflow/LLMLang/issues/436).
