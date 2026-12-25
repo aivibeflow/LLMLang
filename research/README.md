@@ -142,6 +142,8 @@ The [pinned provider workflow trial](language-design/RT-01/RT-01-PINNED-PROVIDER
 
 The [qualified cold ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md) preserves strict hosted session results, observed resources and a fresh heap identity for exact X64 release inputs.
 
+The [T56–T69 paired contract calibration](language-design/RT-01/RT-01-PAIRED-SEALED.md) checks 70 private policy changes and the disclosure boundary for 73 public packets.
+
 The [T15 sealed promotion preflight](language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md) checks ten prepared variant cases and retains temporary custody and review limits.
 
 The [ordinary filter budget study](formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md) checks generated query roles, native output and the callback observation bound.

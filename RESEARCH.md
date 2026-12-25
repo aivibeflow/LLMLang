@@ -4507,6 +4507,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 stock PC99 descriptor loads and the installed IDT](research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md)
   - [RT-38 PC99 boot control-register feature projection](research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md)
   - [RT-38 PC99 Page Attribute Table initializer correspondence](research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md)
+  - [RT-38 PC99 machine boundaries from boot to user return](research/runtime-and-systems/RT-38/PC99-M1-BOUNDARIES-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
@@ -4679,6 +4680,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T13 sealed preflight for concurrent reservation policies](research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md)
   - [T14 sealed preflight for rolling pricing changes](research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md)
   - [T15 sealed preflight for tagged promotion choices](research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md)
+  - [Paired contract calibration for T56–T69](research/language-design/RT-01/RT-01-PAIRED-SEALED.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
