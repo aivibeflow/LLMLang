@@ -9,6 +9,8 @@ import subprocess
 import sys
 
 import check_plans as plan
+import unified_ci_capture as actions
+import unified_roster_receipt as receipt
 from check_required_ci import REQUIRED_SUITES, WORKFLOW, validate
 from check_unified_coverage import account
 from check_unified_vectors import vectors
@@ -68,10 +70,13 @@ def unique(items):
     return obj
 
 
-def ci_capture(raw, digest, pins, parents, contains_main):
+def ci_capture(raw, digest, pins, parents, contains_main, read=None):
     plan.require(hashlib.sha256(raw).hexdigest() == digest, "CI capture checksum mismatch")
     plan.require(contains_main and parents == [pins["main"], pins["pr_head"]], "wrong merge ancestry")
     data = json.loads(raw, object_pairs_hook=unique)
+    normalized = data.get("schema") == actions.SCHEMA
+    if normalized:
+        data = actions.normalize(data, pins, actions.required_jobs(read))
     expected = dict(pins, repository="aivibeflow/LLMLang", pr=1069, event="pull_request",
                     workflow=str(WORKFLOW), mode="full", conclusion="success",
                     needs={name: "success" for name in REQUIRED_SUITES | {"scope"}})
@@ -82,7 +87,7 @@ def ci_capture(raw, digest, pins, parents, contains_main):
         run[field] = value
     plan.require(data == expected,
                  "CI capture differs from pinned full successful run")
-    return dict(expected, **run, sha256=digest, provenance="requires independent verification")
+    return dict(expected, **run, sha256=digest, actions_checked=normalized, provenance="requires independent verification")
 
 
 def inventory(files, read):
@@ -156,8 +161,8 @@ def checklist(text, profile):
 
 
 def roster_summary(data, source, attach):
-    """The v1 roster has no candidate pin. Even an exact match is comparison only."""
-    plan.require(data["schema"] == "llmlang-current-linux-publication-roster/v1" and
+    """Check source correspondence and active graph independently of any v2 observation."""
+    plan.require(data["schema"] in ("llmlang-current-linux-publication-roster/v1", receipt.SCHEMA) and
                  data["target"] == {"arch": "x86_64", "os": "linux"}, "wrong roster profile")
     active = {name: pkg["current"] for name, pkg in data["packages"].items() if pkg["current"] is not None}
     attach(source, active)
@@ -192,6 +197,11 @@ def source_checks(source):
         body = re.split(r"\n    (?:pub )?fn ", source[start:], 1)[0]
         plan.require("require_profile(" in body, "missing profile check in " + route)
         checks[route] = source.count("\n", 0, start + body.index("require_profile(")) + 1
+        if route == "recover":
+            sequence = ["require_profile(", "current.check_retained_functions(program)?",
+                        "self.revalidate_catalog(&pending.state)?", "self.store(pending.state)?"]
+            offsets = [body.find(step) for step in sequence]
+            plan.require(-1 not in offsets and offsets == sorted(offsets), "review recovery admission order")
         if route in ("build", "import_snapshot_expected"):
             plan.require('"verification_status": "unchecked"' in body, "review changed artifact status")
     gate = source.split("fn require_profile(", 1)[1].split("\n}", 1)[0]
@@ -201,14 +211,20 @@ def source_checks(source):
     return checks
 
 
-def report(args):
-    pins = {k: getattr(args, k) for k in ("candidate", "main", "pr_head")}
+def check_pins(pins):
     for value in pins.values():
         pin(value)
-    current(args.candidate)
-    parents = git("show", "-s", "--format=%P", args.candidate).decode().split()
-    plan.require(args.candidate == args.pr_head or parents == [args.main, args.pr_head],
+    current(pins["candidate"])
+    header = git("cat-file", "commit", pins["candidate"]).split(b"\n\n", 1)[0]
+    parents = [line[7:].decode() for line in header.splitlines() if line.startswith(b"parent ")]
+    plan.require(pins["candidate"] == pins["pr_head"] or parents == [pins["main"], pins["pr_head"]],
                  "candidate is neither the PR head nor its pinned test merge")
+    return parents
+
+
+def report(args):
+    pins = {k: getattr(args, k) for k in ("candidate", "main", "pr_head")}
+    parents = check_pins(pins)
     contains_main = args.main in git("merge-base", "--all", args.main, args.pr_head).decode().split()
     files = set(git("ls-tree", "-r", "--name-only", "-z", args.candidate).decode().split("\0"))
     digests = {}
@@ -238,8 +254,9 @@ def report(args):
         "AG-7": [VECTORS, "tools/check_unified_vectors.py", "draft/build/library/tests/support/unified_vectors.rs"],
         "AG-8": [PROFILE, COMPARISON],
         "AG-9": DOCS,
-        "U139": [workflow, release, ledger, TESTS + "current_linux_publication_roster.py"],
-        "U140": [workflow, "tools/check_required_ci.py"],
+        "U139": [workflow, release, ledger, "tools/unified_roster_receipt.py",
+                 TESTS + "current_linux_publication_roster.py", TESTS + "unified_candidate_receipt_e2e.py"],
+        "U140": [workflow, "tools/check_required_ci.py", "tools/unified_ci_capture.py"],
         "U141": ["review/2026-12-15-adr-073-075-semantic-audit.md", followup],
         "U142": ["review/2026-12-15-adr-073-075-security-audit.md", followup, *projection, *controls],
         "U143": [followup, *controls],
@@ -257,6 +274,7 @@ def report(args):
     import yaml
     try:
         errors = validate(yaml.load(read(str(WORKFLOW)), Loader=yaml.BaseLoader))
+        jobs = actions.required_jobs(read)
     except yaml.YAMLError as exc:
         raise ValueError("invalid CI workflow") from exc
     plan.require(not errors, str(errors))
@@ -267,7 +285,7 @@ def report(args):
                   criteria=criteria,
                   packages=inventory(files, read), profile_check_lines=source_checks(read(SERVER + "lib.rs").decode()),
                   docs_changed=git("diff", "--name-only", args.main, args.pr_head, "--", *DOCS).decode().splitlines(),
-                  python_vectors_match=True, required_ci_policy_matches=True,
+                  python_vectors_match=True, required_ci_policy_matches=True, expected_actions_jobs=jobs,
                   decision="draft", final_matrix_run=False, adoption_authorized=False)
     markers = subprocess.run(["git", "grep", "-nEI", r'TODO|FIXME|todo!|unimplemented!|\bstub\b', args.candidate,
                               "--", "draft/src/server", "draft/src/library"], cwd=ROOT, capture_output=True,
@@ -275,6 +293,9 @@ def report(args):
     plan.require(markers.returncode in (0, 1), "marker scan failed")
     output["marker_locations"] = [line.split(":", 1)[1].split(":", 2)[:2]
                                   for line in markers.stdout.decode().splitlines()]
+    witness_args = (args.roster_witness, args.roster_witness_sha256, args.server_sha256)
+    if any(x is not None for x in witness_args):
+        plan.require(args.roster and all(witness_args), "pair roster, witness and conformance binary pins")
     for key in ("ci", "roster"):
         path, digest = getattr(args, key), getattr(args, key + "_sha256")
         plan.require((path is None) == (digest is None), "pair input and checksum for " + key)
@@ -282,12 +303,23 @@ def report(args):
             continue
         raw = path.read_bytes()
         if key == "ci":
-            output[key] = ci_capture(raw, digest, pins, parents, contains_main)
+            output[key] = ci_capture(raw, digest, pins, parents, contains_main, read)
         else:
             plan.require(hashlib.sha256(raw).hexdigest() == digest and __debug__, "invalid roster digest or -O")
             sys.path.insert(0, str(ROOT / TESTS))
             from current_linux_publication_roster import attach_candidates, source_roster
-            output[key] = roster_summary(json.loads(raw, object_pairs_hook=unique), source_roster(), attach_candidates)
+            data = json.loads(raw, object_pairs_hook=unique)
+            output[key] = roster_summary(data, source_roster(), attach_candidates)
+            if data["schema"] == receipt.SCHEMA:
+                plan.require(all(witness_args), "candidate roster needs pinned cold observations")
+                observed = args.roster_witness.read_bytes()
+                plan.require(receipt.sha(observed) == args.roster_witness_sha256, "wrong cold witness digest")
+                tree = git("rev-parse", args.candidate + "^{tree}").decode().strip()
+                summary = receipt.verify(data, json.loads(observed, object_pairs_hook=unique), pins, parents,
+                                         tree, receipt.sha(read(receipt.LOCK)), args.server_sha256)
+                output[key].update(summary, witness_sha256=args.roster_witness_sha256)
+            else:
+                plan.require(not any(witness_args), "a v1 comparison cannot bind candidate evidence")
             output[key]["sha256"] = digest
     current(args.candidate)
     return output
@@ -300,6 +332,9 @@ def main():
     for key in ("ci", "roster"):
         parser.add_argument("--" + key, type=Path)
         parser.add_argument("--" + key + "-sha256")
+    parser.add_argument("--roster-witness", type=Path)
+    parser.add_argument("--roster-witness-sha256")
+    parser.add_argument("--server-sha256")
     args = parser.parse_args()
     try:
         print(json.dumps(report(args), sort_keys=True, indent=2))

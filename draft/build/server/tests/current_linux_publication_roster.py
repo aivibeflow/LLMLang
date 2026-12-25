@@ -19,6 +19,8 @@ from unified_first_block_e2e import (
 from unified_framing_vector_e2e import FRAMING, author_callers, header_cases, vector_sources
 from unified_stdlib_byte_sequence_e2e import clean_git_package
 
+import unified_roster_receipt as receipt
+
 STDIO = "bootstrap_scalar_stdio"
 NET = "linux_net"
 
@@ -103,10 +105,13 @@ def observe_framing(work, artifact, level, store):
     check_search(work, artifact, level, store, catalog)
 
 
-def read_active_package(client, name, publication, expected=None, witness=None, *, levels=("O0", "O3")):
+def read_active_package(client, name, publication, expected=None, witness=None, *, levels=("O0", "O3"), observation=None):
     tables = package_tables(client, name)
     ast_only = set()
-    archived = archived_function_rows(publication["package_path"], ast_only=ast_only)
+    path = Path(publication["package_path"])
+    archived = archived_function_rows(path, ast_only=ast_only)
+    if observation is not None:
+        observation.update(tables=tables, archive_files=io.archive_files(path), builds={})
     assert not ast_only.intersection(archived)
     assert tables["functions"].keys() == archived.keys() | ast_only
     rows = {}
@@ -119,6 +124,12 @@ def read_active_package(client, name, publication, expected=None, witness=None, 
         elif recorded is not None:
             stored = recorded[level[1:]]
         artifact = io.build(client, publication, level == "O3", stored)
+        if observation is not None:
+            assert artifact["verification_status"] == "unchecked"
+            observation["builds"][level] = {
+                "verification_status": artifact["verification_status"], "inputs": artifact["build_inputs"],
+                "artifact_sha256": receipt.sha(Path(artifact["artifact"]).read_bytes()),
+            }
         if witness is not None:
             witness(artifact, int(level[1:]))
         build = artifact["build_inputs"]
@@ -171,7 +182,7 @@ def author_framing(client, provider):
     return author_framing_utf8(client)
 
 
-def replay(args, workspace, catalog, compiler_receipt, store):
+def replay(args, workspace, catalog, compiler_receipt, store, records=None):
     graph = active_graph(args, catalog, compiler_receipt)
     with TemporaryDirectory(dir=workspace, prefix="author-") as directory, \
             session(args.server, Path(directory) / "state", store, shutdown_timeout=60) as client:
@@ -189,7 +200,9 @@ def replay(args, workspace, catalog, compiler_receipt, store):
             if name == FRAMING:
                 def witness(artifact, level):
                     observe_framing(workspace, artifact, level, store)
-            assert read_active_package(client, name, publication, authored[name][1], witness) == authored[name], name
+            observation = None if records is None else records.setdefault(name, {})
+            assert read_active_package(client, name, publication, authored[name][1], witness,
+                                       observation=observation) == authored[name], name
         hello_workspace = client.call("open_workspace", {"package_name": HELLO})
         observed = client.call("verify_workspace", {**scope(hello_workspace), "run_process_cases": True})
         check_process_rules(observed["report"], process_cases)
@@ -216,23 +229,77 @@ def attach_candidates(source, active):
             })
 
 
+def candidate_receipt(source, active, context, stores):
+    """Keep v1 correspondence separate from selected membership and cold receipts."""
+    from copy import deepcopy
+    active = deepcopy(active)
+    for name, pkg in active.items():
+        observation = stores["file"][name]
+        tables = observation["tables"]
+        manifest = tables["versions"][pkg["version_hash"]]["selectedManifest"]
+        pkg["outside_manifest"] = sorted(pkg["rows"].keys() - set(manifest["implementations"]))
+        pkg["functions_dump_sha256"] = observation["archive_files"]["functions.dump"]
+        pkg["cold_sha256"] = {store: receipt.digest(data[name]) for store, data in stores.items()}
+        pkg["build_inputs"] = {level: build["inputs"] for level, build in observation["builds"].items()}
+        pkg["verification_status"] = "unchecked"
+        pkg["omitted_as_binding"] = {
+            level: sorted(pin for pin, row in pkg["rows"].items() if level not in row["selected_as_binding"])
+            for level in receipt.LEVELS
+        }
+        for pin, row in pkg["rows"].items():
+            fn = tables["functions"][pin]
+            row["source_sha256"] = (receipt.sha(fn["canonicalBody"].encode())
+                                    if row["versioned_named_text"] else None)
+            row["premises_sha256"] = receipt.digest([tables["verification_obligations"][h]
+                                                      for h in row["caller_obligations"]])
+    roster = deepcopy(source)
+    attach_candidates(roster, active)
+    data = dict(schema=receipt.SCHEMA, target=io.TARGET, context=context, packages=roster,
+                omitted_packages=sorted(roster.keys() - active.keys()))
+    witness = dict(schema=receipt.WITNESS, context=context, stores=stores)
+    receipt.verify(data, witness, context["pins"], context["parents"], context["tree"],
+                   context["cargo_lock_sha256"], context["server_sha256"])
+    return data, witness
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("server", "file_catalog", "sqlite_catalog", "file_compiler", "sqlite_compiler",
                  "stdio", "linux_net", "output"):
         parser.add_argument(name, type=Path)
+    for option in ("candidate", "main", "pr-head", "server-sha256"):
+        parser.add_argument("--" + option)
+    parser.add_argument("--witness", type=Path)
     if not __debug__:
         parser.error("replay requires Python assertions")
     args = parser.parse_args()
+    pins = dict(candidate=args.candidate, main=args.main, pr_head=args.pr_head)
+    options = [*pins.values(), args.server_sha256, args.witness]
+    if any(option is not None for option in options) and not all(options):
+        parser.error("candidate capture requires all three pins, --server-sha256 and --witness")
+    if args.witness and args.output.resolve() == args.witness.resolve():
+        parser.error("witness and summary require separate files")
+    context = receipt.context(pins, args.server, args.server_sha256) if args.witness else None
+    stores = {}
     roster = source_roster()
     results = []
     inputs = ((args.file_catalog, args.file_compiler), (args.sqlite_catalog, args.sqlite_compiler))
     for store, (catalog, compiler_receipt) in zip(STORES, inputs, strict=True):
         with TemporaryDirectory(dir=args.output.parent, prefix=f"current-roster-{store}-") as work:
-            results.append(replay(args, Path(work), catalog, compiler_receipt, store))
+            records = stores.setdefault(store, {}) if context else None
+            results.append(replay(args, Path(work), catalog, compiler_receipt, store, records))
     first, second = results
     assert first == second
     assert first.keys() <= roster.keys()
+    if context:
+        assert context == receipt.context(pins, args.server, args.server_sha256)
+        data, witness = candidate_receipt(roster, first, context, stores)
+        for path, value in ((args.witness, witness), (args.output, data)):
+            content = (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+            with path.open("xb") as handle:
+                handle.write(content)
+            print(path, receipt.sha(content), flush=True)
+        return
     attach_candidates(roster, first)
     args.output.write_text(json.dumps({
         "schema": "llmlang-current-linux-publication-roster/v1",

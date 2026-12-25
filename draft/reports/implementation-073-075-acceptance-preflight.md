@@ -160,3 +160,82 @@ cargo test --locked --test unified_profile --test persistence --test graph --tes
 cargo test --locked --test unified_profile -- historical_ manifests_reject_members \
   manifest_members_identify cache_hit_path_validates
 ```
+
+## Candidate-bound capture and integration
+
+Merge `f76c97c835d7f5bc0e71b59eca7b258a7d26948b` preserves
+`6d38f0aa9774a4083b373bce8fdcaa19d6005b21` and
+`d395c19277eff5fb3c987421a6059579cdbc3be1` as its two parents. A
+switched journal must pass both the profile and retained-function checks
+before catalog revalidation and installation. No spelling preference
+between unrelated catalogs is introduced.
+
+The original roster invocation still emits v1. For v2 append
+`--candidate "$candidate" --pr-head "$head" --main "$main" --server-sha256 "$server_hash" --witness "$run/cold.json"`
+to the [maintained roster command](implementation-073-075-readiness.md#maintained-linux-package-roster).
+Use fresh output paths. The summary and cold observations have separate
+SHA-256 pins. Keep both files with the originating build log, source
+archive and server executable. Obtain the server pin from the trusted
+candidate build. Hash agreement alone cannot establish the source of a
+binary. Supply a complete checkout, current compiler and exact provider
+archives. A local head is labeled draft. A test merge requires exact
+ordered main and branch parents. Neither mode checks live refs.
+
+For the [preflight](../../tools/check_unified_acceptance.py) use
+`--roster "$run/current-linux-roster.json" --roster-sha256 "$summary_hash" --roster-witness "$run/cold.json" --roster-witness-sha256 "$cold_hash" --server-sha256 "$server_hash"`.
+Obtain all three hashes independently of the files being checked.
+The offline check reconciles File and SQLite raw tables, semantic rows,
+named text, caller obligations, selected and omitted bindings, imports
+and build inputs at O0 and O3. Each observation pins the full archive
+file set and artifact digest. A row outside the selected manifest differs
+from a private callee omitted from the binding list. Neither a binding
+nor a matching interface name establishes per-body execution. Archived
+AST-only rows remain distinct from named rows. Native builds stay
+unchecked. The Linux recipe covers auto runtime, ordinary native builds
+and the recorded closed package graph. Other profiles need separate
+evidence.
+
+The small control exercises the capture path using real HTTP publication,
+clean Git exports, independent cold imports and replay. It inspects the
+provider archive and runs the consumer at both levels on both stores.
+Its synthetic names must fail the maintained-inventory check.
+
+```sh
+python3 -B draft/build/server/tests/unified_candidate_receipt_e2e.py "$run/conformance" \
+  --candidate "$candidate" --pr-head "$head" --main "$main" --server-sha256 "$server_hash"
+```
+
+### Offline Actions normalization
+
+The earlier normalized CI input remains a claim with `actions_checked`
+false. For independent structural checks, supply an object with schema
+`llmlang-required-ci-actions/v2` through the same `--ci` and
+`--ci-sha256` options. Preserve these raw values from GitHub REST for
+the same repository, run and attempt.
+
+- `run` is the workflow run response with its repository, head repository,
+  branch, PR base and head, run ID and attempt.
+- `jobs` is the attempt jobs response with total_count and the complete
+  jobs array. Concatenate all pages if necessary.
+- `logs` maps the decimal scope and ci-required job IDs to their
+  respective raw UTF-8 log strings. Keep logs private.
+
+[Normalization](../../tools/unified_ci_capture.py) checks PR 1069 on
+`aivibeflow/LLMLang`, branch `implement/adr-073-075`, base main,
+matching repository IDs and the actual checkout hash reported by scope.
+The merge parents and main ancestry are checked locally. The verifier
+expands the pinned reusable workflows and matrix groups, including
+the two skipped private builds when using the shared server. All other
+jobs must succeed on this attempt. Missing logs, partial or duplicate
+jobs, scope substitutions, a docs run and stale parents fail closed.
+The offline capture still requires independent GitHub provenance review.
+It cannot authorize adoption, attest to a final run or change U147.
+
+Bundle the separately obtained responses in a private file before
+running the pinned preflight. The bundler prints a transport digest.
+Check it against the trusted capture record.
+
+```sh
+python3 -B tools/unified_ci_capture.py --run "$run/run.json" --jobs "$run/jobs.json" \
+  --scope-log "$run/scope.log" --gate-log "$run/ci-required.log" --output "$run/actions.json"
+```
