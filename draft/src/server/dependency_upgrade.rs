@@ -809,6 +809,19 @@ impl Gate<'_> {
                             &check,
                         ))?;
                         check["verification_context_hash"] = json!(context);
+                        if callback && llmlang_spg::checked_callback::record_operand(
+                            &owner_package.function_signature(row).map_err(validation)?.typed).is_some()
+                        {
+                            if pins.get(slot).and_then(|v| v.as_deref()) != Some(version) {
+                                return Err(validation("record callback requires exact provider version"));
+                            }
+                            let proof = callbacks::records::selection(&owner_package,&provider.package(),&call,function,
+                                &binding.pin.required_contract_hash)?;
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = proof["refinement_proof"].clone();
+                            check["implementation_proof"] = proof["implementation_proof"].clone();
+                            return Ok(());
+                        }
                         if callback && llmlang_spg::checked_callback::pointer_shape(
                             &owner_package.function_signature(row).map_err(validation)?.typed)
                         {

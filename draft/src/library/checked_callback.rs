@@ -241,7 +241,7 @@ pub fn elaborate(package: &mut Package, source: &str) -> Result<FunctionSignatur
         json!({"parameters":[{"name":a.parameter.to_string(),"type":scalar}],"result":result});
     if a.pointer {
         shape["safety"] = json!("unsafe");
-        if !identity_shape(&shape) || a.contract != crate::canonical_ast::bootstrap_stdio_forward::EMPTY {
+        if !identity_shape(&shape) || pointer_shape(&shape) && a.contract != crate::canonical_ast::bootstrap_stdio_forward::EMPTY {
             return Err(invalid("unsafe callback requires an exact identity shape and empty contract"));
         }
     } else {
@@ -287,7 +287,7 @@ pub(crate) fn check_signature(manifest: &Manifest, typed: &Value) -> Result<Opti
         .ok_or_else(|| invalid("checked callable must be the second parameter"))?;
     if manifest.language_version == crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && identity_shape(typed) && typed["parameters"].as_array().map(Vec::len) == Some(2)
-        && pin.required_contract_hash == crate::canonical_ast::bootstrap_stdio_forward::EMPTY
+        && (record_operand(typed).is_some() || pin.required_contract_hash == crate::canonical_ast::bootstrap_stdio_forward::EMPTY)
     {
         return Ok(Some(pin));
     }
@@ -356,6 +356,13 @@ pub fn check_provider(
 ) -> Result<()> {
     if function.function_signature_hash != pin.signature_hash || !unary(typed, typed) {
         return Err(invalid("callback provider signature or contract mismatch"));
+    }
+    if crate::checked_record_transform::covers(&function.canonical_body) {
+        if record_operand(typed).is_none() || pin.required_contract_hash != function.provided_contract_hash {
+            return Err(invalid("record transformation must match its selected public contract"));
+        }
+        scalar_rules(graph, &function.provided_contract_hash)?;
+        return Ok(());
     }
     if identity_shape(typed) {
         if function.canonical_body != identity_body(record_operand(typed).is_some(), false)
@@ -467,7 +474,8 @@ pub(crate) fn check_graph(
             Row::UnifiedFunction(f) => {
                 let ast = &f.canonical_body;
                 let invokes = invokes_callback(ast);
-                if identity_leaf(ast) || invokes || ast["body"]["kind"] == "checked_apply" {
+                let transform = crate::checked_record_transform::covers(ast);
+                if transform || identity_leaf(ast) || invokes || ast["body"]["kind"] == "checked_apply" {
                     let shape = signature(graph, &f.function_signature_hash)?;
                     if let Some(record) = record_operand(&shape) {
                         // The structural proof is only for owned, copyable host
@@ -483,7 +491,15 @@ pub(crate) fn check_graph(
                     {
                         return Err(invalid("invalid forwarding identity target"));
                     }
-                    if identity_shape(&shape) && (f.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
+                    if transform {
+                        let record = record_operand(&shape).ok_or_else(||invalid("expected record transform signature"))?;
+                        if !unary(&shape,&shape) || !f.arch.is_empty() || !f.os.is_empty()
+                            || graph.manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                            || !scalar_rules(graph,&f.provided_contract_hash)? {
+                            return Err(invalid("expected portable contracted record transformation"));
+                        }
+                        crate::checked_record_transform::validate(tables,record,ast)?;
+                    } else if identity_shape(&shape) && (f.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
                         || scalar_rules(graph, &f.provided_contract_hash)? || !f.arch.is_empty() || !f.os.is_empty())
                     {
                         return Err(invalid("checked identity forwarding requires a portable rule-free implementation"));
@@ -542,7 +558,7 @@ pub(crate) fn check_graph(
                             )?
                         }
                         Target::PackageCall(call)
-                            if record_operand(&typed).is_none() && call.function_signature_hash == pin.signature_hash
+                            if call.function_signature_hash == pin.signature_hash
                                 && call.required_contract_hash == pin.required_contract_hash =>
                         {
                             let key = format!("{}:native_package", call.package_slot);

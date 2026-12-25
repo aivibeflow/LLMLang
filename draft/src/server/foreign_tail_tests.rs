@@ -71,14 +71,44 @@ fn typed_foreign_tail_checked_nested_aggregate_callback() {
     exercise(Case::CheckedNested)
 }
 
-enum Case { CheckedNested, CheckedAggregate, NestedCallback, AggregateCallback, BorrowedPointer, Borrowed, Function, Record, Pointer, Closed, ClosedRecord, MixedWidth, RecordChoice, PointerChoice }
+#[test]
+fn typed_foreign_tail_imported_record_callback() {
+    exercise(Case::Transform)
+}
+
+#[test]
+fn typed_foreign_tail_imported_nested_callback() {
+    exercise(Case::TransformNested)
+}
+
+#[test]
+fn typed_foreign_tail_imported_copy_callback() {
+    exercise(Case::TransformCopy);
+    exercise(Case::TransformExclusive)
+}
+
+#[test]
+fn typed_foreign_tail_imported_record_refusals() {
+    exercise(Case::WrongField);
+    exercise(Case::StrongerPremise);
+    exercise(Case::MissingGuarantee);
+    exercise(Case::UnprovedInvocation);
+}
+
+enum Case { TransformExclusive, WrongField, StrongerPremise, MissingGuarantee, UnprovedInvocation, Transform, TransformNested, TransformCopy, CheckedNested, CheckedAggregate, NestedCallback, AggregateCallback, BorrowedPointer, Borrowed, Function, Record, Pointer, Closed, ClosedRecord, MixedWidth, RecordChoice, PointerChoice }
 
 fn exercise(case: Case) {
     let borrowed_pointer = matches!(case, Case::BorrowedPointer);
     let borrowed = matches!(case, Case::Borrowed);
     let choice = matches!(case, Case::RecordChoice | Case::PointerChoice);
-    let checked_nested = matches!(case, Case::CheckedNested);
-    let checked_record = checked_nested || matches!(case, Case::CheckedAggregate);
+    let exclusive = matches!(case, Case::TransformExclusive);
+    let copied = exclusive || matches!(case, Case::TransformCopy);
+    let borrow_mode = if exclusive { "exclusive" } else { "shared" };
+    let wrong_field = matches!(case,Case::WrongField);
+    let incompatible = matches!(case,Case::StrongerPremise | Case::MissingGuarantee | Case::UnprovedInvocation);
+    let transform = wrong_field || incompatible || copied || matches!(case,Case::Transform | Case::TransformNested);
+    let checked_nested = matches!(case, Case::CheckedNested | Case::TransformNested);
+    let checked_record = transform || checked_nested || matches!(case, Case::CheckedAggregate);
     let nested = checked_nested || matches!(case, Case::NestedCallback);
     let aggregate = checked_record || nested || matches!(case, Case::AggregateCallback);
     let record = aggregate || borrowed_pointer || borrowed || matches!(case, Case::Record | Case::ClosedRecord | Case::RecordChoice);
@@ -179,6 +209,30 @@ fn exercise(case: Case) {
                 ]);
             }
             if record && owner == "vendor" { ops.extend(definitions.clone()); }
+            if transform {
+                let mut rules=if nested {
+                    vec![json!({"kind":"ensures","predicate":"result.a == value.b"}),
+                        json!({"kind":"ensures","predicate":"result.b == value.a"}),
+                        json!({"kind":"ensures","predicate":"result.p.x == value.p.x"}),
+                        json!({"kind":"ensures","predicate":"result.p.y == value.p.y"})]
+                } else {
+                    vec![json!({"kind":"ensures","predicate":"result.x == value.y"}),
+                        json!({"kind":"ensures","predicate":"result.y == value.x"})]
+                };
+                if owner=="client" {
+                    rules.push(json!({"kind":"requires","predicate":if nested {"value.p.x >= -2147483648"} else {"value.x >= -2147483648"}}));
+                }
+                if owner=="vendor" && matches!(case,Case::StrongerPremise) {
+                    rules.push(json!({"kind":"requires","predicate":"value.x >= 0"}));
+                }
+                if owner=="vendor" && matches!(case,Case::MissingGuarantee) {
+                    rules.pop();
+                }
+                if owner=="client" && matches!(case,Case::UnprovedInvocation) {
+                    rules.push(json!({"kind":"requires","predicate":"value.y >= 0"}));
+                }
+                ops.push(json!({"op":"put_contract","id":"behavior","rules":rules}));
+            }
             ops.push(if owner == "vendor" {
                 json!({"op":"put_import","library":"foreign_tail_fixture","type":policy})
             } else {
@@ -445,6 +499,22 @@ fn exercise(case: Case) {
             assert!(server.call("apply_change_set", json!({
                 "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":"unsupported","operations":changed
             })).is_err());
+            if transform && owner == "vendor" {
+                let operand = if nested { frame.as_str() } else { pair.as_str().unwrap() };
+                let ty = json!({"struct_impl_hash":operand});
+                let sig = format!("unsafe (value: {ty}) -> {ty}");
+                let fields = if nested {"p: value.p, a: value.b, b: value.a"} else {"x: value.y, y: value.x"};
+                let behavior=&setup["identities"]["behavior"];
+                let target=json!({"op":"put_function","id":"transform","signature":sig,
+                    "canonical_body":format!("{{ return Record_{operand} {{ {fields} }}; }}"),"provided_contract":behavior});
+                let mut wrong=target.clone();
+                wrong["canonical_body"]=json!(wrong["canonical_body"].as_str().unwrap()
+                    .replace("x: value.y","x: value.x").replace("a: value.b","a: value.a"));
+                let target=if wrong_field {wrong} else {target};
+                ops.extend([target,
+                    json!({"op":"put_interface","id":"compute","name":"vendor.compute","signature":sig,"public_contract":behavior}),
+                    json!({"op":"bind","interface":{"local":"compute"},"implementation":{"local":"transform"},"expected_implementation":null})]);
+            }
             if owner == "client" && checked_record {
                 // Stage an unbound typed forwarder to retain vendor.Pair, then
                 // bind only the checked application at the published entry.
@@ -454,34 +524,58 @@ fn exercise(case: Case) {
                 let ty = json!({"struct_impl_hash":operand});
                 let input = format!("Record_{operand}");
                 let pin = plain.as_str().unwrap();
+                let requirement=if transform {setup["identities"]["behavior"].as_str().unwrap()} else {pin};
                 initial.extend([
                     json!({"op":"put_function","id":"leaf","signature":format!("unsafe (value: {ty}) -> {ty}"),
                         "canonical_body":"{ return value; }","provided_contract":plain}),
                     json!({"op":"put_function","id":"consume","provided_contract":plain,
-                        "signature":format!(r#"unsafe (x: {input}, cb: Callable<unsafe (value: {input}) -> {input}, "{pin}">) -> {input}"#),
+                        "signature":format!(r#"unsafe (x: {input}, cb: Callable<unsafe (value: {input}) -> {input}, "{requirement}">) -> {input}"#),
                         "canonical_body":"{ unsafe { cb(x) } }"})
                 ]);
+                if transform {
+                    let idx=initial.len()-2;
+                    initial[idx]=json!({"op":"put_interface","id":"compute","name":"vendor.compute",
+                        "signature":format!("unsafe (value: {ty}) -> {ty}"),"public_contract":requirement});
+                }
                 let defs = server.call("apply_change_set",json!({
                     "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":"retain","operations":initial
                 })).unwrap();
-                leaf = defs["identities"]["leaf"].as_str().unwrap().into();
+                if !transform {leaf = defs["identities"]["leaf"].as_str().unwrap().into();}
                 let consumer = defs["identities"]["consume"].as_str().unwrap();
-                let call = format!(r#"{{ unsafe {{ call("{consumer}", "{pin}", x, |v| call("{leaf}", "{pin}", v)) }} }}"#);
+                let call = if transform {
+                    format!(r#"{{ unsafe {{ call("{consumer}", "{pin}", x, |v| vendor::compute(v)) }} }}"#)
+                } else {format!(r#"{{ unsafe {{ call("{consumer}", "{pin}", x, |v| call("{leaf}", "{pin}", v)) }} }}"#)};
                 let binding = json!({"op":"put_function","id":"application","signature":format!("unsafe (x: {ty}) -> {ty}"),
                     "canonical_body":call,"provided_contract":plain});
+                if transform {
+                    let mut unscoped=binding.clone();
+                    unscoped["canonical_body"]=json!(call.replace("unsafe ",""));
+                    server.call("apply_change_set",json!({
+                        "workspace_id":id,"expected_revision":defs["revision"],"idempotency_key":"scope","operations":[unscoped]
+                    })).unwrap_err();
+                }
                 let mut captured = binding.clone();
-                captured["canonical_body"] = json!(call.replace(", v)",", x)"));
+                captured["canonical_body"] = json!(call.replace(", v)",", x)").replace("compute(v)","compute(x)"));
                 server.call("apply_change_set",json!({
                     "workspace_id":id,"expected_revision":defs["revision"],"idempotency_key":"capture","operations":[captured]
                 })).unwrap_err();
-                setup = server.call("apply_change_set",json!({
+                let attempt = server.call("apply_change_set",json!({
                     "workspace_id":id,"expected_revision":defs["revision"],"idempotency_key":"bind_record","operations":[binding]
-                })).unwrap();
+                }));
+                if incompatible {
+                    let error=attempt.unwrap_err();
+                    assert_eq!(error.code,"VerificationFailed","{error}");
+                    assert_eq!(Server::unified_version_hash(server.active_unified("vendor").unwrap().unwrap().1).unwrap(),version);
+                    return;
+                }
+                setup=attempt.unwrap();
                 application = setup["identities"]["application"].as_str().unwrap().into();
                 let outer = json!({"struct_impl_hash":pair});
-                let signature = format!("unsafe (n: {outer}) -> {outer}");
+                let param=if copied { json!({"borrow":borrow_mode,"type":outer}) } else {outer.clone()};
+                let signature = format!("unsafe (n: {param}) -> {outer}");
                 ops = vec![ops[1].clone(),ops[2].clone(),ops[3].clone(),ops.last().unwrap().clone()];
                 ops[0]["canonical_body"] = json!(format!(r#"{{ return unsafe {{ vendor::adapt(CFunction(|v| call("{application}", "{pin}", v)), n) }}; }}"#));
+                if copied {ops[0]["canonical_body"]=json!(ops[0]["canonical_body"].as_str().unwrap().replace(", n)",", *n)"));}
                 ops[0]["signature"] = json!(signature);
                 ops[1]["signature"] = json!(signature);
             }
@@ -503,6 +597,19 @@ fn exercise(case: Case) {
                 fs::rename(&held, &selected).unwrap();
             }
             let report = server.call("verify_workspace",scope.clone()).unwrap();
+            if transform && owner=="vendor" {
+                let checks=report["report"]["report"]["record_result_checks"].as_array().unwrap_or_else(||panic!("{report}"));
+                if wrong_field {
+                    assert_eq!(report["report"]["ok"],false);
+                    let bad=checks.iter().find(|check|check["status"]=="REJECTED").unwrap();
+                    assert_ne!(bad["arguments"]["value.y"],bad["result"]["result.x"]);
+                    server.call("commit_workspace",scope).unwrap_err();
+                    assert!(server.active_unified("vendor").unwrap().is_none());
+                    return;
+                }
+                assert_eq!(checks.len(),2);
+                assert!(checks.iter().all(|check|check["status"]=="VERIFIED"));
+            }
             assert_eq!(report["report"]["ok"], true,"{report}");
             if owner == "client" {
                 let checks = report["dependency_upgrade"]["checks"].as_array().unwrap();
@@ -513,7 +620,16 @@ fn exercise(case: Case) {
                 if closed || checked_record {
                     let proof = &implementation["checked_callback"];
                     assert_eq!(proof["application"]["impl_hash"], application);
-                    if imported {
+                    if transform {
+                        assert_eq!(proof["body"]["callback"]["reference"]["qualified_interface"],"vendor.compute");
+                        let selection=checks.iter().find(|c|c["qualified_interface"]=="vendor.compute").unwrap();
+                        assert_eq!(selection["status"],"VERIFIED");
+                        assert_ne!(selection["required_contract_hash"],selection["candidate_contract_hash"]);
+                        assert_eq!(selection["candidate_contract_hash"],selection["provided_contract_hash"]);
+                        for proof in ["refinement_proof","implementation_proof"] {
+                            assert_eq!(selection[proof]["backend"],"Boogie");
+                        }
+                    } else if imported {
                         assert_eq!(proof["body"]["callback"]["reference"]["qualified_interface"], "vendor.compute");
                         let selection = checks.iter().find(|c| c["qualified_interface"] == "vendor.compute").unwrap();
                         assert_eq!(selection["status"],"VERIFIED");
@@ -593,6 +709,19 @@ fn exercise(case: Case) {
                 stale["expected_native_resolutions"][0]["layouts"] = json!({});
                 assert_eq!(server.call("build_package", stale).unwrap_err().code, "MissingDependency");
             }
+            if copied {
+                let plans=verified["record_reads"].as_object().unwrap();
+                assert_eq!(plans.len(),1);
+                let (caller,plan)=plans.iter().next().unwrap();
+                assert_eq!(plan.as_array().unwrap().len(),1);
+                assert_eq!(plan[0]["mode"],borrow_mode);
+                assert_eq!(plan[0]["lifetime"],"copy_before_foreign_call");
+                assert_eq!(plan[0]["alias"],if exclusive {"disjoint"} else {"shared_reads"});
+                assert_eq!(plan[0]["record"],pair);
+                let mut stale=args.clone();
+                stale["expected_native_resolutions"][0]["record_reads"][caller][0]["lifetime"]=json!("retained");
+                assert_eq!(server.call("build_package",stale).unwrap_err().code,"MissingDependency");
+            }
             if borrowed {
                 let plans = verified["record_reads"].as_object().unwrap();
                 assert_eq!(plans.len(), 1);
@@ -612,7 +741,24 @@ fn exercise(case: Case) {
             assert_eq!(server.call("build_package",args).unwrap_err().code,"MissingDependency");
             let client = fixtures.path().join("client.c");
             let binary = fixtures.path().join("client");
-            fs::write(&client, if checked_nested {
+            fs::write(&client, if transform {
+                let borrow=if copied {"&"} else {""};
+                let bad=if copied {r#"if(argc>1) {
+                    Pair *bad = argv[1][0]=='n' ? 0 : (Pair*)((char*)&p+1);
+                    return llmlang_c_adapt(bad).llmlang_field_x;
+                }"#} else {""};
+                let (x,y,a,b)=if nested {(108,261,95,225)} else {(41,23,18,-3)};
+                format!(r#"typedef struct {tag} Pair;
+                    int main(int argc, char **argv) {{
+                        Pair p = {{17,30}};
+                        {bad}
+                        Pair r = llmlang_c_adapt({borrow}p);
+                        Pair q = {{4,7}}, s = llmlang_c_adapt({borrow}q);
+                        return r.llmlang_field_x!={x} || r.llmlang_field_y!={y}
+                            || s.llmlang_field_x!={a} || s.llmlang_field_y!={b}
+                            || p.llmlang_field_x!=17 || p.llmlang_field_y!=30;
+                    }}"#)
+            } else if checked_nested {
                 format!(r#"typedef struct {tag} Pair;
                     int main(void) {{
                         Pair p = {{17,30}}, r = llmlang_c_adapt(p);
@@ -702,6 +848,12 @@ fn exercise(case: Case) {
             }).unwrap();
             assert!(Command::new("cc").arg(if optimize { "-O3" } else { "-O0" }).args(["-Werror","-include"]).arg(built["header"].as_str().unwrap())
                 .arg(&client).arg(built["artifact"].as_str().unwrap()).arg("-o").arg(&binary).status().unwrap().success());
+            if copied {
+                use std::os::unix::process::ExitStatusExt;
+                for bad in ["null","misaligned"] {
+                    assert_eq!(Command::new(&binary).arg(bad).status().unwrap().signal(), Some(6), "{bad}");
+                }
+            }
             if borrowed {
                 use std::os::unix::process::ExitStatusExt;
                 for bad in ["null","misaligned","partial","alias","wrap"] {

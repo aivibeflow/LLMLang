@@ -1,6 +1,7 @@
 //! Discharge the exact scalar forwarding fragment. Call-site validity,
 //! binding refinement and provider conformance are independent judgments.
 use super::*;
+pub(crate) mod records;
 use llmlang_spg::checked_callback::{Application, Target};
 
 // An identity leaf has a structural proof for every valid value of a
@@ -61,6 +62,13 @@ pub(crate) fn check(server: &Server, owner: &Program) -> Result<()> {
     }
     let mut targets = None;
     for (id, row) in &owner.tables["functions"] {
+        if llmlang_spg::checked_record_transform::covers(&row["canonical_body"]) {
+            // Validate the logical model here. Normal record-result jobs
+            // decide conformance and retain field-level counterexamples.
+            records::job(&owner.package(),id,&json!({"contract_hash":row["provided_contract_hash"]}))?
+                .ok_or_else(||validation("missing record callback model"))?;
+            continue;
+        }
         let Some(app) = Application::from_body(&row["canonical_body"]).map_err(validation)? else {
             continue;
         };
@@ -81,7 +89,9 @@ pub(crate) fn check(server: &Server, owner: &Program) -> Result<()> {
             .ok_or_else(|| validation("missing wrapper contract"))?;
         if llmlang_spg::checked_callback::identity_shape(&typed) {
             let empty = llmlang_spg::canonical_ast::bootstrap_stdio_forward::EMPTY;
-            if requirement.required_contract_hash != empty || provided != empty
+            let imported_record = llmlang_spg::checked_callback::record_operand(&typed).is_some()
+                && matches!(&app.target, Target::PackageCall(_));
+            if (requirement.required_contract_hash != empty && !imported_record) || provided != empty
                 || app.consumer.required_contract_hash != empty
             {
                 return Err(validation("identity forwarding cannot establish behavioral or ownership rules"));
@@ -93,6 +103,23 @@ pub(crate) fn check(server: &Server, owner: &Program) -> Result<()> {
                 identity_leaf(&package, leaf)?;
                 if leaf["function_signature_hash"] != requirement.signature_hash {
                     return Err(validation("different identity callback prototype"));
+                }
+            }
+            if let Target::PackageCall(call) = &app.target {
+                if imported_record {
+                    let slot = &call.package_slot;
+                    let (_,provider) = server.active_unified(slot)?
+                        .ok_or_else(|| validation("missing record callback provider"))?;
+                    if native_pins(owner)?.get(slot).and_then(Option::as_deref)
+                        != Some(Server::unified_version_hash(provider)?) {
+                        return Err(validation("record callback requires its exact provider version"));
+                    }
+                    let selected = publication::select_package_binding(provider,call,
+                        &call.qualified_interface,native::LINUX_X86_64)?;
+                    let public = provider.tables["interfaces"][&selected.interface_hash]["public_contract_hash"]
+                        .as_str().ok_or_else(|| validation("missing record callback public contract"))?;
+                    records::selection(&package,&provider.package(),call,
+                        &provider.tables["functions"][selected.implementation_hash],public)?;
                 }
             }
             // Imported leaves are rechecked at the selected binding in check_owner.
@@ -184,6 +211,10 @@ pub(crate) fn provider_closure<'a>(
         }
         let package = program.package();
         let typed = package.function_signature(row).map_err(validation)?;
+        if id == root && llmlang_spg::checked_record_transform::covers(&row["canonical_body"]) {
+            // A checked reconstruction has no calls, arithmetic, references or mutable state.
+            continue;
+        }
         if id == root && llmlang_spg::checked_callback::identity_leaf(&row["canonical_body"]) {
             identity_leaf(&package, row)?;
             continue;

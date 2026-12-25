@@ -60,7 +60,8 @@ fn project(source: &str, signature: &FunctionSignature, packages: &[PackageCall]
     }
     let (rendered, body) = if identity {
         if !packages.is_empty() { return Err(invalid("unexpected identity reference")); }
-        (input.to_owned(), checked::identity_body(checked::record_operand(typed).is_some(), false))
+        crate::checked_record_transform::project(typed,expr)?.unwrap_or_else(||
+            (input.to_owned(), checked::identity_body(checked::record_operand(typed).is_some(), false)))
     } else if checked::requirement(&typed["parameters"][1]["type"])?.is_some() {
         if !packages.is_empty() { return Err(invalid("unexpected consumer package reference")); }
         (format!("{}({input})",name(1)?), checked::consumer_body(typed)?)
@@ -131,7 +132,7 @@ impl NamedFunctionText {
         self.scalar_signature.as_deref().is_some_and(|s| s.contains("\"callable\":{"))
             || (self.scalar_signature.as_deref().is_some_and(|s| s.starts_with("unsafe ("))
                 && self.text.strip_prefix("{ return ").and_then(|t| t.strip_suffix("; }"))
-                    .is_some_and(|name| syn::parse_str::<syn::Ident>(name).is_ok())
+                    .is_some_and(|name| syn::parse_str::<syn::Ident>(name).is_ok() || name.starts_with("Record_") && name.contains(" { "))
                 && self.signature_for_forwarding().is_ok_and(|s| checked::identity_shape(&s.typed)))
             || ((self.text.starts_with("{ call(\"") || self.text.starts_with("{ unsafe { call(\""))
                 && self.text.contains(", |"))
@@ -149,12 +150,12 @@ impl NamedFunctionText {
 
     pub(super) fn checked_forward_body(&self, contract: &str) -> Result<Value> {
         let signature = self.signature_for_forwarding()?;
-        if checked::identity_shape(&signature.typed)
+        let (expected, body) = project(&self.text, &signature, &self.package_references)?;
+        if !crate::checked_record_transform::covers(&body) && checked::identity_shape(&signature.typed)
             && contract != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
         {
             return Err(invalid("identity forwarding requires the empty contract"));
         }
-        let (expected, body) = project(&self.text, &signature, &self.package_references)?;
         if *self != expected { return Err(invalid("noncanonical checked forwarding text or references")); }
         Ok(body)
     }

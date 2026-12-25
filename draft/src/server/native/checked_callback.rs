@@ -23,11 +23,22 @@ pub(super) fn lower(
 ) -> Result<Option<(syn::Block, BTreeSet<ResolvedCall>)>> {
     let ast = &row["canonical_body"];
     let application = Application::from_body(ast).map_err(validation)?;
-    if application.is_none() && !checked::identity_leaf(ast) && !checked::invokes_callback(ast) { return Ok(None); }
+    let transform = llmlang_spg::checked_record_transform::covers(ast);
+    if !transform && application.is_none() && !checked::identity_leaf(ast) && !checked::invokes_callback(ast) { return Ok(None); }
     if target != LINUX_X86_64 { return Err(validation("unsupported native callback target")); }
     let signature = package.function_signature(row).map_err(validation)?.typed;
     let input = argument(&signature, 0)?;
     let forwarding = checked::identity_shape(&signature);
+    if transform {
+        let kind = library_type(&package.manifest.language_version,&signature["result"],false)?;
+        let mut members = Vec::new();
+        for (dest,source) in llmlang_spg::checked_record_transform::fields(ast).map_err(validation)? {
+            let key = super::super::native_record::field_ident(&dest)?;
+            let value = super::super::native_record::field_ident(&source)?;
+            members.push(quote::quote!(#key: #input.#value));
+        }
+        return Ok(Some((parse_quote!({ Ok(#kind { #(#members),* }) }), BTreeSet::new())));
+    }
     if checked::identity_leaf(ast) {
         super::super::dependency_upgrade::callbacks::identity_leaf(package, row)?;
         return Ok(Some((parse_quote!({ Ok(#input) }), BTreeSet::new())));
@@ -78,7 +89,21 @@ pub(super) fn lower(
     require_function_target(function, target)?;
     let callee = source_symbol(&edge.callee_impl_hash);
     let body = if forwarding {
-        super::super::dependency_upgrade::callbacks::identity_leaf(package, function)?;
+        if let Binding::PackageCall(reference) = &app.target {
+            if checked::record_operand(&signature).is_some() {
+                // The publication catalog above authorizes this exact version,
+                // layout closure and binding. Replay against the linked rows.
+                let public = &edge.binding.as_ref()
+                    .ok_or_else(|| validation("missing record provider binding"))?
+                    .interface.required_contract_hash;
+                super::super::dependency_upgrade::callbacks::records::selection(
+                    package, package, reference, function, public)?;
+            } else {
+                super::super::dependency_upgrade::callbacks::identity_leaf(package, function)?;
+            }
+        } else {
+            super::super::dependency_upgrade::callbacks::identity_leaf(package, function)?;
+        }
         parse_quote!({ unsafe { #consumer(#input, #callee) } })
     } else { parse_quote!({ #consumer(#input, #callee) }) };
     Ok(Some((body, BTreeSet::from([direct(&app.consumer), edge]))))

@@ -58,6 +58,13 @@ pub(super) fn project(package: &Package, typed: &Value, source: &str) -> Result<
         {
             return Ok(Some(checked::identity_body(checked::record_operand(typed).is_some(), false)));
         }
+        if checked.is_none() {
+            if let Some(expr) = expr {
+                if let Some((_,ast)) = llmlang_spg::checked_record_transform::project(typed,expr).map_err(crate::validation)? {
+                    return Ok(Some(ast));
+                }
+            }
+        }
         if checked.is_none() && !source.contains('|') { return Ok(None); }
         let Some(Expr::Unsafe(scope)) = expr else {
             return Err(invalid("identity callback invocation requires explicit unsafe scope"));
