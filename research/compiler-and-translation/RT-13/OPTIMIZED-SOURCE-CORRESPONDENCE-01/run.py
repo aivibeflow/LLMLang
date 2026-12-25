@@ -62,7 +62,7 @@ def author(work, package, negative, row):
             return
         assert preview["report"]["ok"]
         folder = Path(commit["package_path"])
-        row["tables"] = {str(p.relative_to(folder)): p.read_text() for p in folder.rglob("*") if p.is_file()}
+        row["tables"] = {str(p.relative_to(folder)): p.read_bytes().hex() for p in folder.rglob("*") if p.is_file()}
         return commit
 
 

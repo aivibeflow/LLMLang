@@ -66,3 +66,9 @@ raw failures and publish amendments before repeating affected trials.
 No out-of-band source edits, hidden omissions, benchmarks of unrelated
 code, CI claims, assumptions of compiler correctness or architecture
 changes. Keep exact unsupported profiles visible.
+
+### Capture amendment A
+
+[t1](t1.json.gz) at ab596d508 reached commit and then misread binary
+package data as UTF-8. Store every file as hex. Preserve lazy's actual
+admission against first's rules. No roster, rule or profile change.
