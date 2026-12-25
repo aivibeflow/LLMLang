@@ -707,7 +707,7 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
-                        || (function.canonical_body["body"]["program"]["vectors"].is_array() && function.arch.is_empty())
+                        || ((function.canonical_body["body"]["program"]["vectors"].is_array() || function.canonical_body["body"]["program"]["record"].is_object()) && function.arch.is_empty())
                         || !matches!((function.arch.as_str(), function.os.as_str()), ("", "") | ("x86_64", "linux"))
                     {
                         return Err(invalid("byte program requires the empty contract and active portable or Linux x86-64 scope"));

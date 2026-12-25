@@ -321,6 +321,13 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+        let calls = byte_program_calls(package, &row["canonical_body"])?;
+        let refs = llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"]).map_err(validation)?;
+        return Ok(json!(calls.iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+        })).chain(refs.into_iter().map(|r| json!({"package_call":r}))).collect::<Vec<_>>()));
+    }
     if super::startup_frame::ordinary_launcher::covers(row) {
         return super::startup_frame::ordinary_launcher::reference_ir(row);
     }
@@ -477,13 +484,6 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if let Some(calls) = super::frame_layout::checked_row(package, row)? {
         return Ok(json!(calls));
     }
-    if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
-        let calls = byte_program_calls(package, &row["canonical_body"])?;
-        let refs = llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"]).map_err(validation)?;
-        return Ok(json!(calls.iter().map(|call| json!({
-            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
-        })).chain(refs.into_iter().map(|r| json!({"package_call":r}))).collect::<Vec<_>>()));
-    }
     if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
         // The structural check discharges the range and ownership obligations.
         // These bodies have no call references and stay outside scalar IR.
@@ -518,7 +518,14 @@ pub(super) fn byte_program_calls(
 ) -> Result<std::collections::BTreeSet<super::obligations::ResolvedCall>> {
     llmlang_spg::canonical_ast::byte_program::calls(package, body).map_err(validation)?
         .into_iter().map(|reference| {
-            super::native::check_direct_target(&package.tables["functions"][&reference.impl_hash])?;
+            let callee = &package.tables["functions"][&reference.impl_hash];
+            // Only scoped record edges go through exact catalog selection.
+            // Portable references still have the ordinary direct-call checks.
+            if !body["body"]["program"]["record"].is_object()
+                || llmlang_spg::target_scope(callee).map_err(validation)? == ("", "")
+            {
+                super::native::check_direct_target(callee)?;
+            }
             Ok(super::obligations::ResolvedCall {
                 callee_impl_hash: reference.impl_hash,
                 required_contract_hash: reference.required_contract_hash,
@@ -530,13 +537,17 @@ pub(super) fn byte_program_calls(
 pub(super) fn lower_program(package: &Package, row: &Value, providers: &[syn::Ident]) -> Result<syn::Block> {
     let declaration = package.function_signature(row).map_err(validation)?;
     let prototype = llmlang_spg::function_signature_text(&declaration.typed).map_err(validation)?;
-    let (input, output, _) = llmlang_spg::named_function_text::byte_program::inputs(&prototype, providers.len())
-        .ok_or_else(|| validation("wrong byte program prototype"))?;
+
     if !matches!(llmlang_spg::target_scope(row).map_err(validation)?, ("", "") | super::native::LINUX_X86_64)
         || row["provided_contract_hash"] != llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
     {
         return Err(validation("invalid byte program scope or contract"));
     }
+    if row["canonical_body"]["body"]["program"]["record"].is_object() {
+        return llmlang_spg::canonical_ast::byte_program::records::lower(&row["canonical_body"], &prototype, providers).map_err(validation);
+    }
+    let (input, output, _) = llmlang_spg::named_function_text::byte_program::inputs(&prototype, providers.len())
+        .ok_or_else(|| validation("wrong byte program prototype"))?;
     llmlang_spg::canonical_ast::byte_program::lower(&row["canonical_body"], &input, &output, providers).map_err(validation)
 }
 

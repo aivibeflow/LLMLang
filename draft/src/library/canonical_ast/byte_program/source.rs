@@ -34,9 +34,61 @@ fn literal(expr: &Expr) -> Result<u64> {
     }
 }
 
-struct Scope(Vec<(Ident, Word)>);
+use super::records::{self, Argument, Call};
+use crate::canonical_ast::{DirectCall, RecordCallSignature};
+type Lookup<'a> = &'a dyn Fn(&DirectCall) -> Result<RecordCallSignature>;
+struct Scope<'a>(Vec<(Ident, Word)>, Option<Lookup<'a>>, Option<Word>);
 
-impl Scope {
+impl Scope<'_> {
+    fn shared(&self, c: &syn::ExprCall) -> Result<Call> {
+        if !c.attrs.is_empty() || c.func.to_token_stream().to_string() != "call" || c.args.len() < 3
+        {
+            return Err(unsupported());
+        }
+        let hash = |e: &Expr| match e {
+            Expr::Lit(l) if l.attrs.is_empty() => match &l.lit {
+                Lit::Str(s) if s.suffix().is_empty() => Ok(s.value()),
+                _ => Err(unsupported()),
+            },
+            _ => Err(unsupported()),
+        };
+        let reference = DirectCall {
+            impl_hash: hash(&c.args[0])?,
+            required_contract_hash: hash(&c.args[1])?,
+        };
+        let signature = self.1.ok_or_else(unsupported)?(&reference)?;
+        if c.args.len() != 2 + signature.parameters.len() {
+            return Err(invalid("byte call arity mismatch"));
+        }
+        let arguments = c
+            .args
+            .iter()
+            .skip(2)
+            .zip(&signature.parameters)
+            .map(|(e, t)| {
+                if records::tag(t)? == "Sequence<U8>" {
+                    Ok(Argument::Shared(self.bytes(e)?))
+                } else {
+                    Ok(Argument::Value(self.expr(e, Some(records::scalar(t)?))?))
+                }
+            })
+            .collect::<Result<_>>()?;
+        Ok(Call {
+            kind: CallKind::DirectCall,
+            reference,
+            signature,
+            arguments,
+        })
+    }
+    fn branch(&mut self, stmts: &[Stmt]) -> Result<Vec<Op>> {
+        let depth = self.0.len();
+        let ops = stmts
+            .iter()
+            .map(|s| self.statement(s))
+            .collect::<Result<_>>()?;
+        self.0.truncate(depth);
+        Ok(ops)
+    }
     fn slot(&self, expr: &Expr) -> Result<usize> {
         let Expr::Path(path) = plain(expr) else {
             return Err(unsupported());
@@ -52,6 +104,10 @@ impl Scope {
 
     fn ty(&self, expr: &E) -> Word {
         match expr {
+            E::Shared(call) => {
+                records::scalar(&call.signature.result).expect("checked scalar result")
+            }
+            E::CompareBytes(..) => Word::Bool,
             E::Read(i) | E::Index(i, _) => self.0[*i].1,
             E::Number(t, _) | E::Cast(t, _) => *t,
             E::Length(_) => Word::Usize,
@@ -77,10 +133,28 @@ impl Scope {
                 || !i.attrs.is_empty()
                 || !range.attrs.is_empty()
                 || !matches!(range.limits, syn::RangeLimits::HalfOpen(_))
-                || range.start.is_some()
-                || range.end.is_some()
             {
                 return Err(unsupported());
+            }
+            if range.start.is_some() || range.end.is_some() {
+                if self.1.is_none() {
+                    return Err(unsupported());
+                }
+                let id = self.slot(&i.expr)?;
+                let at = |e: &Expr| self.expr(e, Some(Word::Usize));
+                let start = range
+                    .start
+                    .as_deref()
+                    .map(at)
+                    .transpose()?
+                    .unwrap_or(E::Number(Word::Usize, 0));
+                let end = range
+                    .end
+                    .as_deref()
+                    .map(at)
+                    .transpose()?
+                    .unwrap_or(E::Length(id));
+                return Ok(Bytes::Slice(id, Box::new(start), Box::new(end)));
             }
             plain(&i.expr)
         } else {
@@ -149,6 +223,7 @@ impl Scope {
                         "u8" => Word::U8,
                         "u32" => Word::U32,
                         "u64" => Word::U64,
+                        "usize" if self.1.is_some() => Word::Usize,
                         _ => return Err(unsupported()),
                     };
                     E::Number(width, n.base10_parse().map_err(|_| unsupported())?)
@@ -161,6 +236,11 @@ impl Scope {
                     && c.func.to_token_stream().to_string() == "slice :: len" =>
             {
                 E::Length(self.slot(&c.args[0])?)
+            }
+            Expr::Call(c) if self.1.is_some() => {
+                let call = self.shared(c)?;
+                records::scalar(&call.signature.result)?;
+                E::Shared(Box::new(call))
             }
             Expr::Call(c)
                 if c.attrs.is_empty()
@@ -183,6 +263,26 @@ impl Scope {
                     input: self.view(&c.args[2], false)?,
                     output: self.view(&c.args[3], true)?,
                 })
+            }
+            Expr::Binary(b)
+                if self.1.is_some()
+                    && b.attrs.is_empty()
+                    && matches!(b.op, syn::BinOp::Eq(_) | syn::BinOp::Ne(_))
+                    && (matches!(plain(&b.left), Expr::Reference(_))
+                        || matches!(
+                            plain(&b.right),
+                            Expr::Reference(_)
+                                | Expr::Lit(syn::ExprLit {
+                                    lit: Lit::ByteStr(_),
+                                    ..
+                                })
+                        )) =>
+            {
+                E::CompareBytes(
+                    matches!(b.op, syn::BinOp::Eq(_)),
+                    self.bytes(&b.left)?,
+                    self.bytes(&b.right)?,
+                )
             }
             Expr::Binary(b)
                 if b.attrs.is_empty()
@@ -285,6 +385,22 @@ impl Scope {
                     Word::U8,
                 )
             }
+            Expr::Reference(_) if self.1.is_some() && !mutable && annotation.is_none() => {
+                (Op::View(self.bytes(&value.expr)?), Word::U8)
+            }
+            Expr::Call(c)
+                if self.1.is_some()
+                    && c.func.to_token_stream().to_string() == "call"
+                    && annotation.is_none() =>
+            {
+                let call = self.shared(c)?;
+                if records::tag(&call.signature.result)? == "Vector<U8>" {
+                    (Op::Own(mutable, call), Word::U8)
+                } else {
+                    let ty = records::scalar(&call.signature.result)?;
+                    (Op::Let(mutable, E::Shared(Box::new(call))), ty)
+                }
+            }
             Expr::Array(a) if a.attrs.is_empty() && annotation.is_none() => {
                 let first = self.expr(a.elems.first().ok_or_else(unsupported)?, None)?;
                 let ty = self.ty(&first);
@@ -332,6 +448,40 @@ impl Scope {
                     _ => Err(unsupported()),
                 }
             }
+            Stmt::Expr(Expr::Break(b), Some(_))
+                if self.1.is_some()
+                    && b.attrs.is_empty()
+                    && b.expr.is_none()
+                    && b.label.is_none() =>
+            {
+                Ok(Op::Break)
+            }
+            Stmt::Expr(Expr::Return(r), Some(_)) if self.1.is_some() && r.attrs.is_empty() => Ok(
+                Op::Return(self.expr(r.expr.as_deref().ok_or_else(unsupported)?, self.2)?),
+            ),
+            Stmt::Expr(Expr::If(i), None)
+                if self.1.is_some()
+                    && i.attrs.is_empty()
+                    && (i.else_branch.is_some()
+                        || !matches!(
+                            i.then_branch.stmts.as_slice(),
+                            [Stmt::Expr(Expr::Return(_), Some(_))]
+                        )) =>
+            {
+                let test = self.expr(&i.cond, Some(Word::Bool))?;
+                let yes = self.branch(&i.then_branch.stmts)?;
+                let no = match &i.else_branch {
+                    None => vec![],
+                    Some((_, e)) => match e.as_ref() {
+                        Expr::Block(b) if b.attrs.is_empty() && b.label.is_none() => {
+                            self.branch(&b.block.stmts)?
+                        }
+                        Expr::If(_) => self.branch(&[Stmt::Expr(e.as_ref().clone(), None)])?,
+                        _ => return Err(unsupported()),
+                    },
+                };
+                Ok(Op::Branch(test, yes, no))
+            }
             Stmt::Local(l) if l.attrs.is_empty() => self.local(l),
             Stmt::Expr(Expr::If(i), None) if i.attrs.is_empty() && i.else_branch.is_none() => {
                 let [Stmt::Expr(Expr::Return(r), Some(_))] = i.then_branch.stmts.as_slice() else {
@@ -348,7 +498,7 @@ impl Scope {
                 }
                 Ok(Op::ExitIf(
                     self.expr(&i.cond, Some(Word::Bool))?,
-                    self.expr(r.expr.as_deref().ok_or_else(unsupported)?, Some(Word::Bool))?,
+                    self.expr(r.expr.as_deref().ok_or_else(unsupported)?, self.2)?,
                 ))
             }
             Stmt::Expr(Expr::While(w), None) if w.attrs.is_empty() && w.label.is_none() => {
@@ -394,6 +544,16 @@ impl Scope {
                     ),
                     _ => return Err(unsupported()),
                 };
+                if self.1.is_some() && op.is_none() {
+                    if let Expr::Call(c) = plain(right) {
+                        if c.func.to_token_stream().to_string() == "call" {
+                            let call = self.shared(c)?;
+                            if records::tag(&call.signature.result)? == "Vector<U8>" {
+                                return Ok(Op::Replace(self.slot(left)?, call));
+                            }
+                        }
+                    }
+                }
                 let target = self.expr(left, None)?;
                 let rhs = self.expr(right, Some(self.ty(&target)))?;
                 let value = match op {
@@ -420,7 +580,11 @@ pub(super) fn parse(
     if input == output {
         return Err(unsupported());
     }
-    let mut scope = Scope(vec![(input.clone(), Word::U8), (output.clone(), Word::U8)]);
+    let mut scope = Scope(
+        vec![(input.clone(), Word::U8), (output.clone(), Word::U8)],
+        None,
+        Some(Word::Bool),
+    );
     let Some((Stmt::Expr(result, None), statements)) = block.stmts.split_last() else {
         return Err(unsupported());
     };
@@ -429,9 +593,45 @@ pub(super) fn parse(
         .map(|stmt| scope.statement(stmt))
         .collect::<Result<_>>()?;
     Ok(Program {
+        record: None,
         writable,
         vectors: vec![],
         operations,
         result: scope.expr(result, Some(Word::Bool))?,
+    })
+}
+
+pub(super) fn record(
+    block: &Block,
+    names: Vec<Ident>,
+    sig: RecordCallSignature,
+    lookup: Lookup<'_>,
+) -> Result<Program> {
+    let params = names
+        .into_iter()
+        .zip(&sig.parameters)
+        .map(|(name, ty)| {
+            let word = if records::tag(ty)? == "Sequence<U8>" {
+                Word::U8
+            } else {
+                records::scalar(ty)?
+            };
+            Ok((name, word))
+        })
+        .collect::<Result<_>>()?;
+    let mut scope = Scope(params, Some(lookup), records::scalar(&sig.result).ok());
+    let Some((Stmt::Expr(result, None), statements)) = block.stmts.split_last() else {
+        return Err(unsupported());
+    };
+    let operations = statements
+        .iter()
+        .map(|s| scope.statement(s))
+        .collect::<Result<_>>()?;
+    Ok(Program {
+        writable: false,
+        record: Some(sig),
+        vectors: vec![],
+        operations,
+        result: scope.expr(result, scope.2)?,
     })
 }

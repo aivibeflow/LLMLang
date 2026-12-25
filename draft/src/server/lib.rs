@@ -2205,7 +2205,9 @@ impl Server {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing exact decimal caller binding catalog"))?;
                 *references = decimal_write::select_bindings(package, catalog, decimal)?.into_iter().collect();
-            } else if bootstrap_row_projector::is_row_projector(&program.tables["functions"][caller])?
+            } else if (row["canonical_body"]["body"]["program"]["record"].is_object()
+                && row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND)
+                || bootstrap_row_projector::is_row_projector(&program.tables["functions"][caller])?
                 || bootstrap_guard_projector::is_dispatch(&program.tables["functions"][caller])?
                 || bootstrap_scoped_command_projector::is_dispatch(&program.tables["functions"][caller])?
             {

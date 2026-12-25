@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use syn::Ident;
 
 mod check;
+pub mod records;
 mod source;
 
 pub const KIND: &str = "checked_byte_program";
@@ -54,6 +55,8 @@ impl Word {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 enum Expr {
+    Shared(Box<records::Call>),
+    CompareBytes(bool, Bytes, Bytes),
     Number(Word, u64),
     Read(usize),
     EqualBytes(usize, usize),
@@ -81,9 +84,10 @@ struct Invocation {
     output: usize,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 enum Bytes {
+    Slice(usize, Box<Expr>, Box<Expr>),
     Literal(Vec<u8>),
     Buffer(usize),
 }
@@ -91,6 +95,12 @@ enum Bytes {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 enum Op {
+    View(Bytes),
+    Branch(Expr, Vec<Op>, Vec<Op>),
+    Return(Expr),
+    Break,
+    Own(bool, records::Call),
+    Replace(usize, records::Call),
     CloneBytes(Bytes),
     Extend(usize, Bytes),
     Push(usize, Expr),
@@ -107,6 +117,8 @@ enum Op {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Program {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    record: Option<super::RecordCallSignature>,
     writable: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     vectors: Vec<VectorRequirement>,
@@ -164,6 +176,11 @@ pub fn vectors(ast: &Value) -> Result<Vec<super::PackageCall>> {
 
 impl Program {
     fn value(&self) -> Value {
+        if let Some(sig) = &self.record {
+            return json!({"encoding_version":super::AST_ENCODING_VERSION,"body":{
+                "kind":KIND,"parameters":sig.parameters,"result":sig.result,"program":self
+            }});
+        }
         json!({"encoding_version":super::AST_ENCODING_VERSION, "body":{
             "kind": KIND, "parameters":["Sequence<U8>", if self.writable { "&mut [U8]" } else { "Sequence<U8>" }], "result":if self.vectors.is_empty() {"bool"} else {"Vector<U8>"}, "program":self
         }})
@@ -175,6 +192,12 @@ impl Program {
 
     fn emit(&self, providers: &[Ident]) -> Result<TokenStream> {
         let mut checker = check::Checker::new(self.writable);
+        if let Some(sig) = &self.record {
+            if self.writable {
+                return Err(invalid("record inputs must be shared"));
+            }
+            checker = check::Checker::record(sig)?;
+        }
         if !self.vectors.is_empty() {
             if self.writable {
                 return Err(invalid("vector builder requires shared inputs"));
@@ -193,6 +216,10 @@ impl Program {
             );
         }
         let ops = checker.block(&self.operations)?;
+        if self.record.is_some() {
+            let value = checker.finish(&self.result)?;
+            return Ok(quote!(#ops ::core::result::Result::Ok(#value)));
+        }
         if checker.vectors.is_some() {
             let result = checker.owner_result(&self.result)?;
             return Ok(quote!(#ops ::core::result::Result::Ok(#result)));
@@ -257,10 +284,28 @@ pub fn calls(package: &crate::Package, ast: &Value) -> Result<Vec<super::DirectC
     let program = decode(ast)?;
     program.checked()?;
     let mut calls = Vec::new();
+    for entry in records::references(ast)? {
+        let crate::named_function_text::ScalarReference::RecordDirect {
+            reference,
+            signature,
+        } = entry
+        else {
+            unreachable!()
+        };
+        if records::declaration(package, &reference)? != signature {
+            return Err(invalid("typed byte direct signature mismatch"));
+        }
+        calls.push(reference);
+    }
+    let typed = calls.len();
     fn collect(value: &Value, calls: &mut Vec<super::DirectCall>) -> Result<()> {
         match value {
             Value::Object(_) if value["kind"] == "direct_call" => {
-                calls.push(serde_json::from_value(value["reference"].clone())?);
+                if value.get("signature").is_none() {
+                    calls.push(serde_json::from_value(value["reference"].clone())?);
+                } else if let Some(args) = value.get("arguments") {
+                    collect(args, calls)?;
+                }
             }
             Value::Object(fields) => {
                 for child in fields.values() {
@@ -277,7 +322,7 @@ pub fn calls(package: &crate::Package, ast: &Value) -> Result<Vec<super::DirectC
         Ok(())
     }
     collect(&ast["body"]["program"], &mut calls)?;
-    for call in &calls {
+    for call in &calls[typed..] {
         let target = package.tables["functions"]
             .get(&call.impl_hash)
             .ok_or_else(|| invalid("missing byte program implementation"))?;

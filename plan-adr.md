@@ -346,13 +346,39 @@ for clone, append and push. Both stores must recover the same named
 records and O0/O3 provider bindings. The native witness checks empty,
 binary and split inputs and the over-limit empty-vector return.
 
+The [active record replay](draft/build/server/tests/unified_record_program_e2e.py)
+authors four renderers and sixteen dependencies using ordinary MCP edits.
+The [inputs](draft/build/server/tests/byte_record_sources.py) retain the
+historical function declarations and empty contract on Linux x86-64.
+They use explicit window guards, bounded decoder and renderer loops,
+active size spelling and freshly computed callee pins. The checker tracks
+the lexical slots in each ordering comparison and drops bounds across
+writes. Direct calls require exact parameter and result types, provider
+contracts and selected bindings for scoped targets. All twenty named
+records must survive publication, Git export and fresh SQLite import.
+The cold O0 build checks eleven valid cases and eleven changed keys against
+both independent JSON and the archived stage0 executable functions.
+
+| Renderer | Active implementation | BodyHash |
+| --- | --- | --- |
+| Constant | `78c46fc939046be222718353b59b4de0b20bc566ec34f55e49286f1eae421eb6` | `7fe13a8c77e1b2a53ac52878425aee28a9bea098f6516f90ce50e4ef2a07eda3` |
+| Rule | `b4c4f6be7da5a6dc53576221937f6081f7bfd5c82af6b7c1ee217de5b63e5a66` | `c8cbae7a79fcd17c4e033337683e5491af93b5a392bd7e8ec76f7c9f7a9d2456` |
+| Structure | `2b1ec2d7cb968dab7c3a266b6a0d0c8407ac21fbddd75416de08cce57b4652a8` | `c0fcfb8ce4bf58b122ea6c2fe5b26e55fb48d39f11bf771c0cfe8b6083a6b76f` |
+| Declaration | `9211c16bf710ae0d959bc0a784bd1444fdb213ec5065c32f87c2f22aa66becde` | `3860932fe13769c462b80946d5925fde917ad9d3aef624544178b2ead4b44afe` |
+
 The [ordinary admission probes](draft/build/server/tests/unified_archived_body_boundaries_e2e.py)
-exercise six further framing rows with active size spelling and the
-three vector requirements declared. The launch and command dispatchers
-still lack the required control flow and I/O lowering. The four record
-renderers need additional signatures, field-span calls, checked slices
-and provider resolution. These probes stop at the first refusal.
-They do not establish a proof for the remaining dependencies.
+retain the six negative controls with historical pins and active size
+spelling. The launch dispatcher reaches 7 direct and 54 total callees.
+The command dispatcher reaches 24 direct and 52 total callees. Both
+depend on the file reader `1fad70e0` and stdout writer `0f725211`.
+Neither I/O helper stages with the vector requirements alone. The command
+body also calls open, read, stdin, stdout and write_all directly. These
+paths still need checked resource acquisition, cleanup, partial reads,
+output and error handling in addition to launch and command control flow.
+The [file reader closure](draft/src/server/framing_read_file_comparison.rs)
+requires CString, openat, stat and fstat for open. A byte-only provider
+set cannot supply those bindings. The separate Linux provider work is
+required before either dispatcher can be verified end to end.
 The unified scalar entry also rejects all five libm prototypes before
 body checks, including the controls with uppercase signed casts.
 

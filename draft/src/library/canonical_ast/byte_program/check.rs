@@ -1,6 +1,7 @@
 //! Abstract execution over unsigned words. Retain distances to immutable
 //! bounds while following a loop and branch. Mutable outer scalars lose
 //! their ranges at loop entry, except for protected induction variables.
+mod records;
 use super::{name, Expr as E, Op, Word};
 use crate::{invalid, Result};
 use proc_macro2::TokenStream;
@@ -73,6 +74,9 @@ impl Slot {
 pub(super) struct Checker {
     slots: Vec<Slot>,
     stack_bytes: usize,
+    record: bool,
+    result: Option<Word>,
+    facts: Vec<records::Fact>,
     pub(super) vectors: Option<[syn::Ident; 3]>,
     used: [bool; 3],
     pub(super) allow_calls: bool,
@@ -97,6 +101,9 @@ impl Checker {
         Self {
             slots,
             stack_bytes: 0,
+            record: false,
+            result: Some(Word::Bool),
+            facts: vec![],
             vectors: None,
             used: [false; 3],
             allow_calls: false,
@@ -126,6 +133,7 @@ impl Checker {
         let (at, value) = self.expr(index)?;
         value.require(Word::Usize)?;
         if value.hi >= len.lo
+            && !self.ordered(index, &E::Length(i), true)
             && !value.distance.is_some_and(|(bound, min, _)| {
                 min > 0 && self.slots[bound].value.length_of == Some(i)
             })
@@ -146,6 +154,7 @@ impl Checker {
         }
         let right_info = self.expr(right)?.1;
         let mut info = self.expr(left)?.1;
+        self.relation(op, left, right, truth)?;
         let id = match left.as_ref() {
             E::Read(id) => Some(*id),
             E::Length(_) => None,
@@ -167,6 +176,11 @@ impl Checker {
                     }
                 }
             }
+            (">", true) | ("<=", false) if self.record => {
+                info.lo = info
+                    .lo
+                    .max(right_info.lo.checked_add(1).ok_or_else(bounds)?);
+            }
             (">=", true) | ("<", false) => {
                 info.lo = info.lo.max(right_info.lo);
                 if let (Some((a, min, max)), Some((b, _, gap))) =
@@ -184,6 +198,15 @@ impl Checker {
         }
         if let Some(i) = id {
             self.slots[i].value = info;
+        }
+        if self.record {
+            if let E::Length(i) = left.as_ref() {
+                if self.slot(*i)?.owner {
+                    // Only lower bounds survive an append. The new owner may
+                    // have a different length after replacement.
+                    self.slots[*i].length.as_mut().ok_or_else(bounds)?.lo = info.lo;
+                }
+            }
         }
         if let Some(i) = info.length_of {
             let len = self.slots[i].length.as_mut().ok_or_else(bounds)?;
@@ -205,6 +228,18 @@ impl Checker {
             return no_calls.expr(e);
         }
         Ok(match e {
+            E::CompareBytes(equal, a, b) => {
+                if !self.record {
+                    return Err(bounds());
+                }
+                let (x, y) = (self.bytes(a)?, self.bytes(b)?);
+                let op = if *equal { quote!(==) } else { quote!(!=) };
+                (quote!((#x #op #y)), Info::full(Word::Bool))
+            }
+            E::Shared(call) => (
+                self.call(call)?,
+                Info::full(super::records::scalar(&call.signature.result)?),
+            ),
             E::Number(ty, n) => {
                 if *n > ty.max() {
                     return Err(bounds());
@@ -228,7 +263,8 @@ impl Checker {
                 call.reference.validate()?;
                 self.buffer(call.input)?;
                 self.buffer(call.output)?;
-                if !self.allow_calls
+                if self.record
+                    || !self.allow_calls
                     || call.input == call.output
                     || !self.slot(call.output)?.mutable
                     || call.reference.required_contract_hash
@@ -302,8 +338,22 @@ impl Checker {
             }
             E::Binary(op, left, right) => {
                 let (a, x) = self.expr(left)?;
-                let (b, y) = self.expr(right)?;
-                let ty = binary(op, x, y)?;
+                let (b, y) = if self.record && matches!(op.as_str(), "||" | "&&") {
+                    let mut next = self.clone();
+                    next.refine(left, op == "&&")?;
+                    next.expr(right)?
+                } else {
+                    self.expr(right)?
+                };
+                let ty = if op == "-" && self.ordered(right, left, false) && x.ty != Word::Bool {
+                    x.require(y.ty)?;
+                    Info {
+                        hi: x.hi,
+                        ..Info::full(x.ty)
+                    }
+                } else {
+                    binary(op, x, y)?
+                };
                 // Only operators explicitly checked by binary can be emitted.
                 let operator: TokenStream = op.parse().map_err(|_| bounds())?;
                 (quote!((#a #operator #b)), ty)
@@ -335,6 +385,8 @@ impl Checker {
 
     fn bytes(&self, input: &super::Bytes) -> Result<TokenStream> {
         match input {
+            super::Bytes::Slice(i, a, b) if self.record => self.slice(*i, a, b),
+            super::Bytes::Slice(..) => return Err(bounds()),
             super::Bytes::Literal(bytes) => {
                 let literal = proc_macro2::Literal::byte_string(bytes);
                 Ok(quote!(#literal))
@@ -353,6 +405,12 @@ impl Checker {
             let id = name(self.slots.len());
             let mutability = |m: bool| m.then(|| quote!(mut));
             let code = match op {
+                Op::View(_)
+                | Op::Branch(..)
+                | Op::Return(_)
+                | Op::Own(..)
+                | Op::Replace(..)
+                | Op::Break => self.control(op)?,
                 Op::CloneBytes(input) => {
                     let clone = self.provider(0)?;
                     let arg = self.bytes(input)?;
@@ -369,15 +427,26 @@ impl Checker {
                     quote!(let mut #id=#clone::<u8>(#arg);)
                 }
                 Op::Extend(i, input) => {
-                    if matches!(input,super::Bytes::Buffer(j) if i==j) {
+                    if !self.slot(*i)?.mutable
+                        || matches!(input,super::Bytes::Buffer(j)|super::Bytes::Slice(j,..) if i==j)
+                    {
                         return Err(invalid("aliased vector extension"));
                     }
                     let extend = self.provider(1)?;
                     let dest = self.owner(*i)?;
                     let arg = self.bytes(input)?;
-                    quote!(#extend::<u8>(&mut #dest,#arg);)
+                    if matches!(input, super::Bytes::Slice(..)) {
+                        // A window endpoint may read the previous destination
+                        // length. Evaluate it before taking the exclusive loan.
+                        quote!({let part = #arg; #extend::<u8>(&mut #dest,part);})
+                    } else {
+                        quote!(#extend::<u8>(&mut #dest,#arg);)
+                    }
                 }
                 Op::Push(i, value) => {
+                    if !self.slot(*i)?.mutable {
+                        return Err(bounds());
+                    }
                     let push = self.provider(2)?;
                     let dest = self.owner(*i)?;
                     let (item, ty) = self.expr(value)?;
@@ -385,12 +454,18 @@ impl Checker {
                     quote!({let byte=#item; #push::<u8>(&mut #dest,byte);})
                 }
                 Op::ReturnCopyIf(condition, input) => {
+                    if self.record && self.result.is_some() {
+                        return Err(bounds());
+                    }
                     let clone = self.provider(0)?;
                     let arg = self.bytes(input)?;
                     self.allow_calls = true;
                     let (test, ty) = self.expr(condition)?;
                     self.allow_calls = false;
                     ty.require(Word::Bool)?;
+                    if self.record {
+                        self.refine(condition, false)?;
+                    }
                     quote!(if #test {return ::core::result::Result::Ok(#clone::<u8>(#arg));})
                 }
                 Op::Let(m, expr) => {
@@ -433,7 +508,7 @@ impl Checker {
                 }
                 Op::Set(i, rhs) | Op::Store(i, _, rhs) => {
                     let slot = self.slot(*i)?;
-                    if !slot.mutable || slot.counter {
+                    if !slot.mutable || slot.counter || slot.owner {
                         return Err(invalid("immutable byte program destination"));
                     }
                     let (value, info) = self.expr(rhs)?;
@@ -441,6 +516,7 @@ impl Checker {
                     let place = match op {
                         Op::Store(_, index, _) => self.index(*i, index)?,
                         _ if slot.length.is_none() => {
+                            self.forget(*i);
                             self.slots[*i].value = info;
                             let slot = name(*i);
                             quote!(#slot)
@@ -450,13 +526,12 @@ impl Checker {
                     quote!(#place = #value;)
                 }
                 Op::ExitIf(condition, result) => {
-                    if self.vectors.is_some() {
+                    if !self.record && self.vectors.is_some() {
                         return Err(bounds());
                     }
                     let (test, ty) = self.expr(condition)?;
                     ty.require(Word::Bool)?;
-                    let (value, ty) = self.expr(result)?;
-                    ty.require(Word::Bool)?;
+                    let value = self.returned(result)?;
                     self.refine(condition, false)?;
                     quote!(if #test { return ::core::result::Result::Ok(#value); })
                 }
@@ -483,7 +558,11 @@ impl Checker {
                         return Err(invalid("unproved byte loop stride"));
                     }
                     let mut inner = self.clone();
+                    inner.facts.clear();
                     for s in &mut inner.slots {
+                        if s.owner {
+                            s.length = Self::shared().length;
+                        }
                         if s.mutable && !s.counter && s.length.is_none() {
                             s.value = Info::full(s.value.ty);
                         }
@@ -498,10 +577,14 @@ impl Checker {
                     };
                     let nested = inner.block(body)?;
                     self.used = inner.used;
+                    self.facts.clear();
                     // Preserve immutable facts, forget every scalar written in
                     // a loop, including facts tied to loop-local bindings.
                     for (index, s) in self.slots.iter_mut().enumerate() {
                         if index == *i || written(body, index) {
+                            if s.owner {
+                                s.length = Self::shared().length;
+                            }
                             s.value = Info::full(s.value.ty);
                         }
                     }
@@ -518,7 +601,8 @@ impl Checker {
 
 fn written(ops: &[Op], id: usize) -> bool {
     ops.iter().any(|op| match op {
-        Op::Set(i, _) => *i == id,
+        Op::Branch(_, a, b) => written(a, id) || written(b, id),
+        Op::Set(i, _) | Op::Replace(i, _) => *i == id,
         Op::Count(i, _, _, body) => *i == id || written(body, id),
         _ => false,
     })

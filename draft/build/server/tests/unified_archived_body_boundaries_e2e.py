@@ -1,11 +1,12 @@
 """Reproduce remaining admission boundaries without staging any substitutes."""
 
 import argparse
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from unified_byte_builder_e2e import providers
-from unified_framing_vector_e2e import FRAMING, PLAIN, apply, create, public_function, session, source
+from unified_framing_vector_e2e import FRAMING, PLAIN, apply, create, public_function, rows, session, source
 
 
 # Historical implementations are fixture selectors only. All checks use
@@ -40,6 +41,36 @@ def refuse(client, project, package, pin, signature, body, target, label, expect
     print(pin, label, error["message"], flush=True)
 
 
+def dispatcher_dependencies(client, project):
+    # Follow the literal direct references, including nested calls in the
+    # token-rendered command body. Verify contracts before counting edges.
+    files = "1fad70e06a6e9a29ac81e9ebd7e6044105e3c5dd0485672a5e17121d897fdc82"
+    output = "0f7252112d269092bf1a4dcbe2b567191ff43bab5187be817003af2d48e00fe8"
+    graph = {}
+    catalog = {row["implHash"]: row for row in rows(FRAMING, "functions")}
+    for pin in catalog:
+        body = source(FRAMING, pin)[2]
+        calls = re.findall(r'call\s*\(\s*"([0-9a-f]{64})"\s*,\s*"([0-9a-f]{64})"', body)
+        assert len(calls) == len(re.findall(r"\bcall\s*\(", body))
+        assert all(catalog[target]["providedContractHash"] == contract for target, contract in calls)
+        graph[pin] = {target for target, _ in calls}
+    for root, expected in zip(list(FRAMES)[:2], ((7, 54), (24, 52))):
+        seen = set()
+        pending = graph[root].copy()
+        while pending:
+            pin = pending.pop()
+            seen.add(pin)
+            pending.update(graph[pin] - seen)
+        assert (len(graph[root]), len(seen)) == expected
+        assert {files, output} <= seen and root not in seen
+        print(root, "direct", len(graph[root]), "transitive", len(seen), flush=True)
+    for pin in (files, output):
+        _, signature, body = source(FRAMING, pin)
+        refuse(client, project, FRAMING, pin, signature.replace("Usize", "USize"),
+               body.replace("Usize", "USize"), {"arch": "x86_64", "os": "linux"},
+               "io-dependency", "the unified profile does not admit the ByteSlice type")
+
+
 def exercise(client):
     project = create(client, "libm")
     for pin, kind in FLOATS.items():
@@ -52,6 +83,7 @@ def exercise(client):
             refuse(client, project, "libm", pin, signature, upper, row, "cast-spelling", expected)
     _, _, requirements, _ = providers(client)
     project = apply(client, create(client, FRAMING), "exact-providers", requirements)
+    dispatcher_dependencies(client, project)
     for pin, expected in FRAMES.items():
         row, signature, body = source(FRAMING, pin)
         assert row["providedContractHash"] == "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"

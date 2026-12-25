@@ -3824,13 +3824,16 @@ fn lower_body_inner(
             return Ok((body, BTreeSet::from(calls)));
         }
         if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
-            if !row["impl_hash"].as_str()
+            let catalog = row["impl_hash"].as_str()
                 .and_then(|id| bindings.interfaces.get(id))
-                .is_some_and(|catalog| slice_len_is_intrinsic(&package.manifest.language_version, catalog))
-            {
+                .ok_or_else(|| validation("missing byte program catalog"))?;
+            if !slice_len_is_intrinsic(&package.manifest.language_version, catalog) {
                 return Err(validation("byte program requires intrinsic slice length"));
             }
             let calls = super::unified_source::byte_program_calls(package, &row["canonical_body"])?;
+            let calls = if row["canonical_body"]["body"]["program"]["record"].is_object() {
+                super::bootstrap_row_projector::select_bindings(package, catalog, calls)?.into_iter().collect()
+            } else { calls };
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
             let refs = llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"]).map_err(validation)?;
             let selected = bootstrap_vector_providers(package, row, refs, bindings, target, pending)?;

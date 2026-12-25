@@ -20,7 +20,8 @@ const CONSTRUCTOR_CONTRACT: &str =
     "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7";
 
 pub(super) fn applies(row: &Value) -> bool {
-    !super::decimal_text::applies(row) && super::owned_text::form(row).is_none() && row["named_text"]["scalar_references"]
+    row["canonical_body"]["body"]["kind"] != llmlang_spg::canonical_ast::byte_program::KIND
+        && !super::decimal_text::applies(row) && super::owned_text::form(row).is_none() && row["named_text"]["scalar_references"]
         .as_array()
         .is_some_and(|references| {
             references
