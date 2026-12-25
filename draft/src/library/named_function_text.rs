@@ -16,7 +16,7 @@ pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
 pub mod ordinary_validator;
 mod ordinary_run_frame;
-mod libc_decision;
+mod portable_total;
 mod ordinary_project_helper;
 mod ordinary_launcher;
 mod layout_size;
@@ -2181,7 +2181,7 @@ impl NamedFunctionText {
                     body: context.body(&syntax)?,
                 })?);
             }
-            if let Some(body) = self.libc_decision(signature, contract)? {
+            if let Some(body) = self.portable_total(signature, contract)? {
                 return Ok(body);
             }
             return ordinary_scalar::replay(signature, &self.text, &self.scalar_references);

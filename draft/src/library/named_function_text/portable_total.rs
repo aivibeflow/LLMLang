@@ -1,5 +1,4 @@
-//! Closed, total decision functions called privately by the Linux pthread wrappers.
-//! No C pointer or thread effect is part of these three scalar functions.
+//! Closed portable total helpers used by pthread policy and integer formatting.
 use super::{ordinary_scalar, AstEnvelope, NamedFunctionText, ScalarCallableForm};
 use crate::{invalid, FunctionSignature, Result};
 use serde_json::Value;
@@ -18,14 +17,19 @@ fn decision(signature: &str) -> Option<(&'static str, &'static str)> {
             "49c248a72ff77b4ba03f3145f657e98c7b3c4768e1be590860212c031848725b",
             "{ if output_present { return (status == 0i32); } return false; }",
         )),
+        "(value: I64) -> U64" => Some((
+            "eea5b395009280156a98d0da9c72acea74ec36aa63b100b049050a65b47c53c3",
+            "{ if (value >= 0) { let nonnegative: U64 = value; return nonnegative; } let one_less: U64 = (0 - (value + 1)); return (one_less + 1u64); }",
+        )),
         _ => None,
     }
 }
 
 fn replay(signature: &str, contract: &str, text: &str) -> Result<Value> {
-    let (pin, inner) = decision(signature).ok_or_else(|| invalid("unknown libc decision"))?;
+    let (pin, inner) =
+        decision(signature).ok_or_else(|| invalid("unknown portable total helper"))?;
     if contract != pin || text != format!("{{ total_scalar({inner}) }}") {
-        return Err(invalid("changed libc decision contract or source"));
+        return Err(invalid("changed portable total helper contract or source"));
     }
     let mut envelope: AstEnvelope =
         serde_json::from_value(ordinary_scalar::replay(signature, inner, &[])?)?;
@@ -36,28 +40,37 @@ fn replay(signature: &str, contract: &str, text: &str) -> Result<Value> {
 }
 
 impl NamedFunctionText {
-    pub fn from_libc_decision(
+    pub fn from_portable_total(
+        owner: &str,
         signature: &FunctionSignature,
         contract: &str,
         ir: &Value,
     ) -> Result<(Self, Value)> {
         let prototype = ordinary_scalar::signature_text(signature)?;
+        let required = if prototype == "(value: I64) -> U64" {
+            "stdlib"
+        } else {
+            "libc"
+        };
+        if owner != required {
+            return Err(invalid("wrong portable total helper owner"));
+        }
         let inner = ordinary_scalar::render_named(ir)?;
         let text = format!("{{ total_scalar({inner}) }}");
         let body = replay(&prototype, contract, &text)?;
         let ordinary = ordinary_scalar::replay(&prototype, &inner, &[])?;
         let mut named = Self::from_ordinary_scalar(ir, signature, &ordinary)?
-            .ok_or_else(|| invalid("missing libc decision text"))?;
+            .ok_or_else(|| invalid("missing portable total helper text"))?;
         named.text = text;
         Ok((named, body))
     }
 
-    pub(super) fn libc_decision(&self, signature: &str, contract: &str) -> Result<Option<Value>> {
+    pub(super) fn portable_total(&self, signature: &str, contract: &str) -> Result<Option<Value>> {
         if !self.text.starts_with("{ total_scalar(") {
             return Ok(None);
         }
         if !self.scalar_references.is_empty() {
-            return Err(invalid("libc decision cannot have calls"));
+            return Err(invalid("portable total helper cannot have calls"));
         }
         replay(signature, contract, &self.text).map(Some)
     }

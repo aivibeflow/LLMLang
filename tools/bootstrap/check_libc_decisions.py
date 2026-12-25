@@ -50,7 +50,7 @@ def author(client):
                 client, workspace, name + case, [rule, dict(function, canonical_body=body)], succeeds=False
             )
             io.require(
-                refusal["code"] in ("InvalidArguments", "ValidationFailed") and "libc decision" in str(refusal),
+                refusal["code"] in ("InvalidArguments", "ValidationFailed") and "portable total helper" in str(refusal),
                 str(refusal),
             )
         ops.extend(

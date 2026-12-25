@@ -434,3 +434,81 @@ LLMLANG_FILE_CATALOG="$run/consumers/catalog" LLMLANG_READ_EXACT_FRAME_REVIEW="$
   cargo test --locked --manifest-path "$manifest" --features unified-conformance --lib \
   read_exact_loop_comparison::provider -- --include-ignored --nocapture
 ```
+
+[Required CI 51802913592](https://github.com/aivibeflow/LLMLang/actions/runs/51802913592)
+passed for provider checkpoint `db3e338f25ab46b2d1dfa7d91c74431470fd8a95`.
+Twenty jobs passed including the Linux Rust and package tests. Two were
+skipped. This result predates the following numeric extension.
+
+## Portable numeric helpers and current Linux consumers
+
+`tools/bootstrap/check_linux_arithmetic.py` extends a recovered File stdlib
+with two portable exports. The signed magnitude function preserves the
+original total declaration, conversion proofs and exact postcondition.
+The digit predicate expresses the short circuit with a branch, preserves
+the original contract and checks every byte against the ASCII definition.
+MCP refused a changed magnitude body and a target-specific declaration.
+The isolated pair verified at
+`2708609183743df0432dae87c2346cf5239b7d5eca1f765bf431ad3e573f9ef6`.
+The extended stdlib at
+`5d7ae928a4221368b15f96b8042eef5c481bbb2bc42ae2d4cc6bf6b7fac8a9aa`
+retains the original builtin and syscall imports and reports
+`PARTIALLY_VERIFIED`. This is a focused provider candidate. The compiler
+launcher still selects its prior exact graph.
+
+The calculator arithmetic package
+`dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737`
+retains all four arithmetic contracts, overflow and division error labels.
+The balance package
+`a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335`
+repins the positive-amount helper before its caller and verifies all four
+contracts. Both use private test packages to exercise the original helpers.
+Neither publishes the hosted entry or its process contract.
+
+The clean Git replay checked those helpers at O0 and O3, including exact
+arithmetic error variants on 56 signed pairs and transfer, status and
+audit behavior on 216 unsigned triples. Fresh greeting, stdio and framing
+authoring preserved their VersionHashes and recorded the new stdlib pin.
+O0 recovery ran five greeting process cases, rejected the prior provider
+and stale build inputs, checked stdout and /dev/full, exercised four stdio
+forwards and checked framing with the 65,812-sample UTF-8 and JSON oracle.
+
+At O0 and O3 the private argv-echo witness passed all nine original
+process cases, including byte-opaque arguments, empty strings, UTF-8,
+a broken pipe and /dev/full. The process checker reads the contracts
+from the validated archived graph. The witness uses the original join
+loop with checked capacity, one allocation and ordered separator pushes
+against the recovered append, vector push, stdout and write_all functions.
+Join and the argv entry remain private comparisons.
+
+The private Linux consumer test reads the three pinned syscall example
+bodies and the signed diagnostic from the unchanged historical tables.
+It adapts the source to Rust syntax, passes explicit slice and C-string
+borrows, and connects the generated read, write, openat and close functions
+to the extended stdlib. The diagnostic calls the actual magnitude, decimal
+record, decimal writer and append providers. It keeps the 20-byte scratch
+array, one allocation sized by the four segments, ordered appends, trap
+fallback and final move. No probe binding is installed in the restored
+packages. The O0 and O3 runs checked exact greeting bytes, binary echo
+and exclusive copy across 33,001 bytes, ENOSPC, ENOENT, EEXIST, argument
+count failure, signed extremes and live descriptor counts on return.
+These checks cannot supply ordinary MCP example admission,
+general errno or pointer guarantees, or complete process verification.
+
+The remaining entry gates include ordinary loop and loan verification
+for 0009, the public diagnostic for 0004 and 0005, and generic iterator,
+option and checked arithmetic providers for 0003 and 0010. The original
+call edges for 0006 require pipe2 and poll. Example 0007 needs fork,
+execve, exit and wait4. Example 0008 needs socket, bind, getsockname,
+listen, connect and accept. Those syscall proposals remain refused.
+Neither the register comparison nor a test binding supplies those imports.
+
+Reproduce the focused arithmetic and example checks from the repository
+root with the server, manifest and base catalog above.
+
+```sh
+numeric=$(mktemp -d)
+python3 -B tools/bootstrap/check_linux_arithmetic.py "$server" "$run/base/catalog" "$numeric/run"
+LLMLANG_NUMERIC_CATALOG="$numeric/run/catalog" cargo test --locked --manifest-path "$manifest" \
+  --features unified-conformance --lib numeric_provider_examples -- --ignored --nocapture
+```
