@@ -4513,6 +4513,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 actual singleton queue and TCB state during PC99 Yield](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md)
   - [PC99 Yield with two same-priority thread control blocks](research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md)
   - [RT-38 ordinary self-priority changes on exact PC99](research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md)
+  - [PC99 source simulation for a frame and a waiting thread](research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/REPORT.md)
+  - [RT38-PC99-SOURCE-CHAIN-01](research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/PROTOCOL.md)
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)

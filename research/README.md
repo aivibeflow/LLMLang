@@ -80,6 +80,8 @@ The [owned provider rebinding replay](language-design/RT-04/RT-04-OWNED-PROVIDER
 
 The [thin archive action study](toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md) checks action keys, selected external-member discovery and ordinary archive admission.
 
+The [PC99 source projection](runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/REPORT.md) checks a finite LLMLang lifecycle and the obligations for connecting its traces to l4v.
+
 The [PC99 PAT initialization study](runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) observes and independently checks the pinned upstream source-to-linked register transformation.
 
 The [T10 sealed basket preflight](language-design/RT-01/RT-01-T10-SEALED-BASKET.md) checks ten held development cases and records the temporary custody and participant-review boundary.

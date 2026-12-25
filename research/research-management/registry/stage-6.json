@@ -480,7 +480,9 @@
         "r4": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md",
         "r5": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md",
         "r6": "research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md",
-        "r7": "research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md"
+        "r7": "research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md",
+        "r8": "research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/REPORT.md",
+        "r9": "research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -501,7 +503,9 @@
             "r4",
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8",
+            "r9"
           ]
         },
         {
@@ -514,7 +518,9 @@
             "r4",
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8",
+            "r9"
           ]
         }
       ]
