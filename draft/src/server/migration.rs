@@ -484,24 +484,25 @@ fn stage_builtin_signatures(program: &Program, converted: &mut Package) -> Resul
     let syscall_signature = syscall["function_signature_hash"].as_str()
         .ok_or_else(|| validation("historical syscall signature is missing"))?;
     for (old, row) in &program.tables["function_signatures"] {
-        let signature = if old == syscall_signature {
-            llmlang_spg::primitive::SYSCALL_I64_SIGNATURE
+        let active = if old == syscall_signature {
+            llmlang_spg::parse_function_signature(
+                &converted.manifest, llmlang_spg::primitive::SYSCALL_I64_SIGNATURE,
+            ).map_err(validation)?
         } else {
-            match row["function_signature_content"].as_str() {
-                Some("() -> Usize") => "() -> USize",
-                Some("<T>(value: Sequence<T>) -> Usize") => "<T>(value: Sequence<T>) -> USize",
-                Some("<T>(value: MutIterator<T>, other: Predicate<T>) -> Option<Usize>") =>
-                    "<T>(value: MutIterator<T>, other: Predicate<T>) -> Option<USize>",
-                _ => continue,
+            // BD-7 authorizes only these three exact unbound templates.
+            // Resolve the original preimage before translating its type leaves.
+            let Some(text @ ("() -> Usize"
+                | "<T>(value: Sequence<T>) -> Usize"
+                | "<T>(value: MutIterator<T>, other: Predicate<T>) -> Option<Usize>"))
+                = row["function_signature_content"].as_str() else { continue };
+            if program.tables["functions"].values()
+                .any(|row| row["function_signature_hash"] == old.as_str())
+            {
+                return Err(validation("a carried builtin size template unexpectedly has an implementation"));
             }
+            llmlang_spg::resolve_function_signature(&program.manifest, old, text)
+                .and_then(|signature| signature.restamp_historical_size_types()).map_err(validation)?
         };
-        if old != syscall_signature && program.tables["functions"].values()
-            .any(|row| row["function_signature_hash"] == old.as_str())
-        {
-            return Err(validation("a carried builtin size template unexpectedly has an implementation"));
-        }
-        let active = llmlang_spg::parse_function_signature(&converted.manifest, signature)
-            .map_err(validation)?;
         let new = converted.stage_function_signature(&active.typed).map_err(validation)?;
         signatures.insert(old.clone(), new);
     }

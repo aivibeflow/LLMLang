@@ -3,7 +3,7 @@
 //! outputs. The former cannot be imported or used as verification evidence.
 use super::*;
 use proc_macro2::{TokenStream, TokenTree};
-use std::{ops::Range, path::Path, sync::LazyLock};
+use std::{ops::Range, path::Path};
 
 struct Publication {
     path: PathBuf,
@@ -72,21 +72,6 @@ fn dependency_order(publications: &BTreeMap<String, Publication>) -> Result<Vec<
         order.push(name);
     }
     Ok(order)
-}
-
-fn renamed_type(text: &str) -> Result<String> {
-    static SIZE: LazyLock<regex::Regex> =
-        LazyLock::new(|| regex::Regex::new(r"\b(?:Isize|ISize|Usize)\b").unwrap());
-    let mut replacement = Vec::new();
-    for token in SIZE.find_iter(text) {
-        if token.as_str() != "Usize" {
-            return Err(validation(
-                "signed size type requires a separate type decision",
-            ));
-        }
-        replacement.push((token.range(), "USize".to_owned()));
-    }
-    Ok(apply_edits(text, replacement))
 }
 
 fn apply_edits(text: &str, mut edits: Vec<(Range<usize>, String)>) -> String {
@@ -194,8 +179,7 @@ fn signatures(package: &Package, staged: &mut Package) -> Result<BTreeMap<String
         let signature = llmlang_spg::resolve_function_signature(&package.manifest, old, text)
             .map_err(validation)?;
         // Render from typed content so argument identifiers are never renamed.
-        let mut typed = signature.typed;
-        rename_signature_types(&mut typed)?;
+        let typed = signature.restamp_historical_size_types().map_err(validation)?.typed;
         let new = staged
             .stage_function_signature(&typed)
             .map_err(validation)?;
@@ -204,26 +188,6 @@ fn signatures(package: &Package, staged: &mut Package) -> Result<BTreeMap<String
         }
     }
     Ok(mapping)
-}
-
-fn rename_signature_types(node: &mut Value) -> Result<()> {
-    match node {
-        Value::String(text) => *text = renamed_type(text)?,
-        Value::Object(fields) => {
-            for (key, value) in fields {
-                if !matches!(key.as_str(), "name" | "type_parameters") {
-                    rename_signature_types(value)?;
-                }
-            }
-        }
-        Value::Array(values) => {
-            for value in values {
-                rename_signature_types(value)?;
-            }
-        }
-        _ => {}
-    }
-    Ok(())
 }
 
 fn mechanics(

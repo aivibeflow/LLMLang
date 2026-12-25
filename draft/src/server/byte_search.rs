@@ -36,7 +36,9 @@ pub(super) fn check(
         return Err(validation("byte search requires the exact first_byte rule"));
     }
 
-    if body != &llmlang_spg::named_function_text::byte_search_body() {
+    if signature["result"] != body.result.unified_annotation().map_err(validation)?
+        || body != &llmlang_spg::named_function_text::byte_search_body()
+    {
         return Err(validation(
             "byte search requires the exact unit-step scan and first-match exit",
         ));

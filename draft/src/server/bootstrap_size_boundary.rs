@@ -85,19 +85,8 @@ pub(super) fn translate(source: &str) -> (proc_macro2::TokenStream, usize) {
     (syntax.into_token_stream(), sizes.converted)
 }
 
-fn current_signature(mut signature: FunctionSignature) -> FunctionSignature {
-    for param in signature.typed["parameters"]
-        .as_array_mut()
-        .expect("typed parameters")
-    {
-        if param["type"] == "Usize" {
-            param["type"] = json!("USize");
-        }
-    }
-    if signature.typed["result"] == "Usize" {
-        signature.typed["result"] = json!("USize");
-    }
-    signature
+fn current_signature(signature: FunctionSignature) -> FunctionSignature {
+    signature.restamp_historical_size_types().expect("historical reader type descriptors")
 }
 
 fn reader_evidence(

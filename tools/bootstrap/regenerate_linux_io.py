@@ -279,8 +279,15 @@ def author_stdio(client, syscalls, review):
         for old, current in aliases.items():
             signature = signature.replace(old, current)
             source = source.replace(old, current)
-        operations = linux_function("stdlib", name, signature.replace("Usize", "USize"),
-                                    source.replace("Usize", "USize"))
+        # The reviewed templates have exactly one size cast and no size
+        # signatures. Never rewrite identifier substrings or other source.
+        if name == "write_all":
+            cast = "transferred as Usize .."
+            require(source.count(cast) == 1, "write_all: archived size cast differs")
+            source = source.replace(cast, "transferred as USize ..")
+        require("Usize" not in signature and "Usize" not in source,
+                f"{name}: unreviewed historical size spelling")
+        operations = linux_function("stdlib", name, signature, source)
         operations[1]["name"] = f"stdlib.File.{name}" if name == "dispose" else f"stdlib.io.{name}"
         contract = declarations["prefix" if name == "read" else "plain"]
         operations[0]["provided_contract"] = contract

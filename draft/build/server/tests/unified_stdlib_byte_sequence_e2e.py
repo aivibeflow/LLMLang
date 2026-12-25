@@ -38,8 +38,22 @@ def fixture(name, pin):
                and row["versionHash"] == STDLIB_0942 for row in rows("bindings"))
     signature = next(row["functionSignatureContent"] for row in rows("function_signatures")
                      if row["functionSignatureHash"] == original["functionSignatureHash"])
-    # Only the source type tokens need restamping in these two bodies.
-    return original, signature.replace("Usize", "USize"), original["canonicalBody"].replace(": Usize", ": USize")
+    manifest = rows("manifest")
+    version, registry = manifest["language_version"], manifest["language_component_registry_digest"]
+    preimage = f"llmlang-function-signature/v2\0{version}\0sha256:{registry}\0{signature}"
+    assert hashlib.sha256(preimage.encode()).hexdigest() == original["functionSignatureHash"]
+    active, archived_source = {
+        ("first_byte", ORIGINAL): (
+            "(bytes: ByteSlice, needle: U8) -> Option<USize>",
+            "70eb6978238242b253b4c7df6ba1a8937a1d4fe5c77f9c06afb7b7747b2a458f"),
+        ("append_byte", UPDATE): (
+            '(dst: "&mut [U8]", prefix: USize, byte: U8) -> USize',
+            "ae730a03593f1902fb63da9b71280fd8b33f161df82355c04b8628bd3e2f8b30"),
+    }[name, pin]
+    assert signature == active.replace("USize", "Usize")
+    source = original["canonicalBody"]
+    assert hashlib.sha256(source.encode()).hexdigest() == archived_source
+    return original, active, source.replace("let mut index: Usize =", "let mut index: USize =")
 
 
 def operations(name, signature, source, condition):
