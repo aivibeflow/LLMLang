@@ -1014,7 +1014,10 @@
         "r3": "research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md",
         "r4": "research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md",
         "r5": "research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md",
-        "r6": "research/language-design/RT-31/RT31-NATIVE-UNMASKED-01/REPORT.md"
+        "r6": "research/language-design/RT-31/RT31-NATIVE-UNMASKED-01/REPORT.md",
+        "r7": "research/language-design/RT-31/RT31-LOCAL-EDIT-01/REPORT.md",
+        "r8": "research/language-design/RT-31/RT31-LOCAL-EDIT-01/PROTOCOL.md",
+        "r9": "research/language-design/RT-31/RT31-LOCAL-EDIT-01/serial/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -1034,7 +1037,10 @@
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7",
+            "r8",
+            "r9"
           ]
         }
       ]

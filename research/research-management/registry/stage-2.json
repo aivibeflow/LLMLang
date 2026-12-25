@@ -942,7 +942,8 @@
       "status": "partial",
       "reports": {
         "r1": "research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md",
-        "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md"
+        "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md",
+        "r3": "research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md"
       },
       "criteria": [
         {
@@ -951,7 +952,8 @@
           "status": "open",
           "evidence": [
             "r1",
-            "r2"
+            "r2",
+            "r3"
           ]
         },
         {
@@ -959,7 +961,8 @@
           "test": "Verify learning, backtracking and optimizations. Independently check produced models and refutations.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         },
         {
@@ -967,7 +970,8 @@
           "test": "Compare incremental assumptions, scoped learned clauses and interruption recovery with fresh solving.",
           "status": "open",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]
