@@ -330,7 +330,7 @@ if __name__ == "__main__":
     parser.add_argument("--refusals", action="store_true", help="Verify the 53 active framing contracts and mutation controls")
     parser.add_argument("--helpers-only", action="store_true", help="Run the independent 53-export library witness")
     parser.add_argument("--semantic-errors", action="store_true",
-                        help="Stage a disposable contracted edition and check twenty semantic errors")
+                        help="Stage a disposable contracted edition and check 33 semantic errors")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
         if args.semantic_errors:

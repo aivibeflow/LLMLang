@@ -5,13 +5,13 @@ use super::*;
 use crate::canonical_ast::{byte_program::refusal::guarantees, file_buffer};
 
 impl<'a> Node<'a> {
-    fn parent(self) -> Result<Self> {
+    pub(super) fn parent(self) -> Result<Self> {
         let i = (self.1 + 1..self.0.len())
             .find(|&i| self.0[i].0 <= self.1)
             .ok_or_else(bad)?;
         Ok(Self(self.0, i))
     }
-    fn local_for(self, id: usize) -> Result<Self> {
+    pub(super) fn local_for(self, id: usize) -> Result<Self> {
         let mut locals = self
             .0
             .iter()
@@ -21,11 +21,11 @@ impl<'a> Node<'a> {
         require(locals.next().is_none())?;
         Ok(Self(self.0, i))
     }
-    fn imported(self, name: &str) -> Result<Vec<Self>> {
+    pub(super) fn imported(self, name: &str) -> Result<Vec<Self>> {
         require(matches!(self.op(),Op::Import(s) if s==name))?;
         self.args()
     }
-    fn pair(self) -> Result<(Self, Self)> {
+    pub(super) fn pair(self) -> Result<(Self, Self)> {
         let [a, b] = *self.args()?.as_slice() else {
             return Err(bad());
         };
@@ -174,6 +174,7 @@ fn key(
 pub(super) fn check(
     package: &crate::Package,
     root: Node<'_>,
+    routes: bool,
     errors: &mut Vec<String>,
 ) -> Result<()> {
     let mut fields = None;
@@ -258,6 +259,15 @@ pub(super) fn check(
     let selected = field_stream(package, root, *function, 6, errors)?;
     require(field_stream(package, root, *signature, 2, errors)? == selected)?;
     let (implementation, contract) = fields.ok_or_else(bad)?;
+    if routes {
+        selection::check(
+            package,
+            root,
+            selected,
+            [*function, *signature, implementation, contract],
+            errors,
+        )?;
+    }
     key(root, implementation, package, selected, false, errors)?;
     key(root, contract, package, selected, true, errors)?;
     let owner = output.ok_or_else(bad)?;

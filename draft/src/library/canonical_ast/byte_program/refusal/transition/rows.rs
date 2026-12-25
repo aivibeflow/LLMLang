@@ -2,6 +2,7 @@
 //! regions can refuse but cannot emit or change the accumulated output.
 //! Nested renderers are checked at their exact contract boundaries.
 use super::*;
+mod accept;
 pub(super) mod payload;
 pub(super) mod record;
 use Bytes::{Buffer as B, Literal as L, Slice as S};
@@ -121,7 +122,7 @@ pub(super) fn token(q: &mut Proof, p: &Program) -> Result<()> {
         &[Text(r#"{"constant_hash":""#), Field(4), Text("\"}")],
     )
 }
-pub(super) fn enumeration(q: &mut Proof, p: &Program) -> Result<()> {
+pub(super) fn enumeration(q: &mut Proof, p: &Program, strict: bool) -> Result<()> {
     q.variables(16, &[]);
     let [prefix @ .., base, start, count, Count(6, N(_, 17), 1, ops), empty, close] =
         p.operations.as_slice()
@@ -130,6 +131,9 @@ pub(super) fn enumeration(q: &mut Proof, p: &Program) -> Result<()> {
     };
     require(matches!(p.result, R(4)) && prefix.len() == 6)?;
     guards(prefix)?;
+    if strict {
+        accept::enumeration(q, prefix)?;
+    }
     field(q, &prefix[1], 0, "0")?;
     view(q, &prefix[5], 0, "s2", "len0")?;
     begin(
@@ -198,11 +202,14 @@ pub(super) fn enumeration(q: &mut Proof, p: &Program) -> Result<()> {
     }
     Ok(())
 }
-pub(super) fn constant(q: &mut Proof, p: &Program) -> Result<()> {
+pub(super) fn constant(q: &mut Proof, p: &Program, strict: bool) -> Result<()> {
     q.variables(17, &[2]);
     let o = &p.operations;
     require(o.len() == 33 && matches!(p.result, R(16)))?;
     guards(&o[..14])?;
+    if strict {
+        accept::constant(q, o)?;
+    }
     for (i, n) in [(1, 1), (9, 2)] {
         let Let(false, Expr::Shared(c)) = &o[i] else {
             return Err(bad());
@@ -221,7 +228,10 @@ pub(super) fn constant(q: &mut Proof, p: &Program) -> Result<()> {
         return Err(bad());
     };
     q.check(c, "s2")?;
-    for (ops, name) in [(y, ENUM), (n, "literal_record_json()")] {
+    for (ops, name) in [
+        (y, if strict { CHECK_ENUM } else { ENUM }),
+        (n, "literal_record_json()"),
+    ] {
         let [Replace(12, call)] = ops.as_slice() else {
             return Err(bad());
         };
@@ -265,7 +275,7 @@ pub(super) fn constant(q: &mut Proof, p: &Program) -> Result<()> {
         ],
     )
 }
-pub(super) fn structure(q: &mut Proof, p: &Program) -> Result<()> {
+pub(super) fn structure(q: &mut Proof, p: &Program, strict: bool) -> Result<()> {
     q.variables(21, &[9, 14]);
     let [zero, o @ ..] = p.operations.as_slice() else {
         return Err(bad());
@@ -273,6 +283,9 @@ pub(super) fn structure(q: &mut Proof, p: &Program) -> Result<()> {
     q.fail(zero, "(= len0 0)")?;
     require(o.len() == 37 && matches!(p.result, R(15)))?;
     guards(&o[..7])?;
+    if strict {
+        accept::structure(q, o)?;
+    }
     view(q, &o[5], 0, "s3", "s4")?;
     begin(&o[7], "[")?;
     begin(&o[8], "[")?;
@@ -344,17 +357,20 @@ pub(super) fn structure(q: &mut Proof, p: &Program) -> Result<()> {
     )?;
     emit(q, &o[36..], 15, &[Byte(125)])
 }
-pub(super) fn types(q: &mut Proof, p: &Program) -> Result<()> {
+pub(super) fn types(q: &mut Proof, p: &Program, strict: bool) -> Result<()> {
     q.variables(13, &[1]);
     let o = &p.operations;
     require(o.len() == 25 && matches!(p.result, R(11)))?;
     guards(&o[..7])?;
+    if strict {
+        accept::types(q, o)?;
+    }
     view(q, &o[1], 0, "2", "66")?;
     view(q, &o[2], 0, "68", "132")?;
     let a = when(q, &o[7], "s1")?;
     require(a.len() == 19 && matches!(a[18], Return(R(10))))?;
     guards(&a[..4])?;
-    typed(&a[2], STRUCTURE)?;
+    typed(&a[2], if strict { CHECK_STRUCTURE } else { STRUCTURE })?;
     begin(&a[4], "[\"")?;
     emit(q, &a[5..9], 8, &[Field(3), Text("\","), Field(7), Byte(93)])?;
     guards(&a[9..11])?;
@@ -405,11 +421,14 @@ pub(super) fn types(q: &mut Proof, p: &Program) -> Result<()> {
         ],
     )
 }
-pub(super) fn rule(q: &mut Proof, p: &Program) -> Result<()> {
+pub(super) fn rule(q: &mut Proof, p: &Program, strict: bool) -> Result<()> {
     q.variables(17, &[8, 9]);
     let o = &p.operations;
     require(o.len() == 32 && matches!(p.result, R(12)))?;
     guards(&o[..15])?;
+    if strict {
+        accept::rule(q, o)?;
+    }
     view(q, &o[1], 0, "2", "66")?;
     view(q, &o[2], 0, "68", "132")?;
     eq(init(&o[11])?, 7, "error_guard")?;

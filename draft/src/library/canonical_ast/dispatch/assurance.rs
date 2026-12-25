@@ -5,6 +5,8 @@ use super::super::byte_program::refusal::scalar_rule;
 use super::*;
 
 mod output;
+mod selection;
+const SELECT: &str = "selected_record_writes()";
 const OUTPUT: &str = "command_output_bytes()";
 const COMMAND: &str = "command_exit_status()";
 const LAUNCH: &str = "bundle_iteration_status()";
@@ -14,7 +16,7 @@ pub fn admitted(contract: &str, launch: bool) -> bool {
         || if launch {
             scalar_rule(contract) == Some(LAUNCH)
         } else {
-            matches!(scalar_rule(contract), Some(COMMAND | OUTPUT))
+            matches!(scalar_rule(contract), Some(COMMAND | OUTPUT | SELECT))
         }
 }
 
@@ -154,25 +156,25 @@ pub fn conditions(package: &crate::Package, ast: &Value, rule: &str) -> Result<S
     require(if p.launch {
         rule == LAUNCH
     } else {
-        matches!(rule, COMMAND | OUTPUT)
+        matches!(rule, COMMAND | OUTPUT | SELECT)
     })?;
     let root = Node(&p.steps, p.steps.len() - 1);
     if p.launch {
         launch(package, root)
     } else {
-        command(package, root, rule == OUTPUT)
+        command(package, root, rule)
     }
 }
 
-fn command(package: &crate::Package, root: Node<'_>, output: bool) -> Result<String> {
+fn command(package: &crate::Package, root: Node<'_>, rule: &str) -> Result<String> {
     require(root.0[root.1].1 == Never)?;
     let export = *root.args()?.get(1).ok_or_else(bad)?;
     let flag = export.local()?;
     require(matches!(export.op(), Op::Local(_, false)))?;
     export.one()?.eq_literal(1, b"selected-fields")?;
     let mut bad_exit = vec![];
-    if output {
-        output::check(package, root, &mut bad_exit)?;
+    if rule != COMMAND {
+        output::check(package, root, rule == SELECT, &mut bad_exit)?;
     }
     let mut writes = 0;
     for (i, Step(_, _, op)) in root.0.iter().enumerate() {
@@ -372,7 +374,7 @@ fn launch(package: &crate::Package, root: Node<'_>) -> Result<String> {
     require(
         matches!(
             scalar_rule(target["provided_contract_hash"].as_str().ok_or_else(bad)?),
-            Some(COMMAND | OUTPUT)
+            Some(COMMAND | OUTPUT | SELECT)
         ) && matches!(terminal.op(),Op::Direct(pin) if pin==command)
             && matches!(last.op(), Op::Branch),
     )?;

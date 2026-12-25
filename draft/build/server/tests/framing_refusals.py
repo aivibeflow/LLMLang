@@ -5,13 +5,13 @@ Use the old refusal-only contracts separately for negative controls.
 """
 
 RULES = {
-    "4ed2": "command_output_bytes()",
+    "4ed2": "selected_record_writes()",
     "2285": "bundle_iteration_status()",
     "29f9": "frame_header_le()",
     "a4a6": "lower_hex_key()",
     "d164": "identifier_bytes()",
     "39f1": "signature_search()",
-    "a80b": "accept_empty_input()",
+    "a80b": "utf8_bytes()",
     "9923": "ordering_trit(result)",
     "987d": "concat_bytes(arg0, arg1)",
     "2746": "spg_content_bytes(arg0, arg1)",
@@ -29,19 +29,19 @@ RULES = {
     "f899": "syscall_wrapper_json()",
     "3c7d": "bundle_catalog()",
     "445c": "type_token_json()",
-    "fec6": "structure_json()",
+    "fec6": "recognize_structure_json()",
     "c1d6": "certificate_json()",
     "c9fc": "json_key_value()",
     "7836": "content_identity()",
     "af32": "signature_identity()",
-    "ac88": "empty_or_length(64)",
-    "3043": "empty_or_length(64)",
+    "ac88": "content_hex()",
+    "3043": "structure_shape()",
     "01cc": "field_location_le()",
     "1d23": "matches_sha256()",
     "46bd": "ordered_index_entries()",
     "4999": "wire_field()",
-    "4e81": "enum_json()",
-    "51a0": "cursor_or_zero(128)",
+    "4e81": "recognize_enum_json()",
+    "51a0": "label_cursor()",
     "55e7": "low_seven_bit_groups()",
     "5afd": "length_delimited_fields()",
     "6a0f": "matches_hex_digest()",
@@ -50,12 +50,12 @@ RULES = {
     "9e61": "consume_index_entry()",
     "af52": "literal_record_json()",
     "b137": "sha256_bytes()",
-    "b287": "constant_row()",
-    "b8c5": "rule_row()",
-    "c0c6": "record_locations()",
+    "b287": "recognize_constant_row()",
+    "b8c5": "recognize_rule_row()",
+    "c0c6": "recognize_record()",
     "c1b4": "decompress_lz4()",
-    "dcba": "type_row()",
-    "df1b": "record_material()",
+    "dcba": "recognize_type_row()",
+    "df1b": "canonical_record()",
     "eb67": "wire_span()",
     "f604": "run_identity()",
 }
@@ -70,7 +70,13 @@ def guarded(key, body):
         arg = "expected" if key == "7836" else "key"
         return body.replace("{", "{\n    if slice::len(" + arg + ") != 64 { return false; }", 1)
     if key == "3043":
-        body = body.rstrip()
+        # The second envelope is longer. Its bounded digest may fail
+        # even when the shape digest succeeded. Empty never validates.
+        body = body.rstrip().replace(
+            "if &type_hash[..] != expected_type",
+            'if slice::len(type_hash) == 0 { return stdlib::to_vec(&b""[..]); }\n'
+            '    if &type_hash[..] != expected_type',
+        )
         assert body.endswith("shape\n}")
         return body[:-7] + 'if slice::len(shape) != 64 { return stdlib::to_vec(&b""[..]); }\n    shape\n}'
     return body
@@ -162,6 +168,8 @@ def countermodels(client, decoder, cursor):
         contract = next(op for op in contracts() if op["id"] == "rule_" + key)
         if key == "f604":
             contract["rules"][0]["predicate"] = "reject_unless(n0 >= 66)"
+        if key == "51a0":
+            contract["rules"][0]["predicate"] = "cursor_or_zero(128)"
         if key == "55e7":
             contract["rules"][0]["predicate"] = "reject_unless(n0 <= 10)"
         ops.extend([contract, *parts])
@@ -213,6 +221,19 @@ def semantic_errors(client, draft, pins, options, provided):
 
     ops = [PLAIN]
     controls = {
+        "invalid_continuation": ("a80b", "byte > 191", "byte > 192"),
+        "reject_dot": ("51a0", "byte != b'.'", "byte != b'+'"),
+        "swapped_digit": ("ac88", "digest[i] & 15", "digest[i] & 7"),
+        "empty_type": ("3043", "len(type_hash) == 0", "len(type_hash) == 1"),
+        "wrong_shape": ("3043", "b']'", "b'}'"),
+        "early_enum": ("4e81", "payload) > 2048", "payload) > 2047"),
+        "early_rule": ("b8c5", "record) < 132", "record) < 133"),
+        "wrong_member_limit": ("dcba", "count == 32", "count == 31"),
+        "wrong_field_limit": ("fec6", "count == 32", "count == 31"),
+        "wrong_clock": ("c0c6", "length == 39 &&", "length == 38 &&"),
+        "wrong_mode": ("df1b", "record) >= 84", "record) >= 85"),
+        "bypass_writer": ("4ed2", "! found_implementation { return 1", "! found_implementation { return 0"),
+        "wrong_signature_column": ("4ed2", "3) ; let start = (signature", "2) ; let start = (signature"),
         "wrong_u64_limit": ("46bd", "value > 5", "value > 4"),
         "repeat_lookup": ("9e61", "entries[flag] = 1;", "entries[flag] = 0;"),
         "wrong_location": ("c0c6", "base + 4 + part", "base + 3 + part"),
@@ -242,7 +263,7 @@ def semantic_errors(client, draft, pins, options, provided):
         assert old in source
         parts = function(name, sig, source.replace(old, new))
         parts[0]["provided_contract"] = parts[1]["public_contract"] = provided[key]
-        if key in ("4c2f", "8506", "29f9", "a4a6", "d164"):
+        if key in ("4c2f", "8506", "29f9", "a4a6", "d164", "a80b"):
             error = apply(client, draft, "reject-" + name, [PLAIN, *parts], succeeds=False)
             assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
             rejected_sources[name] = error

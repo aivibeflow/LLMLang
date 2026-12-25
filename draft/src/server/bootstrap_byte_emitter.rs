@@ -141,7 +141,8 @@ pub(super) fn check(
         let scanner = package.tables["functions"].get(&scan.impl_hash)
             .filter(|row| row["provided_contract_hash"] == scan.required_contract_hash
                 && (scan.required_contract_hash == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
-                    || llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(&scan.required_contract_hash) == Some("accept_empty_input()")))
+                    || matches!(llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(&scan.required_contract_hash),
+                        Some("accept_empty_input()" | "utf8_bytes()"))))
             .ok_or_else(|| validation("missing exact UTF-8 scanner implementation or contract"))?;
         native::check_direct_target(scanner)?;
         let scanner_signature = package.function_signature(scanner).map_err(validation)?;

@@ -300,7 +300,10 @@ pub fn conditions(ast: &Value, hash: &str, predicate: &str) -> Result<String> {
         path: "true".into(),
         bad: vec![],
         next: 0,
-        output_length: predicate == "empty_or_length(64)",
+        output_length: matches!(
+            predicate,
+            "empty_or_length(64)" | transition::PRINT | transition::SHAPE
+        ),
     };
     for (i, ty) in ast["body"]["parameters"]
         .as_array()
@@ -343,7 +346,9 @@ pub fn conditions(ast: &Value, hash: &str, predicate: &str) -> Result<String> {
     }
     let transitions = transition::derive(&program, predicate, ast, &mut s.smt)?;
     let count_error = match predicate {
-        CURSOR if ast["body"]["parameters"] == json!(["Sequence<U8>"]) => count::cursor(&program)?,
+        CURSOR | transition::LABEL if ast["body"]["parameters"] == json!(["Sequence<U8>"]) => {
+            count::cursor(&program)?
+        }
         FRAME_COUNT | transition::INDEX
             if ast["body"]["parameters"] == json!(["Sequence<U8>", "MutSequence<U8>"]) =>
         {
@@ -378,6 +383,7 @@ pub fn scalar_rule(hash: &str) -> Option<&'static str> {
                 "reject_unless(n0 >= 64)",
                 "signature_search()",
                 "accept_empty_input()",
+                "utf8_bytes()",
                 "frame_header_le()",
                 "lower_hex_key()",
                 "identifier_bytes()",
@@ -385,6 +391,7 @@ pub fn scalar_rule(hash: &str) -> Option<&'static str> {
                 "decimal_bytes()",
                 "command_exit_status()",
                 "command_output_bytes()",
+                "selected_record_writes()",
                 "bundle_iteration_status()",
                 "ordering_trit(result)",
                 "concat_bytes(arg0, arg1)",

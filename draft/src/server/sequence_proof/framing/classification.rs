@@ -7,7 +7,7 @@ pub(super) fn require(b: bool) -> Result<()> {
         Err(unsupported())
     }
 }
-fn guard_exit(s: &Value, output: &str) -> Result<()> {
+pub(super) fn guard_exit(s: &Value, output: &str) -> Result<()> {
     require(
         s["kind"] == "if"
             && s["else_branch"] == json!([])
@@ -173,6 +173,16 @@ fn successful_classification_counterexamples() {
         }
     }
     let mut solver = Solver::spawn().unwrap();
+    let mut scanner = json!(llmlang_spg::canonical_ast::framing_utf8::scan());
+    let arms = scanner["statements"][2]["body"][5]["arms"]
+        .as_array_mut()
+        .unwrap();
+    let mut invalid = arms[0].clone();
+    invalid["pattern"]["ranges"][0] = json!({"start": 193, "end": 193});
+    assert!(change(&mut invalid, "1", "0"));
+    arms.insert(0, invalid);
+    let wrong = json!({"canonical_body":{"body":scanner}});
+    assert!(conditions(&wrong, "utf8_bytes()").is_err());
     for (body, rule, before, after) in [
         (
             framing_header_body(),
@@ -182,6 +192,24 @@ fn successful_classification_counterexamples() {
         ),
         (framing_scan_body(false), "lower_hex_key()", "102", "101"),
         (framing_scan_body(true), "identifier_bytes()", "90", "89"),
+        (
+            llmlang_spg::canonical_ast::framing_utf8::scan(),
+            "utf8_bytes()",
+            "160",
+            "159",
+        ),
+        (
+            llmlang_spg::canonical_ast::framing_utf8::scan(),
+            "utf8_bytes()",
+            "143",
+            "144",
+        ),
+        (
+            llmlang_spg::canonical_ast::framing_utf8::scan(),
+            "utf8_bytes()",
+            "191",
+            "192",
+        ),
     ] {
         let mut row = json!({"canonical_body":{"body":body}});
         for wrong in [false, true] {
