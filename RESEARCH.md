@@ -4060,6 +4060,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-03 — Source-loop budgets on the composed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md)
   - [RT-03 — One composed parsed cleanup path, and the maintained analyzer boundary](research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md)
   - [Ordinary LLMLang typed release and cancellation settlement](research/language-design/RT-03/RT03-TYPED-SETTLEMENT-STOCK-01/findings.md)
+  - [RT-03 · Cancellation while holding a returned owner](research/language-design/RT-03/RT03-TYPED-CANCEL-UNWIND-01/findings.md)
 - **execution-profile-oracles** (completed) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
@@ -4203,6 +4204,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-039 ordinary joint-law gate and complete finite roster](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md)
   - [RT-33 — ordinary cold/warm construction receipts and measured phases](research/formal-verification/RT-33/VCG-ORDINARY-CONSTRUCTION-RECEIPT-PHASE-01/REPORT.md)
   - [RT-33 — Cold and warm checking of an ordinary record certificate](research/formal-verification/RT-33/RT-33-VCG-RECORD-CHECKER-PHASE.md)
+  - [RT-33 paired obligations and ordinary construction encoding](research/formal-verification/RT-33/VCG-FAMILY-MATRIX-01/REPORT.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
