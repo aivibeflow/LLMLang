@@ -51,8 +51,9 @@ pub(super) fn lower(
             if (binding.target_arch.as_str(), binding.target_os.as_str()) != target
                 || !llmlang_spg::target_matches((binding.binding_arch.as_str(), binding.binding_os.as_str()), target)
                 || binding.interface.name != reference.qualified_interface
-                || binding.interface.interface_hash != reference.required_interface_hash
-                || binding.interface.required_contract_hash != reference.required_contract_hash
+                || !bindings.callbacks.admits(&key, selected, binding)
+                || package.tables["functions"].get(selected)
+                    .is_none_or(|f| f["function_signature_hash"] != reference.function_signature_hash)
                 || binding.provider_inputs_hash.is_none()
             {
                 return Err(validation("selected callback differs from the retained requirement"));

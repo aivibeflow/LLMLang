@@ -31,11 +31,22 @@ fn typed_foreign_tail_closed_mixed_width() {
     exercise(Case::MixedWidth)
 }
 
-enum Case { Function, Record, Pointer, Closed, ClosedRecord, MixedWidth }
+#[test]
+fn typed_foreign_tail_record_choice() {
+    exercise(Case::RecordChoice)
+}
+
+#[test]
+fn typed_foreign_tail_pointer_choice() {
+    exercise(Case::PointerChoice)
+}
+
+enum Case { Function, Record, Pointer, Closed, ClosedRecord, MixedWidth, RecordChoice, PointerChoice }
 
 fn exercise(case: Case) {
-    let record = matches!(case, Case::Record | Case::ClosedRecord);
-    let data = matches!(case, Case::Pointer);
+    let choice = matches!(case, Case::RecordChoice | Case::PointerChoice);
+    let record = matches!(case, Case::Record | Case::ClosedRecord | Case::RecordChoice);
+    let data = matches!(case, Case::Pointer | Case::PointerChoice);
     let mixed = matches!(case, Case::MixedWidth);
     let closed = matches!(case, Case::Closed | Case::ClosedRecord | Case::MixedWidth);
     let input = if mixed { "U8" } else { "I32" };
@@ -89,12 +100,20 @@ fn exercise(case: Case) {
                 json!({"op":"put_import","library":"vendor","type":"native_package","version":version})
             });
             if imported {
+                // The shared case retains a weaker caller requirement. Only
+                // a successful solver-backed replay can authorize the revision.
+                let refined = owner == "vendor" && linkage == "shared";
+                if refined {
+                    ops.push(json!({"op":"put_contract","id":"precise",
+                        "rules":[{"kind":"ensures","predicate":"result == 42"}]}));
+                }
+                let public = if refined { "precise" } else { "plain" };
                 ops.push(json!({"op":"put_interface","id":"compute","name":"vendor.compute",
-                    "signature":"(value: I32) -> I32","public_contract":{"local":"plain"}}));
+                    "signature":"(value: I32) -> I32","public_contract":{"local":public}}));
                 if owner == "vendor" {
                     ops.extend([
                         json!({"op":"put_function","id":"compute_impl","signature":"(value: I32) -> I32",
-                            "canonical_body":"{ return 42i32; }","provided_contract":{"local":"plain"}}),
+                            "canonical_body":"{ return 42i32; }","provided_contract":{"local":public}}),
                         json!({"op":"bind","interface":{"local":"compute"},"implementation":{"local":"compute_impl"},
                             "expected_implementation":null}),
                     ]);
@@ -148,7 +167,10 @@ fn exercise(case: Case) {
                 let pin = &pair;
                 tag = format!("llmlang_record_{}", pin.as_str().unwrap());
                 let ty = json!({"struct_impl_hash":pin});
-                if closed {
+                if choice {
+                    (format!("unsafe (x: {ty}, k: I32) -> {ty}"),
+                        format!("unsafe (flag: Bool, left: {ty}, right: {ty}, n: I32) -> {ty}"))
+                } else if closed {
                     (format!("unsafe (x: CFunction<I32,I32>, p: {ty}) -> {ty}"), format!("unsafe (n: {ty}) -> {ty}"))
                 } else {
                     (format!("unsafe (x: {ty}, k: I32) -> {ty}"), format!("unsafe (n: I32, arg: {ty}) -> {ty}"))
@@ -158,6 +180,9 @@ fn exercise(case: Case) {
             } else if closed {
                 ("unsafe (x: CFunction<I32,I32>, p: CMutPtr<I32>) -> CFunction<I32,I32>".into(),
                     "unsafe (n: CMutPtr<I32>) -> CFunction<I32,I32>".into())
+            } else if choice {
+                ("unsafe (x: CConstPtr<I32>, k: I32) -> CConstPtr<I32>".into(),
+                    "unsafe (flag: Bool, left: CConstPtr<I32>, right: CConstPtr<I32>, n: I32) -> CConstPtr<I32>".into())
             } else if data {
                 ("unsafe (x: CConstPtr<I32>, k: I32) -> CConstPtr<I32>".into(),
                     "unsafe (n: I32, arg: CConstPtr<I32>) -> CConstPtr<I32>".into())
@@ -170,7 +195,9 @@ fn exercise(case: Case) {
                 (&foreign, json!({"foreign":{"library":"foreign_tail_fixture","type":policy,"symbol":"adapt","callingConvention":"C"}}))
             } else {
                 ops.push(json!({"op":"put_interface","id":"retained","name":"vendor.adapt","signature":foreign,"public_contract":contract}));
-                if closed {
+                if choice {
+                    (&local, json!("{ return unsafe { vendor::adapt(if flag { left } else { right }, n) }; }"))
+                } else if closed {
                     let pin = plain.as_str().unwrap();
                     (&local, json!(format!(r#"{{ return unsafe {{ vendor::adapt(CFunction(|v| call("{application}", "{pin}", v)), n) }}; }}"#)))
                 } else {
@@ -221,6 +248,15 @@ fn exercise(case: Case) {
                         assert!(server.call("apply_change_set",json!({
                             "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":key,"operations":changed
                         })).is_err(), "{key}");
+                    }
+                }
+                if choice {
+                    for (key, replacement) in [("duplicate","left"), ("bad_type","n"), ("dereference","*right")] {
+                        let mut bad = ops.clone();
+                        bad[1]["canonical_body"] = json!(body.as_str().unwrap().replace("right",replacement));
+                        assert!(server.call("apply_change_set",json!({
+                            "workspace_id":id,"expected_revision":setup["revision"],"idempotency_key":key,"operations":bad
+                        })).is_err(),"{key}");
                     }
                 }
                 if data {
@@ -290,7 +326,11 @@ fn exercise(case: Case) {
                     assert_eq!(proof["application"]["impl_hash"], application);
                     if imported {
                         assert_eq!(proof["body"]["callback"]["reference"]["qualified_interface"], "vendor.compute");
-                        assert!(checks.iter().any(|c| c["qualified_interface"] == "vendor.compute" && c["status"] == "VERIFIED"));
+                        let selection = checks.iter().find(|c| c["qualified_interface"] == "vendor.compute").unwrap();
+                        assert_eq!(selection["status"],"VERIFIED");
+                        if linkage == "shared" {
+                            assert_eq!(selection["refinement_proof"]["backend"],"Boogie");
+                        }
                     } else {
                         assert_eq!(proof["body"]["callback"]["reference"]["impl_hash"], leaf);
                     }
@@ -336,7 +376,11 @@ fn exercise(case: Case) {
         assert_eq!(server.call("build_package",args).unwrap_err().code,"MissingDependency");
         let client = fixtures.path().join("client.c");
         let binary = fixtures.path().join("client");
-        fs::write(&client, if mixed {
+        fs::write(&client, if choice && record {
+            format!("int main(void) {{ struct {tag} a={{2,3}}, b={{5,7}}; struct {tag} x=llmlang_c_adapt(true,a,b,11), y=llmlang_c_adapt(false,a,b,13); return x.llmlang_field_x!=14 || x.llmlang_field_y!=2 || y.llmlang_field_x!=20 || y.llmlang_field_y!=5; }}")
+        } else if choice {
+            "int main(void){int a=1,b=2; return llmlang_c_adapt(true,&a,&b,1)!=&a || llmlang_c_adapt(false,&a,&b,1)!=&b || llmlang_c_adapt(false,&a,0,1)!=0;}".into()
+        } else if mixed {
             "int main(void){return llmlang_c_adapt(255)!=1255 || llmlang_c_adapt(0)!=1000;}".into()
         } else if closed && record {
             format!("int main(void) {{ struct {tag} p = {{17,30}}; struct {tag} r = llmlang_c_adapt(p); return r.llmlang_field_x != 42 || r.llmlang_field_y != 17; }}")

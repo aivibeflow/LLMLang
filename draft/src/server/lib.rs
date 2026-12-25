@@ -1946,6 +1946,7 @@ impl Server {
                 package.tables["functions"].iter().filter(|(id, _)| members.reaches(id))
                     .map(|(id, row)| (id.as_str(), row)), target)?;
             catalog.statics = members.static_plan()?;
+            catalog.callbacks = members.callbacks;
             catalog.package_links = members.links;
             catalog.dependent_bindings = members.dependent_bindings;
             catalog.foreign = Some(members.foreign);
@@ -5388,6 +5389,8 @@ enum RuntimeProfile {
 mod tests {
     #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
     mod typed_foreign { include!("foreign_tail_tests.rs"); }
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    mod callback_matrix { include!("callback_matrix_tests.rs"); }
     use super::*;
 
     pub(super) fn private_state_directory() -> tempfile::TempDir {

@@ -277,10 +277,27 @@ fn owner_pins(owner: &Program) -> Result<OwnerPins> {
     Ok(result)
 }
 
+/// Native lowering may use a revised callback interface only through
+/// the exact caller, requirement and target selected by this graph walk.
+/// Keep construction private to the gate which replays the implication.
+#[derive(Default)]
+pub(super) struct CallbackSelections(
+    BTreeMap<(String, PackageCall), (String, obligations::ResolvedBinding)>
+);
+
+impl CallbackSelections {
+    pub(super) fn admits(&self, site: &(String, PackageCall), selected: &str,
+        binding: &obligations::ResolvedBinding) -> bool
+    {
+        self.0.get(site).is_some_and(|(id, checked)| id == selected && checked == binding)
+    }
+}
+
 /// The members one target's build closure collected, keyed for deterministic
 /// output by the owning package's display key.
 #[derive(Default)]
 pub(super) struct ClosureMembers {
+    pub(super) callbacks: CallbackSelections,
     pub(super) providers: BTreeSet<String>,
     pub(super) foreign: BTreeMap<String, super::unified_native::ForeignSlot>,
     required: super::unified_resolution::RequiredPins,
@@ -735,6 +752,11 @@ fn visit_requirements(
                     let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(hash, row).map_err(validation)?;
                     let signature = provider.package().function_signature(row).map_err(validation)?;
                     llmlang_spg::checked_callback::check_provider(&publication_view(server,provider)?, &function, &signature.typed, &pin).map_err(validation)?;
+                    let site = (impl_hash.to_owned(), reference.clone());
+                    let checked = (hash.to_owned(), selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?);
+                    if members.callbacks.0.insert(site, checked.clone()).is_some_and(|old| old != checked) {
+                        return Err(validation("ambiguous selected callback authorization"));
+                    }
                 }
             }
         }

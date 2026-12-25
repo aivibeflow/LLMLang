@@ -74,3 +74,43 @@ cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed
 The integrated run passed 26 library unit tests, 3 graph integration tests and 41 server tests. The corresponding filtered counts were 355, 34 and 653. No tests failed or were ignored. The server suite includes the startup diamond control, all three closed callback cases and the earlier direct foreign and provider-selection controls.
 
 The graph tests cover the 81 scalar input/result shapes. Native cross-language evidence here is for I32 → I32 and U8 → I32 callbacks on Linux x86-64 GNU with C convention. The record and data pointer cross the surrounding foreign call. They are outside the checked unary callback signature. Captures, multiple generated callbacks per call, arbitrary expression evaluation, borrowed or owning record transfer, pointer dereference, proof of external behavior, general contract implication, Darwin execution and the combined cold matrix remain outside this check.
+
+## Native scalar callback matrix and conditional forwarding
+
+Merge `35d1ea1f5e4f4f950937353a7a3d738a7926e407` preserves the previous native work at `83c5a6c8d98a5a2ea139097198839dd4f0f57437` and the solver checkpoint at `36d50465878eced9df6ac3ffd942f172b52e6abb`. The integrated profile supersedes the narrower counts and one-adapter restriction above.
+
+### Tested surface
+
+[The matrix](../src/server/callback_matrix_tests.rs) creates a fresh pair of packages per input through the ordinary in-process MCP handlers. It publishes the provider, authors local functions and retained requirements, applies checked consumers, verifies and commits the caller, and builds a C shared library. The C client compiles with the generated header. For each input, each provider receives the value and 18 callback pointers. Each adjacent pair has identical ABI shape but different local and imported behavior. The C providers call all slots and check both result mappings. The archive returns the local Bool function pointer and the shared provider returns the imported one. The client invokes them again after the foreign calls return.
+
+The input and result axes each contain Bool, I8, I16, I32, I64, U8, U16, U32 and U64. Each combination runs with a local direct target and a version-pinned package target through both `static_library_only` and `shared_library_only`. Every row uses inputs 0 and 1. Integer results include values using the high byte of the declared width. The two implementations reverse their result mapping, which makes swapping same-signature targets observable. Each test replays the verification receipts and rejects swapped callback ABI slots. The [other cross-language controls](../src/server/foreign_tail_tests.rs) keep exercising both first-preference policies, missing symbols, stale receipts, template mismatches and restored package state.
+
+### Authorization and scope
+
+The [graph walk](../src/server/publication.rs) issues a transient selection only for a checked caller, retained package reference, target binding, implementation and provider inputs. When an interface has changed, the graph's existing solver gate must first prove the candidate against the retained requirement. [Lowering](../src/server/native/checked_callback.rs) checks that exact selection. The shared record control uses a stronger provider guarantee and checks the Boogie evidence before native execution. A stronger precondition or weaker guarantee remains subject to the existing refusal controls.
+
+Each noncapturing adapter remains a separate ABI slot and a direct application reference. Repeated references share a graph edge. The proof records the ordered slot list, including the nested function contract and direct obligation for each slot. A returned pointer is used only while its defining library is loaded. Foreign code, pointer validity and behavior outside its declared contract remain external assumptions.
+
+The typed argument subset additionally accepts `if flag { left } else { right }` with a Bool parameter and two identical data-pointer types or the same exact by-value record. Every input must occur exactly once in the syntax. The implementation reads only the selected arm, never dereferences a raw pointer and never materializes a borrow. Replayed layout selection checks copy permission, native byte order and the absence of resources or cleanup responsibilities in the entire record closure. The C clients check both arms, pointer identity including null, and both fields of record results. Negative cases exercise incompatible branches, duplicate operands and attempted dereference.
+
+The matrix covers Linux x86-64 GNU and C convention. Checked callbacks remain unary scalar-to-scalar. Records and raw C pointers cross the surrounding call. Captures, borrowed LLMLang references, ownership transfer, implicit cleanup, general expressions, adapters that retain storage, pointer invocation in LLMLang from an untrusted return, and checked callback signatures containing aggregates or pointers remain unsupported in this fragment. The checks do not establish a general lifetime proof for external code. Darwin native execution and the combined cold run remain deferred.
+
+### Reproduction on the integrated source
+
+```sh
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --lib -- abi_contract native_candidates foreign_tail checked_callback
+cargo test --locked --manifest-path draft/build/library/Cargo.toml --test graph -- callback
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed_foreign_tail unified_callback_export unified_shared_provider_is_bound unified_foreign_declaration unified_native:: unified_build_receipt_records unified_archive_staging unified_transitive_foreign linux_shared_imports abi_evidence_is_canonical a_foreign_declaration_migrates dependency_upgrade::tests checked_callback native_static_mcp callback_matrix::matrix_bool
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- callback_matrix::matrix_i callback_matrix::matrix_u --test-threads=3
+```
+
+### Integrated results
+
+All 85 focused tests passed. The four commands above passed 26, 3, 48 and 8 tests respectively. Their filtered counts were 355, 34, 662 and 702. There were zero failures and zero ignored tests.
+
+| Selected C provider | Local targets | Imported targets |
+| --- | ---: | ---: |
+| Static archive | 81/81 | 81/81 |
+| Shared library | 81/81 | 81/81 |
+
+All nine input rows passed for every result type on both axes. The 324 combinations produced 648 provider-side callback invocations across the two input values, plus 72 C client invocations of the returned Bool pointers. No matrix cells failed or were excluded. These counts cover execution of the host ABI paths and sampled values, without claiming exhaustive input-value proofs.

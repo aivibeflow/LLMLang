@@ -3,7 +3,7 @@
 //! caller: one unsafe call on unchanged inputs, returning the exact result.
 use super::{changes, hash, native, obligations::{self, ResolvedCall}, publication,
     unified_native, validation, Package, Program, Result, Server};
-use llmlang_spg::{abi_contract::foreign_layouts, canonical_ast::{foreign_tail::{self, Tail}, PackageCall},
+use llmlang_spg::{abi_contract::foreign_layouts, canonical_ast::{foreign_tail::{self, Argument, Tail}, PackageCall},
     named_function_text::NamedFunctionText, semantic_identity::SemanticFunction,
     unified_imports::{self, ForeignDeclaration}, FunctionSignature, LINUX_X86_64_C_ABI};
 use serde_json::{json, Value};
@@ -90,6 +90,20 @@ fn selected(package: &Package, tail: &Tail, edge: &ResolvedCall, target: native:
     check_contract(package, &function.provided_contract_hash)
 }
 
+// Recheck nested host geometry, copy permission and absence of implicit
+// cleanup at lowering too, including for imported artifacts.
+fn checked_layouts(owner: &Package, tail: &Tail) -> Result<llmlang_spg::abi_contract::ForeignLayouts> {
+    let layouts = foreign_layouts(&owner.tables, LINUX_X86_64_C_ABI,
+        tail.parameters.iter().chain([&tail.result])).map_err(validation)?;
+    for pin in layouts.exact.keys() {
+        let record = super::native_record::load(owner, pin)?;
+        if record.resource.is_some() || record.cleanup.is_some() {
+            return Err(validation("foreign tail cannot transfer resource or cleanup obligations"));
+        }
+    }
+    Ok(layouts)
+}
+
 pub(super) fn lower(
     package: &Package, row: &Value, bindings: &native::CallBindings, target: native::Target<'_>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
@@ -104,14 +118,28 @@ pub(super) fn lower(
     selected(package, &tail, &edge, target)?;
     let symbol = native::source_symbol(&edge.callee_impl_hash);
     let signature = package.function_signature(row).map_err(validation)?;
-    let mut args = tail.arguments.iter().map(|&index| {
+    checked_layouts(package, &tail)?;
+    let parameter = |index: usize| {
         let name = signature.typed["parameters"][index]["name"].as_str()
             .ok_or_else(|| validation("missing foreign parameter name"))?;
-        let name = syn::parse_str::<syn::Ident>(name).map_err(validation)?;
-        Ok(syn::parse_quote!(#name))
+        syn::parse_str::<syn::Ident>(name).map_err(validation)
+    };
+    let mut args = tail.arguments.iter().map(|arg| {
+        Ok(match *arg {
+            Argument::Binding { id } => {
+                let name = parameter(id)?;
+                syn::parse_quote!(#name)
+            }
+            Argument::Choice { condition, when_true, when_false } => {
+                let test = parameter(condition)?;
+                let yes = parameter(when_true)?;
+                let no = parameter(when_false)?;
+                syn::parse_quote!(if #test { #yes } else { #no })
+            }
+        })
     }).collect::<Result<Vec<syn::Expr>>>()?;
     let mut edges = BTreeSet::from([edge]);
-    if let Some((index, pin)) = &tail.callback {
+    for (index, pin) in &tail.callbacks {
         let app = &package.tables["functions"][&pin.impl_hash];
         let typed = package.function_signature(app).map_err(validation)?.typed;
         let version = &package.manifest.language_version;
@@ -172,8 +200,8 @@ pub(super) fn verify(
     receipt.owners = BTreeMap::from([(provider.name.clone(), version.into())]);
     receipt.check_callbacks(&import, &package.manifest.language_version,
         &package.function_signature(function).map_err(validation)?)?;
-    let mut callback = Value::Null;
-    if let Some((index, pin)) = &tail.callback {
+    let mut callbacks = Vec::new();
+    for (index, pin) in &tail.callbacks {
         let application = &owner.tables["functions"][&pin.impl_hash];
         let typed = owner.function_signature(application).map_err(validation)?.typed;
         let slot = receipt.contract.callbacks.iter().find(|slot|
@@ -190,19 +218,18 @@ pub(super) fn verify(
         if owner.tables["verification_obligations"].get(&key) != Some(&row) {
             return Err(validation("missing checked callback obligation"));
         }
-        callback = json!({"obligation_hash":key,"application":pin,"abi":slot,
-            "body":application["canonical_body"]["body"]});
+        callbacks.push(json!({"obligation_hash":key,"application":pin,"abi":slot,
+            "body":application["canonical_body"]["body"]}));
     }
-    let layouts = foreign_layouts(&owner.tables, LINUX_X86_64_C_ABI,
-        tail.parameters.iter().chain([&tail.result])).map_err(validation)?;
+    // Preserve the receipt representation for legacy zero and single slots.
+    let callback = match callbacks.len() {
+        0 => Value::Null,
+        1 => callbacks.remove(0),
+        _ => Value::Array(callbacks),
+    };
+    let layouts = checked_layouts(owner, &tail)?;
     if layouts.exact != receipt.layouts {
         return Err(validation("caller and provider require different record layouts"));
-    }
-    for pin in layouts.exact.keys() {
-        let record = super::native_record::load(owner, pin)?;
-        if record.resource.is_some() || record.cleanup.is_some() {
-            return Err(validation("foreign tail cannot transfer resource or cleanup obligations"));
-        }
     }
     let scratch = tempfile::tempdir_in(&server.root)?;
     let imports = BTreeMap::from([(receipt.impl_hash.clone(), import)]);
