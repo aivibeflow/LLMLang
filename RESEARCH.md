@@ -4534,6 +4534,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [PC99 ordinary remote stall completion](research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md)
   - [Two sequential PC99 blocking stall rounds](research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md)
   - [RT-38 live PC99 thread-affinity migration](research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md)
+  - [RT-38 · Two-core dispatch and translation handoff](research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md)
 - **x64-m6-virtualization-and-dma** (partial) — Verify CPU virtualization and device address translation under distinct hardware profiles.
   - [RT-38 distinct VT-x and VT-d provider projections on PC99](research/runtime-and-systems/RT-38/RT-38-X64-VIRTUALIZATION-PROJECTION.md)
 - **x64-m7-combined-profile** (partial) — Independently qualify each claimed combination of kernel features and publish the limits of its guarantees.

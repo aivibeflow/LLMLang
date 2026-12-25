@@ -7,6 +7,7 @@
 - [Pinned role trial](RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
 - [T12 sealed recovery preflight](RT-01/RT-01-T12-SEALED-RECOVERY.md) checks ten guarded process-fault and recovery variants against the independent lifecycle model.
 - [Pinned provider workflow trial](RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md) checks matched T03/T04 local agent edits, real ordinary verification and independent native behavior.
+- [Paired public marker edits](RT-01/AGENT-MARKER-PAIR-01/REPORT.md) compares four local model submissions on two releases of one project.
 - [T56–T69 paired contract calibration](RT-01/RT-01-PAIRED-SEALED.md) checks 70 private policy changes and the disclosure boundary for 73 public packets.
 - [T15 sealed promotion preflight](RT-01/RT-01-T15-SEALED-PROMOTION.md) checks exact tagged chooser values and journal/stock behavior with an independent finite oracle.
 - [T14 sealed cutover preflight](RT-01/RT-01-T14-SEALED-CUTOVER.md) checks exact provider pins, historical answers and actual SQLite activation recovery.

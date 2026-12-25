@@ -144,6 +144,8 @@ The [pinned provider workflow trial](language-design/RT-01/RT-01-PINNED-PROVIDER
 
 The [qualified cold ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md) preserves strict hosted session results, observed resources and a fresh heap identity for exact X64 release inputs.
 
+The [PC99 two-core handoff model](runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md) checks scheduler and translation behavior and states the fairness assumptions needed for lock release.
+
 The [PC99 M1 boundary replay](runtime-and-systems/RT-38/PC99-M1-BOUNDARIES-01/REPORT.md) checks ABI returns, interrupt frames and page permissions against archived Bochs observations.
 
 The [T56–T69 paired contract calibration](language-design/RT-01/RT-01-PAIRED-SEALED.md) checks 70 private policy changes and the disclosure boundary for 73 public packets.
