@@ -128,3 +128,35 @@ The [published MCP cases](../src/server/foreign_tail_tests.rs) use both archive 
 This profile excludes returned or retained loans, raw pointer access in LLMLang, callback capture, mutation through borrowed foreign storage, ownership transfer and implicit cleanup. The current rule-free foreign contract gives no proof for these operations. A raw pointer value can be forwarded independently under the existing unsafe boundary. Checked callbacks remain unary scalar functions. Darwin native execution and the combined cold matrix remain deferred.
 
 The four commands under “Reproduction on the integrated source” passed 26, 3, 50 and 8 tests respectively on this checkpoint, with 355, 34, 662 and 704 filtered out. All 87 focused tests passed with zero failures or ignored tests. This includes the prior 85 tests and all 324 scalar callback combinations. The two additional cases exercised the borrowed record paths under each linkage. To isolate those two cases, run `cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- typed_foreign_tail_borrowed`.
+
+## Closed data-pointer callbacks
+
+Starting at `9631383b50bb462f1e8f30e9d9ab39ba6a2e04b9`, this profile admits explicit unary pointer identity callbacks. ADR-052 and ADR-064 distinguish forwarding a raw pointer value from accessing its pointee. The existing C registry admits nullable data pointers as both callback operands and results. The body proof is structural. A leaf must return its sole parameter unchanged. Its implementation, the application, the forwarding consumer and the nested requirement must carry the exact empty function contract. All three functions are portable and synchronous. For example, the consumer's authored shape is
+
+```text
+unsafe (x: CConstPtr<U8>, cb: Callable<unsafe (p: CConstPtr<U8>) -> CConstPtr<U8>, "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509">) -> CConstPtr<U8>
+{ unsafe { cb(x) } }
+```
+
+The [graph](../src/library/checked_callback.rs) requires the exact nested signature, including pointer mutability, and the canonical consumer. An application binds a single exact local target or a retained package requirement. The [dependency gate](../src/server/dependency_upgrade/callbacks.rs) checks leaf conformance and the unchanged forwarding expression. An imported target must match the retained version, interface, signature and empty contract at the selected binding. The ordinary publication traversal retains the consumer, target and indirect-call feature. The scalar proof backend and solver-based refinement path remain in use for the existing scalar profile.
+
+The [native emitter](../src/server/native/checked_callback.rs) passes the selected implementation to the consumer as a typed unsafe Rust function pointer with the checked error channel. Only the explicit noncapturing adapter uses C convention. It aborts on a checked error. The selected C provider sees a nullable raw data pointer in each direction. The adapter returns the same value and performs no dereference, pointer arithmetic, access through aliases or storage of the argument. C callers remain responsible for external code and object lifetimes. The returned function pointer is callable while its defining library remains loaded.
+
+The [native receipt](../src/server/unified_native.rs) includes `pointer_callbacks` only for these new sites. Each caller and ABI slot binds the exact application and required contract. The application identity already binds the consumer and local or imported reference. The existing native selection and callback ABI checks cover the artifact, convention, type spelling and slot. Replay rejects a changed spelling or missing pointer callback map. The [MCP controls](../src/server/callback_matrix_tests.rs) use file-backed publication, a reopened server and a C client linked against the emitted shared library. Both the archive and shared C providers invoke both checked targets with null and non-null inputs. The archive returns the local adapter and the shared provider returns the imported adapter. The C client calls both after provider return. The two identity implementations are behaviorally equivalent, so graph and receipt assertions check their distinct pins.
+
+### Profile limits
+
+The [registered CFunction grammar](../src/library/c_abi.rs) admits scalar and raw data-pointer arguments, plus Unit as a possible result. It carries no nested record declaration or layout pin. The [function-pointer ABI computation](../src/library/abi_contract.rs) consequently has no selected layout set for a record inside a callback. The tests explicitly reject record parameters and results in that position. The existing exact-layout aggregate profile remains available on the surrounding call, including borrowed record copies. No implicit pointer-to-record conversion, mixed pointer/result conversion, ownership transfer, retained or returned loan, cleanup operation, capture or untrusted C pointer invocation from LLMLang is admitted here. The empty contract establishes no permission to access memory, transfer ownership or retain storage. Feature reporting is limited to the existing closure computation. Darwin execution and the combined cold matrix remain deferred.
+
+### Linux execution roster
+
+Each of `CConstPtr<T>` and `CMutPtr<T>` passed for Bool, I8, I16, I32, I64, U8, U16, U32, U64, F32, F64 and Void. The registered nested `CMutPtr<CMutPtr<Void>>` form also passed. All 25 types used identical input and result spellings.
+
+| Selected C provider | Local pointer identity | Imported pointer identity |
+| --- | ---: | ---: |
+| Static archive | 25/25 | 25/25 |
+| Shared library | 25/25 | 25/25 |
+
+Run `cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib -- checked_callback_pointer` to isolate the three native groups. The graph test `checked_callback_pointer_identity_is_closed_and_preserves_mutability` constructs newly hashed mismatched applications and checks that their targets are refused.
+
+The four commands under “Reproduction on the integrated source” passed 26, 4, 53 and 8 tests respectively, with 355, 34, 662 and 707 filtered out. The first server command also used `--test-threads=4`. All 91 focused tests passed with zero failures and zero ignored, including the prior 87, both borrowed-record paths and the 324 scalar combinations. The 100 pointer combinations above are additional.

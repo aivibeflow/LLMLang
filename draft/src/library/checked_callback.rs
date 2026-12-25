@@ -88,21 +88,63 @@ pub fn requirement(kind: &Value) -> Result<Option<Requirement>> {
     Ok(Some(pin))
 }
 
+/// The pointer fragment forwards a nullable data pointer without observing
+/// its address or touching memory. Both signatures are explicitly unsafe.
+pub fn pointer_shape(typed: &Value) -> bool {
+    let input = &typed["parameters"][0]["type"];
+    typed["safety"] == "unsafe" && typed.as_object().is_some_and(|o| o.len() == 3)
+        && input == &typed["result"]
+        && input.as_str().and_then(|s| crate::c_pointer_type(crate::CALLABLE_EFFECTS_LANGUAGE_VERSION, s)).is_some()
+}
+
+pub fn pointer_body(consumer: bool) -> Value {
+    let value = json!({"kind":"binding","id":0});
+    if consumer {
+        json!({"encoding_version":AST_ENCODING_VERSION,"body":{"kind":"unsafe_pointer_consumer",
+            "value":{"kind":"callback_call","parameter":1,"arguments":[value]}}})
+    } else {
+        json!({"encoding_version":AST_ENCODING_VERSION,"body":{"kind":"pointer_identity","value":value}})
+    }
+}
+
+pub fn pointer_identity(ast: &Value) -> bool {
+    ast["body"]["kind"] == "pointer_identity"
+}
+
+fn operand(input: ParseStream) -> syn::Result<String> {
+    // One pointer constructor, with the additional CMutPtr<Void> level
+    // supported by the existing C pointer registry.
+    let outer: Ident = input.parse()?;
+    if !input.peek(Token![<]) { return Ok(outer.to_string()); }
+    input.parse::<Token![<]>()?;
+    let mut inner = input.parse::<Ident>()?.to_string();
+    if input.peek(Token![<]) {
+        input.parse::<Token![<]>()?;
+        let name: Ident = input.parse()?;
+        input.parse::<Token![>]>()?;
+        inner = format!("{inner}<{name}>");
+    }
+    input.parse::<Token![>]>()?;
+    Ok(format!("{outer}<{inner}>"))
+}
+
 struct Authored {
     value: Ident,
     callback: Ident,
     parameter: Ident,
-    scalar: Ident,
-    result: Ident,
+    scalar: String,
+    result: String,
+    pointer: bool,
     contract: String,
 }
 impl Parse for Authored {
     fn parse(input: ParseStream) -> syn::Result<Self> {
+        let pointer = input.parse::<Option<Token![unsafe]>>()?.is_some();
         let args;
         parenthesized!(args in input);
         let value = args.parse()?;
         args.parse::<Token![:]>()?;
-        let scalar: Ident = args.parse()?;
+        let scalar = operand(&args)?;
         args.parse::<Token![,]>()?;
         let callback = args.parse()?;
         args.parse::<Token![:]>()?;
@@ -110,15 +152,16 @@ impl Parse for Authored {
             return Err(args.error("expected checked Callable"));
         }
         args.parse::<Token![<]>()?;
+        if pointer { args.parse::<Token![unsafe]>()?; }
         let inner;
         parenthesized!(inner in args);
         let parameter = inner.parse()?;
         inner.parse::<Token![:]>()?;
-        if inner.parse::<Ident>()? != scalar || !inner.is_empty() {
+        if operand(&inner)? != scalar || !inner.is_empty() {
             return Err(inner.error("expected matching unary input"));
         }
         args.parse::<Token![->]>()?;
-        let result: Ident = args.parse()?;
+        let result = operand(&args)?;
         args.parse::<Token![,]>()?;
         let literal: LitStr = args.parse()?;
         let contract = literal.value();
@@ -127,7 +170,7 @@ impl Parse for Authored {
         }
         args.parse::<Token![>]>()?;
         input.parse::<Token![->]>()?;
-        if !args.is_empty() || input.parse::<Ident>()? != result || !input.is_empty() {
+        if !args.is_empty() || operand(input)? != result || !input.is_empty() {
             return Err(input.error("invalid callback consumer shape"));
         }
         Ok(Self {
@@ -136,6 +179,7 @@ impl Parse for Authored {
             parameter,
             scalar,
             result,
+            pointer,
             contract,
         })
     }
@@ -162,16 +206,24 @@ pub fn elaborate(package: &mut Package, source: &str) -> Result<FunctionSignatur
             "checked callback requires a resolved function contract",
         ));
     }
-    let result = a.result.to_string();
-    check_scalar(&result)?;
-    let scalar = a.scalar.to_string();
-    check_scalar(&scalar)?;
-    let shape =
+    let result = a.result;
+    let scalar = a.scalar;
+    let mut shape =
         json!({"parameters":[{"name":a.parameter.to_string(),"type":scalar}],"result":result});
+    if a.pointer {
+        shape["safety"] = json!("unsafe");
+        if !pointer_shape(&shape) || a.contract != crate::canonical_ast::bootstrap_stdio_forward::EMPTY {
+            return Err(invalid("pointer callback requires an exact identity shape and empty contract"));
+        }
+    } else {
+        check_scalar(&result)?;
+        check_scalar(&scalar)?;
+    }
     let inner = crate::function_signature_text(&shape)?;
     let hash = crate::signature::digest(&package.manifest, &inner);
-    let typed = json!({"parameters":[{"name":a.value.to_string(),"type":scalar},
+    let mut typed = json!({"parameters":[{"name":a.value.to_string(),"type":scalar},
         {"name":a.callback.to_string(),"type":{"callable":{"signature_hash":hash,"required_contract_hash":a.contract}}}],"result":result});
+    if a.pointer { typed["safety"] = json!("unsafe"); }
     let parsed = crate::parse_function_signature(
         &package.manifest,
         &crate::function_signature_text(&typed)?,
@@ -204,6 +256,12 @@ pub(crate) fn check_signature(manifest: &Manifest, typed: &Value) -> Result<Opti
     }
     let pin = requirement(&typed["parameters"][1]["type"])?
         .ok_or_else(|| invalid("checked callable must be the second parameter"))?;
+    if manifest.language_version == crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && pointer_shape(typed) && typed["parameters"].as_array().map(Vec::len) == Some(2)
+        && pin.required_contract_hash == crate::canonical_ast::bootstrap_stdio_forward::EMPTY
+    {
+        return Ok(Some(pin));
+    }
     if manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
         || typed.as_object().map(|o| o.len()) != Some(2)
         || typed["parameters"].as_array().map(Vec::len) != Some(2)
@@ -217,6 +275,7 @@ pub(crate) fn check_signature(manifest: &Manifest, typed: &Value) -> Result<Opti
 
 /// Exact canonical consumer for the authored expression cb(x).
 pub fn consumer_body(typed: &Value) -> Result<Value> {
+    if pointer_shape(typed) { return Ok(pointer_body(true)); }
     let ty = typed["result"].as_str().unwrap_or_default();
     let input = typed["parameters"][0]["type"].as_str().unwrap_or_default();
     check_scalar(input)?;
@@ -252,7 +311,8 @@ fn signature(graph: &Graph, hash: &str) -> Result<Value> {
 }
 
 fn unary(typed: &Value, shape: &Value) -> bool {
-    typed.as_object().is_some_and(|o| o.len() == 2)
+    (typed.as_object().is_some_and(|o| o.len() == 2) || pointer_shape(typed))
+        && typed["safety"] == shape["safety"]
         && typed["parameters"].as_array().is_some_and(|a| a.len() == 1)
         && typed["parameters"][0]["type"] == shape["parameters"][0]["type"]
         && typed["result"] == shape["result"]
@@ -267,6 +327,16 @@ pub fn check_provider(
 ) -> Result<()> {
     if function.function_signature_hash != pin.signature_hash || !unary(typed, typed) {
         return Err(invalid("callback provider signature or contract mismatch"));
+    }
+    if pointer_shape(typed) {
+        if function.canonical_body != pointer_body(false)
+            || function.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
+            || pin.required_contract_hash != function.provided_contract_hash
+            || scalar_rules(graph, &pin.required_contract_hash)?
+        {
+            return Err(invalid("pointer target must return exactly the supplied pointer without effects"));
+        }
+        return Ok(());
     }
     let ty = typed["result"].as_str().unwrap_or_default();
     let input = typed["parameters"][0]["type"].as_str().unwrap_or_default();
@@ -364,6 +434,20 @@ pub(crate) fn check_graph(graph: &Graph) -> Result<()> {
             Row::UnifiedFunction(f) => {
                 let ast = &f.canonical_body;
                 let invokes = invokes_callback(ast);
+                if pointer_identity(ast) || invokes || ast["body"]["kind"] == "checked_apply" {
+                    let shape = signature(graph, &f.function_signature_hash)?;
+                    if pointer_identity(ast) && (graph.manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || !pointer_shape(&shape) || !unary(&shape, &shape)
+                        || ast != &pointer_body(false))
+                    {
+                        return Err(invalid("invalid pointer identity target"));
+                    }
+                    if pointer_shape(&shape) && (f.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
+                        || scalar_rules(graph, &f.provided_contract_hash)? || !f.arch.is_empty() || !f.os.is_empty())
+                    {
+                        return Err(invalid("checked pointer forwarding requires a portable rule-free implementation"));
+                    }
+                }
                 let sig = graph
                     .get("function_signatures", &[&f.function_signature_hash])
                     .ok_or_else(|| invalid("missing callback signature"))?;

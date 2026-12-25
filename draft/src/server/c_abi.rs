@@ -327,9 +327,11 @@ impl<'a> Records<'a> {
         } else {
             self.check_type(result, alias)?
         };
-        let checked_scalar = self.package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION
+        let pointer_forward = llmlang_spg::checked_callback::pointer_shape(&typed)
+            && matches!(function["canonical_body"]["body"]["kind"].as_str(), Some("pointer_identity" | "checked_apply"));
+        let checked_scalar = pointer_forward || (self.package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION
             && scalar_source::supported_signature(self.package, function)
-            && !scalar_source::is_total_source(self.package, function);
+            && !scalar_source::is_total_source(self.package, function));
         if function["canonical_body"]
             .as_str()
             .is_some_and(super::builtin::uses_source_primitive)
@@ -681,6 +683,7 @@ fn linux_shared_imports_require_one_selected_identity_per_library() {
     let key = "aa".repeat(32);
     let mut selected = ResolvedNativeImport {
         record_reads: BTreeMap::new(),
+        pointer_callbacks: BTreeMap::new(),
         owners: BTreeMap::new(), impl_hash: key.clone(), assumed_contract_hash: "ab".repeat(32),
         symbol: import.symbol.clone(), library: import.library.clone(), kind: ImportType::SharedLibraryFirst,
         abi: LINUX_X86_64_C_ABI, linkage: "shared", identity: "ef".repeat(32),

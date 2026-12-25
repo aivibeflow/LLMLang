@@ -178,7 +178,7 @@ impl Tail {
         if crate::checked_callback::Application::from_body(&row["canonical_body"])?.is_none()
             || crate::target_scope(row)? != ("", "")
             || row["provided_contract_hash"] != reference.required_contract_hash
-            || signature.as_object().map(|s| s.len()) != Some(2)
+            || (!crate::checked_callback::pointer_shape(&signature) && signature.as_object().map(|s| s.len()) != Some(2))
             || signature["parameters"].as_array().map(Vec::len) != Some(1)
             || inputs.len() != 1 || signature["parameters"][0]["type"] != inputs[0]
             || signature["result"] != result

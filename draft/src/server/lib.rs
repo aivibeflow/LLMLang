@@ -2257,7 +2257,7 @@ impl Server {
                     .collect::<Result<_>>()?;
             }
         }
-        for call in calls.values().flatten() {
+        for (caller, call) in calls.iter().flat_map(|(id, edges)| edges.iter().map(move |edge| (id, edge))) {
             if let Some(callee) = package.tables["functions"].get(&call.callee_impl_hash) {
                 if call.binding.is_none() {
                     native::check_direct_target(callee)?;
@@ -2266,7 +2266,9 @@ impl Server {
                 if native::generic_arithmetic(package, callee, &signature.typed).is_some() {
                     return Err(validation("generic checked arithmetic calls require a package binding"));
                 }
-                if native::requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee) {
+                if native::requires_unsafe_call(&package.manifest.language_version, &signature.typed, callee)
+                    && !dependency_upgrade::callbacks::pointer_edge(package, caller, call, callee)?
+                {
                     return Err(validation("calls to unsafe functions require an unsafe block"));
                 }
                 if signature.callable_kind() != llmlang_spg::CallableKind::Synchronous {

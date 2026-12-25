@@ -145,6 +145,20 @@ fn reads(package: &Package, tail: &Tail, receipt: &unified_native::ResolvedNativ
 }
 
 fn bind_reads(package: &Package, caller: &str, tail: &Tail, receipt: &mut unified_native::ResolvedNativeImport) -> Result<()> {
+    for (slot, pin) in &tail.callbacks {
+        let app = &package.tables["functions"][&pin.impl_hash];
+        let signature = package.function_signature(app).map_err(validation)?;
+        if llmlang_spg::checked_callback::pointer_shape(&signature.typed) {
+            let kind = signature.typed["result"].as_str().ok_or_else(|| validation("missing pointer result"))?;
+            let spelling = format!("CFunction<{kind},{kind}>");
+            if !receipt.contract.callbacks.iter().any(|abi|
+                abi.slot == llmlang_spg::abi_contract::CallbackSlot::Parameter(*slot) && abi.spelling == spelling)
+            {
+                return Err(validation("pointer callback differs from the selected ABI slot"));
+            }
+            receipt.pointer_callbacks.entry(caller.into()).or_default().insert(*slot, pin.clone());
+        }
+    }
     let plan = reads(package, tail, receipt)?;
     if !plan.is_empty() {
         receipt.record_reads.insert(caller.into(), plan);
@@ -157,7 +171,7 @@ pub(super) fn bind_native_reads(package: &Package, calls: &obligations::CallsByC
     for (caller, edges) in calls {
         let Some(row) = package.tables["functions"].get(caller).filter(|row| covers(row)) else { continue };
         let tail = checked(package, row)?;
-        if !tail.parameters.iter().any(|ty| ty.get("borrow").is_some()) { continue; }
+        if tail.callbacks.is_empty() && !tail.parameters.iter().any(|ty| ty.get("borrow").is_some()) { continue; }
         let edge = edges.iter().find(|edge| edge.binding.is_some())
             .ok_or_else(|| validation("missing selected record copy edge"))?;
         selected(package, &tail, edge, target)?;
@@ -230,11 +244,14 @@ pub(super) fn lower(
         let input = native::library_type(version, &typed["parameters"][0]["type"], true)?;
         let result = native::library_type(version, &typed["result"], false)?;
         let application = native::source_symbol(&pin.impl_hash);
+        let invoke = if llmlang_spg::checked_callback::pointer_shape(&typed) {
+            quote::quote!(unsafe { #application(value) })
+        } else { quote::quote!(#application(value)) };
         // Like a C export, this noncapturing entry has static code lifetime
         // and terminates on a checked error. No Rust unwind crosses the ABI.
         args.insert(*index, syn::parse_quote!({
             unsafe extern "C" fn invoke(value: #input) -> #result {
-                match #application(value) {
+                match #invoke {
                     Ok(result) => result,
                     Err(_) => std::process::abort(),
                 }

@@ -23,10 +23,15 @@ pub(super) fn lower(
 ) -> Result<Option<(syn::Block, BTreeSet<ResolvedCall>)>> {
     let ast = &row["canonical_body"];
     let application = Application::from_body(ast).map_err(validation)?;
-    if application.is_none() && !checked::invokes_callback(ast) { return Ok(None); }
+    if application.is_none() && !checked::pointer_identity(ast) && !checked::invokes_callback(ast) { return Ok(None); }
     if target != LINUX_X86_64 { return Err(validation("unsupported native callback target")); }
     let signature = package.function_signature(row).map_err(validation)?.typed;
     let input = argument(&signature, 0)?;
+    let pointer = checked::pointer_shape(&signature);
+    if checked::pointer_identity(ast) {
+        super::super::dependency_upgrade::callbacks::pointer_leaf(package, row)?;
+        return Ok(Some((parse_quote!({ Ok(#input) }), BTreeSet::new())));
+    }
     let Some(app) = application else {
         if checked::consumer_body(&signature).map_err(validation)? != *ast
             || checked::requirement(&signature["parameters"][1]["type"]).map_err(validation)?.is_none()
@@ -34,7 +39,10 @@ pub(super) fn lower(
             return Err(validation("invalid checked callback consumer"));
         }
         let callback = argument(&signature, 1)?;
-        return Ok(Some((parse_quote!({ #callback(#input) }), BTreeSet::new())));
+        let body = if pointer {
+            parse_quote!({ unsafe { #callback(#input) } })
+        } else { parse_quote!({ #callback(#input) }) };
+        return Ok(Some((body, BTreeSet::new())));
     };
     // Replay the same exact forwarding and contract checks used for proof.
     super::super::unified_source::proof_ir(package, row)?;
@@ -69,12 +77,16 @@ pub(super) fn lower(
         .ok_or_else(|| validation("missing selected callback target"))?;
     require_function_target(function, target)?;
     let callee = source_symbol(&edge.callee_impl_hash);
-    let body = parse_quote!({ #consumer(#input, #callee) });
+    let body = if pointer {
+        super::super::dependency_upgrade::callbacks::pointer_leaf(package, function)?;
+        parse_quote!({ unsafe { #consumer(#input, #callee) } })
+    } else { parse_quote!({ #consumer(#input, #callee) }) };
     Ok(Some((body, BTreeSet::from([direct(&app.consumer), edge]))))
 }
 
 pub(super) fn parameter(version: &str, typed: &Value) -> Result<Type> {
     let input = library_type(version, &typed["parameters"][0]["type"], true)?;
     let output = library_type(version, &typed["result"], false)?;
-    Ok(parse_quote!(fn(#input) -> core::result::Result<#output, LlmlangError>))
+    let safety = checked::pointer_shape(typed).then(|| quote!(unsafe));
+    Ok(parse_quote!(#safety fn(#input) -> core::result::Result<#output, LlmlangError>))
 }
