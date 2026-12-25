@@ -950,7 +950,8 @@
         "r1": "research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md",
         "r2": "research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md",
         "r3": "research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md",
-        "r4": "research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md"
+        "r4": "research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md",
+        "r5": "research/formal-verification/RT-33/SAT-CDCL-01/REPORT.md"
       },
       "criteria": [
         {
@@ -961,7 +962,8 @@
             "r1",
             "r2",
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         },
         {
@@ -971,7 +973,8 @@
           "evidence": [
             "r2",
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         },
         {
@@ -998,7 +1001,8 @@
         "r6": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-HEADER-FRAME.md",
         "r7": "research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md",
         "r8": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md",
-        "r9": "research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md"
+        "r9": "research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md",
+        "r10": "research/formal-verification/RT-33/RT-33-SMT-EXACT-JOIN.md"
       },
       "criteria": [
         {
@@ -1032,7 +1036,8 @@
           "test": "Define coverage and independently check procedures, models, proof rules and refusal cases for the remaining Boolean, numeric, equality, array, datatype, sequence and quantified profiles.",
           "status": "open",
           "evidence": [
-            "r7"
+            "r7",
+            "r10"
           ]
         },
         {
@@ -1042,7 +1047,8 @@
           "evidence": [
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]
