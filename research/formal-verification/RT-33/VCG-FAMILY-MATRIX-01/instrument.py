@@ -7,9 +7,10 @@ import sys
 repo = Path(__file__).resolve().parents[4]
 dest = Path(sys.argv[1]).resolve()
 dest.mkdir()
-for tree in ('src', 'build', 'packages'):
+for tree in ('src', 'build', 'packages', 'docs', 'examples'):
     shutil.copytree(repo / 'draft' / tree, dest / 'draft' / tree,
                     ignore=shutil.ignore_patterns('target', '__pycache__'))
+shutil.copy(repo / 'draft/RFC.md', dest / 'draft')
 shutil.copy(repo / 'language-components.toml', dest)
 path = dest / 'draft/src/server/state_solver.rs'
 source = path.read_text()
