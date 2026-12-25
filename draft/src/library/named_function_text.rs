@@ -39,6 +39,7 @@ mod file_read_exact_candidate;
 mod stdio_entry;
 mod bootstrap_stdio_forward;
 mod file_release;
+pub mod foreign_tail;
 mod file_close;
 mod file_seek;
 mod file_open;
@@ -2084,6 +2085,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.foreign_tail_body()? { return Ok(body); }
         if let Some(body) = self.ordinary_run_frame_body(contract)? {
             return Ok(body);
         }

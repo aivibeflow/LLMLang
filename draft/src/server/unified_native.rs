@@ -523,8 +523,14 @@ fn dynamic_exports(path: &Path) -> Result<std::collections::BTreeSet<String>> {
 /// Copy a selected provider once, even when several imports use it. A change
 /// between discovery and copy must not change the meaning of a build receipt.
 pub(super) fn stage_shared(output: &native::Output, directory: &Path) -> Result<Vec<PathBuf>> {
+    stage_selected_shared(&output.native_resolutions, directory)
+}
+
+pub(super) fn stage_selected_shared(
+    resolutions: &BTreeMap<String, ResolvedNativeImport>, directory: &Path,
+) -> Result<Vec<PathBuf>> {
     let mut providers = BTreeMap::new();
-    for resolution in output.native_resolutions.values().filter(|r|
+    for resolution in resolutions.values().filter(|r|
         r.linkage == "shared" && r.provenance == ArtifactProvenance::Staged
     ) {
         let staged = directory.join(shared_filename(&resolution.identity));

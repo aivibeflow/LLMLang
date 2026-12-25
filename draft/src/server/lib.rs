@@ -46,6 +46,7 @@ mod bootstrap_write_tail;
 mod bootstrap_stdio_forward;
 mod file_open_native;
 mod file_seek_native;
+mod foreign_tail;
 mod linear_certificate;
 mod frame_layout;
 mod layout_size;
@@ -1348,6 +1349,7 @@ impl Server {
                 let name = structure["canonical_declaration"]["name"].as_str().unwrap();
                 if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str())
                     && !stdio_entry::retains_declaration(self, program, "structures", id, name, structure)?
+                    && !foreign_tail::retains_record(self, program, id, name, structure)?
                 {
                     return Err(validation("structure declaration must belong to the package namespace"));
                 }
@@ -1398,6 +1400,12 @@ impl Server {
             let interface_hash = binding["interface_hash"].as_str().unwrap();
             let interface = &local.tables["interfaces"][interface_hash];
             let name = interface["name"].as_str().unwrap();
+            if foreign_tail::covers(function)
+                && (interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64)
+            {
+                return Err(validation("foreign tail requires its exact Linux binding and contract"));
+            }
             if function["canonical_body"]["body"]["kind"] == "file_acquisition"
                 && (interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
@@ -2377,6 +2385,23 @@ impl Server {
                         &catalogs,
                     )?,
                 );
+            }
+        }
+        // These edges are explicitly unsafe and are admitted only by the
+        // typed tail checker. Keep the ordinary scalar guard above intact.
+        let tails = package_calls.keys().filter(|id| foreign_tail::covers(&program.tables["functions"][*id]))
+            .map(String::as_str).collect::<BTreeSet<_>>();
+        if !tails.is_empty() {
+            let target = native::LINUX_X86_64;
+            let members = publication::verification_members(self, program, target, &tails)?;
+            let bindings = native::CallBindings {
+                package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
+            };
+            for caller in tails {
+                let (_, edge) = foreign_tail::lower(package, &program.tables["functions"][caller], &bindings, target)?;
+                if calls.insert(caller.into(), BTreeSet::from([edge])).is_some() {
+                    return Err(validation("unexpected additional calls in foreign tail"));
+                }
             }
         }
         let mut rows = obligations::rows(package, &calls)?;
@@ -4100,6 +4125,12 @@ impl Server {
         }
         if program.unified {
             if let Some(previous) = workspace.reports.get(&args.expected_revision) {
+                if previous["report"]["ok"] == true && verification.response["report"]["ok"] == true
+                    && foreign_tail::selections(previous) != foreign_tail::selections(&verification.response)
+                {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native provider selection changed after verification; verify the workspace again"));
+                }
                 if previous["report"]["ok"] == true
                     && previous["dependency_upgrade"]["providers"]
                         != verification.response["dependency_upgrade"]["providers"]
@@ -5351,6 +5382,8 @@ enum RuntimeProfile {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(all(target_os = "linux", target_arch = "x86_64", target_env = "gnu"))]
+    mod typed_foreign { include!("foreign_tail_tests.rs"); }
     use super::*;
 
     pub(super) fn private_state_directory() -> tempfile::TempDir {

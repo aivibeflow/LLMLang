@@ -3513,6 +3513,11 @@ fn lower_body(
     }
 
     if super::unified_source::is_unified_row(package, row) {
+        if super::foreign_tail::covers(row) {
+            let (body, edge) = super::foreign_tail::lower(package, row, bindings, target)?;
+            pending.insert(edge.callee_impl_hash.clone());
+            return Ok((body, BTreeSet::from([edge])));
+        }
         if super::layout_size::covers(row) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing native layout size identity"))?;
             let plan = bindings.layout_sizes.get(implementation)
@@ -5378,6 +5383,7 @@ pub(super) fn lower(
             // checked-error channel as the scalar profile. Overflow-option
             // unified bodies are rejected at authoring in this increment.
             signature["result"] != "ExitStatus"
+                && !super::foreign_tail::covers(row)
                 && !utf8_transfer
                 && outcome.is_none()
                 && !super::unified_source::is_vector_extend(row)

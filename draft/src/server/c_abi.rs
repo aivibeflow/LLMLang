@@ -80,6 +80,18 @@ impl<'a> Records<'a> {
             Visit(String),
             Finish(Record),
         }
+        if self.checked.contains(hash) {
+            return Ok(());
+        }
+        // Nested records use the enclosing layout's exact pins.
+        let layouts = if self.package.is_unified_profile() {
+            let kind = json!({"struct_impl_hash":hash});
+            Some(llmlang_spg::abi_contract::foreign_layouts(
+                &self.package.tables, llmlang_spg::LINUX_X86_64_C_ABI, std::iter::once(&kind),
+            ).map_err(validation)?)
+        } else {
+            None
+        };
         let mut work = vec![Work::Visit(hash.into())];
         while let Some(step) = work.pop() {
             let hash = match step {
@@ -125,7 +137,11 @@ impl<'a> Records<'a> {
                 };
                 members.push((field.name, spelling, ByteOrder::Host));
             }
-            work.push(Work::Finish(Record { hash, members, exact_geometry: None }));
+            let exact_geometry = layouts.as_ref().map(|selected| {
+                selected.exact.get(&hash).map(|layout| layout.geometry().clone())
+                    .ok_or_else(|| validation("missing exact C record geometry"))
+            }).transpose()?;
+            work.push(Work::Finish(Record { hash, members, exact_geometry }));
             work.extend(nested.into_iter().rev().map(Work::Visit));
         }
         Ok(())
@@ -337,7 +353,7 @@ impl<'a> Records<'a> {
         if self.definitions.is_empty() {
             return Ok(());
         }
-        let graph = if self.exact_graph.is_none() {
+        let graph = if self.definitions.iter().any(|record| record.exact_geometry.is_none()) {
             let mut combined = self.package.clone();
             combined.manifest.dependencies.clear();
             Some(Graph::from_package(&combined).map_err(validation)?)
@@ -692,14 +708,25 @@ pub(super) fn stage_archives(
     directory: &Path,
     target: native::Target<'_>,
 ) -> Result<LinkInputs> {
-    let imports = &output.imports;
+    stage_imports(&output.imports, &output.native_resolutions, state_root, directory, target)
+}
+
+/// Verification and compilation must inspect the same selected symbols,
+/// machine headers and provider identities.
+pub(super) fn stage_imports(
+    imports: &BTreeMap<String, CImport>,
+    resolutions: &BTreeMap<String, super::unified_native::ResolvedNativeImport>,
+    state_root: Option<&Path>,
+    directory: &Path,
+    target: native::Target<'_>,
+) -> Result<LinkInputs> {
     // A library can have separate static and shared imports. Each group
     // must agree on its selected provider before staging or probing.
     let mut archives = BTreeMap::new();
     let mut providers = BTreeMap::new();
     let mut environment = BTreeMap::new();
     for (key, import) in imports {
-        let resolution = output.native_resolutions.get(key);
+        let resolution = resolutions.get(key);
         let (selected, kind) = match import.linkage {
             CImportLinkage::StaticArchive => (&mut archives, "archives"),
             CImportLinkage::SystemLibrary if target == native::MACOS_AARCH64 => {

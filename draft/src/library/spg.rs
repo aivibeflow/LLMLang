@@ -802,6 +802,7 @@ fn check_semantic_record(
                     { return Err(invalid("File open requires exact named Linux scope and contract")); }
                     resolve_function_signature(manifest, &function.function_signature_hash, &open::signature())?;
                 }
+                canonical_ast::foreign_tail::check_admission(manifest, &function)?;
                 canonical_ast::file_seek_active::check_admission(manifest, &function)?;
                 if canonical_ast::bootstrap_stdio_forward::ordinary(&function.canonical_body).is_some() {
                     let forward = canonical_ast::bootstrap_stdio_forward::Forward::from_body(&function.canonical_body)?;
@@ -1087,6 +1088,9 @@ fn check_local_rows(package: &Package) -> Result<()> {
             }
             if row["canonical_body"]["body"]["kind"] == canonical_ast::file_open_active::KIND {
                 canonical_ast::file_open_active::check_archive(package, key, row)?;
+            }
+            if row["canonical_body"]["body"]["kind"] == canonical_ast::foreign_tail::KIND {
+                canonical_ast::foreign_tail::check_archive(package, key, row)?;
             }
             if row["canonical_body"]["body"]["kind"] == canonical_ast::file_seek_active::KIND {
                 canonical_ast::file_seek_active::check_archive(package, key, row)?;

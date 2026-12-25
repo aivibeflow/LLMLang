@@ -778,6 +778,22 @@ impl Gate<'_> {
                             &check,
                         ))?;
                         check["verification_context_hash"] = json!(context);
+                        if foreign_tail::covers(row) {
+                            if path != "/canonical_body/body/call" {
+                                return Err(validation("unexpected typed foreign call location"));
+                            }
+                            let evidence = foreign_tail::verify(
+                                self.server, &owner_package, row, provider, target, &call, &inputs,
+                            )?;
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["verification_context_hash"] = json!(hash(&(
+                                "llmlang-foreign-tail-context/v1", &context, &evidence,
+                            ))?);
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["assumptions"] = json!([format!("sha256:{}", hash(&evidence["native_resolution"])?)]);
+                            check["implementation_proof"] = evidence;
+                            return Ok(());
+                        }
                         if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
                             use llmlang_spg::canonical_ast::ordinary_run_frame as frame;
                             let expected = frame::IO.iter().position(|name| *name == call.qualified_interface)

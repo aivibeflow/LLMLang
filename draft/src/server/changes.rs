@@ -1633,6 +1633,12 @@ pub(super) fn put_unified_function(
             "dependent_buffer_forwarding": report,
         })));
     }
+    if llmlang_spg::canonical_ast::foreign_tail::candidate(parsed)
+        && super::scalar_source::has_qualified_calls(source)
+    {
+        let (named, body) = super::foreign_tail::author(package, parsed, source, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+    }
     if llmlang_spg::named_function_text::vector_clone_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("generic vector clone requires Linux x86-64 scope for its exact trap"));

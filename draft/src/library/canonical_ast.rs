@@ -70,6 +70,7 @@ pub(crate) mod file_read_exact_candidate;
 pub mod file_open;
 pub mod file_seek;
 pub mod file_seek_active;
+pub mod foreign_tail;
 pub mod file_open_active;
 pub mod bootstrap_stdio;
 pub mod bootstrap_stdio_forward;
@@ -274,6 +275,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_seek::canonical_body(ast)?
     } else if ast["body"]["kind"] == file_open_active::KIND {
         file_open_active::canonical_body(ast)?
+    } else if ast["body"]["kind"] == foreign_tail::KIND {
+        foreign_tail::Tail::decode(ast)?.body()?
     } else if ast["body"]["kind"] == file_seek_active::KIND {
         file_seek_active::canonical_body(ast)?
     } else if ast["body"]["kind"] == bootstrap_stdio::KIND {
