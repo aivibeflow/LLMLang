@@ -54,6 +54,7 @@ struct Slot {
     // For buffers only, indexed elements never inherit length facts.
     length: Option<Info>,
     counter: bool,
+    owner: bool,
 }
 
 impl Slot {
@@ -63,6 +64,7 @@ impl Slot {
             mutable,
             length: None,
             counter: false,
+            owner: false,
         }
     }
 }
@@ -71,6 +73,8 @@ impl Slot {
 pub(super) struct Checker {
     slots: Vec<Slot>,
     stack_bytes: usize,
+    pub(super) vectors: Option<[syn::Ident; 3]>,
+    used: [bool; 3],
     pub(super) allow_calls: bool,
 }
 
@@ -93,6 +97,8 @@ impl Checker {
         Self {
             slots,
             stack_bytes: 0,
+            vectors: None,
+            used: [false; 3],
             allow_calls: false,
         }
     }
@@ -305,12 +311,88 @@ impl Checker {
         })
     }
 
+    fn provider(&mut self, index: usize) -> Result<syn::Ident> {
+        self.used[index] = true;
+        Ok(self.vectors.as_ref().ok_or_else(bounds)?[index].clone())
+    }
+
+    fn owner(&self, id: usize) -> Result<syn::Ident> {
+        if !self.slot(id)?.owner {
+            return Err(invalid("expected owned byte vector"));
+        }
+        Ok(name(id))
+    }
+
+    pub(super) fn owner_result(&self, value: &E) -> Result<syn::Ident> {
+        let E::Read(i) = value else {
+            return Err(bounds());
+        };
+        if !self.used.into_iter().all(|b| b) {
+            return Err(invalid("unreferenced byte vector provider"));
+        }
+        self.owner(*i)
+    }
+
+    fn bytes(&self, input: &super::Bytes) -> Result<TokenStream> {
+        match input {
+            super::Bytes::Literal(bytes) => {
+                let literal = proc_macro2::Literal::byte_string(bytes);
+                Ok(quote!(#literal))
+            }
+            super::Bytes::Buffer(i) => {
+                self.buffer(*i)?;
+                let id = name(*i);
+                Ok(quote!(&#id[..]))
+            }
+        }
+    }
+
     pub(super) fn block(&mut self, ops: &[Op]) -> Result<TokenStream> {
         let mut tokens = TokenStream::new();
         for op in ops {
             let id = name(self.slots.len());
             let mutability = |m: bool| m.then(|| quote!(mut));
             let code = match op {
+                Op::CloneBytes(input) => {
+                    let clone = self.provider(0)?;
+                    let arg = self.bytes(input)?;
+                    // Owners can grow. Never retain a length alias or index
+                    // proof across a mutating provider call.
+                    self.slots.push(Slot {
+                        owner: true,
+                        length: Some(Info {
+                            hi: i64::MAX as u64,
+                            ..Info::full(Word::Usize)
+                        }),
+                        ..Slot::scalar(Info::full(Word::U8), true)
+                    });
+                    quote!(let mut #id=#clone::<u8>(#arg);)
+                }
+                Op::Extend(i, input) => {
+                    if matches!(input,super::Bytes::Buffer(j) if i==j) {
+                        return Err(invalid("aliased vector extension"));
+                    }
+                    let extend = self.provider(1)?;
+                    let dest = self.owner(*i)?;
+                    let arg = self.bytes(input)?;
+                    quote!(#extend::<u8>(&mut #dest,#arg);)
+                }
+                Op::Push(i, value) => {
+                    let push = self.provider(2)?;
+                    let dest = self.owner(*i)?;
+                    let (item, ty) = self.expr(value)?;
+                    ty.require(Word::U8)?;
+                    quote!({let byte=#item; #push::<u8>(&mut #dest,byte);})
+                }
+                Op::ReturnCopyIf(condition, input) => {
+                    let clone = self.provider(0)?;
+                    let arg = self.bytes(input)?;
+                    self.allow_calls = true;
+                    let (test, ty) = self.expr(condition)?;
+                    self.allow_calls = false;
+                    ty.require(Word::Bool)?;
+                    quote!(if #test {return ::core::result::Result::Ok(#clone::<u8>(#arg));})
+                }
                 Op::Let(m, expr) => {
                     let (init, value) = self.expr(expr)?;
                     let mode = mutability(*m);
@@ -368,6 +450,9 @@ impl Checker {
                     quote!(#place = #value;)
                 }
                 Op::ExitIf(condition, result) => {
+                    if self.vectors.is_some() {
+                        return Err(bounds());
+                    }
                     let (test, ty) = self.expr(condition)?;
                     ty.require(Word::Bool)?;
                     let (value, ty) = self.expr(result)?;
@@ -412,6 +497,7 @@ impl Checker {
                         ..Info::full(Word::Usize)
                     };
                     let nested = inner.block(body)?;
+                    self.used = inner.used;
                     // Preserve immutable facts, forget every scalar written in
                     // a loop, including facts tied to loop-local bindings.
                     for (index, s) in self.slots.iter_mut().enumerate() {

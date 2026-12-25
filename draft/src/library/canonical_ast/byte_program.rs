@@ -83,7 +83,18 @@ struct Invocation {
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
+enum Bytes {
+    Literal(Vec<u8>),
+    Buffer(usize),
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 enum Op {
+    CloneBytes(Bytes),
+    Extend(usize, Bytes),
+    Push(usize, Expr),
+    ReturnCopyIf(Expr, Bytes),
     Let(bool, Expr),
     Array(bool, Vec<Expr>),
     Repeat(bool, Expr, usize),
@@ -97,6 +108,8 @@ enum Op {
 #[serde(deny_unknown_fields)]
 struct Program {
     writable: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    vectors: Vec<VectorRequirement>,
     operations: Vec<Op>,
     result: Expr,
 }
@@ -105,16 +118,85 @@ fn name(slot: usize) -> Ident {
     format_ident!("__llmlang_byte_{slot}")
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VectorRequirement {
+    kind: PackageKind,
+    reference: super::PackageCall,
+    signature: super::PackageCallSignature,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum PackageKind {
+    PackageCall,
+}
+
+fn requirements(refs: &[super::PackageCall]) -> Result<Vec<VectorRequirement>> {
+    if refs.is_empty() {
+        return Ok(vec![]);
+    }
+    if !refs.iter().map(|r| r.qualified_interface.as_str()).eq([
+        "stdlib.to_vec",
+        "stdlib.extend_from_slice",
+        "stdlib.push_value",
+    ]) {
+        return Err(invalid("expected exact byte vector operations"));
+    }
+    refs.iter()
+        .map(|r| {
+            Ok(VectorRequirement {
+                kind: PackageKind::PackageCall,
+                reference: r.clone(),
+                signature: super::PackageCallSignature::byte_vector(r)?,
+            })
+        })
+        .collect()
+}
+
+pub fn vectors(ast: &Value) -> Result<Vec<super::PackageCall>> {
+    Ok(decode(ast)?
+        .vectors
+        .into_iter()
+        .map(|r| r.reference)
+        .collect())
+}
+
 impl Program {
     fn value(&self) -> Value {
         json!({"encoding_version":super::AST_ENCODING_VERSION, "body":{
-            "kind": KIND, "parameters":["Sequence<U8>", if self.writable { "&mut [U8]" } else { "Sequence<U8>" }], "result":"bool", "program":self
+            "kind": KIND, "parameters":["Sequence<U8>", if self.writable { "&mut [U8]" } else { "Sequence<U8>" }], "result":if self.vectors.is_empty() {"bool"} else {"Vector<U8>"}, "program":self
         }})
     }
 
     fn checked(&self) -> Result<TokenStream> {
+        self.emit(&[name(0), name(1), name(2)])
+    }
+
+    fn emit(&self, providers: &[Ident]) -> Result<TokenStream> {
         let mut checker = check::Checker::new(self.writable);
+        if !self.vectors.is_empty() {
+            if self.writable {
+                return Err(invalid("vector builder requires shared inputs"));
+            }
+            let refs: Vec<_> = self.vectors.iter().map(|r| r.reference.clone()).collect();
+            for (r, correct) in self.vectors.iter().zip(requirements(&refs)?) {
+                if r.signature != correct.signature {
+                    return Err(invalid("incorrect vector instance"));
+                }
+            }
+            checker.vectors = Some(
+                providers
+                    .to_vec()
+                    .try_into()
+                    .map_err(|_| invalid("missing vector providers"))?,
+            );
+        }
         let ops = checker.block(&self.operations)?;
+        if checker.vectors.is_some() {
+            let result = checker.owner_result(&self.result)?;
+            return Ok(quote!(#ops ::core::result::Result::Ok(#result)));
+        }
         checker.allow_calls = !self.writable;
         let (result, info) = checker.expr(&self.result)?;
         info.require(Word::Bool)?;
@@ -123,7 +205,18 @@ impl Program {
 }
 
 pub fn project(block: &syn::Block, input: &Ident, output: &Ident, writable: bool) -> Result<Value> {
-    let program = source::parse(block, input, output, writable)?;
+    project_with_refs(block, input, output, writable, &[])
+}
+
+pub fn project_with_refs(
+    block: &syn::Block,
+    input: &Ident,
+    output: &Ident,
+    writable: bool,
+    refs: &[super::PackageCall],
+) -> Result<Value> {
+    let mut program = source::parse(block, input, output, writable)?;
+    program.vectors = requirements(refs)?;
     program.checked()?;
     Ok(program.value())
 }
@@ -141,8 +234,13 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
     Ok(ast.clone())
 }
 
-pub fn lower(ast: &Value, input: &Ident, output: &Ident) -> Result<syn::Block> {
-    let code = decode(ast)?.checked()?;
+pub fn lower(
+    ast: &Value,
+    input: &Ident,
+    output: &Ident,
+    providers: &[Ident],
+) -> Result<syn::Block> {
+    let code = decode(ast)?.emit(providers)?;
     let (read, write) = (name(0), name(1));
     // Simultaneous binding avoids capturing a parameter with a generated name.
     syn::parse2(quote!({
@@ -178,7 +276,7 @@ pub fn calls(package: &crate::Package, ast: &Value) -> Result<Vec<super::DirectC
         }
         Ok(())
     }
-    collect(&ast["body"]["program"]["result"], &mut calls)?;
+    collect(&ast["body"]["program"], &mut calls)?;
     for call in &calls {
         let target = package.tables["functions"]
             .get(&call.impl_hash)

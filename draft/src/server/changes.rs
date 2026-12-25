@@ -2043,9 +2043,22 @@ pub(super) fn put_unified_function(
         }
         let clone = pinned_package_requirement(package, "stdlib", "stdlib.to_vec")?;
         let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
-        let (text, envelope) = llmlang_spg::named_function_text::NamedFunctionText::from_vector_concat(
-            source, parsed, clone, append,
-        ).map_err(crate::validation)?;
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        let (text, envelope) = match NamedFunctionText::from_vector_concat(
+            source, parsed, clone.clone(), append.clone(),
+        ) {
+            Ok(pair) => pair,
+            Err(error) => {
+                let push = pinned_package_requirement(package, "stdlib", "stdlib.push_value")
+                    .map_err(|_| crate::validation(error))?;
+                let (text, body) = NamedFunctionText::from_byte_program_refs(
+                    parsed, source, vec![clone, append, push],
+                ).map_err(crate::validation)?;
+                super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+                super::unified_source::byte_program_calls(package, &body)?;
+                return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+            }
+        };
         super::bootstrap_byte_emitter::check(package, parsed, provided, &text)?;
         return stage_unified_function(package, parsed, serde_json::to_value(envelope)?,
             provided, (arch, os), Some(text));

@@ -687,7 +687,10 @@ impl Gate<'_> {
             if calls.is_empty() {
                 continue;
             }
-            let bootstrap_vectors = super::startup_frame::reserved_output::covers(row)
+            let byte_builder = row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND
+                && llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"])
+                    .map_err(validation)?.len() == 3;
+            let bootstrap_vectors = byte_builder || super::startup_frame::reserved_output::covers(row)
                 || super::startup_frame::project_helper::covers(row)
                 || unified_source::prefix_rewrite(&owner_package, row)?.is_some()
                 || super::bootstrap_byte_emitter::row_calls(

@@ -78,8 +78,16 @@ def author(client):
         assert row["canonicalTextVersion"] == 1 and row["implHash"] == pin
         assert row["providedContractHash"] == original["providedContractHash"]
         assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", ast)
+        assert pin == digest("llmlang-implementation/v2", {
+            "function_signature_hash": row["functionSignatureHash"], "body_hash": row["bodyHash"],
+            "provided_contract_hash": row["providedContractHash"],
+        })
         assert ast["body"]["kind"] == "checked_byte_program"
         print({leaf: "transform", reverse: "reverse", caller_pin: "matches"}[pin], pin, row["bodyHash"], flush=True)
+    assert leaf == "1860f6b1025b983962c2cd3b745da0d0bdd7ced47e9f19ed3254f76c28ec868c"
+    assert records[leaf]["bodyHash"] == "5e7b58221b8c51756ada095f0315a4b91274cffa63ee50cd66c441903c9a42d5"
+    assert caller_pin == "7d816a69d277abd47511c8aa0049d757e293013e51927fe5171fb1b8a71189f8"
+    assert records[caller_pin]["bodyHash"] == "e5b3052a243d48944db55976ab8599b52540b4429bd3a468660432e18d592121"
     assert records[leaf]["functionSignatureHash"] == original["functionSignatureHash"]
     assert "let padded_length" in records[leaf]["canonicalBody"]
     assert "let mut cursor: USize" in records[reverse]["canonicalBody"]

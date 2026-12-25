@@ -1,6 +1,6 @@
 //! Resolve names before projection. No symbol, token or expression from
 //! the source can pass through to generated Rust.
-use super::{CallKind, Expr as E, Invocation, Op, Program, Word};
+use super::{Bytes, CallKind, Expr as E, Invocation, Op, Program, Word};
 use crate::{invalid, Result};
 use quote::ToTokens;
 use syn::{Block, Expr, Ident, Lit, Pat, Stmt};
@@ -62,6 +62,50 @@ impl Scope {
                 _ => self.ty(left),
             },
         }
+    }
+
+    fn bytes(&self, value: &Expr) -> Result<Bytes> {
+        let base = if let Expr::Reference(r) = plain(value) {
+            let Expr::Index(i) = plain(&r.expr) else {
+                return Err(unsupported());
+            };
+            let Expr::Range(range) = plain(&i.index) else {
+                return Err(unsupported());
+            };
+            if !r.attrs.is_empty()
+                || r.mutability.is_some()
+                || !i.attrs.is_empty()
+                || !range.attrs.is_empty()
+                || !matches!(range.limits, syn::RangeLimits::HalfOpen(_))
+                || range.start.is_some()
+                || range.end.is_some()
+            {
+                return Err(unsupported());
+            }
+            plain(&i.expr)
+        } else {
+            plain(value)
+        };
+        if let Expr::Lit(lit) = base {
+            if let Lit::ByteStr(bytes) = &lit.lit {
+                if lit.attrs.is_empty() && bytes.suffix().is_empty() {
+                    return Ok(Bytes::Literal(bytes.value()));
+                }
+            }
+        }
+        Ok(Bytes::Buffer(self.slot(base)?))
+    }
+
+    fn copy(&self, value: &Expr) -> Result<Option<Bytes>> {
+        if let Expr::Call(c) = plain(value) {
+            if c.attrs.is_empty()
+                && c.func.to_token_stream().to_string() == "stdlib :: to_vec"
+                && c.args.len() == 1
+            {
+                return self.bytes(&c.args[0]).map(Some);
+            }
+        }
+        Ok(None)
     }
 
     fn view(&self, value: &Expr, mutable: bool) -> Result<usize> {
@@ -216,6 +260,31 @@ impl Scope {
             .filter(|v| v.diverge.is_none())
             .ok_or_else(unsupported)?;
         let (op, ty) = match plain(&value.expr) {
+            Expr::Call(_)
+                if mutable && annotation.is_none() && self.copy(&value.expr)?.is_some() =>
+            {
+                (
+                    Op::CloneBytes(self.copy(&value.expr)?.ok_or_else(unsupported)?),
+                    Word::U8,
+                )
+            }
+            Expr::Lit(l)
+                if !mutable && annotation.is_none() && matches!(l.lit, Lit::ByteStr(_)) =>
+            {
+                let Bytes::Literal(bytes) = self.bytes(&value.expr)? else {
+                    return Err(unsupported());
+                };
+                (
+                    Op::Array(
+                        false,
+                        bytes
+                            .into_iter()
+                            .map(|b| E::Number(Word::U8, b.into()))
+                            .collect(),
+                    ),
+                    Word::U8,
+                )
+            }
             Expr::Array(a) if a.attrs.is_empty() && annotation.is_none() => {
                 let first = self.expr(a.elems.first().ok_or_else(unsupported)?, None)?;
                 let ty = self.ty(&first);
@@ -253,6 +322,16 @@ impl Scope {
 
     fn statement(&mut self, stmt: &Stmt) -> Result<Op> {
         match stmt {
+            Stmt::Expr(Expr::Call(c), Some(_)) if c.attrs.is_empty() && c.args.len() == 2 => {
+                let dest = self.slot(&c.args[0])?;
+                match c.func.to_token_stream().to_string().as_str() {
+                    "stdlib :: extend_from_slice" => Ok(Op::Extend(dest, self.bytes(&c.args[1])?)),
+                    "stdlib :: push_value" => {
+                        Ok(Op::Push(dest, self.expr(&c.args[1], Some(Word::U8))?))
+                    }
+                    _ => Err(unsupported()),
+                }
+            }
             Stmt::Local(l) if l.attrs.is_empty() => self.local(l),
             Stmt::Expr(Expr::If(i), None) if i.attrs.is_empty() && i.else_branch.is_none() => {
                 let [Stmt::Expr(Expr::Return(r), Some(_))] = i.then_branch.stmts.as_slice() else {
@@ -260,6 +339,12 @@ impl Scope {
                 };
                 if !r.attrs.is_empty() {
                     return Err(unsupported());
+                }
+                if let Some(bytes) = self.copy(r.expr.as_deref().ok_or_else(unsupported)?)? {
+                    return Ok(Op::ReturnCopyIf(
+                        self.expr(&i.cond, Some(Word::Bool))?,
+                        bytes,
+                    ));
                 }
                 Ok(Op::ExitIf(
                     self.expr(&i.cond, Some(Word::Bool))?,
@@ -345,6 +430,7 @@ pub(super) fn parse(
         .collect::<Result<_>>()?;
     Ok(Program {
         writable,
+        vectors: vec![],
         operations,
         result: scope.expr(result, Some(Word::Bool))?,
     })

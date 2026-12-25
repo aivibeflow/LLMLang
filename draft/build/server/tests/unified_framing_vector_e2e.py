@@ -163,7 +163,8 @@ def check_framing_graph():
 
 
 def try_digest_closure(client, project):
-    # Stage dependency-first. Rejection must leave the candidate revision intact.
+    # Staging resolves local names in dependency order. The old caller
+    # contains a literal historical pin which is absent from this package.
     changes = [PLAIN]
     _, sha_signature, sha_body = source(FRAMING, SHA)
     first = apply(client, project, "exact-digest-leaf", [
@@ -179,8 +180,9 @@ def try_digest_closure(client, project):
     assert error["code"] in ("InvalidArguments", "ValidationFailed", "UnsupportedProfile"), error
     status = client.call("inspect_workspace", {"workspace_id": project["workspace_id"]})
     assert status["revision"] == project["revision"], status
-    assert error == first, (error, first)
-    print(f"Unmodified archived Usize digest closure refuses at {SHA}: {error['message']}", flush=True)
+    assert first == {"code": "ValidationFailed", "message": "unsupported checked byte program syntax"}, first
+    assert error == {"code": "ValidationFailed", "message": "missing byte program implementation"}, error
+    print(f"Historical Usize digest {SHA} and its stale caller pin both refused", flush=True)
 
 
 def header_cases():

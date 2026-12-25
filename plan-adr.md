@@ -334,6 +334,28 @@ input and output lengths, unchanged sentinel bytes and a separate
 reverse-copy program. These tests do not establish a cryptographic
 proof or change the historical comparison inventory.
 
+The [active identity builder](draft/build/server/tests/unified_byte_builder_e2e.py)
+uses the new digest pin and the same signature and contract as
+`ac8883388387438586d43ffdf1d6ab50231e77fefd8ca85e1fad7252c553d65c`.
+It uses Linux x86-64 scope for the three selected generic providers.
+Its implementation is `ebd96af206276e6b92ec1bd12fa335fd88fe8f97918aa6f93a0aae4bc4ca0fb2`
+and its BodyHash is `e052d307abf25f6659bbf62769fcf6ded12638daefde2d361be8d4967c897b7c`.
+The byte program checker validates ownership and nibble indexing.
+Dependency verification requires the existing ordered sequence proofs
+for clone, append and push. Both stores must recover the same named
+records and O0/O3 provider bindings. The native witness checks empty,
+binary and split inputs and the over-limit empty-vector return.
+
+The [ordinary admission probes](draft/build/server/tests/unified_archived_body_boundaries_e2e.py)
+exercise six further framing rows with active size spelling and the
+three vector requirements declared. The launch and command dispatchers
+still lack the required control flow and I/O lowering. The four record
+renderers need additional signatures, field-span calls, checked slices
+and provider resolution. These probes stop at the first refusal.
+They do not establish a proof for the remaining dependencies.
+The unified scalar entry also rejects all five libm prototypes before
+body checks, including the controls with uppercase signed casts.
+
 The [seven other framing comparisons](draft/src/server/framing_projection/program.rs)
 invert the emitted native functions under the historical direct pins,
 arity, Linux I/O bindings and portable vector requirements. Each restored

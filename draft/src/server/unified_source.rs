@@ -479,9 +479,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
         let calls = byte_program_calls(package, &row["canonical_body"])?;
+        let refs = llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"]).map_err(validation)?;
         return Ok(json!(calls.iter().map(|call| json!({
             "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
-        })).collect::<Vec<_>>()));
+        })).chain(refs.into_iter().map(|r| json!({"package_call":r}))).collect::<Vec<_>>()));
     }
     if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
         // The structural check discharges the range and ownership obligations.
@@ -526,19 +527,23 @@ pub(super) fn byte_program_calls(
         }).collect()
 }
 
+pub(super) fn lower_program(package: &Package, row: &Value, providers: &[syn::Ident]) -> Result<syn::Block> {
+    let declaration = package.function_signature(row).map_err(validation)?;
+    let prototype = llmlang_spg::function_signature_text(&declaration.typed).map_err(validation)?;
+    let (input, output, _) = llmlang_spg::named_function_text::byte_program::inputs(&prototype, providers.len())
+        .ok_or_else(|| validation("wrong byte program prototype"))?;
+    if !matches!(llmlang_spg::target_scope(row).map_err(validation)?, ("", "") | super::native::LINUX_X86_64)
+        || row["provided_contract_hash"] != llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+    {
+        return Err(validation("invalid byte program scope or contract"));
+    }
+    llmlang_spg::canonical_ast::byte_program::lower(&row["canonical_body"], &input, &output, providers).map_err(validation)
+}
+
 pub(super) fn checked_byte_read(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
     let signature = package.function_signature(row).map_err(validation)?.typed;
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
-        let declaration = package.function_signature(row).map_err(validation)?;
-        let (input, output, _) = llmlang_spg::named_function_text::byte_program::parameters(&declaration)
-            .ok_or_else(|| validation("wrong byte program prototype"))?;
-        if !matches!(llmlang_spg::target_scope(row).map_err(validation)?, ("", "") | super::native::LINUX_X86_64)
-            || row["provided_contract_hash"] != llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
-        {
-            return Err(validation("invalid byte program scope or contract"));
-        }
-        return llmlang_spg::canonical_ast::byte_program::lower(&row["canonical_body"], &input, &output)
-            .map(Some).map_err(validation);
+        return lower_program(package, row, &[]).map(Some);
     }
     if !super::guarded_byte_read::covers(&signature) {
         return Ok(None);

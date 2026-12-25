@@ -707,6 +707,7 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                        || (function.canonical_body["body"]["program"]["vectors"].is_array() && function.arch.is_empty())
                         || !matches!((function.arch.as_str(), function.os.as_str()), ("", "") | ("x86_64", "linux"))
                     {
                         return Err(invalid("byte program requires the empty contract and active portable or Linux x86-64 scope"));
@@ -969,7 +970,12 @@ fn check_semantic_record(
                         &function.named_text.as_ref().expect("named emitter").bootstrap_emitter_signature()?,
                     )?;
                 }
-                if specialized && !prefix_rewrite && !bootstrap_emitter && !reserved_renderer {
+                let byte_builder = specialized
+                    && function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND
+                    && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
+                    && canonical_ast::byte_program::vectors(&function.canonical_body)?.len() == 3
+                    && function.named_text.as_ref().is_some_and(|text| text.is_byte_program());
+                if specialized && !prefix_rewrite && !bootstrap_emitter && !reserved_renderer && !byte_builder {
                     return Err(invalid("functions: specialized package calls are comparison-only"));
                 }
                 if matches!(function.canonical_body["body"]["kind"].as_str(), Some("generic_vector_extend" | "generic_vector_clone" | "generic_vector_push"))

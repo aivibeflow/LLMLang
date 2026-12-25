@@ -3832,9 +3832,12 @@ fn lower_body_inner(
             }
             let calls = super::unified_source::byte_program_calls(package, &row["canonical_body"])?;
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
-            let body = super::unified_source::checked_byte_read(package, row)?
-                .ok_or_else(|| validation("missing checked byte program"))?;
-            return Ok((body, calls));
+            let refs = llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"]).map_err(validation)?;
+            let selected = bootstrap_vector_providers(package, row, refs, bindings, target, pending)?;
+            requirements.requires_std |= !selected.is_empty();
+            let symbols = selected.iter().map(|call| source_symbol(&call.callee_impl_hash)).collect::<Vec<_>>();
+            let body = super::unified_source::lower_program(package, row, &symbols)?;
+            return Ok((body, calls.into_iter().chain(selected).collect()));
         }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
