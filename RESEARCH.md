@@ -4275,6 +4275,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — A total executable DPLL reference and checked conflict transitions](research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md)
   - [RT-33 — Terminating automatic CDCL on finite typed CNFs](research/formal-verification/RT-33/SAT-CDCL-01/REPORT.md)
   - [RT-33 — Checked watched scheduling and progress after clause deletion](research/formal-verification/RT-33/SAT-OPT-01/REPORT.md)
+  - [RT-33 — Cancelling an incremental SAT session inside resolution](research/formal-verification/RT-33/SAT-INCREMENTAL-01/REPORT.md)
 - **smt-20-31-theory-combination** (partial) — Check the admitted mathematical theories and the conditions under which their models and proofs compose.
   - [RT-33 array frame and extensionality baseline](research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md)
   - [RT-33 finite model replay for array witnesses](research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md)

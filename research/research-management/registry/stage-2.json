@@ -965,7 +965,8 @@
         "r3": "research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md",
         "r4": "research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md",
         "r5": "research/formal-verification/RT-33/SAT-CDCL-01/REPORT.md",
-        "r6": "research/formal-verification/RT-33/SAT-OPT-01/REPORT.md"
+        "r6": "research/formal-verification/RT-33/SAT-OPT-01/REPORT.md",
+        "r7": "research/formal-verification/RT-33/SAT-INCREMENTAL-01/REPORT.md"
       },
       "criteria": [
         {
@@ -998,7 +999,8 @@
           "status": "open",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r7"
           ]
         }
       ]
