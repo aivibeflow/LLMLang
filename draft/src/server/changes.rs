@@ -1553,7 +1553,10 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {
-        return Err(invalid("stackful suspension requires an admitted fiber boundary"));
+        if !super::scalar_source::has_qualified_calls(source) {
+            return Err(invalid("stackful suspension requires an admitted fiber boundary"));
+        }
+        return put_scalar_function(owner, package, parsed, source, provided, (arch, os));
     }
     if let Some(body) = checked_callback::project(package, &parsed.typed, source)? {
         let named = llmlang_spg::named_function_text::NamedFunctionText::from_checked_forward(source, parsed, &body)
@@ -2375,6 +2378,17 @@ pub(super) fn put_unified_function(
         let (text, ast) = super::unified_float::author(package, parsed, source, provided, (arch, os))?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
+    put_scalar_function(owner, package, parsed, source, provided, (arch, os))
+}
+
+fn put_scalar_function(
+    owner: &str,
+    package: &mut Package,
+    parsed: &llmlang_spg::FunctionSignature,
+    source: &str,
+    provided: &str,
+    (arch, os): (&str, &str),
+) -> Result<String> {
     let scalar_type = |spelling: &str| {
         if matches!(spelling.to_ascii_lowercase().as_str(), "iword" | "uword")
             && !matches!(spelling, "IWord" | "UWord") {
@@ -2442,6 +2456,9 @@ pub(super) fn put_unified_function(
         None => super::scalar_source::lower_unified(source, &package.manifest.language_version)?,
     };
     if let Some(record) = returned_layout_size(&ir) {
+        if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {
+            return Err(invalid("layout query cannot introduce a suspension boundary"));
+        }
         let (text, replay) = prepare_local_layout_size(owner, package, record, parsed, provided, (arch, os), &ir)?;
         return stage_unified_function(package, parsed, serde_json::to_value(replay)?, provided, (arch, os), Some(text));
     }
@@ -2470,9 +2487,11 @@ pub(super) fn put_unified_function(
     let body = llmlang_spg::canonical_ast::project_scalar_ir_with_references(
         &parameters, body_result, &ir, &catalog, requirements, &BTreeMap::new(),
     ).map_err(|error| invalid(error.to_string()))?;
-    let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
-        encoding_version: 1, body,
-    })?;
+    let envelope = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
+    if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending && !envelope.scalar_package_tail() {
+        return Err(invalid("stackful suspension requires an admitted fiber boundary"));
+    }
+    let ast = serde_json::to_value(envelope)?;
     let named_text = if parsed.typed["result"] == "I32" && pins.is_empty() && requirement.is_none() {
         syn::parse_str::<syn::Block>(source).ok().map(|named| {
             llmlang_spg::named_function_text::NamedFunctionText::from_frame_scalar(named.to_token_stream(), parsed)

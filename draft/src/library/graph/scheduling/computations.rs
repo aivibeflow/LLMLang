@@ -161,14 +161,34 @@ impl Graph {
             let Row::UnifiedFunction(f) = &object.row else {
                 continue;
             };
-            let kind = self
-                .pinned_signature(&f.function_signature_hash)?
-                .callable_kind();
+            let mut signature = self.pinned_signature(&f.function_signature_hash)?;
+            let kind = signature.callable_kind();
             if kind == CallableKind::Async {
                 roots.insert(f.impl_hash.as_str());
-            } else if kind == CallableKind::Suspending
-                || f.canonical_body["body"].get("callable_kind").is_some()
-            {
+            } else if kind == CallableKind::Suspending {
+                let tail: AstEnvelope = serde_json::from_value(f.canonical_body.clone())?;
+                tail.validate()?;
+                // Only the ordinary item 102 package projection may carry
+                // this qualifier. Check both prototypes again at recovery.
+                if !tail.scalar_package_tail() || signature.is_movable_fiber() {
+                    return Err(invalid("unsupported suspension or callable kind mismatch"));
+                }
+                signature.typed.as_object_mut().unwrap().remove("callable_kind");
+                let expected = scalar_signature(signature)?;
+                let [Statement::Return { value: Expression::PackageCall {
+                    reference, signature: crate::canonical_ast::PackageCallSignature::Scalar(callee), ..
+                }}] = tail.body.statements.as_slice() else {
+                    return Err(invalid("missing qualified scalar tail"));
+                };
+                let provider = self.pinned_signature(&reference.function_signature_hash)?;
+                if tail.body.result != BodyType::Scalar(expected.result)
+                    || tail.body.parameters != expected.parameters.into_iter().map(BodyType::Scalar).collect::<Vec<_>>()
+                    || provider.callable_kind() != CallableKind::Synchronous
+                    || scalar_signature(provider)? != *callee
+                {
+                    return Err(invalid("incompatible qualified scalar tail"));
+                }
+            } else if f.canonical_body["body"].get("callable_kind").is_some() {
                 return Err(invalid("unsupported suspension or callable kind mismatch"));
             }
         }

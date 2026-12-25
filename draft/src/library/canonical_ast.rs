@@ -11122,6 +11122,22 @@ pub struct AstEnvelope {
 }
 
 impl AstEnvelope {
+    /// A suspension-qualified signature can retain the ordinary scalar
+    /// package tail from item 102. No await, direct helper, or stackful
+    /// operation is part of this projection.
+    pub fn scalar_package_tail(&self) -> bool {
+        self.body.callable_kind == ScalarCallableKind::Synchronous
+            && self.body.callable_form == ScalarCallableForm::Ordinary
+            && matches!(&self.body.result, BodyType::Scalar(_))
+            && self.body.parameters.iter().all(|p| matches!(p, BodyType::Scalar(_)))
+            && matches!(self.body.statements.as_slice(), [Statement::Return {
+                value: Expression::PackageCall {
+                    signature: PackageCallSignature::Scalar(_), arguments, ..
+                }
+            }] if arguments.iter().all(|a| matches!(a, Expression::Binding { .. }
+                | Expression::Integer { .. } | Expression::I64 { .. } | Expression::Bool { .. })))
+    }
+
     pub fn validate(&self) -> Result<()> {
         check_encoding_version(self.encoding_version)?;
         self.body.validate()

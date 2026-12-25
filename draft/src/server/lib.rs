@@ -7212,6 +7212,22 @@ mod tests {
             "{error}",
         );
 
+        // A qualified subexpression alone cannot authorize a stackful body.
+        for (case, source) in [
+            ("plain", "{ return 7i32; }"),
+            ("arithmetic", "{ return unified_provider::value() + 1i32; }"),
+        ] {
+            let error = server.call("apply_change_set", json!({
+                "workspace_id": id, "expected_revision": revision,
+                "idempotency_key": format!("unsupported-stackful-{case}"),
+                "operations": [{"op":"put_function", "id":"caller",
+                    "signature":"() -> I32 effects(suspends)",
+                    "canonical_body":source, "provided_contract":contract_hash}],
+            })).unwrap_err();
+            assert_eq!(error.code, "InvalidArguments");
+            assert!(error.message.contains("stackful suspension requires an admitted fiber boundary"), "{error}");
+        }
+
         // The resolved call: the qualified spelling lowers through the
         // retained catalog and the stored body is the AST envelope with the
         // exact package-call reference.

@@ -4150,9 +4150,12 @@ mod tests {
         let error = project_callable_source(&fixture.package, async_caller.clone(),
             &format!("{{ return {sync_call}.await; }}")).unwrap_err();
         assert!(error.to_string().contains("await requires an async computation"), "{error}");
-        // Await requires a direct computation call operand.
+        // Scalar bindings and non-call expressions fail distinct checks.
         let error = project_callable_source(&fixture.package, async_caller.clone(),
             "{ return x.await; }").unwrap_err();
+        assert!(error.to_string().contains("await requires a live cold computation"), "{error}");
+        let error = project_callable_source(&fixture.package, async_caller.clone(),
+            "{ return false.await; }").unwrap_err();
         assert!(error.to_string().contains("await currently requires a direct computation call"), "{error}");
         // Calling a name outside the callback parameters fails closed.
         let error = project_callable_source(&fixture.package, sync_caller.clone(),

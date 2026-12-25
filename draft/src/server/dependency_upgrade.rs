@@ -2457,9 +2457,11 @@ mod tests {
                        {"kind":"ensures","predicate":"result >= 1"}]),
             ),
             (
+                // A cold computation is a valid provider on its own, but
+                // cannot replace the retained synchronous prototype.
                 "effect",
                 ordinary,
-                "() -> I32 effects(suspends)",
+                "async () -> I32",
                 "provider.value",
                 unchanged.clone(),
             ),
