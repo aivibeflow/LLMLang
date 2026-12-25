@@ -949,7 +949,7 @@
         {
           "id": "c1",
           "test": "Implement reference DPLL and conflict-driven search. Check soundness, completeness and termination for the finite reference profile without a cutoff and preserve explicit resource-limit outcomes.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r1",
             "r2",
