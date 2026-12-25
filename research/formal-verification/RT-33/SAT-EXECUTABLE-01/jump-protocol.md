@@ -10,3 +10,14 @@ must cover arbitrary valid chains and arbitrary retained prefixes.
 Additional compile-time negative checks mutate the descent measure to a
 constant, and replace exhaustive UNSAT checking by unconditional acceptance.
 Each must fail at its corresponding obligation.
+
+## Resolution stream extension
+
+Before running the certificate extension, fix the independent refutation
+of the registered four-clause formula. Resolve the positive-x pair on y,
+prepend its deduplicated resolvent, resolve the negative-x pair on y,
+then against the learned unit on negative x to derive the empty clause.
+Reject a truncated stream, a stale index and the same proof on the SAT
+pair. Require a kernel proof that every accepted stream refutes the
+original database. This is an independent certificate, supplied separately
+from DPLL. Repeat all runner controls and proof mutations on the final code.
