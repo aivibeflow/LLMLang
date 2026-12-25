@@ -177,6 +177,21 @@ fn mcp_structure_root_reaches_cleanup_and_its_pinned_provider() -> Result<()> {
         cleanup.into()
     )));
     assert_eq!(members.receipt()[0]["version_hash"], version);
+    // The unexported cleanup is still an update dependency. A failed
+    // tentative selection must leave the previous catalog usable.
+    let dependencies = server.resolve_unified_dependencies(program)?;
+    let check = |replacement| {
+        crate::dependency_upgrade::lifecycle::check(&server, program, &dependencies, replacement)
+    };
+    let contexts = check(None)?;
+    assert_eq!(contexts.len(), 1);
+    assert_eq!(contexts["x86_64-linux"],
+        target_members(&server, program, linux, false)?
+            .capability_graph(&server, program, linux, false)?["digest"]);
+    let mut absent = server.active_unified("syscalls")?.unwrap().1.clone();
+    absent.tables.get_mut("bindings").unwrap().clear();
+    assert!(check(Some(&absent)).is_err());
+    assert_eq!(check(None)?, contexts);
     let other = target_members(&server, program, crate::native::MACOS_AARCH64, true)?;
     assert!(!other.reaches(close) && !other.reaches(cleanup));
     let mut changed = program.clone();
@@ -230,6 +245,7 @@ fn mcp_structure_root_reaches_cleanup_and_its_pinned_provider() -> Result<()> {
             &server,
             owner,
             &mut required,
+            None,
             target,
             pin,
             "stdlib.File",

@@ -280,6 +280,7 @@ pub(super) fn retained_cleanup(
     server: &Server,
     owner: &Program,
     required: &mut crate::unified_resolution::RequiredPins,
+    replacement: Option<&Program>,
     target: (&str, &str),
     hash: &str,
     name: &str,
@@ -298,7 +299,7 @@ pub(super) fn retained_cleanup(
             "retained cleanup requires an exact native package pin",
         ));
     }
-    let Some((_, provider)) = required.select(server, owner, import)? else {
+    let Some((_, provider)) = required.select_in(server, owner, import, replacement)? else {
         return Ok(None);
     };
     let declaration = owner.tables["structures"]

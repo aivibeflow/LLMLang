@@ -83,6 +83,18 @@ pub(crate) fn resolve<'a>(
     root: &str,
     target: native::Target<'_>,
 ) -> Result<SourceEffects> {
+    resolve_in(server, owner, root, target, None)
+}
+
+// A stable direct pin may lead to a different transitive version. Resolve
+// every edge, including hosted startup, against the same tentative graph.
+fn resolve_in<'a>(
+    server: &'a Server,
+    owner: &'a Program,
+    root: &str,
+    target: native::Target<'_>,
+    replacement: Option<&'a Program>,
+) -> Result<SourceEffects> {
     let mut analysis_contexts = BTreeMap::new();
     let mut inline_calls = BTreeMap::<String, BTreeSet<String>>::new();
     let mut publication_inputs = BTreeMap::new();
@@ -185,6 +197,7 @@ pub(crate) fn resolve<'a>(
             let (_, provider) = server
                 .active_unified(slot)?
                 .ok_or_else(|| validation(format!("missing callback provider {slot}")))?;
+            let provider = replacement.filter(|p| p.name == *slot).unwrap_or(provider);
             if native_pins(program)?.get(slot).and_then(Option::as_deref)
                 != Some(Server::unified_version_hash(provider)?)
             {
@@ -271,9 +284,9 @@ pub(crate) fn resolve<'a>(
                 "only_features requires exact zero-argument hosted main binding",
             ));
         }
-        let members = publication::target_members(server, owner, target, false)?;
+        let members = publication::target_members_in(server, owner, target, false, replacement)?;
         let plan = members.static_plan()?;
-        let graph = members.capability_graph(server, owner, target, false)?;
+        let graph = members.capability_graph_in(server, owner, target, false, replacement)?;
         startup_graph = Some(
             graph["digest"]
                 .as_str()
@@ -402,6 +415,19 @@ impl SourceEffects {
         owner: &Program,
         pin: &str,
     ) -> Result<Option<String>> {
+        self.enforce_in(server, program, root, target, owner, pin, None)
+    }
+
+    fn enforce_in(
+        &self,
+        server: &Server,
+        program: &Program,
+        root: &str,
+        target: native::Target<'_>,
+        owner: &Program,
+        pin: &str,
+        replacement: Option<&Program>,
+    ) -> Result<Option<String>> {
         let Some(rule) = limit(owner, pin) else {
             return Ok(None);
         };
@@ -416,7 +442,7 @@ impl SourceEffects {
                 )));
             }
         }
-        self.compile_context(server, program, root, target, owner, pin)
+        self.compile_context(server, program, root, target, owner, pin, replacement)
             .map(Some)
     }
 
@@ -428,6 +454,7 @@ impl SourceEffects {
         target: native::Target<'_>,
         owner: &Program,
         pin: &str,
+        replacement: Option<&Program>,
     ) -> Result<String> {
         let executable = self.startup.is_some();
         if !executable && program.selection.entry_point.as_deref() == Some(root) {
@@ -445,6 +472,7 @@ impl SourceEffects {
             let (snapshot, p) = server
                 .active_unified(name)?
                 .ok_or_else(|| validation("missing selected feature provider"))?;
+            let p = replacement.filter(|candidate| candidate.name == *name).unwrap_or(p);
             if &p.publication_inputs()? != inputs {
                 return Err(validation("changed selected feature provider"));
             }
@@ -543,6 +571,15 @@ pub(crate) fn check_limits(
     owner: &Program,
     build: Option<(native::Target<'_>, &publication::ClosureMembers)>,
 ) -> Result<BTreeSet<String>> {
+    check_limits_in(server, owner, build, None)
+}
+
+pub(super) fn check_limits_in(
+    server: &Server,
+    owner: &Program,
+    build: Option<(native::Target<'_>, &publication::ClosureMembers)>,
+    replacement: Option<&Program>,
+) -> Result<BTreeSet<String>> {
     let mut contexts = BTreeSet::new();
     if !owner.tables["contract_rules"]
         .values()
@@ -608,8 +645,8 @@ pub(crate) fn check_limits(
     for (root, target, pin) in jobs {
         if limit(owner, pin).is_some() {
             contexts.extend(
-                resolve(server, owner, root, target)?
-                    .enforce(server, owner, root, target, owner, pin)?,
+                resolve_in(server, owner, root, target, replacement)?
+                    .enforce_in(server, owner, root, target, owner, pin, replacement)?,
             );
         }
     }
@@ -621,6 +658,7 @@ pub(crate) fn check_limits(
             let (_, provider) = server
                 .active_unified(&call.package_slot)?
                 .ok_or_else(|| validation("missing only_features build provider"))?;
+            let provider = replacement.filter(|p| p.name == provider.name).unwrap_or(provider);
             let selected = publication::select_package_binding(
                 provider,
                 call,
@@ -630,13 +668,14 @@ pub(crate) fn check_limits(
             if selected.implementation_hash != id {
                 return Err(validation("only_features build binding changed"));
             }
-            contexts.extend(resolve(server, provider, id, target)?.enforce(
+            contexts.extend(resolve_in(server, provider, id, target, replacement)?.enforce_in(
                 server,
                 provider,
                 id,
                 target,
                 owner,
                 &call.required_contract_hash,
+                replacement,
             )?);
         }
     }
@@ -1016,6 +1055,7 @@ pub(crate) fn eligible(
         target,
         owner,
         &pin.required_contract_hash,
+        None,
     )?;
     let proof = super::prove_provider(server, owner, root, &pin.required_contract_hash)?;
     let verification_context_hash = hash(&(

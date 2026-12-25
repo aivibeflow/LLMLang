@@ -176,6 +176,7 @@ pub(super) fn dependency_upgrade() -> Value {
         &[
             ("ok", json!({"type":"boolean"})),
             ("feature_contexts", array(digest())),
+            ("lifecycle_contexts", dictionary(digest())),
             ("providers", dictionary(publication_inputs())),
             ("checks", array(json!({"$ref":"#/$defs/DependencyCheck"}))),
             (
@@ -184,7 +185,7 @@ pub(super) fn dependency_upgrade() -> Value {
             ),
             ("message", string()),
         ],
-        &["message","feature_contexts"],
+        &["message","feature_contexts","lifecycle_contexts"],
         false,
     )
 }

@@ -7,6 +7,7 @@
 //! the universal relationship between two public contracts.
 
 use super::*;
+pub(super) mod lifecycle;
 use llmlang_spg::canonical_ast::PackageCall;
 use llmlang_spg::unified_imports::{from_rows, Import as PackageImport, ImportType};
 
@@ -1330,6 +1331,12 @@ pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Resul
         "ok": gate.failures.is_empty(), "providers": gate.providers,
         "checks": gate.checks, "failures": gate.failures,
     });
+    if gate.failures.is_empty() {
+        let contexts = lifecycle::check(server, program, &dependencies, None)?;
+        if !contexts.is_empty() {
+            report["lifecycle_contexts"] = json!(contexts);
+        }
+    }
     if !gate.feature_contexts.is_empty() {
         report["feature_contexts"] = json!(gate.feature_contexts);
     }
