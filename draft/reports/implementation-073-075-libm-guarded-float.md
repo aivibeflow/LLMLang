@@ -8,7 +8,9 @@ current comparison uses both updated readers and rechecks the original
 and printed source against the same resolved calls. The five BodyHashes
 in the [comparison snapshot](../build/server/tests/fixtures/package_equivalence_snapshot.json)
 measure canonical equality. They confer no admission on a unified package.
-The unified profile still rejects these floating signatures.
+The unified profile now admits the ordinary named F16, F32 and F64
+subset through an independent source reader. Historical empty contracts
+still fail admission for the guarded operations.
 
 ## Domains and identity
 
@@ -58,9 +60,11 @@ Run from `draft/build/server` with the repository solver environment.
 cargo test --features unified-conformance --lib -- archived_float guarded_float archived_f16c published_float_rows equivalent_float_rows floating_projection_separates --include-ignored --nocapture
 cargo build --features unified-conformance --bin llmlang-server
 python3 -B tests/libm_guarded_float_e2e.py target/debug/llmlang-server
+python3 -B tests/unified_guarded_float_e2e.py target/debug/llmlang-server
+python3 -B tests/unified_archived_body_boundaries_e2e.py target/debug/llmlang-server
 ```
 
-The ordinary MCP replay constructs the five roots and thirteen providers
+The legacy MCP replay constructs the five roots and thirteen providers
 in temporary catalogs. Its original-contract control preserves all 18
 implementation identities. The original rounders have no behavioral
 rules and the three registered hardware providers carry assumptions.
@@ -74,3 +78,52 @@ catalogs have partial verification status. Neither catalog changes the
 shipped package. Inverted feature selection and reversed parity are separate
 negative controls. Native Darwin and the whole-catalog matrix are outside
 this replay.
+
+## Unified MCP replay
+
+The [unified test](../build/server/tests/unified_guarded_float_e2e.py)
+creates an empty unified libm package in a temporary file store. It
+stages the existing helper contracts and the same five strengthened
+guarantees as the active legacy replay. It converts local references
+to direct calls to previously staged portable implementations with
+their exact provided contracts. The test resolves the archived sqrt
+fallback by its original pin before substituting the new unified pin.
+The production reader accepts exact direct calls in this subset.
+It does not interpret arbitrary qualified names as resolved providers.
+
+The [named reader](../src/library/named_function_text/floating.rs)
+reconstructs the typed AST from canonical text and typed reference
+records. The [server](../src/server/unified_float.rs) resolves each
+callee from the package and compares the independent proof projection
+with that AST. Native emission rechecks this equality before passing
+the text to the existing floating lowerer. Compilation of any emitted
+guarded body requires a verified body check for the same implementation
+and provided contract. The HTTP blocking workers reserve 16 MiB of
+stack for recursive checking of nested expressions. Default debug
+workers previously overflowed on the portable providers.
+
+The test checks all 52 floating checks, including the five root bodies,
+and the exact two assumed primitive boundaries per hardware root.
+The recovered version is
+`a0adc0a394fff311f5a7db548ded3b1e9d77d27bda454eaec645dcc47ddffa8c`.
+The test independently recomputes all 18 body and implementation hashes
+and compares the complete function records before and after restart.
+
+The package remains partially verified. Four portable helpers (F32 and
+F64 truncation and absolute value) retain their original empty contracts.
+Their source is expanded in the rounders, but the helpers have no
+standalone behavioral guarantees. The two rounders prove the
+signed conversion domains for every reaching path. Their postconditions
+exercise 2.5 and 3.5 and do not specify all rounded results. The
+widening postcondition covers finite inputs only. The test also refuses
+portable, Linux AArch64 and macOS x86-64 selections of the hardware
+bodies, mismatched contract pins, reversed parity and inverted feature
+selection.
+
+The recovered Linux x86-64 library is linked into a separate Rust
+harness. It checks sqrt and widening on every binary16 encoding, tests
+narrowing at and around adjacent finite half midpoints of both signs,
+and compares the two rounders with Rust on finite half values, 65,536
+consecutive ties and signed-range boundary samples. Widened NaNs
+are compared by class. These observations supplement the symbolic
+domain checks. They cannot establish the ISA premises.

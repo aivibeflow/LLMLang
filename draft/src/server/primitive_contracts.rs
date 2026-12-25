@@ -198,7 +198,7 @@ pub(super) fn resolve<'a>(
             BTreeSet::from(["c_import".into()])
         } else if let Some(name) = wrapper {
             BTreeSet::from([name.to_owned()])
-        } else if let Some(source) = function["canonical_body"].as_str() {
+        } else if let Some(source) = function["canonical_body"].as_str().or_else(|| super::unified_float::source(function)) {
             let mut names = builtin::primitive_references(source)?;
             if builtin::uses_register_asm(source) {
                 names.insert("register_asm".into());
@@ -287,7 +287,7 @@ pub(super) fn resolve<'a>(
             && llmlang_spg::target_scope(function).map_err(super::validation)? == native::LINUX_X86_64
             && llmlang_spg::supports_simd(&package.manifest.language_version)
             && primitives.len() == 2 && primitives.contains("cpu_supports") && primitives.contains("register_asm")
-            && function["canonical_body"].as_str().is_some_and(super::float_verification::has_f16c_operations);
+            && function["canonical_body"].as_str().or_else(|| super::unified_float::source(function)).is_some_and(super::float_verification::has_f16c_operations);
         let single_primitive = primitives.len() == 1;
         for primitive in primitives {
             let model = registry.contracts.get(implementation).filter(|entry| {

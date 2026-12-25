@@ -42,14 +42,14 @@ def refuse(client, project, package, pin, signature, body, target, label, expect
 
 def exercise(client):
     project = create(client, "libm")
-    for pin, kind in FLOATS.items():
+    for pin in FLOATS:
         row, signature, body = source("libm", pin)
         assert row["providedContractHash"] == "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
-        expected = f"the unified profile does not admit the {kind} type"
+        expected = "guarded float operations require a body proof contract"
         refuse(client, project, "libm", pin, signature, body, row, "original", expected)
         upper = body.replace("as i32", "as I32").replace("as i64", "as I64")
         if upper != body:
-            refuse(client, project, "libm", pin, signature, upper, row, "cast-spelling", expected)
+            refuse(client, project, "libm", pin, signature, upper, row, "cast-spelling", "unsupported named floating source")
     _, _, requirements, _ = providers(client)
     project = apply(client, create(client, FRAMING), "exact-providers", requirements)
     for pin, expected in FRAMES.items():

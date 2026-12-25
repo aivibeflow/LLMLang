@@ -165,6 +165,7 @@ pub(super) fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, 
 #[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ScalarReference {
+    FloatDirect { reference: DirectCall, signature: crate::canonical_ast::FloatCallSignature },
     Direct { reference: DirectCall, signature: ScalarCallSignature },
     RecordDirect { reference: DirectCall, signature: crate::canonical_ast::RecordCallSignature },
     LayoutSize { declaration_hash: String, reference: crate::canonical_ast::ExactLayoutQuery },
@@ -180,6 +181,10 @@ pub(super) fn references(body: &Value) -> Result<Vec<ScalarReference>> {
         }
         if let Some(object) = node.as_object() {
             let reference = match node["kind"].as_str() {
+                Some("float_direct_call") => Some(ScalarReference::FloatDirect {
+                    reference: serde_json::from_value(node["reference"].clone())?,
+                    signature: serde_json::from_value(node["signature"].clone())?,
+                }),
                 Some("direct_call") => Some(ScalarReference::Direct {
                     reference: serde_json::from_value(node["reference"].clone())?,
                     signature: serde_json::from_value(node["signature"].clone())?,
@@ -220,6 +225,7 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
             ScalarReference::LayoutSize { .. } => {
                 return Err(invalid("layout size reference requires its exact named query"));
             }
+            ScalarReference::FloatDirect { .. } => return Err(invalid("floating call requires a typed floating body")),
             ScalarReference::RecordDirect { .. } => {
                 return Err(invalid("record direct reference requires its typed composition"));
             }

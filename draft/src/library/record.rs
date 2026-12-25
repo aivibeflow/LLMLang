@@ -170,6 +170,8 @@ fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference)
                 parameters: Vec::new(), result: None,
             });
         }
+        ScalarReference::FloatDirect { reference, signature } =>
+            (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
         ScalarReference::RecordDirect { reference, signature } =>
             (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
         ScalarReference::Package { reference, signature } =>
@@ -194,6 +196,19 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
         });
     }
     let result = record.result.ok_or_else(|| invalid("functions: missing named reference result"))?;
+    if record.parameters.iter().chain([&result]).any(|ty| matches!(ty.as_str(), "f16" | "f32" | "f64")) {
+        let Some(Reference::Direct(reference)) = record.reference else {
+            return Err(invalid("floating calls require a direct reference"));
+        };
+        let tag = |tag| -> Result<_> { Ok(serde_json::from_value(Value::String(tag))?) };
+        return Ok(ScalarReference::FloatDirect {
+            reference: DirectCall { impl_hash: reference.impl_hash, required_contract_hash: reference.required_contract_hash },
+            signature: crate::canonical_ast::FloatCallSignature {
+                parameters: record.parameters.into_iter().map(tag).collect::<Result<Vec<_>>>()?,
+                result: tag(result)?,
+            },
+        });
+    }
     if typed_text || result.starts_with("Record_") || record.parameters.iter().any(|ty| ty.starts_with("Record_")) {
         let Some(Reference::Direct(reference)) = record.reference else {
             return Err(invalid("functions: record references require an exact direct pin"));

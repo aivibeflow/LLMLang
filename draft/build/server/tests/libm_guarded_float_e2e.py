@@ -61,7 +61,7 @@ def operations():
     return ops, selected, closure
 
 
-def author(client, active, mutate=False):
+def plan(active, mutate=False):
     ops, roots, closure = operations()
     ids = {"f" + key[:16]: key for key in closure}
     assert len(ids) == len(closure)
@@ -95,6 +95,11 @@ def author(client, active, mutate=False):
         ops.insert(1, {"op": "put_contract", "id": contract,
                        "rules": [{"kind": "ensures", "predicate": rule}]})
         op["provided_contract"] = local(contract)
+    return ops, ids, roots, closure, hardware
+
+
+def author(client, active, mutate=False):
+    ops, ids, roots, closure, hardware = plan(active, mutate)
     workspace = client.call("create_package", {"name": "libm", "language_version": "2.5.8.1.1"})
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "libm", ops))
     current = {key: edited["identities"][name] for name, key in ids.items()}

@@ -247,6 +247,7 @@ pub(super) fn job(
             };
             let source = function["canonical_body"]
                 .as_str()
+                .or_else(|| super::unified_float::source(function))
                 .ok_or_else(|| validation("expected floating-point source"))?;
             let syntax: syn::Block = syn::parse_str(source).map_err(validation)?;
             let provided = function["provided_contract_hash"].as_str().unwrap();
@@ -265,7 +266,7 @@ pub(super) fn job(
             let mut entry = json!({
                 "signature": typed,
                 "body": body,
-                "named_calls": native::proof_call_names(owner, package, function, catalogs)?,
+                "named_calls": if super::unified_float::source(function).is_some() { json!({}) } else { json!(native::proof_call_names(owner, package, function, catalogs)?) },
                 "provided_contract": provided,
             });
             if let Some(assumptions) = primitive_models.get(hash).and_then(|model| model.get("source_assumptions")) {

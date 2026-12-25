@@ -321,6 +321,9 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::unified_float::source(row).is_some() {
+        return super::unified_float::references(package, row);
+    }
     if super::startup_frame::ordinary_launcher::covers(row) {
         return super::startup_frame::ordinary_launcher::reference_ir(row);
     }
@@ -886,6 +889,7 @@ fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
     let references: Vec<ScalarReference> = serde_json::from_value(references.clone())?;
     for entry in &references {
         let (signature_hash, expected) = match entry {
+            ScalarReference::FloatDirect { .. } => return Err(validation("float call in scalar body")),
             ScalarReference::Direct { reference, signature } => {
                 let hash = package.tables["functions"].get(&reference.impl_hash)
                     .and_then(|callee| callee["function_signature_hash"].as_str())

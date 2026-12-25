@@ -640,6 +640,7 @@ fn check_semantic_record(
                     return Err(invalid("functions: row key does not match primary key columns"));
                 }
                 function.validate()?;
+                crate::named_function_text::floating::check_scope(&function, &manifest.language_version)?;
                 let reserved_renderer = function.named_text.as_ref().is_some_and(|text| text.is_reserved_renderer());
                 if reserved_renderer {
                     crate::named_function_text::check_reserved_record(manifest, &function)?;
