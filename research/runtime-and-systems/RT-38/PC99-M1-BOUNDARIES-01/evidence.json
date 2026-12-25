@@ -1,0 +1,428 @@
+{
+  "checker": "39cc26dde67cd831fe56d19a3c7cece1d5dae7f95f49b43cde91be9d17203005",
+  "fixtures": "16c98d1383100fae3fa6fede0744506e8fe00553ea283eaa40559b64e54417dc",
+  "input_controls": [
+    "missing",
+    "duplicate",
+    "stale",
+    "swapped"
+  ],
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "model": "863554afc99490ec917f090ae8d5ed8d0c0510b083bb6b4d0cacac7174b5fced",
+  "protocol": "600421dd78da785590938222bb9969cc1ba6c7980aa131560efb8afdd4e2a12e",
+  "python": "3.12.14",
+  "results": {
+    "fastpath-disabled": {
+      "calls": {
+        "no-syscall": {
+          "before": [
+            4194331,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ],
+          "entry": [
+            4194333,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ],
+          "mov": [
+            4194333,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ],
+          "msrs": [
+            12103458358296576,
+            18446744071570487160,
+            2457557
+          ],
+          "resumed": [
+            4194336,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ]
+        },
+        "yield": {
+          "before": [
+            4194331,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ],
+          "entry": [
+            18446744071570487160,
+            4198384,
+            8,
+            16,
+            2,
+            4194333,
+            514
+          ],
+          "mov": [
+            4194333,
+            0,
+            59,
+            51,
+            514,
+            4194333,
+            514
+          ],
+          "msrs": [
+            12103458358296576,
+            18446744071570487160,
+            2457557
+          ],
+          "resumed": [
+            4194336,
+            4198384,
+            59,
+            51,
+            514,
+            4194333,
+            514
+          ]
+        }
+      },
+      "examples": 59,
+      "invpcid": {
+        "actual_effect": "unobserved",
+        "issue": 18446744071563166931,
+        "successor": 18446744071563166937
+      },
+      "mapping": {
+        "access": {
+          "ac": "ok",
+          "large": "outside",
+          "level-1-flip-0": "absent",
+          "level-1-flip-1": "protection",
+          "level-1-flip-2": "protection",
+          "level-1-flip-63": "reserved",
+          "level-1-nxe": "protection",
+          "level-2-flip-0": "absent",
+          "level-2-flip-1": "protection",
+          "level-2-flip-2": "protection",
+          "level-2-flip-63": "reserved",
+          "level-2-nxe": "protection",
+          "level-3-flip-0": "absent",
+          "level-3-flip-1": "protection",
+          "level-3-flip-2": "protection",
+          "level-3-flip-63": "reserved",
+          "level-3-nxe": "protection",
+          "level-4-flip-0": "absent",
+          "level-4-flip-1": "protection",
+          "level-4-flip-2": "protection",
+          "level-4-flip-63": "reserved",
+          "level-4-nxe": "protection",
+          "no-smep": "ok",
+          "no-wp": "ok",
+          "null-read": "absent",
+          "smap": "protection",
+          "smep": "protection",
+          "user-fetch": "ok",
+          "wp": "protection"
+        },
+        "cr0": 3758161971,
+        "cr3": 251662337,
+        "cr4": 1507872,
+        "efer": 1281,
+        "null": [
+          [
+            251662336,
+            251678759
+          ],
+          [
+            251678720,
+            251682855
+          ],
+          [
+            251682816,
+            0
+          ]
+        ],
+        "pat": [
+          6,
+          4,
+          7,
+          0,
+          1,
+          4,
+          7,
+          0
+        ],
+        "probe": "49bf393943504c4d4c4cf390ebfc",
+        "reads": [
+          [
+            251662336,
+            251678759
+          ],
+          [
+            251678720,
+            251682855
+          ],
+          [
+            251682832,
+            251686951
+          ],
+          [
+            251686912,
+            10620967
+          ]
+        ]
+      },
+      "timer": {
+        "entry": [
+          18446744071570477897,
+          18446744071570561408,
+          8,
+          0,
+          2
+        ],
+        "frame": [
+          0,
+          4194316,
+          43,
+          514,
+          0,
+          51
+        ],
+        "gate": "0xffffffff80808e0100085347",
+        "ist": 18446744071570561456,
+        "resumed": [
+          4194316,
+          0,
+          43,
+          51,
+          514
+        ]
+      }
+    },
+    "upstream-default": {
+      "calls": {
+        "no-syscall": {
+          "before": [
+            4194331,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ],
+          "entry": [
+            4194333,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ],
+          "mov": [
+            4194333,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ],
+          "msrs": [
+            12103458358296576,
+            18446744071570487160,
+            2457557
+          ],
+          "resumed": [
+            4194336,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ]
+        },
+        "yield": {
+          "before": [
+            4194331,
+            4198384,
+            43,
+            51,
+            514,
+            0,
+            0
+          ],
+          "entry": [
+            18446744071570487160,
+            4198384,
+            8,
+            16,
+            2,
+            4194333,
+            514
+          ],
+          "mov": [
+            4194333,
+            0,
+            59,
+            51,
+            514,
+            4194333,
+            514
+          ],
+          "msrs": [
+            12103458358296576,
+            18446744071570487160,
+            2457557
+          ],
+          "resumed": [
+            4194336,
+            4198384,
+            59,
+            51,
+            514,
+            4194333,
+            514
+          ]
+        }
+      },
+      "examples": 59,
+      "invpcid": {
+        "actual_effect": "unobserved",
+        "issue": 18446744071563166931,
+        "successor": 18446744071563166937
+      },
+      "mapping": {
+        "access": {
+          "ac": "ok",
+          "large": "outside",
+          "level-1-flip-0": "absent",
+          "level-1-flip-1": "protection",
+          "level-1-flip-2": "protection",
+          "level-1-flip-63": "reserved",
+          "level-1-nxe": "protection",
+          "level-2-flip-0": "absent",
+          "level-2-flip-1": "protection",
+          "level-2-flip-2": "protection",
+          "level-2-flip-63": "reserved",
+          "level-2-nxe": "protection",
+          "level-3-flip-0": "absent",
+          "level-3-flip-1": "protection",
+          "level-3-flip-2": "protection",
+          "level-3-flip-63": "reserved",
+          "level-3-nxe": "protection",
+          "level-4-flip-0": "absent",
+          "level-4-flip-1": "protection",
+          "level-4-flip-2": "protection",
+          "level-4-flip-63": "reserved",
+          "level-4-nxe": "protection",
+          "no-smep": "ok",
+          "no-wp": "ok",
+          "null-read": "absent",
+          "smap": "protection",
+          "smep": "protection",
+          "user-fetch": "ok",
+          "wp": "protection"
+        },
+        "cr0": 3758161971,
+        "cr3": 251662337,
+        "cr4": 1507872,
+        "efer": 1281,
+        "null": [
+          [
+            251662336,
+            251678759
+          ],
+          [
+            251678720,
+            251682855
+          ],
+          [
+            251682816,
+            0
+          ]
+        ],
+        "pat": [
+          6,
+          4,
+          7,
+          0,
+          1,
+          4,
+          7,
+          0
+        ],
+        "probe": "49bf393943504c4d4c4cf390ebfc",
+        "reads": [
+          [
+            251662336,
+            251678759
+          ],
+          [
+            251678720,
+            251682855
+          ],
+          [
+            251682832,
+            251686951
+          ],
+          [
+            251686912,
+            10620967
+          ]
+        ]
+      },
+      "timer": {
+        "entry": [
+          18446744071570477897,
+          18446744071570561408,
+          8,
+          0,
+          2
+        ],
+        "frame": [
+          0,
+          4194316,
+          43,
+          514,
+          0,
+          51
+        ],
+        "gate": "0xffffffff80808e0100085347",
+        "ist": 18446744071570561456,
+        "resumed": [
+          4194316,
+          0,
+          43,
+          51,
+          514
+        ]
+      }
+    }
+  },
+  "semantic_controls": [
+    "gate",
+    "saved PC",
+    "iret bytes",
+    "stack",
+    "duplicate RSP"
+  ],
+  "verdict_control": "changed actual effect"
+}

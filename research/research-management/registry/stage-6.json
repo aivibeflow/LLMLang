@@ -407,7 +407,8 @@
         "r15": "research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md",
         "r16": "research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md",
         "r17": "research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md",
-        "r18": "research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md"
+        "r18": "research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md",
+        "r19": "research/runtime-and-systems/RT-38/PC99-M1-BOUNDARIES-01/REPORT.md"
       },
       "criteria": [
         {
@@ -454,7 +455,8 @@
             "r15",
             "r16",
             "r17",
-            "r18"
+            "r18",
+            "r19"
           ]
         },
         {
@@ -464,7 +466,8 @@
           "evidence": [
             "r9",
             "r10",
-            "r17"
+            "r17",
+            "r19"
           ]
         }
       ]

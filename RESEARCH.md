@@ -4505,6 +4505,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 stock PC99 descriptor loads and the installed IDT](research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md)
   - [RT-38 PC99 boot control-register feature projection](research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md)
   - [RT-38 PC99 Page Attribute Table initializer correspondence](research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md)
+  - [RT-38 PC99 machine boundaries from boot to user return](research/runtime-and-systems/RT-38/PC99-M1-BOUNDARIES-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
