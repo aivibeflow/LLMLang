@@ -613,7 +613,8 @@
         "r3": "research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md",
         "r4": "research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md",
         "r5": "research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md",
-        "r6": "research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md"
+        "r6": "research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md",
+        "r7": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md"
       },
       "criteria": [
         {
@@ -633,7 +634,8 @@
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7"
           ]
         },
         {
@@ -641,7 +643,8 @@
           "test": "Prove refinement, race freedom, revocation and security for that topology and state the progress and deadlock assumptions.",
           "status": "open",
           "evidence": [
-            "r6"
+            "r6",
+            "r7"
           ]
         }
       ]
