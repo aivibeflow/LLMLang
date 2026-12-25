@@ -1547,6 +1547,7 @@ pub(super) fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    parsed.check_unified_computation_signature().map_err(crate::validation)?;
     if parsed.callable_kind() == llmlang_spg::CallableKind::Async {
         check_exact_function_contract(package, provided)?;
         let (ast, text) = super::unified_computation::author(package, parsed, source)?;

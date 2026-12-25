@@ -48,11 +48,13 @@ pub(super) enum Activation {
     Immediate(DirectCall),
     Construct(DirectCall),
     Resume(u32),
+    Transfer(u32),
+    Branch(Polls, Polls),
 }
 pub(super) type Polls = BTreeMap<usize, Activation>;
 
 pub(super) fn project(package: &Package, row: &Value, ast: &mut AstEnvelope) -> Result<Polls> {
-    let mut polls = Polls::default();
+    let polls = Polls::default();
     let signature = package.function_signature(row).map_err(validation)?;
     if ast.body.callable_kind != ScalarCallableKind::Async {
         if signature.callable_kind() != CallableKind::Synchronous {
@@ -61,8 +63,26 @@ pub(super) fn project(package: &Package, row: &Value, ast: &mut AstEnvelope) -> 
         return Ok(polls);
     }
     result_signature(signature).map_err(validation)?;
-    for (index, statement) in ast.body.statements.iter_mut().enumerate() {
+    project_block(package, &mut ast.body.statements)
+}
+
+fn project_block(package: &Package, steps: &mut [Statement]) -> Result<Polls> {
+    let mut polls = Polls::default();
+    for (index, statement) in steps.iter_mut().enumerate() {
         let activation = match statement {
+            Statement::If {
+                then_branch,
+                else_branch,
+                ..
+            } => Activation::Branch(
+                project_block(package, then_branch)?,
+                project_block(package, else_branch)?,
+            ),
+            Statement::Let {
+                ty: BodyType::Computation(_),
+                initializer: Expression::Binding { id },
+                ..
+            } => Activation::Transfer(*id),
             Statement::Let {
                 ty: BodyType::Computation(_),
                 initializer: Expression::DirectCall { reference, .. },
@@ -115,17 +135,83 @@ pub(super) fn awaits(
         return Ok(false);
     }
     let mut envelope = super::unified_source::decode_row(package, row)?;
-    Ok(project(package,row,&mut envelope)?.values().any(|a|matches!(a,Activation::Immediate(pin)|Activation::Construct(pin) if pin.impl_hash==implementation && pin.required_contract_hash==contract)))
+    fn contains(polls: &Polls, implementation: &str, contract: &str) -> bool {
+        polls.values().any(|a| match a {
+            Activation::Immediate(pin) | Activation::Construct(pin) => {
+                pin.impl_hash == implementation && pin.required_contract_hash == contract
+            }
+            Activation::Branch(yes, no) => {
+                contains(yes, implementation, contract) || contains(no, implementation, contract)
+            }
+            _ => false,
+        })
+    }
+    Ok(contains(
+        &project(package, row, &mut envelope)?,
+        implementation,
+        contract,
+    ))
 }
 
 // Snapshot eager arguments before any intervening checked operation. Only
 // the unique resume imports the provider's result and error obligations.
 pub(super) fn proof_steps(steps: Vec<Value>, polls: Polls, parameters: &[String]) -> Result<Value> {
+    let mut pending = BTreeMap::new();
+    let (steps, _) = proof_block(steps, polls, parameters, &mut pending, &mut 0)?;
+    if !pending.is_empty() {
+        return Err(validation("pending unpolled computation"));
+    }
+    Ok(Value::Array(steps))
+}
+
+fn proof_block(
+    steps: Vec<Value>,
+    mut polls: Polls,
+    parameters: &[String],
+    pending: &mut BTreeMap<String, Value>,
+    serial: &mut usize,
+) -> Result<(Vec<Value>, bool)> {
     use serde_json::json;
     let mut result = Vec::new();
-    let mut pending = BTreeMap::new();
+    let mut terminal = false;
     for (index, mut step) in steps.into_iter().enumerate() {
-        match polls.get(&index) {
+        let position = *serial;
+        *serial += 1;
+        if step[0] == "return" {
+            terminal = true;
+        }
+        match polls.remove(&index) {
+            Some(Activation::Branch(yes, no)) => {
+                let mut alternate = pending.clone();
+                let mut arm =
+                    |i: usize, polls, live: &mut BTreeMap<String, Value>| -> Result<bool> {
+                        let Value::Array(input) = step[i].take() else {
+                            return Err(validation("missing branch"));
+                        };
+                        let (output, ends) = proof_block(input, polls, parameters, live, serial)?;
+                        step[i] = Value::Array(output);
+                        Ok(ends)
+                    };
+                let left = arm(2, yes, pending)?;
+                let right = arm(3, no, &mut alternate)?;
+                if left {
+                    *pending = alternate;
+                } else if !right && *pending != alternate {
+                    return Err(validation("mismatched future captures at join"));
+                }
+                terminal = left && right;
+            }
+            Some(Activation::Transfer(id)) => {
+                let source = format!("v{id}");
+                if step[2] != json!(["var", source]) {
+                    return Err(validation("wrong transfer source"));
+                }
+                let call = pending
+                    .remove(&source)
+                    .ok_or_else(|| validation("unavailable move source"))?;
+                pending.insert(step[1].as_str().unwrap().to_owned(), call);
+                continue;
+            }
             Some(Activation::Construct(_)) => {
                 let mut call = step[2].take();
                 for (n, arg) in call["arguments"]
@@ -134,7 +220,7 @@ pub(super) fn proof_steps(steps: Vec<Value>, polls: Polls, parameters: &[String]
                     .iter_mut()
                     .enumerate()
                 {
-                    let mut name = format!("capture{index}arg{n}");
+                    let mut name = format!("capture{position}arg{n}");
                     while parameters.contains(&name) {
                         name.push('x');
                     }
@@ -158,10 +244,10 @@ pub(super) fn proof_steps(steps: Vec<Value>, polls: Polls, parameters: &[String]
         }
         result.push(step);
     }
-    if !pending.is_empty() {
-        return Err(validation("pending unpolled computation"));
+    if !polls.is_empty() || (terminal && !pending.is_empty()) {
+        return Err(validation("incomplete poll projection"));
     }
-    Ok(Value::Array(result))
+    Ok((result, terminal))
 }
 
 #[test]

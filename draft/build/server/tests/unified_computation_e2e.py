@@ -71,8 +71,36 @@ def author(client):
     for key, source, contract in [("stored", stored, same), ("captured", captured, add), ("deferred", deferred, add)]:
         w = apply(client, w, key, definitions(key, ASYNC, source, contract))
         pins[key] = w["identities"][key]
+    move = f"{{ let pending = {cold}; let moved = pending; return moved.await; }}"
+    split = (f"{{ let pending = {cold}; if value >= 0i64 {{ let moved = pending; return moved.await; }} "
+             "else { return pending.await; } }")
+    join = (f"{{ let pending = {cold}; let remaining = {direct(pins['outer'], same)}; "
+            "if value >= 0i64 { let left = pending; let one = left.await; } "
+            "else { let two = pending.await; } return remaining.await; }")
+    early = (f"{{ let pending = {cold}; if value >= 0i64 {{ return pending.await; }} "
+             "let moved = pending; return moved.await; }")
+    local = (f"{{ if value >= 0i64 {{ let held = {cold}; return held.await; }} "
+             f"else {{ let other = {direct(pins['outer'], same)}; return other.await; }} }}")
+    for key, source in [("transfer", move), ("split", split), ("joined", join),
+                        ("early", early), ("local_branch", local)]:
+        w = apply(client, w, key, definitions(key, ASYNC, source, same))
+        pins[key] = w["identities"][key]
+    guarded = (f"{{ let pending = {cold}; if value >= 0i64 {{ let pos = pending.await; return pos >= 0i64; }} "
+               "else { let moved = pending; let neg = moved.await; return neg == 0i64; } }")
+    w = apply(client, w, "guarded", definitions("guarded", "async (value: I64) -> Bool", guarded, sign))
+    pins["guarded"] = w["identities"]["guarded"]
     refusals = {}
     for key, signature, source in [
+        ("partial", ASYNC, join.replace("let two = pending.await;", "let two = value;")),
+        ("moved_twice", ASYNC, move.replace("return moved.await;", "let next = pending; return moved.await;")),
+        ("branch_duplicate", ASYNC, split.replace("return moved.await;", "return pending.await;")),
+        ("branch_drop", ASYNC, split.replace("return pending.await;", "return value;")),
+        ("stale_branch", ASYNC, local.replace(same, plain)),
+        ("borrow", ASYNC, move.replace("= pending;", "= &pending;")),
+        ("abi_param", "async (held: ComputationI64) -> I64", "{ return held.await; }"),
+        ("abi_factory", "(value: I64) -> ComputationI64", f"{{ return {cold}; }}"),
+        ("parameter", "async (held: Computation<I64>) -> I64", "{ return held.await; }"),
+        ("factory", "(value: I64) -> Computation<I64>", f"{{ return {cold}; }}"),
         ("duplicate", ASYNC, f"{{ let held = {cold}; let one = held.await; return held.await; }}"),
         ("annotated", ASYNC, f"{{ let held: I64 = {cold}; return held.await; }}"),
         ("mutable", ASYNC, f"{{ let mut held = {cold}; return held.await; }}"),
@@ -102,6 +130,14 @@ def author(client):
     refusals["inactive_mask"] = inactive["message"]
     assert "scheduling_effects" in inactive["message"], inactive
     assert "await kind" in refusals["mixed"] and "await kind" in refusals["cold_escape"]
+    for key, role in [("parameter", "parameter"), ("factory", "result"),
+                      ("abi_param", "parameter"), ("abi_factory", "result")]:
+        assert f"unsupported unified future {role}" in refusals[key], refusals[key]
+        assert "activation effect binding" in refusals[key]
+    assert "branch join" in refusals["partial"]
+    assert "already consumed" in refusals["moved_twice"]
+    assert "already consumed" in refusals["branch_duplicate"]
+    assert "unconsumed" in refusals["branch_drop"]
     assert "already consumed" in refusals["duplicate"]
     assert "unconsumed" in refusals["discard"] and "unconsumed" in refusals["escape"]
     assert "required contract" in refusals["stale"]
@@ -117,12 +153,14 @@ def author(client):
                row["domains"]["provided"]["status"] == "inhabited" for row in evidence["checks"])
     assert {row["implementation_hash"] for row in evidence["identities"].values()} == set(pins.values())
     edges = [("middle", "cold"), ("middle", "sync_value"), ("outer", "middle"), ("compare", "outer"), ("increment", "cold"), ("stored", "cold"), ("stored", "outer"), ("captured", "cold"), ("deferred", "sync_value")]
+    edges.extend((name, "cold") for name in ("transfer", "split", "joined", "early", "local_branch", "guarded"))
+    edges.extend((name, "outer") for name in ("joined", "local_branch"))
     assert {(row["caller_impl_hash"], row["callee_impl_hash"], row["required_contract_hash"])
             for row in evidence["calls"]} == {(pins[a], pins[b], same) for a, b in edges} | {(pins[k], pins["increment"], add) for k in ("forward", "deferred")}
     published = publish(client, w)
     invalid = client.call("open_workspace", {"package_name": NAME})
     wrong = apply(client, invalid, "wrong_result", definitions("wrong_result", ASYNC,
-                  f"{{ let held = {cold}; let observed = held.await; return 0i64; }}", same))
+                  split.replace("return moved.await;", "let observed = moved.await; return 0i64;"), same))
     report = client.call("verify_workspace", scope(wrong))
     assert report["failures"], report
     assert not report["report"]["ok"]
@@ -138,7 +176,9 @@ def execute(work, built):
     symbol = built["exports"][NAME + ".outer"]
     compare = built["exports"][NAME + ".compare"]
     forward = built["exports"][NAME + ".forward"]
-    extra = ", ".join(built["exports"][NAME + "." + k] + " as " + k for k in ("stored", "captured", "deferred"))
+    exported = ("stored", "captured", "deferred", "transfer", "split", "early", "joined",
+                "local_branch", "guarded")
+    extra = ", ".join(built["exports"][NAME + "." + k] + " as " + k for k in exported)
     source = f'include!("{runtime}");\nuse llmlang_native::{{{symbol} as outer, {compare} as compare, {forward} as forward, {extra}}};\n' + r"""
 use __llmlang_local_tasks::*;
 fn main() {
@@ -162,6 +202,22 @@ fn main() {
         assert!(compare(0).await.unwrap());
         assert_eq!(forward(41).await.unwrap(), 42);
         assert!(forward(i64::MAX).await.is_err());
+        fn factory(value: i64) -> impl std::future::Future<Output=i64> + 'static {
+            let pending = transfer(value);
+            async move { pending.await.unwrap() }
+        }
+        async fn consume(pending: impl std::future::Future<Output=i64>) -> i64 {
+            task_yield().await;
+            pending.await
+        }
+        for x in [i64::MIN, -1, 0, 1, i64::MAX] {
+            assert_eq!(consume(factory(x)).await, x);
+            assert_eq!(split(x).await.unwrap(), x);
+            assert_eq!(guarded(x).await.unwrap(), x >= 0);
+            assert_eq!(early(x).await.unwrap(), x);
+            assert_eq!(joined(x).await.unwrap(), x);
+            assert_eq!(local_branch(x).await.unwrap(), x);
+        }
         fn pass<F: std::future::Future>(future: F) -> F { future }
         let held = pass(stored(i64::MIN));
         let later = pass(deferred(29));
@@ -179,6 +235,27 @@ fn main() {
     }).unwrap();
     assert_eq!(outcomes.first, Some(i64::MIN));
     assert_eq!(outcomes.second, Some(i64::MAX));
+
+    // Capture a returned future in a pre-cancelled task. The executor
+    // must release the capture before publishing the terminal outcome.
+    let first = task_cancel_new();
+    let second = task_cancel_new();
+    let dropped = std::cell::Cell::new(false);
+    let guard = Cleanup(&dropped);
+    let held = joined(37);
+    assert!(task_cancel(&first));
+    let pair = task_run_cancellable_pair_i64(&first, async move {
+        let _guard = guard;
+        let value = held.await.unwrap();
+        panic!("pre-cancelled task entered and produced {value}")
+    }, &second, async {
+        let view = task_completion(&first).unwrap();
+        task_completion_wait(&view).await;
+        assert!(dropped.get());
+        transfer(19).await.unwrap()
+    }).unwrap();
+    assert_eq!(pair.first, None);
+    assert_eq!(pair.second, Some(19));
 }
 """
     run_native_witness(work, built, 0, "poll", source)
@@ -196,6 +273,8 @@ def exercise(server, work):
         assert rows["cold"]["bodyHash"] != rows["sync_value"]["bodyHash"]
         assert "let observed =" in rows["middle"]["canonicalBody"]
         assert "let second =" in rows["compare"]["canonicalBody"]
+        assert "let moved = pending;" in rows["split"]["canonicalBody"]
+        assert "return remaining.await;" in rows["joined"]["canonicalBody"]
         assert "second.await" in rows["stored"]["canonicalBody"]
         assert "first.await" in rows["stored"]["canonicalBody"]
         assert rows["compare"]["canonicalBody"].count(".await") == 2

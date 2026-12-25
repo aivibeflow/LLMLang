@@ -7315,6 +7315,12 @@ fn validate_block(
                     }
                 }
                 let initializer_type = match initializer {
+                    Expression::Binding { id: source } if matches!(ty, BodyType::Computation(_)) => {
+                        if in_closure || !next.cold_locals.remove(id) || active.get(source) != Some(ty) {
+                            return Err(invalid("invalid cold move"));
+                        }
+                        ty.clone()
+                    }
                     Expression::DirectCall { signature: DirectCallSignature::Scalar(_), .. }
                         if matches!(ty, BodyType::Computation(_)) => {
                         let BodyType::Scalar(result) = expr_type(initializer, active, next)? else {

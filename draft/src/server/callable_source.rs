@@ -679,6 +679,9 @@ impl Lower<'_> {
                         _ => false,
                     };
                     let ty = match (&value, ty) {
+                        (_, BodyType::Computation(_)) if mutable => {
+                            return Err(diagnostic(local.span(), "a cold move requires immutable inference"));
+                        }
                         (AuthoredExpression::DirectCall { reference, .. }, BodyType::Scalar(result))
                             if self.callable_kind == ScalarCallableKind::Async
                                 && direct_callee(self.package, &reference.impl_hash, &reference.required_contract_hash)?.kind

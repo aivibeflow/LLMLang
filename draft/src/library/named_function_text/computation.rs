@@ -39,30 +39,7 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
     let mut syntax = compound::parse(text)?;
     compound::check_canonical(&syntax, text)?;
     let mut positions = Vec::new();
-    // No cold values can escape. Consumption at an
-    // immutable binding or a return is admitted by this projection.
-    for (i, statement) in syntax.stmts.iter_mut().enumerate() {
-        let value = match statement {
-            Stmt::Local(local) => {
-                &mut local
-                    .init
-                    .as_mut()
-                    .ok_or_else(|| invalid("missing initializer"))?
-                    .expr
-            }
-            Stmt::Expr(Expr::Return(ret), Some(_)) => {
-                ret.expr.as_mut().ok_or_else(|| invalid("missing result"))?
-            }
-            _ => return Err(invalid("expected straight-line computation")),
-        };
-        if let Expr::Await(wait) = value.as_ref() {
-            if !matches!(wait.base.as_ref(), Expr::Call(_) | Expr::Path(_)) {
-                return Err(invalid("expected a direct or stored computation"));
-            }
-            *value = wait.base.clone();
-            positions.push(i);
-        }
-    }
+    strip(&mut syntax, &mut positions)?;
     let mut catalog = BTreeMap::new();
     for entry in retained {
         let ScalarReference::Direct {
@@ -86,30 +63,12 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
         crate::canonical_ast::project_scalar_ir_with_calls(&parameters, result, &ir, &catalog)?;
     body.callable_kind = ScalarCallableKind::Async;
     let mut stored = std::collections::BTreeSet::new();
-    for index in positions {
-        use crate::canonical_ast::{Expression, Statement};
-        let value = match body.statements.get_mut(index) {
-            Some(Statement::Let { initializer, .. }) => initializer,
-            Some(Statement::Return { value }) => value,
-            _ => return Err(invalid("await location changed during projection")),
-        };
-        if let Expression::Binding { id } = value {
-            stored.insert(*id);
-        }
-        *value = Expression::Await {
-            operand: Box::new(value.clone()),
-        };
+    let mut positions = positions.into_iter();
+    restore(&mut body.statements, &mut positions, &mut stored)?;
+    if positions.next().is_some() {
+        return Err(invalid("lost poll position"));
     }
-    for step in &mut body.statements {
-        if let crate::canonical_ast::Statement::Let { id, ty, .. } = step {
-            if stored.remove(id) {
-                let BodyType::Scalar(result) = *ty else {
-                    return Err(invalid("non-scalar cold value"));
-                };
-                *ty = BodyType::Computation(result);
-            }
-        }
-    }
+    infer_moves(&mut body.statements, &mut stored)?;
     if !stored.is_empty() {
         return Err(invalid("await requires an owned local"));
     }
@@ -123,4 +82,111 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
         return Err(invalid("noncanonical computation references"));
     }
     Ok(ast)
+}
+
+use crate::canonical_ast::{Expression, Statement};
+use std::collections::BTreeSet;
+
+// Match poll sites in source order, descending into both arms. The
+// ordinary scalar parser independently assigns canonical binding IDs.
+fn strip(block: &mut syn::Block, sites: &mut Vec<bool>) -> Result<()> {
+    for step in &mut block.stmts {
+        let value = match step {
+            Stmt::Expr(Expr::If(branch), None) => {
+                strip(&mut branch.then_branch, sites)?;
+                if let Some((_, other)) = &mut branch.else_branch {
+                    let Expr::Block(other) = other.as_mut() else {
+                        return Err(invalid("expected else block"));
+                    };
+                    strip(&mut other.block, sites)?;
+                }
+                continue;
+            }
+            Stmt::Local(local) => {
+                &mut local
+                    .init
+                    .as_mut()
+                    .ok_or_else(|| invalid("missing initializer"))?
+                    .expr
+            }
+            Stmt::Expr(Expr::Return(ret), Some(_)) => {
+                ret.expr.as_mut().ok_or_else(|| invalid("missing result"))?
+            }
+            _ => return Err(invalid("expected computation statement")),
+        };
+        sites.push(matches!(value.as_ref(), Expr::Await(_)));
+        if let Expr::Await(wait) = value.as_ref() {
+            if !matches!(wait.base.as_ref(), Expr::Call(_) | Expr::Path(_)) {
+                return Err(invalid("expected a direct or stored computation"));
+            }
+            *value = wait.base.clone();
+        }
+    }
+    Ok(())
+}
+
+fn restore(
+    steps: &mut [Statement],
+    sites: &mut impl Iterator<Item = bool>,
+    stored: &mut BTreeSet<u32>,
+) -> Result<()> {
+    for step in steps {
+        let value = match step {
+            Statement::If {
+                then_branch,
+                else_branch,
+                ..
+            } => {
+                restore(then_branch, sites, stored)?;
+                restore(else_branch, sites, stored)?;
+                continue;
+            }
+            Statement::Let { initializer, .. } => initializer,
+            Statement::Return { value } => value,
+            _ => return Err(invalid("await location changed during projection")),
+        };
+        if sites
+            .next()
+            .ok_or_else(|| invalid("missing poll position"))?
+        {
+            if let Expression::Binding { id } = value {
+                stored.insert(*id);
+            }
+            *value = Expression::Await {
+                operand: Box::new(value.clone()),
+            };
+        }
+    }
+    Ok(())
+}
+
+// Walk backwards from every consuming poll to its originating call.
+fn infer_moves(steps: &mut [Statement], stored: &mut BTreeSet<u32>) -> Result<()> {
+    for step in steps.iter_mut().rev() {
+        match step {
+            Statement::If {
+                then_branch,
+                else_branch,
+                ..
+            } => {
+                infer_moves(then_branch, stored)?;
+                infer_moves(else_branch, stored)?;
+            }
+            Statement::Let {
+                id,
+                ty,
+                initializer,
+            } if stored.remove(id) => {
+                let BodyType::Scalar(result) = *ty else {
+                    return Err(invalid("non-scalar cold value"));
+                };
+                *ty = BodyType::Computation(result);
+                if let Expression::Binding { id: source } = initializer {
+                    stored.insert(*source);
+                }
+            }
+            _ => (),
+        }
+    }
+    Ok(())
 }

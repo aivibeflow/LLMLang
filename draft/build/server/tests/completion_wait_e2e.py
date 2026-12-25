@@ -72,8 +72,11 @@ def exercise(server, work):
                 }
                 let first = builtin::task_cancel_new();
                 let second = builtin::task_cancel_new();
+                let cold = waits::producer();
+                let moved = cold;
+                let observer = waits::observe(&second);
                 match builtin::task_run_cancellable_pair_i64(
-                    &first, waits::observe(&second), &second, waits::producer()) {
+                    &first, observer, &second, moved) {
                     Some(pair) => match (pair.first, pair.second) {
                         (Some(23), Some(19)) => 0,
                         _ => 1,
