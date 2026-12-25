@@ -13,8 +13,13 @@ mod digest;
 mod identity;
 mod index;
 mod layout;
+mod printable;
 mod rows;
+mod validation;
 mod wire;
+pub(super) const LABEL: &str = "label_cursor()";
+pub(super) const PRINT: &str = "content_hex()";
+pub(super) const SHAPE: &str = "structure_shape()";
 
 pub(super) const INDEX: &str = "ordered_index_entries()";
 const SEARCH: &str = "consume_index_entry()";
@@ -42,7 +47,17 @@ const PAYLOAD: &str = "certificate_json()";
 const LABELS: &str = "snapshot_labels()";
 const FIELDS: &str = "record_locations()";
 const RECORD: &str = "record_material()";
+const CHECK_ENUM: &str = "recognize_enum_json()";
+const CHECK_CONSTANT: &str = "recognize_constant_row()";
+const CHECK_STRUCTURE: &str = "recognize_structure_json()";
+const CHECK_TYPES: &str = "recognize_type_row()";
+const CHECK_RULE_ROW: &str = "recognize_rule_row()";
+const CHECK_FIELDS: &str = "recognize_record()";
+const CHECK_RECORD: &str = "canonical_record()";
 pub(super) const CONTRACTS: &[(&str, &str)] = &[
+    (LABEL, "(> n0 0)"),
+    (PRINT, "false"),
+    (SHAPE, "false"),
     (
         INDEX,
         "(and (>= n0 3) (= b0_0 123) (= penultimate 125) (= last 10))",
@@ -58,14 +73,25 @@ pub(super) const CONTRACTS: &[(&str, &str)] = &[
     (LZ4, "(and (<= 1 n0 1052704) (<= 1 n1 1048576))"),
     (TOKEN, "(> n0 0)"),
     (ENUM, "(<= n0 2048)"),
+    (CHECK_ENUM, "(<= n0 2048)"),
     (CONSTANT, "(and (>= n0 66) (>= n1 24))"),
+    (CHECK_CONSTANT, "(and (>= n0 66) (>= n1 24))"),
     (STRUCTURE, "(> n0 0)"),
+    (CHECK_STRUCTURE, "(> n0 0)"),
     (
         TYPES,
         "(and (<= 132 n0 8192) (= b0_0 18) (= b0_1 64) (= b0_66 26) (= b0_67 64))",
     ),
     (
+        CHECK_TYPES,
+        "(and (<= 132 n0 8192) (= b0_0 18) (= b0_1 64) (= b0_66 26) (= b0_67 64))",
+    ),
+    (
         RULE_ROW,
+        "(and (<= 132 n0 8192) (= b0_0 18) (= b0_1 64) (= b0_66 26) (= b0_67 64))",
+    ),
+    (
+        CHECK_RULE_ROW,
         "(and (<= 132 n0 8192) (= b0_0 18) (= b0_1 64) (= b0_66 26) (= b0_67 64))",
     ),
     (PAYLOAD, "(> n0 0)"),
@@ -75,7 +101,15 @@ pub(super) const CONTRACTS: &[(&str, &str)] = &[
         "(and (<= n0 1048576) (>= n2 16) (or (<= 1 x1 8) (= x1 10) (<= 14 x1 18)))",
     ),
     (
+        CHECK_FIELDS,
+        "(and (<= n0 1048576) (>= n2 16) (or (<= 1 x1 8) (= x1 10) (<= 14 x1 18)))",
+    ),
+    (
         RECORD,
+        "(and (or (distinct x1 8) (>= n2 29)) (or (distinct x1 18) (>= n2 47)))",
+    ),
+    (
+        CHECK_RECORD,
         "(and (or (distinct x1 8) (>= n2 29)) (or (distinct x1 18) (>= n2 47)))",
     ),
     (SEARCH, "(>= n0 41)"),
@@ -257,24 +291,24 @@ pub(super) fn derive(
             rows::token(&mut proof, p)?;
             (vec!["Sequence<U8>"], "Vector<U8>")
         }
-        ENUM => {
-            rows::enumeration(&mut proof, p)?;
+        ENUM | CHECK_ENUM => {
+            rows::enumeration(&mut proof, p, predicate == CHECK_ENUM)?;
             (vec!["Sequence<U8>"], "Vector<U8>")
         }
-        CONSTANT => {
-            rows::constant(&mut proof, p)?;
+        CONSTANT | CHECK_CONSTANT => {
+            rows::constant(&mut proof, p, predicate == CHECK_CONSTANT)?;
             (vec!["Sequence<U8>", "Sequence<U8>", "bool"], "Vector<U8>")
         }
-        STRUCTURE => {
-            rows::structure(&mut proof, p)?;
+        STRUCTURE | CHECK_STRUCTURE => {
+            rows::structure(&mut proof, p, predicate == CHECK_STRUCTURE)?;
             (vec!["Sequence<U8>", "Sequence<U8>"], "Vector<U8>")
         }
-        TYPES => {
-            rows::types(&mut proof, p)?;
+        TYPES | CHECK_TYPES => {
+            rows::types(&mut proof, p, predicate == CHECK_TYPES)?;
             (vec!["Sequence<U8>", "bool"], "Vector<U8>")
         }
-        RULE_ROW => {
-            rows::rule(&mut proof, p)?;
+        RULE_ROW | CHECK_RULE_ROW => {
+            rows::rule(&mut proof, p, predicate == CHECK_RULE_ROW)?;
             (vec!["Sequence<U8>"], "Vector<U8>")
         }
         PAYLOAD => {
@@ -288,16 +322,24 @@ pub(super) fn derive(
                 "bool",
             )
         }
-        FIELDS => {
-            layout::fields(&mut proof, p)?;
+        FIELDS | CHECK_FIELDS => {
+            layout::fields(&mut proof, p, predicate == CHECK_FIELDS)?;
             (vec!["Sequence<U8>", "u8", "MutSequence<U8>"], "bool")
         }
-        RECORD => {
-            rows::record::render(&mut proof, p)?;
+        RECORD | CHECK_RECORD => {
+            rows::record::render(&mut proof, p, predicate == CHECK_RECORD)?;
             (
                 vec!["Sequence<U8>", "u8", "Sequence<U8>", "bool"],
                 "Vector<U8>",
             )
+        }
+        LABEL => {
+            printable::cursor(&mut proof, p)?;
+            (vec!["Sequence<U8>"], "usize")
+        }
+        PRINT | SHAPE => {
+            printable::render(&mut proof, p, predicate)?;
+            (vec!["Sequence<U8>", "Sequence<U8>"], "Vector<U8>")
         }
         INDEX => {
             index::entries(&mut proof, p)?;

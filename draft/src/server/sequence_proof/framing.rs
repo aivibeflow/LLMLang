@@ -2,6 +2,7 @@
 //! identities are used to infer the expected behavior.
 use super::*;
 mod classification;
+mod utf8;
 mod render;
 use llmlang_spg::named_function_text::{NamedFunctionText, VectorConcatInput};
 
@@ -242,6 +243,7 @@ pub(super) fn conditions(row: &Value, predicate: &str) -> Result<String> {
         "reject_unless(n0 >= 64)" => guard(stmts, "(< n 64)", "false"),
         "signature_search()" => classification::binary(stmts),
         "accept_empty_input()" => guard(stmts, "(= n 0)", "true"),
+        "utf8_bytes()" => utf8::scan(stmts),
         "ordering_trit(result)" => ordering(body),
         "concat_bytes(arg0, arg1)" => concat(row, false),
         "spg_content_bytes(arg0, arg1)" => concat(row, true),

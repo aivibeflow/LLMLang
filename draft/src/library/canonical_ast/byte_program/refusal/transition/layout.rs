@@ -43,7 +43,9 @@ pub(super) fn labels(q: &mut Proof, p: &Program) -> Result<()> {
         let Let(false, Expr::Shared(c)) = &o[i + 1] else {
             return Err(bad());
         };
-        pinned(c, CURSOR)?;
+        if !guarantees(&c.reference.required_contract_hash, LABEL) {
+            pinned(c, CURSOR)?;
+        }
         require(
             matches!(c.arguments.as_slice(),[Arg::Shared(Bytes::Slice(0,a,b))] if matches!(**a,R(8))&&matches!(**b,Expr::Length(0))),
         )?;
@@ -135,8 +137,8 @@ fn lane(q: &mut Proof, expr: &Expr, source: &str) -> Result<()> {
     q.check(b, "(* s19 8)")?;
     q.check(m, "255")
 }
-pub(super) fn fields(q: &mut Proof, p: &Program) -> Result<()> {
-    q.variables(22, &[3, 4]);
+pub(super) fn fields(q: &mut Proof, p: &Program, strict: bool) -> Result<()> {
+    q.variables(23, &[3, 4]);
     let o = &p.operations;
     require(o.len() == 27)?;
     require(matches!(o[0], Let(false, _)) && matches!(o[1], Let(false, _)))?;
@@ -251,6 +253,10 @@ pub(super) fn fields(q: &mut Proof, p: &Program) -> Result<()> {
     q.fail(safe, "(or (> s16 s15) (> s15 s9) (> s16 1048576))")?;
     init(kind)?;
     passive(checks)?;
+    if strict {
+        validation::mode(q, o)?;
+        validation::validate(q, kind, checks)?;
+    }
     q.start(base, "(* s11 8)")?;
     q.start(zero, "0")?;
     let [lo, hi, cap, Store(2, R(20), l), Store(2, R(21), h)] = stores.as_slice() else {

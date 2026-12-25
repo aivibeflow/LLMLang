@@ -158,11 +158,16 @@ fn item(q: &mut Proof, body: &[Op]) -> Result<()> {
     special(q, n, aggregate::BOUNDARY)?;
     string(q, other)
 }
-pub(in super::super) fn render(q: &mut Proof, p: &Program) -> Result<()> {
+pub(in super::super) fn render(q: &mut Proof, p: &Program, strict: bool) -> Result<()> {
     q.variables(29, &[3, 4, 5, 6, 7, 17]);
     let o = &p.operations;
     require(o.len() == 34 && matches!(p.result, R(15)))?;
     guards(&o[..6])?;
+    if strict {
+        validation::mode(q, o)?;
+        q.fail(&o[2], "(and (= s1 8) (< len2 29))")?;
+        q.fail(&o[3], "(and (= s1 18) (< len2 47))")?;
+    }
     q.start(&o[4], "(and (>= len2 29) (= (at2 28) 0))")?;
     q.start(&o[5],"(and (= s1 18) (>= len2 47) (or (distinct (at2 44) 0) (distinct (at2 45) 0) (distinct (at2 46) 0)))")?;
     schema(q, o)?;

@@ -59,7 +59,7 @@ pub(super) fn checked_lowering(
     if provided != empty {
         let accepted = match llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(provided) {
             Some("reject_unless(n0 == 40)" | "frame_header_le()") => is_framing_header(signature),
-            Some("reject_unless(n0 == 64)" | "accept_empty_input()" | "lower_hex_key()") =>
+            Some("reject_unless(n0 == 64)" | "accept_empty_input()" | "utf8_bytes()" | "lower_hex_key()") =>
                 signature["result"] == "Bool" && body.parameters == [sequence()],
             Some("reject_unless(1 <= n0 <= 64)" | "identifier_bytes()") => signature["result"] == "Bool"
                 && body.parameters == [sequence(), BodyType::Scalar(ScalarType::Bool)],

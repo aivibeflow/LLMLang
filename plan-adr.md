@@ -581,12 +581,15 @@ The refusal workspace changes a decoder return, applies a wrong length
 guarantee and increases the cursor limit. All three must produce
 countermodels and prevent commit. Run the same command with
 `--semantic-errors` in place of `--refusals` for the disposable semantic
-controls. Five variants change closed helper projections and must fail
-at authoring. Fifteen well-typed variants change the index overflow
+controls. Six variants change closed helper projections and must fail
+at authoring. Twenty-seven well-typed variants change the index overflow
 threshold, consumed flag, field location, length, JSON separator, SHA-256
 rotation, Base64 padding, record escape, output newline, literal tag,
 zero printing, continuation bit, write result, member order or child
-status test. Each must produce body and public countermodels and block
+status test. The recognition controls also change dot handling, hex
+digits, type failure, shape termination, enum and rule exits, member and
+field limits, clock and mode guards, write reachability and signature
+column. Each must produce body and public countermodels and block
 commit.
 
 The earlier 51-contract edition had VersionHash
@@ -595,7 +598,7 @@ The intermediate classification and literal edition had VersionHash
 `c47dba8782ecedda00182c17bc9e4e21cc6f63f2b6209bc276de492d8eb19c58`.
 Its Linux x86-64 O0 generated-source SHA-256 is
 `e04a1ea8341348bbd97b4af2424443e0651dfc0d70d09aab8c5d0720ea758856`.
-The active transition edition has VersionHash
+The preceding transition edition had VersionHash
 `07e55d139b9967704b1b204cb4cf4b60ef64ccd1ba3a61f56f3cf87e40103e94`.
 Its Linux x86-64 O0 generated-source SHA-256 is
 `b211a7516c1de4501b4baa4c6a62584cfdd86eb8435a03ec89a881428dc25156`.
@@ -604,6 +607,10 @@ ELF `.text` SHA-256
 `b3364ba9c7119eb9367315c05d5e96d5c733a73c507466fbf04db8015d29ec73`.
 Their complete files differed at four temporary source paths in
 `.rodata`, the GNU build ID and the debug link.
+The active recognition edition has VersionHash
+`f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a`.
+Its Linux x86-64 O0 generated-source SHA-256 is
+`8278b226b966530446cec224dc4939a9ae2312e229fe69c21c727cbc9fe7bcdc`.
 The [pin fixture](draft/build/server/tests/framing_contract_pins.py)
 records every implementation in that edition. The 53 body
 checks and 53 public refinements include both roots, with 135 local
@@ -670,18 +677,58 @@ interface locations, with 64 bytes and a line feed for each. These are
 the bytes passed to a reached write, conditional on the selected
 records. A successful kernel transfer is an external premise.
 
-Open semantic obligations include full validation of every input accepted
-or rejected by the aggregate decoders, UTF-8 recognition beyond the
-empty input, complete cursor recognition, and correctness of the shape
-and printable digest renderers beyond the empty-or-64 length rule.
-The output proof does not establish that every possible input selects
-the intended records or reaches a write. The build method in
+The [UTF-8 step](draft/src/server/sequence_proof/framing/utf8.rs)
+checks the scanner against the one through four byte scalar encodings.
+The consumed prefix contains complete scalars. Each step rejects or
+advances to the end of one scalar within the remaining slice. The
+[printable rules](draft/src/library/canonical_ast/byte_program/refusal/transition/printable.rs)
+check the first quote after 1 through 128 ASCII letters, digits, dots,
+hyphens or underscores, excluding the entire labels `.` and `..`.
+A missing quote or invalid prefix returns zero. The suffix is untouched.
+The digest rule checks the domain, NUL-delimited version and material,
+then both lowercase digits of each digest byte. The shape rule checks
+both JSON envelopes and requires successful type hashing and a key match.
+With 6,291,920 bytes of letter A and an empty key the archived helper
+returned a 64-byte shape. The shape material fit while the type material
+exceeded the digest bound and its empty failure result matched the key.
+The active helper rejects that failure before comparing keys.
+
+The [aggregate guards](draft/src/library/canonical_ast/byte_program/refusal/transition/rows/accept.rs)
+check the decoder branches before rendering, including nested limits,
+delimiters and termination. The [field checks](draft/src/library/canonical_ast/byte_program/refusal/transition/validation.rs)
+distinguish digest, text and mode-specific validations over each decoded
+span. These are protocol checks on the supported wire forms. They do
+not show equivalence with an arbitrary JSON parser.
+
+The [selection rule](draft/src/library/canonical_ast/dispatch/assurance/selection.rs)
+traces normal zero exits for resolve with at least three arguments,
+selected-fields and internal implementation-fields. Such an exit requires
+a successful writer result. The [location check](draft/src/library/canonical_ast/dispatch/assurance/selection/locations.rs)
+excludes parser bypass on the function and signature tables. It checks
+that the raw bytes, length and locations survive from recognition to
+selection. Function selection compares the bound or supplied key,
+provided contract and requested signature on export. Signature selection
+uses the requested signature key. Refusing guards can still stop a
+command. In particular, an open failure can return 2 even for valid
+package bytes. The File premises do not supply a stable, complete catalog
+stream. Global uniqueness and agreement of every index, interface and
+package across reads, unconditional progress and externally visible
+writes remain outside this result.
+
+Run `python3 -B tests/framing_recognition_e2e.py target/debug/llmlang-server CATALOG`
+from `draft/build/server` with the same Linux provider catalog for the
+13-helper native witness. It includes independently computed content
+identities, truncated inputs and 196,608 UTF-8 comparisons. The active
+command and archived Stage0 agreed on 7,305 selected bytes, 473 builtin
+bundle bytes, 130 resolve bytes and empty output on a wrong contract.
+
+The build method in
 [draft/src/server/lib.rs](draft/src/server/lib.rs) checks package and
 dependency identities and emits an unchecked receipt. No accepted
 proof links these source obligations to the generated machine code.
 The native comparisons are separate execution evidence.
-Each bundle
-member is tested separately with a missing and a corrupted function dump
+In the preceding transition run each bundle
+member was tested separately with a missing and a corrupted function dump
 and package descriptor. Those 16 cases require status 2 and 1 respectively,
 empty output and empty diagnostics on both executables. The historical
 comparison ledger remains unchanged.
