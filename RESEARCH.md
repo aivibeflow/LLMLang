@@ -4516,6 +4516,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 actual singleton queue and TCB state during PC99 Yield](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md)
   - [PC99 Yield with two same-priority thread control blocks](research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md)
   - [RT-38 ordinary self-priority changes on exact PC99](research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md)
+  - [PC99 source simulation for a frame and a waiting thread](research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/REPORT.md)
+  - [RT38-PC99-SOURCE-CHAIN-01](research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/PROTOCOL.md)
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)
@@ -4602,6 +4604,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Score T58 and T59 against a transactional ledger reference](research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md)
   - [RT-01 pinned local author and auditor work on frozen pricing and lowering](research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md)
   - [RT-01: Exact public author/auditor natural-document route qualification](research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md)
+  - [RT-01 CONTRACT-ROLE-ASTRA-03](research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/PROTOCOL.md)
+  - [Development gate](research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/GATE.md)
+  - [RT-01 public contract roles with Astra medium](research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md)
 - **sealed-assignment-calibration** (partial) — Prepare disjoint development and sealed evaluation cases for all 69 assignments.
   - [RT-01 — Ten public development variants for T04](research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md)
   - [RT-01 — Public starter and staged-release preflight for all 69 assignments](research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md)

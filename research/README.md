@@ -42,6 +42,8 @@ The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-
 
 The [direct-source ByteSlice model](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) distinguishes bounded computed indices, actual addresses and byte results for the open POB-025 obligations.
 
+The [Astra contract role trials](language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md) compare fourteen public first answers with independent project rules and separate scalar controls.
+
 The [pinned Guidance inference comparison](language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md) measures both released dependent-generation routes with actual local logits and independently checks each held-out edit.
 
 The [F32 verifier catalog restart study](formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares stored evidence across two actual same-version binaries and fresh JSON and SQLite daemons.
@@ -79,6 +81,8 @@ The [pinned paired context trial](toolchain-and-collaboration/RT-14/RT-14-PINNED
 The [owned provider rebinding replay](language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact caller pins, transitive writes and invariant refusal on two layouts.
 
 The [thin archive action study](toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md) checks action keys, selected external-member discovery and ordinary archive admission.
+
+The [PC99 source projection](runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/REPORT.md) checks a finite LLMLang lifecycle and the obligations for connecting its traces to l4v.
 
 The [PC99 PAT initialization study](runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) observes and independently checks the pinned upstream source-to-linked register transformation.
 
