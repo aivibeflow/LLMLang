@@ -82,3 +82,12 @@ The actual entry point is `isabelle build -b -v -j 1 -d OVERLAY CRefine`.
 This command builds the parent chain. Imported sessions such as
 standalone Refine have their own verdict requirements and their
 appearance in the dependency list does not imply completion.
+
+The [build trace](build.log) and [heap readback](build.json) verify
+CKernel (63 theories), CSpec (8), Cut (120), Schedule (47) and Levity
+(71). Each has a zero session result and a saved heap. Schedule and
+Levity add 65,965,198 and 135,159,567 bytes respectively. Design
+finished `Refine.InvariantsPre_H` (125.702 seconds cumulated theory
+time), where the earlier child stopped. The [samples](memory.csv)
+are shared cgroup observations. These are interim receipts during
+Design. No verdict is claimed for Design or either subsequent session.
