@@ -9399,13 +9399,6 @@ refuse the vector. Comparison-only adapters cannot supply a passing
 dependency report. The ordinary wrappers derive their own membership
 from the graph before the test validates their call obligations.
 
-ADR-076 requires an adopting edition's exhaustive capability map, a
-registered runtime profile and final lowering coverage. The current
-MCP rule schema has no `only_features` arm. Source facts cannot certify
-an allowlist, machine or startup path. The independent Linux build
-profile selects freestanding ordinary startup and still calls the
-runtime hook. ADR-032 leaves the initial direct-entry profiles open.
-
 The [owned close checker](draft/src/server/native_resource/affine/owned_close.rs)
 compares the explicit release requirement with implicit cleanup before
 resolving it, then checks both selected bindings. The
@@ -9417,15 +9410,66 @@ automatic release, and builds and runs the restored hello-world package.
 Its synthetic dependent forwarding case checks the reviewed comparison
 separately and requires the ordinary publication graph to reject it.
 
-Focused checks from `draft/` passed with 37 graph, 33 membership and
-scheduling, and 68 server tests. These commands reproduce the scope.
+Focused checks from `draft/` passed with 37 graph, 34 membership, scheduling
+and wire tests, 71 server library tests and one MCP schema test. These commands reproduce the scope.
 
 ```sh
 cargo test --manifest-path build/library/Cargo.toml --test graph
-cargo test --manifest-path build/library/Cargo.toml --lib -- graph_membership scheduling::
+cargo test --manifest-path build/library/Cargo.toml --lib -- graph_membership scheduling:: only_features
 cargo test --manifest-path build/server/Cargo.toml --lib -- --include-ignored publication:: tests::publication_projection unified_build_conflicting unified_dependency_cycle unified_transitive_resolution unified_linux_build unified_mcp_cycle unified_import_slot unified_transitive_foreign aggregate_import unified_two_target_vertical checked_callback ordinary_cleanup native_static static_variable dependency_upgrade:: unified_build_replays_only_the_exact_active_dependency_receipt unified_replacement_invalidates_verified_and_replayed_transitive_inputs portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit exact_read_and_write_boundaries all_shipped_syscall_consumers_agree_with_the_registered_boundaries forwarding_reports_provider_pins forwarding_reports_exact_provider ordinary_dependent_calls_check_exact_prototypes
+cargo test --manifest-path build/server/Cargo.toml --bin llmlang-server only_features
 cargo check --manifest-path build/server/Cargo.toml --bin llmlang-server
 ```
+
+#### ADR-076 callable limits and verification contexts
+
+The [unified rule codec](draft/src/library/record.rs) carries a present
+list of [registered names](draft/src/library/capabilities.rs) including
+the explicit empty list. [MCP change sets](draft/src/server/changes.rs)
+sort authored names before hashing. Duplicate names, duplicate clauses,
+unknown spellings, noncanonical stored order and historical encodings
+of the rule fail admission. An unattached declaration has no executable
+proof. The apply receipt keeps a derived direct summary for each proposed
+unified implementation, with a context digest, feature names or null,
+status and diagnostics. This projection stays outside function and version
+identity. Unsupported bodies have incomplete summaries.
+
+The [verification gate](draft/src/server/dependency_upgrade/effects.rs)
+rederives typed source requirements for each restricted implementation,
+selected public binding, local requirement and pinned package call.
+An applicable allowlist checks the actual reachable set independently
+of any other declaration. A shortest path identifies a forbidden feature.
+For the synchronous Linux x86-64 scalar fragment, the checker replays
+native lowering at that root, checks emitted calls against the exact
+source edges, excludes additional runtime requirements and native imports,
+and compiles the restricted library using the normal Rust backend.
+The context commits to the textual registry, edition, root, contract,
+selected providers and links, compiler identity, target and generated
+source. The target build rechecks selected limits and records the resulting
+contexts for expected-input replay.
+
+The [boundary check](draft/src/server/dependency_upgrade/loans.rs)
+resolves the caller, selected public and implementation signatures. It
+requires exact callable kind, safety, parameter modes, result and entry
+loans before invoking the applicable conformance proof. The separate
+conditional transfer check still requires its approved frame and catalog.
+No general subtyping rule for aliasing, moves or resource release follows
+from equality of the typed boundaries.
+
+The three MCP tests under `only_features` cover rule identity and refusal,
+an empty public limit with a wider retained requirement, a changed provider
+introducing I64 behind an unchanged I32 interface, recovery, unsupported
+machine selection and exact build receipt replay. The wire test checks
+presence, storage order, historical refusal and round trips.
+
+This slice leaves the rest of ADR-076 open. The apply receipt is a
+workspace projection, with no general SPG feature index or eligibility
+query. The scalar check has no admission for startup, indirect-call
+lowering, recursive stack bounds, other runtime profiles, hardware grants,
+state or domain limits. Checking generated calls and compiling a library
+does not establish exhaustive machine or runtime conformance. The
+independent Linux profile still uses ordinary freestanding startup.
+ADR-032 leaves direct-entry profiles open.
 
 #### Static storage and cleanup
 

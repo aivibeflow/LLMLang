@@ -938,6 +938,10 @@ impl Server {
             .ok_or_else(|| conflict("revision exhausted"))?;
         let mut result = view(id, &workspace);
         result["identities"] = json!(changes.identities);
+        let features = dependency_upgrade::effects::projection(&workspace.program,&changes.proposed_functions)?;
+        if !features.is_empty() {
+            result["function_features"] = json!(features);
+        }
         result["affected_functions"] = json!(changes.affected_functions);
         result["diagnostics"] = json!(diagnostics);
         workspace.requests.insert(
@@ -4569,11 +4573,15 @@ impl Server {
         let dependencies;
         let mut receipt = json!([]);
         let mut selected_bindings = json!([]);
+        let mut feature_contexts = BTreeSet::new();
         let (mut package, selected) = if program.unified {
             publication::check_revision(self, program)?;
             changes::check_identities(&program.name, &program.package(), &program.selection)?;
             let members = publication::target_members(self, program, target, c_shared)?;
             dependencies = self.selected_providers(&members)?;
+            for owner in std::iter::once(program).chain(dependencies.values().copied()) {
+                feature_contexts.extend(dependency_upgrade::effects::check_limits(self,owner,Some((target,&members)))?);
+            }
             receipt = members.receipt();
             selected_bindings = members.selected_bindings();
             (self.combine_selected(program, &dependencies)?, Some((&dependencies, members)))
@@ -4598,8 +4606,11 @@ impl Server {
         let package_entry = bootstrap_package_entry::attach(self, program, &mut output)?;
         let native_receipt = unified_native::receipt(&output)?;
         let build_inputs = if program.unified {
-            let inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
+            let mut inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
                 &output.source, pinned_heavy_loop)?;
+            if !feature_contexts.is_empty() {
+                inputs["feature_contexts"] = json!(feature_contexts);
+            }
             if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
                 return Err(ServerError::new("MissingDependency",
                     "recorded build inputs differ from the resolved build"));

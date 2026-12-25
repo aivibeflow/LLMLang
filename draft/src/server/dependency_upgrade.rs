@@ -60,7 +60,7 @@ fn scalar_contract(tables: &Tables, pin: &str, signature: &Value) -> Result<Valu
         || rules.iter().any(|rule| {
             !matches!(
                 rule["kind"].as_str(),
-                Some("requires" | "ensures" | "error_declaration" | "error_guard")
+                Some("requires" | "ensures" | "error_declaration" | "error_guard" | "only_features")
             )
         })
     {
@@ -669,6 +669,7 @@ struct Gate<'a> {
     // public, prototype and required identities. Each target and site still
     // has its own selected-binding check and context identity.
     proofs: BTreeMap<String, (Value, Result<()>)>,
+    feature_contexts: BTreeSet<String>,
     checks: Vec<Value>,
     failures: Vec<Value>,
 }
@@ -683,6 +684,7 @@ impl Gate<'_> {
     ) -> Result<()> {
         if !incoming_only {
             callbacks::check(self.server, owner)?;
+            self.feature_contexts.extend(effects::check_limits(self.server, owner, None)?);
         }
         let pins = native_pins(owner)?;
         if pins.is_empty() {
@@ -796,6 +798,19 @@ impl Gate<'_> {
                             return Err(validation(
                                 "candidate prototype differs from caller signature",
                             ));
+                        }
+                        let required = owner_package.function_signature(&json!({"function_signature_hash":call.function_signature_hash})).map_err(validation)?;
+                        let package = provider.package();
+                        check["callable_boundary_hash"] = json!(loans::boundary(&required,
+                            &package.function_signature(interface).map_err(validation)?,
+                            &package.function_signature(function).map_err(validation)?)?);
+                        if effects::limit(owner, &call.required_contract_hash).is_some() {
+                            check["obligation"] = json!("selected_source_effects");
+                            let facts = effects::resolve(self.server, provider, implementation, target)?;
+                            if let Some(context) = facts.enforce(self.server,provider,implementation,target,owner,&call.required_contract_hash)? {
+                                check["feature_context"] = json!(context);
+                                self.feature_contexts.insert(context);
+                            }
                         }
                         if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
                             use llmlang_spg::canonical_ast::ordinary_run_frame as frame;
@@ -1162,6 +1177,7 @@ pub(super) fn comparison_failures(server: &Server, owner: &Program) -> Result<Ve
         previous_providers: &Value::Null,
         providers,
         proofs: BTreeMap::new(),
+        feature_contexts: BTreeSet::new(),
         checks: Vec::new(),
         failures: Vec::new(),
     };
@@ -1204,6 +1220,7 @@ pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Resul
         previous_providers,
         providers,
         proofs: BTreeMap::new(),
+        feature_contexts: BTreeSet::new(),
         checks: Vec::new(),
         failures: Vec::new(),
     };
@@ -1240,6 +1257,9 @@ pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Resul
         "ok": gate.failures.is_empty(), "providers": gate.providers,
         "checks": gate.checks, "failures": gate.failures,
     });
+    if !gate.feature_contexts.is_empty() {
+        report["feature_contexts"] = json!(gate.feature_contexts);
+    }
     if let Some(first) = gate.failures.first() {
         report["message"] = json!(format!(
             "dependency {} at {}: {}",
@@ -1519,6 +1539,159 @@ mod tests {
                  "expected_implementation":null},
             ]),
         )
+    }
+
+    #[test]
+    fn only_features_canonical_rules() {
+        let directory = private_state_directory();
+        let mut server = Server::open(directory.path()).unwrap();
+        let workspace = create(&mut server, "limits");
+        for (i,rules) in [
+            json!([{"kind":"only_features"}]),
+            json!([{"kind":"only_features","allowed_features":["lang.type.I64"]}]),
+            json!([{"kind":"only_features","allowed_features":["hw.mmio","hw.mmio"]}]),
+            json!([{"kind":"only_features","allowed_features":[],"predicate":true}]),
+            json!([{"kind":"only_features","allowed_features":[]},{"kind":"only_features","allowed_features":["hw.mmio"]}]),
+        ].into_iter().enumerate() {
+            assert!(server.call("apply_change_set",json!({
+                "workspace_id":workspace["workspace_id"],"expected_revision":0,
+                "idempotency_key":format!("invalid-{i}"),"operations":[{"op":"put_contract","id":"bad","rules":rules}]
+            })).is_err());
+        }
+        let staged = edit(
+            &mut server,
+            &workspace,
+            json!([
+                {"op":"put_contract","id":"one","rules":[{"kind":"only_features","allowed_features":["lang.type.i64","hw.mmio"]}]},
+                {"op":"put_contract","id":"two","rules":[{"kind":"only_features","allowed_features":["hw.mmio","lang.type.i64"]}]},
+                {"op":"put_contract","id":"none","rules":[{"kind":"only_features","allowed_features":[]}]},
+                {"op":"put_contract","id":"plain","rules":[]}
+            ]),
+        );
+        let ids = &staged["identities"];
+        assert_eq!(ids["one"], ids["two"]);
+        assert_ne!(ids["one"], ids["none"]);
+        assert_ne!(ids["none"], ids["plain"]);
+    }
+
+    #[test]
+    fn only_features_selected_transitive_repin_and_recovery() {
+        let directory = private_state_directory();
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        let plain = replace_provider(&mut server, "result >= 1", 7, "");
+        let workspace = create(&mut server, "consumer");
+        let retained = edit(
+            &mut server,
+            &workspace,
+            json!([
+                {"op":"put_import","library":"provider","type":"native_package","version":plain},
+                {"op":"put_contract","id":"required","rules":[{"kind":"ensures","predicate":"result >= 1"},{"kind":"only_features","allowed_features":["lang.type.i64"]}]},
+                {"op":"put_interface","id":"required_api","name":"provider.value","signature":"() -> I32","public_contract":{"local":"required"}}
+            ]),
+        );
+        let staged = edit(
+            &mut server,
+            &retained,
+            json!([
+                {"op":"put_contract","id":"goal","rules":[{"kind":"ensures","predicate":"result >= 1"}]},
+                {"op":"put_contract","id":"bound","rules":[{"kind":"ensures","predicate":"result >= 1"},{"kind":"only_features","allowed_features":[]}]},
+                {"op":"put_function","id":"caller","signature":"() -> I32","canonical_body":"{ return provider::value(); }","provided_contract":{"local":"goal"}},
+                {"op":"put_interface","id":"api","name":"consumer.caller","signature":"() -> I32","public_contract":{"local":"bound"}},
+                {"op":"bind","interface":{"local":"api"},"implementation":{"local":"caller"},"expected_implementation":null,"arch":"x86_64","os":"linux"}
+            ]),
+        );
+        let initial = server.call("verify_workspace", scope(&staged)).unwrap();
+        assert_eq!(initial["report"]["ok"], true, "{initial}");
+        server.call("commit_workspace", scope(&staged)).unwrap();
+        drop(server);
+        let mut server = Server::open_with_store(directory.path(), StateStore::File).unwrap();
+        let repin = |server: &mut Server, version: &str| {
+            let opened = server
+                .call("open_workspace", json!({"package_name":"consumer"}))
+                .unwrap();
+            edit(
+                server,
+                &opened,
+                json!([{"op":"put_import","library":"provider","type":"native_package","version":version}]),
+            )
+        };
+        let wide = install_body(
+            &mut server,
+            "provider.value",
+            "() -> I32",
+            json!([{"kind":"ensures","predicate":"result >= 1"}]),
+            "{ let n = 7i64; if n == 7i64 { return 7i32; } else { return 0i32; } }",
+            "",
+        );
+        let changed = repin(&mut server, &wide);
+        let rejected = server
+            .call("verify_workspace", scope(&changed))
+            .unwrap_err();
+        assert!(
+            rejected.message.contains("lang.type.i64")
+                && rejected.message.contains("consumer@")
+                && rejected.message.contains("provider@"),
+            "{rejected}"
+        );
+        assert!(server.call("commit_workspace", scope(&changed)).is_err());
+        assert_eq!(replace_provider(&mut server, "result >= 1", 7, ""), plain);
+        let back = repin(&mut server, &plain);
+        let restored = server.call("verify_workspace", scope(&back)).unwrap();
+        assert_eq!(restored["report"]["ok"], true, "{restored}");
+        assert_eq!(
+            restored["dependency_upgrade"]["checks"][0]["verification_context_hash"],
+            initial["dependency_upgrade"]["checks"][0]["verification_context_hash"]
+        );
+        server.call("commit_workspace", scope(&back)).unwrap();
+    }
+
+    #[test]
+    fn only_features_machine_availability_and_receipt() {
+        for (arch, os, permitted) in [("x86_64", "linux", true), ("aarch64", "macos", false)] {
+            let directory = private_state_directory();
+            let mut server = Server::open(directory.path()).unwrap();
+            let workspace = create(&mut server, "sample");
+            let staged = edit(
+                &mut server,
+                &workspace,
+                json!([
+                    {"op":"put_contract","id":"limited","rules":[{"kind":"only_features","allowed_features":["lang.type.i64","hw.port_io"]},{"kind":"ensures","predicate":"result == 7"}]},
+                    {"op":"put_function","id":"value","signature":"() -> I32","canonical_body":"{ let n = 7i64; if n == 7i64 { return 7i32; } else { return 0i32; } }","provided_contract":{"local":"limited"}},
+                    {"op":"put_interface","id":"api","name":"sample.value","signature":"() -> I32","public_contract":{"local":"limited"}},
+                    {"op":"bind","interface":{"local":"api"},"implementation":{"local":"value"},"expected_implementation":null,"arch":arch,"os":os}
+                ]),
+            );
+            assert_eq!(
+                staged["function_features"][0]["direct_features"],
+                json!(["lang.type.i64"]),
+                "{staged}"
+            );
+            let verified = server.call("verify_workspace", scope(&staged));
+            if !permitted {
+                assert!(verified
+                    .unwrap_err()
+                    .message
+                    .contains("no admitted runtime"));
+                assert!(server.call("commit_workspace", scope(&staged)).is_err());
+                continue;
+            }
+            let verified = verified.unwrap();
+            assert_eq!(verified["report"]["ok"], true, "{verified}");
+            let contexts = &verified["dependency_upgrade"]["feature_contexts"];
+            assert_eq!(contexts.as_array().unwrap().len(), 1);
+            server.call("commit_workspace", scope(&staged)).unwrap();
+            let mut args = json!({"package_name":"sample","target":"linux-x86_64"});
+            let build = server.call("build_package", args.clone()).unwrap();
+            assert_eq!(&build["build_inputs"]["feature_contexts"], contexts);
+            args["expected_build_inputs"] = build["build_inputs"].clone();
+            server.call("build_package", args.clone()).unwrap();
+            args["expected_build_inputs"]["feature_contexts"][0] = json!("ab".repeat(32));
+            assert!(server
+                .call("build_package", args)
+                .unwrap_err()
+                .message
+                .contains("recorded build inputs"));
+        }
     }
 
     #[test]

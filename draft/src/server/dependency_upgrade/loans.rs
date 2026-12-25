@@ -4,6 +4,33 @@ use super::*;
 use crate::{dependent_buffer_source::ForwardedFrame, dependent_syscall::OrdinaryTransfer};
 use llmlang_spg::canonical_ast::dependent_call::{extent, ExtentAccess};
 
+/// No variance rule is registered for moving, borrowing, callable safety,
+/// suspension or dependent buffer slots. Require the resolved boundary
+/// itself to agree, separately from proving value and frame guarantees.
+pub(super) fn boundary(
+    required: &llmlang_spg::FunctionSignature,
+    public: &llmlang_spg::FunctionSignature,
+    implementation: &llmlang_spg::FunctionSignature,
+) -> Result<String> {
+    let loans = extent::entry_loans(required).map_err(validation)?;
+    for actual in [public, implementation] {
+        if required.callable_kind() != actual.callable_kind()
+            || required.typed["safety"] != actual.typed["safety"]
+        {
+            return Err(validation("callable safety or suspension premise changed"));
+        }
+        if extent::entry_loans(actual).map_err(validation)? != loans {
+            return Err(validation(
+                "dependent loan access or extent premise changed",
+            ));
+        }
+        if actual != required {
+            return Err(validation("exact callable ownership or type changed"));
+        }
+    }
+    hash(&("llmlang-callable-boundary/v1", &required.typed, loans))
+}
+
 pub(super) fn check(signature: &llmlang_spg::FunctionSignature, reviewed: &Value) -> Result<Value> {
     let transfer: OrdinaryTransfer =
         serde_json::from_value(reviewed["conditional_transfer"].clone())?;
@@ -59,6 +86,15 @@ fn exact_loan_access_extent_and_frame_are_independent() -> Result<()> {
     };
     let writable = signature("WriteBuffer")?;
     let readable = signature("ReadBuffer")?;
+    boundary(&readable, &readable, &readable)?;
+    assert!(boundary(&readable, &writable, &writable)
+        .unwrap_err()
+        .message
+        .contains("loan access"));
+    assert!(boundary(&writable, &writable, &readable)
+        .unwrap_err()
+        .message
+        .contains("loan access"));
     let reviewed = json!({"catalog_digest":"aa".repeat(32),"query_hash":"bb".repeat(32),
         "conditional_transfer":{"buffer_parameter":1,"count_parameter":2,
             "requires_writable_buffer":true, "result":{"success_cap":2147479552,"errno_range":[-4095,-1]},

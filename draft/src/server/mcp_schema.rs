@@ -107,9 +107,12 @@ fn dependency_site(verified: bool) -> Value {
                 json!({"oneOf":[{"enum":["identical_scalar_contract_ir","identical_empty_contract","exact_required_contract"]}, query]}),
             ),
             ("implementation_proof", json!({"oneOf":[implementation, primitive, transfer]})),
+            ("callable_boundary_hash", digest()),
+            ("feature_context", digest()),
             ("source_effects", record(&[
                 ("features", array(string())),
                 ("feature_paths", dictionary(array(string()))),
+                ("registry_digest", string()),
                 ("inline_calls", dictionary(array(string()))),
                 ("publication_inputs", dictionary(publication_inputs())),
                 ("scheduling_scope", json!({"const":"typed_scalar_source"})),
@@ -130,6 +133,8 @@ fn dependency_site(verified: bool) -> Value {
             "verification_context_hash",
             "refinement_proof",
             "implementation_proof",
+            "callable_boundary_hash",
+            "feature_context",
             "source_effects",
             "loan_frame",
         ],
@@ -168,6 +173,7 @@ pub(super) fn dependency_upgrade() -> Value {
     record(
         &[
             ("ok", json!({"type":"boolean"})),
+            ("feature_contexts", array(digest())),
             ("providers", dictionary(publication_inputs())),
             ("checks", array(json!({"$ref":"#/$defs/DependencyCheck"}))),
             (
@@ -176,7 +182,7 @@ pub(super) fn dependency_upgrade() -> Value {
             ),
             ("message", string()),
         ],
-        &["message"],
+        &["message","feature_contexts"],
         false,
     )
 }
@@ -480,8 +486,9 @@ pub(super) fn build_inputs() -> Value {
             ("pinned_heavy_loop", nullable(string())),
             ("pinned_heavy_quantum_ns", nullable(json!({"type": "integer"}))),
             ("pinned_heavy_policy", nullable(string())),
+            ("feature_contexts", array(digest())),
         ],
-        &[],
+        &["feature_contexts"],
         false,
     );
     inputs["description"] = json!("Repeat the same build request with the complete build_inputs object as expected_build_inputs to check all inputs for equality.");

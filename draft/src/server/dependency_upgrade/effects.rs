@@ -1,6 +1,6 @@
 //! Reconstruct typed source effects for a selected scalar implementation.
-//! These facts are inputs to verification. They do not certify a machine,
-//! generated runtime, or any scheduling or feature clause in a future edition.
+//! Resolve source facts independently of allowlists. The separate static
+//! gate also replays lowering and compiles each restricted scalar closure.
 use super::*;
 use llmlang_spg::scheduling::{
     check_scheduling_exclusions, SchedulingBoundary, SchedulingCall, SchedulingNode,
@@ -10,6 +10,9 @@ use llmlang_spg::SchedulingEffectEvidence;
 #[derive(Serialize)]
 pub(crate) struct SourceEffects {
     pub features: BTreeSet<&'static str>,
+    registry_digest: String,
+    #[serde(skip)]
+    links: BTreeMap<(String, PackageCall), String>,
     feature_paths: BTreeMap<&'static str, Vec<String>>,
     // Exact identities include the owner as identical ImplHashes may
     // resolve their package calls in different import environments.
@@ -77,6 +80,7 @@ pub(crate) fn resolve<'a>(
 ) -> Result<SourceEffects> {
     let mut inline_calls = BTreeMap::<String, BTreeSet<String>>::new();
     let mut publication_inputs = BTreeMap::new();
+    let mut links = BTreeMap::new();
     let mut direct = BTreeMap::<String, BTreeSet<&'static str>>::new();
     let mut pending = vec![(owner, root.to_owned(), false)];
     let mut active = BTreeSet::new();
@@ -114,34 +118,7 @@ pub(crate) fn resolve<'a>(
             )));
         }
         let package = program.package();
-        let typed = package.function_signature(row).map_err(validation)?;
-        if typed.callable_kind() != llmlang_spg::CallableKind::Synchronous
-            || native::requires_unsafe_call(&program.manifest.language_version, &typed.typed, row)
-            || !unified_source::is_unified_row(&package, row)
-            || unified_source::is_foreign_row(&package, row)
-        {
-            return Err(validation(format!(
-                "unsupported callback helper effect or ABI {id}"
-            )));
-        }
-        let signature = typed.into_unified_scalar().map_err(validation)?.typed;
-        let (params, result) = scalar_backend::signature(&signature)?;
-        for kind in params.iter().map(|(_, ty)| *ty).chain([result]) {
-            match kind {
-                "i64" => {
-                    features.insert("lang.type.i64");
-                }
-                "u64" => {
-                    features.insert("lang.type.u64");
-                }
-                "bool" | "i8" | "u8" | "i16" | "u16" | "i32" | "u32" => {}
-                _ => {
-                    return Err(validation(format!(
-                        "unsupported callback helper type {kind} on {target:?}"
-                    )))
-                }
-            }
-        }
+        let signature = direct_types(&package, row, &id, features)?;
         let provided = row["provided_contract_hash"]
             .as_str()
             .ok_or_else(|| validation("missing callback helper contract"))?;
@@ -225,6 +202,12 @@ pub(crate) fn resolve<'a>(
                     .ok_or_else(|| validation("missing callback public contract"))?,
                 &sig,
             )?;
+            if links
+                .insert((id.clone(), edge), selected.implementation_hash.to_owned())
+                .is_some_and(|old| old != selected.implementation_hash)
+            {
+                return Err(validation("ambiguous selected scalar package call"));
+            }
             children.insert(identity(provider, selected.implementation_hash));
             pending.push((provider, selected.implementation_hash.to_owned(), false));
         }
@@ -257,6 +240,8 @@ pub(crate) fn resolve<'a>(
         }
     }
     Ok(SourceEffects {
+        registry_digest: hash(&("adr-076/v1", llmlang_spg::capabilities::NAMES))?,
+        links,
         features: feature_paths.keys().copied().collect(),
         feature_paths,
         inline_calls,
@@ -332,4 +317,347 @@ fn unresolved_inline_effects_are_not_empty() {
     assert!(error.message.contains("missing") && error.message.contains("Unresolved"));
     graph.insert("missing".into(), BTreeSet::from(["root".to_owned()]));
     check_inline("root", &graph).unwrap();
+}
+
+pub(super) fn limit<'a>(owner: &'a Program, pin: &str) -> Option<&'a Value> {
+    owner.tables["contract_rules"]
+        .values()
+        .find(|r| r["contract_hash"] == pin && r["kind"] == "only_features")
+}
+
+impl SourceEffects {
+    pub(super) fn enforce(
+        &self,
+        server: &Server,
+        program: &Program,
+        root: &str,
+        target: native::Target<'_>,
+        owner: &Program,
+        pin: &str,
+    ) -> Result<Option<String>> {
+        let Some(rule) = limit(owner, pin) else {
+            return Ok(None);
+        };
+        let names: Vec<String> =
+            serde_json::from_value(rule["allowed_features"].clone()).map_err(validation)?;
+        llmlang_spg::capabilities::validate(&names).map_err(validation)?;
+        for (feature, path) in &self.feature_paths {
+            if !names.iter().any(|n| n == feature) {
+                return Err(validation(format!(
+                    "only_features {pin} excludes {feature} for {target:?} via {}",
+                    path.join(" -> ")
+                )));
+            }
+        }
+        // No general hardware or runtime availability follows from a target
+        // pair. Admit only the existing synchronous native scalar slice and
+        // replay its real lowering without a main wrapper or lifecycle.
+        if target != native::LINUX_X86_64
+            || !cfg!(all(target_os = "linux", target_arch = "x86_64"))
+            || self
+                .features
+                .iter()
+                .any(|f| !matches!(*f, "lang.type.i64" | "lang.type.u64"))
+            || program.selection.entry_point.as_deref() == Some(root)
+        {
+            return Err(ServerError::new(
+                "UnsupportedProfile",
+                format!(
+                    "only_features has no admitted runtime for {root} on {target:?} with {:?}",
+                    self.features
+                ),
+            ));
+        }
+        let mut deps = BTreeMap::new();
+        for (name, inputs) in &self.publication_inputs {
+            if name == &program.name {
+                continue;
+            }
+            let (snapshot, p) = server
+                .active_unified(name)?
+                .ok_or_else(|| validation("missing selected feature provider"))?;
+            if &p.publication_inputs()? != inputs {
+                return Err(validation("changed selected feature provider"));
+            }
+            deps.insert(snapshot.to_owned(), p);
+        }
+        let package = server.combine_selected(program, &deps)?;
+        let mut bindings = server.selected_catalogs(program, &deps)?;
+        bindings.package_links = self.links.clone();
+        bindings.foreign = Some(BTreeMap::new());
+        let owners = Server::selected_owners(program, &package, &deps)?;
+        let exports =
+            BTreeMap::from([(format!("{}.feature_subject", program.name), root.to_owned())]);
+        let output = native::lower(
+            &program.name,
+            &package,
+            &exports,
+            &bindings,
+            &owners,
+            target,
+            None,
+            Some(&server.root),
+            #[cfg(test)]
+            None,
+        )?;
+        if !output.scalar_runtime_free
+            || output.executable
+            || !output.imports.is_empty()
+            || !output.native_resolutions.is_empty()
+            || output.requires_state_verification
+        {
+            return Err(validation("only_features requires a closed scalar runtime"));
+        }
+        let mut expected = BTreeMap::new();
+        for (parent, children) in &self.inline_calls {
+            let id = parent.rsplit_once('@').unwrap().1;
+            let calls = children
+                .iter()
+                .map(|c| c.rsplit_once('@').unwrap().1)
+                .collect::<BTreeSet<_>>();
+            if expected.insert(id, calls).is_some() {
+                return Err(validation("ambiguous feature subject ownership"));
+            }
+        }
+        for (id, edges) in &output.calls {
+            let actual = edges
+                .iter()
+                .map(|edge| edge.callee_impl_hash.as_str())
+                .collect::<BTreeSet<_>>();
+            if expected.remove(id.as_str()) != Some(actual) {
+                return Err(validation("only_features lowering changed selected calls"));
+            }
+        }
+        if expected.values().any(|calls| !calls.is_empty()) {
+            return Err(validation("only_features lowering omitted selected calls"));
+        }
+        // Use the same compiler and target flags as build_package. Neither a
+        // successful source proof nor a registry entry proves availability.
+        let dir = tempfile::tempdir()?;
+        let artifact = dir.path().join("subject.rlib");
+        if native::compile(&output, &artifact, target, false, false, Some(&server.root))?.is_some()
+            || !artifact.is_file()
+        {
+            return Err(validation(
+                "only_features requires standalone scalar compilation",
+            ));
+        }
+        let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
+        let compiler = std::process::Command::new(rustc).arg("-vV").output()?;
+        if !compiler.status.success() || compiler.stdout.is_empty() {
+            return Err(validation("missing only_features compiler identity"));
+        }
+        Ok(Some(hash(&(
+            "adr-076/native-scalar/v1",
+            target,
+            "x86_64-unknown-linux-gnu",
+            "x86-64",
+            &owner.name,
+            owner.publication_inputs()?,
+            pin,
+            &program.name,
+            root,
+            self,
+            self.links.iter().collect::<Vec<_>>(),
+            &program.manifest.language_version,
+            &program.manifest.language_component_registry_digest,
+            hash(&output.source)?,
+            compiler.stdout,
+        ))?))
+    }
+}
+
+// Check each contract at its own executable boundary. In particular a
+// local call's required contract restricts its callee, not its siblings.
+pub(crate) fn check_limits(
+    server: &Server,
+    owner: &Program,
+    build: Option<(native::Target<'_>, &publication::ClosureMembers)>,
+) -> Result<BTreeSet<String>> {
+    let mut contexts = BTreeSet::new();
+    if !owner.tables["contract_rules"]
+        .values()
+        .any(|r| r["kind"] == "only_features")
+    {
+        return Ok(contexts);
+    }
+    let targets = caller_targets(owner)?;
+    let mut view = owner.package();
+    publication::prune_external_verification(&mut view);
+    let graph =
+        llmlang_spg::Graph::from_named_package(&view, Some(&owner.name)).map_err(validation)?;
+    let mut jobs = BTreeSet::new();
+    for caller in graph.objects().filter(|n| n.object().table == "functions") {
+        let id = &caller.object().storage_key;
+        if build.is_some_and(|(_, members)| !members.reaches(id)) {
+            continue;
+        }
+        let row = &owner.tables["functions"][id];
+        let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+        for &target in llmlang_spg::BUILD_TARGETS {
+            if build.is_some_and(|(t, _)| t != target)
+                || !llmlang_spg::target_matches(scope, target)
+                || targets.get(id).is_some_and(|ts| !ts.contains(&target))
+            {
+                continue;
+            }
+            jobs.insert((
+                id.as_str(),
+                target,
+                row["provided_contract_hash"]
+                    .as_str()
+                    .ok_or_else(|| validation("missing feature subject contract"))?,
+            ));
+            for (callee, contract) in caller.call_references() {
+                jobs.insert((
+                    callee.object().storage_key.as_str(),
+                    target,
+                    contract.object().storage_key.as_str(),
+                ));
+            }
+        }
+    }
+    let catalog = Server::native_catalog(owner)?;
+    for binding in catalog.values() {
+        for &target in llmlang_spg::BUILD_TARGETS {
+            if build.is_some_and(|(t, _)| t != target) {
+                continue;
+            }
+            match binding.select(target, &owner.tables["functions"]) {
+                Ok((_, id)) => {
+                    if build.is_none_or(|(_, m)| m.reaches(id)) {
+                        jobs.insert((id, target, &binding.pin.required_contract_hash));
+                    }
+                }
+                Err(e) if e.code == "MissingImplementation" => {}
+                Err(e) => return Err(e),
+            }
+        }
+    }
+    for (root, target, pin) in jobs {
+        if limit(owner, pin).is_some() {
+            contexts.extend(
+                resolve(server, owner, root, target)?
+                    .enforce(server, owner, root, target, owner, pin)?,
+            );
+        }
+    }
+    if let Some((target, members)) = build {
+        for ((caller, call), id) in &members.links {
+            if !owner.tables["functions"].contains_key(caller)
+                || limit(owner, &call.required_contract_hash).is_none()
+            {
+                continue;
+            }
+            let (_, provider) = server
+                .active_unified(&call.package_slot)?
+                .ok_or_else(|| validation("missing only_features build provider"))?;
+            let selected = publication::select_package_binding(
+                provider,
+                call,
+                &call.qualified_interface,
+                target,
+            )?;
+            if selected.implementation_hash != id {
+                return Err(validation("only_features build binding changed"));
+            }
+            contexts.extend(resolve(server, provider, id, target)?.enforce(
+                server,
+                provider,
+                id,
+                target,
+                owner,
+                &call.required_contract_hash,
+            )?);
+        }
+    }
+    Ok(contexts)
+}
+
+fn direct_types(
+    package: &Package,
+    row: &Value,
+    id: &str,
+    features: &mut BTreeSet<&'static str>,
+) -> Result<Value> {
+    let typed = package.function_signature(row).map_err(validation)?;
+    if typed.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        || native::requires_unsafe_call(&package.manifest.language_version, &typed.typed, row)
+        || !unified_source::is_unified_row(package, row)
+        || unified_source::is_foreign_row(package, row)
+    {
+        return Err(validation(format!(
+            "unsupported callback helper effect or ABI {id}"
+        )));
+    }
+    let signature = typed.into_unified_scalar().map_err(validation)?.typed;
+    let (params, result) = scalar_backend::signature(&signature)?;
+    for kind in params.iter().map(|(_, ty)| *ty).chain([result]) {
+        match kind {
+            "i64" => {
+                features.insert("lang.type.i64");
+            }
+            "u64" => {
+                features.insert("lang.type.u64");
+            }
+            "bool" | "i8" | "u8" | "i16" | "u16" | "i32" | "u32" => {}
+            _ => {
+                return Err(validation(format!(
+                    "unsupported callback helper type {kind}"
+                )))
+            }
+        }
+    }
+    Ok(signature)
+}
+
+// Reconstructible projection in the workspace revision receipt. A draft
+// outside the classified fragment has no feature set, even an empty one.
+// Admission always recomputes from the selected canonical program.
+pub(crate) fn projection(owner: &Program, ids: &[String]) -> Result<Vec<Value>> {
+    if ids.is_empty() || !owner.unified {
+        return Ok(vec![]);
+    }
+    let package = owner.package();
+    let mut rows = Vec::new();
+    for id in ids.iter().collect::<BTreeSet<_>>() {
+        let Some(row) = package.tables["functions"].get(id) else {
+            continue;
+        };
+        let context = hash(&(
+            "adr-076/direct-scalar/v1",
+            env!("CARGO_PKG_VERSION"),
+            &package.manifest.language_version,
+            &package.manifest.language_component_registry_digest,
+            llmlang_spg::capabilities::NAMES,
+            id,
+            &row["function_signature_hash"],
+            &row["provided_contract_hash"],
+        ))?;
+        let mut features = BTreeSet::new();
+        let analysis = (|| -> Result<()> {
+            direct_types(&package, row, id, &mut features)?;
+            if llmlang_spg::checked_callback::Application::from_body(&row["canonical_body"])
+                .map_err(validation)?
+                .is_some()
+            {
+                return Err(validation(
+                    "callback features require selected consumer specialization",
+                ));
+            }
+            let ir = unified_source::proof_ir(&package, row)?;
+            intermediates(&ir, &mut features)?;
+            Ok(())
+        })();
+        let (status, direct, diagnostics) = match analysis {
+            Ok(()) => ("complete", json!(features), json!([])),
+            Err(e) => (
+                "incomplete",
+                Value::Null,
+                json!([format!("{}: {}", e.code, e.message)]),
+            ),
+        };
+        rows.push(json!({"impl_hash":id,"analysis_context_digest":context,"status":status,"direct_features":direct,"diagnostics":diagnostics}));
+    }
+    Ok(rows)
 }

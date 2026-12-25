@@ -631,6 +631,15 @@ fn operation_schema() -> Value {
         &["error_label", "predicate"],
         false,
     );
+    let limit = record(
+        &[
+            ("kind", json!({"const":"only_features"})),
+            ("allowed_features", json!({"type":"array","items":{"enum":llmlang_spg::capabilities::NAMES},"uniqueItems":true})),
+        ],
+        &[],
+        false,
+    );
+    let rule = json!({"oneOf":[rule,limit]});
     let put = |name: &str, columns: &[(&str, Value)], optional: &[&str]| {
         let mut fields = vec![
             ("id", string()),
@@ -1129,6 +1138,12 @@ fn tools() -> Vec<Value> {
                     ("workspace_id", string()),
                     ("revision", revision()),
                     ("identities", object()),
+                    ("function_features", json!({"type":"array","items":record(&[
+                        ("impl_hash",string()), ("analysis_context_digest",string()),
+                        ("status",json!({"enum":["complete","incomplete"]})),
+                        ("direct_features",json!({"type":["null","array"],"items":{"type":"string"}})),
+                        ("diagnostics",json!({"type":"array","items":{"type":"string"}}))
+                    ],&[],false)})),
                     (
                         "affected_functions",
                         json!({"type": "array", "items": string()}),
@@ -1142,7 +1157,7 @@ fn tools() -> Vec<Value> {
                         }),
                     ),
                 ],
-                &[],
+                &["function_features"],
                 true,
             ),
         ),
@@ -1313,6 +1328,18 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_features_schema_preserves_ordinary_rules() {
+        let operations = operation_schema();
+        let contract = operations["oneOf"].as_array().unwrap().iter()
+            .find(|op| op["properties"]["op"]["const"] == "put_contract").unwrap();
+        let choices = &contract["properties"]["rules"]["items"]["oneOf"];
+        assert_eq!(choices[0]["required"], json!(["kind"]));
+        assert_eq!(choices[1]["required"], json!(["kind","allowed_features"]));
+        assert_eq!(choices[1]["properties"]["allowed_features"]["items"]["enum"],
+            json!(llmlang_spg::capabilities::NAMES));
+    }
 
     fn options(args: &[&str]) -> Result<Option<Options>, String> {
         Options::parse_from(args.iter().map(OsString::from))

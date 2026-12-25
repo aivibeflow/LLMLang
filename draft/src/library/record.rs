@@ -1872,6 +1872,17 @@ impl<T: Column> Column for Vec<T> {
 
 // The generated repeated fields contain concrete strings or messages, so their
 // individual element conversions use the same rules as present singular fields.
+impl Column for wire::FeatureNames {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        Ok(Self { names: Column::read(value)? })
+    }
+    fn logical(&self) -> Result<Option<Value>> { self.names.logical() }
+    fn proto_json(&self) -> Option<Value> {
+        Some(if self.names.is_empty() { serde_json::json!({}) }
+             else { serde_json::json!({"names": self.names}) })
+    }
+}
+
 impl Column for String {
     fn read(value: Option<&Value>) -> Result<Self> {
         value
@@ -2272,6 +2283,7 @@ macro_rules! table_records {
                             return Err(invalid("unified version rows use the unified row codec"));
                         }
                         if table == "contract_rules" {
+                            super::capabilities::check_rule(row, profile == WireProfile::Unified)?;
                             check_current_contract_rule(row["kind"].as_str(), fields.get("predicate"))?;
                         }
                         if key != Self::key(profile, table, row)? {
@@ -2449,6 +2461,7 @@ table_records! {
         error_label: (false, "errorLabel"),
         predicate: (false, "predicate"),
         check_boundary: (false, "checkBoundary"),
+        allowed_features: (false, "allowedFeatures"),
     },
     "structures" / V15 => Structure(StructureRecord) [struct_impl_hash] {
         struct_impl_hash: (true, "structImplHash"),
@@ -2523,6 +2536,44 @@ mod tests {
         let Some(Kind::SchedulingEffects(bound)) = missing.kind else { panic!("missing effect arm") };
         assert!(bound.logical().is_err());
         assert!(wire::RulePredicate::decode(b"".as_slice()).unwrap().kind.is_none());
+    }
+
+    #[test]
+    fn only_features_presence_order_and_profile() {
+        let contract = "a".repeat(64);
+        let rule = "b".repeat(64);
+        let key = format!("{contract}:{rule}");
+        for names in [json!([]), json!(["hw.mmio", "lang.type.i64"])] {
+            let mut row = json!({"contract_hash":contract,"rule_hash":rule,"kind":"only_features","allowed_features":names});
+            let bytes = TableRecord::new_for(WireProfile::Unified, "contract_rules", &key, &row)
+                .unwrap()
+                .encode_to_vec();
+            assert_eq!(
+                TableRecord::parse_for(WireProfile::Unified, "contract_rules", &bytes)
+                    .unwrap()
+                    .2,
+                row
+            );
+            for profile in [WireProfile::V15, WireProfile::V16, WireProfile::V17] {
+                assert!(TableRecord::parse_for(profile, "contract_rules", &bytes).is_err());
+            }
+            for invalid in [
+                json!(null),
+                json!(["os.linux"]),
+                json!(["hw.mmio", "hw.mmio"]),
+                json!(["lang.type.i64", "hw.mmio"]),
+            ] {
+                row["allowed_features"] = invalid;
+                assert!(
+                    TableRecord::new_for(WireProfile::Unified, "contract_rules", &key, &row)
+                        .is_err()
+                );
+            }
+            row.as_object_mut().unwrap().remove("allowed_features");
+            assert!(
+                TableRecord::new_for(WireProfile::Unified, "contract_rules", &key, &row).is_err()
+            );
+        }
     }
 
     #[test]

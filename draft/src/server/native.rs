@@ -3319,6 +3319,7 @@ impl VisitMut for Lower<'_> {
 }
 
 pub(super) struct Output {
+    pub scalar_runtime_free: bool,
     pub source: String,
     pub executable: bool,
     freestanding: bool,
@@ -5710,6 +5711,10 @@ pub(super) fn lower(
         package, &translation_unit, &resolved_calls, exports, &symbols, bindings, target,
     )?;
     Ok(Output {
+        scalar_runtime_free: requirements.builtins.is_empty()
+            && !requirements.requires_std && !requirements.host_threads && !requirements.host_pthreads
+            && !requirements.local_tasks && !requirements.stackful && !requirements.managed_regions
+            && !requirements.libc_errno && !requirements.checked_bootstrap_prefix,
         source: translation_unit,
         executable: main.is_some(),
         freestanding,
