@@ -36,6 +36,117 @@ A closed versioned AST must distinguish ordered statements/expressions, exact ty
 
 Parameter bindings use ordered signature positions. Local IDs are monotonically assigned in deterministic lexical traversal, initializer before declaration. A lexical environment stack maps source names to IDs; innermost matching binding wins. Exiting scope removes its bindings; never recycle IDs within a function. Captures must preserve the identity of the outer binding and mode; closures and pattern binding need their own validated traversal before admission. Binding spellings are absent from this semantic hash projection. The storage renderer instead receives the name-preserving AST and keeps its spellings. Branch bodies are ordered, not sets. Never reorder operands or infer equivalence. Types are validated using the existing edition registry and exact type pins. Do not equate name normalization with changing historical FunctionSignatureHash rules.
 
+### Flat record construction with invariants (005, 008, 009, 011, 012, 014)
+
+The unified callable-effects constructor uses the existing version 1
+`RecordLiteral`, `Let`, `Binding`, and `Return` nodes. The signature pins
+the structure declaration. The literal pins its exact record type, derived
+from the Linux x86-64 SysV layout. Check that the stored layout, member
+names and member types agree with that declaration before admitting the
+body. Every field occurs once. The initialization list retains source
+order even when that differs from storage order.
+
+A flat constructor with a structure invariant accepts fixed-width integer
+and Boolean parameters, literals, and immutable scalar copies. Evaluate
+each initializer before introducing its fresh binding. Expand a field
+shorthand to the corresponding variable read. Resolve lexical references
+to binding numbers. Validate signed magnitudes before narrowing, including
+the signed minimum. I64 keeps its dedicated literal node. A final record
+binding is consumed once by the return. The constructor can also return
+the literal directly. These are distinct statement trees. Neither form
+admits cleanup, resource acquisition, suspension, mutation or aliases.
+
+Replay named text and compare the typed body, result pin, declaration and
+layout on admission. For the [ADR-026](026-structure-contracts-and-invariant-verification.md)
+construction check, translate each typed field value to a constant or the
+original parameter it copies. Two copies of one parameter share a solver
+variable. Never assume that a newly constructed record satisfies its
+invariant. Check all applicable write and operation-exit invariants on
+the complete literal with static compatibility. Retain the structure,
+contract, rule, type and layout pins in the proof evidence. A function
+contract may be empty or use the existing unsigned `record_result`
+fragment where both models apply. Require the result proof and the state
+proof independently. Other state expressions and deferred boundaries
+remain outside this implementation.
+
+### Flat record mutation with static contracts (005, 008, 009, 011, 012, 014, 018)
+
+The version 1 `record_mutation` body retains ordered parameter types,
+including each declaration pin and passing mode, a sequence of scalar
+bindings and writes, and the result type and return operand. Number
+parameters before immutable locals. A field read or write identifies a
+parameter slot and one named field. Reconstruct the body from canonical
+named text on replay. Require the exact Linux x86-64 SysV layout for
+each parameter before using its fields. Reject aggregate aliases, method
+calls, borrowed results, shadowing and writes through shared parameters.
+An owned input must transfer directly to the same result type. There is
+at most one such input. A body with only borrows and scalar parameters
+can return a scalar or complete with Unit.
+
+This profile has no calls, suspension, shared publication or early exit.
+Apply [ADR-026](026-structure-contracts-and-invariant-verification.md)
+to each input's entry state. A slot has its own logical fields even when
+two parameters refer to the same declaration. Save scalar locals at the
+point of the read. For each write check that argument's write invariants
+and transitions against its immediately preceding and following states.
+At operation exit check each written argument against its original and
+final states. An unchanged shared input supplies entry facts. Record the
+slot, declaration, type, layout, contract and rule in the proof evidence.
+The existing unsigned `record_result` proof can separately check a moved
+result when each field's final write copies a scalar parameter directly.
+The implementation rejects records requiring resource cleanup, parents,
+nested aggregates or runtime checks. It does not model calls through
+projected loans or concurrent observations.
+
+### Selected parent records and mutation calls (005, 008, 009, 011, 012, 014, 018)
+
+Unified `bind_structure` and `unbind_structure` compare the expected
+declaration revision against the current type's layout. An explicitly
+Linux x86-64 local binding requires one registered SysV type for the
+declaration. An absent or ambiguous representation fails the change.
+Store the exact type as a versioned publication root. Later edits and
+target-scoped name resolution recover the declaration through that
+same type. A target-independent interface can provide its exact
+declaration hash directly.
+
+A closed `parent_record` constructor has no parameters. Each initializer
+names its declaration and lists ordered members. Require the selected
+root type, each selected parent layout at its declared position, and
+host-order I64 leaves. Initialize parents in declaration order before
+own fields. The solver checks each occurrence and the enclosing record
+with complete paths, including two occurrences of the same declaration.
+A parent write uses the exact receiver slot and an explicit sequence of
+parent aliases ending in its own I64 field. A single exclusive parameter
+can support one or two literal writes under the same parent path when
+every component is copyable. Assume all entry invariants and check each
+applicable write and operation-exit rule on the affected path. Retain
+unwritten sibling facts and the root and component layout identities.
+
+A `record_forward` body binds a single qualified interface call to its
+selected implementation and required contract. Resolve the ordered
+argument positions, verify the exact types and passing modes, and
+check the callee's reads, writes and final transfer in caller slots.
+A shared reborrow uses `&*p`, an exclusive reborrow uses `&mut *p`, and
+a whole owner passes by value. Each argument must be used exactly once.
+This deliberately small profile rejects repeated places and subsequent
+statements. It handles no indirect, nested or external calls. A scalar
+or Unit result requires a borrow-only input list. An owner transfer
+requires the same returned record. The verifier records the slot map
+and exact provider on the caller's state checks.
+
+[ADR-063](063-structure-cleanup.md) preserves complete-owner cleanup
+in layout declaration order in 2.5.8.1.1. For a non-resource parent
+leaf with a static contract, the admitted cleanup body writes a single
+I64 literal through the legacy exclusive `self` parameter and completes
+with Unit. Require the exact selected operation, empty public and
+provided function contracts, and verification of the leaf mutation.
+Retain each cleanup path and selected pin in the constructor evidence.
+The native compiler emits the existing Drop implementation on each leaf.
+Ordinary mutation calls have no receiver preference. The legacy cleanup
+signature is specific to that edition's associated operation. Fallible
+constructors, resource effects, enclosing cleanup providers and the
+later edition's reverse order are outside this profile.
+
 ### AST nesting budget (014, 018)
 
 Ordinary logical record values retain the 24-edge implementation limit.

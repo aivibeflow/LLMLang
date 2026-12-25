@@ -95,6 +95,9 @@ mod result_option;
 pub use result_option::parameter as result_option_parameter;
 use result_option::ResultOption;
 mod record_constructor;
+pub mod record_mutation;
+pub mod parent_record;
+pub mod record_call;
 pub use record_constructor::returned_literal as record_constructor_literal;
 mod record_field;
 mod record_suffix;
@@ -1015,7 +1018,7 @@ impl NamedFunctionText {
     pub fn from_record_constructor(
         source: &str, signature: &FunctionSignature, type_hash: String,
     ) -> Result<(Self, AstEnvelope)> {
-        let syntax = compound::parse(source)?;
+        let syntax = record_constructor::syntax(source)?;
         let signature = crate::function_signature_text(&signature.typed)?;
         let text = Self {
             version: TEXT_VERSION,
@@ -2172,6 +2175,9 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if self.checked_forward() { return self.checked_forward_body(contract); }
+        if let Some(body) = record_call::replay(self)? { return Ok(body); }
+        if let Some(body) = parent_record::replay(self)? { return Ok(body); }
+        if let Some(body) = record_mutation::replay(self)? { return Ok(body); }
         if let Some(body) = self.file_buffer_body(contract)? {
             return Ok(body);
         }
@@ -2344,6 +2350,12 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if record_mutation::replay(self)?.is_some() || parent_record::replay(self)?.is_some() || record_call::replay(self)?.is_some() {
+            if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
+                return Err(invalid("named record mutation signature mismatch"));
+            }
+            return Ok(());
+        }
         if self.is_floating() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("named floating signature mismatch"));

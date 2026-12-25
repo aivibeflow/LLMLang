@@ -374,9 +374,11 @@ pub(super) fn receiver_binding(
         .iter()
         .filter_map(|parameter| parameter["name"].as_str().map(str::to_owned))
         .collect();
-    let source = function["canonical_body"]
-        .as_str()
-        .ok_or_else(|| validation("associated operations require a source implementation"))?;
+    let source = if function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
+        function["named_text"]["text"].as_str()
+    } else {
+        function["canonical_body"].as_str()
+    }.ok_or_else(|| validation("associated operations require a source implementation"))?;
     collect(source.parse().map_err(validation)?, &mut names);
     let mut binding = "__llmlang_self".to_owned();
     while names.contains(&binding) {

@@ -215,6 +215,12 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     } else if ast["body"]["kind"] == dispatch::KIND {
         dispatch::decode(ast)?;
         ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::record_call::KIND {
+        crate::named_function_text::record_call::canonical(ast)?
+    } else if ast["body"]["kind"] == crate::named_function_text::parent_record::KIND {
+        crate::named_function_text::parent_record::canonical(ast)?
+    } else if ast["body"]["kind"] == crate::named_function_text::record_mutation::KIND {
+        crate::named_function_text::record_mutation::canonical(ast)?
     } else if ast["body"]["kind"] == file_buffer::KIND {
         let (sig,calls) = file_buffer::decode(ast)?;
         file_buffer::project(sig, &calls)?

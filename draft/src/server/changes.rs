@@ -724,11 +724,26 @@ fn exports(package: &Package) -> Result<Exports> {
     Ok(exports)
 }
 
-fn structure_selections(package: &Package) -> Result<StructureSelections> {
+pub(super) fn structure_selections(package: &Package) -> Result<StructureSelections> {
     let mut selections = StructureSelections::new();
     if package.is_unified_profile() {
-        // Unified structure bindings already select exact layout types.
-        // Preserve them separately from historical declaration selections.
+        // Unified publication stores the exact type. Declaration-level
+        // compare-and-swap and named discovery need its logical revision.
+        for binding in package.tables["structure_bindings"].values() {
+            let abi = &binding["target_abi_profile"];
+            if abi["abi"] != llmlang_spg::LINUX_X86_64_C_ABI || abi["version"] != 1 {
+                continue;
+            }
+            let selected = row(package, Table::StructureTypes, string(binding, "type_hash")?)?;
+            let layout = row(package, Table::StructureLayouts, string(selected, "layout_hash")?)?;
+            let name = string(binding, "structure_name")?;
+            let key = (name.into(), "x86_64".into(), "linux".into());
+            if layout["target_abi_profile"] != *abi
+                || selections.insert(key, string(layout, "struct_impl_hash")?.into()).is_some()
+            {
+                return Err(conflict(format!("invalid exact structure selection {name}")));
+            }
+        }
         return Ok(selections);
     }
     if structure_edition(package) {
@@ -1870,6 +1885,14 @@ pub(super) fn put_unified_function(
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if llmlang_spg::named_function_text::record_call::candidate(&parsed.typed, source) {
+        let (text, body, _) = super::record_call::project(package, parsed, provided, source, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::record_mutation::candidate(&parsed.typed, source) {
+        let (text, ast, _, _) = super::record_mutation::project(package, parsed, provided, source, (arch, os))?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     if parsed.typed["result"] == "Unit" {
         let (text, body) = llmlang_spg::named_function_text::NamedFunctionText::from_unit_simd_store(
             &package.manifest.language_version, parsed, source,
@@ -1884,6 +1907,12 @@ pub(super) fn put_unified_function(
     if llmlang_spg::named_function_text::NamedFunctionText::decimal_write_signature(parsed) {
         let (text, body) = super::decimal_write::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
+    }
+    if let Some(pin) = parsed.typed["result"]["struct_impl_hash"].as_str() {
+        if !super::native_record::declaration(package, pin)?.parents.is_empty() {
+            let (text, body, _, _) = super::parent_record::project(package, parsed, provided, source, (arch, os))?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+        }
     }
     if parsed.typed["result"]["struct_impl_hash"].is_string() {
         let (text, body, _) = super::structural_result::project_constructor(
@@ -3386,6 +3415,9 @@ pub(super) fn apply_with_provider_check<'a>(
                 if declaration["name"] != key.0 {
                     return Err(invalid("selected structure name does not match the declaration"));
                 }
+                if candidate.is_unified_profile() {
+                    select_declaration(owner, &mut candidate, &key, Some(&structure))?;
+                }
                 structures.insert(key, structure);
             }
             Operation::UnbindStructure { name, expected_structure, arch, os } => {
@@ -3394,6 +3426,9 @@ pub(super) fn apply_with_provider_check<'a>(
                 }
                 let key = (name, arch, os);
                 check_expected(structures.get(&key), Some(&expected_structure), "structure selection")?;
+                if candidate.is_unified_profile() {
+                    select_declaration(owner, &mut candidate, &key, None)?;
+                }
                 structures.remove(&key);
             }
             Operation::SetEntryPoint {
@@ -3487,6 +3522,7 @@ pub(super) fn apply_with_provider_check<'a>(
             Operation::BindStructureType { name, target_abi_profile, chosen_type, expected_type } => {
                 let pin = locals.resolve(&chosen_type, Table::StructureTypes)?;
                 stage_unified_structure_type(owner, &mut candidate, &name, &target_abi_profile, &pin, expected_type.as_deref())?;
+                structures = structure_selections(&candidate)?;
             }
         }
     }
@@ -3548,6 +3584,39 @@ pub(super) fn apply_with_provider_check<'a>(
     })
 }
 
+// A declaration alone cannot choose among physical representations.
+// Translate only an explicit, unique target type into a publication root.
+fn select_declaration(
+    owner: &str, package: &mut Package, key: &(String, String, String), revision: Option<&str>,
+) -> Result<()> {
+    let (name, arch, os) = key;
+    if (arch.as_str(), os.as_str()) != native::LINUX_X86_64
+        || name.rsplit_once('.').map(|(module, _)| module) != Some(owner)
+    {
+        return Err(invalid("unified declaration selection requires a local Linux x86-64 target"));
+    }
+    let profile = TargetAbiProfile { abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1 };
+    let abi = serde_json::to_value(&profile)?;
+    let current = package.tables["structure_bindings"].iter().find(|(_, row)| {
+        row["structure_name"] == *name && row["target_abi_profile"] == abi
+    }).map(|(key, row)| (key.clone(), row["type_hash"].clone()));
+    let Some(revision) = revision else {
+        let (key, _) = current.ok_or_else(|| missing("missing exact structure selection"))?;
+        package.tables.get_mut("structure_bindings").unwrap().remove(&key);
+        return Ok(());
+    };
+    let layouts = exact_layouts(package, &[])?;
+    let mut choices = layouts.values().filter(|layout| {
+        layout.declaration_hash() == revision && layout.target_abi_profile() == &profile
+    }).map(|layout| layout.type_hash().map_err(crate::validation)).collect::<Result<Vec<_>>>()?;
+    choices.retain(|pin| package.tables["structure_types"].contains_key(pin));
+    let [pin] = choices.as_slice() else {
+        return Err(invalid(format!("expected one exact registered layout type for {name}")));
+    };
+    stage_unified_structure_type(owner, package, name, &profile, pin,
+        current.as_ref().and_then(|(_, ty)| ty.as_str()))
+}
+
 /// Stage an admitted local layout selection for the ordinary unified publication stamp.
 fn stage_unified_structure_type(
     owner: &str, package: &mut Package, name: &str, profile: &TargetAbiProfile, pin: &str,
@@ -3572,6 +3641,9 @@ fn stage_unified_structure_type(
             checked_sockaddr_layout(record, declaration, layout, pin, profile)?;
             "SockaddrIn type selection"
         }
+        _ if linux_sysv && name.rsplit_once('.').map(|(module, _)| module) == Some(owner)
+            && declaration["resource"].is_null()
+            && declaration["variants"].is_null() => "local record type selection",
         _ => return Err(invalid("unified exact structure selection requires an admitted local record")),
     };
     let rows = package.tables.get_mut("structure_bindings").expect("structure binding table");

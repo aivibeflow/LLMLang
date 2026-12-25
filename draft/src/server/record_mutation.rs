@@ -1,0 +1,286 @@
+//! Resolve every place against the selected package. The solver uses distinct
+//! symbols per parameter even when several arguments share a declaration.
+use super::{
+    changes, native,
+    structural_result::{record_layout, CheckedRow},
+    validation, Package, Result,
+};
+use llmlang_spg::{
+    named_function_text::{
+        record_mutation::{self, Read, Step},
+        NamedFunctionText,
+    },
+    structure::receiver_type,
+    FunctionSignature,
+};
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+
+fn place(slot: usize, field: &str) -> String {
+    format!("p{slot}_{field}")
+}
+
+pub(super) fn project(
+    package: &Package,
+    sig: &FunctionSignature,
+    provided: &str,
+    source: &str,
+    target: native::Target<'_>,
+) -> Result<(NamedFunctionText, Value, CheckedRow, Value)> {
+    if target != native::LINUX_X86_64 {
+        return Err(validation("record mutation requires Linux x86-64 scope"));
+    }
+    changes::check_exact_function_contract(package, provided)?;
+    let contracts = &package.tables["contract_rules"];
+    let claims = contracts
+        .values()
+        .filter(|r| r["contract_hash"] == provided)
+        .collect::<Vec<_>>();
+    if !claims.is_empty()
+        && !matches!(claims.as_slice(),[rule] if super::record_result::is_record_result(rule) && sig.typed["result"]["struct_impl_hash"].is_string())
+    {
+        return Err(validation(
+            "record mutation requires an empty or record_result function contract",
+        ));
+    }
+    let (text, body) = record_mutation::project(&sig.typed, source).map_err(validation)?;
+    if !claims.is_empty() {
+        result_fields(&body, &sig.typed, package)?;
+    }
+    let cleanup = sig.typed["parameters"][0]["name"] == "self";
+    if cleanup
+        && (body.parameters.len() != 1
+            || body.result != "Unit"
+            || !matches!(
+                body.steps.as_slice(),
+                [Step::Write {
+                    slot: 0,
+                    value: Read::I64(_),
+                    ..
+                }]
+            ))
+    {
+        return Err(validation(
+            "legacy cleanup requires one synchronous scalar write",
+        ));
+    }
+    let (checked, mut job) = plan(
+        package,
+        &body,
+        syn::parse_str(&text.text).map_err(validation)?,
+        cleanup,
+    )?;
+    if cleanup {
+        job["cleanup_provider"] = json!(true);
+    }
+    Ok((text, body.ast().map_err(validation)?, checked, job))
+}
+
+pub(super) fn plan(
+    package: &Package,
+    body: &record_mutation::Body,
+    syntax: syn::Block,
+    cleanup: bool,
+) -> Result<(CheckedRow, Value)> {
+    if matches!(body.steps.first(), Some(Step::ParentWrite { .. })) {
+        return super::parent_record::mutation(package, body, syntax);
+    }
+    let contracts = &package.tables["contract_rules"];
+    let mut layouts = BTreeMap::new();
+    let mut fields = BTreeMap::new();
+    let mut rules = Vec::new();
+    let mut roles = Vec::new();
+    let mut parameters = json!({});
+    for (i, ty) in body.parameters.iter().enumerate() {
+        let Some((pin, _)) = receiver_type(ty) else {
+            parameters[format!("a{i}")] = ty.clone();
+            continue;
+        };
+        let (decl, layout, type_hash) = if cleanup {
+            super::structural_result::cleanup_layout(package, pin)?
+        } else {
+            record_layout(package, pin, "mutation", true)?
+        };
+        layouts.insert(pin.into(), layout);
+        for f in decl.fields {
+            let kind = serde_json::to_value(f.kind)?;
+            if !record_mutation::scalar(&kind) {
+                return Err(validation("record mutation requires flat scalar fields"));
+            }
+            fields.insert(place(i, &f.name), kind);
+        }
+        let contract = decl
+            .contract_hash
+            .ok_or_else(|| validation("missing static structure invariant"))?;
+        let row = package.tables["contracts"]
+            .get(&contract)
+            .ok_or_else(|| validation("missing structure contract"))?;
+        let selected = contracts
+            .values()
+            .filter(|r| r["contract_hash"] == contract)
+            .collect::<Vec<_>>();
+        if row["contract_kind"] != "structure"
+            || row["state_signature"]["compatibility"] != "static"
+            || !selected.iter().any(|r| r["kind"] == "invariant")
+            || selected.iter().any(|r| {
+                !matches!(r["kind"].as_str(), Some("invariant" | "transition"))
+                    || !matches!(
+                        r["check_boundary"].as_str(),
+                        Some("write" | "operation_exit")
+                    )
+            })
+        {
+            return Err(validation(
+                "expected static write or operation_exit invariants and transitions",
+            ));
+        }
+        roles.push(json!({"name":format!("p{i}"),"shape":{"struct_impl_hash":pin},"signature":row["state_signature"]}));
+        for rule in selected {
+            let mut r = rule.clone();
+            r["parameter_index"] = json!(i);
+            r["struct_impl_hash"] = json!(pin);
+            r["type_hash"] = json!(type_hash);
+            r["layout_hash"] = package.tables["structure_types"][&type_hash]["layout_hash"].clone();
+            rules.push(r);
+        }
+    }
+    let field_type = |field: &str| {
+        fields
+            .get(field)
+            .cloned()
+            .ok_or_else(|| validation(format!("unknown record field {field}")))
+    };
+    let mut types = body.parameters.clone();
+    let input = |read: &Read, types: &[Value]| -> Result<(Value, Value, Value)> {
+        let (kind, value) = match read {
+            Read::Field { slot, field } => {
+                let name = place(*slot, field);
+                return Ok((field_type(&name)?, json!({"field":name}), json!([[name]])));
+            }
+            Read::Slot(i) => (
+                types[*i].clone(),
+                if *i < body.parameters.len() {
+                    json!({"parameter":format!("a{i}")})
+                } else {
+                    json!({"local":format!("v{i}")})
+                },
+            ),
+            Read::Unit => (json!("Unit"), Value::Null),
+            Read::I64(v) => (json!("I64"), json!({"literal":v})),
+            Read::Bool(v) => (json!("Bool"), json!({"literal":v})),
+        };
+        Ok((kind, value, json!([])))
+    };
+    let mut steps = Vec::new();
+    for step in &body.steps {
+        steps.push(match step {
+            Step::ParentWrite { .. } => return Err(validation("mixed parent and flat mutation")),
+            Step::Bind(read) => {
+                let (ty, value, reads) = input(read, &types)?;
+                let name = format!("v{}", types.len());
+                types.push(ty);
+                json!({"bind_local":name,"reads":reads,"value":value})
+            }
+            Step::Write { slot, field, value } => {
+                let (ty, value, reads) = input(value, &types)?;
+                let name = place(*slot, field);
+                if ty != field_type(&name)? {
+                    return Err(validation("incorrect record assignment type"));
+                }
+                json!({"write":[name],"reads":reads,"value":value})
+            }
+        });
+    }
+    if input(&body.returned, &types)?.0 != body.result {
+        return Err(validation("incorrect record mutation result type"));
+    }
+    let checked = CheckedRow {
+        body: syntax,
+        layouts,
+    };
+    let record_fields = fields
+        .into_iter()
+        .map(|(name, ty)| json!({"name":name,"type":ty}))
+        .collect::<Vec<_>>();
+    let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
+        "mutation":{"record_fields":record_fields,"parameters":parameters,"steps":steps}});
+    Ok((checked, job))
+}
+
+pub(super) fn checked(package: &Package, row: &Value) -> Result<(CheckedRow, Value)> {
+    let sig = package.function_signature(row).map_err(validation)?;
+    let (text, ast, mut checked, job) = project(
+        package,
+        &sig,
+        row["provided_contract_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing mutation contract"))?,
+        row["named_text"]["text"]
+            .as_str()
+            .ok_or_else(|| validation("missing mutation text"))?,
+        llmlang_spg::target_scope(row).map_err(validation)?,
+    )?;
+    if serde_json::to_value(text)? != row["named_text"] || ast != row["canonical_body"] {
+        return Err(validation(
+            "record mutation differs from the exact named projection",
+        ));
+    }
+    if job["cleanup_provider"] == true {
+        let (receiver, _) = super::native_record::receiver_binding(package, row)?
+            .ok_or_else(|| validation("missing cleanup receiver"))?;
+        let [syn::Stmt::Expr(syn::Expr::Assign(a), _)] = checked.body.stmts.as_mut_slice() else {
+            return Err(validation("missing cleanup assignment"));
+        };
+        let syn::Expr::Field(field) = &mut *a.left else {
+            return Err(validation("missing cleanup field"));
+        };
+        *field.base = syn::parse_quote!(#receiver);
+    }
+    Ok((checked, job))
+}
+
+// An unsigned result mapping is closed when the last assignment of each
+// returned field reads a direct scalar argument. Never use an entry value
+// or an earlier overwritten assignment to discharge this postcondition.
+pub(super) fn result_fields(
+    body: &record_mutation::Body,
+    sig: &Value,
+    package: &Package,
+) -> Result<Vec<(String, syn::Expr)>> {
+    let Read::Slot(owner) = body.returned else {
+        return Err(validation("expected an owned result"));
+    };
+    let pin = body.result["struct_impl_hash"]
+        .as_str()
+        .ok_or_else(|| validation("missing result declaration"))?;
+    let decl = super::native_record::declaration(package, pin)?;
+    let mut final_values = BTreeMap::new();
+    for step in &body.steps {
+        if let Step::Write { slot, field, value } = step {
+            if *slot == owner {
+                final_values.insert(field, value);
+            }
+        }
+    }
+    decl.fields
+        .into_iter()
+        .map(|field| {
+            let Some(Read::Slot(i)) = final_values.get(&field.name) else {
+                return Err(validation(
+                    "record_result requires a final scalar argument for every field",
+                ));
+            };
+            let arg = &sig["parameters"][*i];
+            if !matches!(arg["type"].as_str(), Some("U8" | "U16" | "U32" | "U64")) {
+                return Err(validation("record_result requires unsigned scalar inputs"));
+            }
+            let name: syn::Ident = syn::parse_str(
+                arg["name"]
+                    .as_str()
+                    .ok_or_else(|| validation("missing result input"))?,
+            )
+            .map_err(validation)?;
+            Ok((field.name, syn::parse_quote!(#name)))
+        })
+        .collect()
+}

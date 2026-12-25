@@ -676,6 +676,13 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_run_frame::KIND {
                     return Err(invalid("functions: archived bootstrap run_frame is available only for comparison"));
                 }
+                if matches!(function.canonical_body["body"]["kind"].as_str(), Some(named_function_text::record_mutation::KIND | named_function_text::parent_record::KIND | named_function_text::record_call::KIND))
+                    && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.named_text.is_none())
+                {
+                    return Err(invalid("record mutation requires a named Linux x86-64 callable-effects function"));
+                }
                 let stream = function.canonical_body["body"]["kind"] == canonical_ast::dispatch::KIND;
                 if stream || function.canonical_body["body"]["kind"] == canonical_ast::file_buffer::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION

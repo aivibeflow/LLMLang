@@ -287,6 +287,20 @@ pub(super) fn extract(
     if signature.get("callable_kind").is_some() || signature.get("type_parameters").is_some() {
         return Ok(None);
     }
+    if row["named_text"]["record_constructor_type_hash"].is_string() {
+        if signature["result"]["struct_impl_hash"] != hash
+            || !checks.iter().all(|c| c["rule_kind"] == "invariant")
+        {
+            return Ok(None);
+        }
+        // This replays the exact layout and every initializer against the
+        // declaration, and compares the named projection to stored bytes.
+        super::structural_result::checked_row(package, row)?
+            .ok_or_else(||validation("missing checked constructor"))?;
+        let ast: llmlang_spg::canonical_ast::AstEnvelope = serde_json::from_value(row["canonical_body"].clone())?;
+        let parameters = signature["parameters"].as_array().ok_or_else(||validation("missing constructor parameters"))?;
+        return Ok(unified_construction(&ast.body, parameters).map(Body::Construction));
+    }
     let Some(body) = row["canonical_body"]
         .as_str()
         .and_then(|source| syn::parse_str::<syn::Block>(source).ok())
@@ -914,6 +928,70 @@ fn push_component_paths(
 enum InitialValue {
     Literal(Value),
     Parameter(String),
+}
+
+/// Project the replayed typed record AST into the same construction job as
+/// historical source. Track each scalar copy back to a literal or original
+/// parameter. Repeated reads of one argument share a single solver symbol.
+pub(super) fn unified_construction(
+    body: &llmlang_spg::canonical_ast::ScalarBody,
+    parameters: &[Value],
+) -> Option<Value> {
+    use llmlang_spg::canonical_ast::{BodyType, Expression as E, Statement as S};
+    let parameters_by_name = scalar_parameters(parameters)?;
+    let mut bindings = parameters
+        .iter()
+        .map(|p| Some(InitialValue::Parameter(p["name"].as_str()?.to_owned())))
+        .collect::<Option<Vec<_>>>()?;
+    let scalar = |expr: &E, bindings: &[InitialValue]| -> Option<InitialValue> {
+        Some(match expr {
+            E::Binding { id } => bindings.get(*id as usize)?.clone(),
+            E::Bool { value } => InitialValue::Literal(json!(value)),
+            E::I64 { value } => InitialValue::Literal(json!(value)),
+            E::Integer { value, .. } => InitialValue::Literal(serde_json::from_str(value).ok()?),
+            _ => return None,
+        })
+    };
+    let (prefix, fields) = match body.statements.as_slice() {
+        [prefix @ .., S::Return {
+            value: E::RecordLiteral { fields, .. },
+        }] => (prefix, fields),
+        [prefix @ .., S::Let {
+            id,
+            initializer: E::RecordLiteral { fields, .. },
+            ..
+        }, S::Return {
+            value: E::Binding { id: result },
+        }] if id == result => (prefix, fields),
+        _ => return None,
+    };
+    for step in prefix {
+        let S::Let {
+            id,
+            ty: BodyType::Scalar(_),
+            initializer,
+        } = step
+        else {
+            return None;
+        };
+        if *id as usize != bindings.len() {
+            return None;
+        }
+        bindings.push(scalar(initializer, &bindings)?);
+    }
+    let mut literals = BTreeMap::new();
+    let mut arguments = BTreeMap::new();
+    for field in fields {
+        match scalar(&field.value, &bindings)? {
+            InitialValue::Literal(value) => {
+                literals.insert(&field.name, value);
+            }
+            InitialValue::Parameter(name) => {
+                arguments.insert(&field.name, name);
+            }
+        }
+    }
+    Some(json!({"fields":literals,"field_arguments":arguments,"parameters":parameters_by_name}))
 }
 
 fn construction(
