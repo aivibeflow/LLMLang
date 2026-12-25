@@ -51,6 +51,21 @@ class PlanTests(unittest.TestCase):
             with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
                 read(text.replace(old, new))
 
+    def test_verification_register(self):
+        plan = (gate.ROOT / "plan-verification.md").read_text(encoding="utf-8")
+        index = (gate.ROOT / "PLAN.md").read_text(encoding="utf-8")
+        table = index.split("#### Verifier soundness register\n")[1].split("\n## ")[0]
+        def read(data):
+            return dict(gate.register("plan-verification.md", data, {"082", "083"}))
+        text = plan + "\n" + table
+        self.assertEqual(read(text)["V6"], ["V1", "V2", "V3", "V4", "V5"])
+        with self.assertRaisesRegex(ValueError, "arguments"):
+            read(text.replace("| V1. ", "| V2. ", 1))
+        with self.assertRaisesRegex(ValueError, "disagree"):
+            read("\n".join(line for line in text.splitlines() if not line.startswith("| V3 |")))
+        with self.assertRaisesRegex(ValueError, "control"):
+            read(text.replace("Reject an extra premise |", "- |", 1))
+
     def test_unified_audit(self):
         text = (gate.ROOT / "plan-adr.md").read_text(encoding="utf-8")
         self.assertEqual(gate.audit_edges("019–021,034"), ["U019", "U020", "U021", "U034"])

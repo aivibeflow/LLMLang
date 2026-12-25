@@ -67,6 +67,13 @@ def audit(text):
 
 def sections(name, text):
     ids = re.findall(r"^#{2,3} ([A-Z][A-Za-z0-9-]*\d[A-Za-z0-9-]*)\. ", text, re.M)
+    if name == "plan-verification.md":
+        header = "| Work | Required argument | Exit evidence and failure control |"
+        for label, argument, control in rows(text, header, 3):
+            key, _, title = label.partition(". ")
+            require(title and argument != "-" and control != "-", f"{key}: incomplete verification argument")
+            ids.append(key)
+        require(ids == [f"V{i}" for i in range(1, 8)], "expected verification arguments V1–V7")
     if name == "plan-threads.md":
         ids = [key for key in ids if key != "T16"]  # container for T16a–c
     if name == "plan-libc.md":
@@ -127,6 +134,9 @@ def check(root):
             require({"073", "074", "075", "079"} <= accepted, "check unified and migration ADR status")
             tasks.extend(audit(text))
         else:
+            if path.name == "plan-verification.md":
+                # V1–V7 are argument rows. Their standard register lives in the index.
+                text += "\n" + catalog.partition("#### Verifier soundness register\n")[2]
             tasks.extend(register(path.name, text, accepted))
     return graph(tasks)
 

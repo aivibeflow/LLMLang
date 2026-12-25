@@ -31,6 +31,7 @@ fixtures do not extend support.
 | [Threads](plan-threads.md) and [libc](plan-libc.md) | T06 and T11 supply the in-process runtime. L04 and L06 consume it before cross-library checks. L07 feeds T15. T16a–c are optional. |
 | [Synchronous I/O and cleanup](plan-stdlib-io.md) | IO01–IO06 check file behavior, IO07–IO08 check cleanup and IO09 adds coroutine constraints. |
 | [Bootstrap](plan-bootstrap.md) | B0–B5 distinguish the seed, independent rebuilds, full release and server. |
+| [Verifier soundness](plan-verification.md) | The proposed sequence starts with the ordinary server’s decision for a small fragment and connects source guarantees to independent system and binary proofs. |
 | [Dafny parity](plan-dafny.md) and [Lean](plan-lean.md) | D00–D08 define the shared corpus. LEAN-00–06 begin with the P01 specification and executable fixture. |
 | [TLA+](plan-tla.md) | TLA-01–05 check the model, implementation correspondence and trace evidence alongside T15. |
 
@@ -60,6 +61,23 @@ The following proposed plans connect contribution checks to broad distribution. 
 | [Self-hosted SAT/SMT](plan-smt.md) | SMT-01–40 cover independent checking, native search and theory modules, integration, measured parity and independently justified bootstrap. |
 | [Trusted toolchain](plan-trusted-toolchain.md) | TT01–TT07 protect the checker and independently qualify the compiler, the native server and release recovery. |
 | [Adoption](plan-adoption.md) | A01–A09 progress from experiments and limited trials to independent evidence and a decision on broad distribution. |
+
+#### Verifier soundness register
+
+The [verification plan](plan-verification.md#3-compose-the-proofs) defines
+the arguments and failure controls for V1–V7. These tasks address the
+first checked fragment. The two proof chains can proceed in parallel
+against a fixed typed query interface.
+
+| ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| V1 | planned | - | 082 | Source and contract | Reconcile parser and independent decoder | Reject a substituted contract | - | Prove resolution preserves meaning |
+| V2 | planned | V1 | 082 | Typed verification IR | Simulate all source behaviors including faults | Detect a lost error tag | - | Prove lowering simulation |
+| V3 | planned | V2 | 082 | Condition generation | Prove path coverage and safety | Detect a deleted overflow path | - | Prove generator soundness |
+| V4 | planned | - | 083 | Typed solver queries | Prove exact encoding and polarity | Reject an extra premise | - | Prove query correspondence |
+| V5 | planned | V4 | 083 | Certificate checking | Check proof rules against the exact query | Reject an unrelated certificate | - | Prove checker soundness |
+| V6 | planned | V1, V2, V3, V4, V5 | 082, 083 | Server admission | Bind every obligation and assumption to the same subject | Reject stale evidence and preserve the active package | - | Derive premises from admission |
+| V7 | planned | V6 | 082, 083 | Lean composition | Derive the source theorem and audit axioms | Replay a refusal on a clean checkout | - | Establish executable or validator correspondence |
 
 ## 2. Status vocabulary
 
