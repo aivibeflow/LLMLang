@@ -30,6 +30,11 @@ def providers(client):
     verify(client, staged)
     stdlib = publish(client, staged)
     pins["push_value"] = staged["identities"]["push_value"]
+    requirements = vector_requirements(stdlib, specs, signature, rules)
+    return builtin, stdlib, requirements, pins
+
+
+def vector_requirements(stdlib, specs, signature, rules):
     requirements = [{"op": "put_import", "library": "stdlib", "type": "native_package",
                      "version": stdlib["version_hash"]}]
     for name, _, declaration, _, predicate in specs:
@@ -41,7 +46,7 @@ def providers(client):
     requirements += [{"op": "put_contract", "id": "push", "rules": rules},
                      {"op": "put_interface", "id": "push_api", "name": "stdlib.push_value",
                       "signature": signature, "public_contract": local("push")}]
-    return builtin, stdlib, requirements, pins
+    return requirements
 
 
 def author(client):

@@ -34,8 +34,44 @@ def name(key):
     return NAMES.get(key, "helper_" + key)
 
 
-def author(client):
-    builtin, stdlib, requirements, selected = providers(client)
+def linux_providers(client, catalog):
+    from bootstrap_current_unified_regenerate import OPEN_STDLIB, OPEN_SYSCALLS, io
+    from bootstrap_current_dependency_e2e import restore
+    from unified_byte_builder_e2e import vector_requirements
+    from unified_framing_vector_e2e import vector_sources
+    from unified_first_block_e2e import package_tables
+
+    saved = json.loads((catalog / "replay.json").read_bytes())
+    assert saved["schema"] == "llmlang-first-block-regeneration/v1" and saved["target"] == io.TARGET
+    graph = {}
+    for package, pin in (("builtin", "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"),
+                         ("syscalls", OPEN_SYSCALLS), ("stdlib", OPEN_STDLIB)):
+        row = saved["publications"][package]
+        path = catalog / "packages" / package / "@unified"
+        assert row["version_hash"] == pin and row["archive_files"] == io.archive_files(path)
+        assert row["imports"] == {name + ":native_package": item["version_hash"] for name, item in graph.items()}
+        graph[package] = dict(row, package_name=package, package_path=path)
+    restore(client, graph)
+    tables = package_tables(client, "stdlib")
+    pins = {}
+    for name in ("to_vec", "extend_from_slice", "push_value"):
+        api, = (row for row in tables["interfaces"].values() if row["name"] == "stdlib." + name)
+        candidates = [r for r in tables["bindings"].values() if r["interfaceHash"] == api["interfaceHash"]
+                      and (r["arch"], r["os"]) in (("", ""), ("x86_64", "linux"))]
+        pins[name], = [r["implHash"] for r in candidates if r["arch"]] or [r["implHash"] for r in candidates]
+    api, = (row for row in tables["interfaces"].values() if row["name"] == "stdlib.push_value")
+    signature = tables["function_signatures"][api["functionSignatureHash"]]["functionSignatureContent"]
+    rules = [dict(kind=r["kind"], predicate=r["predicate"]["expression"])
+             for r in tables["contract_rules"].values() if r["contractHash"] == api["publicContractHash"]]
+    return tuple(graph.values()), vector_requirements(graph["stdlib"], vector_sources(), signature, rules), pins
+
+
+def author(client, catalog=None):
+    if catalog is None:
+        builtin, stdlib, requirements, selected = providers(client)
+        base = (builtin, stdlib)
+    else:
+        base, requirements, selected = linux_providers(client, catalog)
     project = apply(client, create(client, FRAMING), "vector-requirements", requirements)
     pins = {}
     for i, level in enumerate(LEVELS):
@@ -88,14 +124,14 @@ def author(client):
             assert {r["reference"]["impl_hash"] for r in row["scalarReferences"]} == {
                 p for p in pins.values() if p in body}
             print(key, pin, row["bodyHash"], flush=True)
-    return (builtin, stdlib, package), records, selected
+    return (*base, package), records, selected
 
 
-def exercise(server, stage0, work):
+def exercise(server, stage0, work, catalog=None):
     historical = historical_sources(stage0, work, record_pins=PINS)
     target = {**BUILD, "package_name": FRAMING, "optimize": False}
     with session(server, work / "author") as client:
-        packages, records, selected = author(client)
+        packages, records, selected = author(client, catalog)
         receipt = client.call("build_package", {
             **target, "expected_version_hash": packages[-1]["version_hash"],
         })["build_inputs"]
@@ -202,6 +238,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("stage0", type=Path)
+    parser.add_argument("--linux-catalog", type=Path)
     args = parser.parse_args()
     with TemporaryDirectory() as root:
-        exercise(args.server.resolve(strict=True), args.stage0.resolve(strict=True), Path(root))
+        exercise(args.server.resolve(strict=True), args.stage0.resolve(strict=True), Path(root),
+                 args.linux_catalog.resolve(strict=True) if args.linux_catalog else None)
