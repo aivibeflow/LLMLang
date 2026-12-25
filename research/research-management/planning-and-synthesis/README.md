@@ -14,6 +14,7 @@
 
 - [Matched backend vector scope review](MATCHED-BACKEND-VECTOR-JOINS.md) distinguishes finite output agreement from warm measurement, loader and callback-origin compatibility across 144 exact pairs.
 
+- [Candidate aspect map](CANDIDATE-ASPECT-MAP.md) traces all four bundles across five aspects and separates the three actor scopes.
 - [Same-workload aspect comparison](SAME-WORKLOAD-ASPECT-COMPOSITION.md) checks four parsed profiles on 768 inputs and separates matched observations from handler coverage and profile-bound evidence admission.
 
 [Direction index](../README.md) · [Research index](../../README.md)

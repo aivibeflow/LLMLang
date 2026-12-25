@@ -4785,10 +4785,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-35 — Does changing the archive change active-catalog relevance?](research/semantic-representation/RT-35/RT-35-CORPUS-LOCAL-RANKING.md)
 - **function-catalog-scale** (completed) — Measure retrieval quality and index maintenance costs across catalog sizes and held-out query families.
   - [Scoped function retrieval across local catalog sizes](research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md)
-- **synthesis-aspect-coverage** (partial) — Establish which aspect results apply to an integrated language candidate.
+- **synthesis-aspect-coverage** (completed) — Establish which aspect results apply to an integrated language candidate.
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
   - [Exact publication for a two-order actor scope](research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md)
   - [Scope of combined aspect evidence on one parsed workload](research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md)
+  - [Which candidate requirements have evidence on the same workload?](research/research-management/planning-and-synthesis/CANDIDATE-ASPECT-MAP.md)
 - **synthesis-vector-compatibility** (partial) — Normalize candidate vectors and assess interactions beyond the first feature audit.
   - [LLMLang feature compatibility and feasibility audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md)
   - [Compatibility audit for exact publication across four source profiles](research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md)

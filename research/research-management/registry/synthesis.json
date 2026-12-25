@@ -4,11 +4,12 @@
     {
       "id": "synthesis-aspect-coverage",
       "goal": "Establish which aspect results apply to an integrated language candidate.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
         "r2": "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md",
-        "r3": "research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md"
+        "r3": "research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md",
+        "r4": "research/research-management/planning-and-synthesis/CANDIDATE-ASPECT-MAP.md"
       },
       "criteria": [
         {
@@ -22,10 +23,11 @@
         {
           "id": "c2",
           "test": "For each candidate map the semantics, type, ownership, effect and security requirements to the same workload and assumptions. Identify gaps and withhold claims where evidence applies to a different profile.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

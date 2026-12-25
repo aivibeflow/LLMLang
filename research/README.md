@@ -62,6 +62,8 @@ The [T09 sealed journal preflight](language-design/RT-01/RT-01-T09-SEALED-JOURNA
 
 The [normalized specification space](research-management/planning-and-synthesis/NORMALIZED-SPECIFICATION-SPACE.md) enumerates 59 language decisions across 112 axes and records why combinations are excluded or withheld. Surviving the finite screen leaves production compatibility unresolved.
 
+The [Candidate aspect map](research-management/planning-and-synthesis/CANDIDATE-ASPECT-MAP.md) traces all four bundles across five aspects and separates the three actor scopes.
+
 The [typed descriptor comparison](research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md) compares exact ordinary source ownership, native descriptor observations and bounded historical WASI overlap.
 
 The [pinned live SGLang comparison](language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md) checks matched schema and branch arms on independently assessed staged edits.
