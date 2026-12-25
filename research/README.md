@@ -8,6 +8,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
 
+The [claim inventory](research-management/RT-00/RT-00-CLAIM-INVENTORY.md) distinguishes file coverage from semantic review across 10,466 files at the pinned revision. The [caller migration study](toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md) shows how verified publication can omit a requested caller or add an unrequested one.
+
 The [study registry](research-management/registry/README.md) lists goals and individual tests. The [index of study reports](../RESEARCH.md#study-reports-by-id) links evidence for completed and open work.
 
 For autonomous studies, follow the [research completion checklist](../PLAN.md#autonomous-research) and [report template](templates/REPORT-TEMPLATE.md). Record the finding, its limits and any architecture recommendation separately from project decisions.

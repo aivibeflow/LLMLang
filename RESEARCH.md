@@ -3879,6 +3879,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Pinned research Markdown coverage and RT-27 storage claim audit](research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md)
   - [RT-00 — Complete scoped claim audit of the direct RT-30 translation family](research/research-management/RT-00/RT-00-RT30-TRANSLATION-CLAIM-AUDIT.md)
   - [RT-00 — Direct RT-13 FFI family: exact claims and independent archive checks](research/research-management/RT-00/RT-00-RT13-FFI-CLAIM-FAMILY-AUDIT.md)
+  - [RT-00 claim inventory and two December publications](research/research-management/RT-00/RT-00-CLAIM-INVENTORY.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -4751,6 +4752,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary caller migration with single omitted operations](research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md)
   - [Branch-local bound caller migration with two exact targets](research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md)
   - [RT-20 — Exact selection evidence for a verified caller migration](research/toolchain-and-collaboration/RT-20/EXACT-SELECTION-EVIDENCE-01/REPORT.md)
+  - [RT-20 · A verified chain can omit a caller or add one](research/toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.
