@@ -173,6 +173,7 @@ pub(super) fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, 
 pub enum ScalarReference {
     FloatDirect { reference: DirectCall, signature: crate::canonical_ast::FloatCallSignature },
     Direct { reference: DirectCall, signature: ScalarCallSignature },
+    RecordPackage { reference: PackageCall, signature: crate::canonical_ast::RecordCallSignature },
     RecordDirect { reference: DirectCall, signature: crate::canonical_ast::RecordCallSignature },
     LayoutSize { declaration_hash: String, reference: crate::canonical_ast::ExactLayoutQuery },
     Package { reference: PackageCall, signature: ScalarCallSignature },
@@ -232,7 +233,7 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
                 return Err(invalid("layout size reference requires its exact named query"));
             }
             ScalarReference::FloatDirect { .. } => return Err(invalid("floating call requires a typed floating body")),
-            ScalarReference::RecordDirect { .. } => {
+            ScalarReference::RecordDirect { .. } | ScalarReference::RecordPackage { .. } => {
                 return Err(invalid("record direct reference requires its typed composition"));
             }
             ScalarReference::Package { reference, signature } => {

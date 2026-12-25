@@ -174,6 +174,9 @@ fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference)
             (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
         ScalarReference::RecordDirect { reference, signature } =>
             (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
+        ScalarReference::RecordPackage { reference, signature } =>
+            (Reference::Package(wire_package_reference(reference)),
+             tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
         ScalarReference::Package { reference, signature } =>
             (Reference::Package(wire_package_reference(reference)),
              tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
@@ -209,20 +212,24 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
             },
         });
     }
-    if typed_text || result.starts_with("Record_")
+    if typed_text || result.starts_with("Record_") || result.starts_with("Result<Record_")
         || record.parameters.iter().any(|ty| ty.starts_with("Record_") || ty == "Sequence<U8>")
     {
-        let Some(Reference::Direct(reference)) = record.reference else {
-            return Err(invalid("functions: record references require an exact direct pin"));
-        };
         let tag = |tag| -> Result<_> { Ok(serde_json::from_value(Value::String(tag))?) };
-        return Ok(ScalarReference::RecordDirect {
-            reference: DirectCall { impl_hash: reference.impl_hash, required_contract_hash: reference.required_contract_hash },
-            signature: RecordCallSignature {
-                parameters: record.parameters.into_iter().map(tag).collect::<Result<Vec<_>>>()?,
-                result: tag(result)?,
-            },
-        });
+        let signature = RecordCallSignature {
+            parameters: record.parameters.into_iter().map(tag).collect::<Result<Vec<_>>>()?,
+            result: tag(result)?,
+        };
+        return match record.reference {
+            Some(Reference::Direct(reference)) => Ok(ScalarReference::RecordDirect {
+                reference: DirectCall { impl_hash: reference.impl_hash, required_contract_hash: reference.required_contract_hash },
+                signature,
+            }),
+            Some(Reference::Package(reference)) => Ok(ScalarReference::RecordPackage {
+                reference: logical_package_reference(reference), signature,
+            }),
+            _ => Err(invalid("functions: missing record reference")),
+        };
     }
     let tag = |tag| -> Result<_> { Ok(serde_json::from_value(Value::String(tag))?) };
     let signature = ScalarCallSignature {

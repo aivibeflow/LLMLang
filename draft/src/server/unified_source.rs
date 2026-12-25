@@ -531,6 +531,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         check_vector_contract(package, contract, &signature.typed, true)?;
         return Ok(json!({"package_call": vector_clone_trap(row)?}));
     }
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
+        super::parent_record::checked_move(package, row)?;
+        return Ok(json!([]));
+    }
     if is_vector_push(row) {
         let signature = package.function_signature(row).map_err(validation)?.typed;
         let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing vector push contract"))?;
@@ -600,7 +604,13 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::decimal_text::applies(row) {
         return super::decimal_text::reference_ir(package, row);
     }
+    if let Some(factory) = super::parent_record::factory(row)? {
+        super::parent_record::checked(package, row)?;
+        return Ok(json!([{"callee_impl_hash": factory.call.callee_impl_hash,
+                          "required_contract_hash": factory.call.required_contract_hash}]));
+    }
     if super::record_call::covers(row) {
+        if let Some(reference) = super::record_call::external(row)? { return Ok(json!({"package_call":reference})); }
         let call = super::record_call::checked(package, row)?.call;
         return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
                           "required_contract_hash": call.required_contract_hash}]));
@@ -723,6 +733,11 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
+        // Linear substitution is checked structurally under an abstract type.
+        super::parent_record::checked_move(package, row)?;
+        return Ok(false);
+    }
     if matches!(row["canonical_body"]["body"]["kind"].as_str(), Some(llmlang_spg::named_function_text::record_mutation::KIND | llmlang_spg::named_function_text::parent_record::KIND | llmlang_spg::named_function_text::record_call::KIND)) {
         return Ok(false);
     }
@@ -1056,7 +1071,7 @@ fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
             ScalarReference::LayoutSize { .. } => {
                 return Err(validation("named layout size requires checked target layout lowering"));
             }
-            ScalarReference::RecordDirect { .. } => {
+            ScalarReference::RecordPackage { .. } | ScalarReference::RecordDirect { .. } => {
                 return Err(validation("record direct calls must pass checked record lowering"));
             }
             ScalarReference::Package { reference, signature } =>

@@ -3754,6 +3754,9 @@ fn lower_body_inner(
                 binding: None,
             }])));
         }
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
+            return Ok((super::parent_record::checked_move(package, row)?, Default::default()));
+        }
         if super::unified_source::is_vector_push(row) {
             let signature = package.function_signature(row).map_err(validation)?.typed;
             let (output, value) = llmlang_spg::named_function_text::vector_push_parameters(&signature)
@@ -3882,7 +3885,19 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((body, resolved.into_iter().collect()));
         }
+        if let Some(factory) = super::parent_record::factory(row)? {
+            let catalog = bindings.interfaces.get(row["impl_hash"].as_str().unwrap_or_default())
+                .ok_or_else(|| validation("missing parent initializer binding catalog"))?;
+            let calls = factory.select(package, catalog)?;
+            pending.extend(calls.iter().map(|c| c.callee_impl_hash.clone()));
+            return Ok((super::parent_record::checked(package, row)?.0.body, calls.into_iter().collect()));
+        }
         if super::record_call::covers(row) {
+            if super::record_call::external(row)?.is_some() {
+                let call = super::record_call::lower(package, row, bindings, target)?;
+                pending.insert(call.call.callee_impl_hash.clone());
+                return Ok((call.outcome.body, [call.call].into_iter().collect()));
+            }
             let call = super::record_call::checked(package, row)?;
             let catalog = bindings.interfaces.get(row["impl_hash"].as_str().unwrap_or_default())
                 .ok_or_else(|| validation("missing record caller binding catalog"))?;
@@ -4864,6 +4879,15 @@ pub(super) fn lower(
         {
             continue;
         }
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
+            if export == &main_name {
+                return Err(validation("a generic move cannot be a native entry point"));
+            }
+            // ADR-046 admits concrete instantiations reached from checked
+            // callers. A generic declaration has no native ABI export.
+            super::parent_record::checked_move(package, row)?;
+            continue;
+        }
         if super::primitive_contracts::operation(row, target)?.is_some_and(|model| !model.floating)
         {
             // Source operations are instantiated in LLMLang callers. The
@@ -5584,6 +5608,7 @@ pub(super) fn lower(
                 && !utf8_transfer
                 && outcome.is_none()
                 && !super::unified_source::is_vector_extend(row)
+                && row["canonical_body"]["body"]["kind"] != llmlang_spg::named_function_text::parametric_move::KIND
                 && !super::unified_source::is_vector_push(row)
                 && !super::unified_source::is_vector_clone(row)
                 && (requirements.checked_bootstrap_prefix

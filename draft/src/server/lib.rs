@@ -1392,6 +1392,7 @@ impl Server {
                 if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str())
                     && !stdio_entry::retains_declaration(self, program, "structures", id, name, structure)?
                     && !foreign_tail::retains_record(self, program, id, name, structure)?
+                    && !record_call::retain(self, program, id, name, structure)?
                 {
                     return Err(validation("structure declaration must belong to the package namespace"));
                 }
@@ -2354,6 +2355,10 @@ impl Server {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing owned decimal Text binding catalog"))?;
                 *references = decimal_text::select(package, catalog, calls)?.into_iter().collect();
+            } else if let Some(factory) = parent_record::factory(row)? {
+                let catalog = catalogs.interfaces.get(caller)
+                    .ok_or_else(|| validation("missing parent initializer binding catalog"))?;
+                *references = factory.select(package, catalog)?.into_iter().collect();
             } else if record_call::covers(row) {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing record caller binding catalog"))?;
@@ -2537,6 +2542,21 @@ impl Server {
                         &catalogs,
                     )?,
                 );
+            }
+        }
+        let records = package_calls.keys().filter(|id| record_call::covers(&program.tables["functions"][*id]))
+            .map(String::as_str).collect::<BTreeSet<_>>();
+        if !records.is_empty() {
+            let target = native::LINUX_X86_64;
+            let members = publication::verification_members(self, program, target, &records)?;
+            let bindings = native::CallBindings {
+                package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
+            };
+            for caller in records {
+                let edge = record_call::lower(package, &program.tables["functions"][caller], &bindings, target)?.call;
+                if !calls.insert(caller.into(), [edge].into_iter().collect()).unwrap_or_default().is_empty() {
+                    return Err(validation("unexpected additional calls in record forward"));
+                }
             }
         }
         // These edges are explicitly unsafe and are admitted only by the
@@ -3265,12 +3285,20 @@ impl Server {
                             modeled_calls.entry(hash).or_default().insert((
                                 call.call.callee_impl_hash, call.call.required_contract_hash,
                             ));
-                            state_mutation_jobs.push(call.job);
+                            state_mutation_jobs.extend(call.jobs);
                             modeled.push((hash, checks));
                             continue;
                         }
                         if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND {
                             let jobs=parent_record::checked(package, row)?.1;
+                            if let Some(factory) = parent_record::factory(row)? {
+                                if !checked.contains(factory.call.callee_impl_hash.as_str()) {
+                                    return Err(validation("missing parent factory proof scope"));
+                                }
+                                modeled_calls.entry(hash).or_default().insert((
+                                    factory.call.callee_impl_hash, factory.call.required_contract_hash,
+                                ));
+                            }
                             for cleanup in jobs.first().and_then(|j| j["cleanup_sequence"].as_array()).into_iter().flatten() {
                                 if !cleanup["callee_impl_hash"].as_str().is_some_and(|pin| checked.contains(pin)) {
                                     return Err(validation("missing selected parent cleanup proof scope"));
@@ -5347,7 +5375,10 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             .is_some_and(|signature| signature.starts_with('<'));
         if generic {
             if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
-                return Err(validation("generic functions are currently limited to builtin and stdlib"));
+                if !program.unified || body["body"]["kind"] != llmlang_spg::named_function_text::parametric_move::KIND {
+                    return Err(validation("unsupported generic function outside builtin and stdlib"));
+                }
+                parent_record::checked_move(&program.package(), row)?;
             }
             if !body.as_str().is_some_and(builtin::uses_source_primitive) {
                 let package = program.package();
@@ -10742,7 +10773,7 @@ mod tests {
         assert!(
             (error.message.starts_with("builtin__")
                 && error.message.ends_with("(found in package stdlib)"))
-                || error.message == "generic functions are currently limited to builtin and stdlib"
+                || error.message == "unsupported generic function outside builtin and stdlib"
         );
         assert!(!server.state.snapshots.contains_key(&id));
 

@@ -2152,6 +2152,181 @@ loan to remain valid across every supported path, and
 unknown invocation no usable bound. The scalar result contract cannot
 justify an arbitrary future supplied by another caller. No public
 effect mask or runtime trust follows from these checks.
+## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
+
+The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)
+describe the Linux x86-64 conformance subset. All seven rows remain partial.
+
+| Row | Additional evidence | Remaining scope |
+| --- | --- | --- |
+| U005 | Explicit guard, argument paths and error prefix in the semantic projection | Whole-edition node and effect coverage |
+| U008 | Typed package references, disjoint places and ordered initializer checks | General aggregate, effect and control-flow shapes |
+| U009 | Ordinary named MCP authoring and recovery of exact provider and parent types | Remaining frontend constructs |
+| U011 | Prefix local renaming retains canonical bytes and explicit terminal returns resolve to the same call | Broader syntax normalization |
+| U012 | Branch-specific moves and reborrows, simultaneous inherited invariants and error cleanup | General loan lifetimes, nonliteral and resource initialization, concurrency |
+| U014 | Canonical replay, wire round trips and rejection of forged paths, guard slots and prefix lengths | Full codec coverage |
+| U018 | Native O0 and O3 witnesses and historical decimal regression | Existing corpus counts unchanged |
+
+The [package test](draft/build/server/tests/unified_record_package.py)
+changes a provider's return value under the same exact prototype and empty
+function contract. The caller's ImplHash and VersionHash remain stable.
+The selected mutation and verification context change. The O0 and O3
+consumer returns 42 before repinning and 99 after cold SQLite import.
+The provider initially lacks a structure selection. Consumer authoring
+refuses the unbound type and then rejects the stale provider pin after
+the binding changes. Other controls cover missing type rows, incompatible
+loan modes, changed contract requirements and reuse after a move.
+
+The [parent test](draft/build/server/tests/unified_projected_parent.py)
+exercises both local projected loans and imported parent writes with
+file recovery. Reversing disjoint arguments violates the root invariant.
+A separate impossible composition needs the root and both parent
+occurrences in its conflict set. Ancestor and repeated loans fail at
+authoring. Existing tests retain the declaration-order checks.
+
+The [partial construction test](draft/build/server/tests/unified_partial_parent.py)
+checks all four prefixes of a three-parent record through HTTP MCP and
+cold SQLite recovery. For each O0 constructor it follows conditional
+and unconditional jumps to the normal returns in the compiled object
+and checks the drop relocations against the independently expected
+prefix. Success transfers the whole value. O0 and O3 consumers check
+returned errors and complete values. The O0 inspection excludes unwind
+edges and makes no claim about optimized drop traces or general backend
+correctness. The existing full-owner LLVM test checks normal destruction
+in declaration order for edition 2.5.8.1.1.
+
+Focused validation passed on Linux x86-64 with 65 library tests, 37 graph
+tests, seven server tests and 11 HTTP scripts. The historical decimal
+constructor retained BodyHash
+`cb2c91b86ad110b2bc2a85660cee613173f6d06b8d5326adc9bc1683bf6a56c5`.
+Production adoption and the combined matrix remain separate.
+
+Run the preceding focused library, graph, server, conformance build and
+eight HTTP checks from `draft/`, then add these three HTTP scripts.
+The O0 partial cleanup check uses GNU objdump on the generated archive.
+
+```sh
+python3 -B build/server/tests/unified_record_package.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_projected_parent.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_partial_parent.py build/server/target/debug/llmlang-server
+```
+
+## Nested component loans and callable initialization (005, 008, 009, 011, 012, 014, 018)
+
+The [typed subset and proof boundaries](draft/adr/implementation-073-075-ast.md#nested-component-loans-and-callable-initialization-005-008-009-011-012-014-018)
+advance these seven partial rows in the Linux x86-64 conformance build.
+
+| Rows | New evidence | Remaining scope |
+| --- | --- | --- |
+| U005, U008, U009 | Typed first-parent factory calls, ordered record fields, explicit shared and exclusive paths and a two-arm loan merge | Whole-edition coverage and general control flow |
+| U011, U014 | Canonical bytes survive renaming the joined loan. Wire tests reject invalid guard roles, overlapping paths and forged initializer pins | General normalization and codec coverage |
+| U012 | Disjoint moves and reborrows, state reads at the point of assignment, exact cleanup on both returns | Escaping loans, resources, arbitrary factory and destructor effects, unwinding and concurrency |
+| U018 | Five pre-extension ImplHash controls, the decimal BodyHash and independent execution witnesses | Corpus counts unchanged and no general backend equivalence claim |
+
+[Projected-loan MCP checks](draft/build/server/tests/unified_nested_loans.py)
+send a shared source to two disjoint destinations and switch only one
+invariant's boundary. An intermediate mismatch rejects the write policy.
+The operation-exit variant proves the final equality while another rule
+still checks each write. A separate imported mutation chooses either a
+shared or exclusive projection at a branch merge. A bounded destination
+produces a countermodel for each possible out-of-range source. Aliasing
+in either arm, a moved field, a missing initializer and bad paths fail
+during authoring.
+
+[Constructor and cleanup MCP checks](draft/build/server/tests/unified_nested_cleanup.py)
+use a selected factory, an enclosing cleanup operation, a nested parent
+and an owned record field. They reject a missing factory, a stale factory
+pin and a cleanup that violates its own invariant. Both new scripts
+publish, recover via SQLite and run O0 and O3 native consumers.
+
+The cleanup test first runs the unmodified package. It also captures
+the compiler input without changing it and builds a separate instrumented
+copy at each optimization level. The copy records factory entry and
+each selected cleanup provider's field values before and after its
+write. It leaves the constructor control flow and generated Drop glue
+unchanged. The resulting traces test actual execution of the instrumented
+copy. They do not identify optimized-away calls in the unmodified build.
+No foreign library, approval or production tracing hook is added.
+
+| Execution | Events in order at O0 and O3 |
+| --- | --- |
+| Failure before any parent | None |
+| Failure after the nested parent | Factory, branch 2→12, part 1→11 |
+| Failure after the parent and own field | Factory, last 3→13, branch 2→12, part 1→11 |
+| Successful owner destruction after a move | Whole 4→14, branch 2→12, part 1→11, last 3→13 |
+
+Focused validation passed with 67 library tests, 37 graph tests, seven
+server tests and 13 HTTP scripts. Four literal partial constructor pins
+and the cross-package copy caller retained their previous identities.
+The shipped decimal constructor retained BodyHash
+`cb2c91b86ad110b2bc2a85660cee613173f6d06b8d5326adc9bc1683bf6a56c5`.
+The production adoption gate and combined release matrix remain separate.
+
+Run the preceding focused checks and these scripts from `draft/`.
+
+```sh
+python3 -B build/server/tests/unified_nested_loans.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_nested_cleanup.py build/server/target/debug/llmlang-server
+```
+
+## Explicit record arguments and nested failure (005, 008, 009, 011, 012, 014, 018)
+
+All seven rows remain partial. The [implementation boundary](draft/adr/implementation-073-075-ast.md#explicit-record-arguments-and-nested-failure-005-008-009-011-012-014-018)
+covers Linux x86-64 in the unified conformance build.
+
+| Row | New evidence | Remaining scope |
+| --- | --- | --- |
+| U005 | Abstract move slots, exact concrete argument, typed nested failure guard | General generic and effect nodes |
+| U008 | Checked unary substitution and bound parent layout, two independent failure prefixes | General calls and control flow |
+| U009 | Named explicit calls through ordinary MCP authoring, publication and SQLite recovery | Broader generic syntax and candidate selection |
+| U011 | Abstract binder positions and normalized record arguments survive replay | General syntax normalization |
+| U012 | Inherited invariant countermodel and inner-before-outer cleanup | Arbitrary lifetime graphs and further factory or resource effects |
+| U014 | AST round trips, independent BodyHash checks and forged guard refusal | Full codec coverage |
+| U018 | O0 and O3 native witnesses and historical identity controls | Corpus count unchanged and no backend equivalence proof |
+
+[Explicit specialization](draft/build/server/tests/unified_parent_specialization.py)
+uses one local provider with two different record types, including a
+parent that owns its own parent. Both calls use explicit concrete
+arguments and have distinct verification contexts. The verifier rejects
+a negative grandparent field. Authoring refuses missing, excess,
+unresolved or mismatched types, an operation on an unconstrained binder
+and a contract outside the rule-free profile. ADR-054 leaves structure
+template declaration and instantiation rules open. The structure operation
+rejects undeclared template metadata. No template-level invariant or
+specialized structure identity is claimed.
+
+[Nested initialization](draft/build/server/tests/unified_nested_failure.py)
+tests both Bool values at both guards after recovery. Inner error 17
+takes precedence over outer error 11. Unmodified artifacts return the
+expected errors or complete field values. Separate instrumented copies
+at both optimization levels observe these cleanup orders after factory
+entry.
+
+| Return | Cleanup sequence |
+| --- | --- |
+| Inner error | Part, prior sibling |
+| Outer error after successful inner initialization | Branch, part, prior sibling |
+| Complete owner after success | Whole, prior sibling, branch, part |
+
+A wrong guard, missing propagation, swapped prefix locals, mismatched
+argument count and stale provider are refused. The generic declaration
+remains private in the native artifact. The test checks that its name
+is absent from the exported symbols.
+
+Focused validation passed with 68 library tests, 37 graph tests, eight
+server tests and 15 HTTP scripts. The historical decimal constructor
+retained BodyHash
+`cb2c91b86ad110b2bc2a85660cee613173f6d06b8d5326adc9bc1683bf6a56c5`.
+The production adoption gate and combined release matrix remain open.
+
+Run the preceding focused checks from `draft/`, adding
+`checks_native_builtin_access_at_import_and_build` to the server test
+filters, then run these scripts.
+
+```sh
+python3 -B build/server/tests/unified_parent_specialization.py build/server/target/debug/llmlang-server
+python3 -B build/server/tests/unified_nested_failure.py build/server/target/debug/llmlang-server
+```
 
 ## Bootstrap byte vector comparison (018)
 

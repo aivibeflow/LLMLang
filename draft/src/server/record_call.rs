@@ -5,7 +5,9 @@ use super::{
     structural_result::CheckedRow, validation, Package, Result,
 };
 use llmlang_spg::{
-    canonical_ast::{parse_body_type_annotation, BodyType, DirectCall, RecordCallSignature},
+    canonical_ast::{
+        parse_body_type_annotation, BodyType, DirectCall, PackageCall, RecordCallSignature,
+    },
     named_function_text::{
         record_call,
         record_mutation::{Body, Read, Step},
@@ -23,7 +25,7 @@ pub(super) struct Checked {
     pub name: String,
     pub call: ResolvedCall,
     pub outcome: CheckedRow,
-    pub job: Value,
+    pub jobs: Vec<Value>,
 }
 impl Checked {
     pub fn select(
@@ -40,13 +42,318 @@ impl Checked {
     }
 }
 
-pub(super) fn project(
+fn exact_type(package: &Package, pin: &str) -> Result<String> {
+    let layouts = changes::exact_layouts(package, &[])?;
+    let mut matches = layouts
+        .values()
+        .filter(|layout| layout.declaration_hash() == pin);
+    let layout = matches
+        .next()
+        .filter(|_| matches.next().is_none())
+        .ok_or_else(|| validation("expected a unique record layout"))?;
+    let ty = layout.type_hash().map_err(validation)?;
+    if !package.tables["structure_types"].contains_key(&ty) {
+        return Err(validation("missing exact record type"));
+    }
+    Ok(ty)
+}
+
+// Called only for declarations without a local selection. A prototype
+// and a versioned native import establish the requested representation.
+// retain() checks it against the owning publication before admission.
+pub(super) fn retained_layout(package: &Package, name: &str) -> Result<Option<String>> {
+    let Some((slot, _)) = name.rsplit_once('.') else {
+        return Ok(None);
+    };
+    let mut declarations = package.tables["structures"]
+        .iter()
+        .filter(|(_, d)| d["canonical_declaration"]["name"] == name);
+    let Some((pin, _)) = declarations
+        .next()
+        .filter(|_| declarations.next().is_none())
+    else {
+        return Ok(None);
+    };
+    if requirements(package, slot, pin)?.is_empty() {
+        return Ok(None);
+    }
+    let ty = exact_type(package, pin)?;
+    Ok(package.tables["structure_types"][&ty]["layout_hash"]
+        .as_str()
+        .map(str::to_owned))
+}
+
+fn requirements(local: &Package, slot: &str, pin: &str) -> Result<Vec<PackageCall>> {
+    use llmlang_spg::unified_imports::{from_rows, ImportType};
+    if !from_rows(&local.tables["imports"], false)
+        .map_err(validation)?
+        .iter()
+        .any(|r| r.library == slot && r.kind == ImportType::NativePackage && r.version.is_some())
+    {
+        return Ok(Vec::new());
+    }
+    let mut calls = Vec::new();
+    for interface in local.tables["interfaces"].values() {
+        let Some(qualified) = interface["name"]
+            .as_str()
+            .filter(|n| n.rsplit_once('.').is_some_and(|(s, _)| s == slot))
+        else {
+            continue;
+        };
+        let signature = local.function_signature(interface).map_err(validation)?;
+        let mut pending = signature.typed["parameters"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|p| receiver_type(&p["type"]).map(|(h, _)| h.to_owned()))
+            .collect::<Vec<_>>();
+        let mut visited = std::collections::BTreeSet::new();
+        while let Some(h) = pending.pop() {
+            if !visited.insert(h.clone()) {
+                continue;
+            }
+            if h == pin {
+                calls.push(changes::pinned_package_requirement(local, slot, qualified)?);
+                break;
+            }
+            let d = super::native_record::declaration(local, &h)?;
+            pending.extend(d.parents.into_iter().map(|p| p.struct_impl_hash));
+            pending.extend(d.fields.into_iter().filter_map(|f| match f.kind {
+                llmlang_spg::structure::MemberType::Structure { struct_impl_hash } => {
+                    Some(struct_impl_hash)
+                }
+                _ => None,
+            }));
+        }
+    }
+    Ok(calls)
+}
+
+pub(super) fn retain(
+    server: &super::Server,
+    owner: &super::Program,
+    pin: &str,
+    name: &str,
+    declaration: &Value,
+) -> Result<bool> {
+    use llmlang_spg::unified_imports;
+    let Some((slot, _)) = name.rsplit_once('.') else {
+        return Ok(false);
+    };
+    if !owner.unified {
+        return Ok(false);
+    }
+    let local = owner.package();
+    let imports =
+        unified_imports::from_rows(&owner.tables["imports"], false).map_err(validation)?;
+    let Ok(import) =
+        unified_imports::resolve_import(&imports, slot, unified_imports::ImportType::NativePackage)
+    else {
+        return Ok(false);
+    };
+    let mut pins = super::unified_resolution::RequiredPins::default();
+    pins.path.push(owner.name.clone());
+    let Some((_, provider)) = pins.select(server, owner, import)? else {
+        return Ok(false);
+    };
+    if import.version.as_deref() != Some(super::Server::unified_version_hash(provider)?)
+        || provider.tables["structures"].get(pin) != Some(declaration)
+    {
+        return Ok(false);
+    }
+    let ty = exact_type(&local, pin)?;
+    let d = super::native_record::declaration(&local, pin)?;
+    let mut selected = provider.tables["structure_bindings"].values().filter(|b| {
+        b["structure_name"] == name
+            && b["target_abi_profile"]["abi"] == llmlang_spg::LINUX_X86_64_C_ABI
+            && b["target_abi_profile"]["version"] == 1
+    });
+    if d.cleanup.is_some()
+        || d.resource.is_some()
+        || !selected.next().is_some_and(|b| b["type_hash"] == ty)
+        || selected.next().is_some()
+        || exact_type(&provider.package(), pin)? != ty
+    {
+        return Err(validation(
+            "expected exact selected provider structure type",
+        ));
+    }
+    for reference in requirements(&local, slot, pin)? {
+        let qualified = &reference.qualified_interface;
+        let binding = super::publication::select_package_binding(
+            provider,
+            &reference,
+            qualified,
+            native::LINUX_X86_64,
+        )?;
+        let callee = &provider.tables["functions"][binding.implementation_hash];
+        if binding.interface_hash == reference.required_interface_hash
+            && callee["provided_contract_hash"] == reference.required_contract_hash
+            && callee["function_signature_hash"] == reference.function_signature_hash
+            && callee["canonical_body"]["body"]["kind"]
+                == llmlang_spg::named_function_text::record_mutation::KIND
+        {
+            record_mutation::checked(&provider.package(), callee)?;
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+pub(super) fn external(row: &Value) -> Result<Option<PackageCall>> {
+    let call = &row["canonical_body"]["body"]["call"];
+    if covers(row) && call["kind"] == "package_call" {
+        return Ok(Some(serde_json::from_value(call["reference"].clone())?));
+    }
+    Ok(None)
+}
+
+fn arguments(
+    package: &Package,
+    sig: &FunctionSignature,
+    source: &str,
+) -> Result<(String, Vec<usize>, Vec<Vec<String>>, Vec<Value>)> {
+    let (name, slots, paths, shared) =
+        record_call::arguments(&sig.typed, source).map_err(validation)?;
+    let mut types = Vec::new();
+    for (i, slot) in slots.iter().enumerate() {
+        let mut ty = sig.typed["parameters"][*slot]["type"].clone();
+        if let Some(path) = paths.get(i) {
+            for field in path {
+                let (pin, _) =
+                    receiver_type(&ty).ok_or_else(|| validation("expected exclusive parent"))?;
+                let decl = super::native_record::declaration(package, pin)?;
+                let Some(llmlang_spg::structure::MemberType::Structure { struct_impl_hash }) =
+                    super::native_record::member_type(&decl, field)
+                else {
+                    return Err(validation(
+                        "unknown explicit parent projection or record field",
+                    ));
+                };
+                let mode = if shared.contains(&i) {
+                    "shared"
+                } else {
+                    "exclusive"
+                };
+                ty = json!({"borrow":mode,"type":{"struct_impl_hash":struct_impl_hash}});
+            }
+        }
+        types.push(ty);
+    }
+    Ok((name, slots, paths, types))
+}
+
+fn join(sig: &FunctionSignature, source: &str, ast: &Value) -> Result<(NamedFunctionText, Value)> {
+    let arm: record_call::Body = serde_json::from_value(ast["body"].clone())?;
+    record_call::project(&sig.typed, source, arm.call.reference, arm.call.signature)
+        .map_err(validation)
+}
+
+pub(super) fn author(
+    package: &Package,
+    owner: &str,
+    sig: &FunctionSignature,
+    provided: &str,
+    source: &str,
+    target: native::Target<'_>,
+) -> Result<(NamedFunctionText, Value)> {
+    if let Some(arms) = record_call::arms(&sig.typed, source).map_err(validation)? {
+        let (_, yes) = author(package, owner, &arms.signature, provided, &arms.yes, target)?;
+        let (_, no) = author(package, owner, &arms.signature, provided, &arms.no, target)?;
+        if yes["body"]["call"]["reference"] != no["body"]["call"]["reference"]
+            || yes["body"]["call"]["signature"] != no["body"]["call"]["signature"]
+        {
+            return Err(validation("record branches disagree on provider or type"));
+        }
+        return join(sig, source, &no);
+    }
+    let (name, slots, _, types) = arguments(package, sig, source)?;
+    let slot = name
+        .rsplit_once('.')
+        .ok_or_else(|| validation("missing record owner"))?
+        .0;
+    if slot == owner {
+        let (text, ast, _) = project(package, sig, provided, source, target, None)?;
+        return Ok((text, ast));
+    }
+    let reference = changes::pinned_package_requirement(package, slot, &name)?;
+    let required = package
+        .function_signature(&json!({"function_signature_hash":reference.function_signature_hash}))
+        .map_err(validation)?;
+    let params = required.typed["parameters"]
+        .as_array()
+        .ok_or_else(|| validation("missing record parameters"))?;
+    if target != native::LINUX_X86_64
+        || provided != reference.required_contract_hash
+        || required.typed["result"] != sig.typed["result"]
+        || params.len() != slots.len()
+        || types.iter().zip(params).any(|(ty, p)| *ty != p["type"])
+    {
+        return Err(validation(
+            "incompatible record prototype, loan mode or contract",
+        ));
+    }
+    let record = |v: &Value| -> Result<BodyType> {
+        let (pin, _) = receiver_type(v).ok_or_else(|| validation("expected record argument"))?;
+        Ok(BodyType::Record(exact_type(package, pin)?))
+    };
+    let result = match sig.typed["result"].as_str() {
+        Some("Unit") => BodyType::Unit,
+        Some(t) => parse_body_type_annotation(t).map_err(validation)?,
+        None => record(&sig.typed["result"])?,
+    };
+    let signature = RecordCallSignature {
+        parameters: params
+            .iter()
+            .map(|p| record(&p["type"]))
+            .collect::<Result<_>>()?,
+        result,
+    };
+    record_call::project(
+        &sig.typed,
+        source,
+        record_call::Reference::Package(reference),
+        signature,
+    )
+    .map_err(validation)
+}
+
+fn project(
     package: &Package,
     sig: &FunctionSignature,
     provided: &str,
     source: &str,
     target: native::Target<'_>,
+    linked: Option<(PackageCall, &str)>,
 ) -> Result<(NamedFunctionText, Value, Checked)> {
+    if let Some(arms) = record_call::arms(&sig.typed, source).map_err(validation)? {
+        let (_, _, mut yes) = project(
+            package,
+            &arms.signature,
+            provided,
+            &arms.yes,
+            target,
+            linked.clone(),
+        )?;
+        let (_, ast, mut no) =
+            project(package, &arms.signature, provided, &arms.no, target, linked)?;
+        if yes.call != no.call || yes.name != no.name || yes.outcome.layouts != no.outcome.layouts {
+            return Err(validation("record branches disagree on binding or layouts"));
+        }
+        let guard = arms.guard;
+        let left = yes.outcome.body;
+        let right = no.outcome.body;
+        no.outcome.body = syn::parse_quote!({if #guard #left #right});
+        for job in &mut yes.jobs {
+            job["record_call"]["guard_value"] = json!(true);
+        }
+        for job in &mut no.jobs {
+            job["record_call"]["guard_value"] = json!(false);
+        }
+        no.jobs.extend(yes.jobs);
+        let (text, body) = join(sig, source, &ast)?;
+        return Ok((text, body, no));
+    }
     changes::check_exact_function_contract(package, provided)?;
     if target != native::LINUX_X86_64
         || package.tables["contract_rules"]
@@ -57,8 +364,24 @@ pub(super) fn project(
             "record forward requires Linux x86-64 and an empty function contract",
         ));
     }
-    let (name, slots) = record_call::arguments(&sig.typed, source).map_err(validation)?;
-    let provider = decimal_write::provider(package, &name, provided)?;
+    let (name, slots, paths, types) = arguments(package, sig, source)?;
+    let provider = if let Some((r, id)) = &linked {
+        let p = package.tables["functions"]
+            .get(*id)
+            .ok_or_else(|| validation("missing record provider"))?;
+        if name != r.qualified_interface
+            || r.required_contract_hash != provided
+            || p["provided_contract_hash"] != provided
+            || p["function_signature_hash"] != r.function_signature_hash
+            || p["impl_hash"] != *id
+            || llmlang_spg::target_scope(p).map_err(validation)? != target
+        {
+            return Err(validation("changed selected record requirement"));
+        }
+        p
+    } else {
+        decimal_write::provider(package, &name, provided)?
+    };
     if provider["canonical_body"]["body"]["kind"]
         != llmlang_spg::named_function_text::record_mutation::KIND
     {
@@ -73,11 +396,7 @@ pub(super) fn project(
         .ok_or_else(|| validation("missing record arguments"))?;
     if body.result != sig.typed["result"]
         || slots.len() != body.parameters.len()
-        || slots.len() != parameters.len()
-        || slots
-            .iter()
-            .zip(&body.parameters)
-            .any(|(i, t)| parameters[*i]["type"] != *t)
+        || types != body.parameters
     {
         return Err(validation(
             "wrong record declaration, result or loan mode at call",
@@ -92,7 +411,9 @@ pub(super) fn project(
             .ok_or_else(|| validation("missing exact argument layout"))?;
         Ok(BodyType::Record(layout.type_hash().map_err(validation)?))
     };
-    let result = if let Some(t) = body.result.as_str() {
+    let result = if body.result == "Unit" {
+        BodyType::Unit
+    } else if let Some(t) = body.result.as_str() {
         parse_body_type_annotation(t).map_err(validation)?
     } else {
         record(&body.result)?
@@ -104,10 +425,14 @@ pub(super) fn project(
     let pin = provider["impl_hash"]
         .as_str()
         .ok_or_else(|| validation("missing record provider"))?;
-    let reference = DirectCall {
-        impl_hash: pin.into(),
-        required_contract_hash: provided.into(),
-    };
+    let reference = linked
+        .map(|(r, _)| record_call::Reference::Package(r))
+        .unwrap_or_else(|| {
+            record_call::Reference::Direct(DirectCall {
+                impl_hash: pin.into(),
+                required_contract_hash: provided.into(),
+            })
+        });
     let (text, ast) =
         record_call::project(&sig.typed, source, reference, signature).map_err(validation)?;
 
@@ -117,27 +442,63 @@ pub(super) fn project(
         _ => {}
     };
     body.parameters = parameters.iter().map(|p| p["type"].clone()).collect();
-    for step in &mut body.steps {
-        match step {
-            Step::ParentWrite { .. } => {}
-            Step::Bind(value) => remap(value),
-            Step::Write { slot, value, .. } => {
-                *slot = slots[*slot];
-                remap(value);
+    // A projected call retains callee slots until each field has been
+    // qualified by its caller path. Whole arguments use a slot permutation.
+    if paths.is_empty() {
+        for step in &mut body.steps {
+            match step {
+                Step::ParentWrite { .. } => {}
+                Step::Bind(value) => remap(value),
+                Step::Write { slot, value, .. } => {
+                    *slot = slots[*slot];
+                    remap(value);
+                }
             }
         }
+        remap(&mut body.returned);
+        body.ast().map_err(validation)?;
     }
-    remap(&mut body.returned);
-    body.ast().map_err(validation)?;
     let mut syntax: syn::Block = syn::parse_str(&text.text).map_err(validation)?;
-    let [syn::Stmt::Expr(syn::Expr::Call(call), None)] = syntax.stmts.as_mut_slice() else {
-        return Err(validation("missing record tail call"));
+    let call = match syntax.stmts.as_mut_slice() {
+        [syn::Stmt::Expr(syn::Expr::Call(c), None)] => c,
+        [syn::Stmt::Expr(syn::Expr::Return(ret), _)] => match ret.expr.as_deref_mut() {
+            Some(syn::Expr::Call(c)) => c,
+            _ => return Err(validation("missing record return")),
+        },
+        _ => return Err(validation("missing record tail call")),
     };
     let function = native::source_symbol(pin);
     call.func = Box::new(syn::parse_quote!(#function));
-    let (outcome, mut job) = record_mutation::plan(package, &body, syntax, false)?;
+    let (outcome, mut job) = if paths.is_empty() {
+        record_mutation::plan(package, &body, syntax, false)?
+    } else {
+        super::parent_record::mutation(package, &body, syntax, &paths, false)?
+    };
     job["record_call"] =
         json!({"callee_impl_hash":pin,"required_contract_hash":provided,"argument_slots":slots});
+    if !paths.is_empty() {
+        for (ty, t) in types.iter().zip(
+            &ast["body"]["call"]["signature"]["parameters"]
+                .as_array()
+                .ok_or_else(|| validation("missing projected layout pins"))?[..],
+        ) {
+            let (pin, _) =
+                receiver_type(ty).ok_or_else(|| validation("missing projected argument"))?;
+            let layout = outcome
+                .layouts
+                .get(pin)
+                .ok_or_else(|| validation("missing projected parent layout"))?;
+            if serde_json::to_value(BodyType::Record(layout.type_hash().map_err(validation)?))?
+                != *t
+            {
+                return Err(validation("incompatible projected parent layout"));
+            }
+        }
+        job["record_call"]["argument_paths"] = json!(paths);
+        if let Some(indices) = ast["body"]["call"].get("shared") {
+            job["record_call"]["shared_arguments"] = indices.clone();
+        }
+    }
     let call = ResolvedCall {
         callee_impl_hash: pin.into(),
         required_contract_hash: provided.into(),
@@ -150,12 +511,71 @@ pub(super) fn project(
             name,
             call,
             outcome,
-            job,
+            jobs: vec![job],
         },
     ))
 }
 
 pub(super) fn checked(package: &Package, row: &Value) -> Result<Checked> {
+    let linked = if let Some(r) = external(row)? {
+        let mut rows = package.tables["verification_obligations"]
+            .values()
+            .filter(|o| {
+                o["kind"] == "call_compatibility"
+                    && o["caller_impl_hash"] == row["impl_hash"]
+                    && o["caller_required_contract_hash"] == r.required_contract_hash
+            });
+        Some((
+            r.clone(),
+            rows.next()
+                .and_then(|o| o["callee_impl_hash"].as_str())
+                .filter(|_| rows.next().is_none())
+                .ok_or_else(|| validation("missing unique record call obligation"))?,
+        ))
+    } else {
+        None
+    };
+    replay(package, row, linked)
+}
+
+pub(super) fn lower(
+    package: &Package,
+    row: &Value,
+    bindings: &native::CallBindings,
+    target: native::Target<'_>,
+) -> Result<Checked> {
+    let r = external(row)?.ok_or_else(|| validation("expected record package call"))?;
+    let key = (
+        row["impl_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing caller"))?
+            .to_owned(),
+        r.clone(),
+    );
+    let pin = bindings
+        .package_links
+        .get(&key)
+        .ok_or_else(|| validation("missing selected record link"))?;
+    let b = bindings
+        .dependent_bindings
+        .get(&key)
+        .ok_or_else(|| validation("missing selected record binding"))?;
+    if target != native::LINUX_X86_64
+        || (b.target_arch.as_str(), b.target_os.as_str()) != target
+        || (b.binding_arch.as_str(), b.binding_os.as_str()) != target
+        || b.interface.name != r.qualified_interface
+        || b.interface.interface_hash != r.required_interface_hash
+        || b.interface.required_contract_hash != r.required_contract_hash
+        || b.provider_inputs_hash.is_none()
+    {
+        return Err(validation("changed record provider interface or scope"));
+    }
+    let mut checked = replay(package, row, Some((r, pin)))?;
+    checked.call.binding = Some(b.clone());
+    Ok(checked)
+}
+
+fn replay(package: &Package, row: &Value, linked: Option<(PackageCall, &str)>) -> Result<Checked> {
     let sig = package.function_signature(row).map_err(validation)?;
     let (named, ast, mut checked) = project(
         package,
@@ -167,12 +587,15 @@ pub(super) fn checked(package: &Package, row: &Value) -> Result<Checked> {
             .as_str()
             .ok_or_else(|| validation("missing named record call"))?,
         llmlang_spg::target_scope(row).map_err(validation)?,
+        linked,
     )?;
     if serde_json::to_value(named)? != row["named_text"] || row["canonical_body"] != ast {
         return Err(validation(
             "record call no longer matches selected provider or contract",
         ));
     }
-    checked.job["implementation_hash"] = row["impl_hash"].clone();
+    for job in &mut checked.jobs {
+        job["implementation_hash"] = row["impl_hash"].clone();
+    }
     Ok(checked)
 }

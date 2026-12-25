@@ -909,6 +909,54 @@ impl Gate<'_> {
                                 "query_hash":hash(&("pointer-identity/v1",&context,implementation,&inputs))?});
                             return Ok(());
                         }
+                        if super::record_call::covers(row) {
+                            let context = hash(&(
+                                "llmlang-dependency-verification/v2",
+                                &owner.manifest.language_version,
+                                &owner.manifest.language_component_registry_digest,
+                                &self.providers,
+                                &check,
+                            ))?;
+                            if missing_caller_proof || path != "/canonical_body/body/call"
+                                || super::record_call::external(row)?.as_ref() != Some(&call)
+                                || !provider.unified || provider.name != call.package_slot
+                                || Server::unified_version_hash(provider)? != version
+                                || provider.publication_inputs()? != inputs
+                                || binding.pin.interface_hash != call.required_interface_hash
+                                || binding.pin.required_contract_hash != call.required_contract_hash
+                                || function["provided_contract_hash"] != call.required_contract_hash
+                                || row["provided_contract_hash"] != call.required_contract_hash
+                            {
+                                return Err(validation("changed record provider or application contract"));
+                            }
+                            let selected = super::publication::select_package_binding(
+                                provider, &call, &call.qualified_interface, target,
+                            )?;
+                            let edge = obligations::ResolvedCall {
+                                callee_impl_hash: selected.implementation_hash.into(),
+                                required_contract_hash: call.required_contract_hash.clone(),
+                                binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
+                            };
+                            let contract = &call.required_contract_hash;
+                            let (id, expected) = obligations::compatibility_row(
+                                &owner.manifest, caller, contract, contract, &edge,
+                            )?;
+                            if selected.implementation_hash != implementation
+                                || owner.tables["verification_obligations"].get(&id) != Some(&expected)
+                            {
+                                return Err(validation("record call obligation differs from exact provider selection"));
+                            }
+                            // This gate checks exact interface compatibility. The ordinary
+                            // state solver checks the actual writes in the caller's places.
+                            let linked = self.server.combined_package(owner)?;
+                            let plan = super::record_call::checked(&linked, row)?;
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["verification_context_hash"] = json!(hash(&(
+                                "llmlang-record-call-context/v1", &context, &expected, &plan.jobs,
+                            ))?);
+                            return Ok(());
+                        }
                         if foreign_tail::covers(row) {
                             let context = hash(&(
                                 "llmlang-dependency-verification/v2",

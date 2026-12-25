@@ -334,6 +334,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         stdio_entry::StdioEntry::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == "generic_vector_extend" {
         vector_extend_body()
+    } else if ast["body"]["kind"] == crate::named_function_text::parametric_move::KIND {
+        crate::named_function_text::parametric_move::body()
     } else if ast["body"]["kind"] == "generic_vector_push" {
         vector_push_body()
     } else if let Some(form) = owned_text::Form::of_body(ast) {
@@ -1266,6 +1268,10 @@ fn parse_sum_payload(text: &str, budget: usize, variables: &[String]) -> Result<
         let inner = sum_wrapper_inner(rest)?;
         let (ok, err) = split_result_payloads(inner)?;
         if budget == MAX_SUM_NESTING {
+            if let (Some(pin), "I32") = (crate::structure::source_record_pin(ok), err) {
+                return Ok(BodyType::Result(Box::new(BodyType::Record(pin.into())),
+                    Box::new(BodyType::Scalar(ScalarType::I32))));
+            }
             if let (Some(ok), Some(err)) = (crate::structure::source_record_pin(ok), crate::structure::source_record_pin(err)) {
                 return Ok(BodyType::Result(Box::new(BodyType::Record(ok.into())),
                     Box::new(BodyType::Record(err.into()))));

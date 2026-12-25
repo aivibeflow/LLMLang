@@ -117,7 +117,7 @@ own fields. The solver checks each occurrence and the enclosing record
 with complete paths, including two occurrences of the same declaration.
 A parent write uses the exact receiver slot and an explicit sequence of
 parent aliases ending in its own I64 field. A single exclusive parameter
-can support one or two literal writes under the same parent path when
+can support one or two literal writes through explicit parent paths when
 every component is copyable. Assume all entry invariants and check each
 applicable write and operation-exit rule on the affected path. Retain
 unwritten sibling facts and the root and component layout identities.
@@ -129,7 +129,7 @@ check the callee's reads, writes and final transfer in caller slots.
 A shared reborrow uses `&*p`, an exclusive reborrow uses `&mut *p`, and
 a whole owner passes by value. Each argument must be used exactly once.
 This deliberately small profile rejects repeated places and subsequent
-statements. It handles no indirect, nested or external calls. A scalar
+statements. This direct form handles no indirect or nested calls. A scalar
 or Unit result requires a borrow-only input list. An owner transfer
 requires the same returned record. The verifier records the slot map
 and exact provider on the caller's state checks.
@@ -143,9 +143,170 @@ provided function contracts, and verification of the leaf mutation.
 Retain each cleanup path and selected pin in the constructor evidence.
 The native compiler emits the existing Drop implementation on each leaf.
 Ordinary mutation calls have no receiver preference. The legacy cleanup
-signature is specific to that edition's associated operation. Fallible
-constructors, resource effects, enclosing cleanup providers and the
+signature is specific to that edition's associated operation. Resource effects, enclosing cleanup providers and the
 later edition's reverse order are outside this profile.
+
+### Imported records, conditional moves and partial construction (005, 008, 009, 011, 012, 014, 018)
+
+The unified Linux x86-64 conformance path now admits a second
+`record_forward` reference form. A package call carries the native slot,
+qualified interface, required interface and contract hashes, signature
+hash and ordered record type hashes. The named wire uses the existing
+package reference and record tags. Local direct references keep their
+existing encoding. The package call does not capture the selected
+implementation in its body.
+
+An importing workspace retains exact declarations, their contracts,
+layouts and types, and the required interface. A retained declaration
+must occur in the required argument types or their parent chain.
+Compare each declaration and unique Linux type against the pinned
+owner and its active ABI binding. No local binding is created for an
+imported type. The provider must implement the exact safe mutation
+prototype with the same empty function contract. Require the exact
+selected edge in the compatibility obligation and replay the provider
+writes in caller places. The dependency check establishes interface
+compatibility. The ordinary state solver separately checks invariants
+and transitions. Changing a provider pin can change the selected edge,
+proof context and executable while preserving the caller's ImplHash
+and local VersionHash.
+
+A single exclusive owner may supply disjoint explicit parent paths to
+a Unit operation with one or two I64 literal writes. Resolve each path
+through declaration identities and physical layouts. Reject overlaps
+including ancestor paths. Each affected parent and the enclosing record
+retain their own proof scopes. A final Bool argument can choose between
+a returning call and a terminal call to the same interface. Check each
+arm independently for argument permutation, moves, loans and writes.
+Include guard value and argument paths in the proof context.
+
+A fallible `parent_record` constructor accepts one Bool guard and
+returns a Result with a record success value and an I32 error. Bind
+complete parent literals to distinct locals in order. A guarded early
+return can produce a nonnegative I32 literal. Success moves each local
+once into the corresponding prefix position and constructs the remaining
+parents and own fields in order. The complete initializer and failure
+prefix length determine which portions exist. Check all component
+invariants on construction, including each prefix local before it can
+be dropped. The constructor evidence records both complete cleanup
+order and the reversed initialized prefix for the error path. Complete
+subobjects keep their own normal cleanup order. Native lowering uses
+lexical local destruction on early return and ordinary value moves on
+success. This scope excludes partially built individual parents,
+arbitrary calls during initialization, resource effects and unwinding.
+
+### Nested component loans and callable initialization (005, 008, 009, 011, 012, 014, 018)
+
+The Linux x86-64 unified conformance subset now admits nested host-order
+I64 components reached through explicit parents and ordinary record
+fields. Each hop checks its declaration, selected SysV layout and
+position in the containing layout. A retained foreign component must
+occur in an exact required argument or in its transitive parent and
+field closure. The existing package selection checks still apply.
+Factory and destructor providers in this subset are local.
+
+#### Loans and control flow
+
+A projected `record_forward` borrows one exclusive root. The argument
+paths identify occurrences, including repeated occurrences of one
+declaration. Shared positions form a sorted set of argument indices.
+Omitting the set preserves the earlier encoding for exclusive loans.
+Shared projections may coincide. If either loan is exclusive, reject
+identical paths and either prefix direction. Resolve the mode and type
+against every selected callee parameter. The callee may copy a host I64
+field between borrowed components. No component moves out of the root.
+Resource-bearing and cleanup-bearing values remain outside this loan
+profile.
+
+One local loan may merge two projection expressions chosen by the
+final Bool parameter. Require both initializers, a fresh immutable
+binding, and exactly one whole-argument use in a terminal call. Split
+the continuation over the pure projections and recheck each arm.
+This makes the binding name immaterial and preserves the branch and
+the selected place. Arbitrary continuations and escaping aliases
+remain unsupported.
+
+Read each source using the exact value at that step, with distinct
+initial symbols for distinct full paths. Assert simultaneous initial
+invariants. Prove each affected component and enclosing invariant or
+transition at its declared boundary. Preserve reads, writes, guard,
+shared positions, provider and layout pins in the proof evidence.
+An explicit operation-exit rule permits temporary private inconsistency
+only in the absence of an intervening observation. No rule is
+automatically weakened.
+
+#### Initialization and cleanup
+
+A guarded constructor can invoke a selected nullary factory for its
+first parent. The factory returns an exact complete parent literal and
+has an empty function contract. The typed direct reference pins its
+implementation, contract and result type. Replay its checked return
+value for construction proofs. The native body calls the actual provider.
+The call is a dependency and a verification obligation. Rebinding a
+different implementation requires updating the caller.
+
+Complete prefix locals may include own record fields after the parents.
+An enclosing non-resource owner can supply its own synchronous legacy
+cleanup operation. It writes an I64 literal to an own scalar field under
+exclusive access and must satisfy the applicable state rules. As required
+by [ADR-063](063-structure-cleanup.md), edition 2.5.8.1.1 runs the owner
+operation before recursively dropping the parents and fields in layout
+order. On guarded failure, reverse the completed prefix and apply each
+complete component's own rules. No whole-owner operation runs in that
+case. The nested failure form below extends this rule to a component
+that returns an explicit error during initialization.
+
+### Explicit record arguments and nested failure (005, 008, 009, 011, 012, 014, 018)
+
+The Linux x86-64 conformance build accepts a by-value move family under
+[ADR-046](046-generic-user-functions.md). For example, the declaration
+`<T>(item: T) -> T` has the entire body `{ item }`. The checker binds
+the sole abstract parameter to the result, checks one consumption and
+permits no field selection, arithmetic, copy or destructor on the
+abstract value. The body records type and value slot zero. Binder names
+remain part of the exact signature. This profile requires a rule-free
+function contract. The structural check establishes substitution of
+the argument itself. It supplies no arithmetic or general contract proof.
+
+Within a guarded prefix, write a call such as
+`let part = pkg::forward::<Record_PIN>(Record_PIN { amount: 1i64 });`,
+replacing both occurrences of PIN with the same exact declaration hash.
+The qualified interface selects one local implementation under the
+exact contract and target. The declaration must resolve through its
+selected layout to the same concrete type as the destination slot.
+Replay the provider under its own binder and the argument as a complete
+literal, recursively checking every component and inherited invariant.
+The typed factory records the argument, resolved TypeHash, required
+contract and ImplHash. The ordered singleton type argument enters the
+call compatibility context and the construction evidence. The native
+call retains the explicit substitution. Only concrete callers expose
+native symbols. The generic provider stays private. Neither argument nor return
+type can supply an omitted specialization.
+
+This is a generic function applied to an existing concrete structure.
+[ADR-054](054-structure-operations-and-object-behavior.md#composition-inheritance-and-specialization)
+leaves canonical structure template declarations and instantiation rules
+open. The current declaration has no ordered binders, template contract
+origin or explicit candidate selection. Reject template fields on
+`put_structure`. A concrete parent selected by declaration and layout
+does not establish template inheritance or template refinement.
+
+A second admitted prefix form calls a closed fallible constructor, for
+example `let base = pkg::start(inner)?;`. The first Bool is the inner
+guard. The second Bool controls the outer return after all prefix
+locals have completed. The provider takes one Bool and returns the
+selected record or I32. Replay its checked literal for the success path
+only. Preserve its own error value and completed prefix on failure.
+Prepend the component path to each inner cleanup step, then append the
+enclosing prefix in reverse completion order. Neither incomplete owner
+receives its own destructor. The outer guard runs only after success.
+When it fails, the now complete inner object receives its normal
+destruction sequence as one element of the outer prefix. Native code
+calls the selected provider and propagates the error through `?`.
+
+One call site is admitted in a constructor, with no recursive factories,
+implicit defaults, escaping loans, cleanup failure or exception unwinding.
+The trace tests use separate instrumented copies of the compiler input.
+Ordinary artifacts establish return values and successful field contents.
 
 ### AST nesting budget (014, 018)
 

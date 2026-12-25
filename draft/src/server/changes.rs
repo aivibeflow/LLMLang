@@ -1745,6 +1745,11 @@ pub(super) fn put_unified_function(
         let (named, body) = super::foreign_tail::author(package, parsed, source, provided, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
+    if llmlang_spg::named_function_text::parametric_move::parameter(&parsed.typed).is_some() {
+        let text = llmlang_spg::named_function_text::parametric_move::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::parent_record::check_move_contract(package, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, llmlang_spg::named_function_text::parametric_move::body(), provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::vector_clone_parameter(&parsed.typed).is_some() {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("generic vector clone requires Linux x86-64 scope for its exact trap"));
@@ -1892,7 +1897,7 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
     if llmlang_spg::named_function_text::record_call::candidate(&parsed.typed, source) {
-        let (text, body, _) = super::record_call::project(package, parsed, provided, source, (arch, os))?;
+        let (text, body) = super::record_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
     if llmlang_spg::named_function_text::record_mutation::candidate(&parsed.typed, source) {
@@ -1914,7 +1919,9 @@ pub(super) fn put_unified_function(
         let (text, body) = super::decimal_write::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
     }
-    if let Some(pin) = parsed.typed["result"]["struct_impl_hash"].as_str() {
+    let success_record = parsed.typed["result"]["result"][0]["struct_impl_hash"].as_str()
+        .filter(|pin| package.tables["structures"].contains_key(*pin));
+    if let Some(pin) = parsed.typed["result"]["struct_impl_hash"].as_str().or(success_record) {
         if !super::native_record::declaration(package, pin)?.parents.is_empty() {
             let (text, body, _, _) = super::parent_record::project(package, parsed, provided, source, (arch, os))?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
