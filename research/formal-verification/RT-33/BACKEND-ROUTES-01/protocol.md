@@ -59,3 +59,12 @@ sequence distinguish UNKNOWN from rejection. Both must refuse a bad edit.
 The unrelated scalar anchor needs an explicit return. Preserve non-JSON
 cache artifacts as hex bytes. Repeat only the entire composition and stdlib
 families at both seeds and retain the original cohort archives.
+
+## Dependency identity amendment
+
+Provider and atomic primitive packages built twice had different snapshot
+IDs because their saved histories include timestamps. Their consuming
+body and public contexts differed. Repeat every portable and concurrency
+comparison with the prime's exact published dependency imported into fresh.
+Require identical obligation rows. Count provider checks performed at
+admission, including those formerly performed by setup. Preserve earlier data.

@@ -154,6 +154,9 @@ def phase(exe, path, streams, solver, family, edit, out, dep, scope=None, prime=
         try:
             with m.server(exe, path, state_store="json", timeout=90) as client:
                 log = Trace(client, streams)
+                if dep.pop("restore", False):
+                    snapshot = log.call("import_package", {"path": dep["package_path"]})
+                    assert snapshot["snapshot_id"] == dep["snapshot_id"]
                 out["events"] = log.entries
                 scope = scope or author(log, family, edit, dep)
                 log.call("inspect_spg", {"workspace_id": scope["workspace_id"]})
@@ -181,7 +184,7 @@ def capture(exe, boogie, a, c, destination, registration):
         data["wrappers"] = {k: v.read_text() for k, v in dict(solvers, boogie=proxy).items()}
         os.environ.update(BOOGIE=str(proxy), LC_ALL="C")
         for family, edits in CASES.items():
-            if family not in ("stdlib", "composition"):
+            if family not in ("portable", "concurrency"):
                 continue
             for edit in ["base", "switch", *edits]:
                 label = family + "-" + edit
@@ -199,7 +202,7 @@ def capture(exe, boogie, a, c, destination, registration):
                     current = selected if edit in ("base", "switch", "missing") else None
                     phase(exe, path, streams, solver, family, edit, track.setdefault("warm", {}), dep, current)
                     phase(exe, root / ("fresh-" + label), streams, solver, family, "base" if current else edit,
-                          track.setdefault("fresh", {}), {})
+                          track.setdefault("fresh", {}), dict(dep, restore=True))
                 except Exception as error:
                     track["error"] = repr(error)
                     print(str(error)[:200], flush=True)
