@@ -417,6 +417,10 @@ fn archived_f16c_preserves_exact_paths_and_binary16_observations() -> Result<()>
         let result = float(signature.typed["result"].as_str())?;
         let syntax = syn::parse_str(body).map_err(validation)?;
         let authored = typed_leaf::authored(&syntax, (input, result)).map_err(validation)?;
+        let named = super::named_catalog::round_trip(case.implementation, body);
+        source(case, &named)?;
+        let restored = syn::parse_str(&named).map_err(validation)?;
+        assert_eq!(authored, typed_leaf::authored(&restored, (input, result)).map_err(validation)?);
         assert!(typed_leaf::authored(&syntax, (FloatType::F64, result)).is_err());
         for (before, after) in [
             ("\"f16c\"", "\"sse4a\""),

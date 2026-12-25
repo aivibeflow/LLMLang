@@ -673,6 +673,17 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_run_frame::KIND {
                     return Err(invalid("functions: archived bootstrap run_frame is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::file_buffer::KIND {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                        || function.named_text.is_none()
+                    {
+                        return Err(invalid("File buffer requires a named Linux x86-64 function with empty contract"));
+                    }
+                    let (sig, _) = canonical_ast::file_buffer::decode(&function.canonical_body)?;
+                    resolve_function_signature(manifest, &function.function_signature_hash, sig)?;
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::ordinary_run_frame::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
@@ -702,6 +713,19 @@ fn check_semantic_record(
                     }
                     resolve_function_signature(manifest, &function.function_signature_hash,
                         canonical_ast::ordinary_launcher::SIGNATURE)?;
+                }
+                if function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                        || ((function.canonical_body["body"]["program"]["vectors"].is_array() || function.canonical_body["body"]["program"]["record"].is_object()) && function.arch.is_empty())
+                        || !matches!((function.arch.as_str(), function.os.as_str()), ("", "") | ("x86_64", "linux"))
+                    {
+                        return Err(invalid("byte program requires the empty contract and active portable or Linux x86-64 scope"));
+                    }
+                    let prototype = function.named_text.as_ref().filter(|text| text.is_byte_program())
+                        .and_then(|text| text.scalar_signature.as_deref())
+                        .ok_or_else(|| invalid("missing byte program named record"))?;
+                    resolve_function_signature(manifest, &function.function_signature_hash, prototype)?;
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::frame_validator_archive::KIND {
                     return Err(invalid("functions: archived frame validator is available only for comparison"));
@@ -762,6 +786,12 @@ fn check_semantic_record(
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_collection::KIND {
                     return Err(invalid("functions: archived framing collection is available only for comparison"));
+                }
+                if function.canonical_body["body"]["kind"] == canonical_ast::framing_program_archive::KIND {
+                    return Err(invalid("functions: archived framing program is available only for comparison"));
+                }
+                if function.canonical_body["body"]["kind"] == canonical_ast::framing_identity_archive::KIND {
+                    return Err(invalid("functions: archived identity builder is available only for comparison"));
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::framing_structure_shape_archive::KIND {
                     return Err(invalid("functions: archived structure shape builder is available only for comparison"));
@@ -958,7 +988,12 @@ fn check_semantic_record(
                         &function.named_text.as_ref().expect("named emitter").bootstrap_emitter_signature()?,
                     )?;
                 }
-                if specialized && !prefix_rewrite && !bootstrap_emitter && !reserved_renderer {
+                let byte_builder = specialized
+                    && function.canonical_body["body"]["kind"] == canonical_ast::byte_program::KIND
+                    && (function.arch.as_str(), function.os.as_str()) == ("x86_64", "linux")
+                    && canonical_ast::byte_program::vectors(&function.canonical_body)?.len() == 3
+                    && function.named_text.as_ref().is_some_and(|text| text.is_byte_program());
+                if specialized && !prefix_rewrite && !bootstrap_emitter && !reserved_renderer && !byte_builder {
                     return Err(invalid("functions: specialized package calls are comparison-only"));
                 }
                 if matches!(function.canonical_body["body"]["kind"].as_str(), Some("generic_vector_extend" | "generic_vector_clone" | "generic_vector_push"))

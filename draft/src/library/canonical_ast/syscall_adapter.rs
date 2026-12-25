@@ -259,6 +259,18 @@ impl SyscallTail {
             .map_err(|_| invalid("read/write requires the exact ordered dependent signature and operands"))
     }
 
+    /// Print the parsed identifiers directly, including LLMLang parameter
+    /// names such as `type`. This does not select or authorize a provider.
+    pub fn render_named(&self) -> String {
+        let mut operands = self.number.to_string();
+        for argument in &self.args {
+            operands.push_str(", ");
+            operands.push_str(&argument.to_string());
+        }
+        let fallback = self.fallback.as_ref().map(|path| format!("; {path}()")).unwrap_or_default();
+        format!("{{ {}({operands}){fallback} }}", self.main)
+    }
+
     pub fn render_byte_transfer(&self) -> Result<String> {
         let [fd, buffer, count] = self.byte_transfer_names()?;
         Ok(format!("{{ builtin::syscall({}, {fd}, {buffer}, {count}) }}", self.number))

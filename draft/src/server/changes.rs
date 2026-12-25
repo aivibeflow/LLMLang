@@ -1545,6 +1545,24 @@ pub(super) fn put_unified_function(
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
         }
     }
+    if (arch, os) == native::LINUX_X86_64 && provided == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+        && source.contains("stdlib") && source.contains("io")
+    {
+        let sig = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        if let Some(names) = llmlang_spg::canonical_ast::file_buffer::interfaces(&sig) {
+            let [first, second] = names.map(|name| pinned_package_requirement(package, "stdlib", name));
+            let refs = vec![first?, second?];
+            let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false).map_err(crate::validation)?;
+            if llmlang_spg::unified_imports::selected_package_version(&imports, "stdlib").map_err(crate::validation)?
+                != llmlang_spg::canonical_ast::ordinary_run_frame::OPEN_STDLIB
+            {
+                return Err(invalid("scoped File buffer requires the selected Linux open publication"));
+            }
+            let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_buffer(source, &sig, refs)
+                .map_err(crate::validation)?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+        }
+    }
     if source.contains("stdout") && source.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
     {
@@ -1900,6 +1918,48 @@ pub(super) fn put_unified_function(
         ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
+    // Only read-only, Linux-targeted byte programs can select local
+    // platform bindings. Keep existing dedicated forms on their own route.
+    if (arch, os) == native::LINUX_X86_64 && provided == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+        && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s|
+            llmlang_spg::canonical_ast::byte_program::records::prototype(&s).is_ok())
+    {
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        let syntax: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let tokens = syntax.to_token_stream();
+        if NamedFunctionText::from_source_tokens(tokens).is_err() {
+            let mut refs = Vec::new();
+            if parsed.typed["result"] == "ByteVec" {
+                for name in ["stdlib.to_vec", "stdlib.extend_from_slice", "stdlib.push_value"] {
+                    let Ok(requirement) = pinned_package_requirement(package, "stdlib", name) else {
+                        refs.clear();
+                        break;
+                    };
+                    refs.push(requirement);
+                }
+            }
+            if let Ok((text, body)) = NamedFunctionText::from_byte_record(package, parsed, source, refs) {
+                super::unified_source::byte_program_calls(package, &body)?;
+                return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+            }
+        }
+    }
+    // Existing token consumers and shared table searches use the same
+    // prototypes. Preserve their exact scanner/comparator resolution.
+    if llmlang_spg::named_function_text::byte_program::parameters(parsed).is_some() {
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        let syntax: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        if NamedFunctionText::from_source_tokens(syntax.to_token_stream()).is_err() {
+            if !matches!((arch, os), ("", "") | native::LINUX_X86_64)
+                || provided != contract_identity(&package.manifest, "function", &Value::Null, std::iter::empty())?
+            {
+                return Err(invalid("checked byte programs require portable or Linux x86-64 scope and an empty contract"));
+            }
+            let (text, body) = NamedFunctionText::from_byte_program(parsed, source).map_err(crate::validation)?;
+            super::unified_source::byte_program_calls(package, &body)?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+        }
+    }
     if super::shared_byte_order::covers(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
@@ -2037,9 +2097,22 @@ pub(super) fn put_unified_function(
         }
         let clone = pinned_package_requirement(package, "stdlib", "stdlib.to_vec")?;
         let append = pinned_package_requirement(package, "stdlib", "stdlib.extend_from_slice")?;
-        let (text, envelope) = llmlang_spg::named_function_text::NamedFunctionText::from_vector_concat(
-            source, parsed, clone, append,
-        ).map_err(crate::validation)?;
+        use llmlang_spg::named_function_text::NamedFunctionText;
+        let (text, envelope) = match NamedFunctionText::from_vector_concat(
+            source, parsed, clone.clone(), append.clone(),
+        ) {
+            Ok(pair) => pair,
+            Err(error) => {
+                let push = pinned_package_requirement(package, "stdlib", "stdlib.push_value")
+                    .map_err(|_| crate::validation(error))?;
+                let (text, body) = NamedFunctionText::from_byte_program_refs(
+                    parsed, source, vec![clone, append, push],
+                ).map_err(crate::validation)?;
+                super::unified_source::check_prefix_rewrite_contract(package, provided)?;
+                super::unified_source::byte_program_calls(package, &body)?;
+                return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+            }
+        };
         super::bootstrap_byte_emitter::check(package, parsed, provided, &text)?;
         return stage_unified_function(package, parsed, serde_json::to_value(envelope)?,
             provided, (arch, os), Some(text));

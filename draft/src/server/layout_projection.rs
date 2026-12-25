@@ -197,14 +197,19 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     if package.function_signature(row).map_err(validation)?.typed != json!({"parameters": [], "result": "U64"}) {
         return Err(validation("unexpected sockaddr_in_size signature"));
     }
-    let size_hashes = project(package, row, &binding.pin.version_hash)?;
+    // These two comparisons use the exact layout readers directly.
+    // Vary only the text after authenticating the selected implementation.
+    let replay = super::named_catalog::lowering_input(row);
+    let size_hashes = project(package, replay.as_ref().unwrap_or(row), &binding.pin.version_hash)?;
 
     let binding = catalog.get(CONSTRUCTOR).ok_or_else(|| validation("missing SockaddrIn constructor"))?;
     let constructor = check_selected_function(package, binding)?;
     if constructor != CONSTRUCTOR_IMPL {
         return Err(validation("SockaddrIn constructor lacks an independent historical reference"));
     }
-    let candidate = project_constructor(package, &package.tables["functions"][&constructor], &binding.pin.version_hash)?;
+    let row = &package.tables["functions"][&constructor];
+    let replay = super::named_catalog::lowering_input(row);
+    let candidate = project_constructor(package, replay.as_ref().unwrap_or(row), &binding.pin.version_hash)?;
     Ok(BTreeMap::from([
         (size, size_hashes),
         (constructor, (CONSTRUCTOR_BODY.into(), candidate.body_hash().map_err(validation)?)),

@@ -59,6 +59,7 @@ use syn::{
 };
 
 #[derive(Clone)]
+#[cfg_attr(test, derive(Debug, Eq, PartialEq))]
 struct Syscall {
     name: String,
     owner: String,
@@ -464,6 +465,7 @@ pub(super) struct CallBindings {
     pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
     pub file_closes: BTreeMap<String, super::native_resource::affine::owned_close::NativeClose>,
     pub file_opens: BTreeMap<String, super::file_open_native::Plan>,
+    pub imported_c_strings: BTreeMap<String, ([ResolvedCall; 2], llmlang_spg::canonical_ast::PackageCall)>,
     pub file_seeks: BTreeMap<String, super::file_seek_native::admission::AdmissionInput>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
@@ -2650,6 +2652,7 @@ pub(super) fn proof_call_names(
 }
 
 #[derive(Default)]
+#[cfg_attr(test, derive(Clone, Debug, Eq, PartialEq))]
 struct RuntimeRequirements {
     words: BTreeMap<String, llmlang_spg::target_word::WordReceipt>,
     checked_bootstrap_prefix: bool,
@@ -3452,6 +3455,36 @@ fn lower_body(
     exact_graph: Option<&llmlang_spg::Graph>,
     cleanup_owners: &BTreeMap<String, Option<String>>,
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
+    #[cfg(test)]
+    if let Some(replay) = super::named_catalog::lowering_input(row) {
+        let (original, edges) = lower_body_inner(
+            package, row, bindings, target, &mut syscalls.clone(), &mut pending.clone(),
+            &mut requirements.clone(), exact_graph, cleanup_owners,
+        )?;
+        let (mut body, resolved) = lower_body_inner(
+            package, &replay, bindings, target, syscalls, pending,
+            requirements, exact_graph, cleanup_owners,
+        )?;
+        assert_eq!(edges, resolved);
+        super::named_catalog::match_emitted_format(original, &mut body);
+        return Ok((body, resolved));
+    }
+    lower_body_inner(
+        package, row, bindings, target, syscalls, pending, requirements, exact_graph, cleanup_owners,
+    )
+}
+
+fn lower_body_inner(
+    package: &Package,
+    row: &Value,
+    bindings: &CallBindings,
+    target: Target<'_>,
+    syscalls: &mut BTreeMap<syn::Ident, Syscall>,
+    pending: &mut BTreeSet<String>,
+    requirements: &mut RuntimeRequirements,
+    exact_graph: Option<&llmlang_spg::Graph>,
+    cleanup_owners: &BTreeMap<String, Option<String>>,
+) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     #[cfg(test)]
     if let Some(edge) = row["impl_hash"].as_str().and_then(|id| bindings.byte_transfer_comparisons.get(id)) {
@@ -3474,6 +3507,12 @@ fn lower_body(
         let (body, call) = super::startup_frame::reserved_output::lower(package, row, bindings, target)?;
         pending.insert(call.callee_impl_hash.clone());
         return Ok((body, BTreeSet::from([call])));
+    }
+    if super::file_buffer::covers(row) {
+        let (body, calls) = super::file_buffer::lower(package, row, bindings, target)?;
+        requirements.requires_std = true;
+        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, calls));
     }
     if super::startup_frame::ordinary_output::covers(row) {
         let (body, calls) = super::startup_frame::ordinary_output::lower(package, row, bindings, target)?;
@@ -3795,6 +3834,25 @@ fn lower_body(
             let signature = package.function_signature(row).map_err(validation)?;
             let body = super::frame_layout::lower(&signature.typed, &calls)?;
             return Ok((body, BTreeSet::from(calls)));
+        }
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+            let catalog = row["impl_hash"].as_str()
+                .and_then(|id| bindings.interfaces.get(id))
+                .ok_or_else(|| validation("missing byte program catalog"))?;
+            if !slice_len_is_intrinsic(&package.manifest.language_version, catalog) {
+                return Err(validation("byte program requires intrinsic slice length"));
+            }
+            let calls = super::unified_source::byte_program_calls(package, &row["canonical_body"])?;
+            let calls = if row["canonical_body"]["body"]["program"]["record"].is_object() {
+                super::bootstrap_row_projector::select_bindings(package, catalog, calls)?.into_iter().collect()
+            } else { calls };
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            let refs = llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"]).map_err(validation)?;
+            let selected = bootstrap_vector_providers(package, row, refs, bindings, target, pending)?;
+            requirements.requires_std |= !selected.is_empty();
+            let symbols = selected.iter().map(|call| source_symbol(&call.callee_impl_hash)).collect::<Vec<_>>();
+            let body = super::unified_source::lower_program(package, row, &symbols)?;
+            return Ok((body, calls.into_iter().chain(selected).collect()));
         }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
             return Ok((body, BTreeSet::new()));
@@ -5563,6 +5621,25 @@ pub(super) fn lower(
     };
     #[cfg(not(test))]
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;
+    let buffers: Vec<_> = emitted.iter().filter(|id|
+        super::file_buffer::covers(&package.tables["functions"][*id])).collect();
+    if !buffers.is_empty() {
+        let cleanup = cleanups.get(llmlang_spg::canonical_ast::ordinary_run_frame::FILE)
+            .ok_or_else(|| validation("missing selected File buffer cleanup"))?;
+        let file = syn::parse_file(&record_source).map_err(validation)?;
+        super::startup_frame::ordinary_output::check_drop(&file, cleanup)?;
+        for id in buffers {
+            let item = super::startup_frame::reserved_output::linked_item(&file, &source_symbol(id))?;
+            let row = &package.tables["functions"][id];
+            let (expected, calls) = super::file_buffer::lower(package, row, bindings, target)?;
+            if item.block.to_token_stream().to_string() != expected.to_token_stream().to_string()
+                || resolved_calls.get(id) != Some(&calls)
+                || !calls.iter().all(|call| emitted.contains(&call.callee_impl_hash))
+            {
+                return Err(validation("assembled File buffer body or resolved calls changed"));
+            }
+        }
+    }
     if !bindings.layout_sizes.is_empty() {
         let file = syn::parse_file(&record_source).map_err(validation)?;
         for (implementation, plan) in &bindings.layout_sizes {
@@ -6452,4 +6529,33 @@ mod tests {
         .unwrap();
         assert!(Operation::Release.validate(&foreign_release).is_ok());
     }
+}
+
+/// Re-lower one authenticated source under its original signature, target
+/// and dependency selections. The alternate spelling is never installed
+/// under the archived identity. Compare all per-body lowering outputs.
+#[cfg(test)]
+pub(super) fn replay_named_body(
+    package: &Package, row: &Value, rendered: &str, bindings: &CallBindings,
+    owners: &BTreeMap<String, Option<String>>, target: Target<'_>,
+) -> Result<()> {
+    let project = |input: &Value| {
+        let mut syscalls = BTreeMap::new();
+        let mut pending = BTreeSet::new();
+        let mut requirements = RuntimeRequirements::default();
+        let (body, edges) = lower_body(
+            package, input, bindings, target, &mut syscalls, &mut pending,
+            &mut requirements, None, owners,
+        )?;
+        Ok::<_, super::ServerError>((super::named_catalog::normalized(body), edges, syscalls,
+            pending, requirements))
+    };
+    let expected = project(row)?;
+    let mut replay = row.clone();
+    replay["canonical_body"] = rendered.into();
+    let actual = project(&replay).map_err(|e| validation(format!("replay: {e}")))?;
+    if actual != expected {
+        return Err(validation("changed native lowering"));
+    }
+    Ok(())
 }

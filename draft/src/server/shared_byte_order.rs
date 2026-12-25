@@ -47,7 +47,9 @@ pub(super) fn resolve(
 
 // The outer option identifies this family. Only the search has a direct call.
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Option<ResolvedCall>>> {
-    if row["named_text"].is_null() {
+    if row["named_text"].is_null()
+        || row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND
+    {
         return Ok(None);
     }
     let signature = package.function_signature(row).map_err(validation)?;

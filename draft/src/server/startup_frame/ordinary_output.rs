@@ -240,7 +240,7 @@ fn item<'a>(file: &'a syn::File, id: &str) -> Result<&'a ItemFn> {
     Ok(function)
 }
 
-fn check_drop(file: &syn::File, cleanup: &str) -> Result<()> {
+pub(crate) fn check_drop(file: &syn::File, cleanup: &str) -> Result<()> {
     let record = crate::native_record::symbol(frame::FILE);
     let release = native::source_symbol(cleanup);
     let module = quote::format_ident!("llmlang_resource_{}", frame::FILE);

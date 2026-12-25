@@ -687,7 +687,10 @@ impl Gate<'_> {
             if calls.is_empty() {
                 continue;
             }
-            let bootstrap_vectors = super::startup_frame::reserved_output::covers(row)
+            let byte_builder = row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND
+                && llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"])
+                    .map_err(validation)?.len() == 3;
+            let bootstrap_vectors = byte_builder || super::startup_frame::reserved_output::covers(row)
                 || super::startup_frame::project_helper::covers(row)
                 || unified_source::prefix_rewrite(&owner_package, row)?.is_some()
                 || super::bootstrap_byte_emitter::row_calls(
@@ -778,12 +781,17 @@ impl Gate<'_> {
                             &check,
                         ))?;
                         check["verification_context_hash"] = json!(context);
-                        if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
+                        if super::file_buffer::covers(row) || super::startup_frame::ordinary_output::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
                             use llmlang_spg::canonical_ast::ordinary_run_frame as frame;
-                            let expected = frame::IO.iter().position(|name| *name == call.qualified_interface)
-                                .map(|index| frame::IO_IMPLEMENTATIONS[index]);
+                            let buffer = super::file_buffer::covers(row);
+                            let expected = if buffer {
+                                llmlang_spg::canonical_ast::file_buffer::provider(&call.qualified_interface)
+                            } else {
+                                frame::IO.iter().position(|name| *name == call.qualified_interface)
+                                    .map(|index| frame::IO_IMPLEMENTATIONS[index])
+                            };
                             let selection = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
-                            let open = if super::startup_frame::ordinary_output::covers(row) {
+                            let open = if buffer { true } else if super::startup_frame::ordinary_output::covers(row) {
                                 frame::Frame::from_body(&row["canonical_body"]).map_err(validation)?.open
                             } else {
                                 llmlang_spg::canonical_ast::ordinary_launcher::uses_open_catalog(&row["canonical_body"])

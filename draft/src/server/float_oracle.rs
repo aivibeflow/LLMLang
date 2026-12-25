@@ -5503,6 +5503,7 @@ mod published_rows_tests {
             directories.push((format!("examples/{name}"), path.clone()));
         }
         let mut classified = BTreeMap::new();
+        let mut named = BTreeMap::<&str, usize>::new();
         let mut counts: BTreeMap<&str, BTreeMap<&str, BTreeMap<String, usize>>> = BTreeMap::new();
         let mut libm_signature_texts: BTreeMap<String, String> = BTreeMap::new();
         let mut probes = BTreeMap::new();
@@ -5524,7 +5525,7 @@ mod published_rows_tests {
             };
             // Compare selected native families before the generic fallback.
             // Missing evidence aborts even during snapshot regeneration.
-            let mut native_hashes = match label.as_str() {
+            let compare_native = || match label.as_str() {
                 "packages/syscalls" => crate::syscall_projection::evaluate(&package)
                     .expect("typed comparison against the trusted syscall catalog").hashes,
                 "packages/libm" => {
@@ -5607,6 +5608,17 @@ mod published_rows_tests {
                 }
                 _ => BTreeMap::new(),
             };
+            let mut native_hashes = compare_native();
+            let replayed = if native_hashes.is_empty() || label == "packages/syscalls" {
+                BTreeSet::new()
+            } else {
+                let (pairs, lowered) = crate::named_catalog::replay_native(
+                    &package, native_hashes.keys().cloned(), compare_native,
+                );
+                assert_eq!(pairs, native_hashes, "changed native comparison for {label}");
+                println!("{label} named comparison replay {} of {}", lowered.len(), pairs.len());
+                lowered
+            };
             for (impl_hash, row) in package
                 .tables
                 .get("functions")
@@ -5622,12 +5634,60 @@ mod published_rows_tests {
                             .to_owned()
                     })
                     .unwrap_or_default();
-                let status = if let Some((old, candidate)) = native_hashes.remove(impl_hash) {
+                let native_pair = native_hashes.remove(impl_hash);
+                let separate_projection = native_pair.is_some();
+                let status = if let Some((old, candidate)) = native_pair {
                     ShippedStatus::from(classify_hashes(Ok(old), Ok(candidate)))
                 } else {
                     assert_ne!(label, "packages/syscalls", "missing syscall comparison");
                     classify_shipped_row(label, &package, &package_calls, impl_hash, row, &signature_text)
                 };
+                // Keep named syntax coverage separate from historical equality.
+                // Native comparisons authenticate original source bytes. Never
+                // substitute rendered text under those implementation hashes.
+                let outcome = if matches!(status, ShippedStatus::Declaration(_)) {
+                    "declaration"
+                } else if label == "packages/syscalls" {
+                    // evaluate() checks the dedicated SyscallTail parser and
+                    // both adapter hashes, including LLMLang keyword operands.
+                    "syscall_replay"
+                } else {
+                    let source = row["canonical_body"].as_str().unwrap();
+                    let rendered = crate::named_catalog::round_trip(impl_hash, source);
+                    if !separate_projection {
+                        let mut restored = row.clone();
+                        restored["canonical_body"] = Json::String(rendered);
+                        let replay = classify_shipped_row(
+                            label, &package, &package_calls, impl_hash, &restored, &signature_text,
+                        );
+                        assert_eq!(status, replay, "changed named projection for {impl_hash}");
+                        match status {
+                            ShippedStatus::Equivalent(_) => "classifier_hash_replay",
+                            ShippedStatus::UnsupportedByOldFrontend(_) => "historical_refusal",
+                            _ => "missing_projection",
+                        }
+                    } else {
+                        let project = |text| crate::callable_source::project_with_imports(
+                            &package, package.function_signature(row).unwrap(), text, &imports,
+                        );
+                        match (project(source), project(&rendered)) {
+                            (Ok(before), Ok(after)) => {
+                                assert_eq!(before, after, "changed typed body for {impl_hash}");
+                                let digest = before.body_hash().unwrap();
+                                assert_eq!(digest, after.body_hash().unwrap(), "{impl_hash}");
+                                if status == ShippedStatus::Equivalent(digest) {
+                                    "callable_pair_replay"
+                                } else {
+                                    "callable_replay_other_projection"
+                                }
+                            }
+                            (Err(_), Err(_)) if replayed.contains(impl_hash) => "native_comparison_replay",
+                            (Err(_), Err(_)) => panic!("missing named comparison for {label} {impl_hash}"),
+                            _ => panic!("changed callable acceptance for {impl_hash}"),
+                        }
+                    }
+                };
+                *named.entry(outcome).or_default() += 1;
                 if label.starts_with("packages/bootstrap_")
                     && matches!(status, ShippedStatus::NotRepresentable(_) | ShippedStatus::UnsupportedByOldFrontend(_))
                 {
@@ -5654,6 +5714,7 @@ mod published_rows_tests {
             }
             assert!(native_hashes.is_empty(), "comparison for a missing implementation");
         }
+        eprintln!("named catalog replay: {named:?}");
         for (impl_hash, (_, status)) in &classified {
             if !matches!(status, ShippedStatus::Equivalent(_)) {
                 assert!(!status.reason().is_empty(), "row {impl_hash} carries no reason");

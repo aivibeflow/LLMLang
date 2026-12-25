@@ -321,6 +321,17 @@ pub(super) fn prefix_rewrite(
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+        let calls = byte_program_calls(package, &row["canonical_body"])?;
+        let refs = llmlang_spg::canonical_ast::byte_program::vectors(&row["canonical_body"]).map_err(validation)?;
+        return Ok(json!(calls.iter().map(|call| json!({
+            "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
+        })).chain(refs.into_iter().map(|r| json!({"package_call":r}))).collect::<Vec<_>>()));
+    }
+    if super::file_buffer::covers(row) {
+        let (_, calls) = llmlang_spg::canonical_ast::file_buffer::decode(&row["canonical_body"]).map_err(validation)?;
+        return Ok(json!(calls.iter().map(|call| json!({"package_call":call})).collect::<Vec<_>>()));
+    }
     if super::startup_frame::ordinary_launcher::covers(row) {
         return super::startup_frame::ordinary_launcher::reference_ir(row);
     }
@@ -513,8 +524,49 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     scalar_ir(package, row)
 }
 
+pub(super) fn byte_program_calls(
+    package: &Package, body: &Value,
+) -> Result<std::collections::BTreeSet<super::obligations::ResolvedCall>> {
+    llmlang_spg::canonical_ast::byte_program::calls(package, body).map_err(validation)?
+        .into_iter().map(|reference| {
+            let callee = &package.tables["functions"][&reference.impl_hash];
+            // Only scoped record edges go through exact catalog selection.
+            // Portable references still have the ordinary direct-call checks.
+            if !body["body"]["program"]["record"].is_object()
+                || llmlang_spg::target_scope(callee).map_err(validation)? == ("", "")
+            {
+                super::native::check_direct_target(callee)?;
+            }
+            Ok(super::obligations::ResolvedCall {
+                callee_impl_hash: reference.impl_hash,
+                required_contract_hash: reference.required_contract_hash,
+                binding: None,
+            })
+        }).collect()
+}
+
+pub(super) fn lower_program(package: &Package, row: &Value, providers: &[syn::Ident]) -> Result<syn::Block> {
+    let declaration = package.function_signature(row).map_err(validation)?;
+    let prototype = llmlang_spg::function_signature_text(&declaration.typed).map_err(validation)?;
+
+    if !matches!(llmlang_spg::target_scope(row).map_err(validation)?, ("", "") | super::native::LINUX_X86_64)
+        || row["provided_contract_hash"] != llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+    {
+        return Err(validation("invalid byte program scope or contract"));
+    }
+    if row["canonical_body"]["body"]["program"]["record"].is_object() {
+        return llmlang_spg::canonical_ast::byte_program::records::lower(&row["canonical_body"], &prototype, providers).map_err(validation);
+    }
+    let (input, output, _) = llmlang_spg::named_function_text::byte_program::inputs(&prototype, providers.len())
+        .ok_or_else(|| validation("wrong byte program prototype"))?;
+    llmlang_spg::canonical_ast::byte_program::lower(&row["canonical_body"], &input, &output, providers).map_err(validation)
+}
+
 pub(super) fn checked_byte_read(package: &Package, row: &Value) -> Result<Option<syn::Block>> {
     let signature = package.function_signature(row).map_err(validation)?.typed;
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+        return lower_program(package, row, &[]).map(Some);
+    }
     if !super::guarded_byte_read::covers(&signature) {
         return Ok(None);
     }
@@ -549,6 +601,12 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
+    if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+        return Ok(false);
+    }
+    if super::file_buffer::covers(row) {
+        return Ok(false);
+    }
     if super::startup_frame::ordinary_output::covers(row)
         || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row)
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)

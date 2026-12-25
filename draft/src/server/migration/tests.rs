@@ -3364,6 +3364,8 @@ fn the_shipped_darwin_io_converts_with_its_foreign_contract_rules() {
     let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], true).unwrap();
     let system = Import { library: "System".into(), kind: ImportType::SharedLibraryOnly, version: None };
     assert_eq!(imports, [system.clone()]);
+    let mut declaration_hashes = std::collections::BTreeSet::new();
+    let mut prototype_hashes = std::collections::BTreeSet::new();
     for expected in &references {
         let old = &historical[expected.signature];
         let new = &converted[expected.signature];
@@ -3383,10 +3385,32 @@ fn the_shipped_darwin_io_converts_with_its_foreign_contract_rules() {
             let error = declaration.resolve(&[wrong]).unwrap_err();
             assert!(error.to_string().contains("missing reachable import"), "{error}");
         }
+        // The actual migrated FUNCTIONS record must be named, reversible,
+        // and canonically re-encodable. The two fcntl declarations share a
+        // symbol and declaration body, but have different prototypes.
+        let key = new["impl_hash"].as_str().unwrap();
+        let inspected = llmlang_spg::unified_record_proto_json(
+            &package.manifest, "functions", key, new,
+        ).unwrap();
+        let mut function = llmlang_spg::semantic_identity::SemanticFunction::from_row(key, new).unwrap();
+        assert_eq!(function.to_row().unwrap(), *new);
+        assert_eq!(inspected["semanticBody"], new["canonical_body"]);
+        assert_eq!(inspected["bodyHash"], function.body_hash);
+        assert_eq!(inspected["implHash"], key);
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_foreign(&declaration).unwrap();
+        assert_eq!(function.named_text.as_ref(), Some(&text));
+        assert_eq!(inspected["canonicalBody"], text.text);
+        assert_eq!(text.text, format!(r#"extern "C" from "System" using shared_library_only symbol "{}";"#, expected.symbol));
+        declaration_hashes.insert(function.body_hash.clone());
+        assert!(prototype_hashes.insert(function.function_signature_hash.clone()));
+        function.named_text.as_mut().unwrap().text = text.text.replace("System", "OtherSystem");
+        assert!(function.validate().is_err());
         let old_abi = check_darwin_declaration_abi(&old_package, old, expected);
         let new_abi = check_darwin_declaration_abi(&package, new, expected);
         assert_eq!(old_abi, new_abi, "{}", expected.signature);
     }
+    assert_eq!(declaration_hashes.len(), 9);
+    assert_eq!(prototype_hashes.len(), 10);
     // The mapping record marks every transferred surface.
     let mapping: Value = read_object(&reopened.root.join(MAPPING_FILE)).unwrap();
     let records = mapping["packages"][0]["functions"].as_array().unwrap();

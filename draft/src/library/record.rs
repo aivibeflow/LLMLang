@@ -194,7 +194,9 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
         });
     }
     let result = record.result.ok_or_else(|| invalid("functions: missing named reference result"))?;
-    if typed_text || result.starts_with("Record_") || record.parameters.iter().any(|ty| ty.starts_with("Record_")) {
+    if typed_text || result.starts_with("Record_")
+        || record.parameters.iter().any(|ty| ty.starts_with("Record_") || ty == "Sequence<U8>")
+    {
         let Some(Reference::Direct(reference)) = record.reference else {
             return Err(invalid("functions: record references require an exact direct pin"));
         };

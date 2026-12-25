@@ -400,3 +400,56 @@ fn archived_structure_shape_preserves_material_and_expected_type() -> Result<()>
     }
     Ok(())
 }
+
+/// Additional U018 evidence independent of the historical inventory file.
+/// Keep the selected raw digest opaque, including its failure result.
+#[test]
+fn archived_identity_named_replay_matches_native() -> Result<()> {
+    use llmlang_spg::canonical_ast::framing_identity_archive::project;
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let (bootstrap, stdlib) = lower(&package)?;
+    check_archive(&package, &stdlib, &bootstrap)?;
+    let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
+    items(&file)?;
+    let provider = emitted(&file, native::source_symbol(PROVIDER))?;
+    let native = historical_body(provider, &[(RAW_DIGEST, 2)])?;
+    let historical = project(&native).map_err(|error| validation(format!(
+        "{error}: {}", native.to_token_stream()
+    )))?;
+    let source = package.tables["functions"][PROVIDER]["canonical_body"].as_str().unwrap();
+    let named = super::named_catalog::round_trip(PROVIDER, source);
+    let parse = |text: &str| syn::parse_str::<Block>(text).map_err(validation);
+    let original = project(&parse(source)?).map_err(validation)?;
+    let restored = project(&parse(&named)?).map_err(validation)?;
+    assert_eq!(original, historical);
+    assert_eq!(restored, original);
+    let digest = body_hash(&historical).map_err(validation)?;
+    assert_eq!(body_hash(&restored).map_err(validation)?, digest);
+    // Reproduce with tests/framing_identity_reference.py.
+    assert_eq!(digest, "16fba1fe7a9431349118c54c5786eb3bf66cd260363d0f64db1165a118d5ca74");
+    super::libc_archive_comparison::require_archive_refusal(
+        PROVIDER_SIGNATURE, &restored,
+        "archived identity builder is available only for comparison",
+    )?;
+    for (before, after) in [
+        ("2.5.8.1.1", "2.5.8.1.2"),
+        ("input, material", "input, domain"),
+        (RAW_DIGEST, SHAPE),
+        (EMPTY, PROVIDER_SIGNATURE),
+        ("&mut digest[..]", "&mut digest[1..]"),
+        ("!call", "call"),
+        ("0123456789abcdef", "0123456789ABCDEF"),
+        ("i < 32", "i < 31"),
+        (">> 4", ">> 3"),
+        ("& 15", "& 14"),
+        ("i += 1", "i += 2"),
+    ] {
+        let changed = named.replacen(before, after, 1);
+        assert_ne!(changed, named, "{before}");
+        assert!(project(&parse(&changed)?).is_err(), "{before}");
+    }
+    let mut changed = restored;
+    changed["body"]["call"]["reference"]["impl_hash"] = serde_json::json!(SHAPE);
+    assert!(body_hash(&changed).is_err());
+    Ok(())
+}

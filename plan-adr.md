@@ -254,6 +254,199 @@ Git at O0/O3. This covers returned plain records with unsigned arithmetic fields
 and one local ownership transfer. Nested, resource-bearing and general record
 constructors remain open.
 
+#### Named catalog replay (018, 150)
+
+Run these checks from the repository root. The catalog test authenticates
+the original inventory and prints separate counts for the named replay.
+
+```sh
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- \
+    --nocapture every_shipped_row named_lowering_catalog named_framing_gap archived_identity_named \
+    framing_program_binding five_archived_float archived_f16c_preserves archived_rounder_sources \
+    archived_round_cast the_shipped_darwin_io named_body_text
+python3 -B draft/build/server/tests/framing_identity_reference.py
+python3 -B draft/build/server/tests/darwin_variadic_abi_witness.py
+python3 -B draft/build/server/tests/sockaddr_projection_reference.py
+python3 -B tools/check_unified_coverage.py
+```
+
+The [catalog test](draft/src/server/float_oracle.rs) visits all 694 rows.
+The [compound printer](draft/src/library/named_function_text/compound.rs)
+renders 326 original syntax trees. The [syscall reader](draft/src/server/syscall_projection.rs)
+handles the other 358 executable bodies, including five that use `type`
+as a parameter. The [syntax check](draft/src/server/named_catalog.rs)
+preserves identifiers, expression grouping, literal values and reference
+order through a second parse and print. The syscall check compares the
+typed adapter, BodyHash and ImplHash after replay.
+
+The [independent lowerings](draft/src/server/native.rs) cover all 322
+ordinary executable rows with the original signatures, target scopes and
+dependency selections. Each replay starts with empty lowering state and
+compares the emitted tree, resolved edges, syscalls, pending dependencies
+and runtime requirements. Together with four primitive wrappers and
+358 syscall adapters, this accounts for all 684 executable rows.
+The [Darwin migration test](draft/src/server/migration/tests.rs) separately
+checks ten declaration prototypes and their C ABI against the reopened
+records, named text, inspector and recomputed hashes. The two `fcntl`
+prototypes share one declaration body, giving nine distinct BodyHashes.
+Changing the library name invalidates the named declaration. This check
+does not execute a Darwin binary.
+
+Of the 671 historical pairs, 528 reproduce the matched BodyHash from
+printed text. These comprise the 358 syscall adapters, 124 rows checked
+by the general classifier and 46 with a matching callable projection.
+For the remaining 143 pairs, the catalog reruns the specialized
+comparisons with the printed lowering inputs. Two socket-address rows
+go through the [exact layout readers](draft/src/server/layout_projection.rs).
+The other 141 use the native comparison harness. The archived
+package and identity checks keep their original bytes. The harness
+records which implementations reach the second lowering. Some readers
+compare the exact emitted Rust tokens. Only after matching the entire
+lowered tree and edges does the harness restore the archived optional
+commas and literal escapes on that output. The two runs must reproduce
+the same pair map. A missing replay fails the test. These specialized
+checks do not extend the general callable parser or proof fragment.
+The classifier reproduces the eight missing projections and five
+historical refusals separately.
+
+The [framing reference check](draft/src/server/framing_projection.rs)
+re-resolves the eight historical gaps from named text and compares all
+73 call obligations with the package records. The [identity builder](draft/src/server/framing_structure_shape_archive_comparison.rs)
+also compares the emitted native function, original source and reprinted
+body under the original three vector references and raw digest pin.
+The [independent encoding](draft/build/server/tests/framing_identity_reference.py)
+pairs implementation `ac8883388387438586d43ffdf1d6ab50231e77fefd8ca85e1fad7252c553d65c`
+with BodyHash `16fba1fe7a9431349118c54c5786eb3bf66cd260363d0f64db1165a118d5ca74`.
+The comparison representation must fail storage and both graph readers.
+The [server and stage0 replay](draft/build/server/tests/unified_framing_vector_e2e.py)
+still refuses raw digest `b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9`
+in its unmodified historical spelling and pin set.
+
+The ordinary [byte program test](draft/build/server/tests/unified_byte_program_e2e.py)
+uses the active `USize` spelling. It retains the raw digest signature
+and empty contract. The [checker](draft/src/library/canonical_ast/byte_program/check.rs)
+tracks unsigned ranges, loop strides, immutable length relationships,
+buffer roles and direct calls. The original syntax supplies the printed
+names. Lexical slots supply the canonical body. Verification, publication,
+fresh file and SQLite Git imports and O0/O3 builds reproduce these pairs.
+
+| Active implementation | BodyHash |
+| --- | --- |
+| `1860f6b1025b983962c2cd3b745da0d0bdd7ced47e9f19ed3254f76c28ec868c` | `5e7b58221b8c51756ada095f0315a4b91274cffa63ee50cd66c441903c9a42d5` |
+| `7d816a69d277abd47511c8aa0049d757e293013e51927fe5171fb1b8a71189f8` | `e5b3052a243d48944db55976ab8599b52540b4429bd3a468660432e18d592121` |
+
+The second row calls the first under its new portable pin. Each build
+checks 134 complete SHA-256 outputs against Python hashlib, invalid
+input and output lengths, unchanged sentinel bytes and a separate
+reverse-copy program. These tests do not establish a cryptographic
+proof or change the historical comparison inventory.
+
+The [active identity builder](draft/build/server/tests/unified_byte_builder_e2e.py)
+uses the new digest pin and the same signature and contract as
+`ac8883388387438586d43ffdf1d6ab50231e77fefd8ca85e1fad7252c553d65c`.
+It uses Linux x86-64 scope for the three selected generic providers.
+Its implementation is `ebd96af206276e6b92ec1bd12fa335fd88fe8f97918aa6f93a0aae4bc4ca0fb2`
+and its BodyHash is `e052d307abf25f6659bbf62769fcf6ded12638daefde2d361be8d4967c897b7c`.
+The byte program checker validates ownership and nibble indexing.
+Dependency verification requires the existing ordered sequence proofs
+for clone, append and push. Both stores must recover the same named
+records and O0/O3 provider bindings. The native witness checks empty,
+binary and split inputs and the over-limit empty-vector return.
+
+The [active record replay](draft/build/server/tests/unified_record_program_e2e.py)
+authors four renderers and sixteen dependencies using ordinary MCP edits.
+The [inputs](draft/build/server/tests/byte_record_sources.py) retain the
+historical function declarations and empty contract on Linux x86-64.
+They use explicit window guards, bounded decoder and renderer loops,
+active size spelling and freshly computed callee pins. The checker tracks
+the lexical slots in each ordering comparison and drops bounds across
+writes. Direct calls require exact parameter and result types, provider
+contracts and selected bindings for scoped targets. All twenty named
+records must survive publication, Git export and fresh SQLite import.
+The cold O0 build checks eleven valid cases and eleven changed keys against
+both independent JSON and the archived stage0 executable functions.
+
+| Renderer | Active implementation | BodyHash |
+| --- | --- | --- |
+| Constant | `78c46fc939046be222718353b59b4de0b20bc566ec34f55e49286f1eae421eb6` | `7fe13a8c77e1b2a53ac52878425aee28a9bea098f6516f90ce50e4ef2a07eda3` |
+| Rule | `b4c4f6be7da5a6dc53576221937f6081f7bfd5c82af6b7c1ee217de5b63e5a66` | `c8cbae7a79fcd17c4e033337683e5491af93b5a392bd7e8ec76f7c9f7a9d2456` |
+| Structure | `2b1ec2d7cb968dab7c3a266b6a0d0c8407ac21fbddd75416de08cce57b4652a8` | `c0fcfb8ce4bf58b122ea6c2fe5b26e55fb48d39f11bf771c0cfe8b6083a6b76f` |
+| Declaration | `9211c16bf710ae0d959bc0a784bd1444fdb213ec5065c32f87c2f22aa66becde` | `3860932fe13769c462b80946d5925fde917ad9d3aef624544178b2ead4b44afe` |
+
+The [ordinary admission probes](draft/build/server/tests/unified_archived_body_boundaries_e2e.py)
+retain the six negative controls with historical pins and active size
+spelling. The launch dispatcher reaches 7 direct and 54 total callees.
+The command dispatcher reaches 24 direct and 52 total callees. Both
+depend on the file reader `1fad70e0` and stdout writer `0f725211`.
+
+The [scoped File replay](draft/build/server/tests/unified_file_buffer_e2e.py)
+takes the server and the current Linux open catalog as arguments. Its
+optional `--stage0` argument adds the twenty record programs to the same
+workspace. Both I/O helpers require the exact Linux x86-64 open provider.
+The reader retains the selected OpenOptions declaration and the read
+prefix contract. It retries interrupted reads into the exclusive unused
+suffix and distinguishes failure, full buffer and EOF. The writer
+propagates acquisition and write failures. Verification replays the
+imported C-string helper with its owner's local bindings and pinned abort
+edge, then checks both assembled functions and the selected File drop.
+The native witness compares binary bytes, guard bytes, EOF and error
+statuses and descriptor counts across repeated calls after cold import.
+
+| Active helper | Implementation | BodyHash |
+| --- | --- | --- |
+| Reader | `55587ba6b58db6d332908f1da4f18f91251d09c562fc2ab1ece18ad2e74375c3` | `cc5337169421b6e16457646ea438c3bdbe2378d58b1f0de59bb39f89a1e87944` |
+| Writer | `4b741ecf4fce02339194368fea54515e45b3e0cb342469ad7393e05fbd74e787` | `64c672df44d88490d01f521e3ae9e7ff9ea112cbe3aaf42416ee5ce3539fcb20` |
+
+Neither helper stages with the vector requirements alone. The command
+body also calls open, read, stdin, stdout and write_all directly. Both
+dispatchers still require active control flow and checked direct calls
+across their full helper closures. The scoped helper publications do
+not close either dispatcher or change the historical comparison count.
+The unified scalar entry also rejects all five libm prototypes before
+body checks, including the controls with uppercase signed casts.
+
+The [seven other framing comparisons](draft/src/server/framing_projection/program.rs)
+invert the emitted native functions under the historical direct pins,
+arity, Linux I/O bindings and portable vector requirements. Each restored
+body must agree with the original and printed syntax. The projector
+numbers lexical bindings, preserves child order and records typed
+signatures and call requirements in a flat postorder tree. Only the
+[seven exact structures](draft/src/library/canonical_ast/framing_program_archive.rs)
+can be encoded. The separate structural seal covers the full tree.
+All three paths must reproduce the following BodyHashes and pass a
+canonical byte round trip. Mutated order or references must fail.
+All seven are refused by storage and both graph readers.
+
+| Historical implementation | Comparison BodyHash |
+| --- | --- |
+| `22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d` | `d9ab20b102826a3fa9aa705c5d6aa95aa27ff3a2f0b8bb2bb6ae75521a6a9b34` |
+| `4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc` | `7b1561967bf1eec9be61cb9e3f5afacf943f4e705673690d3e64b66c1af81c7d` |
+| `b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9` | `6178c2cd149c28f35d49be87d0b531f1bcf8d325fd455306522a191af1b46451` |
+| `b287925062b745c4d4f740d8f0e40c9a8d2299cfa66fd24a1ceb0371e59851d8` | `82c2d274761f068beb51b7d863937c9e10cecdf9bb31664b82fdfc8138a870df` |
+| `b8c5dde532656b215296d3a723dc23e79da411f3a7c0120250274e8c43185498` | `185a88364dc4c977582c208889ff3da8443be13acad1f592591dedcf96574717` |
+| `dcba8f545356617dc53d8d631976fdd9ccb253e58e0bc81ba1e3c11504fd0e34` | `cc910d8aa579bc28b1e6a58dfa57c4af589db696b1286bdfd7b1a4991e562c74` |
+| `fec6b6e4fc4d076f9e72daa5041ebb57e326df4a528ab3c55953ac160fcf7aef` | `ec42f14a2a926ce1d37bfebaddbeeb947c41e7342959fafbbe4e3d8875d48677` |
+
+The [historical float readers](draft/src/server/libm_archive_refusals.rs)
+refuse both the archived and reprinted inputs at the same boundaries.
+The [F16C paths](#archived-f16c-execution-paths-018) compare typed leaves
+and native execution. The rounders use reprinted source and their
+resolved providers against an independent bit oracle. None of the five
+has a matched canonical BodyHash or proof from these checks.
+
+| Historical implementation | Refusal |
+| --- | --- |
+| `077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a` | F16C square root and conversions |
+| `35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c` | F16C narrowing |
+| `9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a` | F16C widening |
+| `cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997` | Guarded F32 to i32 conversion |
+| `723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a` | Guarded F64 to i64 conversion |
+
+Keep the historical inventory at 671 matched pairs. The eight framing
+comparisons remain separate from that inventory. The strict coverage
+check continues to block on 13 rows. No published bytes, proof rules
+or production graph admission criteria change.
+
 ### Implementation batches
 
 Complete batch 1 through authoring, verification, publication, cold restore

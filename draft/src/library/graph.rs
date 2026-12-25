@@ -746,6 +746,9 @@ impl Graph {
                     if function.named_text.is_some() {
                         package.function_signature(value)?;
                     }
+                    if function.canonical_body["body"]["kind"] == crate::canonical_ast::byte_program::KIND {
+                        crate::canonical_ast::byte_program::calls(package, &function.canonical_body)?;
+                    }
                 }
                 if let (UnifiedView::Local(name), Row::UnifiedFunction(row)) = (view, &row) {
                     super::primitive::check_owner(&row.canonical_body, name)?;

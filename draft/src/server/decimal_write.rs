@@ -20,9 +20,10 @@ const CONSTRUCTOR_CONTRACT: &str =
     "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7";
 
 pub(super) fn applies(row: &Value) -> bool {
-    // Frame and launcher dispatch also use typed direct calls. Their own
-    // closed projections check the complete ordered reference lists.
-    !super::startup_frame::ordinary_output::covers(row)
+    // Byte programs and startup dispatch also use typed direct calls.
+    // Their own projections check the complete ordered reference lists.
+    row["canonical_body"]["body"]["kind"] != llmlang_spg::canonical_ast::byte_program::KIND
+        && !super::startup_frame::ordinary_output::covers(row)
         && !super::startup_frame::ordinary_launcher::covers(row)
         && !super::decimal_text::applies(row)
         && super::owned_text::form(row).is_none()

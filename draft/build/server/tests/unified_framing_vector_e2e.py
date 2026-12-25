@@ -163,7 +163,8 @@ def check_framing_graph():
 
 
 def try_digest_closure(client, project):
-    # Stage dependency-first. Rejection must leave the candidate revision intact.
+    # Staging resolves local names in dependency order. The old caller
+    # contains a literal historical pin which is absent from this package.
     changes = [PLAIN]
     _, sha_signature, sha_body = source(FRAMING, SHA)
     first = apply(client, project, "exact-digest-leaf", [
@@ -179,8 +180,9 @@ def try_digest_closure(client, project):
     assert error["code"] in ("InvalidArguments", "ValidationFailed", "UnsupportedProfile"), error
     status = client.call("inspect_workspace", {"workspace_id": project["workspace_id"]})
     assert status["revision"] == project["revision"], status
-    assert error == first, (error, first)
-    print(f"Pure digest closure refuses at {SHA}: {error['message']}", flush=True)
+    assert first == {"code": "ValidationFailed", "message": "unsupported checked byte program syntax"}, first
+    assert error == {"code": "ValidationFailed", "message": "missing byte program implementation"}, error
+    print(f"Historical Usize digest {SHA} and its stale caller pin both refused", flush=True)
 
 
 def header_cases():
@@ -447,7 +449,7 @@ def exercise_renderer_choice(server, work):
     print("Renderer choices publication", published["version_hash"], "clone", pins["to_vec"])
 
 
-def historical_sources(stage0, work):
+def historical_sources(stage0, work, *, record_pins=None):
     bundle = work / "bundle"
     index = prepare_bundle(bundle, DRAFT / "packages" / FRAMING)
     entry = next(row for row in rows(FRAMING, "interfaces") if row["name"] == f"{FRAMING}.main")
@@ -459,13 +461,22 @@ def historical_sources(stage0, work):
     generated = emit(stage0, bundle, index, "--binding-selection", selection)
     assert generated.returncode == 0, generated.stderr.decode()
     path = work / "archive.rs"
-    path.write_bytes(generated.stdout + f"""
+    wrappers = ""
+    if record_pins:
+        for key, name, arguments, operands in (
+            ("b287", "constant", "a: &[u8], b: &[u8], c: bool", "a,b,c"),
+            ("b8c5", "rule", "a: &[u8]", "a"),
+            ("dcba", "structure", "a: &[u8], b: bool", "a,b"),
+            ("fec6", "declaration", "a: &[u8], b: &[u8]", "a,b"),
+        ):
+            wrappers += f"pub fn {name}({arguments})->Vec<u8>{{llmlang_source_{record_pins[key]}({operands})}}\n"
+    path.write_bytes(generated.stdout + wrappers.encode() + f"""
 pub fn header_fields(input: &[u8]) -> u64 {{ llmlang_source_{HEADER}(input) }}
 pub fn path_material(a: &[u8], b: &[u8]) -> Vec<u8> {{ llmlang_source_{PATH}(a, b) }}
 pub fn content_material(a: &[u8], b: &[u8]) -> Vec<u8> {{ llmlang_source_{CONTENT}(a, b) }}
 """.encode())
     artifacts = {}
-    for level in (0, 3):
+    for level in ((0,) if record_pins else (0, 3)):
         library = work / f"libllmlang_archived_o{level}.rlib"
         compiled = subprocess.run([
             os.environ.get("RUSTC", "rustc"), "--edition=2021", "--crate-name", "llmlang_archived",
