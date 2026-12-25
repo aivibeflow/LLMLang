@@ -72,3 +72,11 @@ changes. Keep exact unsupported profiles visible.
 [t1](t1.json.gz) at ab596d508 reached commit and then misread binary
 package data as UTF-8. Store every file as hex. Preserve lazy's actual
 admission against first's rules. No roster, rule or profile change.
+
+### Offline decoder correction
+
+The [first draft log](decoder-draft.log) records a failed local proof.
+The changed leaf uses F7 D9 (NEG RCX). The draft had reused FF C9's
+ModRM byte C9 for both DEC and NEG. Require the exact two opcode pairs.
+Keep the original observations from c3c984cb1 unchanged. Require
+the mutated error byte at offset 55 to decode specifically as division.
