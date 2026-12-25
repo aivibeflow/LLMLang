@@ -1,0 +1,42 @@
+# BACKEND-ROUTES-01 · backend-claim-correspondence
+
+Baseline c11c5b8a43ce6a108a4170ce0009a1e96205901a, draft tree
+42d13d9f7cdfff5fa3a8bc68e782aca64f96a0ea. Exploratory under ADR-082/083.
+
+* c3. Check source, generated obligations, exact queries and publication decisions together on each supported production route.
+* c4. Test production invalidation after changes to contracts, bindings, consumed premises and applicable renderer or verifier versions. Compare each reuse decision with fresh verification.
+
+Does each ordinary verify and commit retain the correct proof subject?
+Sample each dispatch family in Server::prepare_backend and check_plan using
+the cited baseline test authors in capture.py. Include the full pinned stdlib
+snapshot for syscall assumptions. Keep pure structural decisions, enumerated
+concurrency, conditional premises, managed Boogie and direct solver checks
+separate. Do not infer a proof from VERIFIED or zero solver work.
+
+For each family verify a good candidate once under A. Restart with the same
+catalog on the exact candidate under A and C, and separately author the changed
+candidate(s) after priming A. Match each against a separate fresh catalog
+with the selected tool. Repeat preview then commit in both. Use stock JSON
+daemons, 90 s RPC timeout, 1800 s per capture, seeds 37 and 91. Pin tools to
+BACKEND-INTEGER-REUSE-01/protocol.json A and C and Boogie, recording actual
+server digest. Record errors and retry setup failures, preserving initial attempts.
+
+Expect successful base publications (allow identical version conflicts for
+the bundled stdlib), refusal for incorrect claims and unsupported forms.
+Expect only applicable successful subjects to be reusable, misses for changed
+claims, providers, state premises and solver identities on solver-dependent
+jobs. Compare observed residual checks to fresh checks minus previously
+proved matching subjects. Count exact repeat traffic separately, including
+uncached checks. Record partial reuse and unexpected hits or misses.
+No change to an embedded generator is implied by a solver change.
+
+Independently compare selected SPG, authored operations, role evidence, package
+tables, queries and solver replay. Use input-specific source oracles for
+claim changes, including subtraction of invalid relaxed result 2 from the
+release/acquire outcomes, field invariants, fixed record tag, exact floating
+identity, pointer origins and byte updates. A different selected subject,
+unmatched formula, unaccounted hit, false publication or missing premise
+falsifies the corresponding claim. Reject missing, repeated, stale, swapped
+and verdict-only edits to evidence. Report every unresolved mapping,
+unavailable integration and unsupported negative separately. No closure
+from dispatch coverage alone.

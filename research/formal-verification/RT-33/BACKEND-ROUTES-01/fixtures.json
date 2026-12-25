@@ -1,0 +1,4 @@
+{
+  "pointer": {"canonicalBody": "{ unsafe { c_offset(task, 1) } }"},
+  "mutation": {"canonicalBody": "{ self.balance = -1i64; }"}
+}
