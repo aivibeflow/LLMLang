@@ -1,0 +1,50 @@
+{
+  "calculator_ops": {
+    "canonicalBody": "{ let invalid = & b\"invalid input\\n\" [..] ; let overflow = & b\"arithmetic overflow\\n\" [..] ; let zero_divisor = & b\"division by zero\\n\" [..] ; let result = 'calculate : { let mut input = match stdlib :: io :: stdin () { Ok (file) => file , Err (_) => break 'calculate (None , invalid) , } ; let mut record = match allocation::try_values(4096usize) { Some(owner) => owner, None => return 1, };\n    let mut buffer = [0_u8 ; 4096] ; loop { let count = match stdlib :: io :: read (& mut input , & mut buffer) { Ok (Constant_6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47 :: Bytes (count)) => count , Ok (Constant_6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47 :: Eof) => break , Err (Constant_1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7 :: Interrupted) => continue , _ => break 'calculate (None , invalid) , } ; let chunk = & buffer [.. count as USize] ; let delimiter = stdlib::position(chunk, |&byte| byte == b'\\n');\n        let bytes = match delimiter { Some(end) => &chunk[..end as USize], None => chunk };\n        let prior = allocation::prefix(&record);\n        let capacity = allocation::capacity(&record);\n        let length = slice::len(prior);\n        if slice::len(bytes) > capacity - length {\n            if capacity > (!0usize) / 2usize { return 1; }\n            let mut next = match allocation::try_values(capacity * 2usize) { Some(owner) => owner, None => return 1, };\n            for &byte in prior {\n                if let Err(_) = allocation::push(&mut next, byte) { return 1; }\n            }\n            record = next;\n        }\n        for &byte in bytes {\n            if let Err(_) = allocation::push(&mut record, byte) { return 1; }\n        }\n        if let Some(_) = delimiter { break; }\n    }\n    let record = allocation::prefix(&record);\n    let mut tokens = stdlib::filter (stdlib::split (record , | & byte | byte == b' ' || byte == b'\\t' || byte == b'\\r') , | token | ! stdlib :: is_empty (token)) ; let (Some (left) , Some (operator) , Some (right) , None) = (stdlib::next (&mut tokens) , stdlib::next (&mut tokens) , stdlib::next (&mut tokens) , stdlib::next (&mut tokens)) else { break 'calculate (None , invalid) ; } ; let mut operands = [0_i64 ; 2] ; for (operand , token) in stdlib::zip (stdlib::iter_mut (&mut operands) , [left , right]) { let (digits , negative) = match token { [b'-' , digits @ ..] => (digits , true) , [b'+' , digits @ ..] => (digits , false) , digits => (digits , false) , } ; if stdlib :: is_empty (digits) { break 'calculate (None , invalid) ; } for & byte in digits { if ! stdlib :: is_ascii_digit (byte) { break 'calculate (None , invalid) ; } let digit = (byte - b'0') as i64 ; let value = stdlib :: and_then (stdlib::checked_mul (&*operand , 10) , | prefix | { if negative { stdlib::checked_sub (&prefix , digit) } else { stdlib::checked_add (&prefix , digit) } }) ; let Some (value) = value else { break 'calculate (None , invalid) ; } ; * operand = value ; } } let [left , right] = operands ; let value = match operator { b\"+\" => calculator_ops::add(left , right) , b\"-\" => calculator_ops::sub(left , right) , b\"*\" => calculator_ops::mul(left , right) , b\"/\" => calculator_ops::div(left , right) , _ => break 'calculate (None , invalid) , } ; let diagnostic = match & value { Err (LlmlangError :: DivisionByZero) => zero_divisor , Err (LlmlangError :: InvalidInput) => invalid , _ => overflow , } ; (match value { Ok(v) => Some(v), Err(_) => None } , diagnostic) } ; let mut decimal = [0_u8 ; 21] ; let (output , status) = match result { (Some (value) , _) => { let mut magnitude = stdlib::unsigned_abs(value) ; let mut start = slice::len (decimal) - 1 ; decimal [start] = b'\\n' ; loop { start -= 1 ; decimal [start] = b'0' + (magnitude % 10) as u8 ; magnitude /= 10 ; if magnitude == 0 { break ; } } if value < 0 { start -= 1 ; decimal [start] = b'-' ; } (& decimal [start ..] , 0) } (None , diagnostic) => (diagnostic , 1) , } ; let mut stream = match if status == 0 { stdlib :: io :: stdout () } else { stdlib :: io :: stderr () } { Ok (file) => file , Err (_) => return 1 , } ; match stdlib :: io :: write_all (& mut stream , output) { Ok (()) => status , Err (_) => 1 , } }",
+    "calls": [
+      "stdlib.io.stdout",
+      "stdlib.io.write_all",
+      "stdlib.io.stdin",
+      "stdlib.io.read",
+      "stdlib.position",
+      "stdlib.filter",
+      "stdlib.split",
+      "stdlib.is_empty",
+      "stdlib.next",
+      "stdlib.zip",
+      "stdlib.iter_mut",
+      "stdlib.is_ascii_digit",
+      "stdlib.and_then",
+      "stdlib.checked_mul",
+      "stdlib.checked_sub",
+      "stdlib.checked_add",
+      "calculator_ops.add",
+      "calculator_ops.sub",
+      "calculator_ops.mul",
+      "calculator_ops.div",
+      "stdlib.unsigned_abs",
+      "stdlib.io.stderr"
+    ],
+    "contract": "f2b49de8090664cc1b7474f5faca4d8c07e5857f40e306612ab3662f254be48c"
+  },
+  "balance_ops": {
+    "canonicalBody": "{\n    let mut values = [0_u64; 3];\n    let valid = 'parse: {\n        if slice::len(args) != 3 {\n            break 'parse false;\n        }\n        for (value, token) in stdlib::zip(stdlib::iter_mut(&mut values), stdlib::iter(&args)) {\n            if stdlib::is_empty(token) {\n                break 'parse false;\n            }\n            for &byte in token {\n                if !stdlib::is_ascii_digit(byte) {\n                    break 'parse false;\n                }\n                let digit = (byte - b'0') as U64;\n                let Some(parsed) = stdlib::and_then(stdlib::checked_mul(&*value, 10), |prefix| stdlib::checked_add(&prefix, digit))\n                else {\n                    break 'parse false;\n                };\n                *value = parsed;\n            }\n        }\n        values[2] != 0\n    };\n    if !valid {\n        if let Ok(mut error) = stdlib::io::stderr() {\n            let _ = stdlib::io::write_all(&mut error, &b\"invalid input\\n\"[..]);\n        }\n        return 2;\n    }\n    let [source, destination, amount] = values;\n\n    // Prepare one journal entry and publish it together with both balances.\n    let entry = [(amount, amount)];\n    let before = (source, destination, &entry[..0]);\n    let (outcome, state, status) = 'transfer: {\n        let [(debit, credit)] = entry;\n        match balance_ops::status(source, destination, amount) {\n            Ok(1) => break 'transfer (&b\"insufficient funds\"[..], before, 1),\n            Ok(2) => break 'transfer (&b\"balance overflow\"[..], before, 1),\n            Ok(0) => (),\n            _ => {\n                if let Ok(mut error) = stdlib::io::stderr() {\n                    let _ = stdlib::io::write_all(&mut error, &b\"inconsistent transaction\\n\"[..]);\n                }\n                return 2;\n            }\n        }\n        let Ok(source_after) = balance_ops::transfer(source, destination, amount, false) else {\n            if let Ok(mut error) = stdlib::io::stderr() {\n                let _ = stdlib::io::write_all(&mut error, &b\"inconsistent transaction\\n\"[..]);\n            }\n            return 2;\n        };\n        let Ok(destination_after) = balance_ops::transfer(source, destination, amount, true) else {\n            if let Ok(mut error) = stdlib::io::stderr() {\n                let _ = stdlib::io::write_all(&mut error, &b\"inconsistent transaction\\n\"[..]);\n            }\n            return 2;\n        };\n\n        // Reconcile the candidate balances with the journal at commit.\n        let Ok(true) = balance_ops::audit(source, destination, source_after, destination_after, debit, credit) else {\n            if let Ok(mut error) = stdlib::io::stderr() {\n                let _ = stdlib::io::write_all(&mut error, &b\"inconsistent transaction\\n\"[..]);\n            }\n            return 2;\n        };\n        (&b\"committed\"[..], (source_after, destination_after, &entry[..]), 0)\n    };\n\n    let (source_after, destination_after, ledger) = state;\n    let mut report = [0u8; 96];\n    let mut used: USize = 0;\n    for &byte in outcome {\n        report[used] = byte;\n        used += 1;\n    }\n    for value in [source_after, destination_after, slice::len(ledger) as U64] {\n        let mut digits = [0u8; 20];\n        let mut start = slice::len(digits);\n        let mut remaining = value;\n        loop {\n            start -= 1;\n            digits[start] = b'0' + (remaining % 10) as U8;\n            remaining /= 10;\n            if remaining == 0 {\n                break;\n            }\n        }\n        report[used] = b' ';\n        used += 1;\n        for &byte in &digits[start..] {\n            report[used] = byte;\n            used += 1;\n        }\n    }\n    report[used] = b'\\n';\n    used += 1;\n    let mut output = match stdlib::io::stdout() {\n        Ok(file) => file,\n        Err(_) => return 2,\n    };\n    match stdlib::io::write_all(&mut output, &report[..used]) {\n        Ok(()) => status,\n        Err(_) => 2,\n    }\n}\n",
+    "calls": [
+      "stdlib.io.stdout",
+      "stdlib.io.write_all",
+      "stdlib.zip",
+      "stdlib.iter_mut",
+      "stdlib.iter",
+      "stdlib.is_empty",
+      "stdlib.is_ascii_digit",
+      "stdlib.and_then",
+      "stdlib.checked_mul",
+      "stdlib.checked_add",
+      "stdlib.io.stderr",
+      "balance_ops.status",
+      "balance_ops.transfer",
+      "balance_ops.audit"
+    ],
+    "contract": "51257cfb11776c67bdb9c34ae393ec5f60b2954f20c9cfdf3830e7e1b5c97536"
+  }
+}

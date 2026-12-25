@@ -2114,6 +2114,19 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if self.package_references.iter().any(|r| r.qualified_interface == crate::canonical_ast::errno_adapter::TASK) {
+            let op = self.scalar_signature.as_deref().and_then(crate::canonical_ast::errno_adapter::Op::recognize)
+                .ok_or_else(|| invalid("invalid errno prototype"))?;
+            let (named, body) = op.project(&self.text, self.package_references.clone())?;
+            if *self != named { return Err(invalid("invalid errno metadata")); }
+            return Ok(body);
+        }
+        if let Some(profile) = self.scalar_signature.as_deref().and_then(crate::canonical_ast::borrowed_iterators::Profile::recognize) {
+            if profile.named(&self.text)? != *self {
+                return Err(invalid("changed sequence provider envelope"));
+            }
+            return Ok(profile.body());
+        }
         if let Some(op) = self.scalar_signature.as_deref().and_then(crate::canonical_ast::byte_output::Operation::recognize) {
             if let Ok(named) = op.named(&self.text) {
                 if *self != named {
@@ -2344,6 +2357,7 @@ impl NamedFunctionText {
                 || crate::canonical_ast::dispatch::candidate(expected)
                 || unit_store::is_signature(expected) || simd::recognizes(expected, &self.text)
                 || crate::canonical_ast::byte_output::Operation::recognize(expected).is_some()
+                || crate::canonical_ast::borrowed_iterators::Profile::recognize(expected).is_some()
                 || expected == sequence_empty::PROTOTYPE
                 || expected == checked_integer::SIGNATURE
                 || !self.package_references.is_empty()

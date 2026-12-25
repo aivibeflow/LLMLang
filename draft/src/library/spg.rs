@@ -793,6 +793,13 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::f80_sqrt_archive::KIND {
                     return Err(invalid("functions: archived F80 square-root helper is available only for comparison"));
                 }
+                if let Some(profile) = canonical_ast::borrowed_iterators::Profile::decode(&function.canonical_body) {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || !function.arch.is_empty() || !function.os.is_empty() || function.named_text.is_none() {
+                        return Err(invalid("sequence provider requires portable named text"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash, profile.signature)?;
+                }
                 if function.canonical_body["body"]["kind"] == "borrowed_iterator_comparison" {
                     return Err(invalid("functions: borrowed iterators are available only for comparison"));
                 }
@@ -871,6 +878,15 @@ fn check_semantic_record(
                         || function.named_text.is_none())
                 {
                     return Err(invalid("functions: checked C-string requires exact named Linux x86-64 source"));
+                }
+                if function.canonical_body["body"]["kind"] == canonical_ast::errno_adapter::KIND {
+                    let (op, _) = canonical_ast::errno_adapter::Op::decode(&function.canonical_body)?;
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.named_text.is_none() {
+                        return Err(invalid("errno operation requires named Linux x86-64 source"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash, op.signature())?;
                 }
                 if let Some(op) = canonical_ast::byte_output::Operation::decode(&function.canonical_body) {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -1119,6 +1135,15 @@ fn check_local_rows(package: &Package) -> Result<()> {
             check_semantic_record(WireProfile::Unified, &package.manifest, "functions", key, row, true)?;
             if canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some() {
                 canonical_ast::bootstrap_stdio_forward::Forward::check_ordinary_archive(package, key, row)?;
+            }
+            if row["canonical_body"]["body"]["kind"] == canonical_ast::errno_adapter::KIND {
+                let (_, calls) = canonical_ast::errno_adapter::Op::decode(&row["canonical_body"])?;
+                let edges = package.tables["verification_obligations"].values()
+                    .filter(|e| e["kind"] == "call_compatibility" && e["caller_impl_hash"] == *key);
+                if edges.count() != calls.len() || calls.iter().any(|call| {
+                    !package.tables["imports"].values().any(|r| r["library"] == call.package_slot
+                        && r["type"] == "native_package" && r["version"].is_string())
+                }) { return Err(invalid("errno operation requires pinned imports and complete call obligations")); }
             }
             if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
                 let op = canonical_ast::write_loop::WriteLoop::from_body(&row["canonical_body"])?;

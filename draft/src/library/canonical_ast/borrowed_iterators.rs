@@ -1,4 +1,4 @@
-//! Closed comparison forms for archived sequence and iterator operations.
+//! Closed comparison and current typed forms for archived sequence and iterator operations.
 
 use super::AST_ENCODING_VERSION;
 use crate::{invalid, Result};
@@ -277,4 +277,86 @@ pub(super) fn canonical_body(ast: &Value) -> Result<Value> {
         return Err(invalid("noncanonical borrowed iterator comparison"));
     }
     Ok(canonical)
+}
+
+// Current publications use a separate canonical kind, exact type spelling
+// and an explicit postcondition. Archive-only records stay inadmissible.
+use crate::named_function_text::{NamedFunctionText, TEXT_VERSION};
+pub const KIND: &str = "sequence_provider";
+#[derive(Clone, Copy)]
+pub struct Profile {
+    pub name: &'static str,
+    pub signature: &'static str,
+    pub predicate: &'static str,
+    operation: Option<Operation>,
+}
+const PROFILES:[Profile;8]=[
+    Profile { name: "stdlib.iter", signature: "<T>(value: Sequence<T>) -> Iterator<Shared<T>>", predicate: "enumerates_slice(value)", operation: Some(Operation::SharedCursor) },
+    Profile { name: "stdlib.iter_mut", signature: "<T>(value: MutSequence<T>) -> Iterator<Exclusive<T>>", predicate: "enumerates_mut_slice(value)", operation: Some(Operation::ExclusiveCursor) },
+    Profile { name: "stdlib.next", signature: "<T>(value: MutIterator<T>) -> Option<T>", predicate: "first_iterator_event(value)", operation: Some(Operation::Advance) },
+    Profile { name: "stdlib.position", signature: "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Option<USize>", predicate: "first_observation(value, predicate)", operation: Some(Operation::SlicePosition) },
+    Profile { name: "stdlib.filter", signature: "<T>(value: Iterator<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<T>", predicate: "filters_in_order(value, predicate)", operation: Some(Operation::Filter) },
+    Profile { name: "stdlib.split", signature: "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<Sequence<T>>", predicate: "splits_slice(value, predicate)", operation: Some(Operation::Split) },
+    Profile { name: "stdlib.zip", signature: "<T, U>(left: Iterator<T>, right: IntoIterator<U>) -> Iterator<Pair<T,U>>", predicate: "pairs_in_order(left, right)", operation: Some(Operation::Zip) },
+    Profile { name: "stdlib.and_then", signature: "<T, U>(value: Option<T>, other: Callable<T,Option<U>>) -> Option<U>", predicate: "chains_option_once(value, other)", operation: None },
+];
+
+impl Profile {
+    pub fn recognize(sig: &str) -> Option<Self> {
+        PROFILES.into_iter().find(|p| p.signature == sig)
+    }
+    pub fn decode(ast: &Value) -> Option<Self> {
+        let body = &ast["body"];
+        (body["kind"] == KIND)
+            .then(|| Self::recognize(body["signature"].as_str()?))
+            .flatten()
+    }
+    pub fn body(self) -> Value {
+        let mut ast = match self.operation {
+            Some(op) => op.body(),
+            None => json!({"encoding_version":AST_ENCODING_VERSION,"body":{
+        "type_parameters":["T","U"],"parameter":"Option<T>","callback":"Callable<T,Option<U>>",
+        "operation":"and_then","semantics":{"some":"move_payload_into_callback_once","none":"return_none_without_call"},"result":"Option<U>"}}),
+        };
+        let body = &mut ast["body"];
+        body["kind"] = json!(KIND);
+        body["signature"] = json!(self.signature);
+        body["ensures"] = json!(self.predicate);
+        if matches!(self.operation, Some(Operation::SlicePosition)) {
+            body["result"] = json!("Option<USize>");
+        }
+        ast
+    }
+    pub fn named(self, source: &str) -> Result<NamedFunctionText> {
+        let parsed: Block =
+            syn::parse_str(source).map_err(|_| invalid("invalid sequence provider"))?;
+        let text = parsed.to_token_stream().to_string();
+        if text.contains("Usize") {
+            return Err(invalid("expected USize in current sequence provider"));
+        }
+        if let Some(operation) = self.operation {
+            // Compare against the complete token tree, after mapping the checked
+            // current spelling to the internal historical size type.
+            operation.project(&text.replace("USize", "Usize"))?;
+        } else {
+            let expected: Block =
+                syn::parse_str("{ match value { Some(item) => other(item), None => None } }")
+                    .map_err(|_| invalid("invalid option pattern"))?;
+            if text != expected.to_token_stream().to_string() {
+                return Err(invalid("changed option dispatch"));
+            }
+        }
+        Ok(NamedFunctionText {
+            version: TEXT_VERSION,
+            text,
+            primitive_reference: None,
+            adapter_reference: None,
+            vector_clone_trap: None,
+            package_references: Vec::new(),
+            scalar_signature: Some(self.signature.into()),
+            scalar_references: Vec::new(),
+            record_field_type: None,
+            record_constructor_type_hash: None,
+        })
+    }
 }

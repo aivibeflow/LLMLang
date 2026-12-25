@@ -52,12 +52,20 @@ pub const NUMERIC_PROJECTORS: [&str; 3] = [
     "e6c635d15fd731cbf475418ab644fef4e860d97152fc4c337386e85581708781",
 ];
 
+pub const RESERVED_FRAME: &str = "1219c8fe9fed1466e287aa8f09e4ee3a42f2464a8ae6e39a84a941ed9f8bdade";
+pub const RESERVED_PROJECTORS: [&str; 3] = [
+    "99cea68d55bf6b1591a0fc9b423b0eeec2a3476c563e614b0cf74dfa57d8edf5",
+    "2c9553428e905d329ea753b33cf183c783aa3e7c925a9cd86bfc40847859425d",
+    "63bfe98762765804bd0aa2f5e06d7c903d41843f291679b0112115d83f9b1454",
+];
+
 pub fn sites(catalog: frame::Catalog) -> [(&'static str, &'static str); 8] {
     let mut sites = SITES;
     let (run_frame, projectors) = match catalog {
         frame::Catalog::Original => return sites,
         frame::Catalog::FileOpen => (OPEN_FRAME, OPEN_PROJECTORS),
         frame::Catalog::Numeric => (NUMERIC_FRAME, NUMERIC_PROJECTORS),
+        frame::Catalog::Reserved => (RESERVED_FRAME, RESERVED_PROJECTORS),
     };
     sites[0].1 = run_frame;
     for (site, pin) in sites[2..5].iter_mut().zip(projectors) {

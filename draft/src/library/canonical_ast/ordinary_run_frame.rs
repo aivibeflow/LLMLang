@@ -27,13 +27,16 @@ pub const OPEN_INPUTS: &str = "fd789f91b7e8f37ce589cd3778f971edbdef96ae3c48d2f1a
 pub const NUMERIC_STDLIB: &str = "5d7ae928a4221368b15f96b8042eef5c481bbb2bc42ae2d4cc6bf6b7fac8a9aa";
 pub const NUMERIC_INPUTS: &str = "0dcd17f8c4f784753c1cd41fd2d8b5e97f344eaa06b48e47af4ee01b34fd0f4d";
 
-/// The original two publications remain exact selections. A new stdlib
+pub const RESERVED_STDLIB: &str = "dabed8955d13840a7f6db0cbdd4929b6554ca43ad03da80134588afb1f946944";
+pub const RESERVED_INPUTS: &str = "4e6d231b2840d0f03ead27ecb4a2dba02ce3d09f206d4c42caccedf221601772";
+
+/// Earlier publications remain exact selections. A new stdlib
 /// version must have its own reviewed import closure and local guard pins.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Catalog { Original, FileOpen, Numeric }
+pub enum Catalog { Original, FileOpen, Numeric, Reserved }
 
 impl Catalog {
-    pub const ALL: [Self; 3] = [Self::Original, Self::FileOpen, Self::Numeric];
+    pub const ALL: [Self; 4] = [Self::Original, Self::FileOpen, Self::Numeric, Self::Reserved];
 
     pub fn for_version(version: &str) -> Result<Self> {
         Self::ALL.into_iter().find(|c| c.provider().0 == version)
@@ -45,6 +48,7 @@ impl Catalog {
             Self::Original => (STDLIB, STDLIB_INPUTS),
             Self::FileOpen => (OPEN_STDLIB, OPEN_INPUTS),
             Self::Numeric => (NUMERIC_STDLIB, NUMERIC_INPUTS),
+            Self::Reserved => (RESERVED_STDLIB, RESERVED_INPUTS),
         }
     }
 }

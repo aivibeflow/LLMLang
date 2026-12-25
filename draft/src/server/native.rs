@@ -472,6 +472,7 @@ pub(super) struct CallBindings {
     pub file_seeks: BTreeMap<String, super::file_seek_native::admission::AdmissionInput>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
+    pub errno_adapters: BTreeMap<String, super::errno_adapter::Plan>,
     pub literal_writes: BTreeMap<String, super::write_loop::Plan>,
     pub stdio_entries: BTreeMap<String, super::stdio_entry::Plan>,
     pub stdio_forwards: BTreeMap<String, super::bootstrap_stdio_forward::Plan>,
@@ -3515,6 +3516,14 @@ fn lower_body_inner(
         pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, calls));
     }
+    if super::errno_adapter::covers(row) {
+        let id = row["impl_hash"].as_str().ok_or_else(|| validation("missing errno adapter"))?;
+        let plan = bindings.errno_adapters.get(id).ok_or_else(|| validation("unreplayed errno adapter"))?;
+        let body = plan.lower(id, bindings, target)?;
+        pending.extend(plan.calls.iter().map(|call| call.callee_impl_hash.clone()));
+        requirements.requires_std = true;
+        return Ok((body, plan.calls.iter().cloned().collect()));
+    }
     if super::frame_validator::ordinary_covers(row) {
         let (body, calls) = super::frame_validator::ordinary_output::lower(package, row, target)?;
         pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
@@ -3577,6 +3586,19 @@ fn lower_body_inner(
         return Ok((body, resolved));
     }
 
+    // Only closed, reprojected portable sequence functions can enter
+    // the existing typed iterator lowerer through the named representation.
+    let sequence_row;
+    let sequence_profile = super::unified_source::SequenceProfile::decode(&row["canonical_body"]);
+    let row = if let Some(profile) = sequence_profile {
+        let source = super::unified_source::sequence_source(package, row, profile)?;
+        sequence_row = {
+            let mut typed = row.clone();
+            typed["canonical_body"] = Value::String(source);
+            typed
+        };
+        &sequence_row
+    } else { row };
     if super::unified_source::is_empty_sequence(row) {
         super::unified_source::reference_ir(package, row)?;
         if !row["impl_hash"].as_str().and_then(|id| bindings.interfaces.get(id)).is_some_and(|catalog| {
@@ -4121,6 +4143,10 @@ fn lower_body_inner(
             .filter(|call| call.binding.is_none())
             .map(|call| call.callee_impl_hash.clone()),
     );
+    if sequence_profile.is_some_and(|profile| profile.name == "stdlib.position") {
+        // Native slice offsets fit the fixed USize result on both selected targets.
+        body = parse_quote!({ (|| -> Option<usize> #body)().map(|index| index as u64) });
+    }
     if suspending {
         // The extra option carries cooperative cancellation independently of
         // the provider's source return type.
@@ -4369,7 +4395,13 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
     for parameter in signature["parameters"].as_array().into_iter().flatten() {
         signature_rust_type(version, &parameter["type"], true, &variables)?;
     }
-    signature_rust_type(version, &signature["result"], false, &variables)?;
+    if !(version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && llmlang_spg::function_signature_text(signature).ok()
+            .and_then(|sig| super::unified_source::SequenceProfile::recognize(&sig))
+            .is_some_and(|profile| profile.name == "stdlib.position"))
+    {
+        signature_rust_type(version, &signature["result"], false, &variables)?;
+    }
     if let Some((element, exclusive)) = borrowed_iterator_item(&signature["result"]) {
         let parameters = signature["parameters"].as_array().expect("typed generic signature");
         let sequence = if exclusive { "MutSequence" } else { "Sequence" };
@@ -4848,7 +4880,8 @@ pub(super) fn lower(
                 if target != LINUX_X86_64 {
                     return Err(validation("hosted stdio entry requires Linux x86-64"));
                 }
-                for (reference, call) in [&plan.entry.stdout, &plan.entry.write].into_iter().chain(plan.entry.join.iter()).zip(&plan.calls) {
+                for (reference, call) in [&plan.entry.stdout, &plan.entry.write].into_iter().chain(plan.entry.join.iter())
+                    .chain(plan.entry.numeric.iter().flat_map(|profile| &profile.extra)).zip(&plan.calls) {
                     let site = (implementation.clone(), reference.clone());
                     if bindings.package_links.get(&site) != Some(&call.callee_impl_hash)
                         || bindings.dependent_bindings.get(&site) != call.binding.as_ref()
@@ -5528,6 +5561,7 @@ pub(super) fn lower(
             signature["result"] != "ExitStatus"
                 && !super::foreign_tail::covers(row)
                 && !super::generic_arithmetic::unified(row)
+                && super::unified_source::SequenceProfile::decode(&row["canonical_body"]).is_none()
                 && !super::unified_source::is_empty_sequence(row)
                 && !utf8_transfer
                 && outcome.is_none()
@@ -5767,11 +5801,14 @@ pub(super) fn lower(
     let stdio_entry = main.and_then(|implementation| bindings.stdio_entries.get(implementation));
     if emitted_file_cleanups.peek().is_some() || emitted_acquisitions.peek().is_some() || emitted_transfers.peek().is_some()
         || emitted_write_loops.peek().is_some() || emitted_closes.peek().is_some()
-        || emitted_seeks.peek().is_some() || emitted_stdio_forwards.peek().is_some() || stdio_entry.is_some() || literal_write.is_some()
+        || emitted_seeks.peek().is_some() || emitted_stdio_forwards.peek().is_some() || stdio_entry.is_some() || literal_write.is_some() || !bindings.errno_adapters.is_empty()
     {
         use super::native_resource::affine::checked_release;
 
         let file = syn::parse_file(&record_source).map_err(validation)?;
+        for (id, plan) in &bindings.errno_adapters {
+            if emitted.contains(id) { plan.check_assembled(id, &file)?; }
+        }
         for (implementation, plan) in emitted_file_cleanups {
             let row = &package.tables["functions"][implementation];
             let operation = llmlang_spg::canonical_ast::file_release::FileRelease::from_body(&row["canonical_body"])

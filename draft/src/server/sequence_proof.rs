@@ -1617,6 +1617,8 @@ pub(super) fn buffer_proof_requirements<'a>(
             rule["contract_hash"] == *provided && rule["kind"] == "ensures"
                 && rule["predicate"].as_str().is_some_and(|predicate| {
                     super::unified_simd::lanes::covers(predicate)
+                        || super::unified_source::SequenceProfile::decode(&package.tables["functions"][implementation]["canonical_body"])
+                        .is_some_and(|profile| predicate == profile.predicate)
                         || predicate.starts_with("appends_bytes_within_capacity(")
                         || predicate.starts_with("joins_reserved_bytes(")
                         || predicate.starts_with("writes_errno_message(")
@@ -2553,6 +2555,48 @@ pub(super) fn job(
             };
             return Ok(Some(sequence_job(check, implementation, rule, query)));
         }
+    }
+    if let (Some(profile), [rule], Some(catalog)) =
+        (super::unified_source::SequenceProfile::decode(&row["canonical_body"]), rules, catalog) {
+        let source = super::unified_source::sequence_source(package, row, profile)?;
+        if boundaries.dependencies.contains_key(implementation) || rule["predicate"] != profile.predicate
+            || rule["kind"] != "ensures" || !rule["check_boundary"].is_null() {
+            return Ok(None);
+        }
+        use super::native::{ITERATOR_FROM_FN, ITERATOR_INTO_ITER, SLICE_SPLIT_FIRST_MUT, OPTION_TAKE};
+        let needed: &[&str] = match profile.name {
+            "stdlib.iter" | "stdlib.split" => &["slice::len", ITERATOR_FROM_FN],
+            "stdlib.iter_mut" => &[ITERATOR_FROM_FN, SLICE_SPLIT_FIRST_MUT, OPTION_TAKE],
+            "stdlib.position" => &["slice::len"],
+            "stdlib.filter" => &[ITERATOR_FROM_FN],
+            "stdlib.zip" => &[ITERATOR_FROM_FN, ITERATOR_INTO_ITER],
+            "stdlib.next" | "stdlib.and_then" => &[],
+            _ => return Ok(None),
+        };
+        if !needed.iter().all(|name| super::native::collection_operation_is_intrinsic(name, &package.manifest.language_version, catalog)) {
+            return Ok(None);
+        }
+        let conditions = match profile.name {
+            "stdlib.iter" => shared_cursor_conditions(&source, "value")?,
+            "stdlib.iter_mut" => mutable_cursor_conditions(&source, "value")?,
+            "stdlib.next" => first_event_conditions(&source, "value")?,
+            "stdlib.position" => first_observation_conditions(&source, "value", Observation::Callback("predicate"))?,
+            "stdlib.split" => split_conditions(&source, "value", "predicate")?,
+            "stdlib.filter" => return super::filter_proof::job(&signature, &source, implementation, check, rules),
+            "stdlib.zip" => return zip_job(&signature, &source, implementation, check, rules),
+            "stdlib.and_then" => r#"
+                (declare-const present Bool)
+                (declare-const payload Int)
+                (declare-fun callback (Int) Int)
+                (declare-const none Int)
+                (define-fun calls () Int (ite present 1 0))
+                (define-fun result () Int (ite present (callback payload) none))
+                (assert (or (and present (or (distinct calls 1) (distinct result (callback payload))))
+                            (and (not present) (or (distinct calls 0) (distinct result none)))))
+            "#.into(),
+            _ => return Ok(None),
+        };
+        return Ok(Some(sequence_job(check, implementation, rule, conditions)));
     }
     if let ([rule], Some(catalog), Some(op)) = (rules, catalog, super::byte_output::Operation::decode(&row["canonical_body"])) {
         super::byte_output::check(package, row, op)?;

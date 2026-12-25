@@ -318,6 +318,31 @@ pub(super) fn prefix_rewrite(
     Ok(Some([clone.clone(), append.clone()]))
 }
 
+pub(super) use llmlang_spg::canonical_ast::borrowed_iterators::Profile as SequenceProfile;
+
+pub(super) fn sequence_contract(package: &Package, profile: SequenceProfile, contract: &str) -> Result<()> {
+    super::changes::check_exact_function_contract(package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|r| r["contract_hash"] == contract);
+    if !rules.next().is_some_and(|rule| rule["kind"] == "ensures" && rule["predicate"] == profile.predicate
+        && rule["check_boundary"].is_null()) || rules.next().is_some() {
+        return Err(validation("missing exact sequence provider postcondition"));
+    }
+    Ok(())
+}
+
+pub(super) fn sequence_source(package: &Package, row: &Value, profile: SequenceProfile) -> Result<String> {
+    let signature = package.function_signature(row).map_err(validation)?;
+    let source = row["named_text"]["text"].as_str().ok_or_else(|| validation("missing sequence source"))?;
+    if row["canonical_body"] != profile.body()
+        || llmlang_spg::function_signature_text(&signature.typed).map_err(validation)? != profile.signature
+        || llmlang_spg::target_scope(row).map_err(validation)? != ("", "")
+        || serde_json::to_value(profile.named(source).map_err(validation)?)? != row["named_text"] {
+        return Err(validation("changed sequence provider"));
+    }
+    sequence_contract(package, profile, row["provided_contract_hash"].as_str().unwrap_or_default())?;
+    Ok(source.replace("USize", "Usize"))
+}
+
 pub(super) fn is_empty_sequence(row: &Value) -> bool {
     row["named_text"]["scalar_signature"] == llmlang_spg::named_function_text::sequence_empty::PROTOTYPE
 }
@@ -382,6 +407,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         }
         return Err(validation("unresolved callback parameter"));
     }
+    if let Some(profile) = SequenceProfile::decode(&row["canonical_body"]) {
+        sequence_source(package, row, profile)?;
+        return Ok(json!([]));
+    }
     if let Some(op) = super::byte_output::Operation::decode(&row["canonical_body"]) {
         super::byte_output::check(package, row, op)?;
         return Ok(json!([]));
@@ -422,12 +451,20 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         super::layout_size::check_reference_ir(row)?;
         return Ok(json!([]));
     }
+    if super::errno_adapter::covers(row) {
+        let (_, calls) = super::errno_adapter::Op::decode(&row["canonical_body"]).map_err(validation)?;
+        return Ok(Value::Array(calls.into_iter().map(|reference| json!({"package_call":reference})).collect()));
+    }
     if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
         let entry = llmlang_spg::canonical_ast::write_loop::WriteLoop::from_body(&row["canonical_body"]).map_err(validation)?;
         return Ok(json!({"package_call": entry.write}));
     }
     if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
         let entry = llmlang_spg::canonical_ast::stdio_entry::StdioEntry::from_body(&row["canonical_body"]).map_err(validation)?;
+        if let Some(profile) = entry.numeric {
+            return Ok(Value::Array([entry.stdout, entry.write].into_iter().chain(profile.extra)
+                .map(|reference| json!({"package_call":reference})).collect()));
+        }
         if let Some(join) = entry.join {
             return Ok(json!([{"package_call": join}, {"package_call": entry.stdout}, {"package_call": entry.write}]));
         }
@@ -683,10 +720,11 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     }
     if super::startup_frame::ordinary_output::covers(row)
         || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row)
+        || SequenceProfile::decode(&row["canonical_body"]).is_some()
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
         || super::byte_output::Operation::decode(&row["canonical_body"]).is_some()
         || super::owned_text::form(row).is_some() || super::owned_c_string::covers(row)
-        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "file_seek" | "stdio_entry" | "literal_write_loop"))
+        || matches!(row["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "file_seek" | "stdio_entry" | "literal_write_loop" | "linux_errno_adapter"))
     {
         return Ok(false);
     }

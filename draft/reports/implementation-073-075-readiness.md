@@ -819,24 +819,262 @@ python3 -B tools/bootstrap/check_linux_echo.py "$server" "$numeric/portable/cata
   "$numeric/extended/checkout/stdlib" "$numeric/echo"
 ```
 
+#### Iterator and checked arithmetic consumers on Linux x86-64
+
+On the isolated Linux branch, the following ordinary MCP publications
+supersede the earlier refusal inventory for 0003 and 0010. Historical
+packages and contracts retain their original identities.
+
+| Subject | VersionHash |
+| --- | --- |
+| Eight portable providers in isolation | `b0c1733a161488f4cacbf7ca9590a4492d32dac8b9f940ff3aa9a918b8eca6be` |
+| 43-function stdlib with the reserved join and those providers | `18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438` |
+| calculator_ops | `dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737` |
+| balance_ops | `a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335` |
+| 0003-calculator | `2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8` |
+| 0010-balance-transfer | `b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88` |
+
+The eight named providers are iter, iter_mut, next, position, filter,
+split, zip and and_then. Each discharged both body and public refinement
+checks. The new option contract requires one callback on Some and none
+on None. The isolated package is VERIFIED. The combined package remains
+PARTIALLY_VERIFIED. Hosted entry evidence is CHECKED_CONDITIONAL on
+the selected File providers. These are closed typed bodies with exact
+requirements, control flow and checked storage bounds. Arbitrary new
+iterator programs do not inherit their evidence.
+
+The calculator main `54ea3d276b84d521d01b303e76dcb10bc447139c7a7c5a2ba352a662282e1591`
+retains 22 provider requirements. Each read uses the whole 4096-byte
+buffer. Only successful prefixes contribute bytes. The record doubles
+after a checked capacity test, before copying, and a failed reservation
+returns 1 before writing. The journal main
+`c14e4400d7b64da083bd1f2b28bde8608a6694838892513c0029bf691135a2ca`
+retains 14 requirements. Its audited report fits 82 bytes of the 96-byte
+stack destination, including the newline.
+
+All 27 calculator and 14 journal cases passed verification and separate
+process execution after clean Git import in fresh File/O0 daemons.
+Controls cover signed overflow, division errors, embedded NUL, unsigned
+overflow, funds checks and /dev/full. The same multi-chunk input returned
+3 with a newline normally and failed with empty stdout under an observed
+8192-byte reservation denial. Changed arithmetic, iterator, callback and
+storage operations failed authoring. The recovered provider library also
+passed callback counts, disjoint mutable borrows, split boundaries,
+non-fused events, zip exhaustion and early position tests.
+
+With the provider catalog and clean echo checkout from the preceding
+section, use fresh output directories and the conformance server.
+
+```sh
+export PYTHONPATH=tools/bootstrap:draft/build/server/tests
+python3 -B tools/bootstrap/check_linux_iterators.py "$server" "$numeric/iters"
+python3 -B tools/bootstrap/check_linux_numeric_entries.py "$server" "$numeric/portable/catalog" \
+  "$numeric/graph" "$numeric/mains" --extend "$numeric/echo/stdlib/checkout/stdlib"
+```
+
 #### Remaining consumer gates
 
-0003 still needs fallible record growth, position, split, filter and next.
-It shares zip, iter_mut and the checked-option callback with 0010, which
-also needs shared iteration, journal and balance publication and bounded
-report assembly. The four checked arithmetic and sequence providers above
-do not supply those operations. Neither hosted main has a current publication.
+0004 and 0005 can use the bounded diagnostic. Their raw transfer path
+needs a precise all-return footprint and end of each foreign loan,
+including interruption, negative returns and partial progress. The
+selected read contract preserves the suffix on success and states
+`no_success_frame` on errno. It supplies no general foreign nonretention
+guarantee. See the counterexamples above. 0005 also needs checked
+fallible NUL-terminated paths, two scoped openat loans and descriptor
+cleanup across failures. Neither program is admitted here. No additional
+syscall, comparison or general foreign premise is approved.
 
-0004 and 0005 can now use the bounded diagnostic, but the raw read loop
-still needs exact partial transfer and retry checks plus a loan that ends
-on every return. The selected read prefix contract does not establish
-foreign nonretention. 0005 also needs fallible NUL-terminated paths, dual
-openat loans and close checks for each acquisition and error branch.
-No additional syscall, comparison or general foreign premise is approved.
+#### Compiler selection with the reserved join
 
-The compiler remains pinned to the numeric graph. Named frame replay
-selects that graph by the six typed dispatch sites. The extended graph
-has the same dispatch and different provider inputs. A distinct replayable
-selection and regeneration of the frame, projectors and launcher are
-required before repinning. The combined cold matrix, self-build replay,
-Darwin confirmation and independent review remain outstanding.
+The 35-function compiler selects the 35-function portable stdlib
+`dabed8955d13840a7f6db0cbdd4929b6554ca43ad03da80134588afb1f946944`.
+The numeric examples above select the separate 43-function graph. The
+new frame has the same six typed dispatch sites as the earlier numeric
+edition. Its canonical named text also carries the stdlib version and
+provider inputs `4e6d231b2840d0f03ead27ecb4a2dba02ce3d09f206d4c42caccedf221601772`.
+Replay checks the entire header against the typed frame. The launcher
+requires that exact frame and its matching command, guard and row projectors.
+The older named forms still select their original graphs.
+
+The maintained regeneration phases measured the new selection through
+ordinary MCP. The earlier component pin failed equality as expected.
+A fresh authoring run with the measured component pin passed. The
+guarded renderer test reproduced 12,207 source bytes identical to the
+earlier numeric renderer. Use the following commands with the same
+conformance server, manifest and fresh paths as above.
+
+```sh
+recipe=draft/build/server/tests/bootstrap_current_unified_regenerate.py
+python3 -B "$recipe" reserved-base "$server" "$numeric/reserved-base" \
+  "$numeric/portable/catalog" "$numeric/echo/stdlib/checkout/stdlib"
+LLMLANG_ACTIVE_RENDERER_PACKAGES="$numeric/reserved-base/catalog/packages" \
+  LLMLANG_GUARDED_RENDERER_TEST_SOURCE="$numeric/reserved-guarded.txt" \
+  cargo test --locked --manifest-path "$manifest" --features unified-conformance --lib \
+  active_frame_renderer_vector_links_use_verified_current_publications -- --ignored
+python3 -B "$recipe" compiler "$server" "$numeric/reserved-compiler" \
+  "$numeric/reserved-base" "$numeric/reserved-guarded.txt"
+python3 -B tools/bootstrap/regenerate_linux_catalog.py "$server" "$numeric/reserved-base/catalog" \
+  "$numeric/reserved-cold" --reserved-launcher "$numeric/reserved-compiler/receipt.json"
+```
+
+The compiler publication is
+`373738701508a36848448fb6740bb16433b0c0ca1aa3f6d6115309bff796c517`.
+The main implementation is
+`73431931a492fbbb95a0d718d9327bf01ac3d27ac730d097599aeb1e11f6f757`.
+The frame implementation is
+`1219c8fe9fed1466e287aa8f09e4ee3a42f2464a8ae6e39a84a941ed9f8bdade`.
+The new Selection in the recipe records all intermediate versions. In
+separate temporary copies, replacing each of the six publication hashes
+or six stdlib imports with the earlier numeric selection, or replacing
+the renderer input hash, failed receipt validation in all 13 cases.
+
+The library suite passed all 381 tests. The 19 focused server checks
+passed with Z3, an exact managed package from the maintained 0010 fixture
+and both historical 0010 optimization levels. They cover hosted entries,
+sequence proofs and rejection of unproved generic arithmetic. The guarded
+renderer test passed separately.
+
+The maintained reserved launcher command recovered all 35 named compiler
+rows in File/O0 with 49 exact selected bindings and matched the authored
+proof and generated Rust SHA-256
+`08424149482395847c5a9f626cdcb48435c372eebe00f04f5b4de9b415ca6e28`.
+It checked the 10,698-byte renderer output, rejection of stale and
+malformed links, launcher and frame exits, reservation denials and both
+sets of cleanup traces. The source changes require fresh evidence after
+integration. Required CI for this isolated checkpoint, the combined
+four-way matrix, U128 replay and independent U147 review remain open.
+Darwin confirmation is deferred.
+
+### Linux ordinary libc selection after e9353a7a
+
+The six-function libc VersionHash is
+`4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589`.
+It extends bounded diagnostic version
+`e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023`.
+Direct native imports are builtin
+`6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc`
+and syscalls
+`e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d`.
+The latter selects that same builtin. Historical archives and the
+compiler's selected stdlib are unchanged.
+
+| Ordinary qualified interface | ImplHash |
+| --- | --- |
+| libc.errno_message | `18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250` |
+| libc.errno_location | `966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0c` |
+| libc.errno_get | `f94dd24c9b3944221daaff2144bec2f806f58c31dc6d338d2a0ea5af6f250812` |
+| libc.errno_set | `2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbde` |
+| libc.close | `646d8bab92158c8c4e158af4908ff56638b00625ca8bdd299c6b49fcb464de82` |
+| libc.lseek | `5508735daf28f40b2f7c31f09cff7177c35ac934713b2010b6de456cf29048c7` |
+
+These are ordinary Linux x86-64 bindings. The 19 archived unqualified
+C entry points retain their own identities and ABI. No C-shared export
+is admitted here. The named adapters require the exact typed selector,
+ordered call edges, Linux scope and one operation-specific postcondition.
+They replay the registered task and thread storage origins and the selected
+descriptor evidence before checking the emitted bodies. The package is
+**PARTIALLY_VERIFIED**. Each new body and public refinement has a
+VERIFIED pointer-origin check and a PROVED_UNDER_ASSUMPTION result.
+The native fallback ran on two threads. Task-present selection was checked
+by the two-case origin proof, without running a live task switch.
+
+The descriptor calls forward fd and whence as U32 and the signed seek
+offset unchanged. On a Linux error word in [−4095, −1] each stores the
+positive errno in the current slot and returns −1. Otherwise close returns
+zero and lseek forwards the signed result, preserving errno. This does
+not promise that a failed close leaves a usable descriptor.
+
+Reproduce with a fresh work directory and the reviewed catalog containing
+`packages/{builtin,syscalls}/@unified`. Use the unified-conformance server
+and native x86-64 strace.
+
+```sh
+python -B tools/bootstrap/check_linux_errno.py "$server" "$catalog" "$work"
+```
+
+Ordinary apply, verify, commit, clean Git recovery and cold File/O0
+build passed. The runner rejected 21 adapter and six diagnostic mutations
+including reversed slot choice, changed operands, a widened errno range,
+missing postconditions and Darwin target. The restored library passed
+5,400 byte and capacity cases with allocation counting, direct pointer
+reads and writes, thread isolation, high and relative seeks, EINVAL,
+successful close with preserved errno and EBADF through diagnostic
+formatting. Native return injection checked I64 minimum, −4096, −4095,
+−1, zero and I64 maximum.
+
+All 382 library unit tests passed. The unified-conformance server library
+filters `errno pointer_origin` passed six tests including refusal of an
+unproved import and the historical task-choice and descriptor comparisons.
+The historical shared context test covers only the archived implementation.
+
+#### Remaining 14 libc roles and transfer entries
+
+| Roles | Outstanding gates |
+| --- | --- |
+| read, write, openat | Selected providers exist. The language needs checked C pointer to buffer or CString conversion, null/count, NUL extent, alias and ownership proofs. External review must establish returning loan termination and footprint. |
+| dup, dup3, fchmod, fsync, ftruncate | Require selection of those five syscall providers before descriptor adapters can be admitted. |
+| truncate, pipe2, pread, pwrite | Require approved truncate, pipe2, pread64 and pwrite64 providers plus typed pathname, descriptor-pair output or counted pointer and offset proofs. |
+| pthread_create, pthread_join | Require runtime lifecycle and callback contracts plus checked argument, result and join ownership. |
+
+The [foreign loan review request](implementation-073-075-linux-foreign-loan-proposal.md)
+records the exact missing premises and caller checks. 0004, 0005 and
+read_exact remain refused. No syscall proposal, comparison receipt or
+foreign nonretention assumption is approved here. Re-author runtime-bound
+proofs after integration. Required CI, the combined four-way matrix, U128
+replay and independent U147 review remain open. Darwin is deferred.
+
+### Raw libc loan candidates after c8da8d1a
+
+The Linux MCP frontend checks the three exact C prototypes, owner and
+result rules, ordered operands, Linux error interval, active errno setter
+binding and provider requirements. It returns a structured refusal before
+staging a function. These are query hashes for refused proposals.
+
+| Candidate | Query hash |
+| --- | --- |
+| read | `db9e0af1eb576e4422918e763306e0e60a0b06c14975cbe6a2bb98592c64a38d` |
+| write | `1bc3d8348b40fb4dd817eb04a7cc9e859ad067ad393de23738c3d3173e1d1867` |
+| openat | `cafed362a590d079ebff1885d1f26674993c1e02e4ac9708694c14fc326360f3` |
+
+Each query binds the private Rust adapter source and the observed
+requirements. Given a live owner with length N ≤ I64 maximum, nonnegative
+offset i and length n and i+n+padding ≤ N, the checked linear sums
+establish the bounds on i, n and i+n. The fixture uses checked addition
+and subslicing of an actual initialized owner. The raw address must
+match the selected offset. Address equality alone supplies no provenance.
+An exclusive owner yields a mutable read destination and a shared owner
+yields a write source or a bounded CStr. Null is refused even for zero
+count. A non-null empty range at the end is permitted. The path check
+requires a NUL within 256 bytes and seven initialized bytes beyond it.
+Owners overlapping active errno storage are rejected before dispatch.
+
+The private fixture links the selected syscalls and the six-function
+libc from cold File/O0 recovery. Both rlibs use the same Rust crate
+identity, so a private Rust test bridge loads the errno operations and
+close in a separate shared object. No C ABI or public wrapper is added.
+A returning error sets the positive errno and yields −1. A successful
+count must fit the loan, and an open result must fit I32. Out-of-model
+return words fail the fixture. No bytes from a failed read are credited
+as progress. Successful reads expose only the returned prefix as fresh.
+
+```sh
+python -B tools/bootstrap/check_linux_loans.py "$server" "$catalog" "$work"
+```
+
+Use a fresh directory and a native Linux x86-64 host with a Unix stream
+send buffer below 4 MiB. The runner checks the three refusals and 21
+additional mutations before rebuilding the same six exports. Eight native
+tests cover range and offset overflow, pointer and ownership mismatches,
+null and zero counts, errno aliasing, short pathname boundaries, exclusive
+creation, EEXIST, EBADF, short reads, EOF, EAGAIN retry, invalid returns
+and a 4 MiB partial-write loop with exact byte and margin checks.
+
+The extra owner and offset are private fixture inputs. The ordinary raw
+C interface still needs a language witness from each caller for that
+owner, its lifetime, exclusion of interference and the supported descriptor
+and path scope. The [Linux v6.6 source review](implementation-073-075-linux-foreign-loan-proposal.md#primary-source-trace-for-a-restricted-candidate)
+identifies a candidate ramfs path, a local raw-copy frame and outstanding
+all-return obligations. The native directory and socket runs supply no
+such approval. The other eleven unadmitted libc roles, read_exact, 0004
+and 0005 remain gated as above. No shared branch, historical identity,
+broader matrix or U128 replay is part of this checkpoint.

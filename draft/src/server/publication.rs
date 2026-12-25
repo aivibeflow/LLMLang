@@ -927,7 +927,7 @@ fn visit_requirements(
                 || function["canonical_body"]["body"]["kind"] == "checked_apply"
                 || super::native::dependent_tail::is_body(&function["canonical_body"])
                 || llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&function["canonical_body"]).is_some()
-                || matches!(function["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "stdio_entry" | "literal_write_loop"))
+                || matches!(function["canonical_body"]["body"]["kind"].as_str(), Some("file_release" | "file_open" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "stdio_entry" | "literal_write_loop" | "linux_errno_adapter"))
             {
                 let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
                 if members.dependent_bindings.insert(key.clone(), binding.clone())

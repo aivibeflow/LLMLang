@@ -736,6 +736,7 @@ impl Gate<'_> {
                 )?.is_some();
             let scope = llmlang_spg::target_scope(row).map_err(validation)?;
             let scoped = dependent_syscall::scoped_requirement(&row["canonical_body"])?;
+            let mut hosted_plan = None;
             for (path, call) in calls {
                 let slot = call.package_slot.as_str();
                 let Some(&provider) = selected.get(slot) else {
@@ -954,6 +955,23 @@ impl Gate<'_> {
                             check["assumptions"] = json!([format!("sha256:{catalog}")]);
                             return Ok(());
                         }
+                        if super::errno_adapter::covers(row) {
+                            let plan = super::errno_adapter::derive(self.server, owner, caller, row, true)?;
+                            let index = plan.refs.iter().position(|r| r == &call).ok_or_else(|| validation("unknown errno call"))?;
+                            let selected = &plan.calls[index];
+                            let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
+                            if target != native::LINUX_X86_64 || path != format!("/canonical_body/body/calls/{index}")
+                                || selected.callee_impl_hash != implementation || missing_caller_proof
+                                || selected.binding.as_ref().is_none_or(|b| b.interface != binding.pin
+                                    || b.provider_inputs_hash.as_deref() != Some(expected.as_str())) {
+                                return Err(validation("errno selection changed"));
+                            }
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_empty_contract");
+                            check["implementation_proof"] = plan.proof.clone();
+                            check["assumptions"] = plan.proof["assumptions"].clone();
+                            return Ok(());
+                        }
                         if row["canonical_body"]["body"]["kind"] == "literal_write_loop" {
                             let plan = write_loop::replay(self.server, owner, caller, row)?;
                             let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
@@ -979,12 +997,26 @@ impl Gate<'_> {
                         }
                         if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                             let (index, role) = match path.as_str() {
+                                site if site.starts_with("/canonical_body/body/extra/") => {
+                                    let index = site.trim_start_matches("/canonical_body/body/extra/").parse::<usize>()
+                                        .map_err(|_| validation("invalid numeric call index"))?;
+                                    let Some(extra) = row["canonical_body"]["body"]["extra"].as_array() else {
+                                        return Err(validation("unexpected numeric dependency"));
+                                    };
+                                    if index >= extra.len() || site != format!("/canonical_body/body/extra/{index}") {
+                                        return Err(validation("invalid numeric call site"));
+                                    }
+                                    (index + 2, "numeric")
+                                }
                                 "/canonical_body/body/join" if row["canonical_body"]["body"]["join"].is_object() => (2, "join"),
                                 "/canonical_body/body/stdout" => (0, "stdout"),
                                 "/canonical_body/body/write" => (1, "write_all"),
                                 _ => return Err(validation("unrecognized hosted stdio call site")),
                             };
-                            let plan = stdio_entry::replay(self.server, owner, caller, row)?;
+                            if hosted_plan.is_none() {
+                                hosted_plan = Some(stdio_entry::replay(self.server, owner, caller, row)?);
+                            }
+                            let plan = hosted_plan.as_ref().expect("replayed this caller");
                             let selected = &plan.calls[index];
                             let expected = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
                             if target != native::LINUX_X86_64 || selected.callee_impl_hash != implementation
@@ -996,6 +1028,52 @@ impl Gate<'_> {
                                 return Err(validation("hosted stdio replay selected a different provider"));
                             }
                             check["obligation"] = json!("dependency_compatibility");
+                            if role == "numeric" {
+                                let name = call.qualified_interface.as_str();
+                                let proof = &plan.evidence["numeric"]["providers"][name];
+                                if proof["implementation"] != implementation || function["provided_contract_hash"] != call.required_contract_hash
+                                    || binding.pin.interface_hash != call.required_interface_hash || missing_caller_proof {
+                                    return Err(validation("unproved numeric dependency or guard"));
+                                }
+                                if name.starts_with("stdlib.io.") {
+                                    let digest = proof["catalog_digest"].as_str().ok_or_else(|| validation("missing numeric I/O premise"))?;
+                                    check["implementation_proof"] = proof.clone();
+                                    check["refinement_proof"] = json!("identical_file_contract");
+                                    check["assumptions"] = json!([format!("sha256:{digest}")]);
+                                    return Ok(());
+                                }
+                                if unified_source::SequenceProfile::decode(&function["canonical_body"]).is_some() {
+                                    return prove_sequence_provider(self.server, provider, implementation, &call.required_contract_hash, &mut check);
+                                }
+                                if super::generic_arithmetic::unified(function) {
+                                    let roots = BTreeSet::from([implementation]);
+                                    let dependencies = self.server.dependency_packages(provider)?;
+                                    let package = self.server.combine_selected(provider, &dependencies)?;
+                                    let plan = self.server.prepare_selected_backend("verify", provider, &package, Some(&roots), &dependencies, false)?;
+                                    let unsupported = plan.unsupported.iter().collect::<Vec<_>>();
+                                    let result = self.server.check_plan("verify", &plan, &package, None, &unsupported)?;
+                                    let checks = result["report"]["generic_arithmetic_checks"].as_array()
+                                        .ok_or_else(|| validation("missing checked numeric provider proofs"))?;
+                                    if result["ok"] != true || !["body_conformance", "public_refinement"].iter().all(|kind| {
+                                        checks.iter().any(|c| c["status"] == "VERIFIED" && c["kind"] == *kind
+                                            && c["contract_hash"] == call.required_contract_hash && c["implementation_hash"] == implementation
+                                            && (*kind == "body_conformance" || c["interface_hash"] == call.required_interface_hash))
+                                    }) { return Err(validation("incomplete checked arithmetic proof")); }
+                                    check["implementation_proof"] = json!({"backend":"generic_arithmetic","checks":checks});
+                                    check["refinement_proof"] = json!("identical_checked_contract");
+                                    return Ok(());
+                                }
+                                if name == "stdlib.is_empty" && unified_source::is_empty_sequence(function) {
+                                    unified_source::reference_ir(&provider.package(), function)?;
+                                    if !native::slice_len_is_intrinsic(&provider.manifest.language_version, &catalogs[slot]) {
+                                        return Err(validation("shadowed length observation"));
+                                    }
+                                    check["implementation_proof"] = json!({"backend":"exact_shared_length","body_hash":function["body_hash"]});
+                                    check["refinement_proof"] = json!("identical_empty_contract");
+                                    return Ok(());
+                                }
+                                return prove(self.server, owner, &call, provider, implementation, &call.required_contract_hash, &mut check);
+                            }
                             if role == "join" {
                                 return prove_sequence_provider(self.server, provider, implementation,
                                     &call.required_contract_hash, &mut check);

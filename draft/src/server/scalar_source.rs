@@ -254,6 +254,9 @@ pub(super) fn proof_signature(
     if super::unified_simd::source(row).is_some() {
         return Err(llmlang_spg::Error::Invalid("register operations use native SIMD boundaries".into()));
     }
+    if super::errno_adapter::covers(row) {
+        return Err(llmlang_spg::Error::Invalid("errno access requires conditional storage and syscall verification".into()));
+    }
     if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
         return Err(llmlang_spg::Error::Invalid(
             "ordinary compiler projection uses checked linked resource verification".into(),

@@ -13,11 +13,60 @@ pub struct StdioEntry {
     pub write: PackageCall,
     pub join: Option<PackageCall>,
     pub bytes: Vec<u8>,
+    pub numeric: Option<Numeric>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Numeric {
+    pub helper: String,
+    pub extra: Vec<PackageCall>,
+}
+
+impl Numeric {
+    pub fn template(helper: &str) -> Result<Value> {
+        let templates: Value = serde_json::from_str(include_str!("byte_output/numeric.json"))?;
+        templates
+            .get(helper)
+            .cloned()
+            .ok_or_else(|| invalid("unknown numeric provider"))
+    }
+    pub fn prototype(&self) -> &'static str {
+        if self.helper == "balance_ops" {
+            "(args: LaunchArgs) -> ExitStatus"
+        } else {
+            "() -> ExitStatus"
+        }
+    }
+    pub fn text(&self, source: &str) -> Result<String> {
+        let expected = Self::template(&self.helper)?;
+        let normalize = |s: &str| {
+            syn::parse_str::<Block>(s)
+                .map(|b| b.to_token_stream().to_string())
+                .map_err(|_| invalid("invalid numeric entry"))
+        };
+        let text = normalize(source)?;
+        if text != normalize(expected["canonicalBody"].as_str().unwrap_or_default())? {
+            return Err(invalid(
+                "changed numeric entry operands, iterator order or failure handling",
+            ));
+        }
+        Ok(text)
+    }
+    pub fn input(&self) -> Result<syn::Block> {
+        syn::parse_str(
+            Self::template(&self.helper)?["canonicalBody"]
+                .as_str()
+                .unwrap_or_default(),
+        )
+        .map_err(|_| invalid("invalid numeric entry"))
+    }
 }
 
 impl StdioEntry {
     pub fn prototype(&self) -> &'static str {
-        if self.join.is_some() {
+        if let Some(profile) = &self.numeric {
+            profile.prototype()
+        } else if self.join.is_some() {
             "(args: LaunchArgs) -> ExitStatus"
         } else {
             "() -> ExitStatus"
@@ -33,6 +82,25 @@ impl StdioEntry {
         ];
         if let Some(join) = &entry.join {
             requirements.push(&join.required_contract_hash);
+        }
+        if let Some(profile) = &entry.numeric {
+            requirements.extend(
+                profile
+                    .extra
+                    .iter()
+                    .map(|r| r.required_contract_hash.as_str()),
+            );
+            if row["provided_contract_hash"] != Numeric::template(&profile.helper)?["contract"]
+                || !package.tables["imports"].values().any(|r| {
+                    r["library"] == profile.helper
+                        && r["type"] == "native_package"
+                        && r["version"].is_string()
+                })
+            {
+                return Err(invalid(
+                    "numeric entry requires its process contract and arithmetic provider",
+                ));
+            }
         }
         requirements.sort_unstable();
         let mut contracts = Vec::new();
@@ -79,6 +147,43 @@ impl StdioEntry {
                 return Err(invalid("invalid hosted stdio requirement"));
             }
         }
+        if let Some(profile) = &self.numeric {
+            let template = Numeric::template(&profile.helper)?;
+            let calls = template["calls"]
+                .as_array()
+                .ok_or_else(|| invalid("missing numeric calls"))?;
+            if self.join.is_some()
+                || !self.bytes.is_empty()
+                || profile.extra.len() + 2 != calls.len()
+            {
+                return Err(invalid("changed numeric call count or operands"));
+            }
+            let mut extra = vec![];
+            for (call, name) in profile.extra.iter().zip(&calls[2..]) {
+                call.validate()?;
+                if name != &call.qualified_interface
+                    || call.qualified_interface.split('.').next()
+                        != Some(call.package_slot.as_str())
+                {
+                    return Err(invalid("wrong ordered numeric call"));
+                }
+                extra.push(json!({"kind":"package_call","reference":call}));
+            }
+            let balance = profile.helper == "balance_ops";
+            let io = if balance {
+                json!({"argv":3,"journal":1,"report_capacity":96,"publication":"after_audit"})
+            } else {
+                json!({"read_capacity":4096,"grow":"checked_double_before_copy","record":"first_line","tokens":3,"decimal_capacity":21})
+            };
+            return Ok(json!({"encoding_version":AST_ENCODING_VERSION,"body":{
+                "kind":"stdio_entry","helper":profile.helper,"extra":extra,"storage":io,
+                "parse":{"radix":10,"overflow":"reject","iteration":"disjoint_zip","signed":!balance},
+                "process_contract":template["contract"],
+                "stdout":{"kind":"package_call","reference":self.stdout},
+                "write":{"kind":"package_call","reference":self.write},
+                "bytes":[],"write_operands":["exclusive_file_borrow","initialized_prefix"]
+            }}));
+        }
         if let Some(join) = &self.join {
             join.validate()?;
             if join.package_slot != "stdlib"
@@ -110,6 +215,19 @@ impl StdioEntry {
     pub fn from_body(ast: &Value) -> Result<Self> {
         let body = &ast["body"];
         let entry = Self {
+            numeric: if let Some(helper) = body["helper"].as_str() {
+                Some(Numeric {
+                    helper: helper.into(),
+                    extra: body["extra"]
+                        .as_array()
+                        .ok_or_else(|| invalid("missing numeric call list"))?
+                        .iter()
+                        .map(|r| serde_json::from_value(r["reference"].clone()))
+                        .collect::<std::result::Result<_, _>>()?,
+                })
+            } else {
+                None
+            },
             join: body
                 .get("join")
                 .map(|call| serde_json::from_value(call["reference"].clone()))
@@ -187,6 +305,7 @@ pub fn project_source(
             stdout,
             write,
             join: None,
+            numeric: None,
             bytes: bytes.value(),
         },
     ))
