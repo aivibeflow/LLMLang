@@ -1,0 +1,36 @@
+OPT 0
+
+running 1 test
+BEGIN early
+P A ThreadId(2) 179184 279895 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+E ack 3 0 0 0
+E repeat 3 0 0 0
+E denied2 3 0 0 0
+P B ThreadId(2) 295098 354426 false
+D A:1 ThreadId(3) 96012 287162 AZxy 2 8192 0 1
+E settled 0 0 0 0
+E old 0 0 0 0
+P B ThreadId(2) 418187 442636 false
+D B:3 ThreadId(4) 106254 185066 BCDz 3 8192 0 1
+E BCD 0 3 3 1
+P B ThreadId(2) 450657 458320 true
+END 0 0 3 1
+BEGIN late
+P A ThreadId(2) 502926 563383 false
+E entered 3 0 0 0
+E denied 3 0 0 0
+P B ThreadId(2) 567145 591878 false
+D A:1 ThreadId(5) 55861 148267 AZxy 2 8192 0 1
+E ack 3 0 0 0
+E repeat 3 0 0 0
+resumed --- FAILED
+
+failures:
+
+failures:
+    resumed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 54 filtered out; finished in 0.00s
+

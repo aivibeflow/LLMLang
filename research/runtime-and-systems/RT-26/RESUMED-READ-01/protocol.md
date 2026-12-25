@@ -31,3 +31,15 @@ checker reconstructs balances from expected API outcomes, checks intervals,
 ownership, event order and rejects missing/duplicate events, substituted
 identity, early refund, stale inputs, and conflated transport. No production
 linkage, migration, device accounting or general bound inferred.
+
+## Follow-up after initial O0 failure
+
+The first O0 run stopped at late unwrap with OffloadUnavailable. Retain
+that failed prediction. Repeat all original arms collecting the negative
+outcome on both optimizations. At the late boundary test specifically for
+OffloadUnavailable, Discarded on replay, no spend and no delivery. A
+returns 12 in this case. Add after and after_partial moving acknowledgment
+to immediately *after* taking the API result but before replay. Predict
+0/2 then, unchanged on repeat and duplicate, with 5 final. All original
+limits and inputs otherwise unchanged. Neither alternate schedule counts
+as observing the original predicted sequence.

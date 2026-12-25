@@ -87,7 +87,7 @@ fn acknowledge(task: &TaskCancel, root: &SyncReadIssuer) {
 }
 #[test]
 fn resumed() {
-    for arm in ["early", "late", "partial"] {
+    for arm in ["early", "late", "partial", "after", "after_partial"] {
         println!("BEGIN {arm}");
         let early = arm == "early";
         let (entered, started) = mpsc::channel();
@@ -118,7 +118,7 @@ fn resumed() {
             assert_eq!(&buf[..len], data);
             let (before, after) = mapping();
             let prefix = buf[..n].to_vec();
-            let result = if arm == "partial" && n == 2 {
+            let result = if arm.ends_with("partial") && n == 2 {
                 Err(PartialReadError {
                     cause: std::io::ErrorKind::UnexpectedEof,
                     prefix,
@@ -147,29 +147,40 @@ fn resumed() {
                 let mut read = std::pin::pin!(profile.read(&binding, 1, 3));
                 let mut resumed = false;
                 let result = poll_fn(|cx| {
-                    if resumed {
+                    if resumed && !arm.starts_with("after") {
                         assert!(!early);
                         acknowledge(&a, &root);
                     }
                     resumed = true;
                     read.as_mut().poll(cx)
                 })
-                .await
-                .unwrap();
+                .await;
                 assert!(!early);
+                if !arm.starts_with("after") {
+                    assert_eq!(result, Err(Error::OffloadUnavailable));
+                    row(&root, "unavailable");
+                    assert_eq!(
+                        profile.read(&binding, 1, 3).await,
+                        Err(Error::Recorded(ReadState::Discarded))
+                    );
+                    row(&root, "discarded");
+                    return 12;
+                }
+                let result = result.unwrap();
                 match &*result {
                     Ok(v) => {
-                        assert_eq!(arm, "late");
+                        assert_eq!(arm, "after");
                         assert_eq!(v, b"AZ");
                         row(&root, "AZ")
                     }
                     Err(e) => {
-                        assert_eq!(arm, "partial");
+                        assert_eq!(arm, "after_partial");
                         assert_eq!(e.prefix, b"AZ");
                         assert_eq!(e.cause, std::io::ErrorKind::UnexpectedEof);
                         row(&root, "errorAZ")
                     }
                 }
+                acknowledge(&a, &root);
                 assert_eq!(
                     profile.read(&binding, 1, 3).await,
                     Err(Error::Recorded(ReadState::Delivered(2)))
@@ -209,7 +220,16 @@ fn resumed() {
             }),
         )
         .unwrap();
-        assert_eq!(pair.first, if early { None } else { Some(11) });
+        assert_eq!(
+            pair.first,
+            if early {
+                None
+            } else if arm.starts_with("after") {
+                Some(11)
+            } else {
+                Some(12)
+            }
+        );
         assert_eq!(pair.second, Some(22));
         let x = ao.observe().own;
         let y = bo.observe().own;
