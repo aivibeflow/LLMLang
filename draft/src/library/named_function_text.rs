@@ -22,6 +22,7 @@ mod ordinary_launcher;
 mod layout_size;
 mod unit_store;
 pub mod simd;
+pub mod instruction;
 pub use unit_store::parameters as unit_simd_store_parameters;
 mod dependent;
 pub use ordinary_scalar::{render as render_scalar_ir, ScalarReference};
@@ -2106,6 +2107,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if instruction::recognizes(&self.text) { return instruction::replay(self, contract); }
         if self.is_floating() { return self.floating_body(); }
         if self.is_byte_program() {
             if contract != crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT {

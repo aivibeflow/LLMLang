@@ -2138,7 +2138,7 @@ pub(super) fn put_unified_function(
         let ast = serde_json::to_value(envelope)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
-    if llmlang_spg::named_function_text::simd::recognizes(&llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?, source) {
+    if llmlang_spg::named_function_text::instruction::recognizes(source) || llmlang_spg::named_function_text::simd::recognizes(&llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?, source) {
         let (text, ast) = super::unified_simd::author(package, parsed, source, provided, (arch, os))?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }

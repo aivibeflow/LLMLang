@@ -14,6 +14,7 @@ use serde_json::Value;
 #[serde(untagged, deny_unknown_fields)]
 pub enum PackageCallSignature {
     Scalar(ScalarCallSignature),
+    Instruction { instruction_signature: String },
     BoundedAppend { bounded_append: BoundedAppend },
     /// Positional buffer dependencies for the returning-call comparison.
     Dependent {
@@ -135,6 +136,11 @@ impl PackageCallSignature {
     }
 
     pub(super) fn check_instance(&self, reference: &PackageCall, actual: &[BodyType]) -> Result<BodyType> {
+        if let Self::Instruction { instruction_signature } = self {
+            let (parameters, result) = crate::named_function_text::instruction::shape(reference, instruction_signature)?;
+            if parameters != actual { return Err(invalid("instruction operand types differ")); }
+            return Ok(result);
+        }
         if matches!(self, Self::BoundedAppend { .. }) {
             let owner = super::utf8_transfer::owner_type();
             if *self == Self::bounded_byte_append(reference)?

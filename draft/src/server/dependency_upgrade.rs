@@ -781,6 +781,19 @@ impl Gate<'_> {
                             &check,
                         ))?;
                         check["verification_context_hash"] = json!(context);
+                        if let Some(reference) = super::unified_simd::forward::reference(row) {
+                            if call != reference || path != "/canonical_body/body/statements/0/value"
+                                || scope != native::LINUX_X86_64 || binding_scope != scope || target != scope
+                                || provider.name != BUILTIN || binding.pin.interface_hash != call.required_interface_hash
+                                || binding.pin.required_contract_hash != call.required_contract_hash
+                                || function["provided_contract_hash"] != call.required_contract_hash
+                                || row["provided_contract_hash"] != call.required_contract_hash
+                                || missing_caller_proof || pins[slot].as_deref() != Some(version)
+                            {
+                                return Err(validation("instruction requires an exact builtin source contract"));
+                            }
+                            return super::unified_simd::forward::dependency(self.server, provider, implementation, &call, &mut check);
+                        }
                         if super::startup_frame::ordinary_output::covers(row) || super::startup_frame::ordinary_launcher::covers(row) {
                             use llmlang_spg::canonical_ast::ordinary_run_frame as frame;
                             let expected = frame::IO.iter().position(|name| *name == call.qualified_interface)

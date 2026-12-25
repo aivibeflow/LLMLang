@@ -83,6 +83,12 @@ pub(super) fn project(sig: &FunctionSignature, source: &str) -> Result<(String, 
         let Some(text) = rename(form) else {
             return Ok(());
         };
+        // The closed block operations can also live alongside the
+        // instruction provider in builtin. Both scopes require the same
+        // exact lane helper implementation and contract at resolution.
+        let text = if source.contains("builtin::simd_") {
+            text.replace("libm::simd_", "builtin::simd_")
+        } else { text };
         let pattern: syn::Block = syn::parse_str(&text).map_err(|e| invalid(e.to_string()))?;
         if tokens == pattern.to_token_stream().to_string() {
             body.validate()?;

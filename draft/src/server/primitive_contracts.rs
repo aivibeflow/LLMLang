@@ -4,6 +4,7 @@ use super::{builtin::{self, atomic, errno, host_thread}, hash, native, scalar_so
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
+pub(super) mod instruction;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -288,6 +289,9 @@ pub(super) fn resolve<'a>(
             && llmlang_spg::supports_simd(&package.manifest.language_version)
             && primitives.len() == 2 && primitives.contains("cpu_supports") && primitives.contains("register_asm")
             && function["canonical_body"].as_str().or_else(|| super::unified_float::source(function)).is_some_and(super::float_verification::has_f16c_operations);
+        let proposal = if primitives.contains("register_asm") && package.is_unified_profile() {
+            instruction::pending(package,function,&target,&runtime,&primitives,edges)?
+        } else { None };
         let single_primitive = primitives.len() == 1;
         for primitive in primitives {
             let model = registry.contracts.get(implementation).filter(|entry| {
@@ -401,7 +405,10 @@ pub(super) fn resolve<'a>(
                 } else {
                     None
                 };
-                if let Some((schema, entry)) = scoped_model {
+                if let Some((schema, mut entry)) = scoped_model {
+                    if let Some(review) = &proposal {
+                        entry["instruction_review"] = review.clone();
+                    }
                     let identity = hash(&(
                         schema,
                         &target,

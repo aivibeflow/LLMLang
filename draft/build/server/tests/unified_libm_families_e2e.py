@@ -1,4 +1,5 @@
 """Re-author the supported ordinary families of the shipped libm catalog."""
+import json
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -110,7 +111,7 @@ def small_oracle(build, root):
                     n = rounded((-1 if sign else 1) * decoded[magnitude])
                     expected.append(sign | positive[abs(n)])
             name = operation + "_" + suffix
-            symbol = build["exports"]["libm." + name]
+            symbol = build["exports"]["builtin." + name]
             lines.append(f"""
                 let expected: [u8; 256] = {expected};
                 for bits in 0u8..=255 {{
@@ -123,6 +124,25 @@ def small_oracle(build, root):
     subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "--extern",
                     "llmlang_native=" + build["artifact"], "-o", executable, source], check=True)
     subprocess.run([executable], check=True, timeout=30)
+
+
+def cold_build(client):
+    # Compilation rechecks the guarded subset on the recovered publication.
+    # Its shared deadline is independent of the authoring verification.
+    previous = 0
+    while True:
+        reply = client.client.call_tool("build_package", {"package_name":"builtin", "target":"linux-x86_64"})
+        if not reply.get("isError"):
+            return reply["structuredContent"]
+        error = reply.get("structuredContent") or json.loads(reply["content"][0]["text"])
+        result = error["verification"]["report"]["report"]
+        pending = [c for c in result["floating_checks"] if c["status"] != "VERIFIED"]
+        verified = len(result["floating_checks"]) - len(pending)
+        assert (error["code"] == "VerificationFailed" and result["status"] == "UNKNOWN"
+                and verified > previous and pending and all(c["status"] == "UNKNOWN"
+                and c.get("diagnostic") == "verification time limit" for c in pending)), error["message"]
+        print("Cold deadline after", verified, "checks. Rechecking the same publication.")
+        previous = verified
 
 
 def exercise(binary, packet, extended=False, wide=True, lanes=False):
@@ -149,8 +169,8 @@ def exercise(binary, packet, extended=False, wide=True, lanes=False):
                         stored = author(client, additional=chosen, packet=packet, extended=extended, lanes=lanes)
                         assert len(stored) == (131 if wide else 125)
                     else:
-                        assert records(client) == stored
-                        build = client.call("build_package", {"package_name": "libm", "target": "linux-x86_64"})
+                        assert records(client,"builtin") == stored
+                        build = cold_build(client)
                         native(build, state)
                         small_oracle(build, state)
                         simd_oracle(build, state)

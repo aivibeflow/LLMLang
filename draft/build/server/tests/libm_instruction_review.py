@@ -104,7 +104,7 @@ def check_edges(tables, checks, pin, name):
     require(len(edges) == (2 if shape else 0), "block edge count")
     refs = {}
     for op in ("store", "load") if shape else ():
-        interface, = [i for i in tables["interfaces"].values() if i["name"] == f"libm.simd_{op}_{shape}"]
+        interface, = [i for i in tables["interfaces"].values() if i["name"] == f"builtin.simd_{op}_{shape}"]
         binding, = [b for b in tables["bindings"].values() if b["interfaceHash"] == interface["interfaceHash"]]
         require(all(binding[k] == v for k, v in TARGET.items()), "block binding scope")
         helper, required = binding["implHash"], interface["publicContractHash"]
@@ -203,7 +203,7 @@ def audit(report, tables, version, fresh):
         row = tables["functions"][pin]
         group = inventory[pin]
         interface = tables["interfaces"][b["interfaceHash"]]
-        name = interface["name"].removeprefix("libm.simd_")
+        name = interface["name"].removeprefix("builtin.simd_")
         require(all(b[k] == v for k, v in TARGET.items()) and b["versionHash"] == version, "binding")
         require(interface["functionSignatureHash"] == row["functionSignatureHash"]
                 and interface["publicContractHash"] == row["providedContractHash"], "interface")
@@ -275,7 +275,7 @@ def controls(report, tables, ctx):
         changed[0][field] = value
         refuse(field, lambda: boundaries(changed, ctx), reason)
     reserve = boundaries(original, ctx)
-    by_name = {tables["interfaces"][b["interfaceHash"]]["name"][10:]: b["implHash"]
+    by_name = {tables["interfaces"][b["interfaceHash"]]["name"].removeprefix("builtin.simd_"): b["implHash"]
                for b in tables["bindings"].values()}
     pin = by_name["mul_wrap_i32x4"]
     row = deepcopy(tables["functions"][pin])
