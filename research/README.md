@@ -10,7 +10,7 @@ The [RT-11 local action register](toolchain-and-collaboration/RT-11/LOCAL-ACTION
 
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
 
-The [formal verification claim audit](research-management/RT-00/RT-00-FORMAL-CLAIMS.md) reviews four families and lists the remaining 397 documents and 2,170 supporting artifacts.
+The [first formal verification audit](research-management/RT-00/RT-00-FORMAL-CLAIMS.md), [RT-33 audit](research-management/RT-00/RT-00-RT33-RESIDUAL.md) and [remaining formal audit](research-management/RT-00/RT-00-FORMAL-RESIDUAL.md) assign all 2,669 pinned formal paths. The last audit corrects the contract mutation totals to 5,054 distinguishable and 2,738 indistinguishable changes. Other corpus work remains open.
 
 The [claim inventory](research-management/RT-00/RT-00-CLAIM-INVENTORY.md) distinguishes file coverage from semantic review across 10,466 files at the pinned revision. The [caller migration study](toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md) shows how verified publication can omit a requested caller or add an unrequested one. The [matched recovery study](toolchain-and-collaboration/RT-24/CHAIN-HEAD-01/REPORT.md) follows the omitted wrapper through nine interruption points.
 
