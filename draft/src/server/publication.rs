@@ -619,6 +619,7 @@ fn visit_implementation<'a>(
         if provider.unified {
             let key = (impl_hash.to_owned(), reference.clone());
             if super::startup_frame::reserved_output::covers(function)
+                || super::file_buffer::covers(function)
                 || super::startup_frame::ordinary_output::covers(function)
                 || super::startup_frame::project_helper::covers(function)
                 || super::startup_frame::ordinary_launcher::covers(function)

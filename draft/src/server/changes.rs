@@ -1545,6 +1545,24 @@ pub(super) fn put_unified_function(
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
         }
     }
+    if (arch, os) == native::LINUX_X86_64 && provided == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+        && source.contains("stdlib") && source.contains("io")
+    {
+        let sig = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        if let Some(names) = llmlang_spg::canonical_ast::file_buffer::interfaces(&sig) {
+            let [first, second] = names.map(|name| pinned_package_requirement(package, "stdlib", name));
+            let refs = vec![first?, second?];
+            let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false).map_err(crate::validation)?;
+            if llmlang_spg::unified_imports::selected_package_version(&imports, "stdlib").map_err(crate::validation)?
+                != llmlang_spg::canonical_ast::ordinary_run_frame::OPEN_STDLIB
+            {
+                return Err(invalid("scoped File buffer requires the selected Linux open publication"));
+            }
+            let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_file_buffer(source, &sig, refs)
+                .map_err(crate::validation)?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+        }
+    }
     if source.contains("stdout") && source.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
     {

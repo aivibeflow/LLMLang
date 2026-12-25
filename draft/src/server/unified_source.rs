@@ -328,6 +328,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
             "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
         })).chain(refs.into_iter().map(|r| json!({"package_call":r}))).collect::<Vec<_>>()));
     }
+    if super::file_buffer::covers(row) {
+        let (_, calls) = llmlang_spg::canonical_ast::file_buffer::decode(&row["canonical_body"]).map_err(validation)?;
+        return Ok(json!(calls.iter().map(|call| json!({"package_call":call})).collect::<Vec<_>>()));
+    }
     if super::startup_frame::ordinary_launcher::covers(row) {
         return super::startup_frame::ordinary_launcher::reference_ir(row);
     }
@@ -598,6 +602,9 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND {
+        return Ok(false);
+    }
+    if super::file_buffer::covers(row) {
         return Ok(false);
     }
     if super::startup_frame::ordinary_output::covers(row)

@@ -207,7 +207,6 @@ pub(super) fn lower(
     row: &Value,
     bindings: &native::CallBindings,
 ) -> Result<(syn::Block, Vec<ResolvedCall>)> {
-    let (calls, trap) = checked_row(package, row)?;
     let caller = row["impl_hash"]
         .as_str()
         .ok_or_else(|| validation("missing C-string implementation"))?;
@@ -215,6 +214,10 @@ pub(super) fn lower(
         .interfaces
         .get(caller)
         .ok_or_else(|| validation("missing C-string provider catalog"))?;
+    let (calls, trap) = match bindings.imported_c_strings.get(caller) {
+        Some(checked) => checked.clone(),
+        None => checked_row(package, row)?,
+    };
     let [scan, copy] = select(package, catalog, calls)?;
     let abort = decimal_text::linked_trap(package, bindings, caller, &trap)?;
     let scan_symbol = native::source_symbol(&scan.callee_impl_hash);
@@ -234,4 +237,21 @@ pub(super) fn lower(
         Ok(result)
     });
     Ok((body, vec![scan, copy, abort]))
+}
+
+/// Linked tables omit the local helper bindings used to replay this source.
+pub(super) fn source_owner(
+    program: &super::Program,
+    dependencies: &std::collections::BTreeMap<String, &super::Program>,
+    hash: &str,
+    row: &Value,
+) -> Result<Option<Package>> {
+    if !covers(row) { return Ok(None); }
+    let mut owners = std::iter::once(program).chain(dependencies.values().copied())
+        .filter(|owner| owner.tables["functions"].contains_key(hash));
+    let owner = owners.next().ok_or_else(|| validation("missing C-string source owner"))?;
+    if owners.next().is_some() || owner.tables["functions"][hash] != *row {
+        return Err(validation("ambiguous or mismatched C-string source owner"));
+    }
+    Ok(Some(owner.package()))
 }

@@ -30,8 +30,12 @@ pub(super) fn retains_declaration(
     name: &str,
     row: &Value,
 ) -> Result<bool> {
+    use llmlang_spg::canonical_ast::{file_open_active as open, ordinary_run_frame as frame};
+    let open_operand = matches!((table, name, id),
+        ("structures", "stdlib.OpenOptions", open::OPTIONS)
+        | ("constants", "stdlib.FileCreation", open::CREATION));
     if !owner.unified
-        || !matches!(
+        || !open_operand && !matches!(
             (table, name),
             ("structures", "stdlib.File" | "stdlib.TransferError")
                 | ("constants", "stdlib.FileAccess" | "stdlib.IoError" | "stdlib.ReadOutcome")
@@ -45,7 +49,7 @@ pub(super) fn retains_declaration(
     else {
         return Ok(false);
     };
-    if import.version.is_none() {
+    if import.version.is_none() || open_operand && import.version.as_deref() != Some(frame::OPEN_STDLIB) {
         return Ok(false);
     }
     let mut pins = RequiredPins::default();

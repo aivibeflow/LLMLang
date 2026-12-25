@@ -674,6 +674,17 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_run_frame::KIND {
                     return Err(invalid("functions: archived bootstrap run_frame is available only for comparison"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::file_buffer::KIND {
+                    if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                        || function.named_text.is_none()
+                    {
+                        return Err(invalid("File buffer requires a named Linux x86-64 function with empty contract"));
+                    }
+                    let (sig, _) = canonical_ast::file_buffer::decode(&function.canonical_body)?;
+                    resolve_function_signature(manifest, &function.function_signature_hash, sig)?;
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::ordinary_run_frame::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")

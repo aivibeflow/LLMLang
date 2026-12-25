@@ -378,14 +378,30 @@ retain the six negative controls with historical pins and active size
 spelling. The launch dispatcher reaches 7 direct and 54 total callees.
 The command dispatcher reaches 24 direct and 52 total callees. Both
 depend on the file reader `1fad70e0` and stdout writer `0f725211`.
-Neither I/O helper stages with the vector requirements alone. The command
-body also calls open, read, stdin, stdout and write_all directly. These
-paths still need checked resource acquisition, cleanup, partial reads,
-output and error handling in addition to launch and command control flow.
-The [file reader closure](draft/src/server/framing_read_file_comparison.rs)
-requires CString, openat, stat and fstat for open. A byte-only provider
-set cannot supply those bindings. The separate Linux provider work is
-required before either dispatcher can be verified end to end.
+
+The [scoped File replay](draft/build/server/tests/unified_file_buffer_e2e.py)
+takes the server and the current Linux open catalog as arguments. Its
+optional `--stage0` argument adds the twenty record programs to the same
+workspace. Both I/O helpers require the exact Linux x86-64 open provider.
+The reader retains the selected OpenOptions declaration and the read
+prefix contract. It retries interrupted reads into the exclusive unused
+suffix and distinguishes failure, full buffer and EOF. The writer
+propagates acquisition and write failures. Verification replays the
+imported C-string helper with its owner's local bindings and pinned abort
+edge, then checks both assembled functions and the selected File drop.
+The native witness compares binary bytes, guard bytes, EOF and error
+statuses and descriptor counts across repeated calls after cold import.
+
+| Active helper | Implementation | BodyHash |
+| --- | --- | --- |
+| Reader | `55587ba6b58db6d332908f1da4f18f91251d09c562fc2ab1ece18ad2e74375c3` | `cc5337169421b6e16457646ea438c3bdbe2378d58b1f0de59bb39f89a1e87944` |
+| Writer | `4b741ecf4fce02339194368fea54515e45b3e0cb342469ad7393e05fbd74e787` | `64c672df44d88490d01f521e3ae9e7ff9ea112cbe3aaf42416ee5ce3539fcb20` |
+
+Neither helper stages with the vector requirements alone. The command
+body also calls open, read, stdin, stdout and write_all directly. Both
+dispatchers still require active control flow and checked direct calls
+across their full helper closures. The scoped helper publications do
+not close either dispatcher or change the historical comparison count.
 The unified scalar entry also rejects all five libm prototypes before
 body checks, including the controls with uppercase signed casts.
 

@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
 pub mod ordinary_validator;
+mod file_buffer;
 mod ordinary_run_frame;
 mod ordinary_project_helper;
 mod ordinary_launcher;
@@ -2085,6 +2086,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = self.file_buffer_body(contract)? {
+            return Ok(body);
+        }
         if self.is_byte_program() {
             if contract != crate::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT {
                 return Err(invalid("checked byte programs require the empty contract"));

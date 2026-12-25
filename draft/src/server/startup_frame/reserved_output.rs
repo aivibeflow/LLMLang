@@ -214,7 +214,7 @@ pub(super) fn linked_scope<'a>(file: &'a syn::File, name: &syn::Ident) -> Result
     Ok(items)
 }
 
-pub(super) fn linked_item<'a>(file: &'a syn::File, name: &syn::Ident) -> Result<&'a ItemFn> {
+pub(crate) fn linked_item<'a>(file: &'a syn::File, name: &syn::Ident) -> Result<&'a ItemFn> {
     let scope = linked_scope(file, name)?;
     let function = item(scope, name)?;
     if !std::ptr::eq(scope, file.items.as_slice()) {

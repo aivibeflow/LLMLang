@@ -64,11 +64,11 @@ def dispatcher_dependencies(client, project):
         assert (len(graph[root]), len(seen)) == expected
         assert {files, output} <= seen and root not in seen
         print(root, "direct", len(graph[root]), "transitive", len(seen), flush=True)
-    for pin in (files, output):
+    for pin, operation in ((files, "open"), (output, "stdout")):
         _, signature, body = source(FRAMING, pin)
         refuse(client, project, FRAMING, pin, signature.replace("Usize", "USize"),
                body.replace("Usize", "USize"), {"arch": "x86_64", "os": "linux"},
-               "io-dependency", "the unified profile does not admit the ByteSlice type")
+               "io-dependency", f"operation requires the exact stdlib.io.{operation} prototype")
 
 
 def exercise(client):

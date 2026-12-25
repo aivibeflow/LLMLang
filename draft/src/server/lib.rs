@@ -44,6 +44,7 @@ mod file_seek_diagnostic;
 mod bootstrap_read_tail;
 mod bootstrap_write_tail;
 mod bootstrap_stdio_forward;
+mod file_buffer;
 mod file_open_native;
 mod file_seek_native;
 mod linear_certificate;
@@ -1663,7 +1664,7 @@ impl Server {
     /// Require the checked Linux output for each File resource operation owned by a publication.
     fn check_file_resource_output(&self, program: &Program, package: &Package) -> Result<FileResourceChecks> {
         let mut resources = program.tables["functions"].iter()
-            .filter(|(_, row)| matches!(row["canonical_body"]["body"]["kind"].as_str(),
+            .filter(|(_, row)| file_buffer::covers(row) || matches!(row["canonical_body"]["body"]["kind"].as_str(),
                 Some("file_release" | "file_open" | "file_close" | "file_seek" | "file_acquisition" | "file_read" | "file_write" | "file_write_all" | "stdio_entry"))
                 || llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()).peekable();
         if resources.peek().is_none() {
@@ -1673,7 +1674,7 @@ impl Server {
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
         for (implementation, row) in resources {
             let expected = match row["canonical_body"]["body"]["kind"].as_str() {
-                Some("stdio_entry") => 2,
+                Some("stdio_entry" | llmlang_spg::canonical_ast::file_buffer::KIND) => 2,
                 Some("file_open") if output.file_opens.contains_key(implementation) => 4,
                 Some("file_open") => return Err(validation("missing checked assembled File open")),
                 _ => 1,
@@ -1867,6 +1868,14 @@ impl Server {
             }
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 for (implementation, row) in &owner.tables["functions"] {
+                    // Imported rows lose their package-local bindings in the linked tables.
+                    // Reopen the exact owner before selecting its byte helpers at lowering.
+                    if owner.name != program.name && owned_c_string::covers(row) && members.reaches(implementation) {
+                        let checked = owned_c_string::checked_row(&owner.package(), row)?;
+                        if catalog.imported_c_strings.insert(implementation.clone(), checked).is_some() {
+                            return Err(validation("ambiguous C-string provider owner"));
+                        }
+                    }
                     if startup_frame::reserved_output::covers(row) && members.reaches(implementation) {
                         let plan = startup_frame::reserved_output::plan(self, owner, implementation, row)?;
                         if catalog.reserved_renderers.insert(implementation.clone(), plan).is_some() {
@@ -2023,7 +2032,8 @@ impl Server {
             for hash in output.calls.keys() {
                 let row = &package.tables["functions"][hash];
                 let body = if unified_source::is_unified_row(package, row) {
-                    unified_source::reference_ir(package, row)?
+                    let source = proof_dependencies.map(|dependencies| owned_c_string::source_owner(program, dependencies, hash, row)).transpose()?.flatten();
+                    unified_source::reference_ir(source.as_ref().unwrap_or(package), row)?
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
@@ -2183,7 +2193,7 @@ impl Server {
         calls.retain(|caller, _| !llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(
             &program.tables["functions"][caller]));
         let frames: BTreeSet<_> = program.tables["functions"].iter()
-            .filter(|(_, row)| startup_frame::ordinary_output::covers(row) || startup_frame::project_helper::covers(row) || startup_frame::ordinary_launcher::covers(row))
+            .filter(|(_, row)| file_buffer::covers(row) || startup_frame::ordinary_output::covers(row) || startup_frame::project_helper::covers(row) || startup_frame::ordinary_launcher::covers(row))
             .map(|(id, _)| id.as_str()).collect();
         if !frames.is_empty() {
             let target = native::LINUX_X86_64;
@@ -2194,7 +2204,9 @@ impl Server {
             };
             for caller in frames {
                 let row = &program.tables["functions"][caller];
-                let checked = if startup_frame::ordinary_launcher::covers(row) {
+                let checked = if file_buffer::covers(row) {
+                    file_buffer::selected_calls(package, row, &bindings, target)?
+                } else if startup_frame::ordinary_launcher::covers(row) {
                     startup_frame::ordinary_launcher::selected_calls(package, row, &bindings, target)?
                         .into_iter().collect()
                 } else if startup_frame::project_helper::covers(row) {
@@ -2710,6 +2722,24 @@ impl Server {
                     abort_calls.insert(identity.clone(), BTreeSet::from([trap]));
                 }
             }
+            // Imported C strings also need the abort edge for their overflow
+            // branch. Resolve it in the original owner's pinned imports.
+            for (hash, row) in &package.tables["functions"] {
+                if !owned_c_string::covers(row) || program.tables["functions"].contains_key(hash) {
+                    continue;
+                }
+                let source = owned_c_string::source_owner(program, dependencies, hash, row)?
+                    .ok_or_else(|| validation("missing imported C-string owner"))?;
+                let (_, trap) = owned_c_string::checked_row(&source, row)?;
+                let owner = dependencies.values().find(|owner| owner.tables["functions"].contains_key(hash))
+                    .ok_or_else(|| validation("missing imported C-string program"))?;
+                let selected = self.dependency_packages(owner)?;
+                let call = decimal_text::verify_trap(trap, &selected)?;
+                if !package.tables["functions"].contains_key(&call.callee_impl_hash) {
+                    return Err(validation("missing linked C-string trap"));
+                }
+                abort_calls.insert(hash.clone(), BTreeSet::from([call]));
+            }
         }
         let abort_proof_view = if abort_calls.is_empty() {
             None
@@ -3183,6 +3213,7 @@ impl Server {
                     }
                     continue;
                 }
+                let source_owner = owned_c_string::source_owner(program, dependencies, hash, row)?;
                 let dependencies = boundaries.dependencies.get(hash);
                 if dependencies.is_none() && (portable_scalar_bodies.contains_key(hash)
                     || scalar_source::supported_signature(package, row))
@@ -3227,7 +3258,7 @@ impl Server {
                             syscall_checks.push(check);
                         }
                     } else if let Some(job) = sequence_proof::job(
-                        package, hash, &check, rules, &boundaries,
+                        source_owner.as_ref().unwrap_or(package), hash, &check, rules, &boundaries,
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
                         sequence_checks.push(job);
@@ -3281,7 +3312,8 @@ impl Server {
             for &hash in &checked {
                 let row = &package.tables["functions"][hash];
                 let body = if unified_source::is_unified_row(package, row) {
-                    unified_source::reference_ir(package, row)?
+                    let source = owned_c_string::source_owner(program, dependencies, hash, row)?;
+                    unified_source::reference_ir(source.as_ref().unwrap_or(package), row)?
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
@@ -3901,11 +3933,15 @@ impl Server {
         let stdio_forwards = program.tables["functions"].values().any(|row| {
             llmlang_spg::canonical_ast::bootstrap_stdio_forward::ordinary(&row["canonical_body"]).is_some()
         });
-        if acquisitions || opens || closes || seeks || reads || writes || stdio_forwards || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
+        let buffers = program.tables["functions"].values().any(file_buffer::covers);
+        if buffers || acquisitions || opens || closes || seeks || reads || writes || stdio_forwards || !staged_cleanups.is_empty() || !write_loops.is_empty() || !stdio_entries.is_empty() {
             report["report"]["file_cleanup"] = json!(staged_cleanups);
             if report["ok"] == true {
                 if all_bound {
                     let checked = self.check_file_resource_output(program, &package)?;
+                    if buffers {
+                        report["report"]["file_buffer_native_source"] = json!("CHECKED_CONDITIONAL");
+                    }
                     if closes {
                         report["report"]["file_close_native_source"] = json!("CHECKED_CONDITIONAL");
                         report["report"]["file_close"] = json!(checked.closes);

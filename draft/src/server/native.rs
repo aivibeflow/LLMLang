@@ -464,6 +464,7 @@ pub(super) struct CallBindings {
     pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
     pub file_closes: BTreeMap<String, super::native_resource::affine::owned_close::NativeClose>,
     pub file_opens: BTreeMap<String, super::file_open_native::Plan>,
+    pub imported_c_strings: BTreeMap<String, ([ResolvedCall; 2], llmlang_spg::canonical_ast::PackageCall)>,
     pub file_seeks: BTreeMap<String, super::file_seek_native::admission::AdmissionInput>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
@@ -3504,6 +3505,12 @@ fn lower_body_inner(
         pending.insert(call.callee_impl_hash.clone());
         return Ok((body, BTreeSet::from([call])));
     }
+    if super::file_buffer::covers(row) {
+        let (body, calls) = super::file_buffer::lower(package, row, bindings, target)?;
+        requirements.requires_std = true;
+        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, calls));
+    }
     if super::startup_frame::ordinary_output::covers(row) {
         let (body, calls) = super::startup_frame::ordinary_output::lower(package, row, bindings, target)?;
         requirements.requires_std = true;
@@ -5594,6 +5601,25 @@ pub(super) fn lower(
     };
     #[cfg(not(test))]
     let (record_source, requires_state_verification) = native_record::emit(package, records, functions, &cleanups)?;
+    let buffers: Vec<_> = emitted.iter().filter(|id|
+        super::file_buffer::covers(&package.tables["functions"][*id])).collect();
+    if !buffers.is_empty() {
+        let cleanup = cleanups.get(llmlang_spg::canonical_ast::ordinary_run_frame::FILE)
+            .ok_or_else(|| validation("missing selected File buffer cleanup"))?;
+        let file = syn::parse_file(&record_source).map_err(validation)?;
+        super::startup_frame::ordinary_output::check_drop(&file, cleanup)?;
+        for id in buffers {
+            let item = super::startup_frame::reserved_output::linked_item(&file, &source_symbol(id))?;
+            let row = &package.tables["functions"][id];
+            let (expected, calls) = super::file_buffer::lower(package, row, bindings, target)?;
+            if item.block.to_token_stream().to_string() != expected.to_token_stream().to_string()
+                || resolved_calls.get(id) != Some(&calls)
+                || !calls.iter().all(|call| emitted.contains(&call.callee_impl_hash))
+            {
+                return Err(validation("assembled File buffer body or resolved calls changed"));
+            }
+        }
+    }
     if !bindings.layout_sizes.is_empty() {
         let file = syn::parse_file(&record_source).map_err(validation)?;
         for (implementation, plan) in &bindings.layout_sizes {

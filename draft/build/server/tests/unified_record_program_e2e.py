@@ -73,6 +73,16 @@ def author(client, catalog=None):
     else:
         base, requirements, selected = linux_providers(client, catalog)
     project = apply(client, create(client, FRAMING), "vector-requirements", requirements)
+    project, pins = stage_records(client, project)
+    verify(client, project)
+    package = publish(client, project)
+    records = raw(client, FRAMING)
+    assert set(records) == set(pins.values())
+    check_records(records, pins)
+    return (*base, package), records, selected
+
+
+def stage_records(client, project):
     pins = {}
     for i, level in enumerate(LEVELS):
         changes = [PLAIN]
@@ -99,10 +109,10 @@ def author(client, catalog=None):
         error = apply(client, project, "bad-" + key,
                       [PLAIN, *function("bad", signature, mutant)], succeeds=False)
         assert error["code"] in ("ValidationFailed", "InvalidArguments"), error
-    verify(client, project)
-    package = publish(client, project)
-    records = raw(client, FRAMING)
-    assert set(records) == set(pins.values())
+    return project, pins
+
+
+def check_records(records, pins):
     for key, pin in pins.items():
         row = records[pin]
         original, signature, body = active(key, pins)
@@ -124,7 +134,6 @@ def author(client, catalog=None):
             assert {r["reference"]["impl_hash"] for r in row["scalarReferences"]} == {
                 p for p in pins.values() if p in body}
             print(key, pin, row["bodyHash"], flush=True)
-    return (*base, package), records, selected
 
 
 def exercise(server, stage0, work, catalog=None):
