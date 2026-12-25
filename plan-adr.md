@@ -306,8 +306,9 @@ lowered tree and edges does the harness restore the archived optional
 commas and literal escapes on that output. The two runs must reproduce
 the same pair map. A missing replay fails the test. These specialized
 checks do not extend the general callable parser or proof fragment.
-The classifier reproduces the eight missing projections and five
-historical refusals separately.
+That baseline reproduced the eight missing projections and five
+historical refusals separately. The [framing follow-up](#historical-framing-body-correspondence-018-150)
+records the three additional matches.
 
 The [framing reference check](draft/src/server/framing_projection.rs)
 re-resolves the eight historical gaps from named text and compares all
@@ -493,6 +494,59 @@ git archive 5b1f6a97edac5af38715d53ee8def26f4e804163 \
   draft/packages/bootstrap_scalar | tar -x -C "$bundle" --strip-components=2
 python3 -B draft/build/server/tests/unified_framing_dispatch_e2e.py \
   "$server" "$linux_open_catalog" "$stage0" --bundle "$bundle" --output "$report"
+```
+
+#### Historical framing body correspondence (018, 150)
+
+On the isolated framing base the previous 671 pairs become 674.
+The classifier reports 146 native comparison replays including these
+three checked projections. The 528 syscall, classifier and callable
+replays are unchanged. Strict completion still fails on five framing
+rows and the five old frontend libm refusals on this base. The
+[typed comparison](draft/src/server/framing_projection/checked.rs)
+rechecks all eight original gaps from the archived Linux lowering, the
+published named body and the printed original tree. Each row retains its
+signature, scope, implementation identity, empty contract and resolved
+obligations. The historical emitted alias `type Usize = usize` supplies
+the word type. The syntax visitor translates only type nodes to today's
+`USize` spelling. The named printers retain binders and literal payloads.
+The three successes must agree on the complete checked AST, decoded
+references, wire round trip and BodyHash. The old comparison-only
+encodings remain separate and unavailable for storage.
+
+| Original implementation prefix | Edges | Result on the original pins |
+| --- | ---: | --- |
+| `22859e6a` | 7 | Launch BodyHash `674ba26523d54f3c7ce37299bbdc00363b0e7199c899f14931266160271813b7`. The command dependency remains unresolved for checked execution. |
+| `4ed2e20c` | 32 | The options expression uses archived record `febd06e3`. Active File dispatch requires `2a72ee77`. Replacing the record would change the selected type. |
+| `ac888338` | 4 | Builder BodyHash `7bf99ccb9e161a771dc74ba061f731f3bdda889d3fb198c7cd3a70912dc9f02f`. The direct transform is `b137446b`, with the original three vector interfaces. |
+| `b137446b` | 0 | Digest BodyHash `5e7b58221b8c51756ada095f0315a4b91274cffa63ee50cd66c441903c9a42d5`. The later implementation `1860f6b1` reproduces that body hash. |
+| `b2879250` | 8 | Unsupported byte-program syntax. With empty fields, the first call to `01cca030` passes field 1. The callee computes base 8 and reads `fields[8]` without a length precondition. |
+| `b8c5dde5` | 6 | Unproved shared window in slot 0 after reading the packed kind. |
+| `dcba8f54` | 9 | The loop tests cursor, assigns it from a packed field and increments count. The checked counted-loop rule requires the tested counter to advance. The nondeclaration path also slices before proving the end bound. |
+| `fec6b6e4` | 7 | Unsupported byte-program syntax including a sentinel loop with break. The first name window also lacks a contract bound. |
+
+For the two 132-byte record prefixes with valid header and hex fields,
+the empty contract of `49990f8e` permits the hypothetical return
+`34 | (133 << 8)`. The low tag passes and the slice is `133..133`.
+For the structure name on empty input, `10 | (1 << 8)` gives `1..1`.
+These are countermodels to inference from the callee contract alone.
+The original field reader returns zero at end of input. Inferring a
+stronger postcondition would require a separate proof.
+
+The [HTTP check](draft/build/server/tests/unified_historical_framing_e2e.py)
+submits all eight unchanged sources against the reviewed vector catalog,
+checks the first authoring refusal and unchanged workspace revision, then
+authors, verifies, publishes and cold-imports the admitted byte programs
+separately. Linux O0 runs compare output with independent witnesses. The
+active builder calls `1860f6b1` and has a different BodyHash. None of
+these comparisons authorizes archived graph imports, supplies an external
+File or syscall proof, or qualifies the native backend.
+
+```sh
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- \
+    framing_projection:: archived_identity_named every_shipped_row_has_an_explicit_equivalence_classification
+python3 -B draft/build/server/tests/unified_historical_framing_e2e.py draft/build/server/target/debug/llmlang-server
+python3 -B tools/check_unified_coverage.py --require-complete
 ```
 
 #### Active framing contracts and verification limits

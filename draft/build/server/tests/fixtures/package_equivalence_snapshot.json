@@ -588,13 +588,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "unsupported body type annotation"
-      },
+      "body_hash": "674ba26523d54f3c7ce37299bbdc00363b0e7199c899f14931266160271813b7",
       "impl_hash": "22859e6a9267a081c41faca9d6fa8d8fe66e7e8a5a9770a4d2cbf691f768f47d",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "6dcfbf1e02559097d6a1d17ec0c31ad93b0f72b8f89bc17146a46bf51ee292e3",
@@ -3243,13 +3241,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callee signature is outside the scalar call surface"
-      },
+      "body_hash": "7bf99ccb9e161a771dc74ba061f731f3bdda889d3fb198c7cd3a70912dc9f02f",
       "impl_hash": "ac8883388387438586d43ffdf1d6ab50231e77fefd8ca85e1fad7252c553d65c",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "ac1502fc7f215f10e7b14918e1797f4c889e111f743ad309c0857805a5b32778",
@@ -3363,13 +3359,11 @@
       "status": "EQUIVALENT"
     },
     {
-      "callable_probe": {
-        "diagnostic": "callable body line 9, column 25: array literal elements must share one type"
-      },
+      "body_hash": "5e7b58221b8c51756ada095f0315a4b91274cffa63ee50cd66c441903c9a42d5",
       "impl_hash": "b137446b62f21a9bb3cc3685db4ca68ac279238d0839abf611e5cf5e8ec929e9",
       "package": "packages/bootstrap_spg_framing",
-      "reason": "missing canonical AST coverage for native operation",
-      "status": "NOT_REPRESENTABLE"
+      "reason": "",
+      "status": "EQUIVALENT"
     },
     {
       "body_hash": "c4666063a69f002521c4507c7e06ad703aa2f4449e60ecce5fe347b2ccd8486e",
