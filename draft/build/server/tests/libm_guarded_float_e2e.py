@@ -12,7 +12,7 @@ def rows(table):
     return json.loads((DRAFT / "packages" / "libm" / f"{table}.json").read_bytes())
 
 
-def operations():
+def operations(additional=()):
     functions = {row["implHash"]: row for row in rows("functions")}
     signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
                   for row in rows("function_signatures")}
@@ -25,14 +25,15 @@ def operations():
                 and bool(row["arch"]) == ("round_ties" not in interfaces[row["interfaceHash"]]["name"])}
     assert len(selected) == 5
     edges = rows("verification_obligations")
-    closure = set(selected)
+    closure = set(selected).union(additional)
     while True:
         added = {row["calleeImplHash"] for row in edges
                  if row["kind"] == "call_compatibility" and row["callerImplHash"] in closure} - closure
         if not added:
             break
         closure.update(added)
-    assert len(closure) == 18
+    if not additional:
+        assert len(closure) == 18
     chosen = [row for row in bindings if row["implHash"] in closure]
     exports = {row["interfaceHash"] for row in chosen}
     contracts = {functions[key]["providedContractHash"] for key in closure}
@@ -61,8 +62,8 @@ def operations():
     return ops, selected, closure
 
 
-def plan(active, mutate=False):
-    ops, roots, closure = operations()
+def plan(active, mutate=False, additional=()):
+    ops, roots, closure = operations(additional)
     ids = {"f" + key[:16]: key for key in closure}
     assert len(ids) == len(closure)
     hardware = set()

@@ -56,7 +56,7 @@ pub(super) enum IntegralConversion {
 pub(super) fn integral_conversion(
     package: &Package, row: &Value, contract: &str,
 ) -> Result<Option<IntegralConversion>> {
-    if row["canonical_body"].as_str().is_none_or(super::builtin::uses_source_primitive) {
+    if row["canonical_body"].as_str().or_else(|| super::unified_float::source(row)).is_none_or(super::builtin::uses_source_primitive) {
         return Ok(None);
     }
     let signature = package.function_signature(row).map_err(validation)?.typed;

@@ -1,7 +1,8 @@
 """Re-author archived local calls as ordinary typed, pinned unified calls."""
+import json
 import os
-import subprocess
 import re
+import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,12 +14,65 @@ from unified_size_spelling_e2e import apply, digest
 from unified_cycle_e2e import publish
 
 
-def author(client, mutate=False):
-    ops, ids, roots, closure, hardware = plan(True, mutate)
+def strengthen(ops, functions, providers):
+    """Give portable public helpers independent ADR-043 guarantees."""
+    plain = {op["id"] for op in ops if op["op"] == "put_contract" and not op["rules"]}
+    widths = {"e4m3fn": 8, "e5m2": 8, "f16": 16, "f32": 32, "f64": 64, "f80": 80}
+    for name, key in sorted(providers.items()):
+        op = functions[key]
+        if op["provided_contract"]["local"] not in plain:
+            continue
+        operation, _, suffix = name.rpartition("_")
+        if suffix not in widths:
+            continue
+        if operation == "abs" and suffix == "f80":
+            rule = "sign_exponent(result) == (sign_exponent(value) & 0x7fff) and significand(result) == significand(value)"
+        elif operation in {"abs", "floor", "ceil", "trunc", "round_ties_even"}:
+            rule = f"bits(result) == bits({operation}(value))"
+        elif operation == "copysign":
+            sign = 1 << (widths[suffix] - 1)
+            rule = f"bits(result) == ((bits(magnitude) & {sign-1:#x}) | (bits(sign) & {sign:#x}))"
+        elif operation in {"is_nan", "is_finite"}:
+            rule = f"result == {operation}(value)"
+        elif operation == "from_f32":
+            rule = "rounds_to(value, result)"
+        elif operation == "to_f32":
+            rule = "not is_finite(value) or exact(value, result)"
+        else:
+            raise AssertionError(name)
+        contract = "full_" + name
+        ops.append({"op": "put_contract", "id": contract, "rules": [{"kind": "ensures", "predicate": rule}]})
+        op["provided_contract"] = {"local": contract}
+
+def author(client, mutate=False, additional=(), packet=None, extended=False):
+    ops, ids, roots, closure, hardware = plan(True, mutate, additional)
     functions = {ids[o["id"]]: o for o in ops if o["op"] == "put_function"}
     interfaces = {i["interfaceHash"]: i["name"] for i in rows("interfaces")}
     providers = {interfaces[b["interfaceHash"]].split(".")[1]: b["implHash"]
                  for b in rows("bindings") if not b["arch"] and b["implHash"] in closure}
+    # Strengthen the four empty helper contracts and retain every original
+    # public requirement. ADR-043 includes signed zeros and nonfinite bits.
+    for name, operation in [("trunc", "trunc"), ("trunc_f32", "trunc"),
+                            ("abs_f32", "abs"), ("abs_f64", "abs")]:
+        contract = "full_" + name
+        ops.append({"op": "put_contract", "id": contract, "rules": [{
+            "kind": "ensures", "predicate": f"bits(result) == bits({operation}(value))"}]})
+        functions[providers[name]]["provided_contract"] = {"local": contract}
+    for name in ["round_ties_even_f32", "round_ties_even_f64"]:
+        contract = functions[providers[name]]["provided_contract"]["local"]
+        rules = next(o for o in ops if o.get("id") == contract)["rules"]
+        # Partition by the complete exponent. The two exterior ranges
+        # include signed zeros, subnormals, infinities and NaN payloads.
+        fraction, bias = (23, 127) if name.endswith("32") else (52, 1023)
+        exponent = f"(bits(value) & {((2 * bias + 1) << fraction):#x})"
+        guards = [f"{exponent} < {(bias - 1) << fraction:#x}",
+                  f"{exponent} >= {(bias + fraction) << fraction:#x}"]
+        guards.extend(f"{exponent} == {i << fraction:#x}" for i in range(bias - 1, bias + fraction))
+        for guard in guards:
+            rules.append({"kind": "ensures", "predicate":
+                          f"not ({guard}) or (bits(result) == bits(round_ties_even(value)))"})
+    if extended:
+        strengthen(ops, functions, providers)
     workspace = create(client, "libm")
     edited = apply(client, workspace, "contracts", [o for o in ops if o["op"] == "put_contract"])
     contracts = edited["identities"]
@@ -43,7 +97,7 @@ def author(client, mutate=False):
                 continue
             layer.append({**op, "canonical_body": body})
         assert layer
-        if not mutate:
+        if not mutate and not additional:
             for op in layer:
                 if ids[op["id"]] not in hardware:
                     continue
@@ -51,13 +105,18 @@ def author(client, mutate=False):
                     failure = apply(client, edited, op["id"] + "target" + system,
                                     [{**op, "arch": arch, "os": system}], succeeds=False)
                     assert "F16C requires" in failure["message"], failure
+                feature = op["canonical_body"].replace('cpu_supports("f16c")', 'cpu_supports("avx")')
+                assert feature != op["canonical_body"]
+                failure = apply(client, edited, op["id"] + "feature",
+                                [{**op, "canonical_body": feature}], succeeds=False)
+                assert "unsupported floating proof expression" in failure["message"], failure
                 wrong = re.sub(r'(call\("[a-f0-9]{64}", ")[a-f0-9]{64}', r'\g<1>' + '0' * 64,
                                op["canonical_body"], count=1)
                 assert wrong != op["canonical_body"]
                 failure = apply(client, edited, op["id"] + "wrongpin",
                                 [{**op, "canonical_body": wrong}], succeeds=False)
                 assert "unresolved exact float call" in failure["message"], failure
-        print("Staging", [o["id"] for o in layer])
+        print("Staging", len(layer), "implementations")
         edited = apply(client, edited, f"stage{len(current)}", layer)
         current.update({ids[o["id"]]: edited["identities"][o["id"]] for o in layer})
     exports = []
@@ -70,11 +129,31 @@ def author(client, mutate=False):
         if op["op"] == "bind":
             exports.append({**op, "implementation": current[ids[op["implementation"]["local"]]]})
     edited = apply(client, edited, "exports", exports)
-    preview = client.call("verify_workspace", scope(edited))["report"]
-    report = preview["report"]
-    checks = report["floating_checks"]
+    print("Staged", len(current), "implementations")
+    # A single family shares one verifier deadline. Retry only exhausted
+    # deadlines while the same workspace is making progress. The verifier
+    # validates its own receipts and rechecks the assumed bodies each time.
+    previous = -1
+    while True:
+        preview = client.call("verify_workspace", scope(edited))["report"]
+        report = preview["report"]
+        checks = report["floating_checks"]
+        pending = [r for r in checks if r["status"] != "VERIFIED"]
+        verified = len(checks) - len(pending)
+        if (not additional or report["status"] != "UNKNOWN" or verified <= previous or
+                not pending or not all(r["status"] == "UNKNOWN" and
+                    ("time limit" in r.get("diagnostic", "") or "deadline" in r.get("diagnostic", ""))
+                    for r in pending)):
+            break
+        print("Deadline after", verified, "verified checks. Rechecking the same workspace.")
+        previous = verified
     jobs = {row["implementation_hash"]: row for row in checks if row["kind"] == "body_conformance"}
     print(report["status"], len(checks), "checks")
+    names = {current[key]: name for name, key in providers.items()}
+    for row in checks:
+        if row["status"] != "VERIFIED":
+            print(names.get(row["implementation_hash"], row["implementation_hash"]), row["status"],
+                  row.get("diagnostic"), row.get("failed"), str(row.get("predicate"))[:110])
     if mutate:
         assert not preview["ok"]
         failures = [row for row in jobs.values() if row["status"] != "VERIFIED"]
@@ -84,8 +163,15 @@ def author(client, mutate=False):
         }, failures
         client.call("commit_workspace", scope(edited), succeeds=False)
         return
-    assert preview["ok"] and report["status"] == "PARTIALLY_VERIFIED", report
-    assert len(checks) == 52 and all(row["status"] == "VERIFIED" for row in checks)
+    assert preview["ok"] and report["status"] == "PARTIALLY_VERIFIED", report["status"]
+    if not additional:
+        assert not report["no_behavioral_obligations"]
+        assert set(current.values()) == set(jobs)
+        assert len(checks) == 69
+    assert len(report["primitive_boundaries"]) == 6
+    assert all(row["target"] == {"arch": "x86_64", "os": "linux"}
+               for row in report["primitive_boundaries"])
+    assert all(row["status"] == "VERIFIED" for row in checks)
     for key in roots:
         pin = current[key]
         boundaries = [row for row in report["primitive_boundaries"] if row["implementation_hash"] == pin]
@@ -93,7 +179,10 @@ def author(client, mutate=False):
         assert set(jobs[pin].get("primitive_assumptions", [])) == {
             row["primitive_contract_hash"] for row in boundaries}
         assert len(boundaries) == (2 if key in hardware else 0)
-    print("Committed", publish(client, edited)["version_hash"])
+        if boundaries:
+            assert {row["primitive"] for row in boundaries} == {"cpu_supports", "register_asm"}
+    version = publish(client, edited)["version_hash"]
+    print("Committed", version)
     stored = records(client)
     assert set(stored) == set(current.values())
     for key, pin in current.items():
@@ -110,8 +199,22 @@ def author(client, mutate=False):
         if key in roots:
             assert "call(" in row["canonicalBody"]
             assert ("cpu_supports(" in row["canonicalBody"]) == (key in hardware)
-    print("No behavioral obligations", [functions[key]["signature"] for key, pin in current.items()
-                                         if pin in report["no_behavioral_obligations"]])
+    empty = sorted(pin for pin in current.values() if pin in report["no_behavioral_obligations"])
+    if extended:
+        assert set(empty) == {current[k] for k in current if functions[k]["signature"].endswith(" -> Unit")}
+        assert set(current.values()) - set(empty) == set(jobs)
+    print("No behavioral obligations", len(empty))
+    if packet:
+        evidence = {"version": version, "language_version": "2.5.8.1.1",
+                    "status": report["status"], "floating_checks": len(checks),
+                    "implementations": dict(sorted(current.items())), "no_behavioral_obligations": empty,
+                    "guarded": {current[k]: {"body": stored[current[k]]["bodyHash"],
+                                             "contract": stored[current[k]]["providedContractHash"],
+                                             "source": stored[current[k]]["canonicalBody"],
+                                             "assumptions": jobs[current[k]].get("primitive_assumptions", [])}
+                                for k in sorted(roots)},
+                    "boundaries": report["primitive_boundaries"]}
+        packet.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
     return stored
 
 
@@ -163,6 +266,14 @@ fn main() {
         let tie = bits as f64 - 32767.5;
         round(tie as f32, tie);
     }
+    // These inputs are raw bits, independent of computed NaN arithmetic.
+    for bits in [0x7f800000u32, 0x7f800001, 0x7fc12345, 0xff800000, 0xff812345, 0xffc00007] {
+        assert_eq!(round_ties_even_f32(f32::from_bits(bits)).to_bits(), bits);
+    }
+    for bits in [0x7ff0000000000000u64, 0x7ff0000000000001, 0x7ff8123456789abc,
+                 0xfff0000000000000, 0xfff0000000001234, 0xfff8000000000007] {
+        assert_eq!(round_ties_even_f64(f64::from_bits(bits)).to_bits(), bits);
+    }
     for x in [65519., 65520., 65521., f32::MAX, f32::INFINITY, f32::from_bits(0x7f800001)] {
         narrow(x);
         narrow(-x);
@@ -187,7 +298,7 @@ if __name__ == "__main__":
     binary = Path(sys.argv[1]).resolve()
     with TemporaryDirectory() as directory:
         with session(binary, Path(directory)) as client:
-            stored = author(client)
+            stored = author(client, packet=Path(sys.argv[2]) if len(sys.argv)>2 else None)
         with session(binary, Path(directory)) as client:
             assert records(client) == stored
             build = client.call("build_package", {"package_name": "libm", "target": "linux-x86_64"})

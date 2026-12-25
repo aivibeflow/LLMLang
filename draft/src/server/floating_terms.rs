@@ -1421,19 +1421,30 @@ impl Formula {
         }
     }
 
-    fn f80_round_integral(&mut self, value: Term, operation: &str) -> Result<Term> {
+    fn round_integral(&mut self, value: Term, operation: &str) -> Result<Term> {
         let mode = match operation {
             "trunc" => "RTZ",
             "floor" => "RTN",
             "ceil" => "RTP",
             "round_ties_even" => "RNE",
-            _ => return Err(invalid("unknown F80 integral rounding operation")),
+            _ => return Err(invalid("unknown floating integral rounding operation")),
         };
         let number = self.as_float(value)?;
+        // Z3 4.13.3 can emit an invalid sign extension for roundToIntegral
+        // on (_ FloatingPoint 5 3). Widen E5M2 exactly before rounding.
+        // Finite inputs of magnitude >= 4 are already integral; every
+        // rounded integer of smaller magnitude is representable in E5M2.
+        let number = if value.kind == Kind("F8E5M2") {
+            self.cast(number, 11, 53)
+        } else {
+            number
+        };
         let rounded = self.rounded(number.sort, "fp.roundToIntegral", mode, &[number]);
         let result = self.encode(value.kind, rounded, None)?;
         let finite = self.is_finite(value)?;
-        Ok(Term::new(value.kind, self.ite(finite, result.bits, value.bits)))
+        // ADR-043 and ADR-047 preserve every nonfinite input bit. An
+        // integral rounding predicate cannot expose an unobservable input payload.
+        Ok(Term { bits: self.ite(finite, result.bits, value.bits), ..value })
     }
 
     pub fn predicate(&mut self, name: &str, values: &[Term]) -> Result<Term> {
@@ -1452,8 +1463,8 @@ impl Formula {
             }
             ("abs", [value]) => return self.absolute(*value),
             ("sqrt", [value]) => return self.sqrt(*value, None),
-            ("trunc" | "floor" | "ceil" | "round_ties_even", [value]) if value.kind == Kind("F80") => {
-                return self.f80_round_integral(*value, name);
+            ("trunc" | "floor" | "ceil" | "round_ties_even", [value]) if value.kind.float() => {
+                return self.round_integral(*value, name);
             }
             ("is_finite", [value]) => self.is_finite(*value)?,
             ("is_nan", [value]) => self.is_nan(*value)?,
@@ -1682,6 +1693,22 @@ pub(super) fn describe(value: Term, model: &BTreeMap<Symbol, Json>) -> Result<Js
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn integral_predicates_preserve_nan_observation_scope() {
+        for kind in [Kind("F32"), Kind("F64")] {
+            let mut formula = Formula::default();
+            let input = formula.input(kind).unwrap();
+            for operation in ["trunc", "round_ties_even", "floor", "ceil"] {
+                let rounded = formula.predicate(operation, &[input]).unwrap();
+                assert!(formula.bits(rounded).is_ok());
+                let computed = Term { observable: false, ..input };
+                let rounded = formula.predicate(operation, &[computed]).unwrap();
+                assert!(formula.bits(rounded).is_err());
+                assert!(formula.is_nan(rounded).is_ok());
+            }
+        }
+    }
 
     #[test]
     fn specializes_masked_extracts_and_concatenated_word_projections() {

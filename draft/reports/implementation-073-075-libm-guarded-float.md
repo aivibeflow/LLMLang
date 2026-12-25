@@ -9,8 +9,8 @@ and printed source against the same resolved calls. The five BodyHashes
 in the [comparison snapshot](../build/server/tests/fixtures/package_equivalence_snapshot.json)
 measure canonical equality. They confer no admission on a unified package.
 The unified profile now admits the ordinary named F16, F32 and F64
-subset through an independent source reader. Historical empty contracts
-still fail admission for the guarded operations.
+subset, both FP8 formats and F80 through an independent source reader.
+Historical empty contracts still fail admission for the guarded operations.
 
 ## Domains and identity
 
@@ -60,7 +60,7 @@ Run from `draft/build/server` with the repository solver environment.
 cargo test --features unified-conformance --lib -- archived_float guarded_float archived_f16c published_float_rows equivalent_float_rows floating_projection_separates --include-ignored --nocapture
 cargo build --features unified-conformance --bin llmlang-server
 python3 -B tests/libm_guarded_float_e2e.py target/debug/llmlang-server
-python3 -B tests/unified_guarded_float_e2e.py target/debug/llmlang-server
+python3 -B tests/unified_guarded_float_e2e.py target/debug/llmlang-server /tmp/guarded-evidence.json
 python3 -B tests/unified_archived_body_boundaries_e2e.py target/debug/llmlang-server
 ```
 
@@ -83,8 +83,8 @@ this replay.
 
 The [unified test](../build/server/tests/unified_guarded_float_e2e.py)
 creates an empty unified libm package in a temporary file store. It
-stages the existing helper contracts and the same five strengthened
-guarantees as the active legacy replay. It converts local references
+retains every existing helper rule and every guarantee from the active
+legacy replay. It converts local references
 to direct calls to previously staged portable implementations with
 their exact provided contracts. The test resolves the archived sqrt
 fallback by its original pin before substituting the new unified pin.
@@ -102,23 +102,67 @@ and provided contract. The HTTP blocking workers reserve 16 MiB of
 stack for recursive checking of nested expressions. Default debug
 workers previously overflowed on the portable providers.
 
-The test checks all 52 floating checks, including the five root bodies,
-and the exact two assumed primitive boundaries per hardware root.
-The recovered version is
-`a0adc0a394fff311f5a7db548ded3b1e9d77d27bda454eaec645dcc47ddffa8c`.
-The test independently recomputes all 18 body and implementation hashes
-and compares the complete function records before and after restart.
+The earlier 52-check replay at `2d19a27a` left four software
+helpers without guarantees. The focused replay now requires a verified
+body check on each of the 18 implementations and an empty list of
+functions without behavioral obligations. Both absolute-value helpers
+specify the bit encoding after sign removal, and both truncation helpers
+specify exact result bits for rounding toward zero.
 
-The package remains partially verified. Four portable helpers (F32 and
-F64 truncation and absolute value) retain their original empty contracts.
-Their source is expanded in the rounders, but the helpers have no
-standalone behavioral guarantees. The two rounders prove the
-signed conversion domains for every reaching path. Their postconditions
-exercise 2.5 and 3.5 and do not specify all rounded results. The
-widening postcondition covers finite inputs only. The test also refuses
-portable, Linux AArch64 and macOS x86-64 selections of the hardware
-bodies, mismatched contract pins, reversed parity and inverted feature
-selection.
+[ADR-043](../adr/043-versioned-binary-floating-point-formats.md)
+specifies signed-zero preservation and pass-through of nonfinite input
+bits for integral rounding. The contract reader uses SMT floating-point
+round-to-integral on finite inputs and the original encoding otherwise.
+The result inherits the input's observability. This operation is a
+postcondition on the ordinary implementation. It does not replace
+the source arithmetic, guarded integer conversions or low-bit tests.
+
+For each rounder the test retains the original adjacent tie checks.
+Additional implications assert equality of all result bits with
+nearest-even rounding. For format bias B and fraction width P, encoded exponents
+below B−1, each exponent from B−1 through B+P−1, and exponents at least
+B+P exhaust the possible encodings. The masks omit the sign and fraction,
+so each case includes both signs and every fraction. This gives 26
+binary32 and 55 binary64 obligations. The unsplit binary64 proof reached
+the solver deadline. No premise restricting the inputs was added.
+
+Z3 4.13.3 verified all 69 floating checks. The focused version is
+`8de805d2b0e7add439af9cf8653389fd0ed20c2a9497c186ab37eab7c48247e6`.
+The test recomputes all body and implementation hashes and compares
+the complete function records before and after restart. It refuses
+portable, Linux AArch64 and macOS x86-64 hardware selections, changed
+contract pins, reversed parity and inverted feature selection.
+Widening still has only a finite exactness postcondition.
+
+## Hardware review requested
+
+The [evidence packet](implementation-073-075-libm-guarded-evidence.json)
+maps immutable source pins to the new implementation hashes. It records
+the five canonical sources, body hashes, provided contracts, language
+version, target and six primitive contract hashes with their exact
+runtime digest. Reproduce it with the focused command above. An integrated
+build that changes any file hashed by `primitive_contracts::resolve`
+requires refreshed runtime evidence. No declaration of approval is made.
+
+The decision for each hardware provider is whether to accept both
+recorded premises for that exact target and runtime under
+[ADR-049](../adr/049-simd-through-builtin.md) and the test requirements
+of [ADR-051](../adr/051-verify-sse-intrinsics.md).
+
+| Boundary | Evidence and remaining assumption |
+| --- | --- |
+| Process capability | The verifier requires the same symbolic feature on each reaching path. Trust in the native query requires CPUID F16C, AVX, XSAVE, OSXSAVE, and XCR0 XMM/YMM state before any optional operation. |
+| Widening | The guarded path excludes NaNs and subnormals. The low-lane VCVTPH2PS result must equal exact binary32 widening on this domain. |
+| Narrowing | The guarded path excludes NaNs. VCVTPS2PH immediate zero must deliver the low half rounded to nearest even. |
+| Square root | The guarded path excludes negative nonzero inputs and NaNs. The low lane must implement VCVTPH2PS, SQRTSS and nearest-even VCVTPS2PH in order. |
+| Floating environment | Narrowing and square root save MXCSR, load 0x1f80 and restore the saved word. The emitted instruction sequence and register constraints must preserve that behavior. |
+
+Each hardware root has one capability and one assembly assumption.
+The two rounders have neither. These six assumptions keep the focused
+package partially verified. Verified software domains include both
+outcomes of the feature test. Execution on the available F16C host
+and the archived comparison's forced fallback do not certify hardware
+correspondence or missing-OS-state behavior on actual hardware.
 
 The recovered Linux x86-64 library is linked into a separate Rust
 harness. It checks sqrt and widening on every binary16 encoding, tests
@@ -127,3 +171,46 @@ and compares the two rounders with Rust on finite half values, 65,536
 consecutive ties and signed-range boundary samples. Widened NaNs
 are compared by class. These observations supplement the symbolic
 domain checks. They cannot establish the ISA premises.
+
+## Family replay and exclusions
+
+The [family test](../build/server/tests/unified_libm_families_e2e.py)
+derives the inventory from bindings, interface aliases and local edges.
+The shipped libm contains 134 implementation records. Three existing Unit
+SIMD stores account for the difference between that number and the 131
+remaining records. Each run rebuilds a fresh temporary package. The
+`--skip-wide-sqrt` option removes the F32 and F64 roots and the four
+private F64 dependencies for a separate check. In both modes, the test
+rechecks every body and implementation identity, restarts the server,
+compares complete function records and links the recovered Linux build.
+The native FP8 oracle decodes both formats as exact rational numbers,
+applies each of four integer rounding directions and compares the result
+bits on all 256 encodings per format.
+
+The broad replay with the original guarantees on the additional rows
+has 38 functions without behavioral obligations. The `--extended` option
+adds provided rules for the 35 floating functions among them. All public
+requirements are retained. Those rules cover sign removal, sign copying,
+classification, integral rounding and F32 conversions. No result bits
+are required for computed NaNs on widening to F32. The E5M2 integral
+predicate widens exactly to binary64 before SMT rounding because Z3
+4.13.3 reported an invalid sign extension on the direct five-exponent,
+three-significand sort. Every finite E5M2 magnitude of at least four
+is already integral, and the integers produced below four are exactly
+representable. The postcondition preserves nonfinite input bits.
+
+The verifier shares a time budget across floating jobs. For a deadline
+result the family test retries the identical workspace only while the
+verified count advances. The verifier validates its receipts and reruns
+the hardware-dependent checks. Publication requires a successful report
+with every floating check verified. No timeout is counted as a proof.
+
+| Remaining family | Rows | Disposition |
+| --- | ---: | --- |
+| Vector results | 16 | The unified signature gate refuses these Vector returns. |
+| EXTRQ and CRC32C | 2 | Scalar parsing refuses the operator and mutable local respectively. |
+| Restoring F80 square root | 5 | Two U128 arithmetic helpers are outside the word-only subset. The caller lacks its exact providers. The other two private normalization helpers pass isolated authoring but are omitted with the unavailable root. |
+
+The refusal checks submit the archived signatures, source, target and
+provided contract. No comparison-only helper or manually admitted row is
+used in the active package.

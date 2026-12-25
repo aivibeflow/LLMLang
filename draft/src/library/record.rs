@@ -196,7 +196,7 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
         });
     }
     let result = record.result.ok_or_else(|| invalid("functions: missing named reference result"))?;
-    if record.parameters.iter().chain([&result]).any(|ty| matches!(ty.as_str(), "f16" | "f32" | "f64")) {
+    if record.parameters.iter().chain([&result]).any(|ty| matches!(ty.as_str(), "f16" | "f32" | "f64" | "f80" | "f8e4m3fn" | "f8e5m2")) {
         let Some(Reference::Direct(reference)) = record.reference else {
             return Err(invalid("floating calls require a direct reference"));
         };

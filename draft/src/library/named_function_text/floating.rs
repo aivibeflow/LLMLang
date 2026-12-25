@@ -15,21 +15,27 @@ type Surface = (Vec<(String, BodyType)>, BodyType);
 fn surface(signature: &str) -> Option<Surface> {
     let (args, result) = signature.strip_prefix('(')?.split_once(") -> ")?;
     let mut float = false;
-    let mut kind = |name: &str| {
+    let mut kind = |name: &str, output: bool| {
         match name {
-            "F16" | "F32" | "F64" => float = true,
-            "Bool" | "U16" | "U32" | "U64" | "I32" | "I64" => (),
+            "F16" | "F32" | "F64" | "F80" | "F8E4M3FN" | "F8E5M2" => float = true,
+            "Bool" | "U8" | "U16" | "U32" | "U64" | "I8" | "I16" | "I32" | "I64" => (),
+            "Option<U8>" | "Option<U16>" | "Option<U32>" | "Option<U64>" | "Option<I8>"
+            | "Option<I16>" | "Option<I32>" | "Option<I64>"
+                if output =>
+            {
+                ()
+            }
             _ => return None,
         }
         ast::parse_body_type_annotation(name).ok()
     };
-    let result = kind(result)?;
+    let result = kind(result, true)?;
     let parameters = args
         .split(", ")
         .map(|arg| {
             let (name, ty) = arg.split_once(": ")?;
             syn::parse_str::<syn::Ident>(name).ok()?;
-            Some((name.into(), kind(ty)?))
+            Some((name.into(), kind(ty, false)?))
         })
         .collect::<Option<Vec<_>>>()?;
     float.then_some((parameters, result))
@@ -117,10 +123,15 @@ fn expression(expr: &Expr) -> Option<Value> {
             expression(&i.else_branch.as_ref()?.1)?
         ]),
         Expr::Lit(l) if l.attrs.is_empty() => match &l.lit {
-            Lit::Int(n) if matches!(n.suffix(), "" | "u16" | "u32" | "u64" | "i32" | "i64") => {
+            Lit::Int(n)
+                if matches!(
+                    n.suffix(),
+                    "" | "u8" | "u16" | "u32" | "u64" | "u128" | "i8" | "i16" | "i32" | "i64"
+                ) =>
+            {
                 json!(["integer", n.suffix().to_uppercase(), n.base10_digits()])
             }
-            Lit::Float(n) if matches!(n.suffix(), "" | "f32" | "f64") => {
+            Lit::Float(n) if matches!(n.suffix(), "" | "f32" | "f64" | "f80") => {
                 json!(["float", n.suffix().to_uppercase(), n.base10_digits()])
             }
             Lit::Bool(b) => json!(["bool", b.value]),
@@ -141,7 +152,9 @@ fn expression(expr: &Expr) -> Option<Value> {
                 "i32" => json!(["guarded_float", GuardedFloat::ExactF32ToI32, operand]),
                 "i64" => json!(["guarded_float", GuardedFloat::ExactF64ToI64, operand]),
                 "F32" | "F64" => json!(["float_cast", name, operand]),
-                "U16" | "U32" | "U64" => json!(["word_cast", name, operand]),
+                "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "U128" => {
+                    json!(["word_cast", name, operand])
+                }
                 _ => return None,
             }
         }
@@ -186,6 +199,27 @@ fn expression(expr: &Expr) -> Option<Value> {
         }
         Expr::Call(c) if c.attrs.is_empty() => {
             let Expr::Path(p) = &*c.func else { return None };
+            if p.qself.is_none()
+                && p.attrs.is_empty()
+                && p.path.leading_colon.is_none()
+                && p.path.segments.len() == 2
+                && p.path.segments[0].ident == "f80"
+                && p.path
+                    .segments
+                    .iter()
+                    .all(|part| matches!(part.arguments, PathArguments::None))
+            {
+                let op = p.path.segments[1].ident.to_string();
+                match (op.as_str(), c.args.len()) {
+                    ("from_words", 2) | ("sign_exponent" | "significand", 1) => (),
+                    _ => return None,
+                }
+                return Some(json!([
+                    "f80_words",
+                    format!("f80::{op}"),
+                    c.args.iter().map(expression).collect::<Option<Vec<_>>>()?
+                ]));
+            }
             if p.qself.is_some()
                 || !p.attrs.is_empty()
                 || p.path.leading_colon.is_some()
@@ -200,6 +234,9 @@ fn expression(expr: &Expr) -> Option<Value> {
                 segment.ident.to_string().as_str(),
                 args.len(),
             ) {
+                (PathArguments::None, "Some", 1) => {
+                    json!(["some_integer", expression(args.next()?)?])
+                }
                 (PathArguments::None, "call", 2..) => {
                     let pin = literal(args.next()?)?;
                     let required = literal(args.next()?)?;
@@ -395,6 +432,40 @@ mod tests {
     fn sig(from: &str, to: &str) -> FunctionSignature {
         FunctionSignature {
             typed: json!({"parameters":[{"name":"x","type":from}],"result":to}),
+        }
+    }
+
+    #[test]
+    fn named_float_extended_results_require_typed_operands() {
+        for (from, to, body) in [
+            ("F8E4M3FN", "U8", "{ bitcast::<F8E4M3FN,U8>(x) }"),
+            ("F8E5M2", "U8", "{ bitcast::<F8E5M2,U8>(x) }"),
+            ("F80", "U16", "{ f80::sign_exponent(x) }"),
+            ("F80", "Option<U64>", "{ Some(f80::significand(x)) }"),
+        ] {
+            let (text, ast) = NamedFunctionText::from_floating(
+                &sig(from, to),
+                &syn::parse_str(body).unwrap(),
+                &FloatCallCatalog::new(),
+            )
+            .unwrap();
+            assert_eq!(
+                text.project(&"cd".repeat(32)).unwrap(),
+                serde_json::to_value(ast).unwrap()
+            );
+        }
+        assert!(!recognizes("(x: Option<I32>, y: F32) -> Option<I32>"));
+        for body in [
+            "{ f80::significand(x) }",
+            "{ f80::unknown(x) }",
+            "{ f80::sign_exponent(x,x) }",
+        ] {
+            assert!(NamedFunctionText::from_floating(
+                &sig("F32", "U64"),
+                &syn::parse_str(body).unwrap(),
+                &FloatCallCatalog::new()
+            )
+            .is_err());
         }
     }
 
