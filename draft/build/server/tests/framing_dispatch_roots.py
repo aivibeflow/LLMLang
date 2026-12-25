@@ -28,7 +28,7 @@ def mutations(key, text, pins):
     }
 
 
-def stage(client, workspace, pins, options, report, inputs, expected):
+def stage(client, workspace, pins, options, report, inputs, expected, provided=None):
     controls = {}
     for key, name in (("4ed2", "command"), ("2285", "main")):
         sig, text = inputs(key, pins, options)
@@ -39,6 +39,8 @@ def stage(client, workspace, pins, options, report, inputs, expected):
             assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
             controls[label] = error
         operations = [PLAIN, *function(name, sig, text)]
+        if provided:
+            operations[1]["provided_contract"] = operations[2]["public_contract"] = provided[key]
         if key == "2285":
             operations.append({"op": "set_entry_point", "implementation": {"local": name},
                                "expected_implementation": None})

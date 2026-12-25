@@ -1,23 +1,25 @@
 """Independent success requirements from stage0 framing boundaries.
 
 nI is byte length of argument I, xI its unsigned value and bI[J] its byte J.
-Outside the specified domain a normal return must be zero, false or empty,
+For reject_unless, outside its domain a normal return must be zero, false or empty,
 without writing a mutable argument. Inside the domain these rules make no
 claim of successful recognition.
 """
 
 HEADER = "132 <= n0 <= 8192 && b0[0] == 18 && b0[1] == 64 && b0[66] == 26 && b0[67] == 64"
 SCALAR = {
-    "29f9": "reject_unless(n0 == 40)",
-    "a4a6": "reject_unless(n0 == 64)",
-    "d164": "reject_unless(1 <= n0 <= 64)",
+    "4ed2": "command_exit_status()",
+    "2285": "bundle_iteration_status()",
+    "29f9": "frame_header_le()",
+    "a4a6": "lower_hex_key()",
+    "d164": "identifier_bytes()",
     "39f1": "reject_unless(n0 >= 64)",
     "a80b": "accept_empty_input()",
     "9923": "ordering_trit(result)",
     "987d": "concat_bytes(arg0, arg1)",
     "2746": "spg_content_bytes(arg0, arg1)",
-    "4c2f": "extends_prefix(arg2)",
-    "8506": "empty_or_extends_prefix(arg1)",
+    "4c2f": "decimal_bytes()",
+    "8506": "json_string_bytes()",
 }
 
 RULES = {
@@ -40,7 +42,7 @@ RULES = {
     "8656": "n2 >= 322",
     "8d26": "n0 >= 186",
     "9e61": "n0 >= 41",
-    "af52": "6 <= n0 <= 10 && b0[0] == 10 && b0[1] == n0-2 && b0[2] == 8",
+    "af52": "literal_record_json()",
     "b137": "n0 <= 6291968 && n1 == 32",
     "b287": "n0 >= 66 && n1 >= 24",
     "b8c5": HEADER,
@@ -54,7 +56,7 @@ RULES = {
 
 
 def predicate(value):
-    if value in SCALAR.values() or value in ("framed_count_or_zero(41)", "cursor_or_zero(128)"):
+    if value in SCALAR.values() or value in ("literal_record_json()", "framed_count_or_zero(41)", "cursor_or_zero(128)"):
         return value
     return f"reject_unless({value})" if value else "empty_or_length(64)"
 
@@ -107,7 +109,7 @@ def check_proofs(checks, report, provided):
         key: dict(predicate=predicate(value), contract=provided[key], implementation=pins[key])
         for key, value in RULES.items()
     }
-    assert len(calls) == 134
+    assert len(calls) == 135
     report["verified_calls"] = sorted(calls)
     report["primitive_assumptions"] = checks["primitive_boundaries"]
     assert {(p["primitive"], p["status"]) for p in checks["primitive_boundaries"]} == {
@@ -187,3 +189,53 @@ def bundle_faults(reference, executable, catalog):
                     checked.append(label)
                 path.write_bytes(original)
     return checked
+
+
+def semantic_errors(client, draft, pins, options, provided):
+    """Use an expendable edition so even well-typed counterexamples cannot publish."""
+    from mcp_e2e import scope
+    from unified_framing_dispatch_e2e import DIRECT, PLAIN, apply, function, inputs
+
+    ops = [PLAIN]
+    controls = {
+        "wrong_header": ("29f9", "1052704", "1052703"),
+        "wrong_key": ("a4a6", "b'f'", "b'e'"),
+        "wrong_name": ("d164", "i > 0", "i >= 0"),
+        "wrong_digit": ("4c2f", "b'0' +", "b'1' +"),
+        "wrong_escape": ("8506", "0123456789abcdef", "0123456789abcdee"),
+        "wrong_literal_type": ("af52", "payload[3] != 7", "payload[3] != 6"),
+        "wrong_literal_zero": ("af52", "index == 19", "index == 18"),
+        "wrong_continuation": ("af52", "byte >= 128", "byte >= 129"),
+        "wrong_write": ("4ed2", "Ok (()) => return 0", "Ok (()) => return 1"),
+        "wrong_order": ("2285", "else if step == 3", "else if step == 2"),
+        "wrong_forward": ("2285", "status != 0", "status == 0"),
+    }
+    rejected_sources = {}
+    admitted = set()
+    for name, (key, old, new) in controls.items():
+        sig, source = inputs(key, pins, options)
+        source = repin(DIRECT, source, pins, provided)
+        assert old in source
+        parts = function(name, sig, source.replace(old, new))
+        parts[0]["provided_contract"] = parts[1]["public_contract"] = provided[key]
+        if key in ("4c2f", "8506", "29f9", "a4a6", "d164"):
+            error = apply(client, draft, "reject-" + name, [PLAIN, *parts], succeeds=False)
+            assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
+            rejected_sources[name] = error
+            continue
+        admitted.add(name)
+        ops.extend(parts)
+    draft = apply(client, draft, "semantic-errors", ops)
+    result = client.call("verify_workspace", scope(draft))
+    assert not result["report"]["ok"]
+    rejected = client.call("commit_workspace", scope(draft), succeeds=False)
+    assert rejected["code"] == "VerificationFailed"
+    expected = {name: draft["identities"][name] for name in admitted}
+    for report in (result, rejected["verification"]):
+        assert not report["report"]["report"].get("unsupported")
+        failures = {(item["implementation_hash"], item["kind"])
+                    for item in report["report"]["report"]["sequence_checks"]
+                    if item["status"] == "UNKNOWN" and item["reason"] == "a verification condition has a countermodel"}
+        assert failures == {(pin, kind) for pin in expected.values()
+                            for kind in ("body_conformance", "public_refinement")}, failures
+    return dict(refused_sources=rejected_sources, countermodels=expected, commit=rejected["code"])

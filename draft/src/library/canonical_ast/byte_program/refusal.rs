@@ -4,6 +4,8 @@
 //! These are postconditions, never preconditions on callers.
 use super::*;
 mod count;
+mod literal;
+const LITERAL: &str = "literal_record_json()";
 const FRAME_COUNT: &str = "framed_count_or_zero(41)";
 const CURSOR: &str = "cursor_or_zero(128)";
 use std::sync::OnceLock;
@@ -58,6 +60,7 @@ fn rules() -> &'static Vec<(String, String, &'static str)> {
             .map(|(condition, smt)| identity(format!("reject_unless({condition})"), smt))
             .chain([
                 identity("empty_or_length(64)".to_owned(), "false"),
+                identity(LITERAL.to_owned(), ""),
                 identity(CURSOR.to_owned(), "(> n0 0)"),
                 identity(
                     FRAME_COUNT.to_owned(),
@@ -277,6 +280,14 @@ pub fn conditions(ast: &Value, hash: &str, predicate: &str) -> Result<String> {
         .ok_or_else(|| invalid("unsupported refusal rule"))?;
     let program = decode(ast)?;
     program.checked()?;
+    if predicate == LITERAL {
+        if ast["body"]["parameters"] != json!(["Sequence<U8>"])
+            || ast["body"]["result"] != "Vector<U8>"
+        {
+            return Err(invalid("wrong literal renderer type"));
+        }
+        return literal::conditions(&program);
+    }
     let mut s = State {
         smt: String::new(),
         slots: vec![],
@@ -357,6 +368,13 @@ pub fn scalar_rule(hash: &str) -> Option<&'static str> {
                 "reject_unless(1 <= n0 <= 64)",
                 "reject_unless(n0 >= 64)",
                 "accept_empty_input()",
+                "frame_header_le()",
+                "lower_hex_key()",
+                "identifier_bytes()",
+                "json_string_bytes()",
+                "decimal_bytes()",
+                "command_exit_status()",
+                "bundle_iteration_status()",
                 "ordering_trit(result)",
                 "concat_bytes(arg0, arg1)",
                 "spg_content_bytes(arg0, arg1)",

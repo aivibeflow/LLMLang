@@ -2,7 +2,7 @@
 //! against the selected publication. Rebuild native code from the same tree.
 use super::{native, obligations::ResolvedCall, validation, Package, Result};
 use llmlang_spg::{
-    canonical_ast::{dispatch, file_open_active as open, DirectCall, RecordCallSignature},
+    canonical_ast::{dispatch, DirectCall, RecordCallSignature},
     named_function_text::{NamedFunctionText, ScalarReference},
 };
 use serde_json::Value;
@@ -42,9 +42,9 @@ pub(super) fn author(
     source: &str,
     contract: &str,
 ) -> Result<(NamedFunctionText, Value)> {
-    super::launch_arguments::check_contract(package, contract)?;
-    if contract != open::EMPTY {
-        return Err(validation("stream dispatch requires the empty contract"));
+    super::changes::check_exact_function_contract(package, contract)?;
+    if !dispatch::assurance::admitted(contract, sig.ends_with(" -> ExitStatus")) {
+        return Err(validation("invalid stream dispatch contract"));
     }
     let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
         .map_err(validation)?;
@@ -107,6 +107,16 @@ pub(super) fn selected_calls(
         .interfaces
         .get(id)
         .ok_or_else(|| validation("missing stream catalog"))?;
+    let sig = llmlang_spg::function_signature_text(
+        &package.function_signature(row).map_err(validation)?.typed,
+    )
+    .map_err(validation)?;
+    if !dispatch::assurance::admitted(
+        row["provided_contract_hash"].as_str().unwrap_or_default(),
+        sig.ends_with(" -> ExitStatus"),
+    ) {
+        return Err(validation("incorrect scoped dispatch contract"));
+    }
     if !native::slice_len_is_intrinsic(&package.manifest.language_version, catalog) {
         return Err(validation("missing intrinsic length"));
     }

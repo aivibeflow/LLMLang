@@ -1,6 +1,8 @@
 //! VCs for scalar byte projections. No source names or implementation
 //! identities are used to infer the expected behavior.
 use super::*;
+mod classification;
+mod render;
 use llmlang_spg::named_function_text::{NamedFunctionText, VectorConcatInput};
 
 fn expression(v: &Value) -> Result<String> {
@@ -19,12 +21,16 @@ fn expression(v: &Value) -> Result<String> {
             let op = match v["operator"].as_str() {
                 Some("equal") => "=",
                 Some("not_equal") => "distinct",
+                Some("less_or_equal") => "<=",
+                Some("greater_or_equal") => ">=",
                 Some("greater") => ">",
                 Some("less") => "<",
                 _ => return Err(unsupported()),
             };
             format!("({op} {} {})", left()?, right()?)
         }
+        "logical_and" => format!("(and {} {})", left()?, right()?),
+        "checked_arithmetic" if v["operator"] == "add" => format!("(+ {} {})", left()?, right()?),
         "logical_or" => format!("(or {} {})", left()?, right()?),
         "logical_not" => format!("(not {})", expression(&v["operand"])?),
         "checked_arithmetic"
@@ -216,6 +222,11 @@ pub(super) fn conditions(row: &Value, predicate: &str) -> Result<String> {
     let body = &row["canonical_body"]["body"];
     let stmts = body["statements"].as_array().ok_or_else(unsupported)?;
     match predicate {
+        "decimal_bytes()" => render::decimal(stmts),
+        "json_string_bytes()" => render::string(stmts),
+        "frame_header_le()" => classification::header(stmts),
+        "lower_hex_key()" => classification::scan(stmts, false),
+        "identifier_bytes()" => classification::scan(stmts, true),
         "reject_unless(n0 == 40)" => guard(stmts, "(distinct n 40)", "0"),
         "reject_unless(n0 == 64)" => guard(stmts, "(distinct n 64)", "false"),
         "reject_unless(1 <= n0 <= 64)" => guard(stmts, "(not (<= 1 n 64))", "false"),

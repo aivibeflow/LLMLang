@@ -132,7 +132,7 @@ pub(super) fn check(
     }
     if let Some(scan) = text.framing_json_call().map_err(validation)? {
         if matches!(llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(provided),
-            Some("empty_or_extends_prefix(arg1)"))
+            Some("empty_or_extends_prefix(arg1)" | "json_string_bytes()"))
         {
             super::changes::check_exact_function_contract(package, provided)?;
         } else {
@@ -164,7 +164,7 @@ pub(super) fn check(
     }
     if text.is_framing_decimal() {
         if matches!(llmlang_spg::canonical_ast::byte_program::refusal::scalar_rule(provided),
-            Some("extends_prefix(arg2)"))
+            Some("extends_prefix(arg2)" | "decimal_bytes()"))
         {
             super::changes::check_exact_function_contract(package, provided)?;
         } else {

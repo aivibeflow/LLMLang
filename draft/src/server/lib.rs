@@ -3079,6 +3079,9 @@ impl Server {
                             records.add_source(source)?;
                         }
                         for structure in records.cleanup_records(package)? {
+                            if checks.is_empty() && file_buffer::transferred_or_borrowed(
+                                self, program, dependencies, &edges, hash, &structure, row,
+                            )? { continue; }
                             state_checks.insert(hash);
                             unsupported.push(json!({
                                 "kind": "structure_cleanup",

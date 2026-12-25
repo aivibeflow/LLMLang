@@ -14,6 +14,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::{Block, Expr, Ident, Lit, Pat, Stmt};
 
+pub mod assurance;
 mod calls;
 mod control;
 mod expr;

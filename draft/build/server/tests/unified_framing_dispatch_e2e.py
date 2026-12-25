@@ -147,7 +147,7 @@ def check_edges(tables, report):
     print("resolved", len(resolved), "call obligations and", len(vectors), "vector dependencies", flush=True)
 
 
-def author(client, catalog, report, expected, *, executable=True, refusals=False):
+def author(client, catalog, report, expected, *, executable=True, refusals=False, semantic_errors=False):
     base, requirements, selected_vectors = linux_providers(client, catalog)
     workspace = apply(client, create(client, FRAMING), "provider", requirements)
     tables = package_tables(client, "stdlib")
@@ -215,7 +215,10 @@ def author(client, catalog, report, expected, *, executable=True, refusals=False
                 assert err["code"] in ("InvalidArguments", "ValidationFailed"), err
     assert len(pins) == 53
     if executable:
-        workspace = stage(client, workspace, pins, options, report, source, expected)
+        workspace = stage(client, workspace, pins, options, report, source, expected, provided)
+    if semantic_errors:
+        assert refusals and executable
+        return proof.semantic_errors(client, workspace, pins, options, provided)
     print("verifying", len(pins), flush=True)
     report["active_pins"] = pins
     result = verify(client, workspace)
@@ -324,10 +327,22 @@ if __name__ == "__main__":
     parser.add_argument("--prior", type=Path, help="Batch callers using a previous report and recheck every supplied pin")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--bundle", type=Path, help="Pinned v3 historical stage0 catalog and package directories")
-    parser.add_argument("--refusals", action="store_true", help="Verify the 51 active byte contracts and mutation controls")
+    parser.add_argument("--refusals", action="store_true", help="Verify the 53 active framing contracts and mutation controls")
     parser.add_argument("--helpers-only", action="store_true", help="Run the independent 53-export library witness")
+    parser.add_argument("--semantic-errors", action="store_true",
+                        help="Stage a disposable contracted edition and check eleven semantic errors")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
+        if args.semantic_errors:
+            from framing_contract_pins import PINS as edition
+
+            with graph_session(args.server.resolve(strict=True), Path(tmp) / "mutants", "file") as client:
+                evidence = author(client, args.catalog.resolve(strict=True), inventory(), edition,
+                                  refusals=True, semantic_errors=True)
+                print(json.dumps(evidence, sort_keys=True))
+                if args.output:
+                    args.output.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
+            raise SystemExit
         exercise(args.server.resolve(strict=True), args.catalog.resolve(strict=True),
                  args.stage0.resolve(strict=True), Path(tmp), args.output,
                  json.loads(args.prior.read_bytes())["active_pins"] if args.prior else None,

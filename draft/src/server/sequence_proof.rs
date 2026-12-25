@@ -2537,8 +2537,13 @@ pub(super) fn job(
                 return Err(unsupported());
             }
             super::changes::check_exact_function_contract(package, contract)?;
-            let query = framing::conditions(row, predicate).map_err(|_|
-                super::validation(format!("unsupported scalar byte proof for {predicate}")))?;
+            let query = if super::stream_dispatch::covers(row) {
+                llmlang_spg::canonical_ast::dispatch::assurance::conditions(package, body, predicate)
+                    .map_err(super::validation)?
+            } else {
+                framing::conditions(row, predicate).map_err(|_|
+                    super::validation(format!("unsupported scalar byte proof for {predicate}")))?
+            };
             return Ok(Some(sequence_job(check, implementation, rule, query)));
         }
     }

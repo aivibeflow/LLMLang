@@ -63,7 +63,7 @@ impl NamedFunctionText {
             || self.vector_clone_trap.is_some()
             || self.record_field_type.is_some()
             || self.record_constructor_type_hash.is_some()
-            || contract != crate::canonical_ast::file_open_active::EMPTY
+            || !dispatch::assurance::admitted(contract, sig.ends_with(" -> ExitStatus"))
         {
             return Err(invalid("invalid stream metadata"));
         }

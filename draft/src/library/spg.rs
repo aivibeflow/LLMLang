@@ -678,10 +678,12 @@ fn check_semantic_record(
                 if stream || function.canonical_body["body"]["kind"] == canonical_ast::file_buffer::KIND {
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
-                        || function.provided_contract_hash != canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                        || !(function.provided_contract_hash == canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
+                            || stream && canonical_ast::dispatch::assurance::admitted(&function.provided_contract_hash,
+                                function.canonical_body["body"]["launch"] == true))
                         || function.named_text.is_none()
                     {
-                        return Err(invalid("File buffer requires a named Linux x86-64 function with empty contract"));
+                        return Err(invalid("File buffer requires a named Linux x86-64 function with a supported contract"));
                     }
                     let sig = if stream {
                         canonical_ast::dispatch::decode(&function.canonical_body)?;

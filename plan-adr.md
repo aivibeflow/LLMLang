@@ -530,32 +530,73 @@ write and exit, the capacity guard and the final increment.
 
 The [scalar verifier](draft/src/server/sequence_proof/framing.rs) checks
 guard exits, the comparator's three allowed results, empty UTF-8 input,
-exact path and content-envelope bytes, and the prefix invariant for
-decimal and JSON output. The digest renderer and shape renderer return
-empty or exactly 64 bytes. The active sources short-circuit empty wire
-fields, wrong key lengths and invalid shape lengths before further work.
-The rules retain the exact selected vector provider obligations.
-The separate refusal workspace changes a decoder return, applies a
-wrong length guarantee and increases the cursor limit. All three must
-produce countermodels and prevent commit with `VerificationFailed`.
+exact path and content-envelope bytes. The digest renderer and shape
+renderer return empty or exactly 64 bytes. The active sources short-circuit
+empty wire fields, wrong key lengths and invalid shape lengths before
+further work. The rules retain the selected vector provider obligations.
 
-The active publication has VersionHash
+The [classification checks](draft/src/server/sequence_proof/framing/classification.rs)
+compare the 40-byte header with a little-endian bit-vector specification,
+including both nonzero bounds and the packed result. The two scans consume
+one byte per iteration. Their accepted prefixes consist of exactly the
+lowercase hex class, or the identifier class with its case flag and
+first-byte restriction. The final lengths are 64 and 1 through 64.
+
+The [append proofs](draft/src/server/sequence_proof/framing/render.rs)
+check the entire decimal or JSON string suffix. Decimal extraction leaves
+the quotient after each digit and pushes the saved digits in reverse
+order, including a single zero for zero. Signed inputs use ZigZag
+decoding. For strings the scanner's false branch returns an empty vector.
+On its true branch the proof checks both quotes and the first matching
+escape arm for all 256 bytes. This is conditional on the scanner result.
+The [literal record proof](draft/src/library/canonical_ast/byte_program/refusal/literal.rs)
+checks the complete I32 and U16 literal object. Each of one to five
+canonical varint groups contributes seven disjoint low bits. The last
+group must terminate and cannot be redundant. The resulting scalar
+must fit its tag. The verifier checks the type label, sign, digit positions,
+leading zero suppression and JSON delimiters. Invalid encodings return
+empty. These proofs concern source operations on normal return.
+
+The [dispatch proof](draft/src/library/canonical_ast/dispatch/assurance.rs)
+checks guarded argument slicing, internal command exclusion and the
+selected-field key permutation. Given successful validation guards, the
+catalog visits all four directories in order. Bundle export visits the
+other three in order and processes the selected directory last. Each
+regular call advances by one on zero and immediately forwards nonzero
+status. The terminal call returns its status directly. File and member
+validation can stop the traversal early with 1 or 2. Command returns
+are confined to 0, 1 and 2. The direct write match maps success to 0
+and failure to 1 for selected fields or 2 otherwise. The scoped writer
+maps success to 0 and failure to 2.
+
+File ownership is checked separately. For imported File providers,
+[provider replay](draft/src/server/file_buffer.rs) requires a unique
+owner and scoped incoming calls. Open and standard descriptor providers
+transfer a new File on success. The write loop only borrows its receiver.
+Replay checks the stored provider obligations before discharging the
+provider-local cleanup question. Caller loan, disposal and assembled
+source checks remain required.
+
+The refusal workspace changes a decoder return, applies a wrong length
+guarantee and increases the cursor limit. All three must produce
+countermodels and prevent commit. Run the same command with
+`--semantic-errors` in place of `--refusals` for the disposable semantic
+controls. Five variants change closed helper projections and must fail
+at authoring. Six well-typed variants change the literal tag, zero
+printing, continuation bit, write result, member order or child status
+test. Each must produce body and public countermodels and block commit.
+
+The earlier 51-contract edition had VersionHash
 `7e9e249a2ac50a50e49dabb5ac573995b6948a10cfc903097625bd2523a8f4e3`.
-The Linux x86-64 O0 build has generated-source SHA-256
-`ffd9378230f39e3016a756933f07a9255b5946d0b38943da1757e9d0e99ea5bd`.
-The cold SQLite build after clean Git import matched the File build
-inputs and the executable code section. The complete ELF hashes differ.
-Read-only data includes the compiler's temporary source directory, and
-the debug links differ. The cold executable matched stage0 in 41 command
-cases and 11 bundle cases.
-
-The File workspace verified all 51 body guarantees and all 51 public
-refinements, 134 local call refinements and six additional provider
-checks. The [pin fixture](draft/build/server/tests/framing_contract_pins.py)
-records the exact active implementation for every source row. The four
-other functions are reader `1fad`, writer `0f72`, command `4ed2` and
-launch `2285`. Their resource, lifetime and linked-output checks remain
-separate. They have no new behavioral postcondition. The report's
+The stronger edition has VersionHash
+`c47dba8782ecedda00182c17bc9e4e21cc6f63f2b6209bc276de492d8eb19c58`.
+Its Linux x86-64 O0 generated-source SHA-256 is
+`e04a1ea8341348bbd97b4af2424443e0651dfc0d70d09aab8c5d0720ea758856`.
+The [pin fixture](draft/build/server/tests/framing_contract_pins.py)
+records every implementation in the stronger edition. The 53 body
+checks and 53 public refinements include both roots, with 135 local
+refinements and six provider sequence checks. Reader `1fad` and writer
+`0f72` retain their separate File checks. The report's
 `no_behavioral_obligations` list is empty.
 
 The workspace remains `PARTIALLY_VERIFIED`. The trap and syscall
@@ -568,12 +609,15 @@ primitive contract, caller and query identities. File cleanup is
 `build_package` response sets `verification_status` to `unchecked`
 independently of this workspace proof.
 
-The refusal and range rules leave successful parsing, exact classification
-and count for every valid index, complete rendered bytes and digest
-correctness open. The typed dispatcher checks loans and cleanup. Universal
-bundle iteration and status forwarding would require a verifier model of
-the argument stream, member tables and File outcomes across loop iterations.
-The executable tests cover these paths on concrete inputs. Each bundle
+Of the 53 local contracts, 37 specify only required refusal conditions.
+The exact successful classification and count of every valid index in
+`46bd` remain open. The capacity invariant does not connect the parsed
+entry sequence to the input records. The ten bounded wire renderers,
+aggregate rows `b8c5` and `dcba`, identity validation and the mode table
+in `df1b` still lack complete byte specifications. The status and member
+proofs leave index contents, actual File results, exact command output,
+digest correctness and source-to-backend correspondence open.
+Each bundle
 member is tested separately with a missing and a corrupted function dump
 and package descriptor. Those 16 cases require status 2 and 1 respectively,
 empty output and empty diagnostics on both executables. The historical
