@@ -1,5 +1,7 @@
 # Planning and synthesis
 
+- [Compiled delivery comparison](COMPILED-DELIVERIES.md) finds no stable sole leader across four finite resource profiles. Comparison of integrated candidate implementations remains open.
+
 - [Vector compatibility](VECTOR-COMPATIBILITY.md) maps 59 normalized families and rechecks interactions for 14. The remaining 45 are unresolved.
 
 - [Versioned owned wire specification](VERSIONED-OWNED-WIRE-SPECIFICATION.md) executes the same typed client across two fixed SONAME provider versions and observes exact discharge, opaque relay and held resources.

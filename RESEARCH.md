@@ -4816,6 +4816,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Timing preferences and missing evidence for six matched backend paths](research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md)
   - [Fixed-order candidate costs through local publication](research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md)
   - [Standalone and C-callable delivery of the same stdout workload](research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md)
+  - [Four compiled resource profiles through full delivery publication](research/research-management/planning-and-synthesis/COMPILED-DELIVERIES.md)
 - **synthesis-recommendations** (partial) — Derive whole-language recommendations from integrated evidence.
   - [Architecture recommendations for a future LLMLang RFC](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md)
   - [Recommendation reversals for ordered resource observations](research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md)
