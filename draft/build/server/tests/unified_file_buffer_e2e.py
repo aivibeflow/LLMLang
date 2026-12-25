@@ -29,7 +29,7 @@ PAIRS = {
 
 def check_bindings(client, receipt):
     for package, names in (("syscalls", ["stat", "fstat", "close", "openat"]),
-                           ("stdlib", ["io.open", "io.read", "io.stdout", "io.write_all"])):
+                           ("stdlib", ["io.open", "io.read", "io.stdout", "io.write_all", "File.dispose"])):
         tables = package_tables(client, package)
         for name in names:
             api, = (row for row in tables["interfaces"].values() if row["name"] == package + "." + name)

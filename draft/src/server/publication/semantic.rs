@@ -29,6 +29,7 @@ impl Selection {
         target: (&str, &str),
         root: Option<&str>,
         interface: Option<&str>,
+        required: &mut super::super::unified_resolution::RequiredPins,
     ) -> Result<Edges> {
         let mut edges = Edges::default();
         if !owner.unified {
@@ -193,15 +194,46 @@ impl Selection {
                     }
                     if let Some(operation) = record.canonical_declaration["cleanup"].as_str() {
                         self.lifecycle_features.insert("lang.cleanup");
-                        let (interface, implementation) =
-                            cleanup(owner, hash, name, operation, target)?;
-                        pending.push(
-                            graph
-                                .get("interfaces", &[&interface])
-                                .ok_or_else(|| validation("missing cleanup interface"))?,
-                        );
-                        edges.functions.insert(implementation.clone());
-                        edges.bindings.insert((interface, implementation));
+                        // Consumers retain nominal declarations for type checking.
+                        // Resolve their cleanup under the declaring package's exact
+                        // pin and traverse it as a lifecycle edge in that context.
+                        if let Some((slot, _)) = name.split_once('.').filter(|(slot, _)| *slot != owner.name) {
+                            let import = unified_imports::from_rows(&owner.tables["imports"], false)
+                                .map_err(validation)?.into_iter()
+                                .find(|row| row.library == slot && row.kind == unified_imports::ImportType::NativePackage
+                                    && row.version.is_some())
+                                .ok_or_else(|| validation(format!("missing pinned cleanup owner for {name}")))?;
+                            let Some((_, provider)) = required.select(server, owner, &import)? else {
+                                // Defer a missing dependency until all conflicting pins are known.
+                                continue;
+                            };
+                            if provider.tables["structures"].get(hash).is_none_or(|row|
+                                row["canonical_declaration"] != record.canonical_declaration)
+                            {
+                                return Err(validation(format!("different cleanup declaration for {name}")));
+                            }
+                            let (interface, _) = cleanup(provider, hash, name, operation, target)?;
+                            let api = &provider.tables["interfaces"][&interface];
+                            let reference = PackageCall {
+                                package_slot: slot.into(),
+                                qualified_interface: format!("{name}.{operation}"),
+                                required_contract_hash: string(api, "public_contract_hash")?.into(),
+                                function_signature_hash: string(api, "function_signature_hash")?.into(),
+                                required_interface_hash: interface,
+                            };
+                            reference.validate().map_err(validation)?;
+                            edges.packages.insert(reference);
+                        } else {
+                            let (interface, implementation) =
+                                cleanup(owner, hash, name, operation, target)?;
+                            pending.push(
+                                graph
+                                    .get("interfaces", &[&interface])
+                                    .ok_or_else(|| validation("missing cleanup interface"))?,
+                            );
+                            edges.functions.insert(implementation.clone());
+                            edges.bindings.insert((interface, implementation));
+                        }
                     }
                 }
                 _ => {}

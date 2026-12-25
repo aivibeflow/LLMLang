@@ -545,7 +545,7 @@ fn visit_implementation<'a>(
     walked: &mut BTreeSet<(String, String)>,
     members: &mut ClosureMembers,
 ) -> Result<()> {
-    let edges = members.semantic.expand(server, owner, owner_key, target, root, interface)?;
+    let edges = members.semantic.expand(server, owner, owner_key, target, root, interface, &mut members.required)?;
     for (interface, implementation) in edges.bindings {
         members.bindings.insert((owner.name.clone(), interface, implementation));
     }
