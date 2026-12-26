@@ -1898,6 +1898,10 @@ pub(super) fn put_unified_function(
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if llmlang_spg::named_function_text::sum_call::candidate(&parsed.typed, source) {
+        let (text, body) = super::sum_call::author(package, owner, parsed, provided, source, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::record_call::candidate(&parsed.typed, source) {
         let (text, body) = super::record_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));

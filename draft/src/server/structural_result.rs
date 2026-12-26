@@ -483,7 +483,7 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
     if let Some(looping) = super::memory_read::kind(row) {
         return super::memory_read::native_stream::lower(package, row, looping).map(Some);
     }
-    if super::record_call::covers(row) {
+    if super::record_call::tail(row) {
         return Ok(Some(super::record_call::checked(package, row)?.outcome));
     }
     if row["canonical_body"]["body"]["kind"] == named_function_text::parent_record::KIND {

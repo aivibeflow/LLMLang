@@ -909,7 +909,7 @@ impl Gate<'_> {
                                 "query_hash":hash(&("pointer-identity/v1",&context,implementation,&inputs))?});
                             return Ok(());
                         }
-                        if super::record_call::covers(row) {
+                        if super::record_call::tail(row) {
                             let context = hash(&(
                                 "llmlang-dependency-verification/v2",
                                 &owner.manifest.language_version,
@@ -938,9 +938,11 @@ impl Gate<'_> {
                                 binding: Some(selected.resolved_dependent_binding(target, &inputs)?),
                             };
                             let contract = &call.required_contract_hash;
-                            let (id, expected) = obligations::compatibility_row(
-                                &owner.manifest, caller, contract, contract, &edge,
-                            )?;
+                            let (id, expected) = if super::sum_call::covers(row) {
+                                obligations::sum_instance(&owner.manifest, row, caller, contract, contract, &edge)?
+                            } else {
+                                obligations::compatibility_row(&owner.manifest, caller, contract, contract, &edge)?
+                            };
                             if selected.implementation_hash != implementation
                                 || owner.tables["verification_obligations"].get(&id) != Some(&expected)
                             {
@@ -952,9 +954,15 @@ impl Gate<'_> {
                             let plan = super::record_call::checked(&linked, row)?;
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = json!("identical_empty_contract");
-                            check["verification_context_hash"] = json!(hash(&(
-                                "llmlang-record-call-context/v1", &context, &expected, &plan.jobs,
-                            ))?);
+                            check["verification_context_hash"] = if plan.generic_sum {
+                                let args = &row["canonical_body"]["body"]["call"]["type_arguments"];
+                                check["implementation_proof"] = json!({"backend":"parametric_sum",
+                                    "provider":implementation, "type_arguments":args,
+                                    "obligation_hash":id});
+                                json!(hash(&("llmlang-parametric-sum-context/v1", &context, &expected, args))?)
+                            } else {
+                                json!(hash(&("llmlang-record-call-context/v1", &context, &expected, &plan.jobs))?)
+                            };
                             return Ok(());
                         }
                         if foreign_tail::covers(row) {

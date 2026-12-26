@@ -49,7 +49,9 @@ reconciles U018, U026, U030, U031, U035, U038 and U150 with the
 AG-2 and AG-3 requirements. The default daemon can inspect the selected
 graph. The [generic sum checks](draft/reports/implementation-073-075-parametric-sums.md)
 extend U005, U008–009, U011–012 and U014 with by-value Option and Result
-declarations and record the remaining edition coverage. The production
+declarations. The [explicit caller checks](draft/reports/implementation-073-075-sum-calls.md)
+exercise closed instances, exact import replacement and standalone-call
+refusals. Concrete-signature discovery still skips generics. The production
 adoption gate and U147 remain open.
 
 The [current readiness evidence ledger](draft/reports/implementation-073-075-readiness.md)

@@ -3904,7 +3904,7 @@ fn lower_body_inner(
             pending.extend(calls.iter().map(|c| c.callee_impl_hash.clone()));
             return Ok((super::parent_record::checked(package, row)?.0.body, calls.into_iter().collect()));
         }
-        if super::record_call::covers(row) {
+        if super::record_call::tail(row) {
             if super::record_call::external(row)?.is_some() {
                 let call = super::record_call::lower(package, row, bindings, target)?;
                 pending.insert(call.call.callee_impl_hash.clone());
@@ -5532,7 +5532,15 @@ pub(super) fn lower(
         } else {
             None
         };
+        let generic_sum_call = super::sum_call::covers(row);
+        if generic_sum_call {
+            requirements.requires_std |= row["canonical_body"]["body"]["call"]["type_arguments"]
+                .as_array().is_some_and(|args| args.iter().any(|t| t == "ByteVec"));
+        }
         let native_type = |kind: &Value, parameter: bool| {
+            if generic_sum_call {
+                return super::sum_call::native_type(kind.as_str().unwrap_or_default());
+            }
             if outcome.is_some() && super::structural_result::covers_sum_try(&signature) {
                 return match kind.as_str() {
                     Some("Option<Bool>") => Ok(parse_quote!(Option<bool>)),

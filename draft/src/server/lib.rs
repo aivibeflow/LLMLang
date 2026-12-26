@@ -283,6 +283,7 @@ mod record_result;
 mod memory_read;
 mod structural_result;
 mod record_call;
+mod sum_call;
 mod record_mutation;
 mod parent_record;
 mod decimal_write;
@@ -2385,7 +2386,7 @@ impl Server {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing parent initializer binding catalog"))?;
                 *references = factory.select(package, catalog)?.into_iter().collect();
-            } else if record_call::covers(row) {
+            } else if record_call::tail(row) {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing record caller binding catalog"))?;
                 *references = record_call::checked(package, row)?.select(package, catalog)?.into_iter().collect();
@@ -2570,7 +2571,7 @@ impl Server {
                 );
             }
         }
-        let records = package_calls.keys().filter(|id| record_call::covers(&program.tables["functions"][*id]))
+        let records = package_calls.keys().filter(|id| record_call::tail(&program.tables["functions"][*id]))
             .map(String::as_str).collect::<BTreeSet<_>>();
         if !records.is_empty() {
             let target = native::LINUX_X86_64;

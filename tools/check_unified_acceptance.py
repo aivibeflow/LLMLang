@@ -264,6 +264,10 @@ def report(args):
     live_named += ["tools/bootstrap/check_live_named_catalog.py", TESTS + "fixtures/framing_readiness.json",
                    SERVER + "inspection.rs", TESTS + "unified_named_writers_e2e.py"]
     sums = ["draft/reports/implementation-073-075-parametric-sums.md",
+            "draft/reports/implementation-073-075-sum-calls.md",
+            "draft/reports/implementation-073-075-sum-calls.json",
+            "tools/bootstrap/check_sum_calls.py", "draft/src/library/named_function_text/sum_call.rs",
+            SERVER + "sum_call.rs", SERVER + "obligations.rs",
             "draft/reports/implementation-073-075-ast-vocabulary.json",
             "tools/bootstrap/check_ast_vocabulary.py", "tools/bootstrap/check_parametric_sums.py",
             "draft/src/library/named_function_text/parametric_sum.rs", SERVER + "structural_result.rs",

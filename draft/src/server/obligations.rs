@@ -167,7 +167,14 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
                 .filter(|factory| factory.call.callee_impl_hash == *callee
                         && factory.call.required_contract_hash == *required)
                 .and_then(|factory| factory.type_argument.as_deref());
-            let (id, row) = compatibility_instance(&package.manifest, caller, caller_provided, provided, call, argument)?;
+            if let Some(pin) = argument {
+                llmlang_spg::check_hash(pin).map_err(validation)?;
+            }
+            let (id, row) = if super::sum_call::covers(row) {
+                sum_instance(&package.manifest, row, caller, caller_provided, provided, call)?
+            } else {
+                compatibility_instance(&package.manifest, caller, caller_provided, provided, call, argument.map(|arg| json!([arg])))?
+            };
             rows.insert(id, row);
         }
     }
@@ -185,13 +192,25 @@ pub(super) fn compatibility_row(
     compatibility_instance(manifest, caller, caller_provided, callee_provided, call, None)
 }
 
+pub(super) fn sum_instance(
+    manifest: &Manifest, row: &Value, caller: &str, caller_provided: &str, callee_provided: &str,
+    call: &ResolvedCall,
+) -> Result<(String, Value)> {
+    let args = &row["canonical_body"]["body"]["call"]["type_arguments"];
+    if !args.as_array().is_some_and(|a| (1..=2).contains(&a.len()) && a.iter().all(|t|
+        t.as_str().is_some_and(llmlang_spg::named_function_text::sum_call::scalar))) {
+        return Err(validation("missing explicit sum instance"));
+    }
+    compatibility_instance(manifest, caller, caller_provided, callee_provided, call, Some(args.clone()))
+}
+
 fn compatibility_instance(
     manifest: &Manifest,
     caller: &str,
     caller_provided: &str,
     callee_provided: &str,
     call: &ResolvedCall,
-    type_argument: Option<&str>,
+    type_arguments: Option<Value>,
 ) -> Result<(String, Value)> {
     let mut context = json!({
         "language_version": manifest.language_version,
@@ -204,9 +223,8 @@ fn compatibility_instance(
     } else {
         context["dependencies"] = json!(manifest.dependencies);
     }
-    if let Some(pin) = type_argument {
-        llmlang_spg::check_hash(pin).map_err(validation)?;
-        context["type_arguments"] = json!([pin]);
+    if let Some(args) = type_arguments {
+        context["type_arguments"] = args;
     }
     let context_hash = hash(&("llmlang-verification-context/v1", context))?;
     let mut row = json!({
