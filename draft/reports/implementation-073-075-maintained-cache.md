@@ -40,7 +40,6 @@ metrics. Import lacks workspace counters, so solver counts for import come from 
 Boogie and Z3 batch and direct Z3 timing events. Workspace start counts
 were also compared with these events.
 
-
 ### Seven-package group
 
 The paired3 group covers 33 maintained functions and 29 distinct bound
@@ -74,6 +73,32 @@ gone, and the first disk lookup needs a new process's server image digest.
 The projection component decreased in aggregate. Most of the restart
 difference is outside it. This sample cannot isolate a general speedup.
 
+### Reviewed stdlib
+
+The hosted group adds 25 functions and 25 bound implementations. Both
+arms loaded builtin and syscalls first, then the same reviewed stdlib
+publication. They matched on the same identity and cache checks. Its
+PARTIALLY_VERIFIED result remained unchanged. Import started ten direct
+Z3 checks. The first workspace verification reused 30 verdicts and
+started three checks. Each subsequent request reused 33 verdicts with
+no solver starts. Restart recorded four disk generation hits, no disk
+misses and three generation misses outside that tier. This reconstructed
+publication had no certificate rechecks in workspace responses.
+
+| Request | Base wall s | New wall s | Base CPU s | New CPU s | Base projection s | New projection s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First verify | 93.042 | 74.055 | 41.10 | 40.94 | 4.892 | 3.437 |
+| Warm verify | 61.461 | 38.807 | 41.01 | 25.30 | 2.622 | 1.248 |
+| Commit | 95.267 | 49.061 | 41.88 | 26.95 | 6.971 | 1.106 |
+| Restart verify | 67.890 | 86.338 | 45.91 | 42.44 | 2.935 | 2.078 |
+
+Restart regressed in wall time despite lower daemon CPU time. The
+dependency upgrade stage rose from 31.905 to 53.967 s. Two workspace
+obligation generation events on the new server took 8.257 s in total.
+Freshness checks and workspace planning remain costly even at zero
+solver starts. Differences outside the changed code and concurrent load
+limit attribution.
+
 ## Proof controls
 
 Both servers emitted identical nine-row cache journals in the separate
@@ -95,6 +120,12 @@ checks replacement, disk corruption and changed renderer image. The
 [reuse test](../build/server/tests/verification_reuse_target.py) exercises
 apply and changed solver inputs. No new authority attaches to a cache
 hit, status field or archive.
+
+The selected repin test, probe guards and reachable-provider controls
+also passed, including the stale selected provider, target context,
+changed body, public contract and Z3 image cases. The focused Rust
+selection from the earlier report plus publication::tests:: passed
+35 tests. All seven earlier MCP scripts passed.
 
 ## Reproduction
 
@@ -122,6 +153,7 @@ python -B "$driver" "$base" "$archives" "$out/base" "$@" &
 baseline=$!
 python -B "$driver" "$server" "$archives" "$out/current" "$@"
 wait "$baseline"
+# Repeat in fresh output directories with set -- stdlib for the hosted group.
 ```
 
 This targeted comparison leaves U135 open. No final matrix, target support,
