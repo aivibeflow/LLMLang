@@ -4595,7 +4595,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 OS-03 · A Linux eventfd read can cover 100 completions](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md)
   - [CQ-LEASE-01 — Linux descriptor transfer through wrap and peer exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md)
   - [CQ-WAKE-01 — Linux poll across arming, sleep and rearming](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-WAKE-01/REPORT.md)
-- **os-namespace-routing** (partial) — Can applications customize resource lookup without changing the authority or identity of existing open objects?
+- **os-namespace-routing** (completed) — Can applications customize resource lookup without changing the authority or identity of existing open objects?
   - [RT-38 OS-05 · os-namespace-routing/c1 · protocol 1](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md)
   - [RT-38 OS-05 · Two client roots and translator launches](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md)
   - [RT-38 OS-05 · Retained descriptor rights across rebinding](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md)
@@ -4605,6 +4605,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 OS-05 · Prospective amendment for activation evidence](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md)
   - [RT-38 OS-05 · Activation after a shared startup failure](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md)
   - [OS-05-COST-01 — Linux route caching reduced traffic with mixed elapsed costs](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REPORT.md)
+  - [RT-38 OS-05 · Review of translator routing and lookup costs](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REVIEW.md)
   - [RT-38 OS-05 · Live namespace routes and retained Linux descriptors](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md)
   - [RT-38 OS-05 · Review of live lookup and retained grants](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md)
 - **os-recovery** (partial) — Which service state and external effects can be recovered safely across a change of process generation?

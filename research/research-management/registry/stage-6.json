@@ -836,7 +836,7 @@
     {
       "id": "os-namespace-routing",
       "goal": "Can applications customize resource lookup without changing the authority or identity of existing open objects?",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "protocol1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md",
         "model1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md",
@@ -847,6 +847,7 @@
         "activation-v2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md",
         "activation-v2-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md",
         "cost1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REPORT.md",
+        "cost-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REVIEW.md",
         "live-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md",
         "live-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md"
       },
@@ -854,12 +855,13 @@
         {
           "id": "c1",
           "test": "Compare central and delegated lookup using two roots, active and passive translators, per-client remaps and cold and warm opens. Check routing, activation counts and lookup costs from an independent graph.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "model1",
             "activation-trace",
             "activation-v2-results",
-            "cost1"
+            "cost1",
+            "cost-review"
           ]
         },
         {
