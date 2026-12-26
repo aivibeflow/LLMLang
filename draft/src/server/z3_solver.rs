@@ -248,6 +248,12 @@ impl Solver {
         );
         super::cache_stats::direct_z3_check();
         let result = self.solve_wire(&script, check_deadline, values, core, mathematical);
+        super::ci_trace::backend(|b| match &result {
+            Ok(Outcome::Sat(_)) => b.z3_sat += 1,
+            Ok(Outcome::Unsat(_)) => b.z3_unsat += 1,
+            Ok(Outcome::Unknown(_)) => b.z3_unknown += 1,
+            Err(_) => b.z3_error += 1,
+        });
         // Wait for any requested model or core before measuring. Include
         // the actual timeout and follow-up request in the backend identity.
         super::ci_trace::record(|| {

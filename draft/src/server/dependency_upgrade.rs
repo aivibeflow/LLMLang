@@ -1650,6 +1650,7 @@ pub(super) fn compare_syscall_rejections(server: &Server, owner: &Program) -> Re
     Ok(gate.failures)
 }
 
+#[cfg(test)]
 pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Result<Option<Value>> {
     let views = publication::Views::new(server, program);
     views.during(|| check_in(server, program, previous, Some(&views)))

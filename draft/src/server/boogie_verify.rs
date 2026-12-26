@@ -30,6 +30,7 @@ static TOOL_FAILURE: LazyLock<Regex> = LazyLock::new(|| {
 /// Run the single contract-only VC without reusing body proofs. Require
 /// an unambiguous successful result, including the procedure count.
 pub(super) fn dependency_refinement(source: &str) -> super::Result<()> {
+    super::ci_trace::backend(|b| b.refinement_batches_requested += 1);
     let result = boogie_process::run(&json!({"action":"prove", "source":source, "procedures":[]}));
     let output = format!("{}\n{}", result["stdout"].as_str().unwrap_or_default(),
         result["stderr"].as_str().unwrap_or_default());
@@ -297,8 +298,10 @@ pub(super) fn verify(
     queries: &super::proof_derivations::Derivations<boogie_lower::Chunk>,
 ) -> super::Result<Value> {
     let prepared = if let Some(prepared) = prepared.get() {
+        super::ci_trace::backend(|b| b.prepared_hits += 1);
         prepared
     } else {
+        super::ci_trace::backend(|b| b.prepared_misses += 1);
         let lowered = run_timing::measure("backend-detail", "assemble Boogie obligations", || {
             let manifest = &request["package"]["manifest"];
             Prepared::new(boogie_lower::lower(program, contracts, manifest, queries)?, manifest)
@@ -317,6 +320,7 @@ pub(super) fn verify(
     let (boogie, z3) = match (executable("BOOGIE", "boogie"), executable("Z3", "z3")) {
         (Ok(boogie), Ok(z3)) => (boogie, z3),
         (boogie, z3) => {
+            super::ci_trace::backend(|b| b.missing_backend += 1);
             let missing = [
                 ("Boogie", "BOOGIE", "boogie", boogie.is_err()),
                 ("Z3", "Z3", "z3", z3.is_err()),
@@ -451,6 +455,23 @@ pub(super) fn verify(
         .flat_map(procedures_for)
         .filter(|name| !reused.contains(*name))
         .collect::<Vec<_>>();
+    super::ci_trace::backend(|b| {
+        for check in &checks {
+            let name = check["function"].as_str().unwrap_or_default();
+            if !keys.contains_key(name) {
+                b.receipt_unavailable += 1;
+            } else {
+                match check["reused_procedures"].as_array().map(Vec::len) {
+                    Some(n) if n == procedures_for(check).count() => b.receipt_full += 1,
+                    Some(_) => b.receipt_partial += 1,
+                    None => b.receipt_miss += 1,
+                }
+            }
+        }
+        b.procedures_restored += reused.len() as u64;
+        b.procedures_fresh += fresh.len() as u64;
+        b.scalar_batches_requested += u64::from(!fresh.is_empty());
+    });
     if !reused.is_empty() {
         report["reused_obligations"] = json!(reused.len());
         report["reused_checks"] = json!(checks

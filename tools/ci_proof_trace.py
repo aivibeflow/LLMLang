@@ -109,7 +109,7 @@ def aggregate(jobs):
 def render(result):
     c = Counter(result["coverage"])
     lines = ["", "### Diagnostic proof identities", "",
-             f"Reporting operations {c['reported']}, legacy {c['legacy']}, invalid detail {c['invalid']}. "
+             f"Reporting operations {c['reported']}, without trace (legacy or disabled) {c['legacy']}, invalid detail {c['invalid']}. "
              f"Dropped events {c['dropped'] + c['summary_dropped']}, unavailable identities {c['unavailable']}.",
              "", "| Route | Events | Keys | Repeated keys | Cross-job keys | Later events in same workspace | Of these, reported reuse |",
              "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from ci_cache_statistics import FIELDS, markdown, summarise
+from ci_cache_statistics import BACKEND, FIELDS, markdown, summarise
 
 
 def sample(*, native_cleanup_proofs=None, operation="verify_workspace", **counters):
@@ -28,6 +28,52 @@ def traced(workspace="a", context="c", toolchain="d", decision="absent", intent=
 
 
 class CacheStatisticsTest(unittest.TestCase):
+    def test_backend_coverage_survives_trace_cap_and_legacy_records(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "one"
+            r = json.loads(sample(operation="commit_workspace", z3_started=3, history_hits=3,
+                                  certificates_rechecked=2, verdict_hits=3, generation_hits=4))
+            r["cache_stats"].update(boogie_batches_started=2, generation_disk=dict(hits=2, misses=1))
+            r["backend"] = dict.fromkeys(BACKEND, 0)
+            r["backend"].update(scalar_batches_requested=2, refinement_batches_requested=1,
+                                batch_process_complete=1, z3_unknown=1, z3_unsat=2, receipt_full=1,
+                                receipt_partial=1, receipt_miss=2, receipt_unavailable=4,
+                                package_certificates=1, local_certificates=1, local_verdicts=1)
+            r["trace"] = traced()["trace"]
+            r["trace"]["dropped"] = 44
+            path.write_text(json.dumps(r) + "\n" + sample(z3_started=7))
+            report = summarise([("suite", path), ("empty", Path(root) / "absent")], {})
+            c = report["total"]
+            self.assertEqual(c["z3_started"], 10)
+            self.assertEqual(c["backend_records"], 1)
+            self.assertEqual(c["generation_disk_hits"], 2)
+            self.assertEqual(c["verdict_hits"], 3)
+            self.assertEqual(report["jobs"]["suite"]["operations"]["commit_workspace"]["receipt_partial"], 1)
+            text = markdown(report)
+            self.assertIn("Backend detail covers 1/2", text)
+            self.assertIn("1/4 (25.0%)", text)
+            self.assertIn("Unstarted / started without completion | 1 / 1", text)
+            self.assertIn("Z3 work inside Boogie is unobserved", text)
+            self.assertNotIn("0 / 7", text)
+
+    def test_invalid_backend_detail_never_erases_public_counts(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "one"
+            rows = []
+            for field, value in [("z3_sat", 1), ("batch_process_complete", 1), ("local_verdicts", 1),
+                                 ("prepared_hits", True), ("receipt_partial", "secret")]:
+                row = json.loads(sample(generation_hits=1))
+                row["cache_stats"].update(boogie_batches_started=0, generation_disk={"hits": "secret"})
+                row["backend"] = dict.fromkeys(BACKEND, 0)
+                row["backend"][field] = value
+                rows.append(row)
+            path.write_text("\n".join(map(json.dumps, rows)))
+            report = summarise([("suite", path)], {})
+            self.assertEqual(report["total"]["generation_hits"], 5)
+            self.assertEqual(report["total"]["backend_invalid"], 5)
+            self.assertEqual(report["total"]["generation_disk_invalid"], 5)
+            self.assertNotIn("secret", json.dumps(report))
+
     def test_identity_repeats_do_not_imply_history_admission(self):
         with TemporaryDirectory() as root:
             left, right = Path(root) / "one", Path(root) / "two"
