@@ -205,6 +205,7 @@ impl<'a> Job<'a> {
         evidence: &'a PremiseEvidence<'a>,
         receipt: Option<(&ReceiptCache, &str)>,
         public_plan: Option<(&PublicInput, &super::proof_derivations::Derivations<Value>)>,
+        unsat: &mut LocalUnsat,
     ) -> Result<Value> {
         let dense_cases = self.dense_case_count() > 0;
         let mut body = Body::new(job, deadline, evidence);
@@ -359,6 +360,7 @@ impl<'a> Job<'a> {
             deadline,
             dense_cases,
             receipt.filter(|_| dense_cases && body.primitive_assumptions.is_empty()),
+            unsat,
         )?;
         if checks_body {
             for (&path, obligations) in &body.definedness {
@@ -478,7 +480,31 @@ fn status(mut row: Value, status: &str, diagnostic: Option<&str>) -> Value {
     row
 }
 
+/// Share a solver answer only during one run with its frozen inputs and
+/// single solver fingerprint. Both jobs must expand their own selected
+/// calls and check all preconditions, definedness and refinements. The
+/// key includes every assertion, declaration and consumed summary. A
+/// forwarding caller can therefore share a provider's *identical* query
+/// without taking its private contract as an assumption.
+#[derive(Default)]
+struct LocalUnsat {
+    queries: BTreeSet<(String, String)>,
+    bytes: usize,
+}
+
+impl LocalUnsat {
+    fn remember(&mut self, context: String, assertions: String) {
+        let size = context.len() + assertions.len();
+        if self.queries.len() < 4096 && size <= 32 * 1024 * 1024 - self.bytes
+            && self.queries.insert((context, assertions))
+        {
+            self.bytes += size;
+        }
+    }
+}
+
 struct Prover<'a, 'b> {
+    unsat: &'a mut LocalUnsat,
     formula: &'a mut Formula,
     body: &'a Body<'b>,
     row: &'a Value,
@@ -498,6 +524,7 @@ impl<'a, 'b> Prover<'a, 'b> {
         deadline: Instant,
         dense_cases: bool,
         receipt: Option<(&'a ReceiptCache, &'a str)>,
+        unsat: &'a mut LocalUnsat,
     ) -> Result<Self> {
         let observed = body
             .observations
@@ -520,6 +547,7 @@ impl<'a, 'b> Prover<'a, 'b> {
             observed,
             dense_cases,
             receipt,
+            unsat,
         })
     }
 
@@ -634,13 +662,6 @@ impl<'a, 'b> Prover<'a, 'b> {
                 resume_solver(self.solver, self.deadline)?;
             }
         }
-        let assertions = self.formula.specialize_assertions(
-            self.body
-                .constraints
-                .iter()
-                .copied()
-                .chain([assumptions, negated]),
-        );
         let mut observed = values
             .values()
             .map(|value| value.bits)
@@ -649,6 +670,17 @@ impl<'a, 'b> Prover<'a, 'b> {
         if let Some(call) = call {
             observed.extend(call.arguments.values().map(|argument| argument.bits));
         }
+        let share = failure == "body-postcondition"
+            && self.row["kind"] == "body_conformance"
+            && values.get("result").is_some_and(|t| t.kind == Kind("F64"))
+            && self.body.primitive_assumptions.is_empty()
+            && self.solver.fingerprint.is_some();
+        let terms = self.body.constraints.iter().copied().chain([assumptions, negated]);
+        let assertions = if share {
+            self.formula.observed_assertions(terms, &observed)
+        } else {
+            self.formula.specialize_assertions(terms)
+        };
         let names = observed.iter().map(ToString::to_string).collect::<Vec<_>>();
         let names = names.iter().map(String::as_str).collect::<Vec<_>>();
         let uses_summary = !self.body.summarized_bodies.is_empty();
@@ -666,6 +698,15 @@ impl<'a, 'b> Prover<'a, 'b> {
         if let Some((cache, key)) = &guard_receipt {
             if super::cache_stats::verdict(cache.read(key).filter(|row| row == &json!({"status":"VERIFIED"}))).is_some() {
                 return run_timing::measure("backend-detail", "reuse floating guard UNSAT", || Ok(None));
+            }
+        }
+        let local = share.then(|| json!([
+            self.row["provided_contract_hash"], self.body.direct_summaries,
+            self.body.bound_premises, self.dense_cases, bitvectors, names,
+        ]).to_string());
+        if let Some(context) = &local {
+            if Instant::now() < self.deadline && self.unsat.queries.contains(&(context.clone(), assertions.clone())) {
+                return run_timing::measure("backend-detail", "identical F64 query UNSAT", || Ok(None));
             }
         }
         let outcome = if bitvectors {
@@ -715,6 +756,9 @@ impl<'a, 'b> Prover<'a, 'b> {
         }
         let model = match outcome {
             Outcome::Unsat(_) => {
+                if let Some(context) = local {
+                    self.unsat.remember(context, assertions);
+                }
                 if let Some((cache, key)) = guard_receipt {
                     cache.save(&key, &json!({"status":"VERIFIED"}));
                 }
@@ -959,6 +1003,7 @@ pub(super) fn run(
     let mut deadline = started + FAMILY_TIME;
     let mut checks = Vec::new();
     let mut restart_failure = None;
+    let mut unsat = LocalUnsat::default();
     let mut verified_bodies = VerifiedBodies::new();
     let mut public_bodies = VerifiedBodies::new();
     let mut verified_refinements = VerifiedRefinements::new();
@@ -1022,7 +1067,7 @@ pub(super) fn run(
             } else {
                 let receipt = cache.as_ref().zip(key.as_deref());
                 let public_plan = public_input.as_ref().map(|input| (input, public_queries));
-                let proof = checked.verify(job, solver, deadline, &evidence, receipt, public_plan)?;
+                let proof = checked.verify(job, solver, deadline, &evidence, receipt, public_plan, &mut unsat)?;
                 if proof["status"] != "VERIFIED"
                     && proof.get("summarized_bodies").is_some()
                     && Instant::now() < deadline
@@ -1037,7 +1082,7 @@ pub(super) fn run(
                         allow_public_contracts: false,
                     };
                     let mut inline = Job::prepare(job)?
-                        .verify(job, solver, deadline, &inline_evidence, receipt, None)?;
+                        .verify(job, solver, deadline, &inline_evidence, receipt, None, &mut unsat)?;
                     if inline["status"] != "VERIFIED" {
                         inline["summary_attempt"] = json!({
                             "status": proof["status"],
@@ -1075,6 +1120,61 @@ pub(super) fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn f64_local_unsat_is_exact_and_bounded() {
+        let mut memo = LocalUnsat::default();
+        memo.remember("context".into(), "first".into());
+        memo.remember("context".into(), "first".into());
+        assert_eq!(memo.bytes, 12);
+        assert!(memo.queries.contains(&("context".into(), "first".into())));
+        assert!(!memo.queries.contains(&("context".into(), "other".into())));
+        assert!(!memo.queries.contains(&("changed".into(), "first".into())));
+        memo.bytes = 32 * 1024 * 1024;
+        memo.remember("other".into(), "second".into());
+        assert_eq!(memo.queries.len(), 1);
+        assert!(LocalUnsat::default().queries.is_empty());
+    }
+
+    #[test]
+    #[ignore = "requires Z3"]
+    fn f64_observation_cone_preserves_solver_models() {
+        use super::super::floating_terms::Sort;
+        let mut solver = Solver::spawn().unwrap();
+        let mut f = Formula::default();
+        let input = f.input(Kind("F64")).unwrap();
+        let spare = f.input(Kind("F64")).unwrap();
+        let unused = f.input(Kind("F64")).unwrap();
+        let sign = f.bv(64, 1 << 63);
+        let flipped = f.apply(Sort::Word(64), "bvxor", &[input.bits, sign]);
+        let observed = BTreeSet::from([input.bits, flipped, spare.bits]);
+        let names = [input.bits.to_string(), flipped.to_string(), spare.bits.to_string()];
+        let refs = names.each_ref().map(String::as_str);
+        for raw in [0, 1, 1 << 63, 0x7ff0_0000_0000_0000, 0x7ff8_0000_0000_0001] {
+            let original = f.bv(64, raw);
+            let other = f.bv(64, raw ^ (1 << 63));
+            let fixed = f.equal(input.bits, original);
+            let correct = f.equal(flipped, other);
+            let wrong = f.not(correct);
+            for (claim, sat) in [(correct, true), (wrong, false)] {
+                let full = f.specialize_assertions([fixed, claim]);
+                let reduced = f.observed_assertions([fixed, claim], &observed);
+                assert!(full.contains(&format!("declare-const {} ", unused.bits)));
+                assert!(!reduced.contains(&format!("declare-const {} ", unused.bits)));
+                for query in [full, reduced] {
+                    match solver.check(&query, &refs, false, Instant::now() + Duration::from_secs(5)).unwrap() {
+                        Outcome::Sat(values) if sat => {
+                            assert_eq!(values.len(), 3);
+                            assert_eq!(values[0], format!("#x{raw:016x}"));
+                            assert_eq!(values[1], format!("#x{:016x}", raw ^ (1 << 63)));
+                        }
+                        Outcome::Unsat(_) if !sat => (),
+                        _ => panic!("wrong result for {raw:x}"),
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn guard_receipts_require_the_exact_query_and_job() {

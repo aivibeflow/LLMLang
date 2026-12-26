@@ -323,6 +323,20 @@ impl Formula {
         self.render_assertions(&fixed, terms, Some(&declarations))
     }
 
+    /// Retain every assertion and every term requested in a countermodel.
+    /// Other define-fun declarations are pure, acyclic abbreviations. They
+    /// cannot constrain the input domain or affect an observed model.
+    pub(super) fn observed_assertions(
+        &self,
+        terms: impl IntoIterator<Item = Symbol>,
+        observed: &BTreeSet<Symbol>,
+    ) -> String {
+        let terms: Vec<_> = terms.into_iter().collect();
+        let needed = self.declaration_cone(terms.iter().chain(observed).copied());
+        let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
+        self.render_assertions(&fixed, terms, Some(&needed))
+    }
+
     fn declaration_cone(&self, terms: impl IntoIterator<Item = Symbol>) -> BTreeSet<usize> {
         let mut pending = terms
             .into_iter()
