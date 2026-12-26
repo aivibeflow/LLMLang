@@ -27,12 +27,13 @@ impl Context {
         }
         let Some((parameters, result)) = signature.strip_prefix('(').and_then(|text| text.split_once(") -> "))
             else { return Ok(None) };
-        if matches!(result, "Option<Bool>" | "\"Result<Bool, I32>\"") {
+        if parameters.contains("Option<Bool>") || parameters.contains("Result<Bool, I32>") {
+            if !matches!(result, "Bool" | "I32" | "Option<Bool>" | "\"Result<Bool, I32>\"") { return Ok(None); }
             let ty = result.trim_matches('"');
             let sig = crate::signature::decode_signature(signature)?;
             let Some(params) = sig["parameters"].as_array() else { return Ok(None) };
             if !params.is_empty() && params.iter().all(|p| {
-                matches!(p["type"].as_str(), Some("Option<Bool>" | "Result<Bool, I32>"))
+                matches!(p["type"].as_str(), Some("Bool" | "I32" | "Option<Bool>" | "Result<Bool, I32>"))
             }) {
                 let inputs = params.iter().map(|p| Ok((
                     super::parametric_sum::name(p["name"].as_str().unwrap_or_default())?,

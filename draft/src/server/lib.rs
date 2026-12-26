@@ -3535,6 +3535,7 @@ impl Server {
                 let source_owner = owned_c_string::source_owner(program, dependencies, hash, row)?;
                 let dependencies = boundaries.dependencies.get(hash);
                 if dependencies.is_none() && (portable_scalar_bodies.contains_key(hash)
+                    || structural_result::proof::signature(package, row)?.is_some()
                     || scalar_source::supported_signature(package, row))
                 {
                     pending.push(hash);
@@ -3725,6 +3726,16 @@ impl Server {
             .retain(|id, _| checked.contains(id.as_str()));
         for hash in checked {
             let row = &package.tables["functions"][hash];
+            // Keep the source signature and immutable pins. Only the private
+            // proof view expands concrete sums into scalar components.
+            if let Some(signature) = structural_result::proof::signature(package, row)? {
+                let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
+                let (typed, body) = structural_result::proof::project(package, row, &signature)?;
+                view["sum_source_signature"] = signature;
+                view["typed_signature"] = typed;
+                view["canonical_body"] = body;
+                continue;
+            }
             // Unified-profile rows lower through the one AST→scalar-IR
             // converter of the unified body path: the verified IR is derived
             // from the same canonical AST the compiler consumes, so the
