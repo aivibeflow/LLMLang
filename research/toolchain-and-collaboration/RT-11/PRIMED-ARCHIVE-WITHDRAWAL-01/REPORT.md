@@ -1,5 +1,7 @@
 # Primed archive withdrawal after a consumed contract edit
 
+The [qualified continuation](QUALIFIED-REPLAY.md) completed both series under a separately published budget. The original preflight below records the first environment.
+
 **RT-11 · PRIMED-ARCHIVE-WITHDRAWAL-01 · 2026-12-26**
 [Stage 3 compiler-invalidation/c2](../../../research-management/registry/stage-3.json)
 remains open. Inconclusive, prerequisite failure. Exploratory evidence only.
@@ -102,8 +104,7 @@ dependencies and the normal verifier environment. Verify tool availability
 and publish the renewed budget before another build. Use the same binary
 across two clean worktrees at the runner commit. With absolute paths for
 the binary and receipts, run the first command in the first tree and the
-second in the clean replay tree, then audit both. These commands remain
-untested on this host.
+second in the clean replay tree, then audit both. These commands were unavailable during the initial preflight.
 
 ~~~sh
 d=research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01

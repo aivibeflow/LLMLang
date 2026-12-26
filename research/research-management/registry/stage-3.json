@@ -76,7 +76,8 @@
         "r13": "research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DELIVERY-CONTROLS.md",
         "r14": "research/toolchain-and-collaboration/RT-11/ORDINARY-COMPILED-ACTION-BOUNDARY-01/REPORT.md",
         "r15": "research/toolchain-and-collaboration/RT-11/STATIC-IMPORT-CONTRACT-01/REPORT.md",
-        "r16": "research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/REPORT.md"
+        "r16": "research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/REPORT.md",
+        "r17": "research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md"
       },
       "criteria": [
         {
@@ -106,7 +107,8 @@
             "r13",
             "r14",
             "r15",
-            "r16"
+            "r16",
+            "r17"
           ]
         }
       ]

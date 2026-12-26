@@ -1,0 +1,18 @@
+{
+  "args": [
+    "timeout",
+    "120",
+    "python3",
+    "-B",
+    "research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/audit.py",
+    "/workspace/scratch/rt11-qualification-58a180fd/first.json.gz",
+    "/workspace/scratch/rt11-qualification-58a180fd/clean.json.gz"
+  ],
+  "root": "/workspace/scratch/rt11-clean-023c5904",
+  "revision": "023c590405e6527689e015389b48e3b2ae882f51",
+  "status": "",
+  "elapsed_ns": 95547550,
+  "exit": 0,
+  "stdout": "{\"costs_ns\": [[\"prime\", \"warm\", 43479613, 900585920, 832695117], [\"prime\", \"fresh\", 70464044, 716096816, 650239317], [\"edit\", \"warm\", null, 704027925, 617048702], [\"edit\", \"fresh\", 119431450, 368686469, 329574273], [\"repeat\", \"warm\", null, 507991794, 388624923], [\"repeat\", \"fresh\", 42161885, 499328546, 421380884], [\"withdraw\", \"warm\", null, 94424638, 0], [\"withdraw\", \"fresh\", null, 33994657, 0], [\"recover\", \"warm\", 38260885, 647317098, 561151145], [\"recover\", \"fresh\", 74552589, 709348371, 648461285]], \"deliveries\": 8, \"retained\": [\"/workspace/scratch/rt11-qualification-58a180fd/tmptwkc90jv/warm/state/artifacts/libllmlang_68464fe82758ead86ee208121445ce74fd4c0638597fc7d365493e64b44b5f30-opt.h\", \"/workspace/scratch/rt11-qualification-58a180fd/tmptwkc90jv/warm/state/artifacts/libllmlang_68464fe82758ead86ee208121445ce74fd4c0638597fc7d365493e64b44b5f30-opt.so\", \"/workspace/scratch/rt11-qualification-58a180fd/tmptwkc90jv/warm/state/artifacts/libllmlang_6e394e11abcc1a83fbbece45633625239e7fa88f5bf1494a12aee2f3f65bade3-opt.h\", \"/workspace/scratch/rt11-qualification-58a180fd/tmptwkc90jv/warm/state/artifacts/libllmlang_6e394e11abcc1a83fbbece45633625239e7fa88f5bf1494a12aee2f3f65bade3-opt.so\"], \"setup_ns\": 9139516245, \"total_ns\": 16768994964}\n{\"costs_ns\": [[\"prime\", \"warm\", 76898174, 560438071, 498074726], [\"prime\", \"fresh\", 74443610, 810385129, 746110375], [\"edit\", \"warm\", null, 497064979, 429467322], [\"edit\", \"fresh\", 69432773, 384529052, 335332832], [\"repeat\", \"warm\", null, 497261001, 446376699], [\"repeat\", \"fresh\", 41691868, 382509181, 347366417], [\"withdraw\", \"warm\", null, 33438316, 0], [\"withdraw\", \"fresh\", null, 22916466, 0], [\"recover\", \"warm\", 36812671, 364402350, 322596254], [\"recover\", \"fresh\", 42606289, 393352600, 354011758]], \"deliveries\": 8, \"retained\": [\"/workspace/scratch/rt11-qualification-58a180fd/tmpea2chgf2/warm/state/artifacts/libllmlang_7696e0910207ba6a7114f8a562f4ef4a1dab1154c158311a847630c497503b24-opt.h\", \"/workspace/scratch/rt11-qualification-58a180fd/tmpea2chgf2/warm/state/artifacts/libllmlang_7696e0910207ba6a7114f8a562f4ef4a1dab1154c158311a847630c497503b24-opt.so\", \"/workspace/scratch/rt11-qualification-58a180fd/tmpea2chgf2/warm/state/artifacts/libllmlang_a9e998273c0c002356ec06399f4e229ee079c0e684ddb124d6e7b47c351b6bff-opt.h\", \"/workspace/scratch/rt11-qualification-58a180fd/tmpea2chgf2/warm/state/artifacts/libllmlang_a9e998273c0c002356ec06399f4e229ee079c0e684ddb124d6e7b47c351b6bff-opt.so\"], \"setup_ns\": 9478975324, \"total_ns\": 15513493755}\n",
+  "stderr": ""
+}

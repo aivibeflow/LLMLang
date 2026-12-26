@@ -1,0 +1,19 @@
+{
+  "args": [
+    "timeout",
+    "300",
+    "python3",
+    "-B",
+    "research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/run.py",
+    "/workspace/scratch/rt11-qualification-58a180fd/target-023c5904/debug/llmlang-server",
+    "/workspace/scratch/rt11-qualification-58a180fd/first.json.gz"
+  ],
+  "root": "/workspace/scratch/rt11-build-023c5904",
+  "revision": "023c590405e6527689e015389b48e3b2ae882f51",
+  "status": "",
+  "elapsed_ns": 17274801851,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "receipt_sha256": "504f5a59997e1b5e3598c01d0e6e24381e9b6c514ede4ad18d1cfb4297a08a78"
+}

@@ -4338,6 +4338,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary compilation after consumed and unconsumed contract edits](research/toolchain-and-collaboration/RT-11/ORDINARY-COMPILED-ACTION-BOUNDARY-01/REPORT.md)
   - [Static archive reuse across a consumed contract edit](research/toolchain-and-collaboration/RT-11/STATIC-IMPORT-CONTRACT-01/REPORT.md)
   - [Primed archive withdrawal after a consumed contract edit](research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/REPORT.md)
+  - [Withdrawal refuses a new build while the previous ELF remains callable](research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
