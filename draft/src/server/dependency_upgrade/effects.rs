@@ -1225,7 +1225,7 @@ fn hosted_helper_target_pins() {
         mixed.insert(wrong);
         assert!(!matches_cfg(&mixed, native::LINUX_X86_64));
     }
-    assert!(native_profile(native::LINUX_I686, &BTreeSet::new(), true, false, false).is_err());
+    assert!(native_profile(native::LINUX_I686, &BTreeSet::new(), true, false, false, false).is_err());
 }
 
 #[test]
