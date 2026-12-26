@@ -29,7 +29,7 @@ pub(super) fn task(body: &Value) -> Result<Value> {
     let mut exits = Vec::new();
     let mut suspensions = Vec::new();
     let control = |arg: &Value| -> Result<()> {
-        if body["parameters"] != json!(["TaskCancelRef"])
+        if body["parameters"][0] != "TaskCancelRef"
             || arg["kind"] != "binding"
             || arg["type"] != "TaskCancelRef"
             || id(arg)? != 0
@@ -111,14 +111,41 @@ pub(super) fn task(body: &Value) -> Result<Value> {
     if steps.last().is_none_or(|s| s["kind"] != "return") {
         return Err(bad());
     }
-    Ok(
-        json!({"release_order":"descending_binding_id","lexical_exit_sites":exits,"suspension_sites":suspensions}),
-    )
+    let mut ledger = json!({"release_order":"descending_binding_id","lexical_exit_sites":exits,"suspension_sites":suspensions});
+    if super::hosted::owner_pin(body).is_some() {
+        // An owned worker has no place reads, reassignment, aliases or
+        // transfer out. Every live prefix has precisely the parameter.
+        if views != 0
+            || steps.iter().any(|step| match step["kind"].as_str() {
+                Some("await") => step["operation"] != "builtin.task_yield",
+                Some("if_return") => {
+                    guard(&step["condition"]).0["operation"] != "builtin.task_cancel"
+                }
+                Some("unit" | "return") => false,
+                _ => true,
+            })
+        {
+            return Err(bad());
+        }
+        let slot = usize::from(body["parameters"][0] == "TaskCancelRef");
+        ledger["unpolled_drop"] = json!(slot);
+        for exit in ledger["lexical_exit_sites"]
+            .as_array_mut()
+            .ok_or_else(bad)?
+        {
+            exit["drop_parameter"] = json!(slot);
+        }
+        for park in ledger["suspension_sites"].as_array_mut().ok_or_else(bad)? {
+            park["cancel_drop_parameter"] = json!(slot);
+        }
+    }
+    Ok(ledger)
 }
 
 pub(super) struct Work<'a> {
     pub operation: &'a str,
     pub control: Option<u64>,
+    pub owner: Option<&'a Value>,
     pub origin: usize,
     pub bindings: Vec<u64>,
 }
@@ -143,11 +170,23 @@ fn take<'a>(
         Some("cold") => {
             let origin = *next;
             *next += 1;
+            let mut args = expr["arguments"].as_array().ok_or_else(bad)?.as_slice();
+            let mut owner = None;
+            if let [rest @ .., arg] = args {
+                if arg["kind"] == "move"
+                    && id(arg)? == 0
+                    && arg["type"]["struct_impl_hash"].is_string()
+                {
+                    owner = Some(arg);
+                    args = rest;
+                }
+            }
             Ok(Work {
                 origin,
+                owner,
                 bindings: vec![],
                 operation: expr["operation"].as_str().ok_or_else(bad)?,
-                control: match expr["arguments"].as_array().ok_or_else(bad)?.as_slice() {
+                control: match args {
                     [] => None,
                     [arg] => Some(borrowed(arg, "TaskCancel")?),
                     _ => return Err(bad()),
@@ -166,7 +205,9 @@ pub(super) fn pairs(body: &Value) -> Result<Vec<Pair<'_>>> {
     let mut locals = BTreeMap::new();
     let mut pairs = Vec::new();
     let mut created = 0;
-    let mut next_id = 0;
+    let owner = &body["parameters"][0];
+    let owned = owner["struct_impl_hash"].is_string();
+    let mut next_id = u64::from(owned);
     let steps = body["statements"].as_array().ok_or_else(bad)?;
     for (site, step) in steps.iter().enumerate() {
         let tail = step["kind"] == "return";
@@ -236,6 +277,15 @@ pub(super) fn pairs(body: &Value) -> Result<Vec<Pair<'_>>> {
             workers,
             tail,
         });
+    }
+    let mut captures = pairs
+        .iter()
+        .flat_map(|p| &p.workers)
+        .filter_map(|w| w.owner);
+    if captures.next().map(|arg| &arg["type"]) != owned.then_some(owner)
+        || captures.next().is_some()
+    {
+        return Err(bad());
     }
     if !locals.is_empty() || created != 2 * pairs.len() {
         return Err(bad());

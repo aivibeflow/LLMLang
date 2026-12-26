@@ -78,6 +78,7 @@ struct Parser {
     consumed: BTreeSet<usize>,
     refs: BTreeSet<String>,
     mode: &'static str,
+    owner: Option<Value>,
 }
 impl Parser {
     fn bind(&mut self, name: String, ty: &str) -> Result<usize> {
@@ -142,8 +143,34 @@ impl Parser {
                 || awaited
                 || name.split('.').count() != 2
                 || name.starts_with("builtin.")
-                || c.args.len() > 1
+                || c.args.len() > 2
             {
+                return Err(bad());
+            }
+            if let (Some(owner), Some(arg @ Expr::Path(_))) = (self.owner.clone(), c.args.last()) {
+                if self.locals.get(&path(arg)?).is_none_or(|(id, _)| *id != 0)
+                    || !self.consumed.insert(0)
+                {
+                    return Err(bad());
+                }
+                let mut args = vec![];
+                if c.args.len() == 2 {
+                    let Expr::Reference(r) = &c.args[0] else {
+                        return Err(bad());
+                    };
+                    if !r.attrs.is_empty() || r.mutability.is_some() {
+                        return Err(bad());
+                    }
+                    args.push(json!({"kind":"borrow","value":self.read(&r.expr,"TaskCancel")?}));
+                }
+                args.push(json!({"kind":"move","type":owner,"id":0}));
+                return Ok((
+                    "ComputationI64".into(),
+                    json!({"kind":"cold","operation":name,
+                    "arguments":args,"result":"ComputationI64"}),
+                ));
+            }
+            if c.args.len() > 1 {
                 return Err(bad());
             }
             (
@@ -310,7 +337,14 @@ impl Parser {
                 }
                 let fail_value = |e: &Expr| {
                     if ty == "Unit" {
-                        self.early(e, "ExitStatus")
+                        self.early(
+                            e,
+                            if self.owner.is_some() {
+                                "I64"
+                            } else {
+                                "ExitStatus"
+                            },
+                        )
                     } else if ty == "I64" {
                         signed(e)
                     } else {
@@ -472,6 +506,28 @@ pub fn project(
     let params = sig["parameters"].as_array().ok_or_else(bad)?;
     let result = sig["result"].as_str().ok_or_else(bad)?;
     parser.mode = match (sig["callable_kind"].as_str(), result, params.as_slice()) {
+        (Some("async"), "I64", [control, p])
+            if control["type"] == "TaskCancelRef" && p["type"]["struct_impl_hash"].is_string() =>
+        {
+            parser.bind(
+                control["name"].as_str().ok_or_else(bad)?.into(),
+                "TaskCancelRef",
+            )?;
+            parser.bind(p["name"].as_str().ok_or_else(bad)?.into(), "owned record")?;
+            parser.owner = Some(p["type"].clone());
+            "task"
+        }
+        (kind @ (Some("async") | None), "I64", [p])
+            if p["type"]["struct_impl_hash"].is_string() =>
+        {
+            parser.bind(p["name"].as_str().ok_or_else(bad)?.into(), "owned record")?;
+            parser.owner = Some(p["type"].clone());
+            if kind.is_some() {
+                "task"
+            } else {
+                "driver"
+            }
+        }
         (Some("async"), "I64", [p]) if p["type"] == "TaskCancelRef" => {
             parser.bind(p["name"].as_str().ok_or_else(bad)?.into(), "TaskCancelRef")?;
             "task"
@@ -503,6 +559,18 @@ pub fn project(
         }
     }
     let statements = parser.block(&syntax, result)?;
+    if parser.owner.is_some() {
+        // Only a single by-value capture and no accesses through the
+        // transferred place. A worker holds the parameter for its scope.
+        if parser.mode == "driver" && !parser.consumed.contains(&0)
+            || parser.mode == "task"
+                && parser.refs.iter().any(|name| {
+                    !matches!(name.as_str(), "builtin.task_yield" | "builtin.task_cancel")
+                })
+        {
+            return Err(bad());
+        }
+    }
     if parser.refs.is_empty()
         || parser.mode == "scope"
             && statements.as_array().unwrap().last().unwrap()["value"]["kind"] != "scoped_result"
@@ -659,7 +727,23 @@ pub fn check(ast: &Value) -> Result<()> {
 /// external lexical name. All locals are generated from their binding ID.
 pub fn lowering(ast: &Value, prototype: Option<&str>) -> Result<String> {
     let b = &ast["body"];
+    let owned;
     let sig = match b["mode"].as_str() {
+        Some("task") if b["parameters"][1]["struct_impl_hash"].is_string() => {
+            owned = format!(
+                "async (slot0: TaskCancelRef, slot1: {}) -> I64",
+                b["parameters"][1]
+            );
+            &owned
+        }
+        Some(mode @ ("driver" | "task")) if b["parameters"][0]["struct_impl_hash"].is_string() => {
+            owned = format!(
+                "{}(slot0: {}) -> I64",
+                if mode == "task" { "async " } else { "" },
+                b["parameters"][0]
+            );
+            &owned
+        }
         Some("scope") => "() -> I64",
         Some("driver") if b["result"] == "I64" => "() -> I64",
         Some("driver") => "() -> ExitStatus",
@@ -723,6 +807,38 @@ mod tests {
         let mut wrong = ast;
         wrong["body"]["statements"][2]["kind"] = json!("call");
         assert!(check(&wrong).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn frame_place_and_control_keep_distinct_roles() -> Result<()> {
+        let record = json!({"struct_impl_hash": "4".repeat(64)});
+        let sig = format!("(owner: {record}) -> I64");
+        let source = "{
+            let a = builtin::task_cancel_new();
+            let b = builtin::task_cancel_new();
+            let work = tasks::worker(&a, owner);
+            match builtin::task_run_cancellable_pair_i64(&a, work, &b, tasks::other()) {
+                Some(done) => match (done.first, done.second) {
+                    (None, Some(1)) => 0i64, _ => 1i64,
+                },
+                None => 2i64,
+            }
+        }";
+        let (named, ast) = project(&sig, source, reference)?;
+        check(&ast)?;
+        assert_eq!(replay(&named)?, ast);
+        let renamed = project(&sig.replace("owner", "x"), &source.replace("owner", "x"), reference)?;
+        assert_ne!(renamed.0, named);
+        assert_eq!(renamed.1, ast);
+        let other = sig.replace(&"4".repeat(64), &"5".repeat(64));
+        assert_ne!(project(&other, source, reference)?.1, ast);
+        for (key, value) in [("kind", json!("borrow")), ("id", json!(1)), ("type", json!("TaskCancelRef"))] {
+            let mut stale = ast.clone();
+            stale["body"]["statements"][2]["initializer"]["arguments"][1][key] = value;
+            assert!(check(&stale).is_err());
+        }
+        assert!(project(&sig, &source.replace("tasks::other()", "tasks::worker(&b, owner)"), reference).is_err());
         Ok(())
     }
 

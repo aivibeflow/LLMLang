@@ -215,7 +215,9 @@ fn lower(
     target: native::Target<'_>,
 ) -> Result<(native::Output, Value)> {
     let package = program.package();
-    let deps = BTreeMap::new();
+    let deps = if package.tables["functions"].values().any(crate::hosted::covers) {
+        server.dependency_packages(program)?
+    } else { BTreeMap::new() };
     let mut bindings = server.selected_catalogs(program, &deps)?;
     bindings.foreign = Some(BTreeMap::new());
     let owners = Server::selected_owners(program, &package, &deps)?;

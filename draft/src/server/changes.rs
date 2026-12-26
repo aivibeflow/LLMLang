@@ -1630,8 +1630,10 @@ pub(super) fn put_unified_function(
         if parsed.callable_kind() == llmlang_spg::CallableKind::Async
             && parsed.typed["parameters"].as_array().into_iter().flatten()
                 .any(|p| p["type"]["struct_impl_hash"].is_string())
+            && !package.tables["contract_rules"].values()
+                .any(|r| r["contract_hash"] == provided && r["kind"] == "ensures")
         {
-            return Err(invalid("hosted task cannot capture a record owner: cold arguments support only a borrowed TaskCancel and have no selected frame release"));
+            return Err(invalid("hosted record owner has no selected frame release proof without a checked result contract"));
         }
         let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
         let (text, ast) = super::hosted::author(package, &signature, source, provided, (arch, os))?;

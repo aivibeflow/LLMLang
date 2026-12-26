@@ -1069,3 +1069,51 @@ pub(super) fn word_scope(package: &Package) -> Result<Option<Value>> {
     Ok(Some(json!({"target_abi_profile":abi,"word_bits":layout.width.bits(),
         "alignment_bytes":layout.alignment_bytes,"size_bytes":layout.size_bytes(),"layouts":subjects})))
 }
+
+// Replay the same association as a generated synchronous drop. A frame
+// owns one complete flat record, with no nested or external resources.
+pub(super) fn frame_release(package: &Package, pin: &str) -> Result<Value> {
+    let (d, layout, _) = super::structural_result::cleanup_layout(package, pin)?;
+    let mut plan = Plan {
+        package, available: changes::exact_layouts(package, &[])?,
+        used: BTreeMap::new(), jobs: Vec::new(), cleanups: Vec::new(),
+    };
+    if plan.selected(&d.name)? != layout.layout_hash()
+        || d.copy_policy != llmlang_spg::structure::CopyPolicy::Forbidden
+        || !d.fields.iter().all(|f| matches!(&f.kind, MemberType::Scalar(t) if t == "I64"))
+    {
+        return Err(validation("hosted capture requires one exact flat affine record"));
+    }
+    plan.operation(&d, pin, layout.layout_hash(), &layout, &[])?;
+    let mut edge = plan.cleanups.pop().ok_or_else(|| validation("missing frame release"))?;
+    use llmlang_spg::named_function_text::record_mutation::{Body, Step, Read};
+    let id = edge["callee_impl_hash"].as_str().ok_or_else(|| validation("missing frame release implementation"))?;
+    let body: Body = serde_json::from_value(package.tables["functions"][id]["canonical_body"]["body"].clone())?;
+    if !matches!(body.returned, Read::Unit) || !body.steps.iter().all(|s|
+        matches!(s, Step::Write { value: Read::I64(_), .. })) {
+        return Err(validation("unclassified frame release helper"));
+    }
+    let required = edge["required_contract_hash"].as_str().ok_or_else(||validation("missing frame requirement"))?;
+    let provided = edge["provided_contract_hash"].as_str().ok_or_else(||validation("missing frame release scheduling declaration"))?;
+    let mask = |hash:&str| {
+        let bits = package.tables["contract_rules"].values()
+            .find(|r| r["contract_hash"] == hash && r["kind"] == "scheduling_effects")
+            .and_then(|r| r["predicate"]["scheduling_effects"]["allowed_mask"].as_u64())
+            .and_then(|m| u32::try_from(m).ok()).ok_or_else(|| validation("missing frame release mask"))?;
+        llmlang_spg::scheduling::SchedulingClause::from_mask(bits).map_err(validation)
+    };
+    let public = mask(required)?;
+    if public != public.in_coroutine() || public.check_provider(Some(mask(provided)?)) != llmlang_spg::SchedulingExclusionCheck::Satisfied {
+        return Err(validation("thread_block or wider provider in frame release"));
+    }
+    let provider = &package.tables["functions"][id];
+    let contract = d.contract_hash.ok_or_else(|| validation("missing owner invariant"))?;
+    let rules: Vec<_> = package.tables["contract_rules"].values().filter(|r| r["contract_hash"] == contract).collect();
+    if rules.is_empty() || rules.iter().any(|r| r["kind"] != "invariant") {
+        return Err(validation("hosted capture requires static invariant checks"));
+    }
+    edge["invariant_contract"] = json!(contract);
+    edge["release_body_hash"] = provider["body_hash"].clone();
+    edge["public_allowed_mask"] = json!(public.allowed_mask());
+    Ok(edge)
+}

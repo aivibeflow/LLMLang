@@ -2749,6 +2749,19 @@ fn summarize_inline_thread_block(
             summary.include(ThreadBlockSummary::Unknown(path));
             continue;
         }
+        // Unified release bodies have no plain source. Replay the exact
+        // selected receiver, public bound and helper-free typed writes.
+        if path.last().is_some_and(|s| s.starts_with("cleanup "))
+            && callee["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND
+        {
+            let sig = package.function_signature(callee).map_err(validation)?;
+            let (pin, _) = llmlang_spg::structure::receiver_type(&sig.typed["parameters"][0]["type"])
+                .ok_or_else(||validation("invalid coroutine release receiver"))?;
+            if target != LINUX_X86_64 || super::parent_record::frame_release(package, pin)?["callee_impl_hash"] != implementation {
+                return Err(validation("wrong selected coroutine release"));
+            }
+            continue;
+        }
         let inline = if super::scalar_source::supported_signature(package, callee) {
             let mut direct = BTreeSet::new();
             let body = super::scalar_source::body(package, callee)?;

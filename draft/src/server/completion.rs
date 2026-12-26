@@ -73,7 +73,7 @@ fn guard(mut expr: &Value) -> (&Value, bool) {
 // Run the same transfer functions with terminal observations removed to
 // find the results a worker can publish before its borrowed peer settles.
 fn task(body: &Value, before_terminal: bool) -> Result<Returns> {
-    let initial: &[Peer] = if body["parameters"] == json!([]) {
+    let initial: &[Peer] = if body["parameters"][0] != "TaskCancelRef" {
         &[NoParameter]
     } else {
         &[Detached, PreCancelled, Pending, Requested, Terminal]
@@ -273,6 +273,11 @@ impl Captures {
     }
 }
 
+pub(super) fn owner_worker(body: &Value) -> Result<&str> {
+    ownership::pairs(body)?.into_iter().flat_map(|p| p.workers).find(|w| w.owner.is_some())
+        .map(|w| w.operation).ok_or_else(bad)
+}
+
 pub(super) fn local_ownership(body: &Value) -> Result<()> {
     match body["mode"].as_str() {
         Some("driver") => {
@@ -309,7 +314,9 @@ fn driver(body: &Value, workers: &BTreeMap<String, Summary>) -> Result<(Returns,
         Ok(())
     };
     let mut continuing = true;
-    for pair in ownership::pairs(body)? {
+    let pairs = ownership::pairs(body)?;
+    let transfer = pairs.iter().find(|pair| pair.workers.iter().any(|w| w.owner.is_some())).map(|pair| pair.site);
+    for pair in pairs {
         let branch = pair.branch;
         let fresh = pair.controls[0] != pair.controls[1]
             && pair.controls.iter().all(|c| !settled.contains_key(c));
@@ -351,6 +358,11 @@ fn driver(body: &Value, workers: &BTreeMap<String, Summary>) -> Result<(Returns,
             let mut slot = json!({"token":work.origin,"moves":work.bindings,"worker":work.operation,
                 "capture_kind":kind,"if_admitted_results":normal.keys().collect::<Vec<_>>(),
                 "control":pair.controls[i],"capture":work.control,"retained_from":previous});
+            if work.owner.is_some() {
+                slot["owner_parameter"] = json!(0);
+                slot["frame_parameter"] = json!(usize::from(work.control.is_some()));
+                if work.control.is_none() { slot["capture_kind"] = json!("owned_record"); }
+            }
             if let Some(site) = cancelled_at {
                 slot["pre_cancelled_at"] = json!(site);
             }
@@ -365,6 +377,14 @@ fn driver(body: &Value, workers: &BTreeMap<String, Summary>) -> Result<(Returns,
             "may_admit":fresh,"may_match":may_match,
             "on_non_admission":"drop_unpolled_pair","on_settlement":"consume_pair_once"}),
         );
+        if let Some(site) = transfer {
+            let current = sites.last_mut().ok_or_else(bad)?;
+            current["on_owner_exit"] = json!(match pair.site.cmp(&site) {
+                std::cmp::Ordering::Less => "drop_driver_parameter",
+                std::cmp::Ordering::Equal => "drop_in_frame",
+                std::cmp::Ordering::Greater => "already_consumed",
+            });
+        }
         exit(
             &branch["unavailable"],
             "not_admitted",
@@ -439,7 +459,7 @@ pub(super) fn job(
         let domain = Summary {
             normal: task(worker_body, false)?,
             before_terminal: task(worker_body, true)?,
-            captures: if worker_body["parameters"] == json!(["TaskCancelRef"]) {
+            captures: if worker_body["parameters"][0] == "TaskCancelRef" {
                 Some(Captures::new(worker_body)?)
             } else {
                 None
@@ -536,6 +556,9 @@ pub(super) fn job(
     proof["completion"] = json!({"body_hash":row["body_hash"],"mode":body["mode"],"result_type":body["result"],"workers":selected,
         "ownership_profile":"llmlang.hosted-local-ownership/v1","ownership":ownership,"domain":returns,"result_access":if body["mode"]=="driver"{"settled_pair"}else{"readiness_only"},
         "cancelled_waiter_returns_value":false,"progress_assumed":false});
+    if let Some(release) = hosted::frame_release(package, row)? {
+        proof["completion"]["ownership"]["frame_release"] = release;
+    }
     proof["primitive_assumptions"] = json!(assumptions);
     proof["rules"] = json!(rules);
     Ok(proof)

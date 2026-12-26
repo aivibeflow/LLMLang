@@ -96,6 +96,15 @@ fn node(owner: &str, package: &Package, row: &Value, bindings: &CallBindings) ->
     let mut pins = BTreeSet::new();
     if llmlang_spg::is_c_import(row) {
         local.unknown = ALL;
+    } else if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
+        let sig = package.function_signature(row).map_err(validation)?;
+        let (pin, _) = llmlang_spg::structure::receiver_type(&sig.typed["parameters"][0]["type"])
+            .ok_or_else(||validation("missing release receiver"))?;
+        let edge = crate::parent_record::frame_release(package, pin)?;
+        if row["impl_hash"] != edge["callee_impl_hash"] {
+            return Err(validation("changed frame release"));
+        }
+        local.unknown = edge["public_allowed_mask"].as_u64().ok_or_else(||validation("missing public release mask"))? as u32;
     } else if crate::scalar_source::supported_signature(package, row) {
         let body = crate::scalar_source::body(package, row)?;
         crate::obligations::collect_pins(&body, &mut pins);

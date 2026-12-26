@@ -3511,6 +3511,15 @@ impl Server {
                             if checks.is_empty() && file_buffer::transferred_or_borrowed(
                                 self, program, dependencies, &edges, hash, &structure, row,
                             )? { continue; }
+                            if let Some(edge) = hosted::frame_release(package, row)? {
+                                if edge["struct_impl_hash"] == structure
+                                    && edge["callee_impl_hash"].as_str().is_some_and(|id|
+                                        checked.contains(id) && obligations.contains_key(id))
+                                    && obligations.contains_key(hash)
+                                {
+                                    continue;
+                                }
+                            }
                             // These two projections validate their closed cleanup
                             // obligations below. All other implicit drops stay unsupported.
                             if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND
@@ -3540,6 +3549,27 @@ impl Server {
                     if !checks.is_empty() {
                         state_checks.insert(hash);
                         let row = &package.tables["functions"][hash];
+                        if let Some(edge) = hosted::frame_release(package, row)? {
+                            // No access to a field is expressible in this grammar.
+                            // Preserve the input invariant by identity up to the
+                            // one transfer or the independently checked release.
+                            if !obligations.contains_key(hash) || checks.iter().any(|c|
+                                c["struct_impl_hash"] != edge["struct_impl_hash"] || c["rule_kind"] != "invariant")
+                            { return Err(validation("unsupported hosted state obligation")); }
+                            let body = &row["canonical_body"]["body"];
+                            if body["mode"] == "driver" {
+                                let worker = completion::owner_worker(body)?;
+                                let catalog = catalogs.interfaces.get(hash).ok_or_else(|| validation("missing frame catalog"))?;
+                                let binding = catalog.get(worker).ok_or_else(||validation("missing frame worker"))?;
+                                let (_, id) = binding.select(native::LINUX_X86_64, &package.tables["functions"])?;
+                                if !checked.contains(id) || !obligations.contains_key(id) || hosted::frame_release(package, &package.tables["functions"][id])? != Some(edge) {
+                                    return Err(validation("missing transferred frame proof"));
+                                }
+                                modeled_calls.entry(hash).or_default().insert((id.to_owned(), binding.pin.required_contract_hash.clone()));
+                            }
+                            modeled.push((hash, checks));
+                            continue;
+                        }
                         if record_call::covers(row) {
                             let call = record_call::checked(package, row)?;
                             if call.jobs.iter().any(|j| j["mutation"]["whole_value"] == true)
@@ -5390,7 +5420,14 @@ impl Server {
             None,
         )?;
         let package_entry = bootstrap_package_entry::attach(self, program, &mut output)?;
-        if !feature_contexts.is_empty() {
+        let captures_record = output.calls.keys().any(|id| package.tables["functions"].get(id)
+            .is_some_and(|row| hosted::covers(row) && hosted::owner_pin(&row["canonical_body"]["body"]).is_some()));
+        if captures_record {
+            if feature_contexts.is_empty() {
+                return Err(validation("missing compiled release evidence for hosted frame"));
+            }
+            hosted::check_frame_artifact(self, program, &package, &output, target)?;
+        } else if !feature_contexts.is_empty() {
             dependency_upgrade::effects::check_runtime(program, &output, target, program.selection.entry_point.is_some())?;
         }
         let native_receipt = unified_native::receipt(&output)?;

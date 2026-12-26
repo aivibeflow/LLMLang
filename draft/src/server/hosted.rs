@@ -40,6 +40,15 @@ pub(super) fn author(
             .map_err(|e| llmlang_spg::Error::Invalid(e.message))
     })
     .map_err(validation)?;
+    if let Some(pin) = owner_pin(&body["body"]) {
+        if !package.tables["contract_rules"]
+            .values()
+            .any(|r| r["contract_hash"] == contract && r["kind"] == "ensures")
+        {
+            return Err(validation("hosted owner requires result verification and has no selected frame release under a scheduling-only contract"));
+        }
+        super::parent_record::frame_release(package, pin)?;
+    }
     if body["body"]["mode"] != "scope"
         && package.tables["contract_rules"].values().any(|r| {
             r["contract_hash"] == contract
@@ -70,6 +79,8 @@ pub(super) fn selected(
 ) -> Result<std::collections::BTreeSet<crate::obligations::ResolvedCall>> {
     let mut expected = refs(row)?;
     let mut cold = workers(&row["canonical_body"])?;
+    let frame = frame_release(package, row)?;
+    let mut transferred = false;
     let calls = native::resolved_calls(owner, package, row, bindings)?;
     let bad = || validation("wrong selected hosted provider or callback");
     for call in &calls {
@@ -100,15 +111,25 @@ pub(super) fn selected(
                 return Err(bad());
             }
         } else if pin.name.split_once('.').map(|x| x.0) != Some(owner)
-            || cold.remove(&pin.name)
-                != provider["canonical_body"]["body"]["parameters"]
-                    .as_array()
-                    .map(Vec::len)
+            || cold.remove(&pin.name).as_ref()
+                != Some(&provider["canonical_body"]["body"]["parameters"])
             || !covers(provider)
             || provider["canonical_body"]["body"]["mode"] != "task"
         {
             return Err(bad());
+        } else if let Some(release) = frame_release(package, provider)? {
+            if frame.as_ref() != Some(&release) || transferred {
+                return Err(bad());
+            }
+            let worker = super::completion::owner_worker(&row["canonical_body"]["body"])?;
+            if worker != pin.name {
+                return Err(bad());
+            }
+            transferred = true;
         }
+    }
+    if frame.is_some() && row["canonical_body"]["body"]["mode"] == "driver" && !transferred {
+        return Err(bad());
     }
     if !expected.is_empty() || !cold.is_empty() {
         return Err(bad());
@@ -119,8 +140,8 @@ pub(super) fn selected(
 
 // Local cold calls select a concrete async interface, unlike an imported
 // hosted primitive. Include the selected worker in the native closure.
-pub(super) fn workers(body: &Value) -> Result<std::collections::BTreeMap<String, usize>> {
-    fn collect(v: &Value, result: &mut std::collections::BTreeMap<String, usize>) -> Result<()> {
+pub(super) fn workers(body: &Value) -> Result<std::collections::BTreeMap<String, Value>> {
+    fn collect(v: &Value, result: &mut std::collections::BTreeMap<String, Value>) -> Result<()> {
         match v {
             Value::Array(items) => {
                 for item in items {
@@ -132,15 +153,33 @@ pub(super) fn workers(body: &Value) -> Result<std::collections::BTreeMap<String,
                     let name = v["operation"]
                         .as_str()
                         .ok_or_else(|| validation("missing cold target"))?;
-                    let arity = v["arguments"]
+                    let parameters = match v["arguments"]
                         .as_array()
                         .ok_or_else(|| validation("missing cold arguments"))?
-                        .len();
-                    if result
-                        .insert(name.to_owned(), arity)
-                        .is_some_and(|a| a != arity)
+                        .as_slice()
                     {
-                        return Err(validation("inconsistent submitted callback arity"));
+                        [] => json!([]),
+                        [arg] if arg["kind"] == "borrow" => json!(["TaskCancelRef"]),
+                        [control, arg]
+                            if control["kind"] == "borrow"
+                                && arg["kind"] == "move"
+                                && arg["type"]["struct_impl_hash"].is_string() =>
+                        {
+                            json!(["TaskCancelRef", arg["type"]])
+                        }
+                        [arg]
+                            if arg["kind"] == "move"
+                                && arg["type"]["struct_impl_hash"].is_string() =>
+                        {
+                            json!([arg["type"]])
+                        }
+                        _ => return Err(validation("invalid cold capture")),
+                    };
+                    if result
+                        .insert(name.to_owned(), parameters.clone())
+                        .is_some_and(|a| a != parameters)
+                    {
+                        return Err(validation("inconsistent submitted callback signature"));
                     }
                 }
                 for child in fields.values() {
@@ -209,4 +248,100 @@ pub(super) fn uses_operations(source: &str) -> bool {
     let mut calls = Calls(false);
     calls.visit_block_mut(&mut body);
     calls.0
+}
+
+pub(super) fn owner_pin(body: &Value) -> Option<&str> {
+    body["parameters"].as_array()?.last()?["struct_impl_hash"].as_str()
+}
+
+pub(super) fn frame_release(package: &Package, row: &Value) -> Result<Option<Value>> {
+    if !covers(row) {
+        return Ok(None);
+    }
+    let body = &row["canonical_body"]["body"];
+    let Some(pin) = owner_pin(body) else {
+        return Ok(None);
+    };
+    refs(row)?;
+    let sig = package.function_signature(row).map_err(validation)?;
+    if llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+        || sig.typed["parameters"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|p| &p["type"])
+            .ne(body["parameters"].as_array().into_iter().flatten())
+        || (sig.callable_kind() == llmlang_spg::CallableKind::Async) != (body["mode"] == "task")
+        || sig.typed["result"] != "I64"
+        || !package.tables["contract_rules"]
+            .values()
+            .any(|r| r["contract_hash"] == row["provided_contract_hash"] && r["kind"] == "ensures")
+    {
+        return Err(validation("unverified hosted frame signature or result"));
+    }
+    super::parent_record::frame_release(package, pin).map(Some)
+}
+
+// A bounded release is compiled and checked in isolation by the ordinary
+// cleanup verifier. In the mixed artifact permit only that exact body,
+// the verified local pair closure and its pinned builtin operations.
+pub(super) fn check_frame_artifact(
+    server: &crate::Server,
+    program: &crate::Program,
+    package: &Package,
+    output: &native::Output,
+    target: native::Target<'_>,
+) -> Result<()> {
+    let bad = || validation("unclassified mixed frame cleanup artifact");
+    if !output.local_tasks
+        || !output.requires_state_verification
+        || package.tables["contract_rules"]
+            .values()
+            .any(|rule| rule["kind"] == "only_features")
+        || output.executable
+        || output.stackful
+        || !output.imports.is_empty()
+        || !output.native_resolutions.is_empty()
+        || target != native::LINUX_X86_64
+        || output.record_cleanups.len() != 1
+    {
+        return Err(bad());
+    }
+    let (pin, id) = output.record_cleanups.iter().next().ok_or_else(bad)?;
+    let edge = super::parent_record::frame_release(package, pin)?;
+    if edge["callee_impl_hash"] != *id
+        || !output.calls.get(id).is_some_and(|calls| calls.is_empty())
+    {
+        return Err(bad());
+    }
+    let bindings = server.native_catalogs(program)?;
+    let mut captured = false;
+    for (caller, calls) in &output.calls {
+        if caller == id {
+            continue;
+        }
+        let row = program.tables["functions"].get(caller).ok_or_else(bad)?;
+        if !covers(row)
+            || row["canonical_body"]["body"]["mode"] == "scope"
+            || &selected(&program.name, package, row, &bindings)? != calls
+            || calls.iter().any(|call| {
+                call.binding.as_ref().is_none_or(|b| {
+                    hosted::registration(&b.interface.name).is_none()
+                        && !output.calls.contains_key(&call.callee_impl_hash)
+                })
+            })
+        {
+            return Err(bad());
+        }
+        if let Some(observed) = frame_release(package, row)? {
+            if observed != edge {
+                return Err(bad());
+            }
+            captured |= row["canonical_body"]["body"]["mode"] == "task";
+        }
+    }
+    if !captured {
+        return Err(bad());
+    }
+    Ok(())
 }
