@@ -109,6 +109,119 @@ def framing_replacements(base, rows):
     return {"retired": len(original), "current": len(current), "corrected_refusals": len(gaps)}
 
 
+def core_inventory(base, archived_function_rows):
+    """Bind the two independent Linux profiles, including the private libc records."""
+    receipt = json.loads((base / "build/server/tests/fixtures/core_publication.json").read_bytes())
+    counts = {"builtin": (4, 4), "syscalls": (9, 9), "libc": (9, 6), "stdlib": (44, 42)}
+    profiles = base / "packages/profiles"
+    if receipt.keys() != counts.keys():
+        raise ValueError("incomplete core provider graph")
+    shared = archived_function_rows(profiles / "linux-framing/stdlib")
+    for name, (stored, selected) in counts.items():
+        root = profiles / ("linux-framing" if name in ("builtin", "syscalls") else "linux-core") / name
+        item = receipt[name]
+        files = {p.name: sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.is_file()}
+        if files != item["files"]:
+            raise ValueError(f"{name}: core publication files differ")
+        imports = {n + ":native_package": receipt[n]["version"] for n in ("builtin", "syscalls")
+                   if name != "builtin" and name != n}
+        if item["imports"] != imports:
+            raise ValueError(f"{name}: stale core provider selection")
+        wire = archived_function_rows(root)
+        if name == "stdlib" and (len(shared) != 25 or not shared.items() <= wire.items()):
+            raise ValueError("compiler stdlib providers changed")
+        rows = item["functions"]
+        if (len(wire) != stored or rows.keys() != wire.keys()
+                or sum(r["selected"] for r in rows.values()) != selected):
+            raise ValueError(f"{name}: core provider count drift")
+        labeled = {r["implHash"] for r in json.loads((base / "packages" / name / "functions.json").read_bytes())}
+        mapped = {r["labeled"] for r in rows.values() if r["labeled"]}
+        if not mapped <= labeled or len(mapped) != (41 if name == "stdlib" else stored):
+            raise ValueError(f"{name}: missing labeled core provider")
+        for pin, entry in rows.items():
+            signature, body, contract, arch, system, named = wire[pin]
+            if (signature, body, contract, [arch, system], sha256(named.encode()).hexdigest()) != (
+                    entry["signature"], entry["body"], entry["contract"], entry["scope"], entry["named"]):
+                raise ValueError(f"{name}: changed core identity {pin}")
+    return dict(stored=sum(n for n, _ in counts.values()), selected=sum(n for _, n in counts.values()))
+
+
+def libm_inventory(base, archived_function_rows):
+    """Keep the exact admitted subset separate from conditional hardware."""
+    root = base / "packages/profiles/linux-core/libm"
+    receipt = json.loads((base / "build/server/tests/fixtures/libm_publication.json").read_bytes())
+    files = {p.name: sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.is_file()}
+    if files != receipt["files"] or receipt["imports"] or receipt["version"] != (
+            "a8d5a70d86c5d6d0570a61fd490a5e162ecbf9cfc1adb94796917dffa4313a27"):
+        raise ValueError("libm publication differs")
+    numerical = json.loads((base / "reports/implementation-080-composed.json").read_bytes())["numerical"]
+    pins = numerical["pins"]
+    wire = archived_function_rows(root)
+    if (len(pins) != 121 or len(wire) != 121 or wire.keys() != set(pins.values())
+            or (numerical["status"], numerical["floating"], numerical["lanes"]) != ("VERIFIED", 362, 22)):
+        raise ValueError("libm evidence differs")
+    source = json.loads((base / "packages/libm/functions.json").read_bytes())
+    admitted = {r["implHash"]: (r["arch"], r["os"]) for r in source
+                if "asm_" not in r["canonicalBody"] and "cpu_supports(" not in r["canonicalBody"]}
+    if (len(source) != 134 or pins.keys() != admitted.keys()
+            or any(wire[pin][3:5] != admitted[old] for old, pin in pins.items())):
+        raise ValueError("libm target or hardware boundary changed")
+    return dict(stored=len(wire), hardware=len(source) - len(wire))
+
+
+def darwin_inventory(base, archived_function_rows):
+    """Tie all declaration identities and refused Darwin bodies to their live selections."""
+    root = base / "packages/profiles/darwin"
+    fixture = base / "build/server/tests/fixtures"
+    report = json.loads((fixture / "darwin_publication.json").read_bytes())
+    for name in ("darwin_io", "stdlib"):
+        files = {p.name: sha256(p.read_bytes()).hexdigest() for p in (root / name).iterdir() if p.is_file()}
+        if files != report[name]["files"]:
+            raise ValueError(f"{name}: Darwin archive differs")
+    system = report["darwin_io"]
+    if (system["imports"] != {"System:shared_library_only": None} or system["verification"] != "NO_OBLIGATIONS"
+            or system["runs"] or system["obligations"]):
+        raise ValueError("Darwin declarations changed authority")
+    wire = archived_function_rows(root / "darwin_io")
+    source = json.loads((base / "packages/darwin_io/functions.json").read_bytes())
+    mapping = system["declarations"]
+    if (len(source) != 10 or len(wire) != 10 or mapping.keys() != {f["implHash"] for f in source}
+            or wire.keys() != {d["implementation"] for d in mapping.values()}):
+        raise ValueError("Darwin declaration mapping differs")
+    for f in source:
+        d = mapping[f["implHash"]]
+        signature, _, contract, arch, os, _ = wire[d["implementation"]]
+        if ((arch, os) != ("aarch64", "macos") or (arch, os) != (f["arch"], f["os"])
+                or signature != f["functionSignatureHash"] or signature != d["signature"]
+                or contract != f["providedContractHash"] or d["symbol"] != f["canonicalBody"]["foreign"]["symbol"]):
+            raise ValueError("Darwin declaration scope or signature differs")
+    portable = archived_function_rows(root / "stdlib")
+    core = archived_function_rows(base / "packages/profiles/linux-core/stdlib")
+    if (len(portable) != 21 or portable != {k: v for k, v in core.items() if v[3:5] == ("", "")}
+            or report["stdlib"]["imports"] or report["stdlib"]["verification"] != "VERIFIED"):
+        raise ValueError("portable stdlib closure differs")
+    std = report["stdlib"]
+    profile = {"abi": "macos-aarch64-c", "version": 1}
+    names = {"stdlib.File", "stdlib.TransferError", "stdlib.OpenOptions"}
+    if std["profile"] != profile or std["layouts"].keys() != names or std["structures"].keys() != names:
+        raise ValueError("Darwin exact layout scope differs")
+
+    def digest(domain, value):
+        material = json.dumps(value, sort_keys=True, separators=(",", ":"))
+        return sha256((domain + "\0" + material).encode()).hexdigest()
+
+    for name in names:
+        row = std["layouts"][name]
+        layout = digest("llmlang-structure-layout/v2", [std["structures"][name], profile, row["geometry"]])
+        if row["layout"] != layout or row["type"] != digest("llmlang-structure-type/v3", [layout]):
+            raise ValueError(f"{name}: Darwin layout identity differs")
+    rows = json.loads((base / "packages/stdlib/functions.json").read_bytes())
+    mac = {f["implHash"] for f in rows if (f["arch"], f["os"]) == ("aarch64", "macos")}
+    if len(mac) != 11 or mac != {v["labeled"] for v in report["refusals"]["candidates"].values()}:
+        raise ValueError("Darwin File alternatives differ")
+    return dict(declarations=len(wire), portable=len(portable), refused=len(mac))
+
+
 def catalog_inventory(base):
     """Count stored occurrences per selection, including independent provider profiles."""
     tests = base / "build/server/tests"
@@ -219,7 +332,10 @@ def catalog_inventory(base):
                 body = row.get("canonicalBody")
                 if isinstance(body, str) and any(pin in body for pin in retired):
                     raise ValueError(f"{label}: unexpected historical implementation in labeled body")
-    return dict(totals, detached=detached, compiler_replaced=len(original),
+    return dict(totals, core=core_inventory(base, archived_function_rows),
+                libm=libm_inventory(base, archived_function_rows),
+                darwin=darwin_inventory(base, archived_function_rows),
+                detached=detached, compiler_replaced=len(original),
                 stdio_replaced=len(proofs))
 
 

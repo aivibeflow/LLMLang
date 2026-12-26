@@ -1625,6 +1625,57 @@ mod tests {
     }
 
     #[test]
+    fn darwin_system_pointer_and_variadic_geometry() {
+        let layouts = BTreeMap::new();
+        let errno = contract(MACOS, &[], &json!("CMutPtr<I32>"), &layouts, &Default::default()).unwrap();
+        let ptr = errno.result.unwrap();
+        assert_eq!((ptr.byte_size, ptr.byte_alignment), (8, 8));
+        assert_eq!(registers(&ptr), ["x0"]);
+        let args = scalar_kinds(&["ByteSlice", "I32", "I32"]);
+        let abi = CImportCallAbi { variadic_after: Some(2), pointer_only: vec![0] };
+        let open = contract(MACOS, &args, &json!("I32"), &layouts, &abi).unwrap();
+        assert_eq!(open.formula_version, 2);
+        assert_eq!(registers(&open.parameters[0]), ["x0"]);
+        assert_eq!(registers(&open.parameters[1]), ["x1"]);
+        assert_eq!(open.parameters[2].byte_size, 4);
+        assert_eq!(open.parameters[2].placement, Placement::StackSlot { byte_offset: 0, byte_size: 8 });
+        assert!(contract(LINUX, &args, &json!("I32"), &layouts, &abi).is_err());
+    }
+
+    #[test]
+    fn darwin_system_descriptor_signatures_use_exact_c_slots() {
+        let layouts = BTreeMap::new();
+        for (role, parameters, result, pointer_only, sizes) in [
+            ("close", vec!["I32"], "I32", vec![], vec![4]),
+            ("get_flags", vec!["I32", "I32"], "I32", vec![], vec![4, 4]),
+            ("duplicate", vec!["I32", "I32", "I32"], "I32", vec![], vec![4, 4, 4]),
+            ("lseek", vec!["I32", "I64", "I32"], "I64", vec![], vec![4, 8, 4]),
+            ("read", vec!["I32", "&mut [U8]"], "I64", vec![], vec![4, 16]),
+            ("write", vec!["I32", "&[U8]"], "I64", vec![], vec![4, 16]),
+            ("stat", vec!["ByteSlice", "MutSequence<U64>"], "I32", vec![0, 1], vec![8, 8]),
+            ("fstat", vec!["I32", "MutSequence<U64>"], "I32", vec![1], vec![4, 8]),
+        ] {
+            let variadic_after = matches!(role, "duplicate" | "get_flags").then_some(2);
+            let attributes = CImportCallAbi { variadic_after, pointer_only };
+            let call = contract(MACOS, &scalar_kinds(&parameters), &json!(result), &layouts, &attributes).unwrap();
+            assert_eq!(call.parameters.len(), sizes.len());
+            for (i, (value, size)) in call.parameters.iter().zip(sizes).enumerate() {
+                assert_eq!((value.byte_size, value.byte_alignment), (size, size.min(8)), "{role}");
+                if role == "duplicate" && i == 2 {
+                    assert_eq!(value.placement, Placement::StackSlot { byte_offset: 0, byte_size: 8 });
+                } else if size == 16 {
+                    assert_eq!(registers(value), ["x1", "x2"]);
+                } else {
+                    assert_eq!(registers(value), [format!("x{i}")]);
+                }
+            }
+            let returned = call.result.unwrap();
+            assert_eq!(registers(&returned), ["x0"]);
+            assert_eq!(returned.byte_size, if result == "I64" { 8 } else { 4 });
+        }
+    }
+
+    #[test]
     fn darwin_variadic_arguments_follow_the_named_prefix_on_the_stack() {
         let layouts = BTreeMap::new();
         let attributes = CImportCallAbi { variadic_after: Some(2), pointer_only: vec![] };

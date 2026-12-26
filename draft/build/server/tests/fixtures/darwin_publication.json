@@ -1,0 +1,343 @@
+{
+  "darwin_io": {
+    "declarations": {
+      "0b00818aa3fa7a7a3801d4bc7266d8132c92e2fc15eedf0fca458b1c9089ac08": {
+        "implementation": "fb0f63bb5c70404be809b7e44794ce8c73f8033b2dac21d8455add01f16a75da",
+        "interface": "81b6d044fcfe56f1c3b0aab3dbf029fc15035afbd735c21d0d3021c32e120656",
+        "signature": "98717f6a9c82fd3186a12a332b599773911a834da59eabff04b2b2d90c6e01ae",
+        "symbol": "lseek"
+      },
+      "3d6bfe66bac5b1a5aa7df0c8c9043110f767740d9ca1d9ee7f821fc46562ca78": {
+        "implementation": "0e6714ef42cf9b99764077d2e0eb0e36cbbeeba2a712f56f0f49853d4d451e9e",
+        "interface": "b676c356d41bc286e48f1ecee32d8e6285ec657d084dce8c054b304df8f505f6",
+        "signature": "de2af7425bbf669cdbc660fa1a5f2dca8db7a4e0396df68a8de7c4b3995e2327",
+        "symbol": "fcntl"
+      },
+      "51daa8c2aa95d672aeeb9414ffc80c1ccdcea9f181c710265066085aa7cddaad": {
+        "implementation": "d53ac1a13ed03b56682d955b31e8372529c66285d98704d8f591fa68e30c8922",
+        "interface": "7480083a67cc8ef461fa460c6a15eaae62fe76747da034dec2575e1d4c9976da",
+        "signature": "3d0bcfeff821116f59ea45add5bdbd91f2c94355d8f45ab9b008889bdb4cf0e5",
+        "symbol": "read"
+      },
+      "528a48fd142f1c26ebf81358ad82aa3b6292b1a2189613c5a721fa0beb9c90a1": {
+        "implementation": "29877f132c4607920ebaf1a6405373b4b86f67a698fe195c7e7e4abb157ba7bb",
+        "interface": "293844cedc5dfad3ccf1eed42981c8dcf0f3c28ee30dd29039b38d054fc9784a",
+        "signature": "b2a5499e444501335bfd86bb925a3d260e8f1c0d4efd818eda689f5580e4c8f9",
+        "symbol": "__error"
+      },
+      "5d834c6bcb066348f4990f89dee9c35733f00448b6ca27aad878c7b630c1ee69": {
+        "implementation": "2a04c58cfb743585bb93818962c65260b0d5a088719ecb4e7a3ac1b4434f62b8",
+        "interface": "1b7e05b2755d558ab11730899e5b5e5f59da30c98b36050652aae5946ec0ff66",
+        "signature": "162353b6fd94cb35e5a6bde9dbd0256f699878ac61cd0d143540513de35cb890",
+        "symbol": "open"
+      },
+      "5ec4fa30be5fa99ab4c89538ba2f036118a7c20ddb99aff188f9a809ccfc5384": {
+        "implementation": "04f6e12aafd13f23512408aec2555e5f8facb7b7f70fdb9251631d32d19119a5",
+        "interface": "47e3a58ace143d4c864e18807c2225408649226eb91782b3a71667bd5db4abde",
+        "signature": "70fcafb278340055b19b1ba664c04f3c431f020d1fafa95bcc8958a3d7873242",
+        "symbol": "fcntl"
+      },
+      "728a8e54a66bf27d7213843e36bf52c367ced39fc7c497084a14c13599630c47": {
+        "implementation": "742c3f07990a25589200517f61bd23b974f0de57e2b19e82fbebd1cd995d61d1",
+        "interface": "fad7d25cb26628790505269a2f26b3162757be92adc6f60a5e5a43ba72432fc7",
+        "signature": "373679ad66c7d9ac89062ded2cd8259a060bdb8190fd1c32582219b81615eb92",
+        "symbol": "write"
+      },
+      "af3ddeaa6dcd0cc7fc6c7b7a7ca75f3e45f21f64b1c84b17cdefb091da1f3f5a": {
+        "implementation": "71926519f58272f8f92f022ea65dc71dc75cf587a39dbaa9347298e24fe2f344",
+        "interface": "e1ca1367caf9f1b00c6a744a4ff8ca8caf7e8a7e6ebaa0374ce057d64721def6",
+        "signature": "388057c5a9fa6f4b81b79137ea13e2a69d7aa34df908af6d3c3fe3d141cd01b3",
+        "symbol": "stat"
+      },
+      "ba3af4a9f75a3121adce9b3c0feca9413894683571ae489ee6cdbc27bd6c365d": {
+        "implementation": "a1cb791a1e07da2fdb7873dda93f1bba421e3fafbe184096b04e75bbee660617",
+        "interface": "d9735e55a9f896058c7dd5e564c0e7d479a44047e0dfed3a115decb630457991",
+        "signature": "b41a753659eb019bc5112e2cb85477584b86273b74d7806c7030a06daaf9ee31",
+        "symbol": "fstat"
+      },
+      "d6c5773a7cca17eb39305f3f0b1d499536cd74d728726c27e701a0492c09fcb4": {
+        "implementation": "6de20738c92be4b8d38c0e990b14d5469c22438576f2d37fd722318d90f62f97",
+        "interface": "97e1c5d68575c7299bc3fe323e12191b51c969a8c371253d0629ad4448c6e911",
+        "signature": "28256ef8eefb87be436c57e7744cde3b01b76c54d8974228dbcd4c4bc2841275",
+        "symbol": "close"
+      }
+    },
+    "files": {
+      "bindings.dump": "ae10904f94eaadc527f440fe3781cf590339e2ed98308d300724a82f8fba1e13",
+      "bindings.index.pb": "976be132781a2b0949cf827c1a0834334fd591c371c52ebc21d88b090d70e91c",
+      "constants.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "constants.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contract_rules.dump": "d51027e83a561fb4b6f23cd9b0e28d8806583570b1069f7fc5962af0ff4afd81",
+      "contract_rules.index.pb": "6ae42615074eb1d73c17cfe85984eb949d092ccae249d6132d824979aebea8bc",
+      "contracts.dump": "269a7dd3348648afa6a221bf7f2fb3cc3bbc4404338b43930b3a3b42ebfa92aa",
+      "contracts.index.pb": "ee9f3566e2a171e973fbf9297c824ce48388fb413581bb2ae70d32291ea18231",
+      "exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "exports.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "function_features.pb": "c2bc5fffb168311ce3ea36c90908ccc4326a0e372fa36a3cff01f49153ff63eb",
+      "function_signatures.dump": "9e5a5c9444e41301644dd9e970e432c30f4b04a7dcb4761aea23498715f6977d",
+      "function_signatures.index.pb": "262a08f9894e44b4e2b243e63a8524db44b3b89d3e40d6282c70f1d045c36478",
+      "functions.dump": "569855527d760f2e28caf4602b00b2cdcc03e88dfe45f26949b319cd1ff56a32",
+      "functions.index.pb": "b91e00c04a2ceddd5c57403c27c6af72c07aae92b9ef0a7bfd1037c182aed6f4",
+      "imports.dump": "626412389cd13865ab5d825d1d613da12b7e39b70eab650448bce9b58744bc73",
+      "imports.index.pb": "b38d15984a3a7e1430217ff2b7981673230844289518fce986737f36216917c3",
+      "interfaces.dump": "689347c4bee850680c09376009f86dcb90f017562583d20463bd41ecdb7b55d8",
+      "interfaces.index.pb": "b75bdc8128a5adc6a3cb2db55ccc057b4149cf1ff368c43cf4c397651bec0659",
+      "manifest.pb": "08510ec96c237afea79eb94d138377c4e66100071a979138aef33189bb470933",
+      "package.pb": "23e0f0da1c47f4616e6631096607ac6461923281b6b56d270dd8f75d412828be",
+      "static_variables.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "static_variables.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "structure_bindings.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "structure_bindings.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "structure_layouts.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "structure_layouts.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "structure_types.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "structure_types.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "structures.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "structures.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verification_obligations.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "verification_obligations.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verification_runs.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "verification_runs.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "versions.dump": "45815ea72ef1f12b0e24f4d7235a67389780b0571a6ac842b65a18d43390e10a",
+      "versions.index.pb": "93e58dd33a69205853d6d55d885b01f0a9d8460ef9d2a164f86ac1154c91ddb8"
+    },
+    "imports": {
+      "System:shared_library_only": null
+    },
+    "obligations": {},
+    "proofs": {
+      "no_behavioral_obligations": "9901e566d11f23975da4936dccd516ef4554cf767ba9c002801929717ef8cc1f"
+    },
+    "runs": {},
+    "verification": "NO_OBLIGATIONS",
+    "version": "a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c"
+  },
+  "refusals": {
+    "candidates": {
+      "close": {
+        "code": "InvalidArguments",
+        "labeled": "13dec51aab3e26273ab8b4e41cc503a6655686dd1f6591b2b5ffc4a3f8013874",
+        "message": "explicit File close requires Linux x86-64 scope"
+      },
+      "dispose": {
+        "code": "ValidationFailed",
+        "labeled": "55445ce133c451692b8e997a79b497b2353478414c7d87454aca3772a3c1a67a",
+        "message": "record mutation requires one qualified tail call without later use of moved values"
+      },
+      "open": {
+        "code": "ValidationFailed",
+        "labeled": "cc0f94e28babd20ff7c880267fccfd2025525aa4755def6497e9b72ffbe5201e",
+        "message": "named structural Result exceeds its text budget"
+      },
+      "read": {
+        "code": "InvalidArguments",
+        "labeled": "c17397ab528dd38776db63e32695db5c4b4f41dc87c84cad5a4bc4426b419ebe",
+        "message": "named Linux read Result requires Linux x86-64 scope"
+      },
+      "read_exact": {
+        "code": "ValidationFailed",
+        "labeled": "fbd4c5f8bbd548636e89d7ed34167f1359a4891bf123365707f12be0a2e6570f",
+        "message": "exact read requires the scoped stdlib owner"
+      },
+      "seek": {
+        "code": "ValidationFailed",
+        "labeled": "54d97aaf4e143a48cb88a0b112a1ebffd56816801b9221da06f8386a9e067403",
+        "message": "File seek authoring requires its Linux x86-64 callable-effects owner"
+      },
+      "stderr": {
+        "code": "ValidationFailed",
+        "labeled": "b41c11d049834faa6edd18c2fe1fc5f10e1b798e632a60da72820d85eafb293b",
+        "message": "unsupported structural Result body: Result branch has an unexpected statement"
+      },
+      "stdin": {
+        "code": "ValidationFailed",
+        "labeled": "3928f62feed57c3a564b3027fbec76c8d0db913ef89dba6f0f380ea1188a710d",
+        "message": "unsupported structural Result body: Result branch has an unexpected statement"
+      },
+      "stdout": {
+        "code": "ValidationFailed",
+        "labeled": "fcee542464d84c5f77c71a6f40c1f30b4bfbcd1c469befbcf50f18b8413fa9f1",
+        "message": "unsupported structural Result body: Result branch has an unexpected statement"
+      },
+      "write": {
+        "code": "ValidationFailed",
+        "labeled": "5ae4ba06b89d4e3c67999ed7fed94f092963c28cbba3ac0b65c6715a4c17b2b1",
+        "message": "unsupported structural Result payload"
+      },
+      "write_all": {
+        "code": "InvalidArguments",
+        "labeled": "346677c003beb13d852a18e4e92b7f6cbe8b59a917ad96f9b9891f58d0262cca",
+        "message": "named File write_all requires Linux x86-64 scope"
+      }
+    },
+    "selection": {
+      "code": "InvalidArguments",
+      "message": "File structure selection requires its exact Linux descriptor layout"
+    },
+    "stale": {
+      "code": "MissingDependency",
+      "message": "unavailable unified package darwin_io at 0000000000000000000000000000000000000000000000000000000000000000 required by stdlib -> darwin_io, active version a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c",
+      "verification": {
+        "dependency_upgrade": {
+          "checks": [],
+          "failures": [
+            {
+              "active_imports": {
+                "System:shared_library_only": null
+              },
+              "active_version": "a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c",
+              "assumptions": [],
+              "call_site": null,
+              "caller_impl_hash": null,
+              "caller_package": "stdlib",
+              "candidate_contract_hash": null,
+              "candidate_imports": null,
+              "candidate_interface_hash": null,
+              "candidate_version": "0000000000000000000000000000000000000000000000000000000000000000",
+              "code": "MissingDependency",
+              "dependency_path": "stdlib -> darwin_io",
+              "function_signature_hash": null,
+              "message": "unavailable unified package darwin_io at 0000000000000000000000000000000000000000000000000000000000000000 required by stdlib -> darwin_io, active version a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c",
+              "obligation": "resolve_dependency",
+              "package_slot": "darwin_io",
+              "previous_imports": null,
+              "previous_version": null,
+              "qualified_interface": null,
+              "required_contract_hash": null,
+              "required_interface_hash": null,
+              "status": "REJECTED",
+              "target": null
+            }
+          ],
+          "message": "unavailable unified package darwin_io at 0000000000000000000000000000000000000000000000000000000000000000 required by stdlib -> darwin_io, active version a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c",
+          "ok": false,
+          "providers": {}
+        }
+      }
+    }
+  },
+  "stdlib": {
+    "files": {
+      "bindings.dump": "e2cebcfc34734a4f8409cea07abb25545c759771868fe2752483955c83163285",
+      "bindings.index.pb": "68f23d4a266d46598b80006d053d0c925e3c86f96bc927219199e7073e46046b",
+      "constants.dump": "b347c23ef8bca08856fb7cc4cb6536a9a52ca96e2b908fbc09d87808a0913276",
+      "constants.index.pb": "8c133552c2f5dcb0fa7a1b075076511e8d8c2bca2d36de14a07810c46a39b831",
+      "contract_rules.dump": "19033f6b316f63b569f4845375c44d3d2f28703fcda35e046ae802524cd371f1",
+      "contract_rules.index.pb": "f279ee22c803200cce223cd461f015798798d9ae2eb974e6d603fbac1effe8ae",
+      "contracts.dump": "9b4d6a61f78aca14a5be6ef40a717ef858a5559d72d05c25e3abc170fa277b72",
+      "contracts.index.pb": "b9e89fccc410ba53335c9df93e5f9a0d94c198407d9ff872aa6846e2ac38a702",
+      "exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "exports.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "function_features.pb": "145f9c168b39464494c2ca287b2c0a982799171bfac2fb69500a5d85103ebcfd",
+      "function_signatures.dump": "276cd2e2766d693e2a820d6b9c2a16da390454c49a3c88d6e7c6c1912411a60c",
+      "function_signatures.index.pb": "b0219a58b752ac44f59b34bbb0cbd4361222b2f60463b0ffc6b6be25230b39a6",
+      "functions.dump": "7579b005a9c323d003cd98bb5f0699d235b9ed0309d4622d5593bf9a5741d7a8",
+      "functions.index.pb": "e765b7981f33e7c71d4a06d7778cc3789f5ce15e58dcf224d4a213edf8ce21f2",
+      "imports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "imports.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "interfaces.dump": "8e27235e7dac676fc439458ed26332950e947d26afcacae9ba78a36ac8e9032a",
+      "interfaces.index.pb": "b79b7eae383e8748f00094d1140e59ae2da980dfe1ca230b2fd7bdb9648b340a",
+      "manifest.pb": "08510ec96c237afea79eb94d138377c4e66100071a979138aef33189bb470933",
+      "package.pb": "af7a5a6da69e1509af6429af25d4857431f558808ad528bc14610afbb39c1b52",
+      "static_variables.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "static_variables.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "structure_bindings.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "structure_bindings.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "structure_layouts.dump": "195e77932487d3fba4be6ee4c9c6dfd6d8057468bbc2a3a17904cf2b9129ad3d",
+      "structure_layouts.index.pb": "d1c1278b2d36c44a0a48576896d765d66c46f0c84929b13ccf4e66672b7826de",
+      "structure_types.dump": "fc36fc3cad26a4bd9b38c537482670b7d9a84b0869a0f1e0b00b82900ce588ad",
+      "structure_types.index.pb": "cba60af060a26e1c26ea000aa55706c9e61af92cffae47380e924ff73634a1bc",
+      "structures.dump": "3db84c16331d0b3cf8d2a82ffc6256b6a86c73722efcd49c0bbccdc8ddf8435a",
+      "structures.index.pb": "fb241780c5aca57bd3cea9eabc169850dc71b633cff0c2ed5a493b74e99341ae",
+      "verification_obligations.dump": "6467a435eec1c3c310260ce3da6d2292868f119cadaf8f416e3dc3de50cee8fd",
+      "verification_obligations.index.pb": "dd50a5f0a9826d5bc61878a288f1be4815f8ba3a875ab941f0c6e8278a93b90d",
+      "verification_runs.dump": "c8b28aa3c705bbd67a8f3adb49b543e689c9c1ac18a9684107d7363a5677565e",
+      "verification_runs.index.pb": "c41e0a303a61a2d850b2974414d914ba336ed25f99205a6c0bd0ca16ff4eab4a",
+      "versions.dump": "703f1e0aebffa6766a49f1779eb8cf36ba8d6db78c91d6fa2c4d68e5aa546247",
+      "versions.index.pb": "7d5d4f79e6867e5648071cf7f6f9e3560ee306e81af3c43b93eee3d67fddf495"
+    },
+    "imports": {},
+    "layouts": {
+      "stdlib.File": {
+        "geometry": {
+          "alignment": 4,
+          "array_stride": 8,
+          "field_offsets": [
+            0,
+            4
+          ],
+          "internal_padding": [],
+          "size": 8,
+          "trailing_padding": 0
+        },
+        "layout": "259935ec2055b4ecf13dbcd69d73bf3c7f4f95cd52c4dd147328bd118a25978c",
+        "type": "5c36a937749d95e160d5c9c27ffd4b615fb4f10fa9e5da375f8769a1c3375e19"
+      },
+      "stdlib.OpenOptions": {
+        "geometry": {
+          "alignment": 4,
+          "array_stride": 12,
+          "field_offsets": [
+            0,
+            4,
+            8,
+            9
+          ],
+          "internal_padding": [],
+          "size": 12,
+          "trailing_padding": 2
+        },
+        "layout": "afc1283e6838f517b611d01e432c51c50b8fe586ae75490956396f69d5d24c6d",
+        "type": "59e8efd2ada8cfcada3854162d184a7c0bd3e0e85350f83222524aec6a2251d1"
+      },
+      "stdlib.TransferError": {
+        "geometry": {
+          "alignment": 8,
+          "array_stride": 16,
+          "field_offsets": [
+            0,
+            8
+          ],
+          "internal_padding": [
+            {
+              "offset": 4,
+              "size": 4
+            }
+          ],
+          "size": 16,
+          "trailing_padding": 0
+        },
+        "layout": "a1596ac780c3ef7c7b788f1279fbb6a2275223498ee12d15014d1cbffcbc092b",
+        "type": "be40f8d8731b1d758d6611972dad25bfdead084c741687905c36c18753cf036b"
+      }
+    },
+    "linux": {
+      "inputs": "da697478d9e2f30f6defcc0c2bbed25f42ae79cd6ca9b9372d882459aa60869a",
+      "status": "unchecked"
+    },
+    "obligations": {
+      "body_conformance": 32,
+      "public_refinement": 18
+    },
+    "profile": {
+      "abi": "macos-aarch64-c",
+      "version": 1
+    },
+    "proofs": {
+      "checks": "cd20c1f9cef3340d6f895544411b5a5048795e9de86e35675c8377026f8d18f2",
+      "generic_arithmetic_checks": "8427955b4f19ff189ec55833c679617e65c326eaf6348bc5d34f86edf04f2541",
+      "no_behavioral_obligations": "dd3b290c9ec7cf78d465bf110acdd762610ad6876be07266e93be15d1b7d71d9",
+      "sequence_checks": "bcf63c5efcfd5aed98e0e7bd0c1d060864d273eb7bea40c4e4c024890c4b98d7"
+    },
+    "runs": {
+      "VERIFIED": 86
+    },
+    "structures": {
+      "stdlib.File": "04d13f49298dea6c4c075e81d0a5241e9c4fdc454b424a8a6253ef9b265e279d",
+      "stdlib.OpenOptions": "2a72ee77f894887df7b026e17b95d70c14a0e456b1bff0b4c8f8a1b051832f5d",
+      "stdlib.TransferError": "352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd"
+    },
+    "verification": "VERIFIED",
+    "version": "6831691c6ed2f47d0d2e9b5b39b488f43ab0ef19b7e435f14dd7960050e54d41"
+  }
+}

@@ -77,6 +77,10 @@ def author(client, combined=False):
 
 def observe(work, built):
     assert set(built["exports"]) == {"stdlib." + n for n in NAMES}
+    witness(work, built)
+
+
+def witness(work, built):
     imports = "\n".join(f"use restored::{built['exports']['stdlib.'+n]} as {n};" for n in NAMES)
     executable = io.compile_witness(
         work,

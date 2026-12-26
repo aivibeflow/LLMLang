@@ -29,8 +29,8 @@ Superseded historical snapshots remain recoverable from Git history.
 
 [Check the roster](../../tools/check_unified_coverage.py) from the
 repository root with `python3 -B tools/check_unified_coverage.py`.
-Count stored rows per selection. The 23 product directories contain
-734 function rows, up from 732 at `fb2a64b4`.
+Count stored rows per selection. The 28 product directories contain
+939 function rows, up from 908 at `0fef054f`.
 Each has a single version. The historical comparison still covers 694
 rows including 55 framing, 33 compiler and four stdio inputs now held in test fixtures.
 
@@ -41,6 +41,9 @@ rows including 55 framing, 33 compiler and four stdio inputs now held in test fi
 | Unified Linux compiler | 35 | Replaces 33 functions and binds two additional helpers |
 | Ten labeled examples | 18 | Default native build and process contracts, including eight private helpers |
 | Unified Linux providers | 38 | Independent builtin, syscall and stdlib selections of 4, 9 and 25 rows |
+| [Linux core providers](profiles/linux-core/README.md) | 53 | Nine libc and 44 stdlib rows share the existing builtin and syscall directories. The 44 include the 25 compiler stdlib implementations. |
+| [Unified Linux libm](profiles/linux-core/README.md#independent-libm) | 121 | 110 portable and 11 lane bodies. The labeled selection retains its hardware alternatives. |
+| [Darwin declarations and portable stdlib](profiles/darwin/README.md) | 31 | Ten macOS System declarations and 21 portable implementations shared with the Linux core profile. No Darwin File binding is selected. |
 | Unified framing and stdio | 59 | 55 current framing implementations and four replacement forwards |
 
 Across the 602 labeled rows, 580 distinct implementations have selected
