@@ -5553,6 +5553,8 @@ pub(super) fn lower(
             }
             if outcome.is_some() && super::structural_result::covers_sum_try(&signature) {
                 return match kind.as_str() {
+                    Some("Bool") => Ok(parse_quote!(bool)),
+                    Some("I32") => Ok(parse_quote!(i32)),
                     Some("Option<Bool>") => Ok(parse_quote!(Option<bool>)),
                     Some("Result<Bool, I32>") => Ok(parse_quote!(Result<bool, i32>)),
                     _ => Err(invalid("unsupported exact sum propagation type")),

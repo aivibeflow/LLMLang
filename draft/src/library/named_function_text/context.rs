@@ -12,7 +12,7 @@ pub(super) enum Context {
     Append { output: Ident, input: Ident },
     Range(Vec<Ident>),
     Scan { input: Ident, mixed: Ident },
-    SumTry { inputs: Vec<Ident>, result: BodyType },
+    SumTry { inputs: Vec<(String, BodyType)>, result: BodyType },
 }
 
 impl Context {
@@ -31,12 +31,18 @@ impl Context {
         }
         let Some((parameters, result)) = signature.strip_prefix('(').and_then(|text| text.split_once(") -> "))
             else { return Ok(None) };
-        if matches!(result, "Option<Bool>" | "\"Result<Bool, I32>\"") {
+        if parameters.contains("Option<Bool>") || parameters.contains("Result<Bool, I32>") {
+            if !matches!(result, "Bool" | "I32" | "Option<Bool>" | "\"Result<Bool, I32>\"") { return Ok(None); }
             let ty = result.trim_matches('"');
             let sig = crate::signature::decode_signature(signature)?;
             let Some(params) = sig["parameters"].as_array() else { return Ok(None) };
-            if !params.is_empty() && params.iter().all(|p| p["type"] == ty) {
-                let inputs = params.iter().map(|p| ident(p["name"].as_str().unwrap_or_default()))
+            if !params.is_empty() && params.iter().all(|p| {
+                matches!(p["type"].as_str(), Some("Bool" | "I32" | "Option<Bool>" | "Result<Bool, I32>"))
+            }) {
+                let inputs = params.iter().map(|p| Ok((
+                    super::parametric_sum::name(p["name"].as_str().unwrap_or_default())?,
+                    crate::canonical_ast::parse_body_type_annotation(p["type"].as_str().unwrap_or_default())?,
+                )))
                     .collect::<Result<Vec<_>>>()?;
                 return Ok(Some(Self::SumTry {
                     inputs, result: crate::canonical_ast::parse_body_type_annotation(ty)?,
@@ -92,13 +98,15 @@ impl Context {
             },
             Self::Scan { input, mixed } => framing_scan::project(block, input, Some(mixed)),
             Self::SumTry { inputs, result } => {
-                let params = inputs.iter().map(|id| {
-                    Ok((super::parametric_sum::name(&id.to_string())?, result.clone()))
-                }).collect::<Result<Vec<_>>>()?;
-                let statements = super::parametric_sum::sequence(block, result, params.clone())?;
-                let body = ScalarBody::normalize(&params, result.clone(), &statements)?;
-                if !body.statements.iter().any(has_try) {
-                    return Err(invalid("expected explicit sum propagation"));
+                let statements = super::parametric_sum::sequence(block, result, inputs.clone())?;
+                // A guarded arm copies its suffix in the positional tree.
+                // Bound the expansion before normalization, including replay.
+                if statements.iter().map(guards).sum::<usize>() > 1 {
+                    return Err(invalid("expected at most one Boolean payload guard"));
+                }
+                let body = ScalarBody::normalize(inputs, result.clone(), &statements)?;
+                if !body.statements.iter().any(has_control) {
+                    return Err(invalid("expected explicit sum propagation or a tail match"));
                 }
                 Ok(body)
             }
@@ -106,13 +114,50 @@ impl Context {
     }
 }
 
-fn has_try(stmt: &crate::canonical_ast::Statement) -> bool {
+fn guards(stmt: &crate::canonical_ast::AuthoredStatement) -> usize {
+    match stmt {
+        crate::canonical_ast::AuthoredStatement::Match { arms, .. } => arms.iter().map(|arm| {
+            usize::from(arm.guard.is_some()) + arm.statements.iter().map(guards).sum::<usize>()
+        }).sum(),
+        _ => 0,
+    }
+}
+
+fn has_control(stmt: &crate::canonical_ast::Statement) -> bool {
     use crate::canonical_ast::{Expression as E, Statement as S};
     match stmt {
         S::Let { initializer: E::Try { .. }, .. } | S::Discard { value: E::Try { .. } } => true,
         S::Return { value: E::Some { operand } | E::Ok { operand } } =>
             matches!(operand.as_ref(), E::Try { .. }),
-        S::Match { arms, .. } => arms.iter().any(|arm| arm.statements.iter().any(has_try)),
+        S::Match { .. } => true,
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn concrete_guard_scope_and_replay() {
+        let ctx = Context::parse(r#"(a: Option<Bool>, b: "Result<Bool, I32>") -> Option<Bool>"#)
+            .unwrap().unwrap();
+        let text = "{ match a { Some(x) if x => return Some(x), Some(y) => match b {
+            Ok(z) => Some(z), Err(_) => Some(y) }, None => None } }";
+        let parse = |source: &str| ctx.body(&syn::parse_str(source).unwrap());
+        let body = parse(text).unwrap();
+        let printed = super::super::compound::render(&syn::parse_str(text).unwrap()).unwrap();
+        assert_eq!(body, parse(&printed).unwrap());
+        assert_eq!(body, parse(&text.replace("x", "enabled")).unwrap());
+        assert_ne!(body, parse(&text.replace("Some(z)", "Some(y)")).unwrap());
+        for edit in [
+            text.replace("if x", "if y"),
+            text.replace("Some(z)", "Some(x)"),
+            text.replace("Ok(z)", "Ok(z) if z => Some(z), Ok(z)"),
+            text.replace("Err(_)", "Err(mut e)"),
+            text.replace("Some(y) },", "Some(z) },"),
+        ] {
+            assert!(parse(&edit).is_err(), "{edit}");
+        }
     }
 }
