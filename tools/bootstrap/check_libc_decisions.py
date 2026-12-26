@@ -1,4 +1,4 @@
-"""Exercise the private portable pthread decisions with test-only MCP bindings."""
+"""Stage private portable pthread decisions. Only the standalone witness adds probe bindings."""
 
 import argparse
 import json
@@ -20,8 +20,7 @@ def table(name):
     return json.loads((io.ROOT / "draft/packages/libc" / f"{name}.json").read_text())
 
 
-def author(client):
-    workspace = io.create(client, "libc")
+def stage(client, workspace, *, probes=False):
     signatures = {r["functionSignatureHash"]: r["functionSignatureContent"] for r in table("function_signatures")}
     decisions = {r["implHash"]: r for r in table("functions") if "total_scalar" in r["canonicalBody"]}
     io.require(set(decisions) == set(PINS.values()), "unexpected libc decision membership")
@@ -53,10 +52,11 @@ def author(client):
                 refusal["code"] in ("InvalidArguments", "ValidationFailed") and "portable total helper" in str(refusal),
                 str(refusal),
             )
+        ops.extend([contract, function])
+        if not probes:
+            continue
         ops.extend(
             [
-                contract,
-                function,
                 dict(
                     op="put_interface",
                     id=name + "_api",
@@ -72,7 +72,11 @@ def author(client):
                 ),
             ]
         )
-    staged = io.apply(client, workspace, "libc-decisions", ops)
+    return io.apply(client, workspace, "libc-decisions", ops)
+
+
+def author(client):
+    staged = stage(client, io.create(client, "libc"), probes=True)
     io.require(verify(client, staged)["report"]["report"]["status"] == "VERIFIED", "decision proof failed")
     return io.publish(client, staged)
 

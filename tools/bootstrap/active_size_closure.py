@@ -103,13 +103,21 @@ def launcher(client, work, base):
     print("launcher", publication["version_hash"], proof["digest"])
 
 
-def consumers(client, work, base):
+def consumers(client, work, base, *, private=False):
     import check_linux_arithmetic as arithmetic
     import check_linux_errno as errno
     import check_linux_loans as loans
     import check_linux_raw_write as raw
     raw.providers(client, base / "file/catalog")
     libc = errno.author(client)
+    if private:
+        import check_libc_decisions as decisions
+        ws = client.call("open_workspace", dict(package_name="libc"))
+        staged = decisions.stage(client, ws)
+        proof = errno.verify(client, staged)["report"]["report"]
+        assert proof["scalar_status"] == "VERIFIED" and len(proof["checks"]) == 3
+        libc = io.publish(client, staged)
+        assert libc["version_hash"] == errno.VERSION
     plans = loans.refusal(client)
     hello = raw.author(client)
     assert hello["version_hash"] == "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc"
@@ -429,6 +437,8 @@ def main():
         if args.action in ("recover", "numeric", "reserved"):
             return recover(client, work, args.previous.resolve(), work.parent, args.stage0,
                            numeric=args.action == "numeric", echo=args.action == "reserved", refreshed=args.refreshed)
+        if args.action == "private_consumers":
+            return consumers(client, work, args.base.resolve(), private=True)
         actions = (framing, launcher, consumers, extended, raw_guard)
         return {fn.__name__: fn for fn in actions}[args.action](client, work, args.base.resolve())
 

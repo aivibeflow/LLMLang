@@ -83,6 +83,10 @@ def refusal(c):
                 ("-4095", "-4096"),
                 ("(-raw)", "raw"),
                 ("loan::", "loan::unchecked_"),
+                {"read": ("loan::exclusive", "loan::shared"),
+                 "write": ("loan::shared", "loan::exclusive"),
+                 "openat": ("loan::padded_c_string", "loan::shared")}[role],
+                ("libc::errno_set", "libc::errno_get"),
                 ("mode as U16", "0u16") if role == "openat" else ("count as USize", "1usize"),
             ]
         ):
