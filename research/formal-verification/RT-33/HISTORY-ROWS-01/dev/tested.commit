@@ -1,0 +1,6 @@
+tree 540b4209772a6941555bca1bdf28305083e78b96
+parent f694e6169a311265a79992b59103e05efb8b8d98
+author Codex <codex@localhost> 1798320692 +0100
+committer Codex <codex@localhost> 1798320692 +0100
+
+Bound aggregate Boolean history replay during a pinned workspace preview

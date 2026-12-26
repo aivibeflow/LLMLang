@@ -1,0 +1,32 @@
+{
+  "inputs": {
+    "draft/src": "1ecd028bbf3f92581171daaf420f9a09956c663e",
+    "draft/build/server": "039d0556c803023f37abd1ef22b6350bebc9a9a5",
+    "draft/build/library": "3ca936deb8b77f69aa6db7549489321465fbe4bc",
+    "draft/packages/builtin": "90e8bac063793549390f11992d52f824e9c7506d",
+    "draft/packages/syscalls": "110aebe14271d6d690def41c1a92500fc2342d5d",
+    "draft/packages/darwin_io": "0d222227795befa9fc7e64bd18a8dccd07f210c1",
+    "draft/packages/stdlib": "5eac422bb31ec17edcc3b74e21a038f3ab44184b",
+    "language-components.toml": "501f3ccd4611f98f3f2d1c672d5b4eab196af203",
+    "research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/service.json": "47eefef3bb6984c84032aff2192ddc18a8955cf6",
+    "research/formal-verification/RT-33/SEQUENCE-REPLAY-01/audit.py": "bdb0b2a802e9de9771232c4a86b29ed5d58cc43d",
+    "research/formal-verification/RT-33/HISTORY-ROWS-01/dev/dependencies.sha256": "b987740c83d1b29475396cdfae087ca9b399b5f2"
+  },
+  "binary": "../smt3-dev/llmlang_server",
+  "sha256": "56bd62270d42e150bcd7d2189f90bc1f732621f46f55f069b5025c6acf0b849b",
+  "environment": {
+    "Z3": "../vcg-deps/z3/bin/z3",
+    "BOOGIE": "../vcg-deps/bin/boogie"
+  },
+  "imports": [
+    "builtin",
+    "syscalls",
+    "darwin_io",
+    "stdlib"
+  ],
+  "operation": {
+    "op": "set_version",
+    "version": "0.9.42-history-2e7c224c",
+    "expected_version": "0.9.42"
+  }
+}
