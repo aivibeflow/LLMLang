@@ -224,7 +224,13 @@ fn sequence_row(check: &Value) -> Value {
 
 // Supplemental body equation scoped to the role using it. In particular
 // this is never a verdict on the entire call-compatibility obligation.
-fn decimal_context(check: &Value) -> Value {
+fn equation_context(check: &Value) -> Value {
+    if check.get("typed_paths").is_some() {
+        return json!({"check_kind":"closed-record-valuation/v1","role":check["kind"],
+            "rule_hash":check["rule_hash"],"contract_hash":check["contract_hash"],
+            "struct_impl_hash":check["struct_impl_hash"],"typed_paths":check["typed_paths"],
+            "context_hash":check["context_hash"],"certificate_query_digest":check["record_equation_key"]});
+    }
     json!({"check_kind":"unsigned_decimal_equation/v1", "role":check["kind"],
         "rule_hash":check["rule_hash"], "contract_hash":check["contract_hash"],
         "struct_impl_hash":check["struct_impl_hash"], "signature":check["signature"],
@@ -379,8 +385,29 @@ impl<'a> History<'a> {
             })
     }
 
-    pub fn decimal(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
-        self.candidates(sequence_row(check), decimal_context(check))
+    pub fn closed_result_owner(&self, job: &Value) -> bool {
+        if !self.program.unified || self.embedded {
+            return false;
+        }
+        let Some(id) = job["implementation_hash"].as_str() else {
+            return false;
+        };
+        let Some(f) = self.program.tables["functions"].get(id) else {
+            return false;
+        };
+        f["provided_contract_hash"] == job["contract_hash"]
+            && f["function_signature_hash"] == job["typed_paths"]["signature_hash"]
+            && self.program.tables["static_variables"].values().any(|s| {
+                s["struct_impl_hash"] == job["struct_impl_hash"]
+                    && s["canonical_initializer"]
+                        .as_str()
+                        .and_then(|c| llmlang_spg::structure_layout::static_call(c).ok())
+                        .is_some_and(|(i, p)| i == id && job["contract_hash"] == p)
+            })
+    }
+
+    pub fn equation(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
+        self.candidates(sequence_row(check), equation_context(check))
     }
 
     pub fn state(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
@@ -656,7 +683,7 @@ fn project<'a>(
         if check["status"] == "VERIFIED" && check["record_equation_key"].is_string()
             && check.get("checked_certificate").is_some()
             && check["implementation_hash"].as_str().is_some_and(|id| program.tables["functions"].contains_key(id)) {
-            add(sequence_row(check), decimal_context(check), Check { status: "VERIFIED", evidence: check })?;
+            add(sequence_row(check), equation_context(check), Check { status: "VERIFIED", evidence: check })?;
         }
     }
     for check in rows(report, "sequence_checks") {
@@ -1070,16 +1097,16 @@ mod tests {
             ])).unwrap();
             let mut check = job.clone();
             check["record_equation_key"] = json!(query);
-            let run = history.decimal(&check).next().expect("fresh role");
+            let run = history.equation(&check).next().expect("fresh role");
             assert_eq!(run["certificate"]["format"], "llmlang-u64-decimal/v1");
             ids.insert(run["obligation_hash"].as_str().unwrap());
-            assert!(stale.decimal(&check).next().is_none());
-            assert!(incomplete.decimal(&check).next().is_none());
+            assert!(stale.equation(&check).next().is_none());
+            assert!(incomplete.equation(&check).next().is_none());
             for field in ["kind", "contract_hash", "rule_hash", "struct_impl_hash", "caller_impl_hash",
                           "interface_hash", "implementation_hash", "record_equation_key", "signature"] {
                 let mut wrong = check.clone();
                 wrong[field] = json!("stale");
-                assert!(history.decimal(&wrong).next().is_none(), "{field}");
+                assert!(history.equation(&wrong).next().is_none(), "{field}");
             }
         }
         assert_eq!(ids.len(), 3);

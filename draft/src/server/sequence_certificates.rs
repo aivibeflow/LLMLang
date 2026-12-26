@@ -2,6 +2,7 @@
 //! sequence queries. Only a freshly lowered wire may enter the checker.
 //! A ground predicate that does not reduce is a free Boolean atom. This
 //! over-approximates the integer models, even for dependent predicates.
+pub(crate) mod closed;
 mod cuts;
 mod ground;
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,6 +32,7 @@ struct Terms {
     functions: BTreeSet<String>,
     fuel: usize,
     extended: bool,
+    closed_record: bool,
     copy_lookup: bool,
     depths: Option<Vec<u8>>,
 }
@@ -294,6 +296,18 @@ impl Terms {
                 }
                 self.intern(Call(op.into(), xs.to_vec()))
             }
+            ("-", [x]) if self.closed_record && ints => {
+                let Number(n) = self.nodes[*x] else {
+                    return None;
+                };
+                self.intern(Number(n.checked_neg()?))
+            }
+            ("-", [x, y]) if self.closed_record && ints => {
+                let (Number(a), Number(b)) = (&self.nodes[*x], &self.nodes[*y]) else {
+                    return None;
+                };
+                self.intern(Number(a.checked_sub(*b)?))
+            }
             ("-" | "div", [_, _]) if ints => self.intern(Call(op.into(), xs.to_vec())),
             (_, [_]) if ints && self.functions.contains(op) => {
                 self.intern(Call(op.into(), xs.to_vec()))
@@ -313,6 +327,10 @@ impl Terms {
         match t.next()? {
             "(" => {
                 let op = t.next()?;
+                if self.closed_record && !matches!(op, "+" | "-" | "*" | "=" | "<=" | "and" | "not")
+                {
+                    return None;
+                }
                 if self.extended && op == "let" {
                     // Only the single non-shadowing local used by the index emitter.
                     if [t.next()?, t.next()?, t.next()?] != ["(", "(", "next"]
@@ -345,6 +363,9 @@ impl Terms {
                 if let Some(&id) = self.bindings.get(name) {
                     return Some(id);
                 }
+                if self.closed_record && name.starts_with('-') {
+                    return None;
+                }
                 let n = if self.extended && !name.starts_with('-') {
                     i128::from(name.parse::<u64>().ok()?)
                 } else {
@@ -363,6 +384,10 @@ impl Terms {
     }
 
     fn parse_mode(wire: &str, extended: bool) -> Option<(Self, Vec<Id>)> {
+        Self::parse_scoped(wire, extended, false)
+    }
+
+    fn parse_scoped(wire: &str, extended: bool, closed_record: bool) -> Option<(Self, Vec<Id>)> {
         if wire.len() > 16384 || !wire.is_ascii() {
             return None;
         }
@@ -371,6 +396,8 @@ impl Terms {
         let mut pool = Self {
             fuel: 65536,
             extended,
+            closed_record,
+            depths: closed_record.then(Vec::new),
             ..Self::default()
         };
         pool.intern(Bool(false))?;
@@ -391,7 +418,15 @@ impl Terms {
                 }
                 decl @ ("declare-const" | "declare-fun" | "define-fun") => {
                     let name = t.next()?;
-                    if name.len() > 64
+                    if closed_record && (decl != "define-fun" || !assertions.is_empty()) {
+                        return None;
+                    }
+                    let limit = if closed_record && name.starts_with("component_") {
+                        80
+                    } else {
+                        64
+                    };
+                    if name.len() > limit
                         || !name.as_bytes().first()?.is_ascii_alphabetic()
                         || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
                         || matches!(
@@ -422,7 +457,11 @@ impl Terms {
                     if decl != "declare-fun" {
                         if decl == "define-fun" {
                             aliases += 1;
-                            if !extended || aliases > 8 || t.next()? != "(" || t.next()? != ")" {
+                            if !extended
+                                || aliases > (if closed_record { 96 } else { 8 })
+                                || t.next()? != "("
+                                || t.next()? != ")"
+                            {
                                 return None;
                             }
                         }
@@ -431,6 +470,9 @@ impl Terms {
                             "Bool" => true,
                             _ => return None,
                         };
+                        if closed_record && sort {
+                            return None;
+                        }
                         let id = if decl == "define-fun" {
                             let value = pool.term(&mut t, 48)?;
                             if pool.boolean(value) != sort {
@@ -465,7 +507,17 @@ impl Terms {
         // Each of these three claims follows from the complete current
         // input. Refuting even one suffices. The first assertion often
         // supplies a length bound. Other bounds can exceed the atom cap.
+        if closed_record
+            && (aliases == 0
+                || assertions.len() != 1
+                || !matches!(pool.nodes[assertions[0]], Bool(_)))
+        {
+            return None;
+        }
         let goal = *assertions.last()?;
+        if closed_record {
+            return Some((pool, vec![goal]));
+        }
         let bounded = pool.and(&[assertions[0], goal])?;
         let all = pool.and(&assertions)?;
         Some((pool, vec![goal, bounded, all]))

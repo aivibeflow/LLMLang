@@ -3553,7 +3553,11 @@ in declaration order with its exact decimal result, as in
 `record_result(n = 42, other = 5)`. Use a complete physical path for
 each nested integer leaf, for example
 `record_result(left.x = -2, right.x = 7)`. Check each component invariant
-and the result independently. A closed signed leaf may use addition,
+and the result independently. A function-owned construction witness
+covers its exact component occurrence. A [closed result witness](reports/static-typed-replay.md)
+covers the regenerated body equation with all typed paths and range
+checks. Neither replaces slot selection or build-time materialization.
+A closed signed leaf may use addition,
 subtraction and multiplication at one explicit width. Check every
 intermediate before use. A direct record literal can use
 closed checked unsigned field expressions. Check the range at each

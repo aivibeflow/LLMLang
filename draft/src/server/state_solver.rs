@@ -1814,6 +1814,7 @@ mod decimal;
 
 fn evaluate_record_result(
     job: &Value, solver: &mut Solver, deadline: Instant,
+    closed: Option<(&crate::sequence_certificates::closed::Candidate, &super::verification_runs::History<'_>)>,
     candidate: Option<(&decimal::Candidate, &super::verification_runs::History<'_>)>,
 ) -> Result<Vec<Value>> {
     let mut result = job.clone();
@@ -1823,12 +1824,14 @@ fn evaluate_record_result(
         serde_json::from_value::<BTreeMap<String, String>>(inputs[key].clone()).map_err(|error| invalid(error.to_string()))
     });
     let [arguments, fields, expected] = models;
-    if candidate.is_some_and(|(cert, history)| cert.replay(&mut result, history)) {
+    if closed.is_some_and(|(cert, history)| cert.replay(&mut result, history))
+        || candidate.is_some_and(|(cert, history)| cert.replay(&mut result, history)) {
         return Ok(vec![result]);
     }
     prove_with_certificate(solver, text(&inputs["script"])?, text(&inputs["guarantee"])?.into(),
           &[("arguments", &arguments?), ("result", &fields?), ("expected", &expected?)],
           &mut result, deadline, None, None, true)?;
+    if let Some((cert, _)) = closed { cert.issue(&mut result); }
     if let Some((cert, _)) = candidate {
         cert.issue(&mut result);
     }
@@ -1874,7 +1877,9 @@ pub(super) fn evaluate(
             // A whole-job verdict receipt cannot stand in for certificate checking.
             let decimal = history.filter(|owner| section == "record_result_jobs" && owner.decimal_owner(job))
                 .and_then(|_| decimal::Candidate::new(job, &request["package"]["manifest"]));
-            let certified = decimal.is_some() || section == "state_construction_jobs" && certificates.is_some()
+            let closed = history.filter(|owner| section == "record_result_jobs" && owner.closed_result_owner(job))
+                .and_then(|_| crate::sequence_certificates::closed::Candidate::new(job, request));
+            let certified = closed.is_some() || decimal.is_some() || section == "state_construction_jobs" && certificates.is_some()
                 && can_certify_construction(job);
             let key = cache
                 .as_ref()
@@ -1893,7 +1898,7 @@ pub(super) fn evaluate(
                     evaluate_compatibility(job, structures, solver, deadline)?
                 }
                 "state_construction_jobs" => evaluate_construction(job, solver, deadline, certificates.as_ref(), history)?,
-                "record_result_jobs" => evaluate_record_result(job, solver, deadline, decimal.as_ref().zip(history))?,
+                "record_result_jobs" => evaluate_record_result(job, solver, deadline, closed.as_ref().zip(history), decimal.as_ref().zip(history))?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ if job.get("composed_mutation").is_some() => {

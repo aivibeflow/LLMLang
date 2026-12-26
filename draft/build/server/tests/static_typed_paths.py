@@ -1,8 +1,10 @@
 """Check signed and qualified static result proofs through ordinary MCP and cold Git recovery."""
 
+import base64
 import json
 import subprocess
 import sys
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -15,11 +17,11 @@ from unified_typed_paths import defs
 OWNER = "statics"
 
 
-def prepare(c, embedded=True, left=-2, right=7):
+def prepare(c, embedded=True, left=-2, right=7, lower=-20):
     promise = f"record_result(left.x = {left}, right.x = {right})"
     ops = list(defs(OWNER, promise=promise, embedded=embedded))
     contracts = {op["id"]: op for op in ops if op["op"] == "put_state_contract"}
-    contracts["cellrules"]["rules"][0]["predicate"]["right"]["value"] = -20
+    contracts["cellrules"]["rules"][0]["predicate"]["right"]["value"] = lower
     contracts["finishrules"]["rules"][0]["predicate"] = {
         "op": "binary",
         "operator": "eq",
@@ -41,19 +43,100 @@ def make(ids, left="-2i32", right="7i32"):
     return constructor(ids, "", canonical_body=src)
 
 
+def equation(manifest, ids, n, body):
+    name = digest(
+        [
+            "guarded-component/v1",
+            ids["init"],
+            ids["finishtype"],
+            ids["finishlayout"],
+            ids["finish"],
+            ids["finishtype"],
+            ids["finishlayout"],
+            ids["finishrules"],
+            [],
+        ]
+    )
+    values = (f"(- {-n})", "7")
+    script = "".join(f"(define-fun component_{name}_{i} () Int {v})\n" for i, v in enumerate(values))
+    goal = []
+    for i, v in enumerate(values):
+        script += (
+            f"(define-fun result_{i} () Int component_{name}_{i})\n(define-fun expected_{i} () Int {v})\n"
+        )
+        goal.append(f"(and (<= (- 2147483648) result_{i} 2147483647) (= result_{i} expected_{i}))")
+    guarantee = "(and " + " ".join(goal) + ")"
+    job = {
+        k: body[k]
+        for k in (
+            "implementation_hash",
+            "struct_impl_hash",
+            "contract_hash",
+            "rule_hash",
+            "kind",
+            "signature",
+            "typed_paths",
+        )
+    }
+    job["record_result"] = {
+        "inputs": {},
+        "result": {"left.x": "result_0", "right.x": "result_1"},
+        "expected": {"left.x": "expected_0", "right.x": "expected_1"},
+        "script": script,
+        "guarantee": guarantee,
+    }
+    job["context_hash"] = digest(["llmlang-record-result-paths/v1", job])
+    assert job["context_hash"] == body["context_hash"], job
+    wire = script + f"(assert (not {guarantee}))\n"
+    fmt = "llmlang-sequence-valuation/v1"
+    key = digest(
+        [
+            "closed-record-valuation/v1",
+            fmt,
+            manifest["language_version"],
+            manifest["language_component_registry_digest"],
+            job,
+            wire,
+        ]
+    )
+    assert key == body["record_equation_key"] == body["certificate_evidence"]["query_digest"]
+    assert body["checked_certificate"]["format"] == fmt
+    payload = base64.b64decode(body["checked_certificate"]["payload"], validate=True)
+    assert payload == key.encode() + bytes(3)
+    if body["solver_check"]:
+        for q, expected in [
+            (wire, "unsat"),
+            (wire.replace("= result_0 expected_0", "= result_0 expected_1"), "sat"),
+        ]:
+            assert (
+                subprocess.check_output(
+                    ["z3", "-in"], input=q + "(check-sat)\n", text=True, timeout=5
+                ).strip()
+                == expected
+            )
+    return {
+        "query": key,
+        "wire_sha256": sha256(wire.encode()).hexdigest(),
+        "wire_bytes": len(wire),
+        "payload_bytes": len(payload),
+        "payload_sha256": sha256(payload).hexdigest(),
+    }
+
+
 def inspect(c, w, selected, phase, package=None):
     response = c.call("verify_workspace", scope(w))
     report = response["report"]["report"]
     assert response["report"]["ok"], report
     stats = response["cache_stats"]
+    assert stats["verdicts"]["hits"] == (0 if phase in ("first", "cold", "damaged") else 5)
     cert = stats["certificates"]
     counts = {
-        "first": (9, 1, 0),
-        "edit": (6, 1, 1),
-        "warm": (2 * len(selected), 0, len(selected)),
-        "cold": (11, 0, 2),
-        "restart": (4, 0, 2),
-        "damaged": (13, 2, 0),
+        "first": (9, 4, 0),
+        "edit": (4, 4, 4),
+        "warm": (0, 0, 4 * len(selected)),
+        "cold": (5, 0, 8),
+        "restart": (0, 0, 8),
+        "damaged": (13, 8, 0),
     }
     assert (stats["direct_z3_checks_started"], cert["generated"], cert["replayed"]) == counts[phase], stats
     assert not stats["boogie_batches_started"]
@@ -90,12 +173,35 @@ def inspect(c, w, selected, phase, package=None):
         assert row["state"] == {"left.x": n, "right.x": 7}
         assert len({v["certificate_query_digest"] for v in rows.values()}) == 3
         assert row["solver_check"] == (phase in ("first", "damaged") or (phase == "edit" and n == -3))
-        if package:
-            hit = row["verification_run_reuse"]
-            assert hit["source"] == "package" and hit["certificate_rechecked"]
-            run = package["verification_runs"][hit["run_id"]]
-            assert run["certificate"] == row["checked_certificate"]
-            assert package["verification_obligations"][run["obligationHash"]]["callerImplHash"] == init
+        children = {}
+        for side, v in [("left", f"(- {-n})"), ("right", "7")]:
+            child = rows[(side,)]
+            subject = digest(
+                [
+                    "closed-component-construction/v1",
+                    init,
+                    ids["cell"],
+                    ids["cellrules"],
+                    ids["celltype"],
+                    ids["celllayout"],
+                    ids["finish"],
+                    ids["finishtype"],
+                    ids["finishlayout"],
+                    [side],
+                ]
+            )
+            x = f"slot_{subject}_0"
+            wire = f"(set-logic QF_LIA)\n(declare-const {x} Int)\n(assert (= {x} {v}))\n(assert (not (>= {x} (- 20))))\n(check-sat)\n(exit)\n"
+            children[side], _, _ = check_wire(w["manifest"], child, child["solver_check"], wire)
+        typed = equation(w["manifest"], ids, n, body)
+        for check in [body, *rows.values()]:
+            assert check["solver_check"] == row["solver_check"]
+            if package:
+                hit = check["verification_run_reuse"]
+                assert hit["source"] == "package" and hit["certificate_rechecked"]
+                run = package["verification_runs"][hit["run_id"]]
+                assert run["certificate"] == check["checked_certificate"]
+                assert package["verification_obligations"][run["obligationHash"]]["callerImplHash"] == init
         premise = digest(
             [
                 "closed-component-construction/v1",
@@ -115,7 +221,16 @@ def inspect(c, w, selected, phase, package=None):
             wire += f"(declare-const slot_{premise}_{i} Int)\n(assert (= slot_{premise}_{i} {v}))\n"
         wire += f"(assert (not (= slot_{premise}_1 7)))\n(check-sat)\n(exit)\n"
         proof, _, _ = check_wire(w["manifest"], row, row["solver_check"], wire)
-        out.append(dict(proof, slot=ids["counter"], claim=ids["claim"], result=body["context_hash"]))
+        out.append(
+            dict(
+                proof,
+                children=children,
+                equation=typed,
+                slot=ids["counter"],
+                claim=ids["claim"],
+                result=body["context_hash"],
+            )
+        )
     return out
 
 
@@ -154,7 +269,8 @@ def controls(binary, root, store):
         publish(c, w)
         assert (
             subprocess.run(
-                [c.call("build_package", {"package_name": OWNER, "target": "linux-x86_64"})["artifact"]], check=False
+                [c.call("build_package", {"package_name": OWNER, "target": "linux-x86_64"})["artifact"]],
+                check=False,
             ).returncode
             == 9
         )
@@ -209,13 +325,43 @@ def flat(binary, root, store):
         publish(c, w)
         assert (
             subprocess.run(
-                [c.call("build_package", {"package_name": OWNER, "target": "linux-x86_64"})["artifact"]], check=False
+                [c.call("build_package", {"package_name": OWNER, "target": "linux-x86_64"})["artifact"]],
+                check=False,
             ).returncode
             == 9
         )
 
 
+def changed_child(binary, root, store):
+    with session(binary, root / "premise", store) as c:
+        previous = set()
+        for bound, starts, issued in [(-20, 9, 4), (-19, 7, 4), (-1, 7, 2)]:
+            w, ids = prepare(c, lower=bound)
+            w = apply(c, w, "first", make(ids))
+            ids.update(w["identities"])
+            if bound != -1:
+                w = apply(c, w, "select", slot(ids, ids["init"]))
+            r = c.call("verify_workspace", scope(w))
+            assert r["report"]["ok"] == (bound != -1)
+            stats = r["cache_stats"]
+            assert stats["direct_z3_checks_started"] == starts
+            assert stats["verdicts"]["hits"] == (0 if bound == -20 else 2)
+            assert stats["certificates"] == {"generated": issued, "replayed": 0}
+            report = r["report"]["report"]
+            rows = report["state_construction_checks"]
+            assert [v["component_path"] for v in rows if v["status"] == "REJECTED"] == (
+                [["left"]] if bound == -1 else []
+            )
+            checks = rows + report["record_result_checks"]
+            queries = {
+                v["certificate_evidence"]["query_digest"] for v in checks if "certificate_evidence" in v
+            }
+            assert len(queries) == issued and queries.isdisjoint(previous)
+            previous.update(queries)
+
+
 def exercise(binary, root, store, damage):
+    changed_child(binary, root, store)
     flat(binary, root, store)
     controls(binary, root, store)
     with session(binary, root / "src", store) as c:
@@ -241,6 +387,10 @@ def exercise(binary, root, store, damage):
             result = inspect(c, w, selected, "edit" if index else "first")
             assert inspect(c, w, selected, "warm") == result
             version = publish(c, w)
+            stats = version["cache_stats"]
+            assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0
+            assert stats["certificates"] == {"generated": 0, "replayed": 4 * (index + 1)}
+            assert stats["verdicts"]["hits"] == 5
             data = tables(c)
             if not index:
                 old = version
@@ -257,11 +407,8 @@ def exercise(binary, root, store, damage):
         assert old["version_hash"] != version["version_hash"]
         assert before["functions"].items() <= data["functions"].items()
         assert len(data["versions"]) == 1 and selected[0][0]["counter"] not in data["static_variables"]
-        assert (
-            len(data["static_variables"])
-            == sum("certificate" in r for r in data["verification_runs"].values())
-            == 2
-        )
+        assert len(data["static_variables"]) == 2
+        assert sum("certificate" in r for r in data["verification_runs"].values()) == 8
         clean = git_recovery(root, version)
     with session(binary, root / "archive", store) as c:
         prior = c.call("import_package", {"path": str(archive / OWNER)})
@@ -277,12 +424,24 @@ def exercise(binary, root, store, damage):
             if restart:
                 built = c.call("build_package", {"package_name": OWNER, "target": "linux-x86_64"})
                 assert subprocess.run([built["artifact"]], check=False).returncode == 9
-    bad = root / "bad"
-    subprocess.run([damage, clean / OWNER, bad], check=True)
-    with session(binary, root / "repair", store) as c:
-        c.call("import_package", {"path": str(bad)})
-        w = c.call("open_workspace", {"package_name": OWNER})
-        assert inspect(c, w, selected, "damaged") == result
+    for mode, missed in [("damaged", 8), ("roles", 2), ("stale", 2), ("large", 0)]:
+        bad = root / mode
+        subprocess.run([damage, clean / OWNER, bad, mode], check=True)
+        with session(binary, root / ("repair" + mode), store) as c:
+            assert c.call("import_package", {"path": str(bad)})["version_hash"] == version["version_hash"]
+            w = c.call("open_workspace", {"package_name": OWNER})
+            if mode == "damaged":
+                assert inspect(c, w, selected, mode) == result
+                continue
+            rr = c.call("verify_workspace", scope(w))
+            assert rr["report"]["ok"]
+            stats = rr["cache_stats"]
+            assert stats["verdicts"]["hits"] == stats["boogie_batches_started"] == 0
+            assert stats["direct_z3_checks_started"] == 5 + missed and stats["certificates"] == {
+                "generated": missed,
+                "replayed": 8 - missed,
+            }, stats
+            assert stats["verification_runs"]["package_rows"] == 8 - missed
     return {"previous": old["version_hash"], "current": version["version_hash"], "proofs": result}
 
 
@@ -293,4 +452,12 @@ if __name__ == "__main__":
             for store in ("file", "sqlite")
         ]
         assert results[0] == results[1]
+        baseline = json.loads(
+            (Path(__file__).resolve().parents[3] / "reports/static-typed-paths.json").read_text()
+        )
+        projected = [
+            {k: v for k, v in proof.items() if k not in ("children", "equation")}
+            for proof in results[0]["proofs"]
+        ]
+        assert dict(results[0], proofs=projected) == baseline
         print(json.dumps(results[0], sort_keys=True, indent=2))

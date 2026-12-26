@@ -106,7 +106,11 @@ the canonical decimal mapping, such as
 `record_result(left.x = -2, right.x = 7)`. Compare the layout derived
 for image installation to the selected constructor layout. A direct
 entry needs a fully materialized image without an initialization call.
-See [signed and nested recovery](../reports/static-typed-paths.md).
+See [signed and nested recovery](../reports/static-typed-paths.md) and
+[function-owned child and result rechecks](../reports/static-typed-replay.md).
+The checked lower bound uses the exact component query. A closed
+result uses a separate valuation of the whole typed equation. Rebuild
+each query and check the matching witness before crediting a replay.
 
 A flat field under the nonempty guarantee may call a local portable
 `(x: U8) -> U8` function with exactly `requires x <= K` and

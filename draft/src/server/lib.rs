@@ -4339,7 +4339,9 @@ impl Server {
                 && reply["report"]["record_result_checks"].as_array().is_none_or(|checks| {
                     checks.len() != request["record_result_jobs"].as_array().unwrap().len()
                         || request["record_result_jobs"].as_array().unwrap().iter().zip(checks)
-                            .any(|(job, check)| !record_result::verified(job, check))
+                            .any(|(job, check)| !record_result::verified(job, check)
+                                && !history.as_ref().is_some_and(|owner|
+                                    sequence_certificates::closed::verified(job, check, &request, owner)))
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required record result proofs"));

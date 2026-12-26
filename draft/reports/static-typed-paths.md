@@ -80,6 +80,10 @@ No maintained static declaration or product identity was migrated.
 
 ## Reproduction
 
+These counts and commands describe the original checkpoint
+`bf2797d6578989f1a2edd2907b1a80ac60641afc`. The current test compares
+the original identities and adds [child and result replay](static-typed-replay.md).
+
 Follow [the setup](static-initializer-calls.md#reproduction) through
 compiling the matching damage fixture. Use the same pinned tools.
 

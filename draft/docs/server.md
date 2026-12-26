@@ -803,6 +803,13 @@ host-order Boolean and fixed-width integer leaves. Applicable static
 structure invariants must pass. Bare literals in the declaration,
 allocation, cleanup and effectful or recursive bodies are unsupported.
 
+For a selected closed signed constructor, inspect each component of
+`state_construction_checks` and the separate `record_result_checks` row.
+The [recovery example](../reports/static-typed-replay.md) checks each
+witness against the regenerated query and distinguishes direct solver
+checks, certificate rechecks and local verdict hits. Imported history
+alone does not establish the result.
+
 A flat constructor with this guarantee can call a portable helper.
 For example, author `(x: U8) -> U8` with body `{ return x + 1u8; }`,
 `requires` predicate `x <= 41` and `ensures` predicate `result == x + 1`.
