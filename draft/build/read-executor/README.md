@@ -111,3 +111,20 @@ A buffer record distinguishes initialized bytes, addressable Vec
 capacity and a mincore sample of whole interior 4096-byte pages.
 A missing resident sample means unavailable or no full pages.
 These observations impose no CPU, address space or residency caps.
+
+### Staging coverage per stream grant
+
+Use `grant.usage().buffers` for observations from the same grant mutex.
+`live_capacity` counts registered Vec capacities from initialization
+through deallocation. `peak_capacity` is the maximum simultaneous sum
+for this generation. Neither includes allocation before registration.
+A grant can still have active reservations while no buffer is registered.
+
+At buffer release, `initialized_bytes` counts the whole initialized
+slice even for short reads. `sampled_bytes` and `resident_bytes` sum
+the successfully queried interior page spans and their resident subset.
+`unsampled_buffers` counts failed samples and buffers with no full page.
+Use the trace for individual samples. A denied start or failed allocation
+has no initialized buffer. Page reuse can contribute repeatedly, so the
+sums describe observations across operations. They provide no bound on
+unique pages, process memory or simultaneous residency.
