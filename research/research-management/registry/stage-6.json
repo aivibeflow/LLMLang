@@ -866,7 +866,8 @@
       "status": "partial",
       "reports": {
         "append-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md",
-        "append-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md"
+        "append-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md",
+        "quarantine-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/protocol.md"
       },
       "criteria": [
         {

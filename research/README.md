@@ -313,6 +313,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-05 retained descriptor protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md) — test old and new descriptor rights across permission changes and rebinding on Linux.
 - [OS-05 amended activation results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md) — the archived and fresh traces each passed 14 mutation checks.
 - [OS-06 append recovery results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md) — identical replies hid different retained records after process exit.
+- [OS-06 quarantine protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/protocol.md) — compare recovery on sealed partial records and conflicting ID histories.
 - [OS-06 counter recovery protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md) — compare cold, checkpoint and retained-device reconstruction across three interruption points.
 - [OS-05 activation amendment](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md) — separate the archived trace check from a fresh run and validate receipt shape.
 - [OS-05 interrupted activation check](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md) — both children exited, but a checker exception left ten controls untested.
