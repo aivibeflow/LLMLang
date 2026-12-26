@@ -574,3 +574,94 @@ fn unified_evidence_identities_survive_only_exact_publication_and_restart() {
         }
     }
 }
+
+#[test]
+fn unified_draft_reopen_checks_declaration_keys_and_selected_layouts() {
+    let target = json!({"abi": "linux-x86_64-sysv", "version": 1});
+    for store in [StateStore::File, StateStore::Sqlite] {
+        let directory = private_state_directory();
+        let root = directory.path();
+        let mut server = Server::open_with_store(root, store).unwrap();
+        publish_unified_provider(&mut server, "pending_provider", "1", 7);
+        let mut author = |name: &str, operations: Value| {
+            let ws = server.call("create_package", json!({
+                "name": name, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            })).unwrap();
+            let id = ws["workspace_id"].as_str().unwrap();
+            server.call("apply_change_set", json!({
+                "workspace_id": id, "expected_revision": 0, "idempotency_key": "records",
+                "operations": operations,
+            })).unwrap();
+            id.to_owned()
+        };
+        let net = author("linux_net", json!([
+            {"op":"put_structure","id":"address","name":"linux_net.SockaddrIn","parents":[],
+             "copy_policy":"copyable","fields":[{"name":"family","type":"U16"},{"name":"port","type":"U16"},
+                {"name":"address","type":"U32"},{"name":"padding_first","type":"U32"},
+                {"name":"padding_second","type":"U32"}]},
+            {"op":"put_structure_layout","id":"wire","structure":{"local":"address"},
+             "target_abi_profile":target,"fields":[]},
+            {"op":"put_structure_type","id":"ty","layout":{"local":"wire"}},
+            {"op":"bind_structure_type","name":"linux_net.SockaddrIn","target_abi_profile":target,
+             "chosen_type":{"local":"ty"},"expected_type":null},
+            {"op":"put_contract","id":"plain","rules":[]},
+            {"op":"put_function","id":"body","signature":"() -> I32","canonical_body":"{ return 3i32; }",
+             "provided_contract":{"local":"plain"},"arch":"x86_64","os":"linux"},
+            {"op":"put_interface","name":"linux_net.value","id":"api","signature":"() -> I32",
+             "public_contract":{"local":"plain"}},
+            {"op":"bind","interface":{"local":"api"},"implementation":{"local":"body"},
+             "arch":"x86_64","os":"linux","expected_implementation":null},
+            {"op":"put_export","interface":{"local":"api"},
+             "declaration":{"abi":"linux-x86_64-sysv","symbol":"llmlang_c_exact_value"}}
+        ]));
+        let data = author("slots", json!([
+            {"op":"put_structure","id":"s","name":"slots.State","parents":[],"copy_policy":"copyable",
+             "fields":[{"name":"n","type":"I8"}]},
+            {"op":"put_static_variable","id":"slot","name":"counter","structure":{"local":"s"},
+             "canonical_initializer":"State { n: 1 }"}
+        ]));
+        let limits = author("limits", json!([
+            {"op":"put_constant","name":"limits.limit","id":"limit","type":"I32","value":"17"},
+            {"op":"put_import","library":"pending_provider","type":"native_package"}
+        ]));
+        let saved = server.state.clone();
+        drop(server);
+        server = Server::open_with_store(root, store).unwrap();
+        assert!(server.state == saved);
+        for (id, table, field, replacement) in [
+            (&net, "structures", "identity_hash", json!("1".repeat(64))),
+            (&net, "structure_layouts", "layout_descriptor", json!({"size": 33})),
+            (&net, "structure_types", "layout_hash", json!("2".repeat(64))),
+            (&net, "structure_bindings", "target_abi_profile", json!({"abi":target["abi"],"version":2})),
+            (&net, "exports", "declaration", json!({"abi":target["abi"],"symbol":"llmlang_c_other"})),
+            (&data, "static_variables", "canonical_initializer", json!("State { n: 2 }")),
+            (&limits, "constants", "name", json!("limits.changed")),
+        ] {
+            for damage in ["key", "content", "missing", "unknown"] {
+                let mut broken = saved.clone();
+                let rows = broken.workspaces.get_mut(id).unwrap().program.tables.get_mut(table).unwrap();
+                let (mut key, mut row) = rows.pop_first().unwrap();
+                match damage {
+                    "key" => key.push('0'),
+                    "content" => row[field] = replacement.clone(),
+                    "unknown" => row["unrecognized"] = json!(1),
+                    _ => {}
+                }
+                if damage != "missing" {
+                    rows.insert(key, row);
+                }
+                server.storage.save_state(&broken).unwrap();
+                drop(server);
+                let err = Server::open_with_store(root, store).err()
+                    .unwrap_or_else(|| panic!("accepted {damage} in {table}"));
+                assert!(err.message.contains("workspace"), "{table}/{damage}: {err}");
+                server = Server::open_state(root, store).unwrap();
+                assert!(server.state == broken && !server.storage.has_pending().unwrap());
+            }
+        }
+        server.storage.save_state(&saved).unwrap();
+        drop(server);
+        assert!(Server::open_with_store(root, store).unwrap().state == saved);
+    }
+}

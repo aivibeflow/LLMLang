@@ -5526,12 +5526,8 @@ impl Server {
             if !workspace.program.unified {
                 continue;
             }
-            // Drafts have no live dump to compare. Replay their own typed
-            // text and the exact inputs to any retained idempotency receipt.
-            for (key, row) in &workspace.program.tables["functions"] {
-                llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row)
-                    .map_err(|e| validation(format!("workspace {id}: {e}")))?;
-            }
+            publication::check_draft_selection(self, &workspace.program)
+                .map_err(|e| validation(format!("workspace {id}: {e}")))?;
             let mut seen = BTreeSet::new();
             for (key, receipt) in &workspace.requests {
                 let revision = receipt.result["revision"].as_u64()

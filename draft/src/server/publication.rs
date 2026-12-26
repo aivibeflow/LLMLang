@@ -250,6 +250,37 @@ pub(super) fn publication_selection(program: &Program) -> Result<PublicationSele
     Ok(selection)
 }
 
+/// Replay the owner's graph without consulting live providers. Unpinned
+/// imports remain legal in a draft. Reproject from the actual local roots
+/// so that omitting a static or a constants-only root also fails closed.
+pub(super) fn check_draft_selection(server: &Server, program: &Program) -> Result<()> {
+    // Check both sides so deleting the sole selected declaration still
+    // triggers replay. Empty workspaces need no version stamp.
+    let declarations = ["structures", "structure_layouts", "structure_types",
+        "structure_bindings", "exports", "static_variables", "constants"];
+    let present = declarations.iter().any(|table| {
+        !program.tables[*table].is_empty() || program.tables["versions"].values().any(|row| {
+            row["selected_manifest"][*table].as_array().is_some_and(|rows| !rows.is_empty())
+        })
+    });
+    if !present {
+        for (key, row) in &program.tables["functions"] {
+            llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row).map_err(validation)?;
+        }
+        return Ok(());
+    }
+    llmlang_spg::constant::validate_names(program.tables["constants"].values()).map_err(validation)?;
+    let version = Server::unified_version_hash(program)?;
+    let actual = projection(server, program)?;
+    if actual["version_hash"] != version
+        || program.tables["versions"].get(version).map(|row| &row["selected_manifest"])
+            != Some(&actual["projection"])
+    {
+        return Err(validation("stored draft differs from its selected manifest"));
+    }
+    Ok(())
+}
+
 /// Compute the projection report for the candidate's own publication view.
 fn projection(server: &Server, program: &Program) -> Result<Value> {
     let graph = publication_view(server, program)?;
