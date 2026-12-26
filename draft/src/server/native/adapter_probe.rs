@@ -1364,7 +1364,11 @@ fn check_cold_write_all(server: &mut Server, historical: &llmlang_spg::Package, 
     let changed = source.replace("transferred as USize", "0u64 as USize");
     assert_ne!(changed, source);
     let refused = server.call("apply_change_set", proposal("file-write-all-changed-suffix", &changed)).unwrap_err();
-    assert!(refused.message.contains("changed its shared suffix"), "{refused}");
+    assert_eq!(refused.code, "ValidationFailed");
+    assert_eq!(
+        refused.message,
+        "File write_all changed its writer, shared suffix, progress update or error branches",
+    );
 
     let staged = server.call("apply_change_set", proposal("file-write-all", &source))
         .expect("stage the exact write_all binding");
