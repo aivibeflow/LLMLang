@@ -1,0 +1,29 @@
+import hashlib,json,os,platform,shutil,subprocess,time
+from pathlib import Path
+record=Path(__file__).parent
+out=Path('/workspace/shared/os02-vka-attempt-01')
+bundle='/workspace/shared/os02-dev'
+tools='/tmp/tcg'
+revision='782c7719e9074a2ef48acd11d4e93cc2b82c73b5'
+def read(*cmd):return subprocess.check_output(cmd,text=True).strip()
+def cg(name):return int(Path('/sys/fs/cgroup/memory.'+name).read_text())
+available=int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:')))*1024
+state=dict(revision=read('git','rev-parse','HEAD'),tree=read('git','rev-parse','HEAD^{tree}'),status=read('git','status','-sb'),cwd=os.getcwd(),host_available=available,cgroup_limit=cg('max'),cgroup_current=cg('current'),disk_free=shutil.disk_usage(out.parent).free,python=platform.python_version(),os=platform.freedesktop_os_release()['PRETTY_NAME'],arch=platform.machine(),binutils=read('objdump','--version').splitlines()[0])
+assert state['revision']==revision and state['tree']=='4fa41959b88ce5c685bdaf2e9bee416320e15138' and state['status']=='## HEAD (no branch)'
+assert min(available,state['cgroup_limit']-state['cgroup_current'])>=5*2**30 and state['disk_free']>=64*2**20 and not out.exists()
+p=json.loads(Path('../../SEL4-X64-BOOT-QUALIFICATION-01/packages.json').read_text())
+packages={x['url'].split('/')[-1]:x['sha256'] for x in p['emulator']+p['emulator_dependencies']}
+packages['libslirp0_4.8.0-1+deb13u1_amd64.deb']='6125698173f8be0d0de01ff897a0df3c5e50fb09f70238b26dd6574aaa0934e1'
+for name,h in packages.items():assert hashlib.sha256((Path(tools)/name).read_bytes()).hexdigest()==h
+state['packages']=packages
+(record/'preflight.json').write_text(json.dumps(state,indent=2)+'\n')
+print(state,flush=True)
+for name,limit,args in [('prepare',30,[bundle,tools]),('collect',155,[bundle,tools,str(out),revision]),('audit',30,[str(out),revision,bundle,tools])]:
+ argv=['timeout',str(limit),'/usr/bin/python3','-B',name+'.py',*args]
+ with (record/(name+'.stdout')).open('xb') as stdout,(record/(name+'.stderr')).open('xb') as stderr:
+  start=time.monotonic_ns()
+  result=subprocess.run(argv,stdout=stdout,stderr=stderr)
+  entry=dict(argv=argv,exit=result.returncode,elapsed_ns=time.monotonic_ns()-start)
+  with (record/'commands.jsonl').open('a') as log:print(json.dumps(entry),file=log)
+  print(entry,flush=True)
+  result.check_returncode()

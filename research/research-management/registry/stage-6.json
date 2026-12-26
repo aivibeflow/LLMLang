@@ -760,6 +760,8 @@
       "goal": "Can independently replaceable LLMLang components confine authority and account for all delegated resources?",
       "status": "partial",
       "reports": {
+        "vka-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-VKA/protocol.md",
+        "vka1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-VKA/REPORT.md",
         "alloc1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-ALLOC-01/REPORT.md",
         "lease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/REPORT.md",
         "leaseaudit1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-AUDIT-01/REPORT.md",
@@ -771,6 +773,7 @@
           "test": "Run identical allocation and teardown traces under both policies. Independently reconcile untyped regions, kernel objects, slots, frames and outstanding leases after cancellation, quota exhaustion and partial construction.",
           "status": "open",
           "evidence": [
+            "vka1",
             "alloc1",
             "lease1",
             "leaseaudit1",
@@ -781,7 +784,9 @@
           "id": "c2",
           "test": "Reconfigure a sandbox and test restricted delegation, stale handles, writable aliases, sibling progress and zeroed reuse against an independently derived authority graph. Measure fragmentation and reclamation cost.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "vka1"
+          ]
         }
       ]
     },
