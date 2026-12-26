@@ -202,7 +202,7 @@ def restored_sources(client, evidence):
     return sources
 
 
-def replay_sources(client, sources, evidence):
+def replay_sources(client, sources, evidence, *, with_trivia):
     # Stage the dependencies first so the printed contract hashes resolve.
     ops = operations(False)
     setup = [op for op in ops if op["op"] in ("put_import", "put_contract")]
@@ -217,6 +217,12 @@ def replay_sources(client, sources, evidence):
     altered = dict(first, canonical_body=first["canonical_body"].replace('"C"', '"unknown"'))
     refused = apply(client, workspace, "wrong-convention", [altered], succeeds=False)
     assert refused["code"] == "ValidationFailed", refused
+    # Replay the exact spelling and the same tokens with lexer
+    # whitespace around comments in fresh catalogs. Both must print
+    # the same tag 8 bytes, even for two declarations of one symbol.
+    if with_trivia:
+        for op in functions:
+            op["canonical_body"] = "\u200e /* restored */ \u200f" + op["canonical_body"]
     staged = apply(client, workspace, "replay", functions + links)
     for name, (_, pin, _, _) in evidence["rows"].items():
         assert staged["identities"][name.split(".")[-1]] == pin
@@ -254,8 +260,9 @@ def run(server, root, store):
                 file = name + suffix
                 assert (live / file).read_bytes() == (checkout / file).read_bytes() == (UNIFIED / file).read_bytes()
         sources = restored_sources(client, evidence)
-    with session(server, root / "replay", store) as client:
-        replay_sources(client, sources, evidence)
+    for catalog, trivia in (("replay", False), ("replay-trivia", True)):
+        with session(server, root / catalog, store) as client:
+            replay_sources(client, sources, evidence, with_trivia=trivia)
     return evidence | {"refused": rejected}
 
 
