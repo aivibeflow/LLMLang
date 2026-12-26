@@ -12648,3 +12648,84 @@ maps the missing 0006–0008 calls at `56619a18cd6f11a6baa47b4ade6094f9f69d0abb`
 to Linux v6.12 sources and separates descriptor, memory, continuation
 and individual correspondence decisions. All twelve remain unsupported.
 No adopted contract, selection or verification status changes.
+
+### U123–127 File transfer progress and pre-transfer interruption
+
+Base `5c8d8e4e2ca953580e2c459f3c84ebeb8436fa85`. The
+[paired receipt](draft/reports/implementation-074-transfer-retry.json)
+uses Linux examples stdlib
+`7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314`,
+syscalls `e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d`
+and builtin `6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc`.
+No provider, selection or public contract changed. Read and write follow
+the [ADR-060 transfer rules](draft/adr/060-stdlib-io-sync-files.md).
+The caller retries a pre-progress interruption. A positive short count
+advances the cursor even if the next operation fails.
+
+**Conditional arithmetic.** The [File refusal](draft/src/server/memory_read.rs)
+now replays the [same scalar checks](draft/src/server/memory_read/file_progress.rs)
+as the private staged comparison on the reconstructed named candidate.
+The extra diagnostic is bound to the existing loan-site query and checks
+the exact reader, unique −4 mapping, suffix operands and all four branches.
+It retains 11 cursor, four half-open partition and six unchanged-cursor
+goals. The latter use the checked no-update branch to show that the next
+request is nonempty and neither larger nor smaller. They assume valid
+typed inputs and a returning reader with isolated caller scalars. They
+establish no physical pointer validity or unchanged errno bytes.
+
+The [MCP replay](tools/bootstrap/check_transfer_retry.py) independently
+sums the certificate terms. Fresh File and SQLite sessions each reject
+six changed read loops, five changed write loops and stale syscall and
+builtin imports, with no revision change. Both direct and locally
+reborrowed File candidates reach the same refusal. Two ordinary workspace
+verifications per store agree on the selected read prefix body and public
+refinement under assumption, write_all's six induction checks, and the
+conditional openat and close correspondence. Build inputs pin all four
+raw bindings. The workspace remains partially verified. The separate
+[Z3 arithmetic model](tools/bootstrap/transfer_retry.smt2) covers arbitrary
+short progress, retry, completion and error, including reset, skip and
+stuttering counterexamples. An initial zero length needs no call. Each
+positive return decreases the remaining natural number. Eventual
+completion or error would additionally require every attempted call to
+return and no infinite run of interruptions at an open cursor. Neither
+premise is proved or added. No retry cap applies.
+
+**Unchecked Linux observations.** The [private driver](tools/bootstrap/transfer_retry_witness.rs)
+uses the selected File reader with a private caller and separately invokes
+the selected write_all itself. Linux x86-64 6.18.64, rustc 1.85.1 and
+strace 6.13 gave the following three traces at O0 and O3 on both stores
+(12 cases). The host and traced processes cannot establish the proposed
+Linux v6.12 ramfs frame.
+
+| Case | Observed calls by offset and length | Outcome |
+| --- | --- | --- |
+| Pipe reader, real SIGUSR1 while blocked | (0,6) → 2, (2,4) → Interrupted, (2,4) → 2, (4,2) → EOF | Four reported bytes `abcd`. No production read_exact was called. |
+| Regular file, size limit 2 | (0,6) → 2, (2,4) → EFBIG | `Other` with transferred 2 and file `ab`. |
+| Regular file, second write skipped by strace with EINTR, soft limit raised from 2 to 4 during signal handling | (0,6) → 2, (2,4) → EINTR, (2,4) → 2, (4,2) → EFBIG | `Other` with transferred 4 and file `abcd`. Both short counts and EFBIG came from Linux. |
+
+The harness checks actual descriptor, address and count via procfs for
+the blocked reads and raw syscall tracing for writes. It checks explicit
+close and that the owned slot is no longer open. Partial writes stay
+visible. No atomicity or durability claim follows.
+
+**Still refused.** A successful read preserves the unused suffix.
+On errno the selected premise supplies no success frame. File read_exact
+still requires confinement on every return, no retained or deferred
+access, stable live owner and allocation, disjoint receiver and result
+storage, and isolation through observation. Its unrestricted signature
+does not imply the review's 16 KiB bound or regular ramfs environment.
+Neither a private native observation nor a diagnostic licenses an SPG
+edge. The in-memory provider, pathname ownership, ByteVec, process and
+descriptor proposals remain separate.
+
+Reproduce in a fresh directory with Linux procfs, ptrace access to the
+test child, strace, Z3 and the normal proof tools. The filtered Rust run
+passed 11 tests and left five fixture-dependent tests ignored. It excludes
+the separate historical cold-reader test.
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- memory_read:: write_all:: --skip ordinary_read_exact_loop_replays_cold_selected_linux_reader
+python3 -Bu tools/bootstrap/check_transfer_retry.py draft/build/server/target/debug/llmlang-server /tmp/transfer-retry
+cmp /tmp/transfer-retry/retry.json draft/reports/implementation-074-transfer-retry.json
+```
