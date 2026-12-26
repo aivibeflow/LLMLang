@@ -5793,7 +5793,7 @@ fn active_named_reauthor() {
 fn profile_named_reauthor() {
     reauthor_profiles(
         include_str!("../../build/server/tests/fixtures/active_named_profiles.json"),
-        308,
+        309,
     );
 }
 
@@ -5808,8 +5808,11 @@ fn wave9_named_reauthor() {
 #[cfg(test)]
 fn reauthor_profiles(fixture: &str, expected: usize) {
     let index: Value = serde_json::from_str(fixture).unwrap();
+    let selections = index.as_object().unwrap();
+    let selected: u64 = selections.values().map(|s| s["rows"].as_u64().unwrap()).sum();
+    assert_eq!(selected, expected as u64);
     let mut count = 0;
-    for (path, selection) in index.as_object().unwrap() {
+    for (path, selection) in selections {
         let checked = reauthor_named_rows(path);
         assert_eq!(
             checked as u64,

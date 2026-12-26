@@ -190,6 +190,25 @@ class CatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed compiler verification_runs dump"):
                 catalog_inventory(base)
 
+    def test_retired_framing_pin_in_live_selection(self):
+        import json
+        from pathlib import Path
+        from unittest.mock import patch
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        path = base / "build/server/tests/fixtures/bootstrap_spg_framing/functions.json"
+        original = Path.read_bytes
+        roster = json.loads(original(path))
+        # Put a live implementation on the framing retirement list only.
+        # Both the 37 earlier exclusions and the 92-row total still match.
+        receipt = json.loads(original(base / "build/server/tests/fixtures/stdio_proofs.json"))
+        roster[0]["implHash"] = receipt["stdin"]["implementation"]
+        changed = json.dumps(roster).encode()
+        with patch.object(Path, "read_bytes", lambda p: changed if p == path else original(p)):
+            with self.assertRaisesRegex(ValueError, "retired implementation pin"):
+                catalog_inventory(base)
+
     def test_descriptor_compiler_requires_the_exact_projector(self):
         from pathlib import Path
         from unittest.mock import patch

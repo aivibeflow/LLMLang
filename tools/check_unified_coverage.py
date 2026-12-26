@@ -421,7 +421,7 @@ def catalog_inventory(base):
                 raise ValueError(f"{label}: invalid function roster")
             edges = [(row["callerImplHash"], row["calleeImplHash"]) for row in rows("verification_obligations")
                      if row["kind"] == "call_compatibility"]
-            if any(callee in retired for _, callee in edges):
+            if any(caller in retired or callee in retired for caller, callee in edges):
                 raise ValueError(f"{label}: stale implementation call")
             reached = set(bound)
             while extra := {dst for src, dst in edges if src in reached and dst in local} - reached:
