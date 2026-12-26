@@ -188,3 +188,24 @@ and four caller-selected errors on an impossible request.
 These observations do not establish behavior for all inputs.
 The extended replay also checks reopening, stale generated-source
 rejection, exact build inputs and optimized MCP artifacts.
+
+### Completed replay
+
+Both stores reopened after increasing the test harness startup deadline
+to accommodate catalog revalidation. Each rejected the changed source
+digest, reproduced the exact O0 build inputs, then built O3. The only
+input difference for O3 was the requested optimization. The independently
+built unchanged base at `bdeed26b` produced the identical `380d3163`
+launcher report on warm replay. All four pre-existing linked report
+sets (helper, renderer, frame and launcher) matched that warm baseline
+across both workspace checks and all six successful builds after excluding
+the two new sibling span reports. The separate archived `23071095` hash
+was not reproduced. Its difference from the base remains unresolved.
+
+For each of File O0, File O3, SQLite O0 and SQLite O3 the unmodified
+MCP executable passed 23 stock cases and nine allocation traces.
+That gives 128 process cases across the four combinations. The direct
+test of the captured symbols passed 64 destination cases and 16 impossible
+requests in total. The allocation trace checks one acquisition and
+release without observed resizing, including on stdout failure.
+Retry here starts a fresh process. No catalog edits or full matrix ran.
