@@ -63,14 +63,34 @@ pub(super) fn lower_typed(source: &str, language_version: &str, parameters: &[(S
     lower_source(source, language_version, SourceContext { ordinary_control: false, active_size: true, calls: None }, parameters)
 }
 
+// Only unadorned grouping is transparent. In particular, never discard
+// attributes when looking for a terminal choice.
+fn result_if(mut value: &Expr) -> Option<&ExprIf> {
+    while let Expr::Paren(group) = value {
+        if !group.attrs.is_empty() { return None; }
+        value = &group.expr;
+    }
+    match value {
+        Expr::If(branch) if branch.attrs.is_empty() => Some(branch),
+        _ => None,
+    }
+}
+
 // Follow only branches in return position. A value used by an
 // initializer, argument or operand still needs a real join. Check both
 // arms even if the first already contains a statement prefix.
-fn scoped_result(branch: &ExprIf) -> Result<bool> {
-    fn arm(block: &Block) -> Result<bool> {
-        let Some((Stmt::Expr(value, None), prefix)) = block.stmts.split_last() else {
+fn scoped_result(branch: &mut ExprIf) -> Result<bool> {
+    fn arm(block: &mut Block) -> Result<bool> {
+        let Some((Stmt::Expr(value, None), prefix)) = block.stmts.split_last_mut() else {
             return Err(diagnostic(block.span(), "expected a scalar result expression"));
         };
+        // Expose grouped tails to return_scalar_tail too. Otherwise a
+        // grouped inner choice would introduce an extra temporary.
+        if matches!(value, Expr::Paren(_)) {
+            if let Some(inner) = result_if(value) {
+                *value = Expr::If(inner.clone());
+            }
+        }
         let nested = match value {
             Expr::If(inner) => scoped_result(inner)?,
             _ => false,
@@ -78,10 +98,10 @@ fn scoped_result(branch: &ExprIf) -> Result<bool> {
         Ok(nested || !prefix.is_empty())
     }
 
-    let yes = arm(&branch.then_branch)?;
-    let no = match branch.else_branch.as_ref().map(|(_, expr)| expr.as_ref()) {
+    let yes = arm(&mut branch.then_branch)?;
+    let no = match branch.else_branch.as_mut().map(|(_, expr)| expr.as_mut()) {
         Some(Expr::Block(other)) if other.attrs.is_empty() && other.label.is_none() =>
-            arm(&other.block)?,
+            arm(&mut other.block)?,
         Some(Expr::If(inner)) => scoped_result(inner)?,
         _ => return Err(diagnostic(branch.span(), "expected a scalar else block")),
     };
@@ -102,6 +122,18 @@ fn terminal_guards(block: &mut Block, ordinary_control: bool) -> Result<()> {
     let Some(value) = exit.expr.as_deref() else {
         return Ok(());
     };
+    // Normalize only the scoped copy. Expression-only choices keep their
+    // established projection, including any value-position joins.
+    if ordinary_control {
+        if let Some(mut guard) = result_if(value).cloned() {
+            if guard.else_branch.is_some() && scoped_result(&mut guard)? {
+                block.stmts.pop();
+                block.stmts.push(Stmt::Expr(Expr::If(guard), None));
+                return_scalar_tail(block);
+                return Ok(());
+            }
+        }
+    }
     let returned = |expr: &Expr| {
         let mut node = exit.clone();
         node.expr = Some(Box::new(expr.clone()));
@@ -160,17 +192,6 @@ fn terminal_guards(block: &mut Block, ordinary_control: bool) -> Result<()> {
                     "scalar result requires an else block",
                 ));
             };
-            // A statement-bearing terminal choice has no consumer after
-            // the join. Keep every prefix in its own lexical scope and
-            // lower the leaves as ordinary returns. Expression-only trees
-            // retain the previous nested value choices and identities.
-            if ordinary_control && scoped_result(branch)? {
-                let guard = branch.clone();
-                block.stmts.pop();
-                block.stmts.push(Stmt::Expr(Expr::If(guard), None));
-                return_scalar_tail(block);
-                return Ok(());
-            }
             // A terminal else-if has the same projection as an explicit
             // else { if ... }. Keep the existing outer return split and
             // type the nested choice once, at its original guard depth.
@@ -3440,6 +3461,11 @@ fn scoped_scalar_results_preserve_branch_scope_and_expression_joins() {
     let source = "{ return if enabled { input } else if input == 0u8 { let seed = 4u8; seed } else { 2u8 }; }";
     let explicit = "{ if enabled { return input; } else { if input == 0u8 { let seed = 4u8; return seed; } else { return 2u8; } } }";
     assert_eq!(lower(source).unwrap(), lower(explicit).unwrap());
+    let grouped = "{ return ((if enabled { input } else { (if input == 0u8 { let seed = 4u8; seed } else { 2u8 }) })); }";
+    assert_eq!(lower(grouped).unwrap(), lower(explicit).unwrap());
+    let nested = "{ return if enabled { let n = input; if n == 0u8 { 4u8 } else { n } } else { 2u8 }; }";
+    let wrapped = nested.replace("if n == 0u8 { 4u8 } else { n }", "(if n == 0u8 { 4u8 } else { n })");
+    assert_eq!(project(nested), project(&wrapped));
     assert_eq!(project(source), project(&source.replace("seed", "start")));
     assert_ne!(project(source), project(&source.replace("4u8", "5u8")));
 

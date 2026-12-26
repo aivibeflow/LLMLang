@@ -1439,8 +1439,8 @@ pub(crate) fn eligible(
                 .iter()
                 .any(|(caller, id, call, implementation)| {
                     caller != &owner.name
-                        || id != root
-                        || facts.links.get(&(id.clone(), call.clone())) != Some(implementation)
+                        || id.as_deref() != Some(root)
+                        || facts.links.get(&(root.to_owned(), call.clone())) != Some(implementation)
                 }))
     {
         return Ok(None);
@@ -1472,6 +1472,7 @@ pub(crate) fn eligible(
             }
             let mut proof = json!({});
             if matches!(subject, Some(concrete::Subject::NominalPackage(_))) {
+                let Some(caller_id) = caller_id else { return Ok(None) };
                 super::prove_nominal(server, candidate, caller_id, call, provider, implementation, target, &mut proof)?;
                 proofs.push(proof);
                 continue;

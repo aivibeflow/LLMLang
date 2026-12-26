@@ -4045,6 +4045,52 @@ fn failed_reproducibility_and_destination_checks_leave_the_catalog_intact() {
 }
 
 #[test]
+fn scoped_migration_refuses_a_misplaced_historical_package() {
+    let directory = private_state_directory();
+    let root = directory.path();
+    let (_, _, _, _, state) = chain_fixture(root);
+    let consumer = root.join("packages/fixture_consumer");
+    fs::rename(consumer.join("1"), consumer.join("2")).unwrap();
+    let before = digest_tree(&root.join("packages"));
+    let scope = [("fixture_builtin".to_owned(), "1".to_owned())];
+    let error = Server::migrate_unified_copy(root, None, Some(&scope)).unwrap_err();
+    assert!(error.message.contains("fixture_consumer/2: package stored at the wrong path"), "{error}");
+    assert_eq!(digest_tree(&root.join("packages")), before);
+    assert_nothing_written(root, &state);
+}
+
+#[test]
+fn migration_preserves_workspace_receipts_across_recovery_and_refuses_damage() {
+    let directory = private_state_directory();
+    let root = directory.path();
+    chain_fixture(root);
+    let mut server = Server::open_with_store(root, StateStore::File).unwrap();
+    let workspace = server.call("create_package", json!({
+        "name": "fixture_draft", "language_version": EDITION, "unified": true,
+    })).unwrap();
+    let id = workspace["workspace_id"].as_str().unwrap();
+    let request = json!({
+        "workspace_id": id, "expected_revision": 0, "idempotency_key": "edit",
+        "operations": [{"op": "set_version", "version": "1", "expected_version": null}],
+    });
+    let result = server.call("apply_change_set", request.clone()).unwrap();
+    drop(server);
+
+    crate::transaction_tests::interrupt(root, "packages", Value::Null);
+    Server::migrate_unified_copy(root, None, None).unwrap();
+    let mut server = Server::open_with_store(root, StateStore::File).unwrap();
+    assert_eq!(server.call("apply_change_set", request).unwrap(), result);
+    server.state.workspaces.get_mut(id).unwrap().requests.get_mut("edit").unwrap().digest.clear();
+    seal_fixture(&server);
+    drop(server);
+
+    let before = digest_tree(root);
+    let error = Server::migrate_unified_copy(root, None, None).unwrap_err();
+    assert!(error.message.contains("invalid workspace receipt"), "{error}");
+    assert_eq!(digest_tree(root), before);
+}
+
+#[test]
 fn scoped_migration_cannot_install_an_unreadable_historical_catalog() {
     let directory = private_state_directory();
     let root = directory.path();

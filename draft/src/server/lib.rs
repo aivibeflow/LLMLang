@@ -5971,9 +5971,7 @@ impl Server {
         Ok(providers)
     }
 
-    /// Recheck content identities before using restored catalog rows. This
-    /// does not require the other packages of a stale caller to be active.
-    fn revalidate_catalog(&self, state: &State) -> Result<()> {
+    fn revalidate_workspaces(&self, state: &State) -> Result<()> {
         for (id, workspace) in &state.workspaces {
             if !workspace.program.unified {
                 continue;
@@ -5993,6 +5991,13 @@ impl Server {
                 }
             }
         }
+        Ok(())
+    }
+
+    /// Recheck content identities before using restored catalog rows. This
+    /// does not require the other packages of a stale caller to be active.
+    fn revalidate_catalog(&self, state: &State) -> Result<()> {
+        self.revalidate_workspaces(state)?;
         for (id, program) in &state.snapshots {
             let check = || -> Result<()> {
                 if catalog_key(program)? != *id {
@@ -10881,6 +10886,45 @@ mod tests {
             extra_impl,
             leaf_impl,
             program,
+        }
+    }
+
+    #[test]
+    fn proof_requirement_does_not_inherit_the_first_reaching_caller() {
+        let state = private_state_directory();
+        let mut server = Server::open(state.path()).unwrap();
+        let fixture = multi_target_fixture(&mut server);
+        let mut program = fixture.program;
+        // The portable entry and macOS auxiliary share a contract. Reach the
+        // auxiliary's provider through that rule even with its binding absent.
+        let functions = &program.tables["functions"];
+        let contract = functions[&fixture.main_impl]["provided_contract_hash"].as_str().unwrap().to_owned();
+        let extra: llmlang_spg::canonical_ast::PackageCall = serde_json::from_value(
+            functions[&fixture.aux_impl]["canonical_body"]["body"]["statements"][0]["value"]["reference"].clone(),
+        ).unwrap();
+        let rule = "ab".repeat(32);
+        program.tables.get_mut("contract_rules").unwrap().insert(format!("{contract}:{rule}"), json!({
+            "contract_hash":contract, "rule_hash":rule, "kind":"ensures",
+            "predicate":{"package_call":extra,"arguments":[]}
+        }));
+
+        for (target, executable) in [(native::LINUX_X86_64, false), (native::MACOS_AARCH64, true)] {
+            let members = publication::target_members(&server, &program, target, false).unwrap();
+            let origins: BTreeSet<_> = members.requirements.iter()
+                .filter(|(name, _, call, id)| name == &program.name && call == &extra && id == &fixture.extra_impl)
+                .map(|(_, origin, _, _)| origin.clone()).collect();
+            let mut expected = BTreeSet::from([None]);
+            if executable {
+                expected.insert(Some(fixture.aux_impl.clone()));
+            }
+            assert_eq!(origins, expected);
+            assert!(!members.links.contains_key(&(fixture.main_impl.clone(), extra.clone())));
+            assert_eq!(members.links.contains_key(&(fixture.aux_impl.clone(), extra.clone())), executable);
+            let providers = server.selected_providers(&members).unwrap();
+            let graph = members.capability_graph(&server, &program, target, false).unwrap();
+            dependency_upgrade::build_refinements(
+                &server, &program, &providers, target, &members, &graph["digest"],
+            ).unwrap();
         }
     }
 

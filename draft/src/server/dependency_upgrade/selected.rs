@@ -238,7 +238,7 @@ pub(crate) fn build_refinements(
         .chain(dependencies.values().copied())
         .map(|owner| (owner.name.as_str(), owner))
         .collect::<BTreeMap<_, _>>();
-    for (caller, body, call, implementation) in &members.requirements {
+    for (caller, origin, call, implementation) in &members.requirements {
         let owner = owners
             .get(caller.as_str())
             .ok_or_else(|| validation("missing selected requirement owner"))?;
@@ -253,10 +253,13 @@ pub(crate) fn build_refinements(
         if selected.implementation_hash != implementation {
             return Err(validation("selected refinement implementation changed"));
         }
-        if let Some(row) = owner.tables["functions"]
-            .get(body)
-            .filter(|row| record_call::tail(row))
-        {
+        // A semantic requirement selects and refines the same provider,
+        // but has no executable operands or caller-specific ABI to replay.
+        let runtime = origin.as_ref().map(|body| {
+            owner.tables["functions"].get(body).map(|row| (body, row))
+                .ok_or_else(|| validation("missing selected package caller"))
+        }).transpose()?;
+        if let Some((body, row)) = runtime.filter(|(_, row)| record_call::tail(row)) {
             let function = &provider.tables["functions"][implementation];
             if record_call::external(row)?.as_ref() != Some(call)
                 || selected.interface_hash != call.required_interface_hash
@@ -321,10 +324,7 @@ pub(crate) fn build_refinements(
         }
         // Equal empty contracts do not discharge a typed native edge.
         // Replay in the original owner tables before combining packages.
-        if let Some(row) = owner.tables["functions"]
-            .get(body)
-            .filter(|row| foreign_tail::covers(row))
-        {
+        if let Some((body, row)) = runtime.filter(|(_, row)| foreign_tail::covers(row)) {
             let proof =
                 foreign_tail::replay_build(server, &owner.package(), row, provider, target, call)?;
             contexts.insert(hash(&(
@@ -342,8 +342,8 @@ pub(crate) fn build_refinements(
             continue;
         }
         let public = &selected.pin.required_contract_hash;
-        if call.package_slot == "libc" {
-            if let Some(proof) = errno_adapter::forward::proof(&owner.package(), &owner.tables["functions"][body])? {
+        if let Some((body, row)) = runtime.filter(|_| call.package_slot == "libc") {
+            if let Some(proof) = errno_adapter::forward::proof(&owner.package(), row)? {
                 if proof["required"] != json!(call) {
                     return Err(validation("changed selected errno requirement"));
                 }
@@ -357,15 +357,15 @@ pub(crate) fn build_refinements(
         // Even identical contracts do not establish that the selected
         // callback body conforms or that a previous binding still applies.
         use llmlang_spg::checked_callback::{Application, Target};
-        let callback = owner.tables["functions"]
-            .get(body)
-            .map(|row| Application::from_body(&row["canonical_body"]))
+        let callback = runtime
+            .map(|(_, row)| Application::from_body(&row["canonical_body"]))
             .transpose()
             .map_err(validation)?
             .flatten();
         let mut callback_context = None;
-        if matches!(callback, Some(Application {target:Target::PackageCall(edge),..}) if &edge == call)
-        {
+        if let Some((body, _)) = runtime.filter(|_| {
+            matches!(callback.as_ref(), Some(Application {target:Target::PackageCall(edge),..}) if edge == call)
+        }) {
             let retained = callbacks::retained::premises(owner, body, call, target)?;
             let binding =
                 selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
@@ -428,7 +428,7 @@ pub(crate) fn build_refinements(
             target,
             graph_digest,
             caller,
-            body,
+            origin,
             call,
             implementation,
             &selected.pin,

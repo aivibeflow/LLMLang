@@ -388,7 +388,9 @@ pub(super) struct ClosureMembers {
     bindings: BTreeSet<(String, String, String)>,
     implementations: BTreeMap<String, BTreeSet<String>>,
     selected_functions: BTreeSet<(String, String)>,
-    pub(super) requirements: BTreeSet<(String, String, PackageCall, String)>,
+    // Only executable references have a caller ImplHash. A shared rule or
+    // cleanup requirement must not inherit the first root that reached it.
+    pub(super) requirements: BTreeSet<(String, Option<String>, PackageCall, String)>,
     slots: BTreeMap<String, BTreeSet<String>>,
     imports: BTreeMap<String, Vec<Import>>,
     semantic: semantic::Selection,
@@ -1044,7 +1046,11 @@ fn visit_requirements(
             string(interface, "name")?
         };
         let selected = select_package_binding(provider, reference, name, target)?;
-        if let Some(app) = llmlang_spg::checked_callback::Application::from_body(&function["canonical_body"]).map_err(validation)? {
+        let executable = references.contains(reference);
+        let application = executable.then(|| llmlang_spg::checked_callback::Application::from_body(
+            &function["canonical_body"],
+        )).transpose().map_err(validation)?.flatten();
+        if let Some(app) = application {
             if let llmlang_spg::checked_callback::Target::PackageCall(expected) = app.target {
                 if &expected == reference {
                     let pin = llmlang_spg::checked_callback::Requirement {
@@ -1089,9 +1095,16 @@ fn visit_requirements(
                 selected.interface_hash.clone(), implementation.to_owned()));
         }
         if owner.unified {
-            members.requirements.insert((owner.name.clone(), impl_hash.to_owned(), reference.clone(), implementation.to_owned()));
+            if executable {
+                members.requirements.insert((owner.name.clone(), Some(impl_hash.to_owned()),
+                    reference.clone(), implementation.to_owned()));
+            }
+            if proof.contains(reference) {
+                members.requirements.insert((owner.name.clone(), None,
+                    reference.clone(), implementation.to_owned()));
+            }
         }
-        if provider.unified && references.contains(reference) {
+        if provider.unified && executable {
             let key = (impl_hash.to_owned(), reference.clone());
             if super::startup_frame::reserved_output::covers(function)
                 || super::file_buffer::covers(function)

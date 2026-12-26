@@ -2413,13 +2413,20 @@ fn verify_staging(
             let (program, key) = Server::load_snapshot(&version.path()).map_err(|error| {
                 validation(format!("staged verification failed: {relative}: {error}"))
             })?;
+            // Metadata identifies the snapshot independently of its directory.
+            // Check both historical labels and current publication slots.
+            let installed = root.join("packages").join(name.file_name()).join(version.file_name());
+            if server.package_path(&program)? != installed {
+                return Err(validation(format!(
+                    "staged verification failed: {relative}: package stored at the wrong path"
+                )));
+            }
             if program.unified {
                 let current = server.state.snapshots.get(&key).ok_or_else(|| validation(format!(
                     "staged verification failed: {relative}: no current catalog entry"
                 )))?;
                 if !expected.remove(&key)
                     || !program.same_stored_program(current)
-                    || server.package_path(current)? != root.join(&relative)
                 {
                     return Err(validation(format!(
                         "staged verification failed: {relative}: the staged unified package does not reload equal"
@@ -2442,6 +2449,9 @@ fn verify_staging(
     // checks.
     check_state_layout(&server.state)?;
     check_current_state(&server.state)?;
+    // Apply the same draft and receipt checks as normal reopen against
+    // the candidate catalog, before the journal makes installation durable.
+    server.revalidate_workspaces(&server.state)?;
     for (id, program) in original {
         if program.unified && records.iter().any(|row| row["package"] == program.name) {
             continue;
