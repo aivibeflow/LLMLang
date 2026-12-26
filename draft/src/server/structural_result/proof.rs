@@ -14,14 +14,14 @@ pub(crate) fn signature(package: &Package, row: &Value) -> Result<Option<Value>>
         return Ok(None);
     }
     let sig = package.function_signature(row).map_err(validation)?.typed;
-    Ok((super::covers_sum_try(&sig) || row["canonical_body"]["body"]["kind"] == nominal::KIND).then_some(sig))
+    Ok((super::observer::covers(row, &sig) || super::covers_sum_try(&sig) || row["canonical_body"]["body"]["kind"] == nominal::KIND).then_some(sig))
 }
 
 /// Check every provided, public or required contract before adding private
 /// symbols to the solver's parameter list. ADR-037 has no sum selectors.
 pub(crate) fn check_clauses(sig: &Value, rules: &[&Value]) -> Result<()> {
     if rules.is_empty() { return Ok(()); }
-    if !(super::covers_sum_try(sig) || nominal::covers(sig)) || rules.iter().any(|rule|
+    if !(llmlang_spg::named_function_text::parametric_sum::observer(sig) || super::covers_sum_try(sig) || nominal::covers(sig)) || rules.iter().any(|rule|
         !matches!(rule["kind"].as_str(), Some("requires" | "ensures")))
     {
         return Err(validation("concrete sum contracts require scalar requires or ensures clauses"));
@@ -169,6 +169,7 @@ fn statements(items: &[S], mut slots: Slots) -> Result<Value> {
 }
 
 pub(crate) fn project(package: &Package, row: &Value, sig: &Value) -> Result<(Value, Value)> {
+    if super::observer::covers(row, sig) { return super::observer::project(package, row, sig); }
     if nominal::covers(sig) { return super::nominal::proof(package, row, sig); }
     super::checked_row(package, row)?.ok_or_else(bad)?;
     let body = unified_source::decode_row(package, row)?.body;

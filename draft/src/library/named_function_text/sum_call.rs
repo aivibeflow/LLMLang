@@ -6,7 +6,9 @@ use super::{
     TEXT_VERSION,
 };
 use crate::{
-    canonical_ast::{parse_body_type_annotation_in, BodyType, DirectCall, RecordCallSignature},
+    canonical_ast::{
+        parse_body_type_annotation_in, BodyType, DirectCall, RecordCallSignature, ScalarType,
+    },
     invalid, Result,
 };
 use serde::{Deserialize, Serialize};
@@ -77,7 +79,10 @@ fn explicit_type(arg: &GenericArgument, depth: usize, vars: Option<&[Value]>) ->
 }
 
 pub fn prototype(sig: &Value) -> Result<RecordCallSignature> {
-    if !parametric_sum::covers(sig) && super::result_option_parameter(sig).is_none() {
+    if !parametric_sum::covers(sig)
+        && super::result_option_parameter(sig).is_none()
+        && super::parametric_move::parameter(sig).is_none()
+    {
         return Err(invalid("expected an abstract by-value sum provider"));
     }
     let vars = sig["type_parameters"]
@@ -104,7 +109,28 @@ pub fn prototype(sig: &Value) -> Result<RecordCallSignature> {
     Ok(signature)
 }
 
+fn fixed(ty: &BodyType) -> bool {
+    matches!(ty, BodyType::Scalar(ScalarType::Bool | ScalarType::I32))
+}
+
+pub fn observer_call(ast: &Value) -> bool {
+    serde_json::from_value::<RecordCallSignature>(ast["body"]["call"]["signature"].clone())
+        .is_ok_and(|sig| fixed(&sig.result) && arity(&sig).is_ok())
+}
+
+fn identity(sig: &RecordCallSignature) -> bool {
+    matches!(sig.parameters.as_slice(), [value] if value == &sig.result
+        && matches!(value, BodyType::TypeVar {name} if name=="T"))
+}
+
 fn arity(sig: &RecordCallSignature) -> Result<usize> {
+    if identity(sig) {
+        return Ok(1);
+    }
+    let observer = fixed(&sig.result);
+    if observer && !sig.parameters.iter().any(fixed) {
+        return Err(invalid("missing fixed observer input"));
+    }
     let mut used = [false; 2];
     let mut sum = false;
     let mut var = |t: &BodyType| match t {
@@ -130,6 +156,22 @@ fn arity(sig: &RecordCallSignature) -> Result<usize> {
                 var(ok)?;
                 var(err)?;
             }
+            BodyType::Result(ok, err) if ok == err => {
+                sum = true;
+                var(ok)?;
+            }
+            BodyType::Result(ok, err) if observer => {
+                sum = true;
+                if fixed(err) {
+                    var(ok)?;
+                } else if fixed(ok) {
+                    var(err)?;
+                } else {
+                    return Err(invalid("unsupported abstract observer pair"));
+                }
+            }
+            _ if observer && fixed(t) => (),
+            _ if observer => return Err(invalid("abstract observer payload must be inside a sum")),
             _ => var(t)?,
         }
     }
@@ -185,7 +227,14 @@ fn substitute(t: &BodyType, args: &[String]) -> Result<String> {
     };
     Ok(match t {
         BodyType::Option(v) => format!("Option<{}>", var(v)?),
+        BodyType::Result(a, b) if fixed(a) => {
+            format!("Result<{},{}>", a.unified_annotation()?, var(b)?)
+        }
+        BodyType::Result(a, b) if fixed(b) => {
+            format!("Result<{},{}>", var(a)?, b.unified_annotation()?)
+        }
         BodyType::Result(a, b) => format!("Result<{},{}>", var(a)?, var(b)?),
+        _ if fixed(t) => t.unified_annotation()?,
         _ => var(t)?.clone(),
     })
 }
@@ -207,7 +256,11 @@ impl Body {
         };
         let count = arity(&sig)?;
         for arg in &self.call.type_arguments {
-            if substitute(&parse(arg)?, &vars[..count])? != *arg {
+            let ty = parse(arg)?;
+            if fixed(&ty)
+                || matches!(&ty, BodyType::Result(a,b) if fixed(a) || fixed(b))
+                || substitute(&ty, &vars[..count])? != *arg
+            {
                 return Err(invalid("noncanonical enclosing binder"));
             }
         }
@@ -218,6 +271,14 @@ impl Body {
         let c = &self.call;
         if self.relative() {
             self.abstract_signature()?;
+        }
+        // The exact move provider also serves nominal record callers.
+        // Only sums use this application codec.
+        if identity(&c.signature)
+            && !self.result.starts_with("Option<")
+            && !self.result.starts_with("Result<")
+        {
+            return Err(invalid("sum move requires a by-value sum instance"));
         }
         if self.kind != KIND
             || arity(&c.signature)? != c.type_arguments.len()
@@ -561,6 +622,34 @@ mod tests {
         canonical_ast::{decode_body, encode_body},
         signature::decode_signature,
     };
+
+    #[test]
+    fn repeated_and_fixed_result_slots_keep_the_abstract_header() {
+        let closed = decode_signature("(item: Result<I32,I32>, fallback: I32) -> I32").unwrap();
+        let mut signatures = std::collections::BTreeSet::new();
+        for pair in ["T,T", "T,I32", "I32,T"] {
+            let header =
+                decode_signature(&format!("<T>(item: Result<{pair}>, fallback: I32) -> I32"))
+                    .unwrap();
+            let reference = Reference::Direct(DirectCall {
+                impl_hash: "a".repeat(64),
+                required_contract_hash: "b".repeat(64),
+            });
+            let (named, tree) = project(
+                &closed,
+                "{ ops::read::<I32>(item, fallback) }",
+                reference,
+                prototype(&header).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(replay(&named).unwrap(), Some(tree.clone()));
+            assert_eq!(decode_body(&encode_body(&tree).unwrap()).unwrap(), tree);
+            assert!(signatures.insert(tree["body"]["call"]["signature"].to_string()));
+            let mut wrong = tree.clone();
+            wrong["body"]["call"]["type_arguments"] = json!(["U8"]);
+            assert!(checked_arguments(&wrong).is_err());
+        }
+    }
 
     #[test]
     fn explicit_application_checks_order_slots_and_metadata_on_replay() {

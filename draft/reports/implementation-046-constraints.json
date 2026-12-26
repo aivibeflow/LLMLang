@@ -1,0 +1,67 @@
+{
+  "edges": [
+    {
+      "arguments": [
+        "T"
+      ],
+      "caller": "86245450ee1669bd31c4368b0f53a904cf5360fe5cb2a9a043dc132bb82e510d",
+      "context": "2c1d72b96a0fb6ec01b5d062a18493f93122e502c84c60aa2964523536ff4547",
+      "dependency_context": "d69d44926ea9d34ab470f16986e4924fcedab6dfa0f2846a116d8782da6bddab",
+      "obligation": "d6246264a99e45f4f8c3267aad5b01ef76e0654b553ccb22c9994e1aa89d677a",
+      "owner": "relay",
+      "provider": "5a1d4bd2d5f53fd9c12d4d5ea6bc44490a2134986ac54148a103fcc2c281493c",
+      "provider_query": "b03deb81ea19442debc72552e4a88da66022e4820e5e05eebb437f4d777d5e7b"
+    },
+    {
+      "arguments": [
+        "I32"
+      ],
+      "caller": "45136433bb0a6ac6fb6d187a1d6f3753c4291d66ccf512e2d23ce295be31ce0f",
+      "context": "3f73672bbc5d5bdba42a5b1df71821fda1a1eb7a5d2577c81acb0a77c16f6410",
+      "obligation": "296962dd4afb18204774c2c19943634b08f5bb8dabf129775f826be22fc9eb04",
+      "owner": "relay",
+      "provider": "86245450ee1669bd31c4368b0f53a904cf5360fe5cb2a9a043dc132bb82e510d"
+    },
+    {
+      "arguments": [
+        "I32"
+      ],
+      "caller": "e076abac8b3293eeb136eaa3a1bba1f0e883a058dfb79a06c532d1d4ea2f0465",
+      "context": "50c0e0e76277e3e6128193454742dc890627f5fe6d97940444ee9b339e8001af",
+      "dependency_context": "df9c95c351461b962ffa676ebb761af23bde88f6cdee5126a69311d20b2e378a",
+      "obligation": "5b8be330d1a85c6bfa113d5be5ec5bca7a3ec089665af2f3d21e1e69e434c6ec",
+      "owner": "relay",
+      "provider": "52a60e58c6aa903f00c034962b84e9a5177e11b57de9d917c54391ae1237f6e3",
+      "provider_query": "6b51bf02775896a0145ae1b697b5e3788726a05df9fda91448241749e9298e8f"
+    },
+    {
+      "arguments": [
+        "I32"
+      ],
+      "caller": "c0656f2747ed9b50d30ac6c1e644fadc966a7dd8b6f5a80eeda051549d4031cc",
+      "context": "720d7344f53b459876c32153c2495005f5b5392ebcf90a93779932edec9f41c8",
+      "dependency_context": "d3eab04a8c5158a90407e5515cf5c72e552d59bfd45cbc0ed9869169ada4e9d8",
+      "obligation": "1433c6e914074062d62e6abaf516341fb7937393d1a9c171362174a6bd30caa2",
+      "owner": "relay",
+      "provider": "5bff3f32c74291332015e5e1aaba1a95b706b17f4a6cc44754d6ae38b482be56",
+      "provider_query": "40e7c0910c0687049c0af30a89bbd7cf9696e6604f8100ede955e784dc236347"
+    },
+    {
+      "arguments": [
+        "I32"
+      ],
+      "caller": "1a67527e8b7ddb1e845a0eea1c5def8b979be001cf09d6c841501333a545ac3a",
+      "context": "13f4fecc3680faa4bb96fd4952a9f30fc58c9fb83a17bfe3867e7fe45e2f858b",
+      "dependency_context": "45c1a9fa65b56aa981ef94689c6213ac5c2c9471f7c5f86f457ec93ecc351a99",
+      "obligation": "879a75c4bac71844b7a0011c9a964cb1457e1e2f536a0ab934344a3eb8e2e79b",
+      "owner": "relay",
+      "provider": "f1b4aaf905e7819267130ebf57dbcefe21f7cb98588919147cd56ea93a934ca2",
+      "provider_query": "d81e026d2832b2b25c12fb7064d907b9beb9b728944b23a54a74d29c70ff2cb6"
+    }
+  ],
+  "rejected_query": "3ddd37501e29f349bd3a3bec55b64b0a7333f7214323589b3fe6ac72c5f3a32d",
+  "versions": {
+    "base": "f425fe0337f4cd6ea7732737959dc03d6fdf6d65b7e86e29a8fb944948894725",
+    "relay": "2318041efc81d7275e8ba908af8b37c8dc9eadf2a5f5520a927ce97d23881cb7"
+  }
+}

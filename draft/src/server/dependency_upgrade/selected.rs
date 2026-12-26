@@ -212,7 +212,28 @@ pub(crate) fn build_refinements(
 ) -> Result<BuildRefinements> {
     let mut contexts = BTreeSet::new();
     let mut foreign = Vec::new();
+    // Share only the parametric/provider VC in this immutable closure.
+    // Application contexts below still bind each ordered explicit tuple.
     let mut proofs = BTreeMap::new();
+    let mut provider_proof = |provider: &Program, implementation: &str, public: &str| -> Result<Value> {
+        let key = (provider.name.clone(), implementation.to_owned(), public.to_owned());
+        if !proofs.contains_key(&key) {
+            // Re-resolving the provider's entire manifest here would also
+            // require the providers of its unselected platform exports.
+            let roots = BTreeSet::from([implementation]);
+            let proof = publication::verification_members(server, provider, target, &roots)?;
+            let selected_deps = server.selected_providers(&proof)?;
+            if !selected_deps.iter().all(|(k,p)| dependencies.get(k) == Some(p)) {
+                return Err(validation(
+                    "provider proof escaped selected build dependencies",
+                ));
+            }
+            let result =
+                prove_provider_in(server, provider, implementation, public, &selected_deps)?;
+            proofs.insert(key.clone(), result);
+        }
+        Ok(proofs[&key].clone())
+    };
     let owners = std::iter::once(root)
         .chain(dependencies.values().copied())
         .map(|owner| (owner.name.as_str(), owner))
@@ -263,6 +284,14 @@ pub(crate) fn build_refinements(
                 } else {
                     None
                 };
+                if llmlang_spg::named_function_text::sum_call::observer_call(&row["canonical_body"]) {
+                    let proof = provider_proof(provider, implementation, &call.required_contract_hash)?;
+                    contexts.insert(hash(&(
+                        "llmlang-selected-observer/v1", target, graph_digest, caller,
+                        Server::unified_version_hash(owner)?, body, call, obligation, args, path, proof,
+                    ))?);
+                    continue;
+                }
                 contexts.insert(hash(&(
                     "llmlang-selected-sum/v1",
                     target,
@@ -394,22 +423,6 @@ pub(crate) fn build_refinements(
         }
         let mut evidence = json!({});
         prove_requirement(owner, call, provider, implementation, public, &mut evidence)?;
-        let key = (&provider.name, implementation, public.clone());
-        if !proofs.contains_key(&key) {
-            // Re-resolving the provider's entire manifest here would also
-            // require the providers of its unselected platform exports.
-            let roots = BTreeSet::from([implementation.as_str()]);
-            let proof = publication::verification_members(server, provider, target, &roots)?;
-            let selected_deps = server.selected_providers(&proof)?;
-            if !selected_deps.keys().all(|k| dependencies.contains_key(k)) {
-                return Err(validation(
-                    "provider proof escaped selected build dependencies",
-                ));
-            }
-            let result =
-                prove_provider_in(server, provider, implementation, public, &selected_deps)?;
-            proofs.insert(key.clone(), result);
-        }
         let context = hash(&(
             "llmlang-selected-public-refinement/v1",
             target,
@@ -420,7 +433,7 @@ pub(crate) fn build_refinements(
             implementation,
             &selected.pin,
             &evidence["refinement_proof"],
-            &proofs[&key],
+            provider_proof(provider, implementation, public)?,
         ))?;
         contexts.insert(match callback_context {
             Some(callback) => hash(&(callback, context))?,

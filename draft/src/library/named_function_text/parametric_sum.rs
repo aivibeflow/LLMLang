@@ -11,6 +11,17 @@ use crate::{invalid, Result};
 use serde_json::Value;
 use syn::{Expr as Syntax, Pat};
 
+/// The predicate surface of a sum observer contains only declared,
+/// fixed scalars. All type parameters occur inside a by-value sum.
+pub fn observer(sig: &Value) -> bool {
+    let fixed = |ty: &Value| matches!(ty.as_str(), Some("Bool" | "I32"));
+    fixed(&sig["result"]) && sig["parameters"].as_array().is_some_and(|params|
+        params.iter().any(|p| fixed(&p["type"])) &&
+        params.iter().any(|p| !fixed(&p["type"])) &&
+        params.iter().all(|p| fixed(&p["type"]) ||
+            p["type"].as_str().is_some_and(|t| t.starts_with("Option<") || t.starts_with("Result<"))))
+}
+
 fn supported(sig: &Value) -> Option<Vec<String>> {
     let vars = sig["type_parameters"]
         .as_array()?
@@ -25,6 +36,7 @@ fn supported(sig: &Value) -> Option<Vec<String>> {
     {
         return None;
     }
+    let scalar_result = observer(sig);
     let mut sum = false;
     for kind in sig["parameters"]
         .as_array()?
@@ -33,10 +45,17 @@ fn supported(sig: &Value) -> Option<Vec<String>> {
         .chain([&sig["result"]])
     {
         let text = kind.as_str()?;
-        if vars.iter().any(|v| v == text) {
+        if (scalar_result && matches!(text, "Bool" | "I32"))
+            || (!scalar_result && vars.iter().any(|v| v == text))
+        {
             continue;
         }
         if vars.iter().any(|v| text == format!("Option<{v}>"))
+            || vars.iter().any(|v| text == format!("Result<{v},{v}>"))
+            || scalar_result && vars.iter().any(|v| {
+                ["Bool", "I32"].iter().any(|fixed|
+                        text == format!("Result<{fixed},{v}>") || text == format!("Result<{v},{fixed}>"))
+            })
             || matches!(vars.as_slice(), [a,b] if text == format!("Result<{a},{b}>"))
         {
             sum = true;
@@ -74,6 +93,23 @@ fn slot(expr: &Syntax) -> Result<String> {
 
 type Slots = Vec<(String, BodyType)>;
 
+// Moving a shadowing binder cannot make an older homonym live again.
+// Each arm receives its own environment, so the sibling stays unaffected.
+fn take(slots: &mut Slots, index: usize) -> BodyType {
+    let (name, ty) = slots.remove(index);
+    slots.retain(|(other, _)| other != &name);
+    ty
+}
+
+fn abstract_move(ty: &BodyType) -> bool {
+    match ty {
+        BodyType::TypeVar { .. } => true,
+        BodyType::Option(inner) => abstract_move(inner),
+        BodyType::Result(ok, err) => abstract_move(ok) && abstract_move(err),
+        _ => false,
+    }
+}
+
 // A failed try returns the original error or None. On success the sum
 // is consumed, and only its payload can enter the continuation.
 fn propagation(expr: &Syntax, result: &BodyType, slots: &mut Slots) -> Result<(Expr, BodyType)> {
@@ -84,7 +120,7 @@ fn propagation(expr: &Syntax, result: &BodyType, slots: &mut Slots) -> Result<(E
     }
     let id = slot(&attempt.expr)?;
     let index = slots.iter().rposition(|(key, _)| key == &id).ok_or_else(bad)?;
-    let (_, ty) = slots.remove(index);
+    let ty = take(slots, index);
     if &ty != result {
         return Err(bad());
     }
@@ -118,8 +154,10 @@ pub(super) fn sequence_with(refs: &[ScalarReference], block: &syn::Block, result
                     Syntax::Path(_) => {
                         let source = slot(&init.expr)?;
                         let index = slots.iter().rposition(|(key, _)| key == &source).ok_or_else(bad)?;
-                        let (_, ty) = slots.remove(index);
-                        if ty != crate::canonical_ast::parse_body_type_annotation("ByteVec")? {
+                        let ty = take(&mut slots, index);
+                        if ty != crate::canonical_ast::parse_body_type_annotation("ByteVec")?
+                            && !(abstract_move(result) && abstract_move(&ty))
+                        {
                             return Err(bad());
                         }
                         (Expr::Name(source), ty)
@@ -234,7 +272,7 @@ fn tail(refs: &[ScalarReference], expr: &Syntax, result: &BodyType, mut slots: S
     }
     let id = slot(&branch.expr)?;
     let index = slots.iter().rposition(|(k, _)| k == &id).ok_or_else(bad)?;
-    let (_, ty) = slots.remove(index);
+    let ty = take(&mut slots, index);
     let (pat, item) = success_pattern(&hit.pat)?;
     let mut arms = Vec::new();
     if let Some(first) = guarded {
@@ -413,7 +451,19 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, AstEnvel
         return Err(invalid("generic sum body exceeds text budget"));
     }
     let syntax = compound::parse(source)?;
+    // Guard fallthrough duplicates the remaining arms in encoding v1.
+    // Mirror callable_source's single-guard budget before normalization.
+    fn guards(block: &[Stmt]) -> usize {
+        block.iter().map(|s| match s {
+            Stmt::Match { arms, .. } => arms.iter()
+                .map(|a| usize::from(a.guard.is_some()) + guards(&a.statements)).sum(),
+            _ => 0,
+        }).sum()
+    }
     let statements = sequence_with(&[], &syntax, &result, parameters.clone())?;
+    if guards(&statements) > 1 {
+        return Err(invalid("generic sum admits one success guard"));
+    }
     let body = ScalarBody::normalize(&parameters, result, &statements)?;
     let named = NamedFunctionText {
         version: TEXT_VERSION,
@@ -458,6 +508,27 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn abstract_moves_do_not_resurrect_shadowed_or_consumed_slots() {
+        let sig = crate::signature::decode_signature(
+            "<T>(item: Result<T,T>, spare: T) -> Result<T,T>",
+        ).unwrap();
+        let body = "{ let tmp = item; match tmp { Ok(spare) => { let keep = spare; Ok(keep) }, Err(e) => Err(spare) } }";
+        let (named, ast) = project(&sig, body).unwrap();
+        assert_eq!(replay(&named).unwrap(), Some(serde_json::to_value(&ast).unwrap()));
+        assert_eq!(project(&sig, &body.replace("keep", "transfer")).unwrap().1, ast);
+        for invalid in [
+            body.replace("Ok(keep)", "Ok(spare)"),
+            body.replace("match tmp", "match item"),
+            body.replace("Err(spare)", "Err(keep)"),
+            body.replace("Ok(keep)", "Ok(&keep)"),
+            body.replace("Ok(keep)", "Ok(keep.clone())"),
+            body.replace("let keep = spare;", "let gone = spare; let keep = spare;"),
+        ] {
+            assert!(project(&sig, &invalid).is_err(), "{invalid}");
+        }
+    }
 
     #[test]
     fn propagation_names_and_failure_order_replay() {

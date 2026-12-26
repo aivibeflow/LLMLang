@@ -1,0 +1,98 @@
+{
+  "after": [
+    {
+      "arguments": [
+        "Option<U8>",
+        "Bool"
+      ],
+      "caller": "af09f4ff39bbdce6c4d9ba5245489f9d27413b395f581264c9ec048b3128153e",
+      "context": "533d4477a43061e6966f4c753ca536881841fd08a2ebf4f91139db5b8cdd8f07",
+      "dependency_context": "b2f545f7989c9bdef31ac178c2d4aecabe534c612fea5afa62bd32a3a4c06b28",
+      "obligation": "1c553f95dab2425aa946f61da61bf1d2466b29695833cdd6dca20119a986743b",
+      "owner": "client",
+      "provider": "272f35e25a1c188210ed105aedeb47fed34783c7cf6fdb466a0464cd7fec5c11",
+      "provider_query": "2b2dc6ce07dd095c01337c0c7256260f320864e911a2080a20a89ed363513858"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "272f35e25a1c188210ed105aedeb47fed34783c7cf6fdb466a0464cd7fec5c11",
+      "context": "52e5474ed9ba48222fb0a071ff84cdcffad9f05d1d860afaca0e88e512a879df",
+      "obligation": "38d48fa82a6f24227deb99114009c2f98caebfcc31db162908850456dce0a086",
+      "owner": "relay",
+      "provider": "0bf2ae0381e844dcb2e5420673e2acc5849b71c4ee0783956a25f17d666968ae"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "0bf2ae0381e844dcb2e5420673e2acc5849b71c4ee0783956a25f17d666968ae",
+      "context": "37ae9a747760384a9240b14722175267378e39ee1e867f1327dc77d709247c2e",
+      "dependency_context": "c83d6d40b35f4aa7bab3a753cafbce57ee694cd67b9853b827367e5ffecdf081",
+      "obligation": "da4cce6836326ecff3c1d2448a038912c907e5227282e4f4ddad523651410a5c",
+      "owner": "relay",
+      "provider": "6fd1097b6e5b6684821878c9bccccbd35322a60c8e798963d96eeb5cb01cc497",
+      "provider_query": "57ffb2568e5b3d4e9b045f3d976995c8893443879d344cbbe3dc779d89f15dae"
+    }
+  ],
+  "before": [
+    {
+      "arguments": [
+        "Option<U8>",
+        "Bool"
+      ],
+      "caller": "af09f4ff39bbdce6c4d9ba5245489f9d27413b395f581264c9ec048b3128153e",
+      "context": "f48d062ea6dbe21b91a4c27b5627668a98d0479398bbca11453cb2f9f0dd9227",
+      "dependency_context": "aac9ed7062acd3b9f04e81b0e3be3126b55fbd813136575fa842f1e4fbeb43aa",
+      "obligation": "16abb7e9544b4c04d30872d26eaf6b5c2bbe156d2557c192efd951e05e437b70",
+      "owner": "client",
+      "provider": "272f35e25a1c188210ed105aedeb47fed34783c7cf6fdb466a0464cd7fec5c11",
+      "provider_query": "88f81f5dd0143e9ef948598eb8150652b03fa3e40f9293e2f1d95bdd77d3011b"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "272f35e25a1c188210ed105aedeb47fed34783c7cf6fdb466a0464cd7fec5c11",
+      "context": "52e5474ed9ba48222fb0a071ff84cdcffad9f05d1d860afaca0e88e512a879df",
+      "obligation": "38d48fa82a6f24227deb99114009c2f98caebfcc31db162908850456dce0a086",
+      "owner": "relay",
+      "provider": "0bf2ae0381e844dcb2e5420673e2acc5849b71c4ee0783956a25f17d666968ae"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "0bf2ae0381e844dcb2e5420673e2acc5849b71c4ee0783956a25f17d666968ae",
+      "context": "09915beabc9473c054902ea4ff9394c5baf9903ea69fd2610f3a0d660411a075",
+      "dependency_context": "2a41bc0b368a609228f0c90fa22e00543a29f73744f23028929bab57fdae10a9",
+      "obligation": "db6ff8829c557e5fe1c21a198c8d8ddc883881048c598ed0386a6ec198cf41ea",
+      "owner": "relay",
+      "provider": "e53265ed748d2259b5ffd80d3f37cc8e0023e6baa88643805feb3c90c328292c",
+      "provider_query": "fe0fa222688abc44c35da50befc97e65c1210512e6cfd7606ab4a38319317efe"
+    }
+  ],
+  "boolean_obligations": [
+    "81db02853df16ec679932ccc77baffb22409951ea6ba79f976419dff9303df44",
+    "df83b9e7faec2b94144136e5a25e9fad2f380e2040647fa41dfc07232f4ac00d"
+  ],
+  "versions": {
+    "base": [
+      "bda4f28fa550d93686214e57c71243396dc54d69325d46e401a200778ac0c43d",
+      "abce7deabc9c92c6ff98d5d9feb568d41f94b9b28dc8d439d1c0b53950c96c19"
+    ],
+    "client": [
+      "c2b4ad0d6e8b249afa97d414aeb74ada6de5b1e6930383edb935a52cd4513bcd",
+      "c2b4ad0d6e8b249afa97d414aeb74ada6de5b1e6930383edb935a52cd4513bcd"
+    ],
+    "relay": [
+      "1871bf682883129ffcbdf91ca4595ebc2eb9a2384dbae9117d8bae728159f4c1",
+      "1871bf682883129ffcbdf91ca4595ebc2eb9a2384dbae9117d8bae728159f4c1"
+    ]
+  }
+}

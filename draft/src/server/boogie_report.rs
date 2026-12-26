@@ -293,18 +293,31 @@ impl Replayer<'_> {
         let expected = messages
             .lines()
             .find_map(|message| message.strip_prefix(boogie_lower::CALL_REQUIREMENT));
-        if let Some(callee) = expected {
+        // A bodyless observer can witness a modular postcondition
+        // failure only for an exact tail call. Never execute its provider.
+        let tail = function["body"].as_array().and_then(|body| {
+            let [stmt] = body.as_slice() else { return None };
+            let call = &stmt[1];
+            let callee = call[1].as_str()?;
+            let decl = &self.contracts[callee];
+            (stmt[0] == "return" && call[0] == "call"
+                && decl["observer_interface"].is_string()
+                && decl["observer_interface"] == decl["interface_hash"]
+                && call[2].as_array()?.iter().all(|arg| arg[0] == "var"))
+                .then_some(callee)
+        });
+        if let Some(callee) = expected.or(tail) {
             let declaration = &self.contracts[callee];
             if let Some(identity) = declaration["declaration_identity"].as_str() {
                 if !self.program["functions"][callee].is_null() {
                     return Err("public call replay needs an explicit input and a bodyless declaration".into());
                 }
                 let public = &declaration["public"]["ir"];
-                let nominal = declaration["nominal_interface"].is_string()
-                    && declaration["nominal_interface"] == declaration["interface_hash"];
+                let scalar_projection = ["nominal_interface", "observer_interface"].iter().any(|key|
+                    declaration[*key].is_string() && declaration[*key] == declaration["interface_hash"]);
                 if callee == format!("interface_{identity}") && function["body"].as_array()
                     .is_some_and(|body| body.iter().any(|statement| statement[0] == "if")
-                        || nominal && body.len() == 1 && body[0][0] == "return" && body[0][1][0] == "call")
+                        || scalar_projection && body.len() == 1 && body[0][0] == "return" && body[0][1][0] == "call")
                 {
                     // Boogie can omit payloads discarded by propagation.
                     // Never rely on a completed value for a guard, argument,
@@ -330,6 +343,30 @@ impl Replayer<'_> {
                         {
                             return Err("invalid forwarded public parameter".into());
                         }
+                    }
+                    if expected.is_none() {
+                        row["kind"] = json!("body-postcondition");
+                        if public["returns"] != provided["returns"] || !holds(&public["requires"], &inputs)? {
+                            return Err("no admissible observer result at this call".into());
+                        }
+                        // Try only already replayed scalar values. The
+                        // witness is a permitted contract outcome, never
+                        // an observation or an inferred return guarantee.
+                        for param in params {
+                            if param["type"] != public["returns"] { continue; }
+                            let value = &inputs[param["name"].as_str().ok_or("missing parameter")?];
+                            let outcome = json!({"value":value, "error":null});
+                            if admits(public, &inputs, &outcome)? && !admits(provided, &arguments, &outcome)? {
+                                row["status"] = json!("confirmed-contract");
+                                row["permitted_call"] = json!({
+                                    "callee":callee, "arguments":inputs, "outcome":outcome,
+                                    "interface_hash":declaration["interface_hash"],
+                                    "required_contract_hash":declaration["required_contract_hash"],
+                                });
+                                break;
+                            }
+                        }
+                        return Ok(());
                     }
                     row["kind"] = json!("callee-precondition");
                     if !holds(&public["requires"], &inputs)? {
@@ -533,7 +570,9 @@ pub(super) fn record(
             let section = sections.get(procedure).copied().unwrap_or("");
             let status = disposition(section).unwrap_or("unreported");
             check[obligation] = json!(status);
-            if status != "error" {
+            // Boogie uses the plural for several failed assertions in
+            // one procedure. Replay each model with its own diagnostics.
+            if !matches!(status, "error" | "errors") {
                 continue;
             }
             let mut witnesses = Vec::new();
@@ -603,6 +642,22 @@ mod tests {
         assert_eq!(checked["kind"], "callee-precondition");
         assert_eq!(checked["invalid_call"]["arguments"], json!({"value": 0}));
         assert!(checked.get("observed_outcome").is_none());
+
+        // A plural disposition must keep diagnostics local to each
+        // model. The first message cannot authenticate a second model.
+        let replay_errors = |output: &str| {
+            let mut checks = [json!({"function":"portable_caller", "domains":{"provided":{},"public":{}},
+                "body_procedure":"p","refinement_procedure":"r"})];
+            record(output, &mut checks, &program, &contracts, &BTreeSet::new()).unwrap();
+            checks[0]["body_counterexamples"].clone()
+        };
+        let model = "*** MODEL\n*** STATE <initial>\n  arg_0 -> 0\n*** END_STATE\n*** END_MODEL\n";
+        let output = format!("Verifying p ...\n{message}\n{model}postcondition failed\n{model}  [1]  errors\n");
+        let witnesses = replay_errors(&output);
+        assert_eq!(witnesses[0]["status"], "confirmed-contract");
+        assert_eq!(witnesses[1]["status"], "unconfirmed");
+        let malformed = replay_errors(&output.replace("*** END_MODEL", "*** TRUNCATED"));
+        assert_eq!(malformed[0]["status"], "unconfirmed");
 
         for arg in ["", "1", "-1", "2147483648"] {
             assert_eq!(witness(&program, "body", &message, arg)["status"], "unconfirmed", "{arg:?}");
