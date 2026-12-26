@@ -1,4 +1,5 @@
 """Guarded copy via the shipped append, including caller-controlled refusal."""
+from copy import deepcopy
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -84,14 +85,46 @@ def check(client, ws, pin, writer):
     assert pin not in report.get("no_behavioral_obligations", [])
 
 
-def author(client):
+PAIR_SIGNATURE = '(directory: ByteSlice, suffix: ByteSlice, failure: U8) -> {"result":["ByteVec","U8"]}'
+
+
+def pair_source(writer, contract):
+    # Same two complete slices and order as bootstrap_spg_framing.helper_987d.
+    body = source(writer, contract).replace("input", "directory").replace("spare", "slice::len(suffix)")
+    step = next(line for line in body.splitlines() if "if !call" in line)
+    return body.replace(step, step + "\n" + step.replace("directory", "suffix"))
+
+
+def pair_expected(writer, contract):
+    ast = expected(writer, contract)
+    body = ast["body"]
+    body["parameters"][1] = "Sequence<U8>"
+    _, guard, reserve, match = body["statements"]
+    length = dict(kind="slice_len", operand=binding(1))
+    guard["condition"]["right"]["right"] = length
+    reserve["initializer"]["capacity"]["left"] = length
+    steps = match["arms"][0]["statements"]
+    second = deepcopy(steps[1])
+    second["condition"]["operand"]["arguments"][1] = binding(1)
+    steps.insert(2, second)
+    return ast
+
+
+def author(client, pair=False):
+    signature = PAIR_SIGNATURE if pair else SIGNATURE
+    make = pair_source if pair else source
+    projection = pair_expected if pair else expected
+
+    def operations(text):
+        return edits(text, signature)
+
     sig, original, contract = shipped_append()
     mutation = original.replace("allocation::push(output, *byte)", "allocation::push(output, 0u8)")
     assert mutation != original
     bad = apply(client, create(client, PACKAGE), "constant", [
         CONTRACT, *public_function(PACKAGE, "append", sig, mutation)])
-    changed = source(bad["identities"]["append"], contract)
-    refused = apply(client, bad, "false_copy", edits(changed), succeeds=False)
+    changed = make(bad["identities"]["append"], contract)
+    refused = apply(client, bad, "false_copy", operations(changed), succeeds=False)
     assert "exact local bounded input copy" in refused["message"], refused
     counterexample = client.call("commit_workspace", scope(bad), succeeds=False)
     assert counterexample["code"] == "VerificationFailed", counterexample
@@ -103,16 +136,48 @@ def author(client):
         CONTRACT, public_function(PACKAGE, "append", sig, original)[0]])
     writer, required = (ws["identities"][key] for key in ("append", "plain"))
     assert required == contract
-    body = source(writer, required)
-    ws = apply(client, ws, "owner", edits(body))
+    if pair:
+        # Wave6 selects this body for Linux. The local proof is portable.
+        # A platform pin requires a package binding even on the same target.
+        placed = public_function(PACKAGE, "linux_writer", sig, original)[0]
+        staged = apply(client, ws, "placed", [{**placed, **TARGET, "provided_contract": required}])
+        platform = staged["identities"]["linux_writer"]
+        assert platform == "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a"
+        refused = apply(client, staged, "wrong_role", operations(make(platform, required)), succeeds=False)
+        assert "platform-dependent calls require a binding" in refused["message"], refused
+        # Keep the test publication free of unselected rows.
+        ws = apply(client, create(client, PACKAGE), "local", [
+            CONTRACT, public_function(PACKAGE, "append", sig, original)[0]])
+        assert ws["identities"]["append"] == writer
+    body = make(writer, required)
+    ws = apply(client, ws, "owner", operations(body))
     pin = ws["identities"]["copy"]
     print("authored", pin)
-    for key, before, after in [
+    if pair:
+        step = next(line for line in body.splitlines() if "output, suffix" in line)
+        first = step.replace("suffix", "directory")
+        for key, wrong in [
+            ("wrong_second", body.replace(step, step.replace(writer, "2" * 64))),
+            ("wrong_rule", body.replace(step, step.replace(required, "3" * 64))),
+            ("no_second", body.replace(step, "")),
+            ("reverse", body.replace(first + "\n" + step, step + "\n" + first)),
+        ]:
+            assert wrong != body
+            error = apply(client, ws, key, operations(wrong)[:2], succeeds=False)
+            assert error["code"] in ("ValidationFailed", "InvalidArguments"), error
+    extra = "slice::len(suffix)" if pair else "spare"
+    specific = [
+        ("repeated", "output, suffix", "output, directory"),
+        ("swapped", "output, directory", "output, suffix"),
+        ("wrong_size", "slice::len(suffix)", "slice::len(directory)"),
+        ("partial", "output, suffix", "output, suffix[1..]"),
+    ] if pair else [("suffix", "output, input", "output, input[1..]")]
+    for key, before, after in [*specific,
         ("overflow", "count >", "count <"),
         ("boundary", "count >", "count >="),
         ("width", "15usize", "15u64"),
-        ("short", "spare + count", "spare"),
-        ("growth", "spare + count", "spare + count + 1usize"),
+        ("short", extra + " + count", extra),
+        ("growth", extra + " + count", extra + " + count + 1usize"),
         ("abort", "allocation::try_values", "allocation::values"),
         ("uninitialized", "let mut output = storage", "let mut output: Allocation<U8>"),
         ("alias", "if !call", "let other = &mut output; if !call"),
@@ -120,7 +185,6 @@ def author(client):
         ("duplicate", "if !call", "let second = output; if !call"),
         ("shared", "&mut output", "&output"),
         ("constructor", "storage", "None"),
-        ("suffix", "output, input", "output, input[1..]"),
         ("escape", "into_values(output)", "into_values(&mut output)"),
         ("ignored", "if !call", "if call"),
         ("lost_error", "None => Err(failure)", "None => Err(0u8)"),
@@ -129,29 +193,29 @@ def author(client):
         ("wrong_provider", writer, pin),
     ]:
         assert before in body
-        error = apply(client, ws, key, edits(body.replace(before, after))[:2], succeeds=False)
+        error = apply(client, ws, key, operations(body.replace(before, after))[:2], succeeds=False)
         assert error["code"] in ("ValidationFailed", "InvalidArguments"), error
     for key, change in [
         ("wrong_target", {"arch": "", "os": ""}),
         ("wrong_contract", {"provided_contract": required}),
-        ("wrong_input", {"signature": SIGNATURE.replace("ByteSlice", "ByteVec")}),
+        ("wrong_input", {"signature": signature.replace("ByteSlice", "ByteVec")}),
     ]:
-        ops = edits(body)[:2]
+        ops = operations(body)[:2]
         ops[1].update(change)
         error = apply(client, ws, key, ops, succeeds=False)
         assert error["code"] in ("ValidationFailed", "InvalidArguments"), error
     assert client.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
     alt = body.replace("U8>>", "U8> >").replace("storage", "buffer")
     alt = alt.replace("count", "length").replace("let mut", "// move\nlet   mut")
-    ws = apply(client, ws, "renamed", edits(alt)[:2])
+    ws = apply(client, ws, "renamed", operations(alt)[:2])
     assert ws["identities"]["copy"] == pin
     check(client, ws, pin, writer)
     pub = publish(client, ws)
     tables = inspect(client)
     row = tables["functions"][pin]
     assert row["canonicalTextVersion"] == 1 and "let mut output = storage;" in row["canonicalBody"]
-    assert row["semanticBody"] == expected(writer, required), row
-    assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", expected(writer, required))
+    assert row["semanticBody"] == projection(writer, required), row
+    assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", projection(writer, required))
     assert pin == digest("llmlang-implementation/v2", {
         "function_signature_hash": row["functionSignatureHash"], "body_hash": row["bodyHash"],
         "provided_contract_hash": row["providedContractHash"], **TARGET,
@@ -160,18 +224,21 @@ def author(client):
     return pub, tables, (pin, writer)
 
 
-def native(root, built, level):
+def native(root, built, level, pair):
     assert set(built["exports"]) == {"stdlib.copy"}, built["exports"]
     driver = Path(__file__).with_name("fixtures") / "fallible_copy_driver.rs"
+    witness = driver.read_text()
+    if pair:
+        witness = witness.split("fn main()")[0] + driver.with_name("fallible_pair_main.rs").read_text()
     run_native_witness(root, built, level, "capacity",
-                       driver.read_text().replace("__copy_symbol", built["exports"]["stdlib.copy"]))
+                       witness.replace("__copy_symbol", built["exports"]["stdlib.copy"]))
 
 
-def exercise(binary, root):
+def exercise(binary, root, pair=False):
     versions = []
     for store in ("file", "sqlite"):
         with session(binary, root / ("author-" + store), store) as client:
-            pub, tables, ids = author(client)
+            pub, tables, ids = author(client, pair)
             versions.append((pub["version_hash"], tables, ids, clean_git_package(root / ("git-" + store), pub)))
     assert versions[0][0] == versions[1][0]
     assert versions[0][1]["functions"] == versions[1][1]["functions"]
@@ -186,14 +253,15 @@ def exercise(binary, root):
             assert stale["code"] == "MissingDependency", stale
             for level in (0, 3):
                 built = client.call("build_package", {**BUILD, "optimize": bool(level), "expected_version_hash": version})
-                native(root, built, level)
+                native(root, built, level, pair)
             ws = client.call("open_workspace", {"package_name": PACKAGE})
-            ws = apply(client, ws, "replay", edits(tables["functions"][ids[0]]["canonicalBody"])[:2])
+            ws = apply(client, ws, "replay", edits(tables["functions"][ids[0]]["canonicalBody"], PAIR_SIGNATURE if pair else SIGNATURE)[:2])
             assert ws["identities"]["copy"] == ids[0]
             check(client, ws, *ids)
             print(store, "restored, verified and executed O0/O3")
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as temp:
-        exercise(Path(sys.argv[1]).resolve(), Path(temp))
+    for pair in (False, True):
+        with TemporaryDirectory() as temp:
+            exercise(Path(sys.argv[1]).resolve(), Path(temp), pair)
