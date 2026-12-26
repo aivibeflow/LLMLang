@@ -11943,3 +11943,12 @@ checks the 8192-byte type before bounded expansion, both ordered pathname
 conversions, C-string bytes and the first unqualified unsafe operations.
 The existing scalar proof limit and foreign authority gates remain in
 force. No complete application acquired a unified typed body.
+
+### U147 ordinary finite scalar control flow
+
+[Counted scalar evidence](draft/reports/implementation-074-counted-scalars.md)
+covers the ordinary synchronous literal-bound unit-step while, including
+nested counts, guarded loop exits, early returns and checked direct calls.
+Preserve the original measured AST and derive the complete finite expansion
+only for proof and native lowering. General iteration and dynamic loop
+invariants remain outside this result.

@@ -9023,17 +9023,17 @@ pub(crate) fn project_named_scalar(
         let mut authored = Vec::with_capacity(items.len());
         for item in items {
             authored.push(match item.as_array().map(Vec::as_slice) {
-                Some([tag, condition, body]) if counted && tag == "while" => AuthoredStatement::While {
+                Some([tag, condition, body]) if tag == "while" => AuthoredStatement::While {
                     condition: expr(condition, &types, calls, packages, layouts)?.0,
-                    body: block(body, true, types.clone(), writable.clone(), calls, packages, layouts)?,
+                    body: block(body, counted, types.clone(), writable.clone(), calls, packages, layouts)?,
                 },
                 Some([tag, name, value]) if counted && tag == "assign" => AuthoredStatement::Assign {
                     place: AuthoredPlace::Local(name.as_str().ok_or_else(|| invalid("invalid counter"))?.into()),
                     compound: None,
                     value: expr(value, &types, calls, packages, layouts)?.0,
                 },
-                Some([tag]) if counted && tag == "break" => AuthoredStatement::Break,
-                Some([tag]) if counted && tag == "continue" => AuthoredStatement::Continue,
+                Some([tag]) if tag == "break" => AuthoredStatement::Break,
+                Some([tag]) if tag == "continue" => AuthoredStatement::Continue,
                 Some([tag, name, value]) if (tag == "let" || tag == "let_mut") && value[0] == "array" => {
                     let name = name.as_str().ok_or_else(|| invalid("expected an array binding"))?;
                     let entries = value[1].as_array().filter(|items|

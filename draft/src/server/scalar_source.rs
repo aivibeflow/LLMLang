@@ -60,7 +60,7 @@ pub(super) fn lower_unified(source: &str, language_version: &str) -> Result<Valu
 }
 
 pub(super) fn lower_typed(source: &str, language_version: &str, parameters: &[(String, String)]) -> Result<Value> {
-    lower_source(source, language_version, SourceContext { active_size: true, calls: None }, parameters)
+    lower_source(source, language_version, SourceContext { scalar_loops: false, active_size: true, calls: None }, parameters)
 }
 
 // A block used directly as a return value has no continuation other
@@ -270,7 +270,7 @@ pub(super) fn project_canonical_source_with_references(
         let block = if form == ScalarCallableForm::Total { total_body(&syntax).unwrap() } else { &syntax };
         let references = packages.keys().cloned().collect::<Vec<_>>();
         let context = SourceContext {
-            active_size: false, calls: Some(QualifiedCalls { imports, references: &references }),
+            scalar_loops: false, active_size: false, calls: Some(QualifiedCalls { imports, references: &references }),
         };
         (form, signature.into_scalar().map_err(validation)?, json!(statements_with_calls(block, context)?))
     };
@@ -634,6 +634,7 @@ pub(super) fn render(value: &Value) -> Result<String> {
 
 #[derive(Clone, Copy, Default)]
 struct SourceContext<'a> {
+    scalar_loops: bool,
     active_size: bool,
     calls: Option<QualifiedCalls<'a>>,
 }
@@ -757,7 +758,8 @@ pub(super) fn lower_unified_scalar(
     let (qualified, local_length) = qualified_calls(source);
     let version = &package.manifest.language_version;
     if qualified.is_empty() {
-        return Ok((lower_typed(source, version, parameters)?, None));
+        let context = SourceContext { scalar_loops: true, active_size: true, calls: None };
+        return Ok((lower_source(source, version, context, parameters)?, None));
     }
     let (imports, references) = retained_requirements(package)?;
     if references.is_empty() && !local_length {
@@ -766,7 +768,7 @@ pub(super) fn lower_unified_scalar(
         ));
     }
     let calls = Some(QualifiedCalls { imports: &imports, references: &references });
-    let ir = lower_source(source, version, SourceContext { active_size: true, calls }, parameters)?;
+    let ir = lower_source(source, version, SourceContext { scalar_loops: true, active_size: true, calls }, parameters)?;
     let mut used = BTreeSet::new();
     super::obligations::collect_package_calls(&ir, &mut used)?;
     if used.is_empty() {
@@ -787,7 +789,7 @@ pub(super) fn lower_with_requirements(
 ) -> Result<Value> {
     let references = context.packages.keys().cloned().collect::<Vec<_>>();
     let calls = Some(QualifiedCalls { imports: &context.imports, references: &references });
-    let ir = lower_source(source, language_version, SourceContext { active_size, calls }, parameters)?;
+    let ir = lower_source(source, language_version, SourceContext { scalar_loops: false, active_size, calls }, parameters)?;
     check_package_call_arguments(&ir, parameters, context)?;
     Ok(ir)
 }
@@ -846,6 +848,10 @@ fn check_package_call_arguments(
             }
             Some([tag, value]) if tag == "return" => walk(value, types, context),
             Some([tag, _]) if tag == "fail" => Ok(()),
+            Some([tag, condition, body]) if tag == "while" => {
+                walk(condition, types, context)?;
+                walk(body, &mut types.clone(), context)
+            }
             Some([tag, condition, yes, no]) if tag == "if" => {
                 walk(condition, types, context)?;
                 walk(yes, &mut types.clone(), context)?;
@@ -1081,6 +1087,13 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>, widths: &LocalWidths) -> R
             }
             Ok(json!(["return", expression_with_calls(value, context)?]))
         }
+        Stmt::Expr(Expr::While(w), None) if context.scalar_loops && w.attrs.is_empty() && w.label.is_none() =>
+            Ok(json!(["while", expression_with_calls(&w.cond, context)?,
+                scoped_statements(&w.body, context, widths.clone())?])),
+        Stmt::Expr(Expr::Break(b), Some(_)) if context.scalar_loops && b.attrs.is_empty()
+            && b.label.is_none() && b.expr.is_none() => Ok(json!(["break"])),
+        Stmt::Expr(Expr::Continue(c), Some(_)) if context.scalar_loops && c.attrs.is_empty()
+            && c.label.is_none() => Ok(json!(["continue"])),
         Stmt::Expr(Expr::If(branch), None) => branch_statement(branch, context, widths),
         // The ordinary stdlib predicates use a tail expression. Keep the
         // historical scalar statement grammar and non-predicate tails closed.

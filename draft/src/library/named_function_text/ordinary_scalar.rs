@@ -141,6 +141,10 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                         .ok_or_else(|| invalid("missing error label"))?;
                     format!("return builtin__fail({name:?});")
                 }
+                Some([tag, condition, body]) if packages && tag == "while" =>
+                    format!("while {} {}", expr(condition, packages)?, block(body, false, packages, words)?),
+                Some([tag]) if packages && (tag == "break" || tag == "continue") =>
+                    format!("{};", tag.as_str().unwrap()),
                 Some([tag, condition, yes, no]) if tag == "if" => {
                     let tail = if no.as_array().is_some_and(Vec::is_empty) {
                         String::new()
@@ -295,16 +299,16 @@ pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<
 pub(super) fn statement_ir(block: &Block, paths: &PackagePaths<'_>, counted: bool) -> Result<Vec<Value>> {
     block.stmts.iter().map(|statement| {
         match statement {
-            Stmt::Expr(Expr::While(w), None) if counted =>
-                Ok(json!(["while", expression(&w.cond, paths)?, statement_ir(&w.body, paths, true)?])),
+            Stmt::Expr(Expr::While(w), None) if w.label.is_none() && w.attrs.is_empty() =>
+                Ok(json!(["while", expression(&w.cond, paths)?, statement_ir(&w.body, paths, counted)?])),
             Stmt::Expr(Expr::Assign(update), Some(_)) if counted => {
                 let Expr::Path(path) = update.left.as_ref() else { return Err(invalid("expected counter")); };
                 let name = path.path.get_ident().ok_or_else(|| invalid("expected local counter"))?;
                 Ok(json!(["assign", name.to_string(), expression(&update.right, paths)?]))
             }
-            Stmt::Expr(Expr::Break(b), Some(_)) if counted && b.label.is_none() && b.expr.is_none() =>
+            Stmt::Expr(Expr::Break(b), Some(_)) if b.attrs.is_empty() && b.label.is_none() && b.expr.is_none() =>
                 Ok(json!(["break"])),
-            Stmt::Expr(Expr::Continue(c), Some(_)) if counted && c.label.is_none() =>
+            Stmt::Expr(Expr::Continue(c), Some(_)) if c.attrs.is_empty() && c.label.is_none() =>
                 Ok(json!(["continue"])),
             Stmt::Local(local) => {
                 let (pattern, target) = match &local.pat {
