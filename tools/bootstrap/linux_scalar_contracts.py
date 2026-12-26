@@ -12,7 +12,7 @@ TAILS = {
 }
 
 
-def prove(name, ast, entry):
+def prove(name, ast, entry, *, scalar_only=False):
     number, types = TAILS[name]
     assert (entry["syscall"], entry["number"]) == (name, number)
     descriptor = name in ("dup", "dup3")
@@ -63,7 +63,7 @@ def prove(name, ast, entry):
         check("mode_not_lossless", mode != ZeroExt(16, Extract(15, 0, mode)), sat)
 
     # Input is one ordinary user-visible raw word. Assume no interleaving
-    # writes to the current errno slot and exclusive authority for replaced fds.
+    # writes to the current errno slot. Descriptor tokens are modeled separately below.
     raw, prior = BitVec("raw", 64), BitVec("errno", 32)
     failed = And(raw >= -4095, raw < 0)
     success = And(raw >= 0, raw <= maximum)
@@ -83,6 +83,9 @@ def prove(name, ast, entry):
     check("clobbered_errno", And(success, after != 0), sat)
     check("no_domain", And(Not(failed), SignExt(32, result) != raw), sat)
     check("negation_overflow", And(raw < 0, -raw == raw), sat)
+
+    if scalar_only:
+        return checks
 
     # Model the caller's token map at an arbitrary slot, separately from
     # shared open file descriptions. No claim of rollback for file data.

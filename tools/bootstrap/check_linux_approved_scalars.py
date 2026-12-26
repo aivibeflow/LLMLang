@@ -244,6 +244,10 @@ def witness(work, store, built):
     source = Path(__file__).with_name("linux_approved_scalars_witness.rs").read_text()
     exe = io.compile_witness(work, built, "O0", "scalars_" + store, uses + source)
     subprocess.run([exe], cwd=work / store, check=True, timeout=15)
+    injections(work, store, exe)
+
+
+def injections(work, store, exe):
     for name in ROLES:
         for raw in [-4095, -1, 0] + ([2147483647] if name in ("dup", "dup3") else []):
             trace = work / f"{store}-{name}-{raw}.log"
