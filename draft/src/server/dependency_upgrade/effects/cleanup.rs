@@ -34,6 +34,7 @@ fn mutation_body(row: &Value) -> Result<()> {
     };
     if !plain(&body.returned)
         || !body.steps.iter().all(|step| match step {
+            Step::WriteAt { .. } => false,
             Step::ParentWrite { .. } => true,
             Step::Bind(v)
             | Step::WritePath { value: v, .. }

@@ -168,10 +168,11 @@ pub(super) fn resolve(
             let mut check = row(job, property);
             check["status"] = json!("VERIFIED");
             let proof_key = property_key(key, &check)?;
+            let mut saw_candidate = false;
             let hit = history
                 .protocol(&check)
-                .any(|run| history.verdict_hit(&mut check, run, &proof_key));
-            crate::cache_stats::history_lookup(hit);
+                .any(|run| { saw_candidate = true; history.verdict_hit(&mut check, run, &proof_key) });
+            crate::cache_stats::history_lookup(hit, saw_candidate, hit);
             if !hit {
                 break;
             }

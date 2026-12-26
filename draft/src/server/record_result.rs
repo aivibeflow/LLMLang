@@ -359,8 +359,8 @@ pub(super) fn job(
     // selected layout. Revalidate and render it outside the local cache.
     let mut public_call = None;
     let generate = || render(package, function, &typed, &declaration, record, named,
-        members, claim, &mut public_call);
-    let query = if forward {
+        members, claim, &mut public_call, &sites);
+    let query = if forward || !sites.is_empty() {
         generate()?.map(|q| json!(q))
     } else {
         projected(
@@ -407,6 +407,7 @@ fn render(
     members: Option<Vec<(String, Expr)>>,
     claim: BTreeMap<String, Expr>,
     public_call: &mut Option<Value>,
+    sites: &[llmlang_spg::structure_layout::static_helper::Site],
 ) -> Result<Option<Query>> {
     let mutation = members.is_some();
     let forward = super::record_call::covers(function);
@@ -426,7 +427,7 @@ fn render(
             return Ok(None);
         };
         if !sites.is_empty() {
-            super::structural_result::expand_calls(&mut block, &sites)?;
+            super::structural_result::expand_calls(&mut block, sites)?;
         }
         let literal = if named {
             llmlang_spg::named_function_text::record_constructor_literal(&block)

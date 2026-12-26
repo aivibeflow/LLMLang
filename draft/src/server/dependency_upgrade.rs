@@ -494,7 +494,7 @@ fn prove_sequence_provider(
     let mut scoped = verification_runs::History::selected_certificates(server, provider, &dependencies)?;
     scoped.embedded = true;
     let result = server.check_plan_in_context(
-        "verify", &plan, &package, None, &unsupported, None, Some(&scoped),
+        "verify", &plan, &package, None, &unsupported, None, Some(&scoped), None,
     )?;
     let checks = result["report"]["sequence_checks"].as_array()
         .ok_or_else(|| validation("the selected generic provider lacks its ordered sequence proof"))?;
