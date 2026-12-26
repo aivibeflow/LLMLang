@@ -12,6 +12,8 @@ The [live Boolean daemon study](formal-verification/RT-33/DAEMON-BOOL-01/REPORT.
 
 The [offline Boolean client study](formal-verification/RT-33/CLIENT-BOOL-01/REPORT.md) checks certificate identity, evidence selection and interruption through the typed client and command line.
 
+The [public pricing starter transfer](language-design/RT-01/STARTER-TRANSFER-01/REPORT.md) supplies T01–T03 packets and distinguishes equal prices from a missing helper call. One probe image digest is unavailable.
+
 The [starter transfer protocol](language-design/RT-01/STARTER-TRANSFER-01/PROTOCOL.md) maps 55 public starting points and proposes independent imports of one gross-only pricing package for T02 and T03.
 
 The [public assignment results](language-design/RT-01/DEV-DISCRIMINATION-01/REPORT.md) trace 69 unreviewed cards and show how equal converted totals can hide line allocation and refund errors.

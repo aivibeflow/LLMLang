@@ -4794,6 +4794,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 public assignment discrimination and payment composition](research/language-design/RT-01/DEV-DISCRIMINATION-01/PROTOCOL.md)
   - [RT-01 public starter cards and composed payment controls](research/language-design/RT-01/DEV-DISCRIMINATION-01/REPORT.md)
   - [RT-01 starter transfer for the public pricing branch](research/language-design/RT-01/STARTER-TRANSFER-01/PROTOCOL.md)
+  - [RT-01 public pricing starter transfer](research/language-design/RT-01/STARTER-TRANSFER-01/REPORT.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
