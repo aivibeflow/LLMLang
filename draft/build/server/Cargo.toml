@@ -47,6 +47,7 @@ libc = "0.2"
 opt-level = 3
 
 [features]
+checked-state-composition = []
 issuer-admission = ["dep:ed25519-dalek"]
 
 [dependencies.ed25519-dalek]

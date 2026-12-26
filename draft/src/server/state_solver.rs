@@ -15,6 +15,9 @@ use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+#[cfg(feature = "checked-state-composition")]
+mod composition_model;
+
 const BATCH_LIMIT: Duration = Duration::from_secs(30);
 
 fn invalid(message: impl Into<String>) -> ServerError {
@@ -1311,6 +1314,13 @@ pub(super) fn evaluate(
                 .transpose()?;
             if let (Some(cache), Some(key)) = (&cache, &key) {
                 if let Some(hit) = super::cache_stats::verdict(cache.read(key)) {
+                    #[cfg(feature = "checked-state-composition")]
+                    if section == "state_composition"
+                        && composition_model::check(job, structures, &hit, deadline).is_none()
+                    {
+                        rows.push(composition_model::refusal(job));
+                        continue;
+                    }
                     reused += hit.len();
                     rows.extend(hit);
                     continue;
@@ -1329,6 +1339,13 @@ pub(super) fn evaluate(
                 }
                 _ => evaluate_mutation(job, structures, solver, deadline)?,
             };
+            #[cfg(feature = "checked-state-composition")]
+            if section == "state_composition" && checked.iter().any(|row| row["status"] == "VERIFIED")
+                && composition_model::check(job, structures, &checked, deadline).is_none()
+            {
+                rows.push(composition_model::refusal(job));
+                continue;
+            }
             if let (Some(cache), Some(key)) = (&cache, &key) {
                 cache.save(key, &checked);
             }
