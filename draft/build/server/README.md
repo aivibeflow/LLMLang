@@ -298,6 +298,56 @@ with connect_http("http://127.0.0.1:8765/mcp") as client:
     })
 ```
 
+### Offline Boolean evidence inspection
+
+Use Python 3.10+ from the repository root. The client reads one JSON object
+from standard input and never contacts a daemon in this mode.
+
+```sh
+python3 -B draft/build/server/mcp_client.py --boolean-evidence capabilities
+python3 -B draft/build/server/mcp_client.py --boolean-evidence check - < request.json
+```
+
+Supply exactly these fields.
+
+* `profile` is `sequence-bool/v1`. The `wire` is the original ASCII sequence
+  assertion stream with Boolean declarations before assertions, using
+  true, false, names, not, binary equality and implication, and n-ary and/or
+  with at least two arguments. Use the server's generated symbol names.
+  Extra commands, options, comments and assumptions are unsupported.
+  Both original and canonical streams must fit 8192 bytes.
+* `expected` and `subject` each contain language_version,
+  language_component_registry_digest, run_id, obligation_hash,
+  verification_context_hash and implementation. Pin expected independently.
+  Their equality cannot authenticate the supplied wire or prove source lowering.
+* For `evidence` equal to `llmlang-bool-enumeration/v1`, supply `payload`
+  as the decoded byte array of the shipped certificate. For
+  `bool-assignment/v1`, supply a complete object of Boolean variable values.
+  Set `rows` to a valuation budget from 0 through 256.
+
+Exit zero means the proof refutes the assertions or the model satisfies them.
+The key always identifies the original wire under the server's enumeration
+format. Canonical text in the reply can have a different key. No result
+grants verification, changes a workspace or authenticates package metadata.
+
+The [typed Python API](boolean_evidence.py) also accepts a Query constructed
+from a tuple of names and a tuple of assertion trees. For example, with
+`draft/build/server` on the Python import path and an independently pinned
+Subject named `pin`, use the following call.
+
+```python
+from boolean_evidence import Query, inspect, MODEL
+from threading import Event
+
+stop = Event()
+q = Query(("x",), (("not", "x"),))
+result = inspect(q, pin, pin, MODEL, {"x": False}, cancelled=stop.is_set)
+```
+
+Omitting wire uses the canonical export for identity. Supply the original
+wire for an existing certificate. The API checks its typed correspondence.
+Cancellation is cooperative at row boundaries and before returning success.
+
 ## Stdio bridge
 
 The server is daemon-only over Streamable HTTP. For a client that uses
