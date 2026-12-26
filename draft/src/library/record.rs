@@ -602,6 +602,78 @@ mod unified_function_wire_tests {
         assert_eq!(missing, [13, 6, 1, 1, 1]);
     }
 
+    /// Mutate the actual selected FUNCTIONS envelopes before admission. Rebuilding
+    /// a corrupt dump without repairing its index would only test archive seals.
+    #[test]
+    #[ignore = "wave 7 profile wire replay"]
+    fn profile_named_wire_rejects_stale_identity_and_missing_references() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let index: Value = serde_json::from_str(include_str!(
+            "../../build/server/tests/fixtures/active_named_profiles.json"
+        ))
+        .unwrap();
+        let (mut total, mut package_refs, mut scalar_refs, mut callbacks) = (0, 0, 0, 0);
+        for (path, selected) in index.as_object().unwrap() {
+            let package = crate::load(
+                &root.join(path),
+                crate::SUPPORTED_LANGUAGE_VERSIONS,
+                crate::LoadOptions::default(),
+            )
+            .unwrap();
+            let rows = &package.tables["functions"];
+            assert_eq!(rows.len() as u64, selected["rows"].as_u64().unwrap());
+            for (key, row) in rows {
+                let bytes = encode_unified_function_row(key, row).unwrap();
+                let wire = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+                assert!(wire.canonical_body.is_none());
+                let text = wire.canonical_text.as_ref().unwrap();
+                let reject = |field: &str, mutate: &dyn Fn(&mut wire::SemanticFunctionRecord)| {
+                    let mut bad = wire.clone();
+                    mutate(&mut bad);
+                    assert!(
+                        decode_unified_function_row(&bad.encode_to_vec()).is_err(),
+                        "{path} {key} {field}"
+                    );
+                };
+                reject("version", &|r| {
+                    r.canonical_text.as_mut().unwrap().version = Some(99)
+                });
+                reject("identity", &|r| r.impl_hash = Some("ab".repeat(32)));
+                if !text.package_references.is_empty() {
+                    package_refs += 1;
+                    reject("package", &|r| {
+                        r.canonical_text.as_mut().unwrap().package_references.pop();
+                    });
+                    reject("contract", &|r| {
+                        r.canonical_text.as_mut().unwrap().package_references[0]
+                            .required_contract_hash = "ab".repeat(32)
+                    });
+                }
+                if !text.scalar_references.is_empty() {
+                    scalar_refs += 1;
+                    reject("scalar", &|r| {
+                        r.canonical_text.as_mut().unwrap().scalar_references.pop();
+                    });
+                }
+                if text
+                    .scalar_signature
+                    .as_deref()
+                    .is_some_and(|s| s.contains("Callable"))
+                {
+                    callbacks += 1;
+                    reject("callback", &|r| {
+                        r.canonical_text.as_mut().unwrap().scalar_signature = None
+                    });
+                }
+                total += 1;
+            }
+        }
+        assert_eq!(
+            (total, package_refs, scalar_refs, callbacks),
+            (303, 42, 75, 14)
+        );
+    }
+
     fn scalar_envelope(value: i64) -> Value {
         json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
             "statements":[{"kind":"return","value":{"kind":"i64","value":value}}]}})

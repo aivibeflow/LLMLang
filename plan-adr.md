@@ -11725,3 +11725,86 @@ the language identities.
 | bootstrap_scalar_stdio | `7b1fdadb19f6d06b0be04253da5be69b595e18d26ff258d0db7cc0fdadb2ef8f` |
 | bootstrap_spg_framing | `aa993450c68ff777b915e5d7637091b5983d938322cfa81e237dab511ae1ef86` |
 | bootstrap_rust_compiller | `482598e9974222db4beae5dddb15c16e29fc3aac4aaa1002b8e355232208ad55` |
+
+### U150 companion selections from wave 7
+
+The isolated replay combines `1f4e8e6a63d514c577a2bc2a08ff4d2d73b18db9`
+and [wave 7](draft/reports/implementation-073-075-integration-wave7.md)
+at `8c6308eaa9851a40cb1585e4009c3d8e47af155a`. The two readers coexist.
+Named foreign declarations still reject alternate metadata before hosted
+operation dispatch. The [inventory](draft/build/server/tests/fixtures/active_named_profiles.json)
+pins the 22 additional selections by path, exact VersionHash, dependency
+map, stored and bound row counts and SHA-256 of each FUNCTIONS dump.
+
+| Separate catalog | Roots | Named rows | With bindings | Coverage |
+| --- | ---: | ---: | ---: | --- |
+| Linux core | 2 | 53 | 50 | libc 9, stdlib 44 |
+| Numerical | 1 | 121 | 113 | libm including the 8 internal rows |
+| Linux examples | 8 | 56 | 55 | stdlib 43, balance and calculator providers 4 each, entries 0001, 0002, 0003, 0009 and 0010 |
+| Linux syscall example dependencies | 6 | 24 | 24 | operations 8, entry flow 7, pipe 5, layout 2, arity and bounded libc 1 each |
+| Darwin | 2 | 31 | 31 | 21 portable bodies, 10 C declarations |
+| Hosted test fixtures | 3 | 18 | 18 | builtin 13, waits 4, atomic publication 1 |
+
+Bound counts are distinct ImplHashes in each publication's binding table,
+before target precedence. Private rows, alternatives and repeated hashes
+are retained. The two Linux catalogs that depend on framing's builtin
+and syscalls import those exact pins without counting them twice.
+The 285 added product rows bring the 25 unified product selections to
+417 rows. The 18 hosted fixture rows are separate. The 303 additional
+records contain 293 executable bodies and 10 declarations, all stored as
+named text with no AST arm. There are 239 distinct ImplHashes here,
+25 shared with the earlier 132. Across both batches the 435 occurrences
+have 346 distinct ImplHashes. The 17 independently labeled selections
+retain 602 rows. Historical comparison fixtures, the five unsupported
+full syscall example entries and the 13 conditional libm hardware rows
+are outside this named replay. No Darwin executable was run.
+
+The three stdlib selections include 14 callable sequence-provider rows
+across five distinct implementations. The hosted fixtures exercise
+explicit bindings and the existing completion, cancellation and atomic
+protocol. The primitive boundaries remain assumed. The waits archive
+has no stored runs. Atomic publication retains conditional evidence.
+The Darwin declarations have no obligations. Core and example evidence
+includes conditional records. All 388 libm obligations have a latest
+stored VERIFIED result among 1,144 VERIFIED and 375 UNKNOWN records.
+The test checks the recorded publication bytes and outcomes without
+retrying numerical verification. Restoration and reauthoring give no
+new solver, runtime or hardware authority.
+
+Run from `draft/build/server` with the locked unified-conformance binary.
+
+```sh
+cargo test --locked --features unified-conformance --lib named_reauthor -- --ignored
+cargo test --locked --manifest-path ../library/Cargo.toml --lib profile_named_wire -- --ignored
+PYTHONPATH=.:tests python3 -B tests/unified_profile_named_e2e.py target/debug/llmlang-server
+```
+
+The two clean Git restores each reproduced all 303 signature, BodyHash
+and ImplHash projections from the named Protobuf records. Reauthoring
+through MCP with extra trivia returned the expected identities. Both
+stores produced the same SHA-256 of the compact, sorted JSON object
+mapping package names to inspected FUNCTIONS tables within each group.
+These are test digests only.
+
+| Group | SHA-256 |
+| --- | --- |
+| darwin | `c373c8656eeb662bf221b1971386d412350e25eff15da5dddfd5610d64a50d88` |
+| hosted_typed | `872efc5b05fa420c591ea53d95bdad44fc751374c41ac8adb0d5cc54370c84c6` |
+| linux-core | `f5aa9223efbfa84b9eb4c6eb635f0f381b1ce17aa3f7fe9b372a08a4089b5999` |
+| linux-examples | `8a62eb89fe062d2a5fb1e7f7d42c5c8efec13d5c94677e193fc37b041b0485d2` |
+| linux-syscall-examples | `abbab50a9df417e0ee6cdd11aaf7a6dea5551d5579d7db81de28a45010aac84a` |
+| numerical | `4180d9ee958c4a83097c7eb9b77bbd2f4b15ccd5ae2ed547eb070ff4cb6092e7` |
+
+The mutation test rejected 303 unsupported versions, 303 forged ImplHashes,
+42 dropped package references, 42 changed required contracts, 75 dropped
+scalar references and 14 missing callback signatures. The native Linux
+checks ran waits and Hello at O0 on File and O3 on SQLite. All four
+observations remain unchecked. This does not decide independent
+same-identity text presentation or add new executable forms.
+
+The fresh-row test removed each subject before staging its source with
+extra trivia. All 435 rows matched in full, including names and reference
+metadata. The initial profile test overflowed the default test thread
+stack. The final test uses the MCP worker size of 16 MiB and passes both
+batches without an environment override. No further production codec gap
+was observed. The same-identity presentation decision remains open.

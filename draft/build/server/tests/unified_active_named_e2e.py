@@ -29,16 +29,20 @@ def reauthor(client, name, tables, archived):
     operations = []
     for pin, (signature, _, contract, arch, os_name, text) in archived.items():
         prototype = tables["function_signatures"][signature]["functionSignatureContent"]
-        assert text.startswith("{") and text.endswith("}")
+        if text.startswith("extern "):
+            trial = "/* replay */ " + text
+        else:
+            assert text.startswith("{") and text.endswith("}")
+            trial = "{ /* replay */\n" + text[1:]
         operations.append(dict(op="put_function", id="f" + pin, signature=prototype,
-                               canonical_body="{ /* replay */\n" + text[1:], provided_contract=contract,
+                               canonical_body=trial, provided_contract=contract,
                                arch=arch, os=os_name))
 
     def apply(key, ops, succeeds=True):
         return client.call("apply_change_set", {**scope(workspace), "idempotency_key": key,
                                                 "operations": ops}, succeeds=succeeds)
 
-    if name == "stdlib":
+    if name == "stdlib" and any("transferred as USize" in op["canonical_body"] for op in operations):
         writer, = (op for op in operations if "transferred as USize" in op["canonical_body"])
         body = tables["functions"][writer["id"][1:]]["semanticBody"]["body"]
         text = writer["canonical_body"]
