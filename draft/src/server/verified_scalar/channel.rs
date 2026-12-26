@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use std::io::{self, IoSliceMut, Read};
 
 pub const LIMIT: usize = 32 * 1024;
-pub const MAGIC: &[u8] = b"llmlang-verified-scalar/v1\0linux-x86_64\0";
+pub const MAGIC: &[u8] = b"llmlang-verified-scalar/v2\0linux-x86_64\0";
 pub const SELECTOR: &str = "--verified-scalar-session";
 
 pub fn executable(path: &str) -> io::Result<[u8; 32]> {
@@ -38,32 +38,50 @@ pub fn receive(host: [u8; 32]) -> Option<Vec<u8>> {
     if net::send(&socket, &nonce, SendFlags::empty()).ok()? != nonce.len() {
         return None;
     }
+    let packet = credential_packet(&socket, peer, LIMIT)?;
+    if !trusted() {
+        return None;
+    }
+    let unit = packet
+        .strip_prefix(&nonce)?
+        .strip_prefix(MAGIC)?
+        .strip_prefix(&executable("/proc/self/exe").ok()?)?;
+    let (claimed, unit) = unit.split_at_checked(32)?;
+    (claimed == &Sha256::digest(unit)[..]).then(|| unit.to_vec())
+}
+
+pub fn challenge(server: &std::os::unix::net::UnixDatagram, pid: u32) -> Option<[u8; 32]> {
+    let mut peer = sockopt::get_socket_peercred(server).ok()?;
+    peer.pid = rustix::process::Pid::from_raw(i32::try_from(pid).ok()?)?;
+    credential_packet(server, peer, 32)?.try_into().ok()
+}
+
+fn credential_packet(
+    socket: &impl std::os::fd::AsFd,
+    peer: net::UCred,
+    limit: usize,
+) -> Option<Vec<u8>> {
     let mut space = [0; rustix::cmsg_space!(ScmCredentials(1))];
     let mut ancillary = RecvAncillaryBuffer::new(&mut space);
-    let mut packet = vec![0; LIMIT + 1];
+    let mut packet = vec![0; limit];
     let received = net::recvmsg(
-        &socket,
+        socket,
         &mut [IoSliceMut::new(&mut packet)],
         &mut ancillary,
         RecvFlags::CMSG_CLOEXEC,
     )
     .ok()?;
-    if received.bytes > LIMIT || !(received.flags - RecvFlags::CMSG_CLOEXEC).is_empty() {
+    if received.bytes > limit || !(received.flags - RecvFlags::CMSG_CLOEXEC).is_empty() {
         return None;
     }
     let mut control = ancillary.drain();
     if !matches!(control.next(), Some(RecvAncillaryMessage::ScmCredentials(id)) if id == peer)
         || control.next().is_some()
-        || !trusted()
     {
         return None;
     }
     packet.truncate(received.bytes);
-    let unit = packet
-        .strip_prefix(&nonce)?
-        .strip_prefix(MAGIC)?
-        .strip_prefix(&executable("/proc/self/exe").ok()?)?;
-    Some(unit.to_vec())
+    Some(packet)
 }
 
 #[cfg(test)]
@@ -77,13 +95,27 @@ mod tests {
 
     #[test]
     fn channel() {
+        // A sibling can hold a copy of the creator's socket but is a different sender.
+        if let Some(message) = std::env::var_os("LLMLANG_CHANNEL_DELEGATE") {
+            let message: Vec<u8> = message
+                .to_str()
+                .unwrap()
+                .split(',')
+                .map(|s| s.parse().unwrap())
+                .collect();
+            assert_eq!(
+                net::send(io::stdin(), &message, SendFlags::empty()).unwrap(),
+                message.len()
+            );
+            return;
+        }
         let pin = executable("/proc/self/exe").unwrap();
         if let Ok(case) = std::env::var("LLMLANG_CHANNEL_TEST") {
             let bytes = receive(if case == "host" { [0; 32] } else { pin });
             assert_eq!(bytes, (case == "ok").then(|| b"example".to_vec()));
             return;
         }
-        for case in ["ok", "host", "stage", "nonce", "size"] {
+        for case in ["ok", "host", "stage", "nonce", "digest", "size", "delegate"] {
             let (server, worker) = UnixDatagram::pair().unwrap();
             server
                 .set_read_timeout(Some(Duration::from_secs(10)))
@@ -92,7 +124,7 @@ mod tests {
                 .set_read_timeout(Some(Duration::from_secs(10)))
                 .unwrap();
             let mut child = Command::new("/proc/self/exe")
-                .arg("channel")
+                .args(["--exact", std::thread::current().name().unwrap()])
                 .env("LLMLANG_CHANNEL_TEST", case)
                 .stdin(OwnedFd::from(worker))
                 .spawn()
@@ -106,13 +138,50 @@ mod tests {
                 let mut message = challenge.to_vec();
                 message.extend(MAGIC);
                 message.extend(if case == "stage" { [0; 32] } else { pin });
+                message.extend(Sha256::digest(b"example"));
+                if case == "digest" {
+                    *message.last_mut().unwrap() ^= 1;
+                }
                 message.extend(b"example");
                 if case == "size" {
                     message.resize(LIMIT + 1, 0);
                 }
-                server.send(&message).unwrap();
+                if case == "delegate" {
+                    let status = Command::new("/proc/self/exe")
+                        .args(["--exact", std::thread::current().name().unwrap()])
+                        .stdin(OwnedFd::from(server))
+                        .env(
+                            "LLMLANG_CHANNEL_DELEGATE",
+                            message
+                                .iter()
+                                .map(u8::to_string)
+                                .collect::<Vec<_>>()
+                                .join(","),
+                        )
+                        .status()
+                        .unwrap();
+                    assert!(status.success());
+                } else {
+                    server.send(&message).unwrap();
+                }
             }
             assert!(child.wait().unwrap().success(), "{case}");
+        }
+    }
+
+    #[test]
+    fn challenge_requires_actual_sender_and_exact_datagram() {
+        let (host, sender) = UnixDatagram::pair().unwrap();
+        sockopt::set_socket_passcred(&host, true).unwrap();
+        let pid = std::process::id();
+        for (len, expected, accepted) in [
+            (32, pid, true),
+            (32, pid + 1, false),
+            (33, pid, false),
+            (31, pid, false),
+        ] {
+            sender.send(&vec![42; len]).unwrap();
+            assert_eq!(challenge(&host, expected), accepted.then_some([42; 32]));
         }
     }
 }

@@ -54,10 +54,14 @@ mod file_open_native;
 mod file_seek_native;
 mod foreign_tail;
 mod linear_certificate;
+mod frame_helpers;
+mod parser_proof;
+mod emission_proof;
 mod frame_layout;
 mod layout_size;
 mod frame_validator;
 mod inspection;
+mod live_decode;
 mod live_publication;
 #[cfg(test)]
 mod transaction_tests;
@@ -240,6 +244,7 @@ mod unified_computation;
 mod word_verification;
 mod unified_float;
 mod unified_simd;
+mod application_frames;
 mod bounded_transfer;
 mod dependent_buffer_source;
 mod dependent_syscall;
@@ -291,6 +296,7 @@ mod write_all;
 mod stdio_entry;
 mod write_loop;
 mod record_result;
+mod record_values;
 mod memory_read;
 mod structural_result;
 mod record_call;
@@ -614,7 +620,9 @@ struct VerificationPlan {
 pub struct Server {
     root: PathBuf,
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
+    live_decodes: live_decode::Cache,
     verification_plans: proof_derivations::Derivations<VerificationPlan>,
+    sequence_conditions: proof_derivations::Derivations<String>,
     call_projections: proof_derivations::Derivations<Rows>,
     scalar_projections: proof_derivations::Derivations<scalar_backend::Projection>,
     boogie_queries: proof_derivations::Derivations<boogie_lower::Chunk>,
@@ -789,7 +797,9 @@ impl Server {
             workspace_prefix,
             storage,
             state_solver: std::sync::Mutex::new(None),
+            live_decodes: Default::default(),
             verification_plans: Default::default(),
+            sequence_conditions: proof_derivations::Derivations::local(&root),
             call_projections: proof_derivations::Derivations::local(&root),
             scalar_projections: proof_derivations::Derivations::local(&root),
             boogie_queries: proof_derivations::Derivations::local(&root),
@@ -995,6 +1005,7 @@ impl Server {
                 },
             )
         }).map_err(|error| {
+            let error = application_frames::with_layout(self, current, error);
             let error = bounded_transfer::with_providers(self, current, error);
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
@@ -3054,9 +3065,12 @@ impl Server {
         let scoped = if linux_executable && program.unified && native_context.is_none()
             && selected.is_some() && roots.is_some() && action == "verify"
             && !plan.sequence_checks.is_empty()
-            && program.tables["verification_runs"].values().any(|r| r.get("certificate").is_some())
+            && std::iter::once(program).chain(dependencies.values().copied())
+                .any(|p| p.tables["verification_runs"].values().any(|r| r.get("certificate").is_some()))
         {
-            Some(verification_runs::History::selected_certificates(self, program, dependencies)?)
+            Some(verification_runs::History::selected_output(
+                self, program, dependencies, package, &plan.sequence_checks,
+            )?)
         } else {
             None
         };
@@ -3528,6 +3542,11 @@ impl Server {
                         let row = &package.tables["functions"][hash];
                         if record_call::covers(row) {
                             let call = record_call::checked(package, row)?;
+                            if call.jobs.iter().any(|j| j["mutation"]["whole_value"] == true)
+                                && !checked.contains(call.call.callee_impl_hash.as_str())
+                            {
+                                return Err(validation("missing whole record provider proof scope"));
+                            }
                             modeled_calls.entry(hash).or_default().insert((
                                 call.call.callee_impl_hash, call.call.required_contract_hash,
                             ));
@@ -3788,6 +3807,7 @@ impl Server {
                             syscall_checks.push(check);
                         }
                     } else if let Some(job) = sequence_proof::job(
+                        &self.sequence_conditions,
                         source_owner.as_ref().unwrap_or(package), hash, &check, rules, &boundaries,
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
@@ -3901,6 +3921,18 @@ impl Server {
                     sequence_checks.push(job);
                 }
                 if let Some(job) = fallible_copy::proof_job(package, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+                if let Some(job) = emission_proof::job(package, hash, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+                if let Some(job) = parser_proof::job(package, hash, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+                if let Some(job) = frame_helpers::proof_job(package, hash, &package.tables["functions"][hash])? {
                     frame_proofs.insert(hash);
                     sequence_checks.push(job);
                 }
@@ -4193,7 +4225,7 @@ impl Server {
         let uses_run_history = !plan.sequence_checks.is_empty()
             || plan.request["state_construction_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty());
         let history = history_program.filter(|_| uses_run_history)
-            .map(|program| verification_runs::History::open(self, program)).transpose()?;
+            .map(|program| verification_runs::History::open(self, program, package, &plan.sequence_checks)).transpose()?;
         let mut sequence_checks = plan.sequence_checks.clone();
         if !sequence_checks.is_empty() {
             self.with_z3_solver(|solver| sequence_proof::solve(
@@ -5546,12 +5578,8 @@ impl Server {
             return Ok(());
         }
         let path = self.package_path(active)?;
-        let (disk, stored_id) = Self::load_snapshot(&path)
-            .map_err(|e| validation(format!("live publication {}: {}", active.name, e.message)))?;
-        if stored_id != catalog_key(active)? || !disk.same_stored_program(active) {
-            return Err(validation(format!("active package differs from the restored catalog: {}", active.name)));
-        }
-        Ok(())
+        self.live_decodes.authenticate(&path, active)
+            .map_err(|e| validation(format!("live publication {}: {}", active.name, e.message)))
     }
 
     // A draft can legitimately differ from the live root. Authenticate

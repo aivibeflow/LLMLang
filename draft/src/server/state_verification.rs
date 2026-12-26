@@ -939,6 +939,11 @@ pub(super) fn unified_construction(
 ) -> Option<Value> {
     use llmlang_spg::canonical_ast::{BodyType, Expression as E, Statement as S};
     let parameters_by_name = scalar_parameters(parameters)?;
+    if super::record_values::extended(body) {
+        let names = parameters.iter().map(|p| p["name"].as_str()).collect::<Option<Vec<_>>>()?;
+        return Some(json!({"parameters":parameters_by_name, "fields":{}, "field_arguments":{},
+            "record_expression":body, "ordered_inputs":names}));
+    }
     let mut bindings = parameters
         .iter()
         .map(|p| Some(InitialValue::Parameter(p["name"].as_str()?.to_owned())))

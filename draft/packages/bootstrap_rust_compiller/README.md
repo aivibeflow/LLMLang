@@ -55,15 +55,16 @@ python3 -B "$tests/current_compiler_catalog_e2e.py" check "$server" "$work/check
 ## Proof coverage of the maintained 35 members
 
 Reuse the File O0 build record above. The [proof check](../../build/server/tests/current_compiler_proofs_e2e.py)
-imports the maintained packages into a fresh File store and calls
-`verify_workspace` twice. It needs no compiler rebuild. Its `proofs.json`
+imports the maintained packages into fresh File and SQLite stores.
+It verifies after import, after reopen and with misplaced receipts. It needs no compiler rebuild. Its `proofs.json`
 lists each member's implementation, outgoing calls, obligation IDs, stored
 runs and linked evidence where present. The test checks the complete ledger
 digest apart from cache statistics, independently reconstructs all obligation
 and historical run IDs and compares the selected bindings with the build.
 
 ```sh
-python3 -B "$tests/current_compiler_proofs_e2e.py" "$server" "$work/check/build.json" "$work/proofs"
+python3 -B "$tests/current_compiler_proofs_e2e.py" "$server" "$work/check/build.json" "$work/proofs" \
+  --owned "$work/check/selfbuild/owned.rs"
 ```
 
 All 35 provided and exported contracts are the same empty function
@@ -75,16 +76,16 @@ Missing specifications do not yield solver verdicts.
 
 | Members | Evidence and limits |
 |---|---|
-| `layout` | One `VERIFIED` sequence check for frame bounds and the length condition. The standalone job now checks the exact stride arithmetic and signed reader guard, widening, read counts and shared frame before using those relations in SMT. |
+| `layout` | One `VERIFIED` induction for both outcomes. The result is 1 exactly for counts 1 through 256 and input length 4 + 5 × count. All other cases return 0. |
 | `validator` | `CHECKED_LINKED_RUST` for the selected validator and four providers, including capacity comparison and layout. |
 | `render_reserved`, `project_helper` | Two linked checks. Renderer capacity and append checks and helper span verification apply to these exact outputs. |
 | `run_frame`, `main` | Two linked checks. Frame spans are verified. Ownership, receive progress and transfer outcomes are conditional. Receive retries, write completion and outer error unwind termination remain unproved. |
-| `capacity`, `stride`, `signed_read` | Source facts used by their consumers. No standalone behavioral claims. |
+| `capacity`, `stride`, `signed_read` | Three standalone `VERIFIED` source checks on the exact active implementations. The relations below apply to these bodies only. |
+| `field_end`, `scan`, `quoted_pin`, `read_decimal`, `operator`, `binary`, `operand_guard`, `call_operands` | Eight scoped `VERIFIED` parser source checks. See the assumptions and observed token inputs below. |
 | `reserve_output`, `convert_reserved_output` | No standalone behavioral claims for allocation success, failure or ownership transfer. |
-| `field_end`, `scan`, `quoted_pin`, `read_decimal`, `operator`, `binary`, `operand_guard`, `call_operands` | No independent parser specifications for bounds, sentinel outcomes, token recognition or mutation. |
-| `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`, `row_projector` | No standalone behavioral rules for transformation, rejection or output equivalence. |
+| `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`, `row_projector` | Sixteen scoped `VERIFIED` projection steps. Whole transformation and output equivalence remain open. |
 
-The last four rows account for all 29 `no_behavioral_obligations` entries.
+Only the two allocation helpers remain in `no_behavioral_obligations`.
 The 92 linked edges comprise 53 internal and 39 stdlib calls. All internal
 edges and nine stdlib edges have stored call-compatibility rows. Of these
 62, 59 require an empty contract and have no stored outcome. Two historical
@@ -95,12 +96,209 @@ is `VERIFIED`. Both `main` and `run_frame` to `io.read` are
 are 16 vector clones, 13 vector extensions and the renderer append checked
 in its own capacity evidence.
 
-In the focused replay both workspace checks reused 24 verdicts after
-import and consumed zero package history rows as proof. The isolated
-three-body test without the validator starts one Z3 query, then reuses
-its verdict and checks identical source facts. The native artifact stays
-`unchecked`. Source checks, linked Rust checks and process witnesses do
-not prove the host adapter, allocator, Rust toolchain or operating system.
+### Linux projection and write decisions
+
+The [sixteen checks](../../src/server/emission_proof.rs) concern the
+selected Linux x86-64 bodies in this package. Each job checks the exact
+ImplHash, semantic body, signature, scope and empty contract. The retained
+named text must project back to that body. The extractor reads typed
+expressions and call arguments at fixed program points in these pinned
+bodies. It submits a counterexample query for each local relation.
+A changed implementation cannot inherit the job by name or signature.
+
+The reference layouts follow the [documented five-byte records](../../build/server/tests/fixtures/bootstrap_rust_compiller/README.md#historical-frame-formats-and-projection-checkpoints)
+and [two-row projection](../../build/server/tests/fixtures/bootstrap_rust_compiller/README.md#project-a-canonical-pinned-call-into-lsc).
+In particular, the input fields have little-endian lengths. The LSC
+helper length and the four bytes of a numeric constant are big-endian.
+
+A `VERIFIED` result here is a **local lemma**. Inputs are live typed
+slices and bindings on entry to the indicated block. Slice equality,
+matching prefixes, successful parser outputs and decoded fields are
+observations where used. The exact implementations of the eight parsers
+have separate scoped checks below. No empty caller contract supplies a
+parser result, a valid loop invariant or successful allocation. The
+checks place no restrictions on calls through the public interfaces.
+
+| Program points | Relation and boundary |
+|---|---|
+| `guard_dispatch`, `command_dispatch`, `command_full`, `row_projector` | One field step with `0 <= cursor <= n < USize::MAX`. The observed end is either `n + 1` or in `[cursor + 4, n]`. Fields 0, 2, 3 and 6 require 64 lowercase hex bytes. The check covers the byte predicate and takes the all-bytes result as an observation. After eight decoded fields, the gate requires exhaustion, matching implementation, contract and both signatures, and x86_64/linux for mode 4 or two empty fields otherwise. Selection uses body 1 and source signature 7. |
+| `command_dispatch`, `command_full` | Cross-check the exact 20 distinct implementation literals in the selected full handler. With full mode off only zero-based cases 3–5 and 8–14 route directly to it. With full mode on all 20 do. Only case 0 selects launcher mode 4 inside that handler. This does not certify downstream body acceptance. |
+| `project_call` | Fourteen-field step under the same end premise. Pin fields are 0, 2, 3, 6, 8, 9 and 12. On entry to the successful construction tail the requested LSC bytes encode two LSW records with a 19-byte first unit, the selected helper operation, ordered caller arguments and final operation. |
+| `emit_read`, `emit_offset`, `row_projector` | After the respective guards, compare the complete ordered constructor and append arguments against LSR fallback, LSX offset and LSX guard layouts. Dynamic octets are arbitrary live array entries. This checks which entry goes where, independently of whether an earlier parser populated it correctly. |
+| `emit_join`, `emit_validator` | Given valid 256- or 512-byte link tables, the requested name components use consecutive 64-byte implementation and contract windows. Join uses offset, read, read in that order. Validator checks an arbitrary wrapper slot 0–3. |
+| `rewrite_prefix` | Strictly more than 13 bytes and the exact scalar prefix are required. The requested replacement orders implementation before contract and keeps the nonempty suffix. |
+| `authenticated_source`, `command_leaf`, `command_multi`, `guard_rewrite`, `rewrite_launcher`, `rewrite_renderer` | At a replacement decision after any skip, with `0 <= unchanged <= at < limit <= USize::MAX`, use actual table widths and counts. A fitting equal prefix advances by its positive width, partitions the remaining span and cannot cross the limit. Exhausting the table advances by one. This leaves quoted-region scanning, table semantics, splicing and whole-loop induction open. |
+
+The [caller map](../../build/server/tests/current_compiler_emission.py)
+checks 15 incoming edges. `main` calls the two dispatchers, `project_call`,
+`rewrite_prefix` and `row_projector`. The command dispatcher calls full and
+multi, full calls leaf, and the guard dispatcher calls its rewrite. The
+row projector calls four emitters and two rewriters. `authenticated_source`
+has no incoming edge in this selection. Every incoming edge retains the
+empty requirement and its exact call-compatibility identity. The ledger
+also checks every outgoing edge. The 16 vector copies and 13 extensions
+have no stored behavioral result. The lemmas concern requested bytes on
+the normal path, leaving allocation, successful writes, ownership and
+whole-output equivalence open.
+
+The remaining two functions without a local obligation are
+`reserve_output` (fallible allocation and error mapping) and
+`convert_reserved_output` (consumption of a live allocation and transfer
+into a vector). Neither has a selected internal caller. The runtime and
+allocator must still establish those resource effects. No receive or
+write loop changed. An interrupted attempt without transfer advances no
+offset. A later failure need not undo previously written bytes. Eventual
+progress and termination remain unproved.
+
+The solver test checks all 16 original conditions, asks for a countermodel
+to a mutated condition in each, and refuses 16 wrong rows at the retained
+keys. For four frame constructors it also changes a live byte index in
+the typed body. Admission rejects the stale identity. Calling only the
+extractor on that altered tree in the test yields a layout counterexample.
+
+Run these checks with
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --lib -- emission_proof:: --include-ignored
+```
+
+The [native oracle](../../build/server/tests/fixtures/compiler_emission_oracle.rs)
+links the original digest-checked 16 members and eight parser dependencies
+with the existing vector runtime. Its 7,151 comparisons include every
+truncation of 16 guard rows, changed identities, both call orders,
+signed fallback encoding, quoted text, and mutation of each of the 256
+join link bytes. All 33 rows of the digest-checked historical functions
+fixture are byte inputs. The test fixes the ten unconditional and eight
+full-mode rows found there, checks both dispatch modes and rejects changed
+provider inputs. The other two full-handler keys are absent from this
+fixture. The archived validator uses `Usize` and is rejected. A separate
+test vector using `USize` checks the four ordered symbols and mutation
+of each of the 512 link bytes. No archived function or returned text is
+compiled by that test. These finite observations remain unchecked.
+
+### Parser source checks
+
+The [parser jobs](../../src/server/parser_proof.rs) admit exactly eight
+portable implementations in the maintained selection. Each job validates
+the implementation, signature, semantic body, supplied contract and named
+form. The two leaves must equal their complete typed projections. The six
+consumers pass through the [closed form and call checks](../../src/server/token_guard.rs).
+Their nine local provider edges use the empty requirement. Result assembly
+requires the exact scanner, quoted-pin and operator proofs in dependency
+order, including when a local solver verdict was cached.
+
+The [verification conditions](../../src/server/parser_proof/) establish
+**local relations** for valid typed slices with input length `n < USize::MAX`.
+This makes the rejection sentinel `n + 1` representable. No caller acquires
+that precondition or a new public guarantee. The ledger independently
+checks 25 incoming call edges to these bodies, including the nine internal
+to this group. Their empty requirements supply no parser postconditions.
+
+| Exact body | Checked relation and scope |
+|---|---|
+| `field_end` | The four guarded header reads decode a little-endian U32. Compare the actual AST shift sum with a base-256 fold. A complete payload returns its exclusive end. A short header or payload returns the sentinel. |
+| `scan` | An arbitrary whitespace step on space, tab, CR or LF advances within the input and decreases the remaining length. At loop exit the window must fit and compare equal. Check the two AST byte-range sets for rejection after an ASCII word-ending token, including a following high byte. An invalid cursor remains invalid. |
+| `quoted_pin` | After the scanner accepts the opening quote, the same source guard must protect the closing-byte read and the 64-byte comparison. The expected slice must have length 64 and equal those bytes. This helper does no independent hex validation. |
+| `read_decimal` | One arbitrary decimal fold step from a prefix value in 0 through I32 maximum, overflow cutoff before continuing, progress, canonical zero and adjacent `_i32` suffix. The four source shifts and stores reconstruct the accepted value in big-endian order. Rejections precede the stores. |
+| `operator` | The typed scanner branches select the first non-space byte if it is `+`, `-` or `*`. Otherwise the result is zero. |
+| `binary` | A nonzero result requires the complete token chain, a recognized operator and exact exhaustion after whitespace. A zero result can also represent an invalid operator. |
+| `operand_guard` | Check an arbitrary slot transition in each of the two fixed loops. The second operand requires a closing parenthesis in the stored form. Each write selects zero for the first match and one on the fallback path. |
+| `call_operands` | Check the ordered implementation and contract matches, two argument slots and the operator slot. Success requires both delimiters, the remaining tokens, a nonzero operator and exhaustion. |
+
+The checks use the existing typed forms for control flow, aliasing,
+literal order and placement of writes. SMT takes slice equality, token
+matches at reached cursors and the consumed prefix as observations.
+The scanner and decimal checks concern arbitrary steps and exits. They
+do not certify a full source language, complete rendering equivalence,
+or termination of the compiler. Both operand writers can overwrite slots
+before a failed parse. A wrong output width returns before writes. No
+allocator, process, I/O, retry or progress premise changes. In particular
+no assumption of eventual write completion follows from parser progress.
+
+The [replay](../../build/server/tests/current_compiler_parser.py) authors
+the exact eight named bodies on File and SQLite, checks identical ImplHash
+values and compares every query with the complete compiler ledger.
+The isolated selection at
+`319e5d98e54c777d691b6b97eb51b94c4a4d69337191f76ab934883a505f1a83`
+is a test control. No catalog row is added. Each store runs eight fresh
+queries, reuses eight verdicts, commits and reopens, then rejects eight
+source edits and two wrong pins. Moving intact receipts to the wrong keys
+causes eight fresh checks. Run the solver mutation and provider controls with
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --lib -- parser_proof:: --include-ignored
+```
+
+The optional [Linux oracle](../../build/server/tests/fixtures/compiler_parser_oracle.rs)
+uses the checked self-build emission and verifies all eight member digests
+before linking. Its 79,368 comparisons include all byte pairs at the scanner
+boundary, missing closing quotes, decimal range and byte order, both guard
+spellings, wrong pins and outputs modified on failure. These are finite
+observations of the original unchecked native output.
+
+### Frame helper guarantees
+
+The [local proof jobs](../../src/server/frame_helpers.rs) replay the complete
+typed [scalar](../../src/library/canonical_ast/frame_validator/scalar_facts.rs)
+and [reader](../../src/library/canonical_ast/frame_validator/reader_facts.rs)
+checks before asking Z3 about their branch relations. Exact active
+implementation hashes select the jobs, including the ordinary signature,
+semantic body, empty contract and portable target. No names or historical
+variants grant proof reuse.
+
+* `capacity` returns 1 iff the first signed argument is at most the second,
+  including equality and negative values. Otherwise it returns 0.
+* `stride` returns −1 outside 0 through 255. Within that interval the checked
+  product is in 0 through 1275 and the result is 4 + 5 × index.
+* `signed_read` returns −1 without a read for negative offsets and offsets
+  at or beyond the slice length. Otherwise it reads the exact indexed byte
+  once and widens it to I32. Neither path writes the shared input.
+
+The [layout induction](../../src/server/frame_layout.rs) checks the initial
+end, bounds, progress, early rejection of short inputs and final lookahead.
+[Result assembly](../../src/server/sequence_proof.rs) requires matching
+verified leaf evidence even on a cached induction. The two layout edges
+and four validator edges retain their original empty requirements. These
+local queries do not create new exported rules or portable history rows.
+The validator keeps its separate linked check.
+
+On both stores the integrated workspace reused 10 local verdicts and
+ran 25 queries (capacity, eight parsers and sixteen projection steps).
+Restarting with the same toolchain and process environment reused all 35
+local verdicts with zero solver calls. Rotating the 32 local receipts
+(seven from import and 25 from verification) among the wrong keys forced
+32 checks, including every projection lemma. In all three phases the
+selected stdlib append certificate was independently replayed against
+the current body, obligation and query. The current ledger digest is
+`7e9af3b6d3b444925773db398e53a75b1bb73e6b38acaa9ba58203c86262adfd`.
+The earlier digest
+`08f4b39b3ec5ca065cd38c806c2697d87863f048300898bff4bfdfb0b8426a92`
+belongs to the standalone local proof run before downstream certificate
+replay.
+
+The four-function MCP replay uses both File and SQLite. Each starts four
+Z3 checks, reuses four verdicts and verifies again after commit and reopen.
+Wrong call pins, a non-strict reader guard and the wrong layout limit fail
+authoring. Two valid scalar mutations remain without behavioral proof.
+Run the solver counterexamples and missing-provider checks with
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --lib -- frame_helpers:: --include-ignored
+```
+
+The optional `--owned` replay checks the original 35-member output digest
+and four individual member digests, then compares those exact Rust functions
+against 342,385 native cases. The layout oracle partitions the payload into
+complete five-byte chunks. It exercises lengths 0 through 1285 and counts
+0 through 257 plus both I32 extremes. Native execution stays `unchecked`.
+Neither these observations nor the source checks establish allocator,
+launcher, operating system, I/O or host termination guarantees.
 
 ## Same-revision self-build
 
@@ -334,12 +532,13 @@ second input. A one-time installation links a new **host adapter** to each
 already generated 35-member Rust unit. It renames only the outer Rust
 entry, delegates existing commands to it and preserves the original archive
 seal and private-selector refusal. No compiler-owned declaration changes.
-The pair is frozen before either input is published. There is no per-input
+The pair is frozen before any test input is published. There is no per-input
 rebuild, seed invocation or change to the compiler catalog.
 
 From the repository root, use the checked File O0 directory above and the
 same pinned toolchain. The Cargo JSON stream identifies the exact Rust
-dependencies of the adapter. Use a fresh destination.
+dependencies of the adapter. Use a fresh destination. The HTTP replay
+requires Python `jsonschema>=4.18,<5` for Draft 2020-12 validation.
 
 ```sh
 CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked --offline \
@@ -349,6 +548,14 @@ python3 -B draft/build/server/tests/current_verified_scalar_e2e.py \
   draft/build/server/target/debug/llmlang-server "$work/check/selfbuild" \
   "$work/host-build.jsonl" "$work/verified"
 ```
+
+The replay reads the live `tools/list` schemas on each daemon. It checks
+requests, compares JSON text with structured content on success and
+validates the complete response including required `cache_stats` before
+separating counters for cold and warm comparisons. Refusals must match
+the advertised `ToolError` in metadata and text and omit structured success
+content. Negative controls cover malformed requests, stale well-formed
+digests, missing counters, invalid nested counts and unexpected fields.
 
 ### Admission and handoff
 
@@ -366,18 +573,26 @@ forgery, loader injection or control over the trusted processes.
 
 1. MCP accepts only `package_name`, `expected_version_hash`, `stage`
    (`stage1` or `stage2`), `target` (`linux-x86_64`) and optionally the
-   previous `expected_unit_digest`. The last field checks equality and
+   previous `expected_unit_digest`. Omit it for a first request. An explicit
+   `null` is invalid. The last field checks equality and
    confers no authority. The [host](../../src/server/verified_scalar.rs)
    restores the live publication and checks it against the immutable
    catalog selection. Verification and encoding use that same in-memory
    program. No input path, Rust source or user-supplied receipt enters
    the compiler. The snapshot digest commits to the restored program
    including run history. Physical container encoding is outside this
-   digest. The live SPG reader still checks its records.
+   digest. File and SQLite both use the live SPG publication. The host
+   repeats [the stored program comparison](../../src/server/publication_storage.rs)
+   after output validation. It detects a replacement present at either
+   check. The worker receives immutable bytes and never reopens the store.
+   These checks do not lock out external writers between observations.
 2. Require complete current verification and reproject every body, public
    refinement and call obligation on a private copy with the ordinary
    recorder. Require current verified outcomes and matching historical
-   evidence for all IDs. Reject empty rules, unchecked or partial evidence,
+   evidence for all IDs. The [recorder](../../src/server/verification_runs.rs)
+   supplies the current toolchain digest and verification contexts.
+   The evidence includes the language registry and actual query digest.
+   Cache counters stay outside the receipt. Reject empty rules, unchecked or partial evidence,
    additional tables, imports, nonportable bindings and program entries.
    [The unit format](../../src/server/verified_scalar/unit.rs) admits two
    through four uniquely bound functions with two same-width parameters
@@ -385,7 +600,8 @@ forgery, loader injection or control over the trusted processes.
    Leaves use the exact stored comparison and guarded return grammar.
    Exactly one member calls a selected leaf with reversed parameters.
 3. The unit digest covers ordered binary fields for the package, compiler
-   version, package version, snapshot and evidence, followed by each name,
+   version, package version, snapshot, evidence, v2 profile and declared
+   member count, followed by each name,
    implementation, contract, interface, signature hash, body hash, signature
    text, named digest, named bytes and authority. Scope is fixed to portable.
    A closed member roster supplies the symbol definitions. The existing
@@ -394,13 +610,23 @@ forgery, loader injection or control over the trusted processes.
 4. The server checks and launches the opened compiler image with empty
    environment and a private Unix datagram pair. The [channel](../../src/server/verified_scalar/channel.rs)
    checks the creating parent's credentials and pinned executable around
-   a fresh 32-byte challenge. One datagram binds that challenge, protocol,
-   target, actual compiler image digest and immutable unit. Kernel-supplied
-   sender credentials must match the creator. Truncation or packets above
+   a fresh 32-byte challenge. The host checks the challenge sender against
+   its spawned child PID, UID and GID and rechecks the running image.
+   The response binds that challenge, protocol, target, actual compiler
+   image digest, unit digest and immutable unit. The receiver requires
+   the socket creator's kernel-supplied credentials on the response.
+   The digest checks integrity. Peer identity comes from Linux. No v1
+   fallback is available. Truncation or packets above
    32 KiB fail. Both ends validate the complete unit before the adapter
-   invokes the existing hosted branch. The server privately captures
-   output and checks exit, diagnostics, complete ordered symbol definitions,
-   signatures and direct-call target and operands before returning Rust.
+   invokes the [existing hosted branch](../../src/server/verified_scalar/adapter.rs).
+5. The host applies 15-second socket timeouts and a separate 15-second
+   collection deadline. It drains nonblocking pipes with a 64 KiB stdout
+   limit and refuses any stderr. Handshake or collection failure triggers
+   child termination and wait. Both EOFs and successful exit are required.
+   The host's `check_output` consumes the exact ordered Rust bytes for
+   every signature, branch, operand, checked subtraction, overflow error,
+   selected direct call and propagation. Extra bytes or missing members
+   invalidate the entire result. Only the original output is returned.
    The source proof covers LLMLang. The compiler, adapter, Rust runtime and
    toolchain retain their previous trust status. This is not a theorem of
    emitted Rust equivalence.
@@ -411,17 +637,37 @@ forgery, loader injection or control over the trusted processes.
 |---|---:|---:|---:|
 | `scalar_inputs` | 9 | 1,096 | 131,200 |
 | `ordered_gap` | 5 | 542 | 162 |
+| Same-name replacement | 5 | 541 | 162 |
 
 The second unit returns `right - left` when `left < right` and `right`
-otherwise. Its caller reverses the operands. Neither executable embeds
-any of the six implementation IDs. The first comparison is against the
-four previously sealed member digests. The second uses independently
-computed boundary outcomes. The test records the exact Rust and evidence
-in `inputs-test/results.json`, checks a fresh challenge on every new
-process and rejects stale versions or receipts, unexpected receipt input,
-wrong stage, target or image, unchecked declarations and changed live
-function or verification-run bytes. The channel and decoder tests cover
-nonce, host, stage, size, ticket, truncation, missing symbols, changed
-argument order and partial-output refusals. General package compilation,
-imports, program startup and additional runtime authority remain outside
-this route.
+otherwise. The replacement returns `left` on that second branch and
+updates its contract and the reversed caller. Neither executable embeds
+any of the eight implementation IDs. Each store replays A/B/A, rejects
+a valid but uninstalled same-name replacement and then imports it with
+the exact previous version. Both selected implementation IDs, the call
+edge and all five verification contexts change. Stage2 checks the new
+Stage1 receipt after reopening. The test compares the exact results of
+both stores in `inputs-test/results.json`.
+
+The harness corrupts disposable live function, binding, obligation and
+run tables individually. Each request fails without Rust. By contrast,
+misplaced [local proof receipts](../../src/server/proof_receipts.rs) must
+cause cache misses. The harness checks two misses, renewed solver work
+and unchanged evidence on recovery. Per-store `cache.json` records A and B
+cold and warm, A again, replacement, reopen and recovery in that order.
+The existing trusted local cache boundary still applies.
+
+Run the credential, framing, cleanup and output controls separately.
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --lib -- verified_scalar::
+```
+
+The tests include a sibling holding the correct endpoint, wrong image or
+nonce, short and oversized challenges, packet and ticket mutations,
+missing symbols, altered arithmetic and reversed call order, trailing
+bytes, failed exit, stderr, excess output and a stalled child. They cover
+the direct trusted child only. General package compilation, imports,
+program startup and additional runtime authority remain outside this route.

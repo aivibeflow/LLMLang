@@ -21,7 +21,7 @@ fn negated(v: Node) -> Result<Node> {
     v.one()
 }
 pub(super) fn check(
-    package: &crate::Package,
+    providers: &Providers<'_>,
     source: (usize, usize, usize),
     mode: usize,
     signature: Node,
@@ -43,7 +43,7 @@ pub(super) fn check(
     let Op::Direct(pin) = parser.op() else {
         return Err(bad());
     };
-    let row = package.tables["functions"].get(pin).ok_or_else(bad)?;
+    let row = providers.0.get(pin).ok_or_else(bad)?;
     require(guarantees(
         row["provided_contract_hash"].as_str().ok_or_else(bad)?,
         "recognize_record()",

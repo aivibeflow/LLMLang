@@ -101,12 +101,9 @@ def refusal(c, ws, label, ops):
 FIRST_REFUSAL = {
     "0004": "echo transfer still requires standard descriptor rights and application frame evidence",
     "0005": "copy transfer still requires pathname ownership, descriptor rights and application frame evidence",
-    "0006": ("scalar body line 3, column 8: unsafe call pipe2 lacks a qualified selected interface "
-             "and checked operand contract"),
-    "0007": ("scalar body line 2, column 16: C-string literal (8 bytes including NUL) "
-             "requires an exact ABI operand, not a scalar local"),
-    "0008": ("scalar body line 2, column 20: unsafe call socket lacks a qualified selected interface "
-             "and checked operand contract"),
+    "0006": "pipe frame still requires pipe2 and poll contracts and descriptor ownership",
+    "0007": "child frame still requires pointer lifetimes and process contracts",
+    "0008": "socket frame still requires address output bounds, socket contracts and descriptor ownership",
 }
 
 
@@ -147,8 +144,8 @@ def prefix_mutations(c, candidate, number, ops):
             ("Ok(path) => path", "Ok(path) => other", "expected a checked argument conversion"),
         ],
         "0006": [("pipe2(", "other_pipe(", "unsafe call other_pipe lacks")],
-        "0007": [(r'c"/bin/sh"', r'c"\x2fbin/sh"', "8 bytes including NUL")],
-        "0008": [("socket(", "other_socket(", "unsafe call other_socket lacks")],
+        "0007": [(r'c"/bin/sh"', r'c"\x2fbin/sh"', FIRST_REFUSAL["0007"])],
+        "0008": [("socket(", "other_socket(", "paired address and length")],
     }
     if number in ("0004", "0005"):
         mutations[number].extend((old, new, "suffix progress and retry exits") for old, new in (
@@ -167,6 +164,26 @@ def prefix_mutations(c, candidate, number, ops):
             ("if result != 0", "if result == 0", "status priority"),
             ("break 'transfer output_closed", "break 'transfer input_closed", "status priority"),
         ])
+    mutations["0006"].extend((a, b, "two I32 slots") for a, b in [
+        ("-1_i32; 2", "-1_i32; 1"), ("&mut fds[0]", "&mut fds[1]"),
+        ("fd: fds[0]", "fd: fds[1]"), ("entry, 1, 10)", "entry, 2, 10)"),
+        ("entry, 1, 1000", "entry, 0, 1000"), ("&mut byte, 1", "&mut byte, 2"),
+        ("close(fds[1]", "close(fds[0]"),
+    ])
+    mutations["0007"].extend((a, b, "ordered path and argv") for a, b in [
+        ('c"exit 23", null', 'c"exit 23"'), ('c"-c"', 'c"-x"'),
+        ("[null]", "[path]"), ("&args, &environment", "&environment, &args"),
+        ("&mut status", "&status"), ("wait4(child", "wait4(status"),
+    ])
+    mutations["0008"].extend((a, b, "paired address and length") for a, b in [
+        ("sockaddr_in_loopback(0)", "sockaddr_in_loopback(1)"),
+        ("sockaddr>, address_size", "sockaddr>, 15"),
+        ("&mut address_size", "&mut client"),
+        ("connect(client, &mut address", "connect(client, &mut status"),
+        ("listener, null, null", "listener, null, &mut address_size"),
+        ("[0_u8; 19]", "[0_u8; 18]"), ("&mut bytes[count..]", "&mut bytes[..]"),
+        ("server >= 0", "server > 0"), ("close(client", "close(server"),
+    ])
     for index, (old, new, reason) in enumerate(mutations[number]):
         changed = deepcopy(ops)
         body = changed[0]["canonical_body"]
@@ -174,6 +191,43 @@ def prefix_mutations(c, candidate, number, ops):
         changed[0]["canonical_body"] = body.replace(old, new, 1)
         err = refusal(c, candidate, f"prefix-{number}-{index}", changed)
         assert reason in err["message"], err
+        if number == "0007" and index == 0:
+            check_frame(number, changed[0]["canonical_body"], {}, err["verification"]["linux_frame"])
+        elif number in ("0006", "0007", "0008"):
+            assert "linux_frame" not in err.get("verification", {})
+
+
+def check_frame(number, body, edges, frame):
+    raw = json.dumps(["llmlang-linux-frame-source/v1", body], separators=(",", ":")).encode()
+    assert frame["source_hash"] == sha256(raw).hexdigest()
+    assert frame["application_admitted"] is False and sorted(frame["missing"]) == sorted(MISSING[number])
+    if number == "0006":
+        assert frame["kind"] == "pipe" and frame["slot_offsets"] == [0, 4] and frame["pair_bytes"] == 8
+        assert frame["poll_count"] == 1 and frame["timeouts"] == [10, 1000]
+        assert frame["required_pollfd"] == dict(fields=["I32", "I16", "I16"], offsets=[0, 4, 6], size=8, align=4)
+        assert frame["close_slots"] == [1, 0] and not frame["exclusive_pair_loan"]
+    elif number == "0007":
+        assert frame["kind"] == "child" and frame["path"] == list(b"/bin/sh\0")
+        assert frame["argv"] == [list(s + b"\0") for s in (b"sh", b"-c", b"exit 23")] + [None]
+        assert frame["envp"] == [None] and frame["pointer_table_bytes"] == [32, 8]
+        assert frame["wait_status_bytes"] == 4 and not frame["pointer_lifetime_checked"]
+    else:
+        assert frame["kind"] == "socket" and frame["payload_bytes"] == 19
+        assert frame["length_slot_bytes"] == 4 and not frame["returned_length_checked"]
+        assert frame["close_order"] == ["server", "client", "listener"]
+        selected = frame["selected_layout"]
+        assert "layout" in selected, selected
+        layout = selected["layout"]
+        assert frame["version"] == layout["owner_version_hash"] == VERSIONS["linux_net"]
+        assert layout["declaration_hash"] == net.RECORD and layout["type_hash"] == net.TYPE
+        assert layout["layout_hash"] == net.LAYOUT and layout["geometry"]["size"] == 16
+        for role in ("linux_net.sockaddr_in_loopback", "linux_net.sockaddr_in_size"):
+            edge = edges[role]
+            assert selected[role] == edge["selected"] and edge["public"] == edge["provided"]
+            assert frame["requirements"][role] == dict(
+                package_slot="linux_net", qualified_interface=role, required_interface_hash=edge["interface"],
+                required_contract_hash=edge["public"], function_signature_hash=edge["signature"],
+            )
 
 
 def check_transfer(name, body, entry_row, report):
@@ -220,7 +274,7 @@ def check_transfer(name, body, entry_row, report):
         )
 
 
-def blocked(c, tables, *, only=None, mutations=False):
+def blocked(c, tables, *, only=None, mutations=False, socket_probe=None):
     ws = c.call("open_workspace", dict(package_name="syscalls"))
     package = DRAFT / "packages/syscalls"
     funcs = {r["implHash"]: r for r in read(package, "functions")}
@@ -360,6 +414,8 @@ def blocked(c, tables, *, only=None, mutations=False):
         body = current_spelling(fn["canonicalBody"])
         # The archived label and break can straddle the first cast in
         # current_spelling's character-literal pattern. Update just this cast.
+        if path.name.startswith("0008"):
+            body = body.replace("written as Usize;", "written as USize;")
         if path.name.startswith("0004"):
             body = body.replace("count as Usize;", "count as USize;")
         if path.name[:4] in ("0004", "0005"):
@@ -400,6 +456,12 @@ def blocked(c, tables, *, only=None, mutations=False):
             report = err["verification"]["bounded_transfer"]
             check_transfer(path.name, body, matrix[path.name], report)
             matrix[path.name]["transfer"] = report
+        else:
+            report = err["verification"]["linux_frame"]
+            check_frame(path.name[:4], body, edges, report)
+            if path.name.startswith("0008") and socket_probe is not None:
+                matrix[path.name]["guarded"] = socket_probe(c, candidate, ops, report)
+            matrix[path.name]["frame"] = report
     return matrix
 
 

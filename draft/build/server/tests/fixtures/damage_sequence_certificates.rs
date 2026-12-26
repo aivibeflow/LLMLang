@@ -10,7 +10,9 @@ fn main() {
     let flag = args.next();
     let ground = flag.as_deref() == Some(std::path::Path::new("--ground"));
     let words = flag.as_deref() == Some(std::path::Path::new("--words"));
-    assert!(flag.is_none() || ground || words);
+    let search = flag.as_deref() == Some(std::path::Path::new("--search"));
+    let single = words || search;
+    assert!(flag.is_none() || ground || single);
     assert!(!out.exists() && args.next().is_none());
     let mut package = load(&source, &["2.5.8.1.1"], LoadOptions::default()).unwrap();
     let runs = package.tables.get_mut("verification_runs").unwrap();
@@ -26,7 +28,9 @@ fn main() {
                     .unwrap()
             };
             let selector = (digit(85) & 15) << 4 | digit(86) >> 2;
-            if words {
+            if search {
+                selector == 6
+            } else if words {
                 selector == 5
             } else if ground {
                 selector == 4
@@ -36,7 +40,7 @@ fn main() {
         })
         .map(|(id, _)| id.clone())
         .collect();
-    let ids = if words {
+    let ids = if single {
         assert_eq!(ids.len(), 1);
         ids
     } else if ground {
@@ -62,15 +66,15 @@ fn main() {
     };
     // Exchange two complete proofs and invalidate the first branch size of
     // a third while retaining its exact query prefix.
-    if !words {
+    if !single {
         let a = runs[&ids[0]]["certificate"].clone();
         let b = runs[&ids[1]]["certificate"].clone();
         assert_ne!(a, b);
         runs.get_mut(&ids[0]).unwrap()["certificate"] = b;
         runs.get_mut(&ids[1]).unwrap()["certificate"] = a;
     }
-    let count = if words || ground { ids.len() } else { 3 };
-    let skip = if words { 0 } else { 2 };
+    let count = if single || ground { ids.len() } else { 3 };
+    let skip = if single { 0 } else { 2 };
     for id in &ids[skip..count] {
         let payload = &mut runs.get_mut(id).unwrap()["certificate"]["payload"];
         let mut encoded = payload.as_str().unwrap().to_owned();

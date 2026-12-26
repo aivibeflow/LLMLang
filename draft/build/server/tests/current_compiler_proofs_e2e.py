@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 import json
 from pathlib import Path
 
@@ -13,8 +14,12 @@ from bootstrap_current_unified_boundary_e2e import (
 from bootstrap_package_entry_e2e import check_members
 from bootstrap_stock_launcher_process_e2e import COMPILER, session
 from current_compiler_catalog_e2e import CURRENT, DEPENDENCIES, FIXTURE, PROVIDERS, VERSIONS
+from current_compiler_emission import EMISSION, emission_checks, native_emission
+from current_compiler_parser import PARSER, native_parser, parser_checks, parser_replay
 from current_compiler_selfbuild import call_graph, digest
-from unified_cycle_e2e import verify
+from mcp_e2e import TestSession, connect_http
+from mcp_test_daemon import daemon
+from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create
 from unified_first_block_e2e import open_workspace, package_tables
 from unified_size_spelling_e2e import apply, public_function
@@ -27,6 +32,41 @@ LINKED = {
     "render_reserved": "ordinary_reserved_renderer",
     "validator": "ordinary_frame_validator",
 }
+
+
+FRAME = ("capacity", "stride", "signed_read", "layout")
+
+
+def frame_checks(report, rows, table):
+    result = {}
+    for role in FRAME:
+        kind = "checked_frame_" + role
+        (check,) = [c for c in report["sequence_checks"] if c["kind"] == kind]
+        pin = rows[role]["implementation"]
+        assert check["status"] == "VERIFIED" and check["implementation_hash"] == pin
+        assert check["contract_hash"] == EMPTY and check["body_hash"] == rows[role]["body"]
+        assert len(check["query_digest"]) == 64
+        if role != "layout":
+            assert check["function_signature_hash"] == table["functions"][pin]["functionSignatureHash"]
+            assert check["source_facts"]["body_hash"] == check["body_hash"]
+        result[role] = {k: v for k, v in check.items() if k not in ("solver", "solver_check")}
+    assert len({c["query_digest"] for c in result.values()}) == 4
+    capacity = result["capacity"]["source_facts"]
+    assert capacity == dict(
+        body_hash=rows["capacity"]["body"],
+        lower_argument=0,
+        upper_argument=1,
+        accepted_result=1,
+        rejected_result=0,
+        arithmetic_can_fail=False,
+        relation="lower_less_or_equal_upper",
+    )
+    assert (
+        result["layout"]["result_rule"] == "returns 1 iff 1 <= count <= 256 and length == 4 + 5*count, else 0"
+    )
+    for role in ("stride", "signed_read"):
+        assert result[role]["source_facts"] == result["layout"]["source_facts"][role]
+    return result
 
 
 def layout(report, rows):
@@ -57,13 +97,14 @@ def layout(report, rows):
     return facts
 
 
-def isolated(server, work, table, rows):
+def isolated(server, work, table, rows, backend="file"):
     # No validator, launcher, imports or linked output can supply these facts.
     name = "leafcheck"
     plain = dict(op="put_contract", id="plain", rules=[])
-    with session(server, work / "leaves") as client:
+    directory = work / ("leaves-" + backend)
+    with session(server, directory, backend) as client:
         ws = create(client, name)
-        for role in ("stride", "signed_read", "layout"):
+        for role in FRAME:
             pin = rows[role]["implementation"]
             row = table["functions"][pin]
             sig = table["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"]
@@ -87,12 +128,55 @@ def isolated(server, work, table, rows):
             assert ws["identities"][role] == pin
         cold = verify(client, ws)
         warm = verify(client, ws)
-        assert cold["cache_stats"]["direct_z3_checks_started"] == 1
+        assert cold["cache_stats"]["direct_z3_checks_started"] == 4
         assert warm["cache_stats"]["direct_z3_checks_started"] == 0
-        assert warm["cache_stats"]["verdicts"]["hits"] == 1
+        assert warm["cache_stats"]["verdicts"]["hits"] == 4
         facts = layout(cold["report"]["report"], rows)
         assert layout(warm["report"]["report"], rows) == facts
-        return facts
+        checks = frame_checks(cold["report"]["report"], rows, table)
+        assert checks == frame_checks(warm["report"]["report"], rows, table)
+        assert cold["report"]["report"]["no_behavioral_obligations"] == []
+        pub = publish(client, ws)
+    with session(server, directory, backend) as client:
+        ws = open_workspace(client, name)
+        assert frame_checks(verify(client, ws)["report"]["report"], rows, table) == checks
+        assert {b["versionHash"] for b in package_tables(client, name)["bindings"].values()} == {
+            pub["version_hash"]
+        }
+        for role, before, after, diagnostic in (
+            ("signed_read", "index >=", "index >", "strict length bound"),
+            ("layout", "1279_i32", "1280_i32", "exact checked frame offset"),
+        ):
+            row = table["functions"][rows[role]["implementation"]]
+            sig = table["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"]
+            body = row["canonicalBody"].replace(before, after)
+            assert body != row["canonicalBody"]
+            error = apply(
+                client,
+                ws,
+                "negative" + role,
+                [plain, *public_function(name, "changed_" + role, sig, body)],
+                succeeds=False,
+            )
+            assert error["code"] == "ValidationFailed" and diagnostic in error["message"]
+        # Valid scalar mutants stay unproved even with the four genuine
+        # verdicts warm. No name, signature or empty contract authorizes them.
+        mutated = set()
+        for role, before, after in [
+            ("capacity", "capacity < length", "length < capacity"),
+            ("stride", "255_i32", "254_i32"),
+        ]:
+            row = table["functions"][rows[role]["implementation"]]
+            sig = table["function_signatures"][row["functionSignatureHash"]]["functionSignatureContent"]
+            body = row["canonicalBody"].replace(before, after)
+            assert body != row["canonicalBody"]
+            key = "changed_" + role
+            ws = apply(client, ws, key, [plain, *public_function(name, key, sig, body)])
+            mutated.add(ws["identities"][key])
+        report = verify(client, ws)["report"]["report"]
+        assert set(report["no_behavioral_obligations"]) == mutated and len(mutated) == 2
+        assert frame_checks(report, rows, table) == checks
+    return dict(layout=facts, checks=checks)
 
 
 def identity(*fields):
@@ -168,9 +252,14 @@ def ledger(build, tables, reply, expected, facts):
     report = reply["report"]["report"]
     assert reply["report"]["ok"] and report["status"] == "PARTIALLY_VERIFIED" and not report["checks"]
     assert set(report["no_behavioral_obligations"]) == {
-        row["implementation"] for role, row in rows.items() if role not in LINKED and role != "layout"
+        row["implementation"]
+        for role, row in rows.items()
+        if role not in LINKED and role not in FRAME and role not in PARSER and role not in EMISSION
     }
-    assert layout(report, rows) == facts
+    emission = emission_checks(report, rows, table)
+    assert layout(report, rows) == facts["layout"]
+    assert frame_checks(report, rows, table) == facts["checks"]
+    assert parser_checks(report, rows, table) == facts["parser"]
     assert len(reply["run_ids"]) == 3
     runs = defaultdict(list)
     for run_id, run in table["verification_runs"].items():
@@ -229,8 +318,21 @@ def ledger(build, tables, reply, expected, facts):
                 (check,) = proof["output_spans"]["checks"]
                 assert check["status"] == "VERIFIED"
                 record["span_query"] = check["query_hash"]
-        if role == "layout":
-            record["proof"] = "checked_frame_layout"
+        if role in FRAME:
+            record["proof"] = facts["checks"][role]["kind"]
+            record["query_digest"] = facts["checks"][role]["query_digest"]
+        if role in PARSER or role in EMISSION:
+            local = emission[role] if role in EMISSION else facts["parser"][role]
+            record.update(
+                proof=local["kind"],
+                scope=local["scope"],
+                relation=local["relation"],
+                query_digest=local["query_digest"],
+            )
+            if role in PARSER:
+                assert {
+                    (x["callee_impl_hash"], x["required_contract_hash"]) for x in graph[COMPILER + "." + role]
+                } == {(x["callee_impl_hash"], x["required_contract_hash"]) for x in local["providers"]}
         for call in graph[COMPILER + "." + role]:
             callee = call["callee_impl_hash"]
             contract = call["required_contract_hash"]
@@ -253,6 +355,39 @@ def ledger(build, tables, reply, expected, facts):
             record["calls"].append(edge)
         members[role] = record
     assert not subjects
+    for target, expected_callers in {
+        **{k: {v} if v else set() for k, v in EMISSION.items()},
+        "field_end": {"command_dispatch", "command_full", "guard_dispatch", "project_call", "row_projector"},
+        "scan": {
+            "binary",
+            "call_operands",
+            "emit_join",
+            "emit_offset",
+            "emit_read",
+            "emit_validator",
+            "operand_guard",
+            "operator",
+            "quoted_pin",
+            "read_decimal",
+        },
+        "quoted_pin": {"call_operands", "emit_join", "emit_validator"},
+        "operator": {"binary", "call_operands"},
+        "read_decimal": {"emit_offset", "emit_read"},
+        "binary": {"project_call"},
+        "call_operands": {"project_call"},
+        "operand_guard": {"row_projector"},
+        "layout": {"validator"},
+        "capacity": {"validator"},
+        "stride": {"layout", "validator"},
+        "signed_read": {"layout", "validator"},
+    }.items():
+        consumers = set()
+        for role, member in members.items():
+            for edge in member["calls"]:
+                if edge["callee_impl_hash"] == rows[target]["implementation"]:
+                    assert edge["required_contract_hash"] == EMPTY and edge["obligation"]
+                    consumers.add(role)
+        assert consumers == expected_callers
     assert missing == {"stdlib.to_vec": 16, "stdlib.extend_from_slice": 13, "stdlib.append_bytes": 1}
     assert outcomes == {
         "project_helper": ("stdlib.append_bytes", "VERIFIED"),
@@ -270,30 +405,101 @@ def ledger(build, tables, reply, expected, facts):
         assert {c.get("caller_impl_hash") for c in checks} == {None} | {
             rows[n]["implementation"] for n, (target, _) in outcomes.items() if target == provider
         }
+    # A provider certificate is valid only for the chosen append body and
+    # its current query. It displaces local receipts, even after corruption.
+    (append,) = [c for c in report["sequence_checks"] if c["kind"] == "body_conformance"]
+    reuse = append["verification_run_reuse"]
+    assert reuse["provider"] == "stdlib" and reuse["source"] == "package"
+    assert reuse["certificate_rechecked"] and reuse["solver_check_avoided"] and not append["solver_check"]
+    run = tables["stdlib"]["verification_runs"][reuse["run_id"]]
+    assert run["obligationHash"] == reuse["obligation_hash"]
+    obligation = tables["stdlib"]["verification_obligations"][run["obligationHash"]]
+    assert obligation["kind"] == append["kind"] and obligation["callerImplHash"] == append["implementation_hash"]
+    assert run["certificate"] == append["checked_certificate"]
+    assert append["certificate_evidence"]["source"] == "replayed"
+    assert append["certificate_evidence"]["query_digest"] == append["history_query_digest"] == (
+        "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627"
+    )
     return dict(
         version=expected["version"],
         imports=expected["imports"],
         status=report["status"],
         native=build["verification_status"],
         members=members,
-        source_facts=facts,
+        source_facts=dict(**facts["layout"], capacity=facts["checks"]["capacity"]["source_facts"]),
+        layout_result=facts["checks"]["layout"]["result_rule"],
         assumed=primitive["primitive_contract_hash"],
     )
 
 
+@contextmanager
+def compiler_session(server, state, backend):
+    # Restoring the full typed compiler graph can exceed the small-fixture startup timeout.
+    with daemon(
+        server, "--state-dir", state, "--state-store", backend, startup_timeout=240, shutdown_timeout=60
+    ) as (url, token):
+        with connect_http(url, token=token, timeout=2400) as connection:
+            yield TestSession(connection, state)
+
+
+def current_replay(server, state, backend, expected):
+    tables = {}
+    replies = []
+    prior = set(state.glob("proof-cache/*"))
+    for index in range(2):
+        with compiler_session(server, state, backend) as client:
+            if not index:
+                for name in (*DEPENDENCIES, COMPILER):
+                    path = CURRENT if name == COMPILER else PROVIDERS / name
+                    pub = client.call("import_package", dict(path=str(path)))
+                    assert pub["version_hash"] == (
+                        expected["version"] if name == COMPILER else VERSIONS[name]
+                    )
+                    tables[name] = package_tables(client, name)
+            ws = open_workspace(client, COMPILER)
+            replies.append(verify(client, ws))
+    return tables, replies, prior
+
+
+def misplaced(server, state, backend, prior):
+    # Include both the seven import receipts and the 25 workspace receipts.
+    files = sorted(set((state / "proof-cache").iterdir()) - prior)
+    assert len(files) == 7 + 1 + len(PARSER) + len(EMISSION)
+    values = [f.read_bytes() for f in files]
+    assert len(set(values)) == len(files)
+    for path, wrong in zip(files, values[1:] + values[:1], strict=True):
+        path.write_bytes(wrong)
+    with compiler_session(server, state, backend) as client:
+        return verify(client, open_workspace(client, COMPILER))
+
+
 def check(server, build, work):
     expected = json.loads(FIXTURE.read_bytes())
-    tables = {}
-    with session(server, work / "state", request_timeout=2400) as client:
-        for name in (*DEPENDENCIES, COMPILER):
-            path = CURRENT if name == COMPILER else PROVIDERS / name
-            pub = client.call("import_package", dict(path=str(path)))
-            assert pub["version_hash"] == (expected["version"] if name == COMPILER else VERSIONS[name])
-            tables[name] = package_tables(client, name)
-        ws = open_workspace(client, COMPILER)
-        replies = [verify(client, ws) for _ in range(2)]
+    tables, replies, prior = current_replay(server, work / "state", "file", expected)
     facts = isolated(server, work, tables[COMPILER], expected["rows"])
-    save(work, build, tables, replies, expected, facts)
+    assert isolated(server, work, tables[COMPILER], expected["rows"], "sqlite") == facts
+    facts["parser"] = parser_replay(server, work, "file", expected["rows"], tables[COMPILER])
+    assert parser_replay(server, work, "sqlite", expected["rows"], tables[COMPILER]) == facts["parser"]
+    record = save(work, build, tables, replies, expected, facts)
+    other = work / "sqlite"
+    other.mkdir()
+    sql, warm, old = current_replay(server, other / "state", "sqlite", expected)
+    assert save(other, build, sql, warm, expected, facts) == record
+    for name, root, selection, keys in [("file", work, tables, prior), ("sqlite", other, sql, old)]:
+        recovered = misplaced(server, root / "state", name, keys)
+        assert ledger(build, selection, recovered, expected, facts) == record
+        check_recovery(recovered)
+
+
+def check_recovery(reply):
+    stats = reply["cache_stats"]
+    solved = {
+        c.get("role", c["kind"]) for c in reply["report"]["report"]["sequence_checks"] if c["solver_check"]
+    }
+    assert solved == {*PARSER, *EMISSION, *("checked_frame_" + role for role in FRAME)}
+    assert stats["direct_z3_checks_started"] == 32
+    assert stats["verdicts"] == dict(hits=3, misses=32)
+    assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 1
 
 
 def save(work, build, tables, replies, expected, facts):
@@ -301,17 +507,86 @@ def save(work, build, tables, replies, expected, facts):
     assert records[0] == records[1]
     assert (
         digest(json.dumps(records[0], sort_keys=True).encode())
-        == "0c09727910b4b7c6cac5a5d62786b3e3e704abc262803be5720668000f390e30"
+        == "7e9af3b6d3b444925773db398e53a75b1bb73e6b38acaa9ba58203c86262adfd"
     )
-    for r in replies:
-        stats = r["cache_stats"]
-        assert stats["direct_z3_checks_started"] == 0 and stats["verdicts"]["hits"] > 0
-        assert stats["verification_runs"]["package_rows"] == 0
+    for i, reply in enumerate(replies):
+        check_solver_work(reply, i == 0)
     (work / "proofs.json").write_text(
         json.dumps(dict(**records[0], cache=[r["cache_stats"] for r in replies]), sort_keys=True, indent=2)
         + "\n"
     )
     print("35 selected members, 92 linked calls, 62 stored obligations, 6 historical runs")
+
+    return records[0]
+
+
+def check_solver_work(r, fresh):
+    stats = r["cache_stats"]
+    solved = {c.get("role", c["kind"]) for c in r["report"]["report"]["sequence_checks"] if c["solver_check"]}
+    assert solved == ({"checked_frame_capacity", *PARSER, *EMISSION} if fresh else set())
+    assert stats["direct_z3_checks_started"] == len(solved)
+    assert stats["verdicts"] == dict(hits=35 - len(solved), misses=len(solved))
+    assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 1
+
+
+def native_frame(work, owned):
+    """Compare the already checked emission with a record-count oracle."""
+    from bootstrap_callable_body_e2e import ERROR_ABI, build
+    from current_compiler_selfbuild import FIXTURE as SELFBUILD, run
+
+    receipt = json.loads(SELFBUILD.read_bytes())
+    selection = json.loads(FIXTURE.read_bytes())
+    rust = owned.read_bytes()
+    assert digest(rust) == receipt["owned"] == selection["emitted"]
+    parts = []
+    symbols = {}
+    for role in FRAME:
+        symbol = "llmlang_source_" + selection["rows"][role]["implementation"]
+        start = rust.index(("pub fn " + symbol).encode())
+        end = rust.index(b"pub fn llmlang_source_", start + 1)
+        part = rust[start:end]
+        assert digest(part) == receipt["members"][COMPILER + "." + role]
+        parts.append(part)
+        symbols[role] = symbol
+    driver = """
+fn main() {{
+    let values=[i32::MIN,-1,0,1,255,256,i32::MAX];
+    for x in values {{
+        for y in values {{
+            assert_eq!({capacity}(x,y),Ok(i32::from(x<=y)));
+        }}
+    }}
+    let mut expected=4;
+    for i in 0..256 {{
+        assert_eq!({stride}(i),Ok(expected));
+        expected+=5;
+    }}
+    for i in [i32::MIN,-1,256,i32::MAX] {{
+        assert_eq!({stride}(i),Ok(-1));
+    }}
+    let buffer:Vec<_>=(0u8..=255).cycle().take(1285).collect();
+    for length in 0..=buffer.len() {{
+        let input=&buffer[..length];
+        for index in [i32::MIN,-1,0,length as i32-1,length as i32,i32::MAX] {{
+            let payload=usize::try_from(index).ok().and_then(|i|input.get(i));
+            assert_eq!({signed_read}(input,index),Ok(payload.map_or(-1,|v|i32::from(*v))));
+        }}
+        // Count complete records by partitioning the payload, without
+        // using the implementation's stride or signed byte lookahead.
+        let records=input.get(4..).and_then(|tail|{{
+            let chunks=tail.chunks_exact(5);
+            (chunks.remainder().is_empty() && (1..=256).contains(&chunks.len()))
+                .then_some(chunks.len() as i32)
+        }});
+        for count in (0..=257).chain([i32::MIN,i32::MAX]) {{
+            assert_eq!({layout}(input,count),Ok(i32::from(records==Some(count))));
+        }}
+    }}
+}}
+""".format(**symbols)
+    binary = build(work, "frame-oracle", ERROR_ABI + b"".join(parts) + driver.encode(), 0)
+    assert run([binary], work) == b""
+    print("Frame oracle passed", 49 + 260 + 1286 * 266, "native comparisons")
 
 
 def main():
@@ -321,9 +596,14 @@ def main():
     parser.add_argument("server", type=Path)
     parser.add_argument("build", type=Path, help="build.json from the maintained File O0 catalog check")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--owned", type=Path, help="checked selfbuild/owned.rs for focused Linux replay")
     args = parser.parse_args()
     work = args.output.resolve()
     work.mkdir(parents=True)
+    if args.owned:
+        native_frame(work, args.owned)
+        native_emission(work, args.owned, json.loads(FIXTURE.read_bytes()))
+        native_parser(work, args.owned, json.loads(FIXTURE.read_bytes()))
     check(args.server.resolve(strict=True), json.loads(args.build.read_bytes()), work)
 
 

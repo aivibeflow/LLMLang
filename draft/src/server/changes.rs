@@ -1706,6 +1706,12 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
+    if (arch, os) == native::LINUX_X86_64
+        && (names.contains("pipe2") || names.contains("execve") || names.contains("getsockname"))
+        && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s| s == "() -> ExitStatus")
+    {
+        super::application_frames::preflight(package, source)?;
+    }
     if (arch, os) == native::LINUX_X86_64 && names.contains("echo")
         && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s| s == "() -> ExitStatus")
     {
@@ -2032,7 +2038,11 @@ pub(super) fn put_unified_function(
     let success_record = parsed.typed["result"]["result"][0]["struct_impl_hash"].as_str()
         .filter(|pin| package.tables["structures"].contains_key(*pin));
     if let Some(pin) = parsed.typed["result"]["struct_impl_hash"].as_str().or(success_record) {
-        if !super::native_record::declaration(package, pin)?.parents.is_empty() {
+        let declaration = super::native_record::declaration(package, pin)?;
+        if !declaration.parents.is_empty()
+            || (declaration.fields.iter().any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
+                && llmlang_spg::named_function_text::parent_record::conditional_candidate(source))
+        {
             let (text, body, _, _) = super::parent_record::project(package, parsed, provided, source, (arch, os))?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
         }

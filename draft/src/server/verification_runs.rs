@@ -221,11 +221,20 @@ pub(super) struct History<'a> {
     input: String,
     runs: BTreeMap<&'a str, Vec<&'a Value>>,
     provenance: ProofReceipts,
+    linked: Vec<(BTreeSet<String>, Self)>,
+    pub(super) embedded: bool,
 }
 
 impl<'a> History<'a> {
-    pub fn open(server: &Server, program: &'a Program) -> Result<Self> {
-        Self::from_inputs(server, program, &server.dependency_packages(program)?, false)
+    pub fn open(
+        server: &'a Server, program: &'a Program, package: &llmlang_spg::Package, checks: &[Value],
+    ) -> Result<Self> {
+        let dependencies = server.dependency_packages(program)?;
+        let mut history = Self::from_inputs(server, program, &dependencies, false)?;
+        if program.unified && !checks.is_empty() {
+            history.link(server, &dependencies, package, checks)?;
+        }
+        Ok(history)
     }
 
     /// Only the current owner's independently checkable sequence certificates
@@ -236,6 +245,49 @@ impl<'a> History<'a> {
         server: &Server, program: &'a Program, dependencies: &BTreeMap<String, &Program>,
     ) -> Result<Self> {
         Self::from_inputs(server, program, dependencies, true)
+    }
+
+    /// A linked Linux plan can contain a dependency's implementations.
+    /// Bind only a unique selected owner with the same function row. Use the
+    /// other selected inputs as-is: a missing or extra provider changes the
+    /// projection and is a miss. Do not resolve any unselected import here.
+    pub fn selected_output(
+        server: &Server, program: &'a Program, dependencies: &BTreeMap<String, &'a Program>,
+        package: &llmlang_spg::Package, checks: &[Value],
+    ) -> Result<Self> {
+        let mut history = Self::selected_certificates(server, program, dependencies)?;
+        history.link(server, dependencies, package, checks)?;
+        Ok(history)
+    }
+
+    fn link(
+        &mut self, server: &Server, dependencies: &BTreeMap<String, &'a Program>,
+        package: &llmlang_spg::Package, checks: &[Value],
+    ) -> Result<()> {
+        for (id, provider) in dependencies {
+            if !provider.unified || !provider.tables["verification_runs"].values()
+                .any(|r| r.get("certificate").is_some()) {
+                continue;
+            }
+            let mut implementations = BTreeSet::new();
+            for check in checks {
+                let Some(key) = check["implementation_hash"].as_str() else { continue };
+                if check["kind"] != "body_conformance" || self.program.tables["functions"].contains_key(key)
+                    || dependencies.values().filter(|p| p.tables["functions"].contains_key(key)).count() != 1 {
+                    continue;
+                }
+                if provider.tables["functions"].get(key).is_some_and(|r| package.tables["functions"].get(key) == Some(r)) {
+                    implementations.insert(key.to_owned());
+                }
+            }
+            if !implementations.is_empty() {
+                let mut selected = dependencies.clone();
+                selected.remove(id);
+                let owner = Self::selected_certificates(server, provider, &selected)?;
+                self.linked.push((implementations, owner));
+            }
+        }
+        Ok(())
     }
 
     fn from_inputs(
@@ -254,7 +306,7 @@ impl<'a> History<'a> {
                 }
             }
         }
-        Ok(Self { program, input, runs, provenance: provenance(server) })
+        Ok(Self { program, input, runs, provenance: provenance(server), linked: Vec::new(), embedded: false })
     }
 
     pub fn trace_identity(&self, check: &Value, sequence: Option<&str>) -> Option<(String, String)> {
@@ -267,7 +319,14 @@ impl<'a> History<'a> {
     }
 
     pub fn sequence(&self, check: &Value, digest: &str) -> impl Iterator<Item = &'a Value> + '_ {
-        self.candidates(sequence_row(check), sequence_context(check, digest))
+        let owner = self.sequence_owner(check).unwrap_or(self);
+        owner.candidates(sequence_row(check), sequence_context(check, digest))
+    }
+
+    fn sequence_owner(&self, check: &Value) -> Option<&Self> {
+        check["implementation_hash"].as_str().and_then(|id| {
+            self.linked.iter().find(|(ids, _)| ids.contains(id)).map(|(_, owner)| owner)
+        })
     }
 
     pub fn state(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
@@ -291,6 +350,9 @@ impl<'a> History<'a> {
     pub fn certificate_hit(&self, result: &mut Value, run: &Value) {
         let local = self.marker(run).is_some();
         report_hit(result, run, if local { "local" } else { "package" }, true);
+        if let Some(owner) = self.sequence_owner(result) {
+            result["verification_run_reuse"]["provider"] = json!(owner.program.name);
+        }
     }
 
     pub fn verdict_hit(&self, result: &mut Value, run: &Value, key: &str) -> bool {
@@ -885,13 +947,23 @@ mod tests {
         let incomplete = History::selected_certificates(&server, &program, &BTreeMap::new())?;
         assert_ne!(history.input, incomplete.input);
         assert!(history.runs.values().flatten().all(|r| r.get("certificate").is_some()));
-        let mut matches = 0;
+        let mut matches = BTreeSet::new();
+        let mut matched_rows = 0;
         for check in &plan.sequence_checks {
             if check["kind"] != "body_conformance" { continue; }
             let Some(wire) = check["conditions"].as_str() else { continue };
             let key = crate::boolean_certificates::key(&plan.request["package"]["manifest"], wire).unwrap();
             if history.sequence(check, &key).next().is_none() { continue; }
-            matches += 1;
+            matches.insert(key.clone());
+            matched_rows += 1;
+            if key == SEARCH {
+                let run = history.sequence(check, &key).next().unwrap();
+                let mut changed = program.clone();
+                changed.tables.get_mut("verification_obligations").unwrap()
+                    .get_mut(run["obligation_hash"].as_str().unwrap()).unwrap()["verification_context_hash"] = json!("stale");
+                let stale = History::selected_certificates(&server, &changed, &dependencies)?;
+                assert!(stale.sequence(check, &key).next().is_none());
+            }
             assert!(incomplete.sequence(check, &key).next().is_none());
             assert!(history.sequence(check, "altered wire").next().is_none());
             for field in ["rule_hash", "contract_hash", "implementation_hash"] {
@@ -900,7 +972,59 @@ mod tests {
                 assert!(history.sequence(&changed, &key).next().is_none());
             }
         }
-        assert_eq!(matches, 8);
+        assert_eq!((matched_rows, matches.len()), (9, 8));
+        assert!(matches.contains(SEARCH));
+        Ok(())
+    }
+
+    const SEARCH: &str = "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e";
+
+    #[test]
+    fn linked_history_uses_only_the_exact_unique_selected_owner() -> Result<()> {
+        let state = crate::tests::private_state_directory();
+        let mut server = Server::open(state.path())?;
+        let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+        let roots = packages.join("profiles/linux-framing");
+        for name in ["builtin", "syscalls"] {
+            server.call("import_package", json!({"path": roots.join(name)}))?;
+        }
+        let (provider, _) = Server::load_snapshot(&roots.join("stdlib"))?;
+        let (consumer, _) = Server::load_snapshot(&packages.join("bootstrap_spg_framing"))?;
+        let mut deps = server.dependency_packages(&provider)?;
+        let own = server.combine_selected(&provider, &deps)?;
+        let plan = server.prepare_selected_backend("verify", &provider, &own, None, &deps, false)?;
+        let owner = History::selected_certificates(&server, &provider, &deps)?;
+        let check = plan.sequence_checks.iter().find(|c| {
+            c["kind"] == "body_conformance" && c["predicate"] == "first_byte(bytes, needle)"
+        }).unwrap();
+        let id = check["implementation_hash"].as_str().unwrap();
+        let selected = BTreeSet::from([id]);
+        let run = owner.sequence(check, SEARCH).next().unwrap();
+        deps.insert(super::super::catalog_key(&provider)?, &provider);
+        let mut linked = server.combine_selected(&consumer, &deps)?;
+        let downstream = server.prepare_selected_backend(
+            "verify", &consumer, &linked, Some(&selected), &deps, false,
+        )?;
+        // Compare complete jobs (including assumptions), not just predicates.
+        assert!(downstream.sequence_checks.contains(check));
+        let wire = check["conditions"].as_str().unwrap();
+        assert_eq!(crate::boolean_certificates::key(&downstream.request["package"]["manifest"], wire).as_deref(), Some(SEARCH));
+        let root = History::selected_certificates(&server, &consumer, &deps)?;
+        assert!(root.sequence(check, SEARCH).next().is_none());
+        let select = |deps, package: &llmlang_spg::Package| -> Result<_> {
+            let history = History::selected_output(&server, &consumer, deps, package, &downstream.sequence_checks)?;
+            let candidate = history.sequence(check, SEARCH).next().cloned();
+            Ok(candidate)
+        };
+        assert_eq!(select(&deps, &linked)?.as_ref(), Some(run));
+        let mut missing = deps.clone();
+        missing.retain(|_, p| p.name != "syscalls");
+        assert!(select(&missing, &linked)?.is_none());
+        let mut ambiguous = deps.clone();
+        ambiguous.insert("duplicate".into(), &provider);
+        assert!(select(&ambiguous, &linked)?.is_none());
+        linked.tables.get_mut("functions").unwrap().remove(id);
+        assert!(select(&deps, &linked)?.is_none());
         Ok(())
     }
 

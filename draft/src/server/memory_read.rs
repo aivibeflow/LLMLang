@@ -10,6 +10,7 @@ use llmlang_spg::named_function_text::NamedFunctionText;
 use serde_json::{json, Value};
 
 use ast::PLAIN;
+pub(crate) mod file_progress;
 pub(super) mod native_stream;
 pub(super) fn kind(row: &Value) -> Option<bool> {
     match row["canonical_body"]["body"]["kind"].as_str()? {
@@ -75,7 +76,7 @@ pub(super) fn project(
                 &row["canonical_body"],
             )
             .map_err(validation)?;
-            named
+            let candidate = named
                 .replay_file_read_exact_candidate(&p.manifest, sig, pin, &transfer)
                 .map_err(validation)?;
             use super::changes::foreign_loan::{pending, Role};
@@ -96,10 +97,11 @@ pub(super) fn project(
                 "conditional_bounds":file_suffix_bounds()?,
             });
             site["query_hash"] = json!(hash(&("linux-read-exact-loan/v1", &site))?);
+            let progress = file_progress::conditional(&candidate, pin, &transfer, &site["query_hash"])?;
             return Err(validation(
                 "read_exact requires all-return suffix confinement, release and isolation evidence",
             )
-            .with_verification(json!({"loan_review":review,"site":site})));
+            .with_verification(json!({"loan_review":review,"site":site,"conditional_progress":progress})));
         }
         ReadPlan::checked(p, pin.clone())?;
     }

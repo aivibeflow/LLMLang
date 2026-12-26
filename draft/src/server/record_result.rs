@@ -224,7 +224,13 @@ pub(super) fn job(
     if named {
         super::structural_result::checked_row(package, function)?;
     }
-    let members = if mutation {
+    let expression = if named && !mutation {
+        let ast = super::unified_source::decode_row(package, function)?;
+        super::record_values::extended(&ast.body).then_some(ast.body)
+    } else { None };
+    let members = if expression.is_some() {
+        Vec::new()
+    } else if mutation {
         let body = serde_json::from_value(function["canonical_body"]["body"].clone())?;
         super::record_mutation::result_fields(&body, &typed, package)?
     } else {
@@ -287,6 +293,14 @@ pub(super) fn job(
         .unwrap();
         arguments.insert(name.to_owned(), (symbol, bits));
     }
+    let (members, mut projected) = if let Some(body) = expression {
+        let symbols = (0..body.parameters.len()).map(|i| format!("record_input_{i}")).collect();
+        let model = super::record_values::Model::build(&body, symbols, Some(&declaration))?;
+        script.push_str(&model.script);
+        (model.result.keys().map(|name| (name.clone(), None)).collect::<Vec<_>>(), model.result)
+    } else {
+        (members.into_iter().map(|(name, expr)| (name, Some(expr))).collect(), BTreeMap::new())
+    };
     let mut proof = Vec::new();
     let mut results = BTreeMap::new();
     let mut expected = BTreeMap::new();
@@ -300,13 +314,17 @@ pub(super) fn job(
         let Some(bits) = width(kind) else {
             return Ok(None);
         };
-        let Some(actual) = (Formula {
-            arguments: &arguments,
-            bits,
-            safe_arithmetic: Some(&mut proof),
-        })
-        .term(&expr) else {
-            return Ok(None);
+        let actual = if let Some(expr) = expr {
+            let Some(actual) = (Formula {
+                arguments: &arguments,
+                bits,
+                safe_arithmetic: Some(&mut proof),
+            }).term(&expr) else { return Ok(None); };
+            actual
+        } else {
+            let value = projected.remove(&name).ok_or_else(|| validation("missing projected result field"))?;
+            proof.push(format!("(and (<= 0 {value}) (<= {value} {}))", maximum(bits)));
+            value
         };
         let expected_expr = claim.get(&name).ok_or_else(|| {
             validation(format!(

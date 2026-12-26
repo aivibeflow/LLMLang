@@ -150,7 +150,48 @@ impl<'a> Node<'a> {
     }
 }
 
+/// All external rows that the dispatch condition renderer may inspect.
+/// Keep the map private so the caller cannot substitute a different provider
+/// for a direct pin. Imported requirements are in the canonical program itself.
+#[derive(Serialize)]
+struct Providers<'a>(BTreeMap<String, &'a Value>);
+
+#[derive(Serialize)]
+pub struct ConditionInput<'a> {
+    ast: &'a Value,
+    rule: &'a str,
+    providers: Providers<'a>,
+}
+
+impl<'a> ConditionInput<'a> {
+    pub fn resolve(package: &'a crate::Package, ast: &'a Value, rule: &'a str) -> Result<Self> {
+        let mut functions = BTreeMap::new();
+        let direct: Vec<ScalarReference> = serde_json::from_value(ast["body"]["direct"].clone())?;
+        for pin in direct {
+            let ScalarReference::RecordDirect { reference, .. } = pin else {
+                return Err(bad());
+            };
+            let id = reference.impl_hash;
+            let row = package.tables["functions"].get(&id).ok_or_else(bad)?;
+            functions.insert(id, row);
+        }
+        Ok(Self {
+            ast,
+            rule,
+            providers: Providers(functions),
+        })
+    }
+
+    pub fn render(&self) -> Result<String> {
+        render(&self.providers, self.ast, self.rule)
+    }
+}
+
 pub fn conditions(package: &crate::Package, ast: &Value, rule: &str) -> Result<String> {
+    ConditionInput::resolve(package, ast, rule)?.render()
+}
+
+fn render(providers: &Providers<'_>, ast: &Value, rule: &str) -> Result<String> {
     decode(ast)?;
     let p: Program = serde_json::from_value(ast["body"].clone())?;
     require(if p.launch {
@@ -160,13 +201,13 @@ pub fn conditions(package: &crate::Package, ast: &Value, rule: &str) -> Result<S
     })?;
     let root = Node(&p.steps, p.steps.len() - 1);
     if p.launch {
-        launch(package, root)
+        launch(providers, root)
     } else {
-        command(package, root, rule)
+        command(providers, root, rule)
     }
 }
 
-fn command(package: &crate::Package, root: Node<'_>, rule: &str) -> Result<String> {
+fn command(providers: &Providers<'_>, root: Node<'_>, rule: &str) -> Result<String> {
     require(root.0[root.1].1 == Never)?;
     let export = *root.args()?.get(1).ok_or_else(bad)?;
     let flag = export.local()?;
@@ -174,7 +215,7 @@ fn command(package: &crate::Package, root: Node<'_>, rule: &str) -> Result<Strin
     export.one()?.eq_literal(1, b"selected-fields")?;
     let mut bad_exit = vec![];
     if rule != COMMAND {
-        output::check(package, root, rule == SELECT, &mut bad_exit)?;
+        output::check(providers, root, rule == SELECT, &mut bad_exit)?;
     }
     let mut writes = 0;
     for (i, Step(_, _, op)) in root.0.iter().enumerate() {
@@ -190,7 +231,7 @@ fn command(package: &crate::Package, root: Node<'_>, rule: &str) -> Result<Strin
                         ret.term(&[(flag, "export")])?
                     )),
                     Op::Direct(pin) => {
-                        let row = package.tables["functions"].get(pin).ok_or_else(bad)?;
+                        let row = providers.0.get(pin).ok_or_else(bad)?;
                         let body = &row["canonical_body"];
                         require(
                             super::super::file_buffer::decode(body)?.0
@@ -243,7 +284,7 @@ fn command(package: &crate::Package, root: Node<'_>, rule: &str) -> Result<Strin
     ))
 }
 
-fn launch(package: &crate::Package, root: Node<'_>) -> Result<String> {
+fn launch(providers: &Providers<'_>, root: Node<'_>) -> Result<String> {
     let top = root.args()?;
     let [argc, catalog, export, bundle, tail @ ..] = top.as_slice() else {
         return Err(bad());
@@ -354,7 +395,7 @@ fn launch(package: &crate::Package, root: Node<'_>) -> Result<String> {
     let Op::Direct(join) = dir.op() else {
         return Err(bad());
     };
-    let target = package.tables["functions"].get(join).ok_or_else(bad)?;
+    let target = providers.0.get(join).ok_or_else(bad)?;
     require(
         scalar_rule(target["provided_contract_hash"].as_str().ok_or_else(bad)?)
             == Some("concat_bytes(arg0, arg1)")
@@ -370,7 +411,7 @@ fn launch(package: &crate::Package, root: Node<'_>) -> Result<String> {
         return Err(bad());
     };
     ordinary(tail, argc.local()?, command)?;
-    let target = package.tables["functions"].get(command).ok_or_else(bad)?;
+    let target = providers.0.get(command).ok_or_else(bad)?;
     require(
         matches!(
             scalar_rule(target["provided_contract_hash"].as_str().ok_or_else(bad)?),
@@ -430,7 +471,7 @@ fn launch(package: &crate::Package, root: Node<'_>) -> Result<String> {
                 require(matches!(Node(root.0, i).result()?.number()?, 1 | 2))?;
             }
             Op::Direct(pin) if bundle_steps.contains(&i) => {
-                let other = package.tables["functions"].get(pin).ok_or_else(bad)?;
+                let other = providers.0.get(pin).ok_or_else(bad)?;
                 if other["canonical_body"]["body"]["kind"] == KIND {
                     require(pin == command)?;
                     require(i == terminal.1 || i == regular.1)?;

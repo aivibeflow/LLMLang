@@ -7,6 +7,10 @@
 #[cfg(test)]
 pub(crate) mod validator_length;
 mod framing;
+mod generation;
+mod selected;
+use selected::Renderer;
+use generation::Generator;
 
 use super::z3_solver::{Outcome, Solver};
 use super::{
@@ -1868,6 +1872,7 @@ fn byte_append_assumption<'a>(
 }
 
 fn byte_join_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -1899,7 +1904,9 @@ fn byte_join_job(
     else { return Ok(None); };
     // A provider with a failed copy proof must fail independently when the
     // verifier traverses the exact ordinary call.
-    let mut result = match byte_join_conditions(source, values_name, separator_name) {
+    let mut result = match selected::conditions(cache, package, implementation, signature, rule,
+        Some(trap_contract), Some((catalog, &["stdlib::append_bytes"])),
+        Renderer::Join { source, values: values_name, separator: separator_name }) {
         Ok(query) => sequence_job(check, implementation, rule, query),
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -1909,6 +1916,7 @@ fn byte_join_job(
 }
 
 fn c_string_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -1924,11 +1932,13 @@ fn c_string_job(
         return Ok(None);
     }
     let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
-    let (conditions, providers) = match super::c_string_proof::query(package, signature, rule, source, catalog) {
+    let (conversion, names, providers) = match super::c_string_proof::prepare(package, signature, rule, source, catalog) {
         Ok(proof) => proof,
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
     };
+    let conditions = selected::conditions(cache, package, implementation, signature, rule,
+        Some(trap), Some((catalog, &[&names[0], &names[1]])), Renderer::CString(conversion))?;
     let mut job = sequence_job(check, implementation, rule, conditions);
     job["primitive_assumptions"] = json!([trap]);
     job["c_string_providers"] = providers;
@@ -1936,6 +1946,7 @@ fn c_string_job(
 }
 
 fn errno_framing_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -1956,7 +1967,14 @@ fn errno_framing_job(
         return Ok(None);
     };
     let row = &package.tables["functions"][implementation];
-    let (conditions, providers) = match super::errno_framing_proof::query(package, row, signature, rule, source, catalog) {
+    let (conditions, providers) = match super::errno_framing_proof::prepare(package, row, signature, rule, catalog)
+        .and_then(|(input, providers)| {
+            let query = selected::conditions(cache, package, implementation, signature, rule,
+                Some(trap), Some((catalog, &["stdlib::unsigned_abs", "stdlib::decimal_digits",
+                    "stdlib::write_decimal_digits", "stdlib::append_bytes"])),
+                Renderer::Diagnostic { source, input: &input })?;
+            Ok((query, providers))
+        }) {
         Ok(proof) => proof,
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -2080,6 +2098,7 @@ fn checked_utf8_copy_query(append: bool) -> String {
 }
 
 fn text_copy_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -2114,7 +2133,9 @@ fn text_copy_job(
     }
     let Some(trap_contract) = byte_append_assumption(package, implementation, boundaries, catalog)?
     else { return Ok(None); };
-    let mut result = match text_copy_conditions(source, value, other) {
+    let mut result = match selected::conditions(cache, package, implementation, signature, rule,
+        Some(trap_contract), Some((catalog, &["stdlib::append_bytes"])),
+        Renderer::Copy { source, value, other }) {
         Ok(query) => sequence_job(check, implementation, rule, query),
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -2523,6 +2544,7 @@ fn vector_push_conditions(slot: &str, written_length: &str) -> String {
 
 /// Select a supported sequence proof and bind its conditions to the rule.
 pub(super) fn job(
+    conditions: &super::proof_derivations::Derivations<String>,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -2545,6 +2567,19 @@ pub(super) fn job(
         .function_signature(row)
         .map_err(super::validation)?
         .typed;
+    // These generators consume no provider table. All graph-dependent
+    // admission precedes lookup. Rebuild each check envelope independently.
+    let generated = |rule: &Value, generator: Generator<'_>| -> Result<String> {
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(unsupported)?;
+        let input = generation::Input {
+            version: &package.manifest.language_version,
+            registry: &package.manifest.language_component_registry_digest,
+            implementation, row, signature: &signature, contract,
+            contract_row: package.tables["contracts"].get(contract).ok_or_else(unsupported)?,
+            rule, generator,
+        };
+        input.conditions(conditions)
+    };
     if super::memory_read::kind(row) == Some(false) {
         let [rule] = rules else { return Err(unsupported()) };
         if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX
@@ -2571,9 +2606,7 @@ pub(super) fn job(
         if body["body"]["kind"] == byte_program::KIND {
             if rule["kind"] != "ensures" { return Err(unsupported()); }
             super::changes::check_exact_function_contract(package, contract)?;
-            let query = refusal::conditions(
-                body, contract, rule["predicate"].as_str().ok_or_else(unsupported)?,
-            ).map_err(super::validation)?;
+            let query = generated(rule, Generator::ByteProgram)?;
             return Ok(Some(sequence_job(check, implementation, rule, query)));
         }
         if let Some(predicate) = refusal::scalar_rule(contract) {
@@ -2582,11 +2615,12 @@ pub(super) fn job(
             }
             super::changes::check_exact_function_contract(package, contract)?;
             let query = if super::stream_dispatch::covers(row) {
-                llmlang_spg::canonical_ast::dispatch::assurance::conditions(package, body, predicate)
-                    .map_err(super::validation)?
+                let input = llmlang_spg::canonical_ast::dispatch::assurance::ConditionInput::resolve(
+                    package, body, predicate).map_err(super::validation)?;
+                selected::conditions(conditions, package, implementation, &signature, rule,
+                    None, None, Renderer::Dispatch(input))?
             } else {
-                framing::conditions(row, predicate).map_err(|_|
-                    super::validation(format!("unsupported scalar byte proof for {predicate}")))?
+                generated(rule, Generator::Framing)?
             };
             return Ok(Some(sequence_job(check, implementation, rule, query)));
         }
@@ -2611,27 +2645,12 @@ pub(super) fn job(
         if !needed.iter().all(|name| super::native::collection_operation_is_intrinsic(name, &package.manifest.language_version, catalog)) {
             return Ok(None);
         }
-        let conditions = match profile.name {
-            "stdlib.iter" => shared_cursor_conditions(&source, "value")?,
-            "stdlib.iter_mut" => mutable_cursor_conditions(&source, "value")?,
-            "stdlib.next" => first_event_conditions(&source, "value")?,
-            "stdlib.position_iter" => iterator_observation_conditions(&source, "value", "predicate")?,
-            "stdlib.position" => first_observation_conditions(&source, "value", Observation::Callback("predicate"))?,
-            "stdlib.split" => split_conditions(&source, "value", "predicate")?,
+        match profile.name {
             "stdlib.filter" => return super::filter_proof::job(&signature, &source, implementation, check, rules),
             "stdlib.zip" => return zip_job(&signature, &source, implementation, check, rules),
-            "stdlib.and_then" => r#"
-                (declare-const present Bool)
-                (declare-const payload Int)
-                (declare-fun callback (Int) Int)
-                (declare-const none Int)
-                (define-fun calls () Int (ite present 1 0))
-                (define-fun result () Int (ite present (callback payload) none))
-                (assert (or (and present (or (distinct calls 1) (distinct result (callback payload))))
-                            (and (not present) (or (distinct calls 0) (distinct result none)))))
-            "#.into(),
-            _ => return Ok(None),
-        };
+            _ => {}
+        }
+        let conditions = generated(rule, Generator::Traversal { name: profile.name, source: &source })?;
         return Ok(Some(sequence_job(check, implementation, rule, conditions)));
     }
     if let ([rule], Some(catalog), Some(op)) = (rules, catalog, super::byte_output::Operation::decode(&row["canonical_body"])) {
@@ -2649,7 +2668,7 @@ pub(super) fn job(
         if super::owned_c_string::is_join(row) {
             // Only after strict current-edition projection, reuse the checked
             // two-pass traversal over the internal size spelling.
-            let mut result = byte_join_job(package, implementation, check, rules, &signature,
+            let mut result = byte_join_job(conditions, package, implementation, check, rules, &signature,
                 &source.replace("USize", "Usize"), boundaries, catalog)?;
             if let Some(job) = &mut result {
                 let (append, _, append_rule) = proof_provider(package, catalog, "stdlib::append_bytes")?;
@@ -2659,22 +2678,24 @@ pub(super) fn job(
             }
             return Ok(result);
         }
-        return c_string_job(package, implementation, check, rule, &signature, source, boundaries, catalog);
+        return c_string_job(conditions, package, implementation, check, rule, &signature, source, boundaries, catalog);
     }
     if let ([rule], Some(catalog), Some(_)) = (rules, catalog, super::owned_text::form(row)) {
         use llmlang_spg::canonical_ast::owned_text::Form;
         let (form, provider, _) = super::owned_text::checked_row(package, row)?;
         super::owned_text::select(package, catalog, form, provider)?;
-        let (query, trap) = if form == Form::PushChar {
+        let (name, append, trap) = if form == Form::PushChar {
             // The checked body encodes the original Unicode scalar into a
             // live four-byte buffer, then reborrows the complete UTF-8 view
             // into the exact append provider. Its public proof is a call
             // obligation of this row.
-            (checked_utf8_copy_query(true), None)
+            ("stdlib::push_str", true, None)
         } else {
             let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
-            (checked_utf8_copy_query(form == Form::Append), Some(trap))
+            ("stdlib::append_bytes", form == Form::Append, Some(trap))
         };
+        let query = selected::conditions(conditions, package, implementation, &signature, rule,
+            trap, Some((catalog, &[name])), Renderer::Utf8 { append })?;
         let mut evidence = sequence_job(check, implementation, rule, query);
         if let Some(trap) = trap { evidence["primitive_assumptions"] = json!([trap]); }
         return Ok(Some(evidence));
@@ -2806,10 +2827,10 @@ pub(super) fn job(
     if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
         if signature.get("type_parameters").is_none() {
             if let Some(catalog) = catalog {
-                if let Some(job) = c_string_job(package, implementation, check, rule, &signature, source, boundaries, catalog)? {
+                if let Some(job) = c_string_job(conditions, package, implementation, check, rule, &signature, source, boundaries, catalog)? {
                     return Ok(Some(job));
                 }
-                if let Some(job) = errno_framing_job(package, implementation, check, rule, &signature, source, boundaries, catalog)? {
+                if let Some(job) = errno_framing_job(conditions, package, implementation, check, rule, &signature, source, boundaries, catalog)? {
                     return Ok(Some(job));
                 }
             }
@@ -2881,12 +2902,12 @@ pub(super) fn job(
     if signature.get("type_parameters").is_none() {
         if let (Some(source), Some(catalog)) = (row["canonical_body"].as_str(), catalog) {
             if let Some(job) = byte_join_job(
-                package, implementation, check, rules, &signature, source, boundaries, catalog,
+                conditions, package, implementation, check, rules, &signature, source, boundaries, catalog,
             )? {
                 return Ok(Some(job));
             }
             if let Some(job) = text_copy_job(
-                package, implementation, check, rules, &signature, source, boundaries, catalog,
+                conditions, package, implementation, check, rules, &signature, source, boundaries, catalog,
             )? {
                 return Ok(Some(job));
             }
@@ -3186,6 +3207,7 @@ pub(super) fn solve(
             && check.get("join_providers").is_none() && check.get("byte_update_provider").is_none())
             .then(|| boolean::key(manifest, wire)).flatten();
         let history_candidate = history.zip(history_key.as_deref());
+        let report_history = history.is_some_and(|h| !h.embedded);
         let receipt = receipts.as_ref().and_then(|cache| {
             let input = json!([
                 "llmlang-sequence-query/v1", manifest["language_version"],
@@ -3210,16 +3232,21 @@ pub(super) fn solve(
                         let Ok(certificate) = serde_json::from_value::<VerificationCertificate>(value.clone()) else {
                             return false;
                         };
+                        // The standalone provider report participates in the
+                        // dependency digest. Replay against the current wire,
+                        // but leave its established evidence shape intact.
+                        let mut scratch = json!({});
+                        let evidence = if report_history { &mut *check } else { &mut scratch };
                         let accepted = super::run_timing::measure("certificate", format, || {
                             let valid = if format == boolean::FORMAT {
-                                boolean::replay(wire, key, certificate.payload(), check)
+                                boolean::replay(wire, key, certificate.payload(), evidence)
                             } else {
-                                sequence::replay(wire, key, &certificate, format == sequence::FRAGMENTS, check)
+                                sequence::replay(wire, key, &certificate, format == sequence::FRAGMENTS, evidence)
                             };
                             valid.then_some(()).ok_or(())
                         }).is_ok();
                         if accepted {
-                            history.certificate_hit(check, run);
+                            if report_history { history.certificate_hit(check, run); }
                             return true;
                         }
                         return false;
@@ -3242,7 +3269,7 @@ pub(super) fn solve(
                     Outcome::Unsat(_) => {
                         if let Some((cache, key)) = &receipt {
                             cache.save(key, &json!({"status":"VERIFIED"}));
-                            if history_candidate.is_some() {
+                            if report_history && history_candidate.is_some() {
                                 check["local_run_proof_key"] = json!(key);
                             }
                         }
@@ -3279,7 +3306,7 @@ pub(super) fn solve(
         {
             boolean::record(directory, manifest, wire, check);
             if let Some(key) = history_key.as_deref().filter(|_| check.get("checked_certificate").is_none()) {
-                sequence::record(wire, key, check, history.is_some());
+                sequence::record(wire, key, check, report_history);
             }
         }
         if let Some(key) = history_key.or_else(|| check["certificate_evidence"]["query_digest"].as_str().map(str::to_owned)) {
@@ -3358,6 +3385,15 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         checks[index]["status"] = json!("UNKNOWN");
         checks[index]["reason"] = json!("owned byte update lacks its exact exclusive writer proof");
     }
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        (check["kind"] == super::frame_layout::PROOF_KIND && check["status"] == "VERIFIED"
+            && !super::frame_helpers::layout_ready(check, &checks)).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("frame layout lacks its exact verified stride or signed reader");
+    }
+    super::parser_proof::reconcile(&mut checks);
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {
         if checks.iter().all(|check| check["status"] == "VERIFIED") {

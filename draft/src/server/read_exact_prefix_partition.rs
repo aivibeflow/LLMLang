@@ -4,70 +4,12 @@ use super::{selected_domain, PREFIX, READ};
 use crate::{
     hash,
     linear_certificate::{implies, Inequality},
+    memory_read::file_progress::partition as geometry,
     native, read_prefix, validation, Result,
 };
 use serde_json::{json, Value};
 
 const PLAN_DOMAIN: &str = "llmlang-read-exact-staged-plan/v1";
-
-/// Certify the half-open split independently of which byte contents are observed.
-fn geometry() -> Result<Value> {
-    let bound = |coefficients, upper| Inequality {
-        coefficients,
-        upper,
-    };
-    // Variables are [upper, cut, index]. Each range uses an inclusive start
-    // and exclusive end. A gap is an index in the parent outside both parts.
-    let before = bound([0, -1, 1], -1);
-    let at_or_after = bound([0, 1, -1], 0);
-    let cut_within_upper = bound([-1, 1, 0], 0);
-    let contradiction = bound([0, 0, 0], -1);
-    let split = [before, at_or_after];
-    let inclusion = [before, cut_within_upper];
-    let end_empty = [
-        at_or_after,
-        bound([-1, 0, 1], -1), // index < upper
-        bound([1, -1, 0], 0),  // upper <= cut at an equal end
-    ];
-    let goals = [
-        (
-            "parts_cannot_overlap",
-            split.as_slice(),
-            &[0, 1][..],
-            contradiction,
-        ),
-        // Negating the shared cut conditions swaps the same integer inequalities.
-        (
-            "parent_index_cannot_miss_both_parts",
-            &split,
-            &[1, 0],
-            contradiction,
-        ),
-        (
-            "left_part_stays_below_upper",
-            &inclusion,
-            &[0, 1],
-            bound([-1, 0, 1], -1),
-        ),
-        (
-            "cut_at_upper_leaves_no_right_index",
-            &end_empty,
-            &[0, 1, 2],
-            contradiction,
-        ),
-    ];
-    let mut checked = Vec::new();
-    for (name, premises, steps, conclusion) in goals {
-        if !implies(premises, steps, conclusion) {
-            return Err(validation(format!(
-                "read_exact partition could not prove {name}"
-            )));
-        }
-        checked
-            .push(json!({"name":name,"premises":premises,"steps":steps,"conclusion":conclusion}));
-    }
-    Ok(json!({"variables":["upper","cut","index"],"obligations":checked}))
-}
 
 /// Bind the logical partition to in-process staged source and selected-reader replays.
 pub(super) fn check(plan: &Value, reader: &read_prefix::NativeFileTransfer) -> Result<Value> {

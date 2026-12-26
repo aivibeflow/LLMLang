@@ -59,7 +59,8 @@ struct Source {
 }
 
 /// The checked inputs to the owned-byte contract, independent of source or solver syntax.
-struct Conversion {
+#[derive(serde::Serialize)]
+pub(super) struct Conversion {
     capacity_extra: u8,
     needle: u8,
     terminator: u8,
@@ -172,7 +173,7 @@ impl Source {
 
 impl Conversion {
     /// Render the existing solver query for the checked conversion values.
-    fn conditions(&self) -> String {
+    pub(super) fn conditions(&self) -> String {
         let Self {
             capacity_extra,
             needle,
@@ -257,6 +258,17 @@ pub(super) fn query(
     source: &str,
     catalog: &Catalog,
 ) -> Result<(String, Value)> {
+    let (conversion, _, providers) = prepare(package, signature, rule, source, catalog)?;
+    Ok((conversion.conditions(), providers))
+}
+
+pub(super) fn prepare(
+    package: &Package,
+    signature: &Value,
+    rule: &Value,
+    source: &str,
+    catalog: &Catalog,
+) -> Result<(Conversion, [String; 2], Value)> {
     let Some([input]) = signature["parameters"].as_array().map(Vec::as_slice) else {
         return Err(unsupported());
     };
@@ -283,10 +295,8 @@ pub(super) fn query(
         return Err(unsupported());
     }
     let source = Source::parse(source, name)?;
-    Ok((
-        source.conversion.conditions(),
-        source.providers(package, catalog)?,
-    ))
+    let providers = source.providers(package, catalog)?;
+    Ok((source.conversion, [source.find, source.append], providers))
 }
 
 /// Derive the same proof inputs from the canonical comparison and exact archived call selections.
