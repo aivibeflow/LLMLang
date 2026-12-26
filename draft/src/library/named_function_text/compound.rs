@@ -128,7 +128,7 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
         }
         Stmt::Expr(Expr::Assign(update), Some(_)) if update.attrs.is_empty() =>
             Ok(format!("{} = {};", expr(&update.left, depth)?, expr(&update.right, depth)?)),
-        Stmt::Expr(value @ (Expr::Break(_) | Expr::Continue(_) | Expr::Binary(_) | Expr::Unsafe(_)), Some(_)) =>
+        Stmt::Expr(value @ (Expr::Break(_) | Expr::Continue(_) | Expr::Binary(_) | Expr::Unsafe(_) | Expr::Try(_)), Some(_)) =>
             Ok(format!("{};", expr(value, depth)?)),
         Stmt::Expr(Expr::Call(call), Some(_)) => Ok(format!("{};", expr(&Expr::Call(call.clone()), depth)?)),
         Stmt::Expr(value, None) => expr(value, depth),

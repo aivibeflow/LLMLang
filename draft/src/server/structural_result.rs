@@ -1,4 +1,5 @@
 //! Verify named value projections and prepare their native lowering.
+mod propagation;
 use super::{changes, native, native_constant, native_record, validation, Package, Result};
 use llmlang_spg::{
     canonical_ast::{self, AstEnvelope, BodyType},
@@ -11,9 +12,9 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 
 pub(super) fn covers_sum_try(typed: &Value) -> bool {
-    let Some([input]) = typed["parameters"].as_array().map(Vec::as_slice) else { return false; };
+    let Some(inputs) = typed["parameters"].as_array() else { return false; };
     matches!(typed["result"].as_str(), Some("Option<Bool>" | "Result<Bool, I32>"))
-        && input["type"] == typed["result"]
+        && !inputs.is_empty() && inputs.iter().all(|p| p["type"] == typed["result"])
         && ["type_parameters", "callable_kind", "safety"].iter().all(|key| typed.get(key).is_none())
 }
 
@@ -469,11 +470,11 @@ pub(super) fn checked_generic_sum(
     let provided = row["provided_contract_hash"].as_str()
         .ok_or_else(|| validation("missing generic sum contract"))?;
     let (named, body) = project_generic_sum(package, signature, provided, &text.text)?;
-    if named != text || row["canonical_body"] != serde_json::to_value(body)? {
+    if named != text || row["canonical_body"] != serde_json::to_value(&body)? {
         return Err(validation("stored generic sum disagrees with its exact typed body"));
     }
     Ok(CheckedRow {
-        body: syn::parse_str(&text.text).map_err(validation)?,
+        body: propagation::lower(&body.body, &text.text)?,
         layouts: BTreeMap::new(),
     })
 }
@@ -509,11 +510,11 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
         let provided = row["provided_contract_hash"].as_str()
             .ok_or_else(|| validation("missing pure sum propagation contract"))?;
         let (checked_text, body) = project_sum_try(package, &signature, provided, &text.text)?;
-        if text != checked_text || row["canonical_body"] != serde_json::to_value(body)? {
+        if text != checked_text || row["canonical_body"] != serde_json::to_value(&body)? {
             return Err(validation("stored sum propagation does not match its exact typed body"));
         }
         return Ok(Some(CheckedRow {
-            body: syn::parse_str(&text.text).map_err(validation)?,
+            body: propagation::lower(&body.body, &text.text)?,
             layouts: BTreeMap::new(),
         }));
     }

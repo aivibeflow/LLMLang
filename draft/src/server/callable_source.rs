@@ -295,7 +295,8 @@ fn project_body_with_syntax(
     }
     let spelling = signature.typed["result"].as_str()
         .ok_or_else(|| validation("unsupported result type in the callable-source projection"))?;
-    let parametric_sum = active && llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed);
+    let parametric_sum = active && (llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed)
+        || super::structural_result::covers_sum_try(&signature.typed));
     let expanded = match type_parameters.as_slice() {
         [ok, err] if parametric_sum && spelling == format!("Result<{ok},{err}>") =>
             Some(format!("Result<{ok}, {err}>")),
@@ -790,6 +791,7 @@ impl Lower<'_> {
                         // An observable discard of one admitted form.
                         match unparenthesized(expr) {
                             Expr::Call(_) | Expr::Await(_) | Expr::Closure(_) => {}
+                            Expr::Try(_) if self.parametric_sum => {}
                             _ => return Err(diagnostic(expr.span(),
                                 "only calls, awaits and closures are admitted as discarded statements")),
                         }
@@ -1066,20 +1068,25 @@ impl Lower<'_> {
         self.slots.push(BTreeMap::new());
         self.declare(&name, Slot { ty: bound, mutable: false, callback: None });
         let result = self.result.clone();
-        let success = self.expr_in(&hit.body, Some(&result));
+        let mut lower_arm = |lower: &mut Self, expr: &Expr| -> Result<Vec<AuthoredStatement>> {
+            if let Expr::Block(block) = expr {
+                if lower.parametric_sum && block.attrs.is_empty() && block.label.is_none() {
+                    return lower.statements(&block.block.stmts, true, returns);
+                }
+            }
+            let (value, ty) = lower.expr_in(expr, Some(&result))?;
+            returns.push(ty);
+            Ok(vec![AuthoredStatement::Return(value)])
+        };
+        let success = lower_arm(self, &hit.body)?;
         self.slots.pop();
-        let (success, hit_type) = success?;
         self.slots.push(BTreeMap::new());
         if let Some((name, bound)) = Self::pattern_binding_type(&fallback, &ty) {
             self.declare(&name, Slot { ty: bound, mutable: false, callback: None });
         }
-        let failure = self.expr_in(&miss.body, Some(&result));
+        let failure = lower_arm(self, &miss.body)?;
         self.slots.pop();
-        let (failure, miss_type) = failure?;
-        returns.extend([hit_type, miss_type]);
-        let arm = |pattern, value| AuthoredMatchArm {
-            pattern, guard: None, statements: vec![AuthoredStatement::Return(value)],
-        };
+        let arm = |pattern, statements| AuthoredMatchArm { pattern, guard: None, statements };
         Ok(AuthoredStatement::Match {
             scrutinee,
             arms: vec![arm(pattern, success), arm(fallback, failure)],
