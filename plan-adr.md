@@ -1849,7 +1849,7 @@ do not block regeneration of current development packages.
 | 147 | Perform the final readiness check for PR #1069. Mark the PR ready for review only after full implementation of ADR-073/074/075, successful Required CI, updated active packages, applicable release migrations and resolution of blocking findings. Do not merge the PR yourself outside the project's prescribed process. | The PR is ready for review and subsequent merge under repository rules. | NOT VERIFIED | Keep PR 1069 in draft until canonical equivalence, proof coverage, active package regeneration, canonical text restore, clean bootstrap and final audits are complete. Native Darwin validation is separately deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [plan-adr.md](plan-adr.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 146,150 | independent audit, traceability, remediation, rebase, final report and review |
 | 148 | Implement the target ABI word integers `IWord` and `UWord` from ADR-080. | Every supporting ABI profile explicitly defines word width. Target layout and numeric limits agree on 32-bit and 64-bit profiles including cross-builds. Canonical names keep distinct host-independent identities. Target-dependent receipts and proof inputs retain the ABI and resolved width. Unknown targets or widths and implicit conversions fail closed. Tests cover explicit conversions and fixed 64-bit `USize`. | DONE | The [ordinary unified scalar implementation and evidence](draft/reports/implementation-080-word-integers.md) cover named MCP publication, cold Git restore, both ABI layouts, checked casts, target-bound proof and build replay. Linux x86-64 ran natively and Linux i686 under QEMU. The i686 target is scoped to closed scalar word functions. See the [MCP test](draft/build/server/tests/unified_target_word_e2e.py) and [earlier detached comparison](research/compiler-and-translation/RT-09/WORD-LOCAL-I686-01/REPORT.md). | 048,051 | type identity, ABI profiles, layout, code generation, build receipts, verification and conversion tests |
 | 149 | Migrate active LLMLang source, publishers, packages, examples and tests to `USize` and any established signed size spelling to `ISize`. | Authoring and rendering use the canonical source spelling. Regenerate changed preimages and the full exact import and publication closure twice from clean inputs. Replay builds, proofs and receipts under new identities, and reject stale pins without fallback. Historical archives retain exact readability, scalar wire `usize` and fixed 64-bit size semantics. `ISize` remains reserved pending its own type design. | PARTIAL | The active Linux raw builtin and its exact comparison closure use the [accepted spelling](draft/adr/080-target-abi-word-integers.md). The source spelling remains in other signatures and some composite canonical descriptors. The [guarded range](#bounded-shared-byte-comparison-in-unified-builds-038-149) and [bounded append](#active-bounded-append-from-stdlib-126-149) have exact cold receipts. Package publishers and examples require dependency-ordered replay with exact edition handling. The full-graph guard still applies under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). | 023 | source parser, signature rendering, identity preimages, exact imports, package publishers and replay |
-| 150 | Generate and restore versioned canonical LLMLang text in unified Protobuf FUNCTIONS records, preserving variable and parameter names and including reversible foreign declarations. | Round-trip from clean Git without an AST cache. The reconstructed canonical AST bytes, BodyHash and ImplHash match the authoring path. The same named AST prints byte-identically regardless of input trivia. Local renames appear in text and may preserve BodyHash and ImplHash. Existing rows stay immutable. Display and cross-catalog conflict handling for independently generated same-identity texts remain open. Type, operator, evaluation order and exact reference changes stay distinct. Reject unsupported formats, missing pins and forged identities. Preserve historical bytes. | PARTIAL | The [wave 9 named roster](#wave-9-named-recovery-144-150) covers the remaining 12 product directories. The [printing regression](#wave-9-printing-and-name-preservation-150) checks fresh row generation twice across all 37 product directories. The [accepted amendment](draft/adr/074-bodyhash-and-duplicate-discovery.md) defines storage separately from unchanged identity. The [text codec](draft/src/library/named_function_text.rs) covers the original stdlib byte search and update, the compiler signed-offset reader, the registered Linux raw syscall tail and authored foreign declarations. The [byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py) restores stored text through a clean Git checkout without a canonical AST field on wire. The [guarded-reader replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py) loads the compiler reader through Stage 0. The [builtin wrapper replay](draft/build/server/tests/unified_named_syscall_e2e.py) restores all four exact registrations, checks real Linux read, write, EOF and errno, and observes the trap abort in a child process. The [bootstrap operand guard](draft/build/server/tests/unified_bootstrap_token_e2e.py) restores named text with eleven exact direct-call sites and checks their resolved obligation. The [calculator replay](draft/build/server/tests/unified_ordinary_scalar_e2e.py) stores four shipped checked arithmetic bodies and one named local, checks byte-stable formatting and immutable row reuse after local renames, and compares File/SQLite O0/O3 against the previous profile. The [balance-transfer replay](draft/build/server/tests/unified_balance_rebind_e2e.py) reconstructs the same four ordered arguments for exact direct and qualified package calls, restores both from clean Git under File/SQLite at O0/O3, and preserves the named package requirement while switching compatible providers. The [compound replay](draft/build/server/tests/unified_compound_text_e2e.py) uses one formatter and reader for first_byte, append_byte and the admitted owned Result branch. It checks both Result outcomes and the exact layouts and fields of DecimalDigits and TransferError through cold File and SQLite O0/O3. The same replay covers the shipped generic result_ok and a scalar field read of the exact DecimalDigits layout. It checks both Result outcomes with a non-Copy payload and exact destruction, independently derives the BodyHashes, and runs the two forms from cold File and SQLite at O0/O3. The [decimal writer replay](draft/build/server/tests/unified_decimal_suffix_e2e.py) preserves the shipped exclusive slice, exact DecimalDigits layout, and suffix contract. Publication and native build require the same body proof. Cold File and SQLite at O0/O3 compare the full buffer against independent decimal formatting. The [local byte-copy replay](draft/build/server/tests/unified_owned_byte_vec_e2e.py) stores the checked allocation, traversal and consuming return as named text and verifies exact hashes and independent ownership across cold Git restores. Consuming ByteVec moves, shipped bounded append, guarded window returns and ordinary typed scalar conversions also retain names and reconstruct the previous BodyHashes. Pin-free ordinary scalar offline fixtures use the same named text and retain prior logical identities. The [framing byte-vector callers](#exact-u8-vector-calls-in-framing-012-126-150) restore named locals with the original generic call requirements and reconstruct the ordered U8 AST. The [owned Text replay](#independent-first-block-integration-012-026-128-150) restores the named copy, exclusive append, scalar append and consuming UTF-8 conversion under File and SQLite at O0/O3. The [standalone UTF-8 replay](draft/build/server/tests/unified_utf8_transfer_e2e.py) preserves named owner moves and variant forwarding with the complete Result and no AST cache. The [remaining writers](#canonical-function-text-150) record the authoring and conversion fallbacks. Active package regeneration and the complete text transition remain open. | 008,014 | body text printer/parser, Protobuf schema, SPG save/load and cold restore, Stage 0, migration and regression tests |
+| 150 | Generate and restore versioned canonical LLMLang text in unified Protobuf FUNCTIONS records, preserving variable and parameter names and including reversible foreign declarations. | Round-trip from clean Git without an AST cache. The reconstructed canonical AST bytes, BodyHash and ImplHash match the authoring path. The same named AST prints byte-identically regardless of input trivia. Local renames appear in text and may preserve BodyHash and ImplHash. Existing rows stay immutable. Display and cross-catalog conflict handling for independently generated same-identity texts remain open. Type, operator, evaluation order and exact reference changes stay distinct. Reject unsupported formats, missing pins and forged identities. Preserve historical bytes. | PARTIAL | The [wave 9 named roster](#wave-9-named-recovery-144-150) covers the remaining 12 product directories. The [printing regression](#wave-9-printing-and-name-preservation-150) checks fresh row generation twice across all 37 product directories. The [accepted amendment](draft/adr/074-bodyhash-and-duplicate-discovery.md) defines storage separately from unchanged identity. The [text codec](draft/src/library/named_function_text.rs) covers the original stdlib byte search and update, the compiler signed-offset reader, the registered Linux raw syscall tail and authored foreign declarations. The [byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py) restores stored text through a clean Git checkout without a canonical AST field on wire. The [guarded-reader replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py) loads the compiler reader through Stage 0. The [builtin wrapper replay](draft/build/server/tests/unified_named_syscall_e2e.py) restores all four exact registrations, checks real Linux read, write, EOF and errno, and observes the trap abort in a child process. The [bootstrap operand guard](draft/build/server/tests/unified_bootstrap_token_e2e.py) restores named text with eleven exact direct-call sites and checks their resolved obligation. The [calculator replay](draft/build/server/tests/unified_ordinary_scalar_e2e.py) stores four shipped checked arithmetic bodies and one named local, checks byte-stable formatting and immutable row reuse after local renames, and compares File/SQLite O0/O3 against the previous profile. The [balance-transfer replay](draft/build/server/tests/unified_balance_rebind_e2e.py) reconstructs the same four ordered arguments for exact direct and qualified package calls, restores both from clean Git under File/SQLite at O0/O3, and preserves the named package requirement while switching compatible providers. The [compound replay](draft/build/server/tests/unified_compound_text_e2e.py) uses one formatter and reader for first_byte, append_byte and the admitted owned Result branch. It checks both Result outcomes and the exact layouts and fields of DecimalDigits and TransferError through cold File and SQLite O0/O3. The same replay covers the shipped generic result_ok and a scalar field read of the exact DecimalDigits layout. It checks both Result outcomes with a non-Copy payload and exact destruction, independently derives the BodyHashes, and runs the two forms from cold File and SQLite at O0/O3. The [decimal writer replay](draft/build/server/tests/unified_decimal_suffix_e2e.py) preserves the shipped exclusive slice, exact DecimalDigits layout, and suffix contract. Publication and native build require the same body proof. Cold File and SQLite at O0/O3 compare the full buffer against independent decimal formatting. The [local byte-copy replay](draft/build/server/tests/unified_owned_byte_vec_e2e.py) stores the checked allocation, traversal and consuming return as named text and verifies exact hashes and independent ownership across cold Git restores. Consuming ByteVec moves, shipped bounded append, guarded window returns and ordinary typed scalar conversions also retain names and reconstruct the previous BodyHashes. Pin-free ordinary scalar offline fixtures use the same named text and retain prior logical identities. The [framing byte-vector callers](#exact-u8-vector-calls-in-framing-012-126-150) restore named locals with the original generic call requirements and reconstruct the ordered U8 AST. The [owned Text replay](#independent-first-block-integration-012-026-128-150) restores the named copy, exclusive append, scalar append and consuming UTF-8 conversion under File and SQLite at O0/O3. The [standalone UTF-8 replay](draft/build/server/tests/unified_utf8_transfer_e2e.py) preserves named owner moves and variant forwarding with the complete Result and no AST cache. The [remaining writers](#canonical-function-text-150) record the authoring and conversion fallbacks. The [labeled replay](#wave-9-labeled-source-replay-144-150) separates unchanged source trials from selected named rows. Active package regeneration and the complete text transition remain open. | 008,014 | body text printer/parser, Protobuf schema, SPG save/load and cold restore, Stage 0, migration and regression tests |
 
 ## Frontend inventory (004)
 
@@ -12068,3 +12068,117 @@ exercise the specific regression, local identity controls and foreign
 declarations. No new package format, independent presentation conflict
 policy, native Darwin execution, broad solver campaign, general grammar
 admission or final candidate signoff follows from this replay.
+
+### Wave 9 labeled source replay (144, 150)
+
+At `d95bcdf89cc236b0d514d6d7930e178df2f278ae`, the 17 independently
+selected labeled snapshots contain 602 distinct implementation keys.
+Of 580 bound implementations, 570 have executable source and ten are
+Darwin foreign objects. Selected callers reach another 19 private bodies.
+Three stored syscall tails (58, 15 followed by trap, and 335) have no
+selected binding or reachable caller. This gives 589 reachable bodies and
+592 stored bodies. The 92 retired rows are outside these counts. Their
+94 replacements are already in the separate 534 unified occurrences.
+
+The [roster](draft/build/server/tests/labeled_named_roster.py) reads each
+selected version and follows recorded call obligations. It joins the
+[historical comparison](draft/build/server/tests/fixtures/package_equivalence_snapshot.json)
+by package and old implementation. All 592 executable rows have a
+comparison BodyHash. The five refusals among 684 historical executables
+are retired framing cases. Historical comparison, labeled source identity
+and current dependency-bound identity answer separate questions.
+
+For the current comparison the roster uses selected aliases and compatible
+targets, including explicitly scoped versions of old portable functions.
+It uses the composed numerical pin map, private calculator operations,
+balance helpers and exact private libc prototypes where appropriate.
+The generated JSON retains every labeled source or declaration, signature,
+contract, scope, aliases, selection, snapshot and dependencies. It lists
+every candidate path, import, version, signature, contract, scope, names,
+BodyHash and ImplHash. Repeated paths for one old body count once in this table.
+
+| Labeled source | Exact current row | Different implementation | Refused in current context | No selected counterpart | Declaration |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Examples including private helpers | 8 | 0 | 5 | 5 | 0 |
+| builtin | 4 | 0 | 0 | 0 | 0 |
+| darwin_io | 0 | 0 | 0 | 0 | 10 |
+| libc | 4 | 0 | 10 | 9 | 0 |
+| libm | 65 | 0 | 56 | 13 | 0 |
+| linux_net | 0 | 0 | 2 | 0 | 0 |
+| stdlib | 27 | 1 | 13 | 12 | 0 |
+| syscalls | 14 | 0 | 0 | 344 | 0 |
+| Total | 122 | 1 | 86 | 383 | 10 |
+
+The [server test](draft/src/server/named_print_tests.rs) takes unchanged
+labeled text into 388 current contexts for 209 bodies. It removes the
+selected object from a scratch package before ordinary authoring and
+removes the fresh object before reauthoring the print. It compares typed
+parameter names and the ordered identifiers in both sources, ignoring
+the optional explicit return keyword. Both passes must reproduce the
+entire fresh row, including named presentation, AST, references and both
+hashes. Of 247 successful trials, 243 reproduce the selected row. Of the
+122 corresponding labeled bodies, 81 have at least one exact trial with
+unchanged signature text, provided contract and scope. Only 76 of those
+also match the historical comparison BodyHash in that context. Even
+these counts do not transfer labeled keys, proofs or dependency selections.
+
+The other four successes are `stdlib.is_ascii_digit`. The old `&&`
+expression prints with an explicit return and keeps comparison BodyHash
+`b1c255874bc482be6b256fd5fa5b574a820b3d525ff30a852665cc116f778df9`.
+Its fresh ImplHash is
+`ec96f080554cf79a802e6ceff7759ef4ed1b35938747be28be1c40441df0d07a`.
+The selected explicit branch remains
+`64b31dbe4463940f24626f0867c06699743a7945b1ae5275f55cc05bfe496d01`.
+The [MCP replay](draft/build/server/tests/labeled_named_catalog_e2e.py)
+authors both in two fresh workspaces per store and compares the complete
+rows. It independently imports and reopens all 17 labeled snapshots by
+ID on File and SQLite. The raw inspection digest across snapshots is
+`8ea54585ebe8c79a5c274150a827e81c64580b61c47e6e41ad42c016d68ca208`.
+Imports remain unchecked. The 388 authoring trials run in memory.
+
+#### Refusals and regeneration boundary
+
+The annotated roster pairs every refusal with its input and exact server
+diagnostic. The 141 refusals cover 86 old bodies across all matched paths.
+
+* Fifty numerical bodies use symbolic `libm::` calls where the current
+  source carries exact pins. Two more reference obsolete pins, two use
+  arithmetic on word-only U128 and two cast shuffle indices to `Usize`.
+* The thirteen stdlib cases include five legacy size spellings, old
+  DecimalDigits and File layouts, writer progress and join ownership.
+  Even the two shuffle bodies and `first_byte` with matching comparison
+  hashes require the adopted `USize` spelling.
+* Ten libc wrappers use earlier errno access, scalar error handling or
+  output construction. Two linux_net bodies require the current record
+  pin or scalar form. Four example entries change allocation, dispatch,
+  borrow or write-loop forms. A balance helper calls an old private pin.
+
+Another 383 bodies lack a selected counterpart. The
+[Linux groups](draft/reports/implementation-080-linux-residuals.json)
+classify 341 unmatched bound syscall adapters and nine libc wrappers
+(four address, three loan and two thread protocol cases). Three detached
+tails remain inventory only. Thirteen libm hardware implementations
+require separate authority. Eleven [Darwin File cases](draft/build/server/tests/fixtures/darwin_publication.json)
+lack provider and lifecycle evidence. Linux `read_exact` still needs the
+[outside-loan frame](draft/reports/implementation-073-075-linux-transfer-review.md#open-read_exact-prefix-frame-on-returning-errors).
+The five [complete entries 0004 through 0008](draft/reports/implementation-080-entry-matrix.json)
+remain separate from their selected helpers. The ten foreign objects map
+to the exact declaration fixture without executable trials.
+
+Use the selected named rows and exact imports for any regeneration.
+Retain the independent labeled snapshots and archived fixtures. This
+check identified no adopted grammar defect requiring production changes.
+It grants no new syntax, selection rule, proof eligibility, native Darwin
+execution, edition or release approval. U144 and U150 remain partial.
+
+From the repository root, use a unified-conformance server built as above.
+The annotated JSON digest must be
+`5829d23196beddc0d38fbdf1effeaad103d5eca49a87616a2d10a747888ec3f2`.
+
+```sh
+python3 tools/check_unified_coverage.py
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- named_lowering_catalog every_shipped_row_has_an_explicit_equivalence_classification
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- wave9_labeled_print --nocapture > /tmp/wave9-labeled.log
+python3 draft/build/server/tests/labeled_named_roster.py --log /tmp/wave9-labeled.log > /tmp/wave9-labeled.json
+python3 draft/build/server/tests/labeled_named_catalog_e2e.py draft/build/server/target/debug/llmlang-server
+```

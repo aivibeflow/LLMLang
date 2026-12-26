@@ -108,3 +108,109 @@ fn corpus() {
     assert_eq!((rows, foreign, implementations.len()), (534, 10, 350));
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+// This compares unchanged labeled *source* in the selected unified context.
+// It neither migrates the old snapshot nor assigns its old key to a new AST.
+#[test]
+fn wave9_labeled_print() {
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(labeled_trials)
+        .unwrap()
+        .join()
+        .unwrap();
+}
+
+fn identifiers(tokens: TokenStream, names: &mut Vec<String>) {
+    for token in tokens {
+        match token {
+            TokenTree::Group(g) => identifiers(g.stream(), names),
+            // An expression tail may be printed with an explicit return.
+            TokenTree::Ident(i) if i == "return" => {}
+            TokenTree::Ident(i) => names.push(i.to_string()),
+            _ => {}
+        }
+    }
+}
+
+fn parameter_names(signature: &Value) -> Vec<&str> {
+    signature["parameters"].as_array().unwrap().iter()
+        .map(|p| p["name"].as_str().unwrap()).collect()
+}
+
+fn labeled_trials() {
+    use sha2::{Digest, Sha256};
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let output = std::process::Command::new("python3")
+        .arg(root.join("build/server/tests/labeled_named_roster.py"))
+        .output().unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let roster: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(roster.as_array().unwrap().len(), 602);
+    let mut originals = std::collections::BTreeMap::new();
+    let mut selections = std::collections::BTreeMap::<&str, Vec<_>>::new();
+    for entry in roster.as_array().unwrap() {
+        let path = entry["path"].as_str().unwrap();
+        originals.entry(path).or_insert_with(|| {
+            crate::Server::load_snapshot(&root.join(path)).unwrap().0.package()
+        });
+        for target in entry["targets"].as_array().unwrap() {
+            selections.entry(target["path"].as_str().unwrap()).or_default().push((entry, target));
+        }
+    }
+    let mut results = Vec::new();
+    for (path, trials) in selections {
+        let (program, _) = crate::Server::load_snapshot(&root.join(path)).unwrap();
+        let original = program.package();
+        for (entry, target) in trials {
+            let pin = target["impl"].as_str().unwrap();
+            let row = &program.tables["functions"][pin];
+            let mut package = original.clone();
+            let table = package.tables.get_mut("functions").unwrap();
+            assert_eq!(table.remove(pin).as_ref(), Some(row));
+            let source = entry["source"].as_str().unwrap();
+            let labeled = &originals[entry["path"].as_str().unwrap()];
+            let old = &labeled.tables["functions"][entry["impl"].as_str().unwrap()];
+            assert_eq!(old["canonical_body"], source);
+            assert_eq!(row["body_hash"], target["body"]);
+            let mut result = json!([entry["impl"], path, pin]);
+            let detail = match reprint(&program, &mut package, row, source) {
+                Err(error) => json!(["refused", error.message]),
+                Ok(key) => {
+                    // A successful call that finds another stored object would
+                    // not establish a fresh print or preserve the author's names.
+                    assert!(key == pin || !original.tables["functions"].contains_key(&key));
+                    let fresh = package.tables.get_mut("functions").unwrap().remove(&key).unwrap();
+                    let printed = fresh["named_text"]["text"].as_str().unwrap();
+                    let old_sig = labeled.function_signature(old).unwrap();
+                    let new_sig = package.function_signature(&fresh).unwrap();
+                    assert_eq!(parameter_names(&old_sig.typed), parameter_names(&new_sig.typed));
+                    let (mut before, mut after) = (Vec::new(), Vec::new());
+                    identifiers(source.parse().unwrap(), &mut before);
+                    identifiers(printed.parse().unwrap(), &mut after);
+                    assert_eq!(before, after, "{path} {pin}");
+                    let again = reprint(&program, &mut package, row, printed).unwrap();
+                    assert_eq!(again, key);
+                    assert_eq!(package.tables["functions"][&again], fresh);
+                    let status = if &fresh == row {
+                        assert_eq!(key, pin);
+                        "exact"
+                    } else if key == pin {
+                        "different presentation"
+                    } else {
+                        "different implementation"
+                    };
+                    json!([status, key, fresh["body_hash"]])
+                }
+            };
+            result.as_array_mut().unwrap().push(detail);
+            println!("labeled-trial {result}");
+            results.push(result);
+        }
+    }
+    assert_eq!(results.len(), 388);
+    // Pin every (old implementation, selected path, current implementation,
+    // result including both hashes or the exact refusal) in deterministic order.
+    let digest = Sha256::digest(serde_json::to_vec(&results).unwrap());
+    assert_eq!(format!("{digest:x}"), "cf502440795c9f685399c7ce97d5d3fa4506a81f376833d0e6cd49aae53077ca");
+}
