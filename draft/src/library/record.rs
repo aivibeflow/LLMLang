@@ -3199,3 +3199,6 @@ mod tests {
         assert!(TableRecord::parse_for(WireProfile::V16, "structure_layouts", &legacy_encoded).is_err());
     }
 }
+
+#[cfg(test)]
+mod named_cross;

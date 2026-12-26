@@ -517,3 +517,56 @@ fn integer(literal: &syn::LitInt, negative: bool) -> Result<Value> {
     let value = i64::try_from(value).map_err(|_| invalid("signed scalar literal out of range"))?;
     Ok(json!([tag, value]))
 }
+
+/// Exercise the source reader before the strict wire canonicality check.
+/// These are the selected scalar observation helpers, with no foreign calls.
+#[test]
+#[ignore = "cross-host scalar source normalization"]
+fn selected_named_trivia() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/profiles/linux-syscall-examples");
+    let mut checked = 0;
+    let mut renamed = 0;
+    for name in ["syscall_example_ops", "syscall_entry_flow"] {
+        let package = crate::load(
+            &root.join(name),
+            crate::SUPPORTED_LANGUAGE_VERSIONS,
+            crate::LoadOptions::default(),
+        ).unwrap();
+        for (key, row) in &package.tables["functions"] {
+            let function = crate::semantic_identity::SemanticFunction::from_row(key, row).unwrap();
+            let named = function.named_text.as_ref().unwrap();
+            let signature = package.function_signature(row).unwrap();
+            let mut paths = PackagePaths::new();
+            for entry in &named.scalar_references {
+                if let ScalarReference::Package { reference, .. } = entry {
+                    assert!(paths.insert(reference.qualified_interface.clone(), reference).is_none());
+                }
+            }
+            let normalize = |source: &str| {
+                let block = syn::parse_str::<Block>(source).unwrap();
+                let ir = json!(statements(&block, &paths).unwrap());
+                NamedFunctionText::from_ordinary_scalar(&ir, &signature, &function.canonical_body)
+                    .unwrap().unwrap()
+            };
+            let variant = named.text.replacen('{', "{\r\n // input only\r\n\t", 1)
+                .replace(';', "; /* trivia */\n");
+            assert_ne!(variant, named.text);
+            assert_eq!(&normalize(&variant), named, "{key}");
+            let mut noncanonical = named.clone();
+            noncanonical.text = variant;
+            assert!(noncanonical.project_bound(&function.provided_contract_hash, &function.body_hash).is_err());
+            if named.text.starts_with("{ let limit = ") {
+                let source = named.text.replace("limit", "available");
+                let alternate = normalize(&source);
+                assert_eq!(alternate.text, source);
+                let body = alternate.project_bound(&function.provided_contract_hash, &function.body_hash).unwrap();
+                assert_eq!(crate::canonical_ast::encode_body(&body).unwrap(),
+                           crate::canonical_ast::encode_body(&function.canonical_body).unwrap());
+                renamed += 1;
+            }
+            checked += 1;
+        }
+    }
+    assert_eq!((checked, renamed), (15, 1));
+}
