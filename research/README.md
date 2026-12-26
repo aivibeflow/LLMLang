@@ -6,6 +6,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 # LLMLang Research Index
 
+The [guarded publication protocol](semantic-representation/RT-35/GUARDED-PUBLICATION-01/PROTOCOL.md) tests target resolution inside workspace commit against competing provider edits.
+
 The [RT-26 host executor trial](runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/REPORT.md) kept three bytes reserved through cancellation in all eight cancelled cases. Claiming the result spent two bytes once. Discard spent none.
 
 The [T03 to T05 transition protocol](language-design/RT-01/T05-TRANSITION-01/PROTOCOL.md) tests whether a published checkout can move to shared pricing and whether a local policy copy can be detected despite identical outputs. The [registered migration](language-design/RT-01/T05-TRANSITION-01/REPORT.md) distinguished both call targets across matching native output streams.

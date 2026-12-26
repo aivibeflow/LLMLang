@@ -34,6 +34,7 @@ mod inspection;
 mod issuer_admission;
 pub mod bootstrap;
 mod parameter_discovery;
+mod provider_selection;
 mod native;
 mod native_record;
 mod native_exact_body;
@@ -484,11 +485,7 @@ impl Server {
                 self.store(next)?;
                 Ok(result)
             }
-            "commit_workspace" => {
-                let mut args = args;
-                let required = args.as_object_mut().and_then(|a| a.remove("required_obligations"));
-                self.commit(serde_json::from_value(args)?, required)
-            }
+            "commit_workspace" => self.commit_with_selection(args),
             "import_package" => {
                 let args: Import = serde_json::from_value(args)?;
                 self.import(Path::new(&args.path))

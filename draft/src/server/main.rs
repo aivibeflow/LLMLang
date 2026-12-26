@@ -813,6 +813,12 @@ fn tools() -> Vec<Value> {
             true,
         )
     };
+    let provider_selection = || record(&[
+        ("policy", json!({"type":"string", "enum":["fresh", "candidate", "retained"]})),
+        ("target", string()), ("interface_name", string()), ("base_snapshot", string()),
+        ("base_impl_hash", string()), ("base_contract_hash", string()),
+        ("interface_hash", string()), ("contract_hash", string()),
+    ], &[], false);
     let mutation = || {
         record(
             &[
@@ -967,9 +973,10 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "commit_workspace",
-            "Verify and publish a workspace under its package name and binding version.",
+            "Verify and publish a workspace, optionally guarding one resolved provider selection.",
             {
                 let mut schema = mutation();
+                schema["properties"]["provider_selection"] = provider_selection();
                 schema["properties"]["required_obligations"] = record(
                     &[("profile", string()), ("subject", string()), ("ids", json!({"type":"array","items":string()}))], &[], false,
                 );
@@ -982,8 +989,15 @@ fn tools() -> Vec<Value> {
                     ("package_path", string()),
                     ("revision", revision()),
                     ("cache_stats", cache_stats_schema()),
+                    ("provider_selection", record(&[
+                        ("request", provider_selection()), ("workspace_id", string()),
+                        ("revision", revision()), ("version_hash", string()),
+                        ("arch", json!({"type":"string"})), ("os", json!({"type":"string"})),
+                        ("impl_hash", string()), ("function_signature_hash", string()),
+                        ("provided_contract_hash", string()),
+                    ], &[], false)),
                 ],
-                &[],
+                &["provider_selection"],
                 true,
             ),
         ),
