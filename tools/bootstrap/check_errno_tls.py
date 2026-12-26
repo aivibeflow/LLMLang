@@ -9,7 +9,7 @@ import sys
 from check_linux_descriptors import RECEIPT, evidence, verify, workspace
 
 from check_public_errno_calls import (
-    BASE, GROUP, NAME, PINS, ROLES, VERSIONS, author, frames, imports, inspect,
+    BASE, GROUP, NAME, OPERATIONS, PINS, ROLES, VERSIONS, author, frames, imports, inspect,
     io, package_tables, scalar,
 )
 
@@ -79,6 +79,48 @@ def build(c, pub, optimize, expected=None):
     return result
 
 
+def preparation(work, builds):
+    # glibc-only witness. A linked executable has DT_NEEDED but calls no
+    # selector before the worker samples its own provider TLS state.
+    provider = Path(builds[0]["runtime_provider"]["artifact"])
+    cc = ["cc", "-O2", "-Wall", "-Wextra", "-Werror", "-fno-builtin-malloc", "-pthread",
+          "-I", work, Path(__file__).with_name("errno_prepared_witness.c"), "-ldl"]
+    results = {}
+    for mode, links in [
+        ("late", []),
+        ("prelinked", ["-Wl,--no-as-needed", provider, "-Wl,-rpath,"+str(provider.parent)]),
+    ]:
+        path = work / ("probe-"+mode)
+        subprocess.run([*cc, *links, "-o", path], check=True)
+        elf = subprocess.check_output(["readelf", "-d", path], text=True)
+        assert elf.count(SONAME) == int(bool(links))
+        for level, built in zip(("O0", "O3"), builds):
+            observed = subprocess.check_output([path, built["artifact"], provider], text=True, timeout=15)
+            rows = [list(map(int, line.split())) for line in observed.splitlines()]
+            assert len(rows) == 4 and all(len(r) == 3 for r in rows)
+            assert all(present in (0, 1) and repeated == 0 for present, first, repeated in rows), rows
+            if links:
+                assert rows == [[1, 0, 0]] * 4, rows
+            results[mode+"-"+level] = rows
+    (work/"preparation.json").write_text(json.dumps(results, sort_keys=True)+"\n")
+    print("unchecked [block present, first malloc calls, repeated malloc calls]", results)
+
+
+def reject_extra_effects(c, ws):
+    for role in ROLES:
+        sig, predicate, _ = OPERATIONS[role]
+        source = "{ return libc::" + role + predicate[predicate.index("("):] + "; }"
+        fn, _, _ = io.public_function(NAME, "forward_"+role, sig, source)
+        for i, extra in enumerate((
+            dict(kind="ensures", predicate="allocation_free()"),
+            dict(kind="ensures", predicate="nonblocking()"),
+            dict(kind="only_features", allowed_features=[]),
+        )):
+            contract = dict(io.PLAIN, rules=[dict(kind="ensures", predicate=predicate), extra])
+            scalar.reject(c, ws, f"{role}-effect-{i}",
+                          [contract, dict(fn, provided_contract=io.local("plain"))])
+
+
 def native(work, builds):
     headers = [Path(b["header"]).read_bytes() for b in builds]
     assert headers[0] == headers[1] and b"errno_location" not in headers[0]
@@ -117,6 +159,7 @@ def run(server, work, store):
             scalar.reject(c, workspace(c, "libc"), "direct-"+role,
                           [export(role, PINS["libc."+role]["interface"])])
         ws = author(c, pubs["libc"])
+        reject_extra_effects(c, ws)
         ops = [export(r, ws["identities"]["forward_"+r+"_api"]) for r in ROLES]
         wrong = deepcopy(ops[0])
         wrong["declaration"]["signature"] = dict(parameters=["off_t"], result="int")
@@ -137,6 +180,7 @@ def run(server, work, store):
         assert inspect(c, workspace(c, NAME), restored["libc"]) == checks
         builds = [build(c, restored[NAME], False, expected), build(c, restored[NAME], True)]
         native(work, builds)
+        preparation(work, builds)
         receipt = dict(runtime=runtime, version=pub["version_hash"], pins=VERSIONS, provider=SONAME, checks=checks,
                        source=expected["generated_source_sha256"], header=expected["generated_header_sha256"])
         (work/"receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True)+"\n")

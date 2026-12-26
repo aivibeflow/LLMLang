@@ -442,6 +442,7 @@ impl Plan {
 /// presence cases against the reachable primitive edges. Only the exact
 /// single load/store or guarded error store can consume the selected slot.
 pub(super) fn origin(
+    package: &Package,
     row: &Value,
     id: &str,
     plan: &Plan,
@@ -490,7 +491,7 @@ pub(super) fn origin(
         }
     };
     let selector = quote::quote!({unsafe #slot}).to_string();
-    super::pointer_origin::current_errno(&selector, id, boundaries, &mut check)
+    super::pointer_origin::current_errno(package, &selector, id, boundaries, &mut check)
         .ok_or_else(|| validation("unverified active errno pointer"))?;
     if check["status"] != "VERIFIED"
         || check["primitive_assumptions"]
