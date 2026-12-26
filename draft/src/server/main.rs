@@ -830,6 +830,24 @@ fn tools() -> Vec<Value> {
     let object = || json!({"type": "object"});
     vec![
         tool(
+            "boolean_session",
+            "Inspect bounded Boolean commands. Start with capabilities. Resume or cancel a pending cursor. No workspace admission.",
+            record(
+                &[
+                    ("action", json!({"enum":["capabilities","start","resume","cancel"]})),
+                    ("profile", string()),
+                    ("evidence", string()),
+                    ("commands", json!({"type":"array","maxItems":64})),
+                    ("wire", string()),
+                    ("rows", json!({"type":"integer","minimum":0,"maximum":256})),
+                    ("cursor", string()),
+                ],
+                &["profile", "evidence", "commands", "wire", "rows", "cursor"],
+                false,
+            ),
+            object(),
+        ),
+        tool(
             "create_package",
             "Open an empty in-memory scalar workspace.",
             record(
