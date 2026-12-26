@@ -1,0 +1,128 @@
+# U135 maintained verification requests
+
+This follow-up to the [scalar width probe](implementation-073-075-cache.md)
+compares the published `195c55f2fdc7f4de9163b5f06340bae08b0f4109`
+server with `adc6882d99ae77865ee61fc3908df439d483a870`. The [inventory](implementation-073-075-live-named.json)
+supplies identities and counts. The composed package directories were
+unavailable here. The [HTTP driver](../build/server/tests/verification_maintained_cache.py)
+uses reconstructed unified archives. It checks version, imports, full
+functions digest, function count, distinct bound implementation digest
+and count via inspect_spg after import and again after commit. It compares
+the complete publication projection digest across first verify, repeat and
+restart. These checks leave execution targets and proof scope unchanged.
+
+## Work eliminated
+
+The mandatory unified gate already derives the candidate manifest and
+compares its version and projection with the stamped row. Use that result
+for the same request's diagnostic after membership and lifecycle validation.
+The historical fallback still computes its optional projection. The build
+closure still walks each target independently. Each walk now retains one
+signature resolver per reached unified owner, built from its manifest and
+function signatures. Calling the same named signature resolver used to copy
+all tables, including implementation bodies and verification history, at
+every reached function. Neither change retains a graph across requests.
+Commit repeats validation and checks the final stamped candidate.
+
+## Measurement
+
+Each group starts two isolated SQLite stores in parallel, one per server.
+Imports use the same archive bytes and recursively load missing providers.
+Cold means first workspace verification after import. Warm repeats the
+revision. Commit verifies again. Restart opens the committed publication
+on another daemon over that arm's state. The [request observations](implementation-073-075-maintained-cache.csv)
+separate import, open and reopen. Times exclude daemon launch and inspection.
+CPU measures daemon user and system ticks via Linux procfs, excluding
+solver children. Wall times include those processes and contention with
+authoring, compilation and tests on four shared cores. These are single
+observations. Nested timing events overlap. Empty cells indicate unavailable
+metrics. Import lacks workspace counters, so solver counts for import come from the
+Boogie and Z3 batch and direct Z3 timing events. Workspace start counts
+were also compared with these events.
+
+
+### Seven-package group
+
+The paired3 group covers 33 maintained functions and 29 distinct bound
+implementations. Both arms returned identical version hashes, imports,
+statuses, complete projection digests and workspace cache statistics for
+49 calls each. The libc status was PARTIALLY_VERIFIED. The builtin,
+syscalls and 0009 programs recorded assumptions. The others were VERIFIED.
+
+| Seven calls per row | Base wall s | New wall s | Base CPU s | New CPU s | Base projection s | New projection s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Import | 37.519 | 39.716 | 15.14 | 16.81 | | |
+| First verify | 46.219 | 47.861 | 14.45 | 14.42 | 1.912 | 1.691 |
+| Warm verify | 33.211 | 32.927 | 12.77 | 11.57 | 3.017 | 1.659 |
+| Commit | 40.008 | 44.197 | 15.07 | 15.18 | 2.882 | 2.616 |
+| Restart verify | 56.678 | 36.909 | 19.86 | 13.58 | 2.145 | 0.950 |
+
+Each arm started one Boogie batch and one direct Z3 check on import.
+First verification started three batches and two direct checks. Each
+of warm, commit and restart reused 17 verdicts with zero starts. Restart
+had 27 disk generation hits and no disk misses. It also recorded 16
+generation misses outside that tier. No verification_runs rows or
+certificates were reused in this group.
+
+Warm verification still checks providers, publication closure and
+toolchain identity. Dependency upgrade alone took 12.696 s of the new
+32.927 s warm total and Boogie version probes took 2.820 s. On libc the
+warm request regressed from 13.456 to 19.165 s, including a change in
+dependency upgrade from 4.463 to 8.941 s. The aggregate commit and first
+verify also regressed in elapsed time. On restart, in-memory plans are
+gone, and the first disk lookup needs a new process's server image digest.
+The projection component decreased in aggregate. Most of the restart
+difference is outside it. This sample cannot isolate a general speedup.
+
+## Proof controls
+
+Both servers emitted identical nine-row cache journals in the separate
+[Alethe regression](../build/server/tests/verification_certificate_target.py).
+Fresh creation took two direct Z3 checks. Local replay and commit each
+rechecked one certificate with zero direct checks. A fresh import with
+the producer unavailable rechecked one package certificate and still ran
+one independent check. Replacing the checker with a failing executable
+caused two checks. The signed-range negative and wrong-range history
+controls each used two checks and rejected the candidate. The test now
+asserts exact counts for the successful MCP responses, including fallback.
+
+The [package test](../build/server/tests/package_certificates_target.py)
+observed two checked shipped Boolean certificates and 18 other sequence
+solver checks. With a corrupt payload and a swapped payload the exact
+queries reached Z3. These fixtures are separate from the reconstructed
+archives. The [generation test](../build/server/tests/verification_generation_target.py)
+checks replacement, disk corruption and changed renderer image. The
+[reuse test](../build/server/tests/verification_reuse_target.py) exercises
+apply and changed solver inputs. No new authority attaches to a cache
+hit, status field or archive.
+
+## Reproduction
+
+Use the [previous build and tool setup](implementation-073-075-cache.md#reproduction)
+on Linux. The measured server SHA-256 values are
+`e78d8aa8d1ef1e4fcb4f56988eba7c0fe5158bca70facd8037c4ac4111c58715`
+and `6f3df30f0ac91d17719cbe3b1c5c02335403f514ae1a0b660ff8972a843f1300`.
+Use a fresh output directory for each invocation. The archive root contains
+one directory per package with its published `@unified` directory inside.
+The driver never seeds the verifier state with proof cache files.
+
+I used the reviewed Linux providers in
+[regenerate_size_roster.author](../../tools/bootstrap/regenerate_size_roster.py),
+copied builtin and syscalls into the input file catalog for
+[active_size_closure](../../tools/bootstrap/active_size_closure.py)
+action `private_consumers`, and took the four consumers from its SQLite
+publication tree. The linux_net publication came from
+`expand_size_catalog.linux.network.check_backend` with SQLite, equality
+and levels (0,). Both arms read copies of these same publications.
+
+```sh
+driver=draft/build/server/tests/verification_maintained_cache.py
+set -- balance_ops calculator_ops linux_net builtin syscalls libc 0009-syscall-hello-world
+python -B "$driver" "$base" "$archives" "$out/base" "$@" &
+baseline=$!
+python -B "$driver" "$server" "$archives" "$out/current" "$@"
+wait "$baseline"
+```
+
+This targeted comparison leaves U135 open. No final matrix, target support,
+hardware, foreign or native qualification is inferred.
