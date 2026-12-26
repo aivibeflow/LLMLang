@@ -12,7 +12,9 @@ use std::path::Path;
 pub(super) const FORMAT: &str = "llmlang-bool-enumeration/v1";
 const MAX_VARIABLES: usize = 8;
 const MAX_INPUT: usize = 8192;
-const KEY_BYTES: usize = 64;
+#[path = "boolean_rows.rs"]
+mod rows;
+use rows::KEY_BYTES;
 const MAX_PAYLOAD: usize = KEY_BYTES + (1 << MAX_VARIABLES);
 
 enum Term {
@@ -127,10 +129,8 @@ impl Query {
     }
 
     fn check(&self, key: &str, payload: &[u8]) -> bool {
-        let Some(witnesses) = payload.strip_prefix(key.as_bytes()) else { return false };
-        witnesses.len() == self.valuations && witnesses.iter().enumerate().all(|(valuation, selected)| {
-            self.assertions.get(usize::from(*selected)).is_some_and(|term| !term.value(valuation))
-        })
+        rows::check_rows(key.as_bytes(), payload, self.valuations, self.assertions.len(),
+            |row, selected| self.assertions[selected].value(row))
     }
 }
 
@@ -195,6 +195,36 @@ fn annotate(report: &mut Value, key: &str, payload: &[u8], source: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn replay_only_annotates_a_complete_refutation_of_the_parsed_wire() {
+        let manifest = json!({"language_version":"test", "language_component_registry_digest":"registry"});
+        let wire = "(declare-const a Bool)(declare-const b Bool)(assert (=> a b))(assert a)(assert (not b))";
+        let identity = key(&manifest, wire).unwrap();
+        // In declaration order, a is bit zero. On row 3 only (not b) is false.
+        let payload = |indices: &[u8]| [identity.as_bytes(), indices].concat();
+        let good = payload(&[1, 0, 1, 2]);
+        let mut report = json!({});
+        assert!(replay(wire, &identity, &good, &mut report));
+        assert_eq!(report["certificate_evidence"]["source"], "replayed");
+        assert_eq!(report["certificate_evidence"]["query_digest"], identity);
+        let other = key(&manifest, "(assert false)").unwrap();
+        let malformed = "(declare-const a Bool)(declare-const b Bool)(assert (=> a b true))(assert a)(assert (not b))";
+        let malformed_key = key(&manifest, malformed).unwrap();
+        let malformed_payload = [malformed_key.as_bytes(), &[1, 0, 1, 2]].concat();
+        for (input, expected, evidence) in [
+            (wire, &identity, payload(&[1, 0, 1])),
+            (wire, &identity, payload(&[1, 0, 1, 2, 2])),
+            (wire, &identity, payload(&[1, 0, 1, 3])),
+            (wire, &identity, payload(&[1, 0, 1, 0])),
+            (wire, &other, good),
+            (malformed, &malformed_key, malformed_payload),
+        ] {
+            let mut untouched = json!({"kind":"body_conformance"});
+            assert!(!replay(input, expected, &evidence, &mut untouched));
+            assert_eq!(untouched, json!({"kind":"body_conformance"}));
+        }
+    }
 
     #[test]
     fn checks_the_entire_domain_and_the_exact_query() {
