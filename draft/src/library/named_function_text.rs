@@ -132,6 +132,7 @@ pub mod parent_record;
 pub mod parametric_move;
 pub mod iterator_chain;
 pub mod owned_event;
+pub mod observation_call;
 pub mod parametric_sum;
 pub mod sum_call;
 pub mod record_call;
@@ -2337,6 +2338,7 @@ impl NamedFunctionText {
         if self.checked_forward() { return self.checked_forward_body(contract); }
         if let Some(body) = nominal::replay(self)? { return Ok(body); }
         if let Some(body) = record_call::replay(self)? { return Ok(body); }
+        if let Some(body) = observation_call::replay(self)? { return Ok(body); }
         if let Some(body) = owned_event::replay(self)? { return Ok(body); }
         if let Some(body) = iterator_chain::replay(self)? { return Ok(body); }
         if let Some(body) = sum_call::replay(self)? { return Ok(body); }
@@ -2521,7 +2523,7 @@ impl NamedFunctionText {
             }
             return Ok(());
         }
-        if owned_event::replay(self)?.is_some() || iterator_chain::replay(self)?.is_some() || sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
+        if observation_call::replay(self)?.is_some() || owned_event::replay(self)?.is_some() || iterator_chain::replay(self)?.is_some() || sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("generic sum named signature mismatch"));
             }

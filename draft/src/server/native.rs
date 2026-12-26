@@ -4062,6 +4062,12 @@ fn lower_body_inner(
             pending.extend(calls.iter().map(|c| c.callee_impl_hash.clone()));
             return Ok((super::parent_record::checked(package, row)?.0.body, calls.into_iter().collect()));
         }
+        if super::observation_call::covers(row) {
+            let (body, calls) = super::observation_call::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
         if super::owned_event::covers(row) {
             let (body, calls) = super::owned_event::lower(package, row)?;
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
@@ -5805,6 +5811,7 @@ pub(super) fn lower(
             .enumerate()
             .map(|(index, parameter)| {
                 let kind = match (slice_item, index) {
+                    _ if unified && super::observation_call::covers(row) => super::observation_call::parameter(row, index)?,
                     (_, 1) if unified && llmlang_spg::checked_callback::invokes_callback(&row["canonical_body"]) =>
                         checked_callback::parameter(version, &signature)?,
                     _ if dependent_prototype.is_some() => {
@@ -5865,6 +5872,7 @@ pub(super) fn lower(
                 && !super::generic_arithmetic::unified(row)
                 && !super::iterator_chain::covers(row)
                 && !super::owned_event::covers(row)
+                && !super::observation_call::covers(row)
                 && super::unified_source::SequenceProfile::decode(&row["canonical_body"]).is_none()
                 && !super::unified_source::is_empty_sequence(row)
                 && !utf8_transfer

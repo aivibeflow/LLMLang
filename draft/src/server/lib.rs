@@ -303,6 +303,7 @@ mod record_call;
 mod sum_call;
 mod iterator_chain;
 mod owned_event;
+mod observation_call;
 mod record_mutation;
 mod parent_record;
 mod decimal_write;

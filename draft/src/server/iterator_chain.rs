@@ -205,6 +205,7 @@ pub(super) fn reconcile(checks: &mut [Value]) {
         let count = match checks[i]["kind"].as_str() {
             Some(ast::KIND) => 2,
             Some(llmlang_spg::named_function_text::owned_event::KIND) => 1,
+            _ if checks[i].get("observation_call").is_some() => 1,
             _ => continue,
         };
         if checks[i]["status"] != "VERIFIED" {
