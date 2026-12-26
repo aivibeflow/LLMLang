@@ -212,6 +212,8 @@ Report reset latency, interrupts, copy count, throughput, CPU cost, adaptation e
 
 ## OS-09 Integrated read across replacement
 
+The [host protocol](OS-09-READ-C1/protocol.md) registers the two-client matrix for c1 and a direct Linux control. Both criteria remain open.
+
 **`os-integrated-read` · KRN-10–14.** Use a local, deterministic store behind `/cloud/report`. Run this schedule first with native clients, then with two single-threaded instances of the OS-07 ELF. Both open v1 before rebinding. Each submits one blocking positioned read. Synchronize them at the server so both requests are outstanding without requiring `clone`. Track a stable open object ID, version, rights and explicit offset separately from the current route to its server.
 
 ```mermaid

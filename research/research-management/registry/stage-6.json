@@ -978,8 +978,10 @@
     {
       "id": "os-integrated-read",
       "goal": "Can the complete system preserve open-file identity across replacement for both a native and an unmodified Linux client?",
-      "status": "open",
-      "reports": {},
+      "status": "partial",
+      "reports": {
+        "matrix-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/protocol.md"
+      },
       "criteria": [
         {
           "id": "c1",
