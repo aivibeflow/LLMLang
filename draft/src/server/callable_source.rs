@@ -144,7 +144,7 @@ pub(super) fn project_prefix_rewrite(
     project_body(package, signature, source, imports, true, "USize")
 }
 
-fn project_body(
+pub(super) fn project_body(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
     source: &str,
@@ -2391,6 +2391,27 @@ impl Lower<'_> {
         // reader we may only select one unambiguous portable binding.
         let mut interfaces = self.package.tables["interfaces"].iter()
             .filter(|(_, row)| row["name"].as_str() == Some(qualified));
+        if self.parametric_sum && self.type_parameters.is_empty() {
+            let reference = self.imports.get(qualified)
+                .ok_or_else(|| validation("missing exact sum package requirement"))?.clone();
+            let signature = canonical::scalar_signature_from_row(&self.package.manifest,
+                &reference.function_signature_hash, &self.package.tables["function_signatures"]).map_err(validation)?;
+            if call.args.len() != signature.parameters.len() {
+                return Err(validation("sum package argument count mismatch"));
+            }
+            let mut arguments = Vec::new();
+            for (arg, expected) in call.args.iter().zip(&signature.parameters) {
+                let (value, ty) = self.expr(arg)?;
+                if ty != BodyType::Scalar(*expected) {
+                    return Err(validation("sum package argument type mismatch"));
+                }
+                arguments.push(value);
+            }
+            let result = BodyType::Scalar(signature.result);
+            return Ok((AuthoredExpression::PackageCall {
+                reference, signature: canonical::PackageCallSignature::Scalar(signature), arguments,
+            }, result));
+        }
         if let Some(reference) = self.imports.get(qualified) {
             let declared = if self.package.is_unified_profile() {
                 matches!((interfaces.next(), interfaces.next()), (Some((key, _)), None)

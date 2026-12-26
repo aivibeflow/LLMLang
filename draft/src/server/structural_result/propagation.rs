@@ -11,6 +11,10 @@ fn consume(value: &E, live: &mut Live) -> Result<usize> {
     match value {
         E::Binding { id } if live.remove(id) => Ok(0),
         E::None { .. } => Ok(0),
+        E::DirectCall { arguments, .. } | E::PackageCall { arguments, .. } => {
+            for arg in arguments { consume(arg, live)?; }
+            Ok(0)
+        }
         E::Some { operand } | E::Ok { operand } | E::Err { operand } => consume(operand, live),
         // The canonical checker already requires the exact enclosing sum.
         // Failure transfers its residual and leaves the remaining owners in
@@ -27,7 +31,8 @@ fn exits(statements: &[S], mut live: Live) -> Result<usize> {
     let mut count = 0;
     for statement in prefix {
         match statement {
-            S::Let { initializer: value @ E::Try { .. }, id, .. } => {
+            S::Let { initializer: value @ (E::Try { .. } | E::Binding { .. }
+                | E::DirectCall { .. } | E::PackageCall { .. }), id, .. } => {
                 count += consume(value, &mut live)?;
                 if !live.insert(*id) {
                     return Err(bad());

@@ -33,7 +33,7 @@ impl Context {
             let sig = crate::signature::decode_signature(signature)?;
             let Some(params) = sig["parameters"].as_array() else { return Ok(None) };
             if !params.is_empty() && params.iter().all(|p| {
-                matches!(p["type"].as_str(), Some("Bool" | "I32" | "Option<Bool>" | "Result<Bool, I32>"))
+                matches!(p["type"].as_str(), Some("ByteVec" | "Bool" | "I32" | "Option<Bool>" | "Result<Bool, I32>"))
             }) {
                 let inputs = params.iter().map(|p| Ok((
                     super::parametric_sum::name(p["name"].as_str().unwrap_or_default())?,
@@ -81,6 +81,13 @@ impl Context {
     }
 
     pub(super) fn body(&self, block: &Block) -> Result<ScalarBody> {
+        self.with_references(block, &[])
+    }
+
+    pub(super) fn with_references(&self, block: &Block, refs: &[super::ScalarReference]) -> Result<ScalarBody> {
+        if !refs.is_empty() && !matches!(self, Self::SumTry { .. }) {
+            return Err(invalid("unexpected compound scalar references"));
+        }
         match self {
             Self::Utf8Transfer(input) => super::utf8_transfer::project(block, input),
             Self::ByteReservation { capacity, failure } => super::byte_reservation::project(block, capacity, failure),
@@ -93,7 +100,7 @@ impl Context {
             },
             Self::Scan { input, mixed } => framing_scan::project(block, input, Some(mixed)),
             Self::SumTry { inputs, result } => {
-                let statements = super::parametric_sum::sequence(block, result, inputs.clone())?;
+                let statements = super::parametric_sum::sequence_with(refs, block, result, inputs.clone())?;
                 // A guarded arm copies its suffix in the positional tree.
                 // Bound the expansion before normalization, including replay.
                 if statements.iter().map(guards).sum::<usize>() > 1 {
@@ -102,6 +109,9 @@ impl Context {
                 let body = ScalarBody::normalize(inputs, result.clone(), &statements)?;
                 if !body.statements.iter().any(has_control) {
                     return Err(invalid("expected explicit sum propagation or a tail match"));
+                }
+                if super::ordinary_scalar::references(&serde_json::to_value(&body)?)? != refs {
+                    return Err(invalid("sum call references must be exact and canonical"));
                 }
                 Ok(body)
             }

@@ -792,7 +792,9 @@ impl Gate<'_> {
                 // caller meeting RequiredPre. Never discharge a nontrivial
                 // application condition using a skipped caller proof.
                 let missing_caller_proof = guarded.contains(call.required_contract_hash.as_str())
-                    && !scalar_source::supported_signature(&owner_package, row);
+                    && !scalar_source::supported_signature(&owner_package, row)
+                    && !(super::structural_result::calls::present(row)
+                        && super::structural_result::proof::signature(&owner_package, row)?.is_some());
                 let binding = catalogs[slot].get(&call.qualified_interface);
                 for &target in llmlang_spg::BUILD_TARGETS {
                     if !llmlang_spg::target_matches(scope, target)

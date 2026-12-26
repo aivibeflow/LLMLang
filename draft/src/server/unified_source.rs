@@ -626,6 +626,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
             "required_contract_hash": call.required_contract_hash,
         })).collect::<Vec<_>>()));
     }
+    if super::structural_result::calls::present(row) && super::structural_result::covers_sum_try(&declaration.typed) {
+        return Ok(super::structural_result::proof::project(package, row, &declaration.typed)?.1);
+    }
     if super::structural_result::checked_row(package, row)?.is_some() {
         return Ok(json!([]));
     }

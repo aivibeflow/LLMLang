@@ -745,7 +745,10 @@ impl NamedFunctionText {
         let syntax = compound::parse(source)?;
         let Ok(text) = compound::render(&syntax) else { return Ok(None); };
         let replay = compound::parse(&text)?;
-        let Ok(body) = context.body(&replay) else { return Ok(None); };
+        let refs = if matches!(context, context::Context::SumTry { .. }) {
+            ordinary_scalar::references(&serde_json::to_value(expected)?)?
+        } else { Vec::new() };
+        let Ok(body) = context.with_references(&replay, &refs) else { return Ok(None); };
         if body != expected.body {
             return Err(invalid("named compound text changes its checked typed AST"));
         }
@@ -757,7 +760,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: Some(signature),
-            scalar_references: Vec::new(),
+            scalar_references: refs,
             record_field_type: None,
             record_constructor_type_hash: None,
         }))
@@ -2291,14 +2294,11 @@ impl NamedFunctionText {
                 return self.checked_integer(contract);
             }
             if let Some(context) = context::Context::parse(signature)? {
-                if !self.scalar_references.is_empty() {
-                    return Err(invalid("named compound body cannot have scalar references"));
-                }
                 let syntax = compound::parse(&self.text)?;
                 compound::check_canonical(&syntax, &self.text)?;
                 return Ok(serde_json::to_value(AstEnvelope {
                     encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-                    body: context.body(&syntax)?,
+                    body: context.with_references(&syntax, &self.scalar_references)?,
                 })?);
             }
             if let Some(body) = self.portable_total(signature, contract)? {
