@@ -1,6 +1,7 @@
 """Exercise the selected Linux numeric operations through isolated public MCP stores."""
 import argparse
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import current_linux_examples as app
@@ -52,18 +53,20 @@ def core(binary, root, store):
         check_roles(c)
         app.repin_core(c, graph)
         check_roles(c)
-    replay_core(binary, root / "state", store, root / "proofs.json")
+    replay(binary, root / "state", store, app.search.CORE_VERSION, root / "proofs.json")
     observe(root / "state", root / "observed")
 
 
-def replay_core(binary, state, store, output):
+def replay(binary, state, store, version, output, expected=None):
     with session(binary, state, store) as (c, _):
         check_roles(c)
         proofs = {}
         for pkg, (name, _, _) in app.numeric.ENTRIES.items():
-            proof = app.check_entry(c, name, app.package_tables(c, name), app.search.CORE_VERSION)
+            proof = app.check_entry(c, name, app.package_tables(c, name), version)
             proofs[pkg] = proof
             print(name, "restart", proof["query_hash"], flush=True)
+        if expected is not None:
+            assert proofs == expected
         output.write_text(json.dumps(proofs, sort_keys=True, indent=2) + "\n")
 
 
@@ -94,9 +97,19 @@ def search(binary, root, store):
             pub = c.call("commit_workspace", dict(io.scope(ws), run_process_cases=True))
             assert pub["version_hash"] == app.VERSIONS[name]
             assert pub["imports"] == app.selected(name)["imports"]
+            built = io.build(c, pub, False)
+            assert built["verification_status"] == "unchecked"
+            # Both graphs use the same direct stdlib version. Only change its
+            # transitive syscall selection in the expected native inputs.
+            stale = deepcopy(built["build_inputs"])
+            dep, = (d for d in stale["resolved_dependencies"] if d["library"] == "syscalls")
+            assert dep["version_hash"] != app.raw.BASE["syscalls"]
+            dep["version_hash"] = app.raw.BASE["syscalls"]
+            app.search.active.catalog.refuse(c, pub, expected_build_inputs=stale)
             proofs[pkg] = proof
             print(name, "descriptor search", proof["query_hash"], flush=True)
-        (root / "proofs.json").write_text(json.dumps(proofs, sort_keys=True, indent=2) + "\n")
+    replay(binary, root / "state", store, app.search.VERSION, root / "proofs.json", proofs)
+    observe(root / "state", root / "observed")
 
 
 def provider(c, pkg, mode):
