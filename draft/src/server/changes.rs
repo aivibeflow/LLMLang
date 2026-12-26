@@ -2038,6 +2038,27 @@ pub(super) fn put_unified_function(
         super::native_region::observation(package, &package.tables["functions"][&hash])?;
         return Ok(hash);
     }
+    if let Some(mode) = llmlang_spg::named_function_text::observation_call::recognize(&parsed.typed) {
+        let (text, body) = llmlang_spg::named_function_text::observation_call::project(mode, source).map_err(crate::validation)?;
+        super::observation_call::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::zip_consumer::recognize(&parsed.typed).is_some() {
+        let (text, body) = llmlang_spg::named_function_text::zip_consumer::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::zip_consumer::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::owned_event::cursor(&parsed.typed).is_some() {
+        let (text, body) = llmlang_spg::named_function_text::owned_event::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::owned_event::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::iterator_chain::element(&parsed.typed).is_some()
+        && source.contains("call") && source.contains("Shared") {
+        let (text, body) = llmlang_spg::named_function_text::iterator_chain::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::iterator_chain::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::sum_call::candidate(&parsed.typed, source) {
         let (text, body) = super::sum_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));

@@ -302,6 +302,10 @@ mod read_exact_return_layout;
 mod structural_result;
 mod record_call;
 mod sum_call;
+mod iterator_chain;
+mod zip_consumer;
+mod owned_event;
+mod observation_call;
 mod record_mutation;
 mod parent_record;
 mod decimal_write;
@@ -3948,6 +3952,19 @@ impl Server {
             }
             let mut frame_proofs = BTreeSet::new();
             for &hash in &checked {
+                let row = &package.tables["functions"][hash];
+                if zip_consumer::covers(row) {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(zip_consumer::job(package, hash, row)?);
+                }
+                if owned_event::covers(row) {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(owned_event::job(package, hash, row)?);
+                }
+                if iterator_chain::covers(row) {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(iterator_chain::job(package, hash, row)?);
+                }
                 if memory_read::kind(&package.tables["functions"][hash]) == Some(true) {
                     frame_proofs.insert(hash);
                     sequence_checks.push(memory_read::loop_job(package, hash, &package.tables["functions"][hash])?);

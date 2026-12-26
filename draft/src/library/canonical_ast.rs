@@ -360,6 +360,19 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         vector_extend_body()
     } else if ast["body"]["kind"] == crate::named_function_text::parametric_move::KIND {
         crate::named_function_text::parametric_move::body()
+    } else if ast["body"]["kind"] == crate::named_function_text::observation_call::KIND
+        || ast["body"]["kind"] == crate::named_function_text::observation_call::ZIP_KIND {
+        crate::named_function_text::observation_call::decode(ast)?;
+        ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::zip_consumer::KIND {
+        crate::named_function_text::zip_consumer::decode(ast)?;
+        ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::owned_event::KIND {
+        crate::named_function_text::owned_event::decode(ast)?;
+        ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::iterator_chain::KIND {
+        crate::named_function_text::iterator_chain::decode(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == "generic_vector_push" {
         vector_push_body()
     } else if let Some(form) = owned_text::Form::of_body(ast) {
@@ -575,6 +588,9 @@ pub enum BodyType {
     /// concrete type (arithmetic, comparisons, conversions) fail closed on
     /// specialization grounds until monomorphic instantiation supplies it.
     TypeVar { name: String },
+    /// Exact first-binder shared input in ADR-046 sum headers only.
+    /// Never a value, payload, local, result or explicit type argument.
+    SharedInput,
     /// An exact record revision: the record's type hash, exactly like the
     /// exact layout query's reference. The revision identity commits to the
     /// declaration; the wire spelling is `Record_<type hash>`, matching the
@@ -674,7 +690,7 @@ impl BodyType {
             | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
-            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Iterator { .. } | Self::SharedInput | Self::TypeVar { .. } => None,
         }
     }
 
@@ -685,7 +701,7 @@ impl BodyType {
             | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
-            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Iterator { .. } | Self::SharedInput | Self::TypeVar { .. } => None,
         }
     }
 
@@ -708,7 +724,7 @@ impl BodyType {
             | Self::Result(_, _) | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
-            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Iterator { .. } | Self::SharedInput | Self::TypeVar { .. } => None,
         }
     }
 
@@ -750,7 +766,7 @@ impl BodyType {
             | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
-            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Iterator { .. } | Self::SharedInput | Self::TypeVar { .. } => None,
         }
     }
 
@@ -935,6 +951,7 @@ impl BodyType {
             Self::AbiResult => "AbiResult".to_owned(),
             Self::Never => "Never".to_owned(),
             Self::CMutPtrI32 => "CMutPtr<I32>".to_owned(),
+            Self::SharedInput => "Shared<T>".into(),
             Self::TypeVar { name } => name.clone(),
             Self::Sequence { element, role } => format!(
                 "{}<{}>",
@@ -976,7 +993,7 @@ impl BodyType {
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
-        | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
+        | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::SharedInput | Self::TypeVar { .. } => None,
     }
     }
 
@@ -1592,6 +1609,7 @@ impl Serialize for BodyType {
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
             // canonical-name rule and the encode output agree byte for byte.
+            Self::SharedInput => serializer.serialize_str("Shared<T>"),
             Self::TypeVar { name } => serializer.serialize_str(name),
             Self::Array { element, length } => serializer
                 .serialize_str(&format!("[{}; {}]", element.annotation_name(), length)),
@@ -1630,7 +1648,20 @@ impl<'de> Deserialize<'de> for BodyType {
             }
             return Err(serde::de::Error::custom("expected a canonical scalar computation"));
         }
+        if name == "Shared<T>" { return Ok(Self::SharedInput); }
         Self::from_wire_name(&name).map_err(serde::de::Error::custom)
+    }
+}
+
+/// The shared loan and the independently moved sum have the same binder.
+/// No result position carries the borrow, including propagation exits.
+pub(crate) fn shared_sum_header(parameters: &[BodyType], result: &BodyType) -> bool {
+    let [BodyType::SharedInput, owned] = parameters else { return false };
+    let binder = |ty: &BodyType| matches!(ty, BodyType::TypeVar { name } if name == "T");
+    owned == result && match owned {
+        BodyType::Option(t) => binder(t),
+        BodyType::Result(t, u) => binder(t) && binder(u),
+        _ => false,
     }
 }
 
@@ -6095,6 +6126,7 @@ fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
         BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {
             Err(invalid("primitive result types are restricted to their registered wrapper"))
         }
+        BodyType::SharedInput => Err(invalid("shared input requires a checked generic call header")),
         BodyType::TypeVar { name } => {
             if !CANONICAL_TYPE_VARIABLES.contains(&name.as_str()) {
                 return Err(invalid(format!(
@@ -6134,6 +6166,9 @@ fn check_body_type_variables(
     result: &BodyType,
     statements: &[Statement],
 ) -> Result<()> {
+    let parameters = if shared_sum_header(parameters, result) {
+        &parameters[1..]
+    } else { parameters };
     for parameter in parameters {
         check_type_variable_tree(parameter)?;
     }
@@ -8072,7 +8107,12 @@ impl ScalarBody {
             ..BindingIds::default()
         };
         let mut active = BTreeMap::new();
-        for ty in &self.parameters { active.insert(next_id(&mut next)?, ty.clone()); }
+        for ty in &self.parameters {
+            // Reserve the loan's binding position but never authorize a
+            // value read, move, capture, or return from this slot.
+            let id = next_id(&mut next)?;
+            if ty != &BodyType::SharedInput { active.insert(id, ty.clone()); }
+        }
         if !validate_block(&self.statements, &mut active, &mut next, &self.result, None, &mut 0, false)?
             && !unit_store
         {

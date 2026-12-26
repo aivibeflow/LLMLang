@@ -1,4 +1,4 @@
-//! Closed, by-value sum declarations (ADR-046). No instance capabilities.
+//! Closed sum declarations (ADR-046). No instance capabilities.
 //! Each transfer consumes one live slot. Matching consumes the
 //! scrutinee, and each payload is local to its own arm.
 use super::{compound, NamedFunctionText, ScalarReference, TEXT_VERSION};
@@ -22,6 +22,17 @@ pub fn observer(sig: &Value) -> bool {
             p["type"].as_str().is_some_and(|t| t.starts_with("Option<") || t.starts_with("Result<"))))
 }
 
+/// The first parameter is a nonescaping shared input. The second is an
+/// independent owner. No capabilities of the underlying T are available.
+pub fn shared_input(sig: &Value) -> bool {
+    let Some([var]) = sig["type_parameters"].as_array().map(Vec::as_slice) else { return false };
+    let Some([loan, owned]) = sig["parameters"].as_array().map(Vec::as_slice) else { return false };
+    let Some(t) = var.as_str() else { return false };
+    loan["type"] == format!("Shared<{t}>") && loan["name"] != owned["name"]
+        && owned["type"] == sig["result"]
+        && (sig["result"] == format!("Option<{t}>") || sig["result"] == format!("Result<{t},{t}>"))
+}
+
 fn supported(sig: &Value) -> Option<Vec<String>> {
     let vars = sig["type_parameters"]
         .as_array()?
@@ -36,6 +47,7 @@ fn supported(sig: &Value) -> Option<Vec<String>> {
     {
         return None;
     }
+    if shared_input(sig) { return Some(vars); }
     let scalar_result = observer(sig);
     let mut sum = false;
     for kind in sig["parameters"]
@@ -427,6 +439,9 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, AstEnvel
     let vars = supported(sig).ok_or_else(|| invalid("unsupported generic sum signature"))?;
     check_binders(&vars)?;
     let ty = |kind: &Value| {
+        if shared_input(sig) && kind == &sig["parameters"][0]["type"] {
+            return Ok(BodyType::SharedInput);
+        }
         annotation(
             &kind
                 .as_str()

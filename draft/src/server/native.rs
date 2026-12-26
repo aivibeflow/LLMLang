@@ -4108,6 +4108,29 @@ fn lower_body_inner(
             pending.extend(calls.iter().map(|c| c.callee_impl_hash.clone()));
             return Ok((super::parent_record::checked(package, row)?.0.body, calls.into_iter().collect()));
         }
+        if super::observation_call::covers(row) {
+            let (body, calls) = super::observation_call::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
+        if super::zip_consumer::covers(row) {
+            let (body, calls) = super::zip_consumer::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
+        if super::owned_event::covers(row) {
+            let (body, calls) = super::owned_event::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
+        if super::iterator_chain::covers(row) {
+            let (body, calls) = super::iterator_chain::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            return Ok((body, calls));
+        }
         if super::record_call::tail(row) {
             if super::record_call::external(row)?.is_some() {
                 let call = super::record_call::lower(package, row, bindings, target)?;
@@ -5786,8 +5809,31 @@ pub(super) fn lower(
             && llmlang_spg::named_function_text::owned_cursor::signature(
                 &llmlang_spg::FunctionSignature { typed: signature.clone() });
         let native_type = |kind: &Value, parameter: bool| {
+            if !parameter && super::zip_consumer::covers(row) {
+                return super::zip_consumer::native_type(row, None);
+            }
+            if !parameter && super::observation_call::covers(row) {
+                return super::observation_call::result(row);
+            }
+            if super::owned_event::covers(row) {
+                return if parameter {
+                    Ok(parse_quote!(&mut impl core::iter::Iterator<Item = Vec<u8>>))
+                } else { Ok(parse_quote!(Option<Vec<u8>>)) };
+            }
+            if super::iterator_chain::covers(row) {
+                let t = super::sum_call::native_type(row["canonical_body"]["body"]["element"].as_str().unwrap_or_default())?;
+                if parameter && kind.as_str().is_some_and(|s| s.starts_with("Sequence<")) {
+                    return Ok(parse_quote!(&[#t]));
+                }
+                return Ok(parse_quote!(Option<#t>));
+            }
             if generic_sum_call && variables.is_empty() {
-                return super::sum_call::native_type(kind.as_str().unwrap_or_default());
+                let spelling = kind.as_str().unwrap_or_default();
+                if let Some(inner) = spelling.strip_prefix("Shared<").and_then(|s| s.strip_suffix('>')).filter(|_| parameter) {
+                    let inner = super::sum_call::native_type(inner)?;
+                    return Ok(parse_quote!(&#inner));
+                }
+                return super::sum_call::native_type(spelling);
             }
             if owned_cursor && !parameter {
                 return Ok(parse_quote!(impl ::core::iter::Iterator<Item = u8>));
@@ -5827,6 +5873,8 @@ pub(super) fn lower(
             .enumerate()
             .map(|(index, parameter)| {
                 let kind = match (slice_item, index) {
+                    _ if unified && super::zip_consumer::covers(row) => super::zip_consumer::native_type(row, Some(index))?,
+                    _ if unified && super::observation_call::covers(row) => super::observation_call::parameter(row, index)?,
                     (_, 1) if unified && llmlang_spg::checked_callback::invokes_callback(&row["canonical_body"]) =>
                         checked_callback::parameter(version, &signature)?,
                     _ if dependent_prototype.is_some() => {
@@ -5885,6 +5933,10 @@ pub(super) fn lower(
             signature["result"] != "ExitStatus"
                 && !super::foreign_tail::covers(row)
                 && !super::generic_arithmetic::unified(row)
+                && !super::iterator_chain::covers(row)
+                && !super::zip_consumer::covers(row)
+                && !super::owned_event::covers(row)
+                && !super::observation_call::covers(row)
                 && super::unified_source::SequenceProfile::decode(&row["canonical_body"]).is_none()
                 && !super::unified_source::is_empty_sequence(row)
                 && !utf8_transfer

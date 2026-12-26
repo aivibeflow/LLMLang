@@ -358,6 +358,10 @@ pub(super) fn is_empty_sequence(row: &Value) -> bool {
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::observation_call::covers(row) { return super::observation_call::references(package, row); }
+    if super::zip_consumer::covers(row) { return super::zip_consumer::references(package, row); }
+    if super::owned_event::covers(row) { return super::owned_event::references(package, row); }
+    if super::iterator_chain::covers(row) { return super::iterator_chain::references(package, row); }
     if super::hosted::covers(row) {
         return Ok(json!(super::hosted::refs(row)?.into_iter().map(|r|json!({"package_call":r})).collect::<Vec<_>>()));
     }
@@ -770,6 +774,8 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if super::native_region::transaction::matches(row) || super::native_region::unified(row) || super::native_region::observes(row) {
         return Ok(false);
     }
+    if super::zip_consumer::covers(row) { return Ok(false); }
+    if super::iterator_chain::covers(row) || super::owned_event::covers(row) || super::observation_call::covers(row) { return Ok(false); }
     if super::hosted::covers(row) || row["canonical_body"]["body"]["kind"] == llmlang_spg::primitive::HOSTED {
         return Ok(false);
     }
