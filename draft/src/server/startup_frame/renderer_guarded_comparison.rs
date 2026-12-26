@@ -297,7 +297,7 @@ fn guarded_renderer_defines_output_without_validator_precondition() -> Result<()
         bootstrap_calls,
         bootstrap_tokens::OWNER,
         callable_source, dependency_upgrade, framing_projection, native,
-        native_projection::PACKAGES,
+        native_projection::archive_path,
         scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls},
         Server,
     };
@@ -337,7 +337,7 @@ fn guarded_renderer_defines_output_without_validator_precondition() -> Result<()
         }
     }
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&archive_path(OWNER))?
         .0
         .package();
     let imports = bootstrap_calls::byte_vectors(&package)?;
