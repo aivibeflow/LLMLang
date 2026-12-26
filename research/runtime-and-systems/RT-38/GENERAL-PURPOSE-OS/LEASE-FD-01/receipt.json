@@ -1,0 +1,43 @@
+{
+  "python": "3.12.16",
+  "kernel": "6.18.64",
+  "system": "Linux",
+  "arch": "x86_64",
+  "runs": [
+    {
+      "command": [
+        "timeout",
+        "10s",
+        "python3",
+        "-B",
+        "host.py",
+        "ac9ec2d11d8c70ce5d1da1789a2b7424a7a98eef"
+      ],
+      "exit": 0,
+      "stderr": "host.py.stderr",
+      "stdout": "raw.jsonl",
+      "sha256": {
+        "raw.jsonl": "c4816ed10f05001663c2821b785183ced3e7d5f3d47d3934d9466664fb07fbfb",
+        "host.py.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "timeout",
+        "10s",
+        "python3",
+        "-B",
+        "check.py",
+        "ac9ec2d11d8c70ce5d1da1789a2b7424a7a98eef",
+        "raw.jsonl"
+      ],
+      "exit": 1,
+      "stderr": "check.py.stderr",
+      "stdout": "check.json",
+      "sha256": {
+        "check.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "check.py.stderr": "95a8690876fdde6319d07a5b17dca9065d417622ebced4df4bf4d50d19d8115a"
+      }
+    }
+  ]
+}

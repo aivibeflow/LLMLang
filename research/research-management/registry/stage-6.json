@@ -756,14 +756,18 @@
     {
       "id": "os-resource-domains",
       "goal": "Can independently replaceable LLMLang components confine authority and account for all delegated resources?",
-      "status": "open",
-      "reports": {},
+      "status": "partial",
+      "reports": {
+        "lease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/REPORT.md"
+      },
       "criteria": [
         {
           "id": "c1",
           "test": "Run identical allocation and teardown traces under both policies. Independently reconcile untyped regions, kernel objects, slots, frames and outstanding leases after cancellation, quota exhaustion and partial construction.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "lease1"
+          ]
         },
         {
           "id": "c2",

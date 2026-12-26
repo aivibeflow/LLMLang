@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/42dda6eb8825/rt38-lease-result/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/check.py", line 146, in <module>
+    rejected = controls(attempts, fixture, provenance)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/42dda6eb8825/rt38-lease-result/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/check.py", line 129, in controls
+    verify(sample, cases, source)
+  File "/workspace/scratch/42dda6eb8825/rt38-lease-result/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/check.py", line 112, in verify
+    return [check_attempt(row, cases, source, *entry) for row, entry in zip(rows, roster)]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/42dda6eb8825/rt38-lease-result/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/check.py", line 50, in check_attempt
+    subject = identity(observed[3]["opened"])
+                       ~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'opened'
