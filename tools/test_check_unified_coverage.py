@@ -71,12 +71,33 @@ class CatalogTests(unittest.TestCase):
 
         result = catalog_inventory(ROOT / "draft")
         self.assertEqual((result["roots"], result["bound"], result["private"], result["unified"]),
-                         (25, 580, 19, 185))
+                         (26, 580, 19, 306))
+        self.assertEqual(result["libm"], dict(stored=121, hardware=13))
         self.assertEqual(result["core"], dict(stored=66, selected=61))
         self.assertEqual(result["compiler_replaced"], 33)
         self.assertEqual(result["stdio_replaced"], 4)
         self.assertEqual({name: [pin[:8] for pin in pins] for name, pins in result["detached"].items()},
                          {"packages/syscalls": ["20e8194f", "b3922bab", "ce9b2060"]})
+
+    def test_reject_libm_deadline_and_replaced_pin(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        import json
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        path = base / "reports/implementation-080-composed.json"
+        for key in ("status", "pins"):
+            report = json.loads(original(path))
+            numbers = report["numerical"]
+            if key == "pins":
+                numbers[key][next(iter(numbers[key]))] = "00" * 32
+            else:
+                numbers[key] = "UNKNOWN"
+            with patch.object(Path, "read_bytes", lambda p: json.dumps(report).encode() if p == path else original(p)):
+                with self.assertRaisesRegex(ValueError, "libm evidence differs"):
+                    catalog_inventory(base)
 
     def test_reject_stale_stdio_import_and_same_count_debug_drift(self):
         from pathlib import Path

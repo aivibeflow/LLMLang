@@ -29,8 +29,8 @@ Superseded historical snapshots remain recoverable from Git history.
 
 [Check the roster](../../tools/check_unified_coverage.py) from the
 repository root with `python3 -B tools/check_unified_coverage.py`.
-Count stored rows per selection. The 25 product directories contain
-787 function rows, up from 734 at `9ac09633`.
+Count stored rows per selection. The 26 product directories contain
+908 function rows, up from 787 at `5e10bf10`.
 Each has a single version. The historical comparison still covers 694
 rows including 55 framing, 33 compiler and four stdio inputs now held in test fixtures.
 
@@ -42,6 +42,7 @@ rows including 55 framing, 33 compiler and four stdio inputs now held in test fi
 | Ten labeled examples | 18 | Default native build and process contracts, including eight private helpers |
 | Unified Linux providers | 38 | Independent builtin, syscall and stdlib selections of 4, 9 and 25 rows |
 | [Linux core providers](profiles/linux-core/README.md) | 53 | Nine libc and 44 stdlib rows share the existing builtin and syscall directories. The 44 include the 25 compiler stdlib implementations. |
+| [Unified Linux libm](profiles/linux-core/README.md#independent-libm) | 121 | 110 portable and 11 lane bodies. The labeled selection retains its hardware alternatives. |
 | Unified framing and stdio | 59 | 55 current framing implementations and four replacement forwards |
 
 Across the 602 labeled rows, 580 distinct implementations have selected

@@ -71,3 +71,43 @@ operations, payload ownership, iteration and join. The resulting
 `$work/core/catalog` can be passed to the existing
 [Linux read control](../../../../tools/bootstrap/check_memory_read_exact.py)
 with `--linux-catalog`.
+
+## Independent libm
+
+[libm](libm) is a standalone selection with no package imports. Its
+VersionHash is `a8d5a70d86c5d6d0570a61fd490a5e162ecbf9cfc1adb94796917dffa4313a27`.
+The [maintained mapping](../../../reports/implementation-080-composed.json)
+identifies all 121 implementations by their previous and current pins.
+The 143 bindings select 113 implementations. Eight helpers are private.
+The 110 portable and 11 Linux lane bodies include two normalized F80
+roots using U64 limbs and the caller bound to those implementations.
+The independent [labeled catalog](../../libm) retains all 134 rows.
+Its 13 conditional hardware implementations have no authority here.
+
+The [publication receipt](../../../build/server/tests/fixtures/libm_publication.json)
+pins archive files, semantic tables, toolchain and Linux build identities.
+The following commands use the server and work directory from the replay
+instructions above. The first compares clean Git copies on File and
+SQLite. The second performs the more expensive ordinary authoring,
+workspace verification, commit, Linux O0 build and F80 and FP8 controls.
+
+```sh
+python3 -B tools/bootstrap/current_libm_provider.py "$server" "$work/restore-libm"
+python3 -B tools/bootstrap/current_libm_provider.py "$server" "$work/author-libm" numbers
+```
+
+Only a successful workspace result covering 362 floating and 22 lane
+checks permits publication. After a deadline plateau, use `resume` on
+the same staged workspace. After commit, `build` repeats the native
+step. A fresh paired verification in the independent cache experiment
+at `ac07552d` returned `UNKNOWN` on both arms. Restoration checks stored
+identities and records only. It does not establish a fresh solver result.
+
+The published SQLite authoring workspace completed 166, 169 and then
+362 floating checks. The first two passes were deadline-limited.
+The archive keeps 375 earlier `UNKNOWN` and 1,144 `VERIFIED` run records
+across 132 body, 143 refinement and 113 call obligations. The Linux
+O0 build from the authoring state reports `unchecked`. Its build input
+and semantic archive digests match the maintained selection. Each F80
+alias passed 12,223 square-root cases. Each of the two FP8 formats
+passed four rounding operations over all 256 bit patterns.

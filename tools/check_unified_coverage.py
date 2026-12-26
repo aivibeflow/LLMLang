@@ -146,6 +146,29 @@ def core_inventory(base, archived_function_rows):
     return dict(stored=sum(n for n, _ in counts.values()), selected=sum(n for _, n in counts.values()))
 
 
+def libm_inventory(base, archived_function_rows):
+    """Keep the exact admitted subset separate from conditional hardware."""
+    root = base / "packages/profiles/linux-core/libm"
+    receipt = json.loads((base / "build/server/tests/fixtures/libm_publication.json").read_bytes())
+    files = {p.name: sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.is_file()}
+    if files != receipt["files"] or receipt["imports"] or receipt["version"] != (
+            "a8d5a70d86c5d6d0570a61fd490a5e162ecbf9cfc1adb94796917dffa4313a27"):
+        raise ValueError("libm publication differs")
+    numerical = json.loads((base / "reports/implementation-080-composed.json").read_bytes())["numerical"]
+    pins = numerical["pins"]
+    wire = archived_function_rows(root)
+    if (len(pins) != 121 or len(wire) != 121 or wire.keys() != set(pins.values())
+            or (numerical["status"], numerical["floating"], numerical["lanes"]) != ("VERIFIED", 362, 22)):
+        raise ValueError("libm evidence differs")
+    source = json.loads((base / "packages/libm/functions.json").read_bytes())
+    admitted = {r["implHash"]: (r["arch"], r["os"]) for r in source
+                if "asm_" not in r["canonicalBody"] and "cpu_supports(" not in r["canonicalBody"]}
+    if (len(source) != 134 or pins.keys() != admitted.keys()
+            or any(wire[pin][3:5] != admitted[old] for old, pin in pins.items())):
+        raise ValueError("libm target or hardware boundary changed")
+    return dict(stored=len(wire), hardware=len(source) - len(wire))
+
+
 def catalog_inventory(base):
     """Count stored occurrences per selection, including independent provider profiles."""
     tests = base / "build/server/tests"
@@ -257,6 +280,7 @@ def catalog_inventory(base):
                 if isinstance(body, str) and any(pin in body for pin in retired):
                     raise ValueError(f"{label}: unexpected historical implementation in labeled body")
     return dict(totals, core=core_inventory(base, archived_function_rows),
+                libm=libm_inventory(base, archived_function_rows),
                 detached=detached, compiler_replaced=len(original),
                 stdio_replaced=len(proofs))
 
