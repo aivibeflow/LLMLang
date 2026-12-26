@@ -681,7 +681,7 @@ fn operation_schema() -> Value {
         ("signature", string()),
         ("canonical_body", json!({"oneOf": [
             json!({"type": "string", "minLength": 1, "description":
-                "Canonical source body. On a unified candidate it must be a braced scalar source body: the server lowers it into the canonical AST and stores only the resolved AST, with qualified package calls resolved against the candidate's declared IMPORTS slots (the spelling is never kept as source text)."}),
+                "Canonical source body. Unified candidates accept supported braced implementations and printed extern declarations. For a unified foreign function, inline inspect_spg returns the reusable put_function fields in foreign_source."}),
             {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/statement"}},
             record(&[("foreign", json!({"oneOf": [
                 record(&[("import", object_ref()), ("symbol", string())], &[], false),

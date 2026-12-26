@@ -251,3 +251,36 @@ Apple execution or new foreign assumptions are involved.
 ```sh
 python3 -B draft/build/server/tests/unified_native_workspaces.py draft/build/server/target/debug/llmlang-server
 ```
+
+## Preference policies and discovery failures (U133)
+
+On `e17fe973eabb4f0c0ae835b42e82eadbe1450c65`, an ordinary build
+of a consumer pinned to the routes provider succeeded with a fallback
+archive when the preferred shared library path was a symlink loop.
+Discovery silently discarded failed file lookups and reads.
+
+[Discovery](../src/server/unified_native.rs) now distinguishes a missing
+directory entry from a present provider that cannot be inspected. For
+either first policy, discovery errors in either admitted form fail the
+build. An only policy still ignores inaccessible files of the excluded
+form. Readable files continue through the existing identity checks.
+Missing files still permit fallback under the linkage matrix. Valid
+symlinks retain the selected file's digest and the original location's
+metadata checks.
+
+The [ordinary build regression](../build/server/tests/unified_native_preference_e2e.py)
+publishes the versioned routes package with both preference orders and
+a consumer requiring one Linux binding. It builds and executes a C
+consumer, restarts the server, and replays the complete inputs. Removing
+the preferred file changes the observed result from 21 to 30. A loop,
+dangling link or directory in its place blocks both a fresh build and
+replay of the fallback receipt, preserving the published outputs. A
+working link to the saved bytes allows exact replay. The test covers
+both orders on File and SQLite, with no change to foreign assumptions
+or claim of Darwin execution.
+
+Run from `draft/build/server` after the conformance build above.
+
+```sh
+python3 -B tests/unified_native_preference_e2e.py target/debug/llmlang-server
+```

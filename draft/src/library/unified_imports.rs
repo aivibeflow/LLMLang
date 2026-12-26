@@ -251,6 +251,45 @@ impl ForeignDeclaration {
     }
 }
 
+/// Source fields for replaying a unified foreign function in a package
+/// with the same imports and contracts. The caller chooses the local ID.
+#[derive(Debug, Serialize)]
+pub struct ForeignFunctionSource {
+    pub signature: String,
+    pub canonical_body: String,
+    pub provided_contract: String,
+    pub arch: String,
+    pub os: String,
+}
+
+impl crate::Package {
+    /// Restore both halves of a declaration by ImplHash. A symbol or BodyHash
+    /// alone does not select a prototype. Resolution of the owning package's
+    /// imports and contracts remains a graph obligation.
+    pub fn foreign_function_source(&self, key: &str) -> Result<ForeignFunctionSource> {
+        if !self.is_unified_profile() {
+            return Err(invalid("expected a unified foreign function"));
+        }
+        let row = self.tables["functions"].get(key)
+            .ok_or_else(|| invalid("missing foreign implementation"))?;
+        let function = crate::semantic_identity::SemanticFunction::from_row(key, row)?;
+        let declaration = ForeignDeclaration::from_body(&function.canonical_body)?;
+        let named = crate::named_function_text::NamedFunctionText::from_foreign(&declaration)?;
+        let prototype = self.function_signature(row)?;
+        let signature = crate::function_signature_text(&prototype.typed)?;
+        if self.tables["function_signatures"][&function.function_signature_hash]["function_signature_content"] != signature {
+            return Err(invalid("foreign source differs from the pinned prototype"));
+        }
+        Ok(ForeignFunctionSource {
+            signature,
+            canonical_body: named.text,
+            provided_contract: function.provided_contract_hash,
+            arch: function.arch,
+            os: function.os,
+        })
+    }
+}
+
 /// Convert a historical foreign body only after its old provider and exact
 /// target have been validated. Preserve the old ABI outside the new body for
 /// replay and require downstream identity/proof regeneration.

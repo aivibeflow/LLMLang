@@ -13,8 +13,8 @@ from unified_duplicates_e2e import create, session
 from unified_lifecycle_repin_e2e import opened, pin
 
 
-def setup_record(c, policy):
-    rule = dict(op="put_contract", id="copy", rules=[dict(kind="ensures", predicate="result.x == value.y")])
+def setup_record(c, policy, argument="value"):
+    rule = dict(op="put_contract", id="copy", rules=[dict(kind="ensures", predicate=f"result.x == {argument}.y")])
     pair = dict(
         op="put_structure",
         id="pair",
@@ -45,13 +45,23 @@ def setup_record(c, policy):
     record = setup["identities"]["pair"]
     operand = json.dumps({"struct_impl_hash": record}, separators=(",", ":"))
     parameter = "Record_" + record
-    sig = f"unsafe (value: {operand}) -> {operand}"
+    sig = f"unsafe ({argument}: {operand}) -> {operand}"
     contract = setup["identities"]["copy"]
 
-    def body(field):
+    def body(field, name=argument):
         return fn(
-            "transform", sig, "{ return " + parameter + " { x: value.y, y: value." + field + " }; }", contract
+            "transform", f"unsafe ({name}: {operand}) -> {operand}",
+            f"{{ return {parameter} {{ x: {name}.y, y: {name}.{field} }}; }}", contract
         )
+
+    # Neither a stale input role nor an input that shadows the post-state
+    # can discharge the retained guarantee.
+    for name, reason in (("other", "expected a typed callback field"), ("result", "distinct from result")):
+        failure = c.call("apply_change_set", {
+            **scope(setup), "idempotency_key": "wrong-role-" + name,
+            "operations": [body("x", name)],
+        }, succeeds=False)
+        assert failure["code"] == "ValidationFailed" and reason in failure["message"], failure
 
     spec = dict(
         op="put_interface", id="compute", name="vendor.compute", signature=sig, public_contract=contract
@@ -77,7 +87,7 @@ def setup_record(c, policy):
     original = publish(c, first)
     setup = apply(c, create(c, "client"), "pair", PLAIN, rule, pin(original))
     plain = setup["identities"]["plain"]
-    consumer_sig = f'unsafe (x: {parameter}, cb: Callable<unsafe (value: {parameter}) -> {parameter}, "{contract}">) -> {parameter}'
+    consumer_sig = f'unsafe (x: {parameter}, cb: Callable<unsafe ({argument}: {parameter}) -> {parameter}, "{contract}">) -> {parameter}'
     carrier = fn(
         "carrier",
         f"unsafe (n: {operand}, arg: CFunction<{member},{member}>) -> {operand}",
@@ -105,7 +115,7 @@ def setup_record(c, policy):
     return app, record, operand, thunk, plain, first, body, original
 
 
-def record_case(c, state, policy="shared_library_only", before_commit=None):
+def record_case(c, state, policy="shared_library_only", before_commit=None, *, argument="value"):
     directory = state / "native-libraries/linux-x86_64"
     directory.mkdir(parents=True, exist_ok=True)
     if before_commit is None:
@@ -116,7 +126,7 @@ def record_case(c, state, policy="shared_library_only", before_commit=None):
         subprocess.run(
             ["cc", "-shared", "-fPIC", source, "-o", directory / "libpair.so"], check=True, timeout=20
         )
-    app, record, operand, thunk, plain, first, body, _ = setup_record(c, policy)
+    app, record, operand, thunk, plain, first, body, _ = setup_record(c, policy, argument)
     outer = f"unsafe (n: {operand}) -> {operand}"
     w = apply(
         c,
@@ -176,12 +186,12 @@ def record_case(c, state, policy="shared_library_only", before_commit=None):
 
     # A provider changing the guaranteed field has a concrete counterexample.
     bad = body("y")
-    bad["canonical_body"] = bad["canonical_body"].replace("x: value.y", "x: value.x")
+    bad["canonical_body"] = bad["canonical_body"].replace(f"x: {argument}.y", f"x: {argument}.x")
     rejected = replace(bad)
     result = c.call("verify_workspace", scope(rejected))
     assert not result["report"]["ok"]
     assert any(
-        row["status"] == "REJECTED" and row["arguments"]["value.y"] != row["result"]["result.x"]
+        row["status"] == "REJECTED" and row["arguments"][f"{argument}.y"] != row["result"]["result.x"]
         for row in result["report"]["report"]["record_result_checks"]
     )
     assert c.call("commit_workspace", scope(rejected), succeeds=False)["code"] == "VerificationFailed"
@@ -227,6 +237,7 @@ if __name__ == "__main__":
     parser.add_argument("binary", type=Path)
     binary = parser.parse_args().binary.resolve()
     with TemporaryDirectory() as work:
-        state = Path(work) / "state"
-        with session(binary, state) as c:
-            record_case(c, state)
+        for argument in ("value", "payload"):
+            state = Path(work) / argument
+            with session(binary, state) as c:
+                record_case(c, state, argument=argument)

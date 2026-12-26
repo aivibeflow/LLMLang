@@ -325,6 +325,10 @@ fn inline_row(package: &Package, program: &Program, node: Node<'_>, row: &Value)
         row[field] = contract(package, target);
     }
     if node.object().table == "functions" {
+        if super::unified_source::is_foreign_row(package, &row) {
+            row["foreign_source"] = json!(package.foreign_function_source(&node.object().storage_key)
+                .map_err(validation)?);
+        }
         let verifications: Vec<_> = node
             .incoming()
             .filter(|(relation, _)| *relation == Relation::Caller)
