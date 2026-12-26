@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAGMENTS, PACKAGES, inspect
+from framing_certificates_target import FRAGMENTS, PACKAGES, TOTAL, inspect
 from package_certificates_target import queries_sent, traced_z3
 from verification_maintained_cache import CATALOG, digest, scope, session
 
@@ -150,11 +150,11 @@ def compare_catalog(root):
                 if phase == "import":
                     assert direct == (10 if mode == "baseline" else 9)
                     continue
-                assert direct == ((11 if mode == "baseline" else 7) if phase == "cold" else 0)
+                assert direct == ((11 if mode == "baseline" else 5 + 52 - TOTAL) if phase == "cold" else 0)
                 histories = [r["cache"]["verification_runs"] for r in selected]
                 for field in ("package_rows", "certificates_rechecked", "package_solver_checks_avoided"):
-                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 57)
-                assert sum(h["local_rows"] for h in histories) == (0 if phase == "cold" else (6 if mode == "baseline" else 2))
+                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 7 + TOTAL)
+                assert sum(h["local_rows"] for h in histories) == (0 if phase == "cold" else (6 if mode == "baseline" else 52 - TOTAL))
         first, second = per_store
         assert first == second
         arms[mode] = first
@@ -162,7 +162,7 @@ def compare_catalog(root):
                for r, a, b in zip(expected[1], arms["baseline"], arms["consume"]) if a[2] != b[2]]
     assert changes == [("stdlib", "import", 8, 3),
                        ("bootstrap_spg_framing", "import", 0, 4),
-                       ("bootstrap_spg_framing", "cold", 6, 2)]
+                       ("bootstrap_spg_framing", "cold", 6, 52 - TOTAL)]
 
 
 if __name__ == "__main__":

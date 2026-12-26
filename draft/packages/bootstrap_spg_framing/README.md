@@ -99,11 +99,12 @@ refused all fourteen and returned the original response after restoration.
 Use `--inspection-only` on the replay command for this small two-package
 control. The full replay also checks the framing root and transitive builtin.
 
-The active history carries 53 optional certificates for 50 distinct
+The active history carries 55 optional certificates for 51 distinct
 queries. Two function checks share one wire. A fresh reader can recheck
 the [Boolean proofs](../../reports/implementation-073-075-package-replay.md),
 [residual valuations](../../reports/implementation-073-075-sequence-replay.md),
 [integer cuts and concatenation proofs](../../reports/implementation-073-075-fragment-replay.md),
-and [ground cases](../../reports/implementation-073-075-ground-replay.md)
+[ground cases](../../reports/implementation-073-075-ground-replay.md),
+and [unsigned packing](../../reports/implementation-073-075-word-replay.md)
 against its own current obligations. Historical statuses alone confer
 no portable verdict.

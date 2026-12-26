@@ -17,6 +17,7 @@ EXPECTED = {"ordering_trit(result)", "selected_record_writes()"}
 # checks publish a certificate, but only one consumes a history lookup.
 TOTAL = FRAMING_PACKAGE_HITS
 PRIOR = 46
+GROUND = 50
 FRAGMENTS = "llmlang-sequence-fragments/v1"
 SEQUENCE = "llmlang-sequence-valuation/v1"
 INVENTORY = json.loads(CATALOG.read_bytes())["packages"]
@@ -37,13 +38,15 @@ def validate(records, mode):
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     # The previous reader solved the provider while importing stdlib.
     assert [r["direct"] for r in imports] == [0, 0, 8 if mode == "baseline" else 3, 0 if mode == "baseline" else 4]
-    assert [r["certificates"] for r in imports] == [0, 0, 9, PRIOR + 2 if mode == "publish" else TOTAL + 3]
+    assert [r["certificates"] for r in imports] == [0, 0, 9, GROUND + 3 if mode == "publish" else TOTAL + 4]
     assert not any(r["batches"] for r in records)
-    phases = {"publish": ["commit"], "damaged": ["cold"]}.get(
+    phases = {"publish": ["commit"], "damaged": ["cold"], "word-damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])
     assert [r["phase"] for r in records[4:]] == phases
-    package = {"consume": TOTAL, "damaged": TOTAL - 4}.get(mode, PRIOR)
-    generated = {"publish": TOTAL - PRIOR + 2, "damaged": 6, "consume": 2}.get(mode, 1)
+    package = {"consume": TOTAL, "damaged": TOTAL - 4, "word-damaged": GROUND,
+               "previous": GROUND, "publish": GROUND}.get(mode, PRIOR)
+    generated = {"publish": TOTAL - GROUND + 2, "damaged": 6, "consume": 2,
+                 "previous": 2, "word-damaged": 3}.get(mode, 1)
     for i, row in enumerate(records[4:]):
         stats = row["cache"]
         history = stats["verification_runs"]
@@ -117,7 +120,7 @@ def compare(directory):
         if mode == "baseline":
             original = solves
         elif mode == "consume":
-            assert original - solves == {k for k, p in cold["proofs"].items() if p["format"] == FRAGMENTS and p["selector"] == 4}
+            assert original - solves == {k for k, p in cold["proofs"].items() if p["format"] == FRAGMENTS and p["selector"] in (4, 5)}
             intact = solves
             refused = {k for k, p in cold["proofs"].items() if p["run"] in changed}
             assert len(refused) == 4
@@ -204,7 +207,7 @@ def run(binary, root, source, mode, store):
         args = scope(client.call("open_workspace", {"package_name": FRAMING}))
         if mode != "publish":
             call(FRAMING, "cold", "verify_workspace", args)
-            if mode == "damaged":
+            if mode in ("damaged", "word-damaged"):
                 (root / "observations.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
                 validate(records, mode)
                 return
@@ -217,8 +220,12 @@ def run(binary, root, source, mode, store):
             assert all(r["status"] == "VERIFIED" for r in issued)
             # A duplicate wire gets a new checked row on each commit.
             assert Counter(r["certificate"]["format"] for r in issued) == {
-                FRAGMENTS: TOTAL - PRIOR, SEQUENCE: 1,
+                FRAGMENTS: TOTAL - GROUND, SEQUENCE: 1,
             }
+            word, = [r for r in issued if r["certificate"]["format"] == FRAGMENTS]
+            proof = b64decode(word["certificate"]["payload"], validate=True)
+            assert proof[64] == 5 and len(proof) == 322
+            assert proof[:64].decode() == "640ab87e027b939bcfaae39514e6bd82ca6eb96d5b16154aa2a9e02cd19cfc87"
             output = Path(pub["package_path"])
             for f in source.iterdir():
                 if f.suffix in (".dump", ".pb") and not f.name.startswith("verification_runs."):
@@ -235,15 +242,15 @@ def run(binary, root, source, mode, store):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("publish", "baseline", "consume", "damaged"))
+    parser.add_argument("mode", choices=("publish", "baseline", "consume", "damaged", "previous", "word-damaged"))
     parser.add_argument("server", type=Path)
     parser.add_argument("work", type=Path)
-    parser.add_argument("source", type=Path, nargs="?", help="previous 48-certificate publication required for publish, otherwise defaults to current framing")
+    parser.add_argument("source", type=Path, nargs="?", help="previous 53-certificate publication required for publish, otherwise defaults to current framing")
     parser.add_argument("--store", choices=("sqlite", "file"), default="sqlite")
     opts = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
     if opts.mode == "publish" and not opts.source:
-        parser.error("publish requires the previous 48-certificate framing package")
+        parser.error("publish requires the previous 53-certificate framing package")
     source = opts.source or PACKAGES / FRAMING
     run(opts.server.resolve(), opts.work.resolve(), source.resolve(), opts.mode, opts.store)
