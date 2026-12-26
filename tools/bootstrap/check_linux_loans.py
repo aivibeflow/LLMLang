@@ -125,7 +125,7 @@ def check_provider(tables, verified, review, role):
     assert proof["reviewed_implementation_hash"] == prior["implementation_hash"]
 
 
-def refusal(c):
+def linked_workspace(c):
     ws = c.call("open_workspace", dict(package_name="libc"))
     t = package_tables(c, "syscalls")
     syscall_ws = c.call("open_workspace", dict(package_name="syscalls"))
@@ -144,7 +144,11 @@ def refusal(c):
                 public_contract=io.local("plain"),
             )
         )
-    ws = io.apply(c, ws, "links_raw", ops)
+    return io.apply(c, ws, "links_raw", ops), t, verified
+
+
+def refusal(c):
+    ws, t, verified = linked_workspace(c)
     plans = {}
     for role, (sig, pre, post, args) in ROWS.items():
         bad, ok = ("-1i32", "raw as I32") if role == "openat" else ("-1i64", "raw")

@@ -1,5 +1,7 @@
 //! Refusal-only typed plan for three raw Linux libc callers. A C pointer
 //! alone carries neither an allocation extent nor a returning loan proof.
+#[path = "foreign_loan/local.rs"]
+mod local;
 use super::{check_exact_function_contract, pinned_native_import, pinned_package_requirement};
 use crate::{hash, native, validation, Package, Result};
 use llmlang_spg::{canonical_ast::PackageCall, FunctionSignature};
@@ -149,6 +151,7 @@ pub(super) fn check(
     provided: &str,
     target: native::Target<'_>,
 ) -> Result<()> {
+    local::check(package, signature, source, provided, target)?;
     if !source.contains("loan::") {
         return Ok(());
     }

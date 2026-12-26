@@ -54,6 +54,10 @@ def refuse_read_exact(client, ws):
     assert site["receiver"] == dict(parameter=0, role="exclusive_file")
     assert site["destination"] == dict(parameter=1, role="exclusive_suffix", range="[base+p,base+n)")
     assert site["errno_suffix"] == "unspecified"
+    from check_memory_read_exact import local_suffix
+    reborrow = dict(fn, canonical_body=local_suffix(fn["canonical_body"]))
+    second = io.apply(client, ws, "read-exact-reborrow", [reborrow], succeeds=False)
+    assert second == dict(error, verification=evidence), second
     stale_imports(client, ws, "read-exact", [fn])
     print("read_exact", error, flush=True)
     return error["message"]
