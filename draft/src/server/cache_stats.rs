@@ -23,6 +23,8 @@ impl Lookups {
 #[derive(Clone, Copy, Default)]
 struct Counters {
     generation: Lookups,
+    generation_disk: Lookups,
+    boogie_batches_started: u64,
     verdicts: Lookups,
     native_cleanup_proofs: Lookups,
     direct_z3_checks_started: u64,
@@ -68,6 +70,8 @@ impl Scope {
         }
         let mut stats = json!({
             "generation": counts.generation,
+            "generation_disk": counts.generation_disk,
+            "boogie_batches_started": counts.boogie_batches_started,
             "verdicts": counts.verdicts,
             "certificates": {"generated": generated, "replayed": replayed},
             "verification_runs": {"package_rows": package, "local_rows": local,
@@ -94,6 +98,14 @@ fn update(f: impl FnOnce(&mut Counters)) {
         f(&mut stats);
         CURRENT.set(Some(stats));
     }
+}
+
+pub(super) fn generation_disk(hit: bool) {
+    update(|stats| stats.generation_disk.record(hit));
+}
+
+pub(super) fn boogie_batch() {
+    update(|stats| stats.boogie_batches_started += 1);
 }
 
 pub(super) fn generation(hit: bool) {
@@ -167,6 +179,8 @@ mod tests {
                 "certificates_rechecked": 0, "solver_checks_avoided": 0,
                 "package_solver_checks_avoided": 0, "lookups": {"hits": 0, "misses": 0}},
             "direct_z3_checks_started": 0,
+            "generation_disk": {"hits": 0, "misses": 0},
+            "boogie_batches_started": 0,
         }));
         drop(outer);
         let next = Scope::start();

@@ -460,9 +460,11 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
     })
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Projection {
     program: Value,
     boogie_contracts: Value,
+    #[serde(skip)]
     boogie_prepared: std::sync::OnceLock<Value>,
     contract_ir: Value,
     identities: Map<String, Value>,
@@ -506,7 +508,7 @@ pub(super) fn handle(
         ["functions", "interfaces", "contracts", "contract_rules", "bindings", "verification_obligations", "package_declarations"]
             .map(|table| &tables[table]),
     ))?;
-    let projection = projections.get_or_generate(projection_key, || {
+    let projection = projections.get_or_restore(projection_key, || {
         super::run_timing::measure("generator", "scalar obligations", || {
             project(tables, &request["version_hash"], &request["entry_impl_hash"])
         })

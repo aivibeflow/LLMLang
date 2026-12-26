@@ -33,12 +33,25 @@ pub(super) fn read_receipt(directory: &Path, key: &str, field: &str) -> Option<V
 }
 
 pub(super) fn save_receipt(directory: &Path, key: &str, field: &str, proof: &Value) {
+    save_bounded_receipt(directory, key, field, proof, usize::MAX);
+}
+
+pub(super) fn save_bounded_receipt(
+    directory: &Path,
+    key: &str,
+    field: &str,
+    proof: &Value,
+    limit: usize,
+) {
     let write = || -> io::Result<()> {
         let Some(integrity) = digest(json!([key, proof])) else {
             return Ok(());
         };
         let entry = llmlang_spg::encode_object(&json!({(field):proof, "digest":integrity}))
             .map_err(io::Error::other)?;
+        if entry.len() > limit {
+            return Ok(());
+        }
         fs::DirBuilder::new()
             .mode(0o700)
             .recursive(true)

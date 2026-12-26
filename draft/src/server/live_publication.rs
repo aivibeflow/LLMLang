@@ -290,12 +290,12 @@ impl Server {
     pub(super) fn invalidate_publication_caches(&mut self) {
         self.resolution_receipts = Default::default();
         self.verification_plans = Default::default();
-        self.call_projections = Default::default();
-        self.scalar_projections = Default::default();
-        self.boogie_queries = Default::default();
+        self.call_projections = super::proof_derivations::Derivations::local(&self.root);
+        self.scalar_projections = super::proof_derivations::Derivations::local(&self.root);
+        self.boogie_queries = super::proof_derivations::Derivations::local(&self.root);
         self.imported_cleanup_proofs = Default::default();
         self.public_float_queries = Default::default();
-        self.state_compositions = Default::default();
+        self.state_compositions = super::proof_derivations::Derivations::local(&self.root);
     }
 }
 
