@@ -12057,3 +12057,9 @@ restores the unchanged executable with regenerated call obligations and
 checks the full settlement relation against exact helper contracts. A
 separate loan fixture covers receipt materialization. Unified managed
 transaction admission and rollback remain open.
+
+C05/C08 [guarded publication and status verification](draft/reports/implementation-074-managed-status.md)
+covers the ADR-054 guarded I64 admission and exclusive update, with
+transaction-commit proofs and an independent scalar preflight. The U64
+runtime transfer and mixed receipt remain outside this static profile.
+Rollback model checks and native observations carry no publication authority.

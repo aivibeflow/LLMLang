@@ -3993,7 +3993,20 @@ impl Server {
                 // in the scalar verifier. Keep the original signature pins.
                 match scalar_source::proof_signature(package, row) {
                     Ok(_) => {
-                        let body = unified_source::proof_ir(package, row)?;
+                        // The guard alone is never a scalar implementation or
+                        // an effect summary. Only this private verifier view
+                        // pairs it with all managed publication obligations.
+                        let body = if native_region::unified(row) {
+                            if action == "verify" && !managed_region_jobs.iter().any(|job| job["implementation_hash"] == hash) {
+                                return Err(validation("missing guarded publication proof job"));
+                            }
+                            native_region::checked(package, row)?;
+                            let guard = native_region::exact_guarded_result(package, row)
+                                .ok_or_else(|| validation("missing guarded publication projection"))?;
+                            scalar_source::lower(&guard, &package.manifest.language_version)?
+                        } else {
+                            unified_source::proof_ir(package, row)?
+                        };
                         dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
                         (body, Vec::new())
                     }

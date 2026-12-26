@@ -683,7 +683,7 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_run_frame::KIND {
                     return Err(invalid("functions: archived bootstrap run_frame is available only for comparison"));
                 }
-                if matches!(function.canonical_body["body"]["kind"].as_str(), Some(named_function_text::nominal::KIND | named_function_text::record_mutation::KIND | named_function_text::parent_record::KIND | named_function_text::record_call::KIND | named_function_text::sum_call::KIND))
+                if matches!(function.canonical_body["body"]["kind"].as_str(), Some(named_function_text::nominal::KIND | named_function_text::managed::KIND | named_function_text::record_mutation::KIND | named_function_text::parent_record::KIND | named_function_text::record_call::KIND | named_function_text::sum_call::KIND))
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
                         || function.named_text.is_none())

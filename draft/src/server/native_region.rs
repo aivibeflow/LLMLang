@@ -12,6 +12,8 @@ use syn::ext::IdentExt;
 use syn::visit_mut::{self, VisitMut};
 use syn::{parse_quote, BinOp, Block, Expr, ExprCall, ExprClosure, Ident, Lit, Member, Pat, Stmt, Type, UnOp};
 
+mod unified;
+pub(super) use unified::{checked, unified};
 mod runtime_checked;
 pub(super) use runtime_checked::lower_exact_runtime;
 
@@ -937,9 +939,13 @@ pub(super) fn lower_exact_static(
         return Err(validation("exact managed publication requires the guarded static update profile"));
     }
 
+    lower_static_body(package, Some(graph), source).map(Some)
+}
+
+fn lower_static_body(package: &Package, graph: Option<&Graph>, source: &str) -> Result<Block> {
     struct Lower<'a> {
         package: &'a Package,
-        graph: &'a Graph,
+        graph: Option<&'a Graph>,
         error: Option<super::ServerError>,
     }
 
@@ -962,7 +968,7 @@ pub(super) fn lower_exact_static(
                 Some("region_admit") => {
                     let [domain, pin, value, mapping] = call.args.iter().collect::<Vec<_>>().try_into()
                         .ok().expect("static managed admission arity");
-                    admit(self.package, Some(self.graph), domain, pin, value, mapping)
+                    admit(self.package, self.graph, domain, pin, value, mapping)
                 }
                 Some("region_update") => lower(self.package, "region_update", call),
                 _ => Err(validation("unsupported call in an exact managed update")),
@@ -980,7 +986,7 @@ pub(super) fn lower_exact_static(
     if let Some(error) = lower.error {
         return Err(error);
     }
-    Ok(Some(body))
+    Ok(body)
 }
 
 /// Identify a static admission independently of whether its body can be proved.
@@ -991,7 +997,7 @@ pub(super) fn static_admission(package: &Package, row: &Value) -> Result<Option<
     ) {
         return Ok(None);
     }
-    let Some(source) = row["canonical_body"].as_str().filter(|body| body.contains("region_admit")) else {
+    let Some(source) = unified::source(row).filter(|body| body.contains("region_admit")) else {
         return Ok(None);
     };
     Ok(llmlang_spg::structure::managed_region_pins(source).map_err(validation)?
@@ -1140,7 +1146,7 @@ pub(super) fn static_update_job(
 /// The backend must also discharge the admission, arithmetic and publication
 /// obligations. Together they justify replacing the modeled transaction with true.
 pub(super) fn exact_guarded_result(package: &Package, row: &Value) -> Option<String> {
-    if package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION {
+    if !unified(row) && package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION {
         return None;
     }
     let (domain, revision) = static_admission(package, row).ok()??;
@@ -1149,7 +1155,7 @@ pub(super) fn exact_guarded_result(package: &Package, row: &Value) -> Option<Str
         .collect::<Vec<_>>();
     let implementation = row["impl_hash"].as_str()?;
     static_update_job(package, implementation, row, &domain, &revision, &rules)?;
-    let body: Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
+    let body: Block = syn::parse_str(unified::source(row)?).ok()?;
     let (_, guards) = body.stmts.split_last()?;
     let mut conditions = Vec::new();
     for guard in guards {
@@ -1178,7 +1184,7 @@ fn static_update_job_in_graph(
     {
         return None;
     }
-    let body: Block = syn::parse_str(row["canonical_body"].as_str()?).ok()?;
+    let body: Block = syn::parse_str(unified::source(row)?).ok()?;
     let parameters = signature["parameters"].as_array()?;
     let (Stmt::Expr(Expr::Match(branch), None), guards) = body.stmts.split_last()? else {
         return None;
@@ -1304,6 +1310,12 @@ fn static_update_job_in_graph(
     });
     if let Some((_, layout)) = exact {
         job["type_hash"] = json!(revision);
+        job["layout_hash"] = json!(layout.layout_hash());
+    }
+    if unified(row) {
+        let layouts = unified::layouts(package, row).ok()?;
+        let layout = layouts.get(revision)?;
+        job["type_hash"] = json!(layout.type_hash().ok()?);
         job["layout_hash"] = json!(layout.layout_hash());
     }
     if !components.is_empty() {

@@ -767,6 +767,9 @@ pub(super) fn decode_row(package: &Package, row: &Value) -> Result<AstEnvelope> 
 /// Whether the unified body is a total callable form (the scalar-IR
 /// counterpart of [`scalar_source::is_total_source`]).
 pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
+    if super::native_region::unified(row) {
+        return Ok(false);
+    }
     if super::hosted::covers(row) || row["canonical_body"]["body"]["kind"] == llmlang_spg::primitive::HOSTED {
         return Ok(false);
     }
