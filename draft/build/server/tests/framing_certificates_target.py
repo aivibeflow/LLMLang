@@ -48,9 +48,10 @@ def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     # The previous reader solved the provider while importing stdlib.
-    # Publication 333 retains the earlier CString certificates alongside
+    # Publication 337 retains the earlier CString certificates alongside
     # the one bound to the current runtime. Only one can satisfy this job.
-    repinned = imports[2]["runs"] in (331, 332, 333)
+    certificate_counts = {331: 21, 332: 22, 333: 23, 337: 27}
+    repinned = imports[2]["runs"] in certificate_counts
     records_present = repinned or imports[2]["certificates"] == 19
     cstring = records_present or imports[2]["certificates"] == 15
     before_cstring = mode == "cstring-previous"
@@ -71,7 +72,10 @@ def validate(records, mode):
     assert [r["direct"] for r in imports] == [0, 0, 10 - nested_hits, later]
     count = imports[3]["certificates"]
     assert count == {"publish": 53, "lane-publish": 55}.get(mode, 57)
-    assert [r["certificates"] for r in imports[:3]] == [0, 0, 23 if imports[2]["runs"] == 333 else 22 if imports[2]["runs"] == 332 else 21 if repinned else 19 if records_present else 15 if cstring else 13 if trim else 11]
+    earlier_count = 19 if records_present else 15 if cstring else 13 if trim else 11
+    assert [r["certificates"] for r in imports[:3]] == [
+        0, 0, certificate_counts.get(imports[2]["runs"], earlier_count)
+    ]
     assert not any(r["batches"] for r in records)
     phases = {"lane-publish": ["commit"], "lane-damaged": ["cold"], "publish": ["commit"], "damaged": ["cold"], "word-damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])
@@ -285,11 +289,20 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                 path = stdlib_path
             call(name, "import", "import_package", {"path": str(path)})
             runs = inspect(client, name)
-            if name == "stdlib" and len(runs) in (331, 332, 333):
-                if len(runs) == 333:
+            if name == "stdlib" and len(runs) in (331, 332, 333, 337):
+                if len(runs) == 337:
+                    assert runs["dd8bcc65cb2a14d06b356a45cb6ae4b3720a7349c78f0fbdc3e4bf005f4255a8"]["obligationHash"] == (
+                        "339898de7a7c5ed805da27f23172295c45c8bad9acb2a359b9cf3faf7ea331f9")
+                    assert runs["d22195fa46705f2290e5454b1342d21c3b196b0e2480ca4293a4bd3c9985543f"]["obligationHash"] == (
+                        "cc1bac2ad92a53bc313b3803fecc06cadfcfff788ac6ac64c5f84003c34c0bd2")
+                    assert runs["061bd4bb36bb097bcb88b094a4253aae330e694c5f1a06fbe141f6fbd4048812"]["obligationHash"] == (
+                        "1816c56901038a52a2ea1695528c83b863aa772dfe9b17fc61308f4498308211")
+                    assert runs["fd96c26828a16438c4bcdf92122faa1875dcac695662977fda40a503896855a2"]["obligationHash"] == (
+                        "116646f37bfc90b5e835475c653bc154691765bebde43b0f8b8ed96ca90531e7")
+                if len(runs) in (333, 337):
                     assert runs["cb8c5f7632166d710c92edab32af3ac2becf5dbe52371904aa919ba55977b0ac"]["obligationHash"] == (
                         "3c62006c689c767e0b9feb9c4bc033a67fc3357d4d4654b1a270756407253dfa")
-                if len(runs) in (332, 333):
+                if len(runs) in (332, 333, 337):
                     assert runs["bb74533bf06fed7958d5dadc7c9ec3dd8dd6b395b5337174de602ab02b2f35e4"]["obligationHash"] == (
                         "f44c0373e79080a9f2571baeca6f4b7daab7b826d2b4fc0c1b0985370830fa44")
                 assert runs["f74523adcae8095a860091d5617136619ca272a6e39cad0f9ad3396e11b5cfc8"]["obligationHash"] == (
