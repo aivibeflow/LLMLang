@@ -867,7 +867,8 @@
       "reports": {
         "append-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md",
         "append-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md",
-        "quarantine-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/protocol.md"
+        "quarantine-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/protocol.md",
+        "quarantine-setup": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/REPORT.md"
       },
       "criteria": [
         {
@@ -875,7 +876,8 @@
           "test": "Compare cold restart, reconstruction, checkpoint, journal, replica and planned migration on a counter and a device operation. Reconstruct retained state and rollback from independent logs.",
           "status": "open",
           "evidence": [
-            "append-results"
+            "append-results",
+            "quarantine-setup"
           ]
         },
         {

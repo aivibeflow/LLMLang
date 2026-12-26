@@ -144,7 +144,7 @@ Compare each trace with a separately authored resolver over a frozen binding gra
 
 ## OS-06 Recovery and live update
 
-[Counter and append protocol](OS-06-APPEND-C1/protocol.md) for c1. The [Linux process results](OS-06-APPEND-C1/REPORT.md) compare recovery at three exit boundaries. The [quarantine protocol](OS-06-QUARANTINE-C1/protocol.md) covers incomplete and repeated records. Both recovery criteria remain open.
+[Counter and append protocol](OS-06-APPEND-C1/protocol.md) for c1. The [Linux process results](OS-06-APPEND-C1/REPORT.md) compare recovery at three exit boundaries. The [quarantine protocol](OS-06-QUARANTINE-C1/protocol.md) covers incomplete and repeated records. The [setup failure](OS-06-QUARANTINE-C1/REPORT.md) prevented all paired observations. Both recovery criteria remain open.
 
 **`os-recovery` · KRN-05, 08–10.** Can a service change process identity while clients keep their sessions? Adapt three MINIX 3 roles. A [supervisor](https://github.com/Stichting-MINIX-Research-Foundation/minix/blob/master/minix/servers/rs/request.c#L991-L1039) watches exits, heartbeats and progress. A registry publishes a stable service ID, current generation and endpoint. A lifecycle library provides fresh start, restart, quiesce, save and restore hooks. Compare a responsive but stalled service with a dead one. Bound retries, add backoff and expose a failed state.
 
