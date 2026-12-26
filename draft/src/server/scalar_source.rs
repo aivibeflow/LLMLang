@@ -806,6 +806,16 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
             Ok(json!(["return", expression_with_calls(value, context)?]))
         }
         Stmt::Expr(Expr::If(branch), None) => branch_statement(branch, context),
+        // The ordinary stdlib predicates use a tail expression. Keep the
+        // historical scalar statement grammar and non-predicate tails closed.
+        Stmt::Expr(value, None) if context.active_size => {
+            let ir = expression_with_calls(value, context)?;
+            if ir[0] == "not" || (ir[0] == "bin" && matches!(ir[1].as_str(), Some("&&" | "||"))) {
+                Ok(json!(["return", ir]))
+            } else {
+                Err(diagnostic(value.span(), "expected let, return, or if"))
+            }
+        }
         _ => Err(diagnostic(stmt.span(), "expected let, return, or if")),
     }
 }
@@ -1030,6 +1040,10 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
                 "unary minus requires an integer literal",
             ))
         }
+        Expr::Unary(unary) if context.active_size && unary.attrs.is_empty()
+            && matches!(unary.op, UnOp::Not(_)) => {
+            Ok(json!(["not", expression_with_calls(&unary.expr, context)?]))
+        }
         Expr::Cast(cast) if context.active_size && cast.attrs.is_empty() => {
             let name = match cast.ty.as_ref() {
                 syn::Type::Path(path) if path.qself.is_none() => path.path.get_ident(),
@@ -1061,6 +1075,8 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
                 BinOp::Le(_) => "<=",
                 BinOp::Gt(_) => ">",
                 BinOp::Ge(_) => ">=",
+                BinOp::And(_) if context.active_size => "&&",
+                BinOp::Or(_) if context.active_size => "||",
                 _ => return Err(diagnostic(binary.op.span(), "unsupported scalar operator")),
             };
             Ok(json!([
