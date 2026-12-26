@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, sync::OnceLock};
 use syn::{Block, Expr, ImplItem, Item, Stmt, Type};
 
+mod deferred;
 mod handoff;
 mod settlement;
 
@@ -62,12 +63,22 @@ fn tokens(node: &impl ToTokens) -> String {
 // Select only immediate module functions and methods. A similarly named
 // helper in the test module cannot supply missing production evidence.
 fn extract(source: &str) -> Result<Value> {
+    project(source, deferred::POLICY)
+}
+
+fn project(source: &str, policy: &str) -> Result<Value> {
     let file = syn::parse_file(source).map_err(|_| invalid())?;
     let mut blocks = BTreeMap::new();
     let mut digests = BTreeMap::new();
     let mut support = BTreeMap::new();
+    let mut extra = BTreeMap::new();
     let mut add = |name: String, block: Block, syntax: String| -> Result<()> {
-        if handoff::SUPPORT.contains(&name.as_str()) {
+        if deferred::LOCAL.contains(&name.as_str()) {
+            if extra.insert(name.clone(), hash(&syntax)?).is_some() {
+                return Err(invalid());
+            }
+            blocks.insert(name, block);
+        } else if handoff::SUPPORT.contains(&name.as_str()) {
             if support.insert(name.clone(), hash(&syntax)?).is_some() {
                 return Err(invalid());
             }
@@ -99,7 +110,8 @@ fn extract(source: &str) -> Result<Value> {
                     for method in i.items {
                         if let ImplItem::Fn(f) = method {
                             let name = format!("{owner}.{}", f.sig.ident);
-                            if (handoff::SUPPORT.contains(&name.as_str())
+                            if (deferred::LOCAL.contains(&name.as_str())
+                                || handoff::SUPPORT.contains(&name.as_str())
                                 || (owner == "State" && HELPERS.contains(&name.as_str())))
                                 && (i.trait_.is_some()
                                     || !path.path.is_ident(owner)
@@ -124,7 +136,12 @@ fn extract(source: &str) -> Result<Value> {
             }
         }
     }
-    for name in OPERATIONS.iter().chain(HELPERS).chain(handoff::SUPPORT) {
+    for name in OPERATIONS
+        .iter()
+        .chain(HELPERS)
+        .chain(handoff::SUPPORT)
+        .chain(deferred::LOCAL)
+    {
         if !blocks.contains_key(*name) {
             return Err(invalid());
         }
@@ -211,7 +228,7 @@ fn extract(source: &str) -> Result<Value> {
         }
     }
     Ok(
-        json!({"source_hash":hash(&digests)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "functions":digests,
+        json!({"source_hash":hash(&digests)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "deferred":deferred::derive(&blocks, extra, &body.block,policy)?, "functions":digests,
         "cleanup":cleanup,"priority":priority,"wait":checks}),
     )
 }
@@ -222,6 +239,7 @@ fn extract(source: &str) -> Result<Value> {
 fn model(source: &Value) -> Result<Value> {
     settlement::check(&source["settlement"])?;
     handoff::check(&source["handoff"])?;
+    deferred::check(&source["deferred"])?;
     let mut edges = vec![
         (0u8, "request", 1u8),
         (0, "return", 2),
@@ -322,7 +340,7 @@ fn model(source: &Value) -> Result<Value> {
         return Err(invalid());
     }
     Ok(
-        json!({"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
+        json!({"deferred":source["deferred"],"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
         "reachable_pairs":seen.len(),"pair_edges":transitions,"pair_take_from":pair_take}),
     )
 }
@@ -330,7 +348,9 @@ fn model(source: &Value) -> Result<Value> {
 fn review(source: &str) -> Result<Value> {
     let syntax = extract(source)?;
     let machine = model(&syntax)?;
-    if syntax["source_hash"] != REVIEWED {
+    if syntax["source_hash"] != REVIEWED
+        || hash(&syntax["deferred"]["methods"])? != deferred::REVIEWED
+    {
         return Err(invalid());
     }
     Ok(json!({"profile":PROFILE,"syntax":syntax,"model":machine,
@@ -470,6 +490,77 @@ mod tests {
             edit("control.target.get().cloned()", "None"),
         ] {
             assert!(extract(&changed).is_err());
+        }
+    }
+
+    #[test]
+    fn receipt_and_grant_mutations_before_digest_check() {
+        let syntax = extract(RUNTIME).unwrap();
+        assert_eq!(
+            hash(&syntax["deferred"]["methods"]).unwrap(),
+            deferred::REVIEWED
+        );
+        for source in [
+            edit(
+                "call.invocation == invocation && call.receipt.is_none()",
+                "call.receipt.is_none()",
+            ),
+            edit(
+                "Poll::Ready(if slot.cancel_requested { None } else { receipt })",
+                "Poll::Ready(receipt)",
+            ),
+            edit(
+                "DispatchEnd::DeferredExit => Execution::Waiting",
+                "DispatchEnd::DeferredExit => Execution::Runnable",
+            ),
+            edit(
+                "pending_exit[interval.task].take()",
+                "pending_exit[0].take()",
+            ),
+            edit(
+                "pending_exit[interval.task] = Some(value);",
+                "pending_exit[interval.task] = None;",
+            ),
+            edit(
+                "measured.is_none_or(|(_, ns)| policy.settle(id, ns).is_err())",
+                "measured.is_some_and(|(_, ns)| policy.settle(id, ns).is_err())",
+            ),
+        ] {
+            let changed = extract(&source).unwrap();
+            assert!(deferred::check(&changed["deferred"]).is_err());
+        }
+        let changed=deferred::POLICY.replace("group\n                .committed\n                .checked_add(measured_ns)\n                .ok_or(PolicyError::CounterOverflow)?","group.committed.wrapping_add(measured_ns)");
+        assert_ne!(changed, deferred::POLICY);
+        let projected = project(RUNTIME, &changed).unwrap();
+        assert!(deferred::check(&projected["deferred"]).is_err());
+        for source in [
+            edit(
+                "self.next_invocation.checked_add(1)?",
+                "self.next_invocation.wrapping_add(1)",
+            ),
+            edit(
+                "call.deliver_receipt = false;",
+                "call.deliver_receipt = true;",
+            ),
+            edit(
+                "self.runnable.push_back(interval.task);",
+                "self.runnable.push_back(0);",
+            ),
+            edit(
+                r#"policy.discard_after_handoff(id).expect("checked live grant");"#,
+                "",
+            ),
+        ] {
+            assert!(extract(&source).is_err())
+        }
+        for changed in [
+            deferred::POLICY.replace(
+                "measured_ns.saturating_sub(quantum)",
+                "measured_ns.wrapping_sub(quantum)",
+            ),
+            deferred::POLICY.replace("self.live.remove(&id);", ""),
+        ] {
+            assert!(project(RUNTIME, &changed).is_err())
         }
     }
 
