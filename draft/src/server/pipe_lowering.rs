@@ -254,7 +254,10 @@ fn comparison(file: &File, symbols: [Ident; 3]) -> Result<(Value, String)> {
     Ok((facts, source))
 }
 
-pub(super) fn review(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
+#[path = "pipe_lowering/root.rs"]
+mod root;
+
+pub(super) fn review(server: &Server, owner: &Program, report: &Value, operations: &Value) -> Result<(Value, Value)> {
     let package = owner.package();
     let requirements = requirements(&package)?;
     let memory = &report["pipe_memory"];
@@ -321,7 +324,7 @@ pub(super) fn review(server: &Server, owner: &Program, report: &Value) -> Result
         symbols.push(symbol);
     }
     let file = syn::parse_file(&output.source).map_err(validation)?;
-    let (facts, _) = comparison(
+    let (facts, unit) = comparison(
         &file,
         symbols
             .try_into()
@@ -333,7 +336,10 @@ pub(super) fn review(server: &Server, owner: &Program, report: &Value) -> Result
         "explicit_syscalls_in_comparison":[0,1,3,7,293],"process_restart_exclusion_checked":false,
         "kernel_memory":"ASSUMED","dispatch_result_effects_approved":false,
         "native_binary_verified":false,"application_admitted":false});
-    Ok(json!({"query_hash":hash(&("llmlang-pipe-lowering/v1",&query))?,"query":query}))
+    let lowering = json!({"query_hash":hash(&("llmlang-pipe-lowering/v1",&query))?,"query":query});
+    let root = root::review(server, owner, provider, operations, &lowering, &unit)
+        .unwrap_or_else(|e|json!({"status":"REJECTED","message":e.message}));
+    Ok((lowering, root))
 }
 
 #[cfg(test)]

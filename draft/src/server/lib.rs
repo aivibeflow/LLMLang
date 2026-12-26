@@ -1007,7 +1007,7 @@ impl Server {
                 },
             )
         }).map_err(|error| {
-            let error = application_frames::with_layout(self, current, error);
+            let error = application_frames::with_layout(self, current, &args.operations, error);
             let error = bounded_transfer::with_providers(self, current, error);
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
