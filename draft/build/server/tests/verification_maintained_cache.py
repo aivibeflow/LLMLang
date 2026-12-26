@@ -46,6 +46,12 @@ def check_reuse(row, framing_certificates=0):
     events = row["events"]
     assert stats["boogie_batches_started"] == events.get("solver/Boogie and Z3", [0])[0]
     assert stats["direct_z3_checks_started"] == events.get("solver/Z3", [0])[0]
+    if framing_certificates and row["package"] == "bootstrap_spg_framing" and row["phase"] == "cold":
+        runs = stats["verification_runs"]
+        assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
+        assert runs["local_rows"] == 0 and runs["lookups"]["hits"] == framing_certificates, row
+        assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates, row
+        assert runs["package_solver_checks_avoided"] == framing_certificates, row
     if row["phase"] in ("warm", "commit", "restart"):
         assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0, row
         if row["package"] == "bootstrap_spg_framing":
