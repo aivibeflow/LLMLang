@@ -1,0 +1,689 @@
+{
+    "build": {
+        "code": "ValidationFailed",
+        "message": "memory stream has only source verification, no native lowering"
+    },
+    "byte": {
+        "cache": {
+            "certificates": {
+                "generated": 0,
+                "replayed": 0
+            },
+            "direct_z3_checks_started": 0,
+            "generation": {
+                "hits": 3,
+                "misses": 1
+            },
+            "verdicts": {
+                "hits": 2,
+                "misses": 0
+            },
+            "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                    "hits": 0,
+                    "misses": 1
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+            }
+        },
+        "certificate": {
+            "certificates": [
+                [
+                    "suffix_start_nonnegative",
+                    [
+                        1
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            -1,
+                            0
+                        ],
+                        "upper": 0
+                    }
+                ],
+                [
+                    "suffix_nonempty",
+                    [
+                        2
+                    ],
+                    {
+                        "coefficients": [
+                            -1,
+                            1,
+                            0
+                        ],
+                        "upper": -1
+                    }
+                ],
+                [
+                    "progress",
+                    [
+                        3
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            0,
+                            -1
+                        ],
+                        "upper": -1
+                    }
+                ],
+                [
+                    "new_count_nonnegative",
+                    [
+                        1,
+                        3
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            -1,
+                            -1
+                        ],
+                        "upper": 0
+                    }
+                ],
+                [
+                    "new_count_at_most_length",
+                    [
+                        4
+                    ],
+                    {
+                        "coefficients": [
+                            -1,
+                            1,
+                            1
+                        ],
+                        "upper": 0
+                    }
+                ],
+                [
+                    "new_count_fits_u64",
+                    [
+                        0,
+                        4
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            1,
+                            1
+                        ],
+                        "upper": 18446744073709551615
+                    }
+                ]
+            ],
+            "premises": [
+                {
+                    "coefficients": [
+                        1,
+                        0,
+                        0
+                    ],
+                    "upper": 18446744073709551615
+                },
+                {
+                    "coefficients": [
+                        0,
+                        -1,
+                        0
+                    ],
+                    "upper": 0
+                },
+                {
+                    "coefficients": [
+                        -1,
+                        1,
+                        0
+                    ],
+                    "upper": -1
+                },
+                {
+                    "coefficients": [
+                        0,
+                        0,
+                        -1
+                    ],
+                    "upper": -1
+                },
+                {
+                    "coefficients": [
+                        -1,
+                        1,
+                        1
+                    ],
+                    "upper": 0
+                }
+            ],
+            "variables": [
+                "length",
+                "transferred",
+                "count"
+            ]
+        },
+        "edge": "823f46cace6a8830fa04fd8301ef890e7a40f0b9b2bcba9e41d9bd0e33dd69a7",
+        "loop": "dfbe5939faf5c9c12ce40750bc37ba8fce1845f46c305218d54994e6e057479a",
+        "loop_query": "c470c742677afe249b313e6e2f62e60df888ed1bfb6d0a63c7505121817ee9ba",
+        "observation": {
+            "cases": 3136,
+            "source": "ef7c16c601ab1772952591d3bc0b4dea3c1e8e0fb88e5424387b6a5aa7eaabfb"
+        },
+        "plan": {
+            "branches": [
+                "EmptyRequest",
+                "UnexpectedEofAtCursor",
+                "ClearInterruptAndRetry",
+                "InvalidAccessAtCursor",
+                {
+                    "StoreAndAdvanceOne": "Byte"
+                }
+            ],
+            "reader": {
+                "impl_hash": "7f8218ba4cf6170558a286747c77c9ff0d0bfb05a14ff40c4a02ae9f83f7b268",
+                "required_contract_hash": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907"
+            }
+        },
+        "reader": "7f8218ba4cf6170558a286747c77c9ff0d0bfb05a14ff40c4a02ae9f83f7b268",
+        "reader_query": "8cf9debaf608fb133cd642b3e23ffe27382e24948f1888ec36ee6bcb685e0fbb",
+        "version": "fcfcbf07df4bf4eaf09424575a914ceb80c2cbce65ae4b013e03c9ddbd4ebb5e"
+    },
+    "corrupt": {
+        "certificates": {
+            "generated": 0,
+            "replayed": 0
+        },
+        "direct_z3_checks_started": 2,
+        "generation": {
+            "hits": 3,
+            "misses": 1
+        },
+        "verdicts": {
+            "hits": 0,
+            "misses": 2
+        },
+        "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+                "hits": 0,
+                "misses": 1
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+        }
+    },
+    "file": {
+        "certificates": {
+            "generated": 0,
+            "replayed": 0
+        },
+        "direct_z3_checks_started": 2,
+        "generation": {
+            "hits": 3,
+            "misses": 1
+        },
+        "verdicts": {
+            "hits": 0,
+            "misses": 2
+        },
+        "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+                "hits": 0,
+                "misses": 1
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+        }
+    },
+    "initial": {
+        "cache": {
+            "certificates": {
+                "generated": 0,
+                "replayed": 0
+            },
+            "direct_z3_checks_started": 2,
+            "generation": {
+                "hits": 3,
+                "misses": 1
+            },
+            "verdicts": {
+                "hits": 0,
+                "misses": 2
+            },
+            "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                    "hits": 0,
+                    "misses": 1
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+            }
+        },
+        "certificate": {
+            "certificates": [
+                [
+                    "suffix_start_nonnegative",
+                    [
+                        1
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            -1,
+                            0
+                        ],
+                        "upper": 0
+                    }
+                ],
+                [
+                    "suffix_nonempty",
+                    [
+                        2
+                    ],
+                    {
+                        "coefficients": [
+                            -1,
+                            1,
+                            0
+                        ],
+                        "upper": -1
+                    }
+                ],
+                [
+                    "progress",
+                    [
+                        3
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            0,
+                            -1
+                        ],
+                        "upper": -1
+                    }
+                ],
+                [
+                    "new_count_nonnegative",
+                    [
+                        1,
+                        3
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            -1,
+                            -1
+                        ],
+                        "upper": 0
+                    }
+                ],
+                [
+                    "new_count_at_most_length",
+                    [
+                        4
+                    ],
+                    {
+                        "coefficients": [
+                            -1,
+                            1,
+                            1
+                        ],
+                        "upper": 0
+                    }
+                ],
+                [
+                    "new_count_fits_u64",
+                    [
+                        0,
+                        4
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            1,
+                            1
+                        ],
+                        "upper": 18446744073709551615
+                    }
+                ]
+            ],
+            "premises": [
+                {
+                    "coefficients": [
+                        1,
+                        0,
+                        0
+                    ],
+                    "upper": 18446744073709551615
+                },
+                {
+                    "coefficients": [
+                        0,
+                        -1,
+                        0
+                    ],
+                    "upper": 0
+                },
+                {
+                    "coefficients": [
+                        -1,
+                        1,
+                        0
+                    ],
+                    "upper": -1
+                },
+                {
+                    "coefficients": [
+                        0,
+                        0,
+                        -1
+                    ],
+                    "upper": -1
+                },
+                {
+                    "coefficients": [
+                        -1,
+                        1,
+                        1
+                    ],
+                    "upper": 0
+                }
+            ],
+            "variables": [
+                "length",
+                "transferred",
+                "count"
+            ]
+        },
+        "edge": "823f46cace6a8830fa04fd8301ef890e7a40f0b9b2bcba9e41d9bd0e33dd69a7",
+        "loop": "dfbe5939faf5c9c12ce40750bc37ba8fce1845f46c305218d54994e6e057479a",
+        "loop_query": "c470c742677afe249b313e6e2f62e60df888ed1bfb6d0a63c7505121817ee9ba",
+        "plan": {
+            "branches": [
+                "EmptyRequest",
+                "UnexpectedEofAtCursor",
+                "ClearInterruptAndRetry",
+                "InvalidAccessAtCursor",
+                {
+                    "StoreAndAdvanceOne": "Byte"
+                }
+            ],
+            "reader": {
+                "impl_hash": "7f8218ba4cf6170558a286747c77c9ff0d0bfb05a14ff40c4a02ae9f83f7b268",
+                "required_contract_hash": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907"
+            }
+        },
+        "reader": "7f8218ba4cf6170558a286747c77c9ff0d0bfb05a14ff40c4a02ae9f83f7b268",
+        "reader_query": "8cf9debaf608fb133cd642b3e23ffe27382e24948f1888ec36ee6bcb685e0fbb"
+    },
+    "linux": {
+        "build_inputs": "2f1d162ce49f8a5833b8bbafcb42e7d667d7eb3d14d3108f5339ad11e3fee323",
+        "refusal": "read_exact requires all-return suffix confinement, release and isolation evidence",
+        "selected": 42,
+        "status": "unchecked",
+        "version": "fda3e677bb767ab27d9b95501ff9e922da9f118988ad8070e31b64b6d27fa1b2"
+    },
+    "memory": "cd3ba496b9e9a6ae901b372f95b54b18a53c194b10381680efe57fb89d15bc1f",
+    "other": {
+        "cache": {
+            "certificates": {
+                "generated": 0,
+                "replayed": 0
+            },
+            "direct_z3_checks_started": 2,
+            "generation": {
+                "hits": 3,
+                "misses": 1
+            },
+            "verdicts": {
+                "hits": 0,
+                "misses": 2
+            },
+            "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                    "hits": 0,
+                    "misses": 1
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+            }
+        },
+        "certificate": {
+            "certificates": [
+                [
+                    "suffix_start_nonnegative",
+                    [
+                        1
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            -1,
+                            0
+                        ],
+                        "upper": 0
+                    }
+                ],
+                [
+                    "suffix_nonempty",
+                    [
+                        2
+                    ],
+                    {
+                        "coefficients": [
+                            -1,
+                            1,
+                            0
+                        ],
+                        "upper": -1
+                    }
+                ],
+                [
+                    "progress",
+                    [
+                        3
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            0,
+                            -1
+                        ],
+                        "upper": -1
+                    }
+                ],
+                [
+                    "new_count_nonnegative",
+                    [
+                        1,
+                        3
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            -1,
+                            -1
+                        ],
+                        "upper": 0
+                    }
+                ],
+                [
+                    "new_count_at_most_length",
+                    [
+                        4
+                    ],
+                    {
+                        "coefficients": [
+                            -1,
+                            1,
+                            1
+                        ],
+                        "upper": 0
+                    }
+                ],
+                [
+                    "new_count_fits_u64",
+                    [
+                        0,
+                        4
+                    ],
+                    {
+                        "coefficients": [
+                            0,
+                            1,
+                            1
+                        ],
+                        "upper": 18446744073709551615
+                    }
+                ]
+            ],
+            "premises": [
+                {
+                    "coefficients": [
+                        1,
+                        0,
+                        0
+                    ],
+                    "upper": 18446744073709551615
+                },
+                {
+                    "coefficients": [
+                        0,
+                        -1,
+                        0
+                    ],
+                    "upper": 0
+                },
+                {
+                    "coefficients": [
+                        -1,
+                        1,
+                        0
+                    ],
+                    "upper": -1
+                },
+                {
+                    "coefficients": [
+                        0,
+                        0,
+                        -1
+                    ],
+                    "upper": -1
+                },
+                {
+                    "coefficients": [
+                        -1,
+                        1,
+                        1
+                    ],
+                    "upper": 0
+                }
+            ],
+            "variables": [
+                "length",
+                "transferred",
+                "count"
+            ]
+        },
+        "edge": "0dedb4c2f9c60e3e14ae8a8f3bf4ce3a50670c043e863b6083e9ed007ec62bee",
+        "loop": "a3df8b96f183a78731df3a0709363ba836ff8ff5f5d17189af4129967c3d8b27",
+        "loop_query": "c470c742677afe249b313e6e2f62e60df888ed1bfb6d0a63c7505121817ee9ba",
+        "observation": {
+            "cases": 3136,
+            "source": "cd29798ebd73b9abcceb049ba07275c36c6cffe4eea387272850b6d2c3cf1315"
+        },
+        "plan": {
+            "branches": [
+                "EmptyRequest",
+                "UnexpectedEofAtCursor",
+                "ClearInterruptAndRetry",
+                "InvalidAccessAtCursor",
+                {
+                    "StoreAndAdvanceOne": "Other"
+                }
+            ],
+            "reader": {
+                "impl_hash": "dad0cbc7cab60c8daa559023d91c7c74fa26e76a5afd4629bd9aa0dca16d7d00",
+                "required_contract_hash": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907"
+            }
+        },
+        "reader": "dad0cbc7cab60c8daa559023d91c7c74fa26e76a5afd4629bd9aa0dca16d7d00",
+        "reader_query": "8cf9debaf608fb133cd642b3e23ffe27382e24948f1888ec36ee6bcb685e0fbb",
+        "version": "04c37488a63c1079f9795749b61a33986eb549299ee043d25e5f0c0f93a5b9b6"
+    },
+    "server": "57e6b197790f64033103efbc6aae862a0b1f54633201557dbfcc16f51b38d2b6",
+    "sqlite": {
+        "certificates": {
+            "generated": 0,
+            "replayed": 0
+        },
+        "direct_z3_checks_started": 2,
+        "generation": {
+            "hits": 3,
+            "misses": 1
+        },
+        "verdicts": {
+            "hits": 0,
+            "misses": 2
+        },
+        "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+                "hits": 0,
+                "misses": 1
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+        }
+    },
+    "stale": {
+        "code": "ValidationFailed",
+        "message": "memory read_exact missing exact local reader or call"
+    },
+    "version": "fcfcbf07df4bf4eaf09424575a914ceb80c2cbce65ae4b013e03c9ddbd4ebb5e",
+    "warm": {
+        "certificates": {
+            "generated": 0,
+            "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+            "hits": 4,
+            "misses": 0
+        },
+        "verdicts": {
+            "hits": 2,
+            "misses": 0
+        },
+        "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 1,
+            "lookups": {
+                "hits": 1,
+                "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 1
+        }
+    }
+}

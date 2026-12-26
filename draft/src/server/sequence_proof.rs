@@ -2522,6 +2522,18 @@ pub(super) fn job(
         .function_signature(row)
         .map_err(super::validation)?
         .typed;
+    if super::memory_read::kind(row) == Some(false) {
+        let [rule] = rules else { return Err(unsupported()) };
+        if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX
+            || !rule["check_boundary"].is_null() || boundaries.dependencies.contains_key(implementation) {
+            return Err(unsupported());
+        }
+        let wire = super::memory_read::provider_conditions(implementation, row)?;
+        let digest = super::hash(&wire)?;
+        let mut job = sequence_job(check, implementation, rule, wire);
+        job["query_digest"] = json!(digest);
+        return Ok(Some(job));
+    }
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
     }
@@ -3214,6 +3226,17 @@ pub(super) fn solve(
 pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
     if checks.is_empty() {
         return;
+    }
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        let providers = check.get("read_providers")?.as_array()?;
+        (!providers.iter().all(|provider| checks.iter().any(|receipt|
+            receipt["status"] == "VERIFIED" && receipt["kind"] == "body_conformance"
+            && receipt["implementation_hash"] == provider["implementation_hash"]
+            && receipt["rule_hash"] == provider["rule_hash"]))).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("read_exact requires the selected memory reader body proof");
     }
     let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
         let providers = check.get("framing_providers")?;

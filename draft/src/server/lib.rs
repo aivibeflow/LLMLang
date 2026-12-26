@@ -280,6 +280,7 @@ mod write_all;
 mod stdio_entry;
 mod write_loop;
 mod record_result;
+mod memory_read;
 mod structural_result;
 mod record_call;
 mod record_mutation;
@@ -1517,6 +1518,14 @@ impl Server {
             {
                 return Err(validation("checked C-string requires its exact Linux contract and ordinary binding"));
             }
+            if let Some(looping) = memory_read::kind(function) {
+                if name != (if looping { "stdlib.io.read_exact" } else { "stdlib.io.read" })
+                    || interface["public_contract_hash"] != function["provided_contract_hash"]
+                    || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
+                    || program.native_export(interface_hash).is_some() {
+                    return Err(validation("memory stream requires its exact ordinary binding"));
+                }
+            }
             if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(function)
                 && (name != "stdlib.io.write_all" || interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
@@ -1948,6 +1957,9 @@ impl Server {
             }
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 for (implementation, row) in &owner.tables["functions"] {
+                    if memory_read::kind(row).is_some() && members.reaches(implementation) {
+                        return Err(validation("memory stream has only source verification, no native lowering"));
+                    }
                     // Imported rows lose their package-local bindings in the linked tables.
                     // Reopen the exact owner before selecting its byte helpers at lowering.
                     if owner.name != program.name && owned_c_string::covers(row) && members.reaches(implementation) {
@@ -2298,6 +2310,7 @@ impl Server {
         }
         // File open resolves its retained Linux C-string provider with the four checked edges below.
         calls.retain(|caller, _| program.tables["functions"][caller]["canonical_body"]["body"]["kind"] != "file_open");
+        calls.retain(|caller, _| memory_read::kind(&program.tables["functions"][caller]) != Some(true));
         // Scoped local writer calls have their own selection and replay below.
         // Keep the generic direct-call admission limited to portable implementations.
         calls.retain(|caller, _| !llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(
@@ -2607,6 +2620,13 @@ impl Server {
                 let plan = stdio_entry::derive(self, program, implementation, row)?;
                 let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing hosted stdio contract"))?;
                 rows.extend(plan.obligations(&local, implementation, contract)?);
+            }
+            if let Some(looping) = memory_read::kind(row) {
+                memory_read::validate(&program.name, &local, row, &Self::native_catalog(program)?)?;
+                if looping {
+                    let (key, edge) = memory_read::obligation(&local, implementation, row)?;
+                    rows.insert(key, edge);
+                }
             }
             if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
                 let plan = write_all::derive(self, program, implementation, row)?;
@@ -3643,6 +3663,10 @@ impl Server {
             }
             let mut frame_proofs = BTreeSet::new();
             for &hash in &checked {
+                if memory_read::kind(&package.tables["functions"][hash]) == Some(true) {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(memory_read::loop_job(package, hash, &package.tables["functions"][hash])?);
+                }
                 if let Some(job) = frame_layout::proof_job(package, &package.tables["functions"][hash])? {
                     frame_proofs.insert(hash);
                     sequence_checks.push(job);

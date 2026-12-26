@@ -107,7 +107,7 @@ impl FileReadExactCandidate {
 }
 
 /// Recognize the safe synchronous File, exclusive byte slice and nominal TransferError.
-fn prototype(signature: &Value) -> Option<(&str, &str)> {
+pub(super) fn prototype(signature: &Value) -> Option<(&str, &str)> {
     let [file, dst] = signature["parameters"].as_array()?.as_slice() else {
         return None;
     };

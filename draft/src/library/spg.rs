@@ -1164,6 +1164,7 @@ fn check_local_rows(package: &Package) -> Result<()> {
             if row["canonical_body"]["body"]["kind"] == "stdio_entry" {
                 canonical_ast::stdio_entry::StdioEntry::check_archive(package, key, row)?;
             }
+            canonical_ast::memory_read::check_archive(package, key, row)?;
             if canonical_ast::file_write_all::FileWriteAll::covers(row) {
                 let operation = canonical_ast::file_write_all::FileWriteAll::from_body(&row["canonical_body"])?;
                 let writer = functions.get(&operation.writer.impl_hash)

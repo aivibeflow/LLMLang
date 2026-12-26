@@ -1958,6 +1958,14 @@ pub(super) fn put_unified_function(
             provided, (arch, os), Some(text));
     }
     if parsed.typed["result"]["result"].is_array() {
+        use llmlang_spg::canonical_ast::memory_read as stream;
+        if parsed.typed == stream::signature(false) || (source.contains("while") && stream::loop_signature(&parsed.typed)) {
+            if owner != "stdlib" || (arch,os) != native::LINUX_X86_64 {
+                return Err(crate::validation("exact read requires the scoped stdlib owner"));
+            }
+            let (named, body) = super::memory_read::project(package, parsed, source, provided)?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+        }
         if owner == "stdlib" && source.contains("while")
             && llmlang_spg::canonical_ast::file_write_all::prototype(&parsed.typed).is_some()
         {

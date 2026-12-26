@@ -477,6 +477,11 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         }
         return Ok(json!([{"package_call": entry.stdout}, {"package_call": entry.write}]));
     }
+    if let Some(looping) = super::memory_read::kind(row) {
+        if !looping {return Ok(json!([]));}
+        let pin = &row["canonical_body"]["body"]["reader"]["reference"];
+        return Ok(json!({"callee_impl_hash":pin["impl_hash"], "required_contract_hash":pin["required_contract_hash"]}));
+    }
     if llmlang_spg::canonical_ast::file_write_all::FileWriteAll::covers(row) {
         let operation = llmlang_spg::canonical_ast::file_write_all::FileWriteAll::from_body(&row["canonical_body"])
             .map_err(validation)?;
@@ -756,6 +761,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     }
     if super::startup_frame::ordinary_output::covers(row)
         || super::startup_frame::project_helper::covers(row) || super::startup_frame::ordinary_launcher::covers(row)
+        || super::memory_read::kind(row).is_some()
         || SequenceProfile::decode(&row["canonical_body"]).is_some()
         || is_vector_extend(row) || is_vector_clone(row) || is_vector_push(row) || super::decimal_text::applies(row)
         || super::byte_output::Operation::decode(&row["canonical_body"]).is_some()

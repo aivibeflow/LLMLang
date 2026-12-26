@@ -43,7 +43,7 @@ def refuse_read_exact(client, ws):
     fn, _, _ = io.linux_function("stdlib", "read_exact", current(signature), current(body))
     fn["provided_contract"] = contract
     error = io.apply(client, ws, "read-exact", [fn], succeeds=False)
-    assert error == {"code": "ValidationFailed", "message": "unsupported structural Result body: Result branch has an unexpected statement"}, error
+    assert error == {"code": "ValidationFailed", "message": "read_exact requires all-return suffix confinement, release and isolation evidence"}, error
     print("read_exact", error, flush=True)
     return error["message"]
 

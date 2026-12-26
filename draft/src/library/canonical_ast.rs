@@ -69,6 +69,7 @@ mod signed_opcode;
 pub use file_close::close_requirement as owned_file_close_requirement;
 pub mod file_transfer;
 pub mod file_write_all;
+pub mod memory_read;
 pub mod file_read_exact;
 pub(crate) mod file_read_exact_candidate;
 pub mod file_open;
@@ -308,6 +309,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         file_acquisition::FileAcquisition::from_body(ast)?.canonical_body()?
     } else if file_transfer::Mode::from_body(ast).is_some() {
         file_transfer::FileTransfer::from_body(ast)?.canonical_body()?
+    } else if matches!(ast["body"]["kind"].as_str(), Some(memory_read::READ | memory_read::EXACT)) {
+        memory_read::canonical(ast)?
     } else if ast["body"]["kind"] == "file_write_all" {
         file_write_all::FileWriteAll::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == file_read_exact::KIND {

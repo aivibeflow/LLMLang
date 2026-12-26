@@ -2226,6 +2226,7 @@ impl NamedFunctionText {
         if let Some(body) = self.file_acquisition_body()? {
             return Ok(body);
         }
+        if let Some(body) = crate::canonical_ast::memory_read::replay(self)? { return Ok(body); }
         if let Some(body) = self.file_transfer_body()? {
             return Ok(body);
         }
@@ -2416,6 +2417,7 @@ impl NamedFunctionText {
                 || !self.package_references.is_empty()
                 || self.owned_text_body()?.is_some()
                 || self.decimal_write()?.is_some()
+                || crate::canonical_ast::memory_read::replay(self)?.is_some()
                 || self.file_write_all_body()?.is_some()
                 || context::Context::parse(expected)?.is_some()
             {

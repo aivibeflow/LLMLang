@@ -316,7 +316,7 @@ fn check_error(package: &Package, operation: &FileWriteAll) -> Result<ExactLayou
 }
 
 /// Check the suffix bounds and advancement for an arbitrary U64 loop iteration.
-fn check_induction() -> Result<Value> {
+pub(super) fn check_induction() -> Result<Value> {
     let max = i128::from(u64::MAX);
     let inequality = |coefficients, upper| Inequality {
         coefficients,

@@ -1,0 +1,388 @@
+//! Source verification for the closed in-memory instance of the ADR-060 loop.
+//! A File adapter with the same public prefix rule is insufficient.
+use super::{
+    hash, native,
+    obligations::{self, ResolvedCall},
+    validation, Package, Result,
+};
+use llmlang_spg::canonical_ast::{memory_read as ast, DirectCall};
+use llmlang_spg::named_function_text::NamedFunctionText;
+use serde_json::{json, Value};
+
+use ast::PLAIN;
+pub(super) fn kind(row: &Value) -> Option<bool> {
+    match row["canonical_body"]["body"]["kind"].as_str()? {
+        ast::EXACT => Some(true),
+        ast::READ => Some(false),
+        _ => None,
+    }
+}
+
+fn selected(p: &Package) -> Result<DirectCall> {
+    let mut matches = p.tables["bindings"].values().filter(|b| {
+        b["arch"] == "x86_64"
+            && b["os"] == "linux"
+            && b["interface_hash"]
+                .as_str()
+                .and_then(|i| p.tables["interfaces"].get(i))
+                .is_some_and(|i| i["name"] == "stdlib.io.read")
+    });
+    let fail = || validation("read_exact requires one exact local prefix reader");
+    let binding = matches.next().ok_or_else(fail)?;
+    let api = &p.tables["interfaces"][binding["interface_hash"].as_str().ok_or_else(fail)?];
+    let pin = binding["impl_hash"].as_str().ok_or_else(fail)?;
+    let row = p.tables["functions"].get(pin).ok_or_else(fail)?;
+    if matches.next().is_some()
+        || api["public_contract_hash"] != ast::PREFIX
+        || row["provided_contract_hash"] != ast::PREFIX
+        || row["function_signature_hash"] != api["function_signature_hash"]
+        || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+    {
+        return Err(fail());
+    }
+    Ok(DirectCall {
+        impl_hash: pin.into(),
+        required_contract_hash: ast::PREFIX.into(),
+    })
+}
+
+pub(super) fn project(
+    p: &Package,
+    sig: &llmlang_spg::FunctionSignature,
+    source: &str,
+    contract: &str,
+) -> Result<(llmlang_spg::named_function_text::NamedFunctionText, Value)> {
+    let looping = ast::loop_signature(&sig.typed);
+    if contract != if looping { PLAIN } else { ast::PREFIX } {
+        return Err(validation("wrong read contract"));
+    }
+    let reader = if looping { Some(selected(p)?) } else { None };
+    if let Some(pin) = &reader {
+        let row = &p.tables["functions"][&pin.impl_hash];
+        if sig.typed["result"]["result"][1]["struct_impl_hash"] != ast::TRANSFER {
+            return Err(validation("wrong nominal TransferError"));
+        }
+        if kind(row) != Some(false) {
+            let named = NamedFunctionText::project_file_read_exact_candidate(
+                &p.manifest,
+                source,
+                sig,
+                pin.clone(),
+            )
+            .map_err(validation)?;
+            let transfer = llmlang_spg::canonical_ast::file_transfer::FileTransfer::from_body(
+                &row["canonical_body"],
+            )
+            .map_err(validation)?;
+            named
+                .replay_file_read_exact_candidate(&p.manifest, sig, pin, &transfer)
+                .map_err(validation)?;
+            return Err(validation(
+                "read_exact requires all-return suffix confinement, release and isolation evidence",
+            ));
+        }
+        check(p, row, false)?;
+    }
+    ast::project(sig, source, reader, false).map_err(validation)
+}
+
+fn check(p: &Package, row: &Value, looping: bool) -> Result<()> {
+    let contract = if looping { PLAIN } else { ast::PREFIX };
+    let sig = p.function_signature(row).map_err(validation)?;
+    if sig.typed != ast::signature(looping)
+        || kind(row) != Some(looping)
+        || row["provided_contract_hash"] != contract
+        || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+        || p.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+    {
+        return Err(validation("wrong memory stream declaration"));
+    }
+    super::changes::check_exact_function_contract(p, contract)?;
+    let named = row["named_text"]["text"]
+        .as_str()
+        .ok_or_else(|| validation("missing stream text"))?;
+    let (text, body) = ast::project(&sig, named, None, true).map_err(validation)?;
+    if body != row["canonical_body"] || serde_json::to_value(text)? != row["named_text"] {
+        return Err(validation("inconsistent stream source"));
+    }
+    for pin in [ast::MEMORY, ast::TRANSFER] {
+        super::native_record::declaration(p, pin)?;
+    }
+    for constant in &ast::signature(false)["result"]["result"]
+        .as_array()
+        .unwrap()[..]
+    {
+        super::native_constant::declaration(p, constant["constant_hash"].as_str().unwrap())?;
+    }
+    Ok(())
+}
+
+fn provider(p: &Package, row: &Value) -> Result<DirectCall> {
+    check(p, row, true)?;
+    let pin = selected(p)?;
+    if row["canonical_body"]["body"]["reader"]["reference"] != json!(pin) {
+        return Err(validation("stale read_exact reader"));
+    }
+    check(p, &p.tables["functions"][&pin.impl_hash], false)?;
+    Ok(pin)
+}
+
+// Derived only after strict source replay. A receiver step reads one of
+// two U8 fields. There are no references in the receiver or either result.
+#[derive(serde::Serialize)]
+enum ByteField {
+    Byte,
+    Other,
+}
+
+#[derive(serde::Serialize)]
+enum Transition {
+    EmptyRequest,
+    UnexpectedEofAtCursor,
+    ClearInterruptAndRetry,
+    InvalidAccessAtCursor,
+    StoreAndAdvanceOne(ByteField),
+}
+
+#[derive(serde::Serialize)]
+struct ReadPlan {
+    reader: DirectCall,
+    branches: [Transition; 5],
+}
+
+impl ReadPlan {
+    fn new(row: &Value, reader: DirectCall) -> Result<Self> {
+        let field = match row["canonical_body"]["body"]["branches"][4][1]["store"]["field"].as_str()
+        {
+            Some("byte") => ByteField::Byte,
+            Some("other") => ByteField::Other,
+            _ => return Err(validation("missing verified source byte")),
+        };
+        use Transition::*;
+        Ok(Self {
+            reader,
+            branches: [
+                EmptyRequest,
+                UnexpectedEofAtCursor,
+                ClearInterruptAndRetry,
+                InvalidAccessAtCursor,
+                StoreAndAdvanceOne(field),
+            ],
+        })
+    }
+
+    // Both fields range over all bytes. Keep their identity in the plan and
+    // cache keys even though renaming the quantified byte preserves validity.
+    fn conditions(&self, looping: bool) -> Result<String> {
+        use Transition::*;
+        match &self.branches {
+            [EmptyRequest, UnexpectedEofAtCursor, ClearInterruptAndRetry, InvalidAccessAtCursor, StoreAndAdvanceOne(ByteField::Byte | ByteField::Other)] => {
+                Ok(format!("{STEP}{}", if looping { LOOP } else { POST }))
+            }
+            _ => Err(validation("unsupported memory stream transition order")),
+        }
+    }
+}
+
+pub(super) fn provider_conditions(id: &str, row: &Value) -> Result<String> {
+    ReadPlan::new(
+        row,
+        DirectCall {
+            impl_hash: id.into(),
+            required_contract_hash: ast::PREFIX.into(),
+        },
+    )?
+    .conditions(false)
+}
+
+pub(super) fn obligation(p: &Package, id: &str, row: &Value) -> Result<(String, Value)> {
+    let pin = provider(p, row)?;
+    let call = ResolvedCall {
+        callee_impl_hash: pin.impl_hash.clone(),
+        required_contract_hash: ast::PREFIX.into(),
+        binding: None,
+    };
+    let (_, mut edge) = obligations::compatibility_row(&p.manifest, id, PLAIN, ast::PREFIX, &call)?;
+    edge["verification_context_hash"] = json!(hash(&(
+        "llmlang-memory-read-exact/v1",
+        &edge["verification_context_hash"],
+        ReadPlan::new(&p.tables["functions"][&pin.impl_hash], pin.clone())?,
+        &row["body_hash"]
+    ))?);
+    edge.as_object_mut().unwrap().remove("obligation_hash");
+    let key = hash(&("llmlang-verification-obligation/v1", &edge))?;
+    edge["obligation_hash"] = json!(key);
+    Ok((key, edge))
+}
+
+pub(super) fn validate(
+    owner: &str,
+    p: &Package,
+    row: &Value,
+    catalog: &native::Catalog,
+) -> Result<()> {
+    if let Some(looping) = kind(row) {
+        if owner != "stdlib"
+            || !native::slice_len_is_intrinsic(&p.manifest.language_version, catalog)
+        {
+            return Err(validation("stream requires stdlib and intrinsic length"));
+        }
+        check(p, row, looping)?;
+    }
+    Ok(())
+}
+
+pub(super) fn loop_job(p: &Package, id: &str, row: &Value) -> Result<Value> {
+    let pin = provider(p, row)?;
+    let (key, edge) = obligation(p, id, row)?;
+    if p.tables["verification_obligations"].get(&key) != Some(&edge) {
+        return Err(validation("missing exact memory stream obligation"));
+    }
+    let mut rules = p.tables["contract_rules"]
+        .values()
+        .filter(|r| r["contract_hash"] == ast::PREFIX);
+    let rule = rules
+        .next()
+        .ok_or_else(|| validation("missing stream rule"))?;
+    if rules.next().is_some()
+        || rule["kind"] != "ensures"
+        || rule["predicate"] != super::syscall_contracts::READ_PREFIX
+    {
+        return Err(validation("wrong stream prefix rule"));
+    }
+    let plan = ReadPlan::new(&p.tables["functions"][&pin.impl_hash], pin.clone())?;
+    let conditions = plan.conditions(true)?;
+    Ok(json!({
+        "kind":"read_exact_induction", "implementation_hash":id, "contract_hash":PLAIN,
+        "obligation_hash":key, "plan":plan,
+        "read_providers":[{"implementation_hash":pin.impl_hash,"rule_hash":rule["rule_hash"]}],
+        "arithmetic_certificate":super::write_all::check_induction()?,
+        "query_digest":hash(&conditions)?, "conditions":conditions
+    }))
+}
+
+// A scalar-only exclusive receiver and a single exclusive suffix are the only
+// operands. The closed provider has no calls except intrinsic length, no escapes,
+// no suspension and no way to form another alias. Model its *actual* single store
+// at the caller's origin in the enclosing allocation, including every error arm.
+const STEP: &str = r#"
+(declare-const n Int)
+(declare-const t Int)
+(declare-const remaining Int)
+(declare-const interrupt_at Int)
+(declare-const fail_at Int)
+(declare-const byte Int)
+(declare-const i Int)
+(declare-const before (Array Int Int))
+(assert (and (<= 0 t n 18446744073709551615) (<= 0 remaining 18446744073709551615) (<= 0 byte 255)))
+(define-fun empty () Bool (= t n))
+(define-fun eof () Bool (and (not empty) (= remaining 0)))
+(define-fun active () Bool (and (not empty) (> remaining 0)))
+(define-fun retry () Bool (and active (= remaining interrupt_at)))
+(define-fun error () Bool (and active (not retry) (= remaining fail_at)))
+(define-fun progress () Bool (and active (not retry) (not error)))
+(define-fun after () (Array Int Int) (ite progress (store before t byte) before))
+(define-fun count () Int (ite progress 1 0))
+(define-fun next () Int (+ t count))
+"#;
+
+const POST: &str = r#"
+(assert (or
+ (not (or empty eof retry error progress))
+ (and progress (or (not (<= 1 count (- n t))) (< (- remaining 1) 0)
+                   (distinct (select after t) byte)))
+ (and (not progress) (distinct after before))
+ (and (or (< i t) (>= i next)) (distinct (select after i) (select before i)))))
+"#;
+
+const LOOP: &str = r#"
+(declare-const history (Array Int Int))
+(define-fun recorded () (Array Int Int) (ite progress (store history t byte) history))
+; Encode the matched Result as either continuation, success, or
+; TransferError(cause,transferred). EOF and InvalidAccess are distinct.
+(define-fun exit () Bool (or empty eof error))
+(define-fun cause () Int (ite eof 1 (ite error 2 0)))
+(define-fun reported () Int t)
+(define-fun prefix ((k Int)) Bool (and (<= 0 i) (< i k)))
+(assert (=> (prefix t) (= (select before i) (select history i))))
+(assert (or
+ (prefix 0)
+ (and (not (< t n)) (or (distinct t n) (not exit) (distinct cause 0)))
+ (and eof (or (not exit) (distinct cause 1) (distinct reported t)))
+ (and error (or (not exit) (distinct cause 2) (distinct reported t)))
+ (and (or progress retry) exit)
+ (and (< t n)
+  (or empty (not (or progress eof retry error))
+      (not (<= t next n))
+      (and progress (or (<= next t) (distinct (- next t) 1)))
+      (and (or eof retry error) (distinct next t))
+      (and (prefix next) (distinct (select after i) (select recorded i)))
+      (and (prefix t) (distinct (select after i) (select history i)))))))
+"#;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::z3_solver::{Outcome, Solver};
+    use std::time::{Duration, Instant};
+
+    #[test]
+    fn countermodels_for_bad_steps() -> Result<()> {
+        let mut solver = Solver::spawn()?;
+        for (query, before, after) in [
+            (LOOP, "(ite eof 1", "(ite eof 2"),
+            (LOOP, "reported () Int t", "reported () Int 0"),
+            (LOOP, "(store before t byte)", "(store before 0 byte)"),
+            (LOOP, "(ite progress 1 0)", "(ite progress 2 0)"),
+            (
+                LOOP,
+                "(ite progress 1 0)",
+                "(ite retry 1 (ite progress 1 0))",
+            ),
+            (LOOP, "(store history t byte)", "(store history t 0)"),
+            (POST, "(store before t byte)", "(store before (+ t 1) byte)"),
+            (
+                POST,
+                "(store before t byte) before",
+                "(store before t byte) (store before 0 byte)",
+            ),
+        ] {
+            let correct = format!("{STEP}{query}");
+            let changed = correct.replace(before, after);
+            assert_ne!(correct, changed);
+            for (wire, sat) in [(&correct, false), (&changed, true)] {
+                let verdict =
+                    solver.check(wire, &[], false, Instant::now() + Duration::from_secs(5))?;
+                assert!(
+                    matches!(
+                        (verdict, sat),
+                        (Outcome::Sat(_), true) | (Outcome::Unsat(_), false)
+                    ),
+                    "{before}"
+                );
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn missing_changed_or_inconclusive_reader_does_not_discharge_a_cached_loop() {
+        let loop_check = json!({"kind":"read_exact_induction","status":"VERIFIED","solver_check":false,
+            "read_providers":[{"implementation_hash":"reader","rule_hash":"prefix"}]});
+        for (id, rule, status, ok) in [
+            ("reader", "prefix", "VERIFIED", true),
+            ("old", "prefix", "VERIFIED", false),
+            ("reader", "other", "VERIFIED", false),
+            ("reader", "prefix", "UNKNOWN", false),
+        ] {
+            let provider = json!({"kind":"body_conformance","status":status,"implementation_hash":id,"rule_hash":rule});
+            let mut reply = json!({"ok":true,"report":{}});
+            super::super::sequence_proof::attach(&mut reply, vec![loop_check.clone(), provider]);
+            assert_eq!(reply["ok"], ok);
+            assert_eq!(
+                reply["report"]["sequence_checks"][0]["status"] == "VERIFIED",
+                ok
+            );
+        }
+    }
+}
