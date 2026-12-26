@@ -12484,3 +12484,31 @@ covers scalar and equal-shape array expression joins, checked local
 updates and snapshots, and pinned calls through named replay, verification
 and Linux observations. General aggregate aliases, statement-bearing
 arms and suspension remain outside this projection.
+
+U147 [copyable record values](draft/reports/implementation-074-record-values.md)
+adds immutable unsigned record construction, projection and guarded choices
+on the exact Linux constructor path. The state proof covers intermediate
+literals as well as the return. Whole-result obligations remain separate.
+Nested layouts, cleanup owners and arbitrary record inputs are outside this
+extension.
+
+U147 [signed and mixed fixed record values](draft/reports/implementation-074-signed-record-values.md)
+extends immutable exact-layout choices to fixed signed integers and Bool
+under static structure invariants. The unsigned result contract remains
+restricted. Existing parent constructors check exact component paths.
+Conditional nested record joins remain refused.
+
+U147 [conditional component joins](draft/reports/implementation-074-component-joins.md)
+extends complete immutable record returns to guarded parent and embedded
+components. Each physical occurrence retains its own exact static invariant
+checks. This supersedes the earlier refusal for these parameter-guarded
+complete literals only. Calls, ownership transfer and statement arms remain
+outside this path.
+
+U147 [whole-value record calls](draft/reports/implementation-074-record-boundary.md)
+covers exact direct and selected imported synchronous tails with one
+copyable fixed-layout argument and the same result. Flat and composed
+state invariants are checked at both boundaries, with provider proof
+required separately. The function contract is empty. Signed and nested
+field relations, implicit parent conversion and ownership extensions
+remain outside this subset.

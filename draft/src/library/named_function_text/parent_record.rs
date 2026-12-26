@@ -6,6 +6,9 @@ use serde_json::{json, Value};
 use std::collections::BTreeSet;
 use syn::{Expr, Stmt};
 
+mod choices;
+pub use choices::{Operand, Test};
+
 pub const KIND: &str = "parent_record";
 /// Fixed suffixes and the exact literal conversion forms admitted here.
 /// Word values retain their source sign and are range checked at selection.
@@ -46,6 +49,9 @@ impl Pod {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Initializer {
+    Conditional { parameters: Vec<String>, value: Box<Initializer> },
+    Choice { test: Test, yes: Box<Initializer>, no: Box<Initializer> },
+    Input(usize),
     Record {
         struct_impl_hash: String,
         members: Vec<(String, Initializer)>,
@@ -164,6 +170,9 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
+        if matches!(self, Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
+            return Err(invalid("unscoped conditional initializer"));
+        }
         if let Self::Payload {values,..} = self {
             if values.is_empty() || !values.iter().all(|v| matches!(v,Self::Bool(_) | Self::I64(_))
                 || matches!(v,Self::Pod(n) if !n.is_word())) {
@@ -230,6 +239,10 @@ impl Initializer {
     }
     pub fn ast(&self, ty: &str) -> Result<Value> {
         crate::check_hash(ty)?;
+        if let Self::Conditional { parameters, value } = self {
+            choices::validate(parameters, value)?;
+            return Ok(json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}));
+        }
         if let Self::Fallible {
             complete,
             initialized,
@@ -499,6 +512,12 @@ fn guarded(
     })
 }
 
+/// Dispatch only complete conditional constructors for a root containing
+/// embedded records and no parent. Preserve other constructor routes.
+pub fn conditional_candidate(source: &str) -> bool {
+    compound::parse(source).is_ok_and(|block| choices::candidate(&block).is_some())
+}
+
 pub fn project(sig: &Value, source: &str, ty: &str) -> Result<(NamedFunctionText, Initializer)> {
     project_with_factory(sig, source, ty, &[])
 }
@@ -558,6 +577,9 @@ pub fn project_with_factory(
     };
     let node = if sig["result"]["result"].is_array() {
         guarded(sig, &syntax, factory)?
+    } else if let Some(e) = choices::candidate(&syntax) {
+        if factory.is_some() { return Err(invalid("conditional construction cannot call a factory")); }
+        choices::project(sig, e)?
     } else {
         let [Stmt::Expr(e, None)] = syntax.stmts.as_slice() else {
             return Err(invalid("expected one complete parent record initializer"));
@@ -602,7 +624,8 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
         return Ok(None);
     };
     let syntax = compound::parse(&named.text)?;
-    if !matches!(syntax.stmts.last(),Some(Stmt::Expr(Expr::Call(c),None)) if matches!(&*c.func,Expr::Path(p) if p.path.is_ident("Ok")))
+    if choices::candidate(&syntax).is_none()
+        && !matches!(syntax.stmts.last(),Some(Stmt::Expr(Expr::Call(c),None)) if matches!(&*c.func,Expr::Path(p) if p.path.is_ident("Ok")))
         && !matches!(syntax.stmts.as_slice(), [Stmt::Expr(Expr::Struct(root),None)] if root.fields.iter().any(|field|matches!(field.expr,Expr::Struct(_))))
     {
         return Ok(None);

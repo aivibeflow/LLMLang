@@ -251,6 +251,21 @@ pub(super) fn project_constructor(
             "record construction requires its exact record_result contract",
         ));
     }
+    if super::record_values::extended(&envelope.body) {
+        let model = super::record_values::Model::build(&envelope.body,
+            (0..envelope.body.parameters.len()).map(|i| format!("record_input_{i}")).collect(),
+            Some(&declaration))?;
+        // The record_result adapter has unsigned integer domains only.
+        if has_result && (!model.unsigned_fields() || envelope.body.parameters.iter().any(|ty|
+            !matches!(ty, BodyType::Scalar(canonical_ast::ScalarType::U8 | canonical_ast::ScalarType::U16
+                | canonical_ast::ScalarType::U32 | canonical_ast::ScalarType::U64)))) {
+            return Err(validation("record_result requires unsigned parameters and fields"));
+        }
+        let body = syn::parse_str(&text.text).map_err(validation)?;
+        return Ok((text, envelope, CheckedRow {
+            body, layouts: BTreeMap::from([(pin.to_owned(), layout)]),
+        }));
+    }
     let fields = match envelope.body.statements.as_slice() {
         [.., Statement::Return {
             value: Expression::RecordLiteral { fields, .. },

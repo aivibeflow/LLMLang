@@ -90,6 +90,19 @@ pub fn scalar(t: &Value) -> bool {
 }
 
 impl Body {
+    /// Whole-value slot shape. No field assignments or inferred conversions.
+    pub fn whole(ty: &Value) -> Result<Self> {
+        let body = Self {
+            kind: KIND.into(),
+            parameters: vec![ty.clone()],
+            steps: Vec::new(),
+            result: ty.clone(),
+            returned: Read::Slot(0),
+        };
+        body.validate()?;
+        Ok(body)
+    }
+
     pub fn qualified(&self) -> bool {
         matches!(self.result.as_str(), Some("IWord" | "UWord"))
             || self.returned.expression()
@@ -214,7 +227,8 @@ impl Body {
                 }
             }
         }
-        if !wrote || self.kind != KIND {
+        let whole = owned == Some(0) && self.parameters.len() == 1 && self.steps.is_empty();
+        if (!wrote && !whole) || self.kind != KIND {
             return Err(invalid("missing record update"));
         }
         match owned {
@@ -368,10 +382,21 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
 }
 
 pub fn candidate(sig: &Value, source: &str) -> bool {
-    sig["parameters"]
-        .as_array()
-        .is_some_and(|args| args.iter().any(|a| receiver_type(&a["type"]).is_some()))
+    let Some(args) = sig["parameters"].as_array() else { return false };
+    args.iter().any(|a| receiver_type(&a["type"]).is_some())
         && compound::parse(source).is_ok_and(|b| {
+            if let [arg] = args.as_slice() {
+                let tail = match b.stmts.as_slice() {
+                    [Stmt::Expr(Expr::Return(r), _)] => r.expr.as_deref(),
+                    [Stmt::Expr(e, None)] => Some(e),
+                    _ => None,
+                };
+                if arg["type"]["struct_impl_hash"].is_string() && arg["type"] == sig["result"]
+                    && matches!(tail, Some(Expr::Path(p)) if arg["name"].as_str().is_some_and(|n| p.path.is_ident(n)))
+                {
+                    return true;
+                }
+            }
             let word = matches!(sig["result"].as_str(), Some("IWord" | "UWord"));
             // Arithmetic and word casts belong to the qualified receiver
             // profile only. A slice length cast in File.write_all or flags
@@ -526,7 +551,7 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
     let Some(text) = named
         .scalar_signature
         .as_deref()
-        .filter(|t| t.contains("struct_impl_hash") && (named.text.contains('=') || named.text.contains('.')))
+        .filter(|t| t.contains("struct_impl_hash"))
     else {
         return Ok(None);
     };
@@ -553,6 +578,25 @@ mod tests {
         let pin = json!({"struct_impl_hash":"a".repeat(64)});
         json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":pin}},
                              {"name":"b","type":{"borrow":"exclusive","type":pin}}],"result":"I64"})
+    }
+
+    #[test]
+    fn immutable_whole_slot_is_exact() -> Result<()> {
+        let ty = json!({"struct_impl_hash":"c".repeat(64)});
+        let sig = json!({"parameters":[{"name":"value","type":ty}],"result":ty});
+        let (named, body) = project(&sig, "{ return value; }")?;
+        let ast = body.ast()?;
+        assert_eq!(ast, Body::whole(&ty)?.ast()?);
+        assert_eq!(named.project(&"d".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        for (key, value) in [("returned", json!({"slot":1})),
+            ("result", json!({"struct_impl_hash":"a".repeat(64)})),
+            ("parameters", json!([{"borrow":"shared","type":ty}]))] {
+            let mut wrong = ast.clone();
+            wrong["body"][key] = value;
+            assert!(canonical(&wrong).is_err());
+        }
+        Ok(())
     }
 
     #[test]
