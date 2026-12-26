@@ -245,7 +245,7 @@ pub(super) fn resolved_scoped_call(
 
 impl Call {
     /// Recover every native word from a validated ordinary call without consulting named text.
-    fn from_ordinary(ordinary: &AstEnvelope) -> Result<Self> {
+    pub(super) fn from_ordinary(ordinary: &AstEnvelope) -> Result<Self> {
         ordinary.validate().map_err(validation)?;
         let [Statement::Return { value: Expression::PackageCall {
             reference, signature: PackageCallSignature::ScopedAbi { abi_operands, .. }, arguments,

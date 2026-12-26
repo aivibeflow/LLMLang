@@ -355,7 +355,7 @@ impl Plan {
         })
     }
     pub(super) fn check_assembled(&self, id: &str, file: &syn::File) -> Result<()> {
-        let f = scalar_emission::unique(file, id)?;
+        let f = crate::scoped_emission::unique(file, id)?;
         scalar_emission::check(self, f, file)?;
         let pins = self
             .calls

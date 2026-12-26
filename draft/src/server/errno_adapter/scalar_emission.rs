@@ -1,30 +1,9 @@
 //! Check the assembled scalar caller and selected wrapper together. Comparing
 //! a block alone misses a parameter swap with unchanged references in the body.
 use super::*;
+use crate::scoped_emission::unique;
 use quote::quote;
-use syn::{File, Item, ItemFn};
-
-pub(super) fn unique<'a>(file: &'a File, id: &str) -> Result<&'a ItemFn> {
-    let symbol = native::source_symbol(id);
-    let mut found = None;
-    for item in &file.items {
-        let items = match item {
-            Item::Mod(m) => m
-                .content
-                .as_ref()
-                .map_or(&[][..], |(_, items)| items.as_slice()),
-            _ => std::slice::from_ref(item),
-        };
-        for item in items {
-            if let Item::Fn(f) = item {
-                if f.sig.ident == symbol && found.replace(f).is_some() {
-                    return Err(validation("duplicate errno emission"));
-                }
-            }
-        }
-    }
-    found.ok_or_else(|| validation("missing errno emission"))
-}
+use syn::{File, ItemFn};
 
 pub(super) fn check(plan: &Plan, caller: &ItemFn, file: &File) -> Result<()> {
     // Independent of the scoped ABI emitter. Each triple fixes the caller
@@ -56,7 +35,22 @@ pub(super) fn check(plan: &Plan, caller: &ItemFn, file: &File) -> Result<()> {
             quote!(fd:u32,length:i64),
             quote!(77u64 as usize,fd as usize,length as usize,#zero,#zero,#zero,#zero),
         ),
-        Op::Close | Op::Seek | Op::Location | Op::Get | Op::Set => return Ok(()),
+        Op::Close | Op::Seek => {
+            let name = &caller.sig.ident;
+            let expected: syn::Signature = if plan.op == Op::Close {
+                parse_quote!(fn #name(fd:I32)->core::result::Result<I32,LlmlangError>)
+            } else {
+                parse_quote!(fn #name(fd:I32,offset:i64,whence:I32)->core::result::Result<i64,LlmlangError>)
+            };
+            if !caller.attrs.is_empty()
+                || caller.sig.to_token_stream().to_string()
+                    != expected.to_token_stream().to_string()
+            {
+                return Err(validation("changed descriptor errno declaration"));
+            }
+            return Ok(());
+        }
+        Op::Location | Op::Get | Op::Set => return Ok(()),
     };
     let [wrapper, _, _] = plan.calls.as_slice() else {
         return Err(validation("incomplete scalar errno selection"));
@@ -115,7 +109,15 @@ mod tests {
         let mut package = server.validate(libc)?;
         let output = server.native_output(libc, &mut package, TARGET)?;
         let unit = syn::parse_file(&output.source).map_err(validation)?;
-        for op in [Op::Dup, Op::Dup3, Op::Fsync, Op::Ftruncate, Op::Fchmod] {
+        for op in [
+            Op::Close,
+            Op::Seek,
+            Op::Dup,
+            Op::Dup3,
+            Op::Fsync,
+            Op::Ftruncate,
+            Op::Fchmod,
+        ] {
             let id = output.exports[op.name()]
                 .as_str()
                 .unwrap()
@@ -138,6 +140,34 @@ mod tests {
                 let changed: File = parse_quote!(#a #b);
                 assert!(plan.check_assembled(id, &changed).is_err(), "{op:?}");
             };
+            if op == Op::Seek {
+                reject(
+                    &mutate(
+                        &caller_text,
+                        "fd : I32 , offset : i64 , whence : I32",
+                        "whence : I32 , offset : i64 , fd : I32",
+                    ),
+                    provider,
+                );
+                reject(
+                    &mutate(&caller_text, "Result < i64", "Result < I32"),
+                    provider,
+                );
+                reject(
+                    &mutate(
+                        &caller_text,
+                        "offset , whence as u32",
+                        "0i64 , whence as u32",
+                    ),
+                    provider,
+                );
+                continue;
+            }
+            if op == Op::Close {
+                reject(&mutate(&caller_text, "fd : I32", "fd : u32"), provider);
+                reject(&mutate(&caller_text, "4095i64", "4094i64"), provider);
+                continue;
+            }
             // Keep both blocks byte-identical while changing the effective
             // binding of oldfd and newfd at one boundary at a time.
             if op == Op::Dup3 {
