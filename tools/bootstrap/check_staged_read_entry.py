@@ -8,6 +8,7 @@ import sys
 
 import check_scoped_path as conversion
 from check_transfer_retry import io, group
+from check_lexical_read import LEXICAL_READ_SOURCE
 from check_linux_loans import check_digest
 from unified_file_buffer_e2e import retain_open
 from unified_size_spelling_e2e import apply, digest
@@ -21,7 +22,7 @@ MAIN = '{ match scoped_reader::lexical_read(b"input") { Ok(()) => 0, Err(_) => 1
 
 
 def operations():
-    source = Path(__file__).with_name("lexical_read.llmlang").read_text()
+    source = LEXICAL_READ_SOURCE
     body = io.linux_function(APP, "lexical_read", SIGNATURE, source)
     body[0]["provided_contract"] = body[1]["public_contract"] = PLAIN
     root = entry(APP, "main", "() -> ExitStatus", MAIN, PLAIN)

@@ -5,8 +5,7 @@ from check_linux_loans import check_digest
 import regenerate_linux_io as io
 
 
-def scoped_read(client, ws, generic):
-    source = """{
+LEXICAL_READ_SOURCE = """{
     let options = Record_2a72ee77f894887df7b026e17b95d70c14a0e456b1bff0b4c8f8a1b051832f5d {
         access: Constant_04b5a3a9134a00dd5838b21caa93d8ef8129f2d276a89344b0f35e4b0db2771b::ReadOnly,
         creation: Constant_62b29fe74322e8e1c75efe95e0a318ce30f47e23fdf1b5c3fd91433506903f5b::OpenExisting,
@@ -34,6 +33,10 @@ def scoped_read(client, ws, generic):
     Ok(())
 }
 """
+
+
+def scoped_read(client, ws, generic):
+    source = LEXICAL_READ_SOURCE
     signature = 'safe (path: ByteSlice) -> {"result":["Unit",{"struct_impl_hash":"352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd"}]}'
     operations = io.linux_function("stdlib", "lexical_read", signature, source)
     plain = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
