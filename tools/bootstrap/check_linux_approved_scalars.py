@@ -25,7 +25,7 @@ def reject(client, ws, label, ops):
     assert failure["code"] in ("InvalidArguments", "ValidationFailed"), failure
 
 
-def link(client, name, providers):
+def link(client, name, providers, *, workspace=None):
     ops = [io.PLAIN]
     for pub, roles in providers:
         package = pub["package_name"]
@@ -43,7 +43,7 @@ def link(client, name, providers):
                     public_contract=io.local("plain"),
                 )
             )
-    return io.apply(client, io.create(client, name), "links", ops)
+    return io.apply(client, workspace or io.create(client, name), "links", ops)
 
 
 def reproduce(client):
@@ -151,11 +151,8 @@ def wrappers(client, builtin):
     return pub
 
 
-def callers(client, builtin, syscalls):
-    ws = link(
-        client, "libc", [(builtin, ["libc_task_errno_slot", "libc_thread_errno_slot"]), (syscalls, ROLES)]
-    )
-    operations = {n: OPS[n] for n in ("errno_location", "errno_get", "errno_set")}
+def scalar_operations():
+    operations = {}
     for name, (params, args) in ROLES.items():
         names = ", ".join(p.split(":")[0] for p in params.split(", "))
         operations[name] = (
@@ -164,6 +161,15 @@ def callers(client, builtin, syscalls):
             f"""{{let raw=syscalls::{name}({args});
 if raw >= -4095i64 && raw < 0i64 {{ let slot={SLOT}; *slot=(-raw) as I32; -1i32 }} else {{raw as I32}} }}""",
         )
+    return operations
+
+
+def callers(client, builtin, syscalls):
+    ws = link(
+        client, "libc", [(builtin, ["libc_task_errno_slot", "libc_thread_errno_slot"]), (syscalls, ROLES)]
+    )
+    operations = {n: OPS[n] for n in ("errno_location", "errno_get", "errno_set")}
+    operations.update(scalar_operations())
     pins = {}
     for name, (signature, predicate, expression) in operations.items():
         source = "{ unsafe " + expression + " }"
