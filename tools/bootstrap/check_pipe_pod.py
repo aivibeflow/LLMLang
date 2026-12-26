@@ -208,6 +208,18 @@ def candidates(c, work):
                 assert q["primitive"] == provider["edge"] and q["target"] == ["x86_64", "linux"]
                 assert q["registers"] == ["rax", "rdi", "rsi", "rdx", "r10", "r8", "r9"]
                 pair_role = role == "pipe2"
+                # Check what the compiler reports, without treating a mock
+                # return as evidence of kernel behavior or descriptor ownership.
+                assert q["result"] == "unchanged_rax_i64" and q["errno_output"] == "discard"
+                assert q["requires"] == (dict(flags=524288) if pair_role else
+                                         dict(count=1, timeouts_ms=[10, 1000], events=1,
+                                              revents=0, requires_live_reader=True))
+                assert q["conditional_assumptions"] == dict(
+                    status="ASSUMED", errno=[-4095, -1], otherwise="invalid_premise",
+                    success=([[0, "distinct_fresh_blocking_cloexec_reader_then_writer"]] if pair_role
+                             else [[0, "zero_revents"], [1, "nonzero_revents"]]),
+                    effects=(["allocate_descriptor", "create_pipe", "modify_user_buffer"] if pair_role
+                             else ["modify_user_buffer", "suspend_calling_thread"]))
                 prefix = "pair_" if pair_role else ""
                 slot = dict(parameter=0, declaration=pin, layout=ids[prefix+"layout"],
                             registered_type=ids[prefix+"type"], role="pipe_slots" if pair_role else "poll_fd",
