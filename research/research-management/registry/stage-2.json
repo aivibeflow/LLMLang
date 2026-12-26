@@ -909,7 +909,8 @@
         "r16": "research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md",
         "r17": "research/formal-verification/RT-33/RT-33-BOOL-DECODER-CONFORMANCE.md",
         "r18": "research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPORT.md",
-        "r19": "research/formal-verification/RT-33/LRAT-PARSER-CORRESPONDENCE-01/REPORT.md"
+        "r19": "research/formal-verification/RT-33/LRAT-PARSER-CORRESPONDENCE-01/REPORT.md",
+        "r20": "research/formal-verification/RT-33/REQUIRED-BOOL-01/REPORT.md"
       },
       "criteria": [
         {
@@ -969,7 +970,8 @@
             "r15",
             "r16",
             "r18",
-            "r19"
+            "r19",
+            "r20"
           ]
         }
       ]
