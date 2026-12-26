@@ -226,16 +226,16 @@ fn labeled_trials() {
         }
     }
     assert_eq!(results.len(), 389);
-    // Named portable float calls now parse in 22 more Linux libm trials.
+    // Named portable float calls now parse in 50 more Linux libm trials (22 + 28).
     // None of those counts as exact historical row equality.
-    for (status, count) in [("exact", 243), ("refused", 120),
-                            ("different presentation", 12), ("different implementation", 14)] {
+    for (status, count) in [("exact", 243), ("refused", 92),
+                            ("different presentation", 24), ("different implementation", 30)] {
         assert_eq!(results.iter().filter(|row| row[3][0] == status).count(), count, "{status}");
     }
     // Pin every (old implementation, selected path, current implementation,
     // result including both hashes or the exact refusal) in deterministic order.
     let digest = Sha256::digest(serde_json::to_vec(&results).unwrap());
-    assert_eq!(format!("{digest:x}"), "ced2adda850b96ddba7e732db47aac30e6b7726000ee25a697ce52f105bdcca4");
+    assert_eq!(format!("{digest:x}"), "a64426b6cae983b05db7282e16d87a19a09fadbb99b563e66b946867d2340faa");
 }
 
 // The four public sqrt aliases in the exception roster select two distinct
