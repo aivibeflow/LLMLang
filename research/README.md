@@ -314,6 +314,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-05 Linux descriptor results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md) — old and new descriptors retained distinct access modes through permission changes and replacement.
 - [OS-05 retained descriptor protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md) — test old and new descriptor rights across permission changes and rebinding on Linux.
 - [OS-05 amended activation results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md) — the archived and fresh traces each passed 14 mutation checks.
+- [OS-06 journal and handoff protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/protocol.md) — compare a separate journal, a lagging live standby and planned migration.
 - [OS-06 append recovery results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md) — identical replies hid different retained records after process exit.
 - [OS-06 quarantine setup failure](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/REPORT.md) — missing Python seal constants blocked all six pairs before launch.
 - [OS-06 sealed recovery results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/REPORT.md) — reversing conflicting records changed the original answer. The strict reader refused both orders.
