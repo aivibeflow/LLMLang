@@ -243,7 +243,7 @@ fn explicit_conversions<'a>(
 ) -> Result<()> {
     for statement in body {
         match list(statement)? {
-            [tag, binding, value] if tag == "let" => {
+            [tag, binding, value] if tag == "let" || tag == "let_mut" => {
                 if let Some([tag, _, level, _, _, _]) = value.as_array().map(Vec::as_slice) {
                     if tag == "integer_conversion"
                         && matches!(level.as_str(), Some("runtime" | "disable"))

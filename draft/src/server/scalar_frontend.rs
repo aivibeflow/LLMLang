@@ -83,7 +83,7 @@ impl<'a> Lowerer<'a, '_> {
             .map(|(name, kind)| (name.to_string(), kind.to_string()))
             .collect();
         let (body, complete) =
-            self.block(list(&function["canonical_body"])?, &mut bindings, result)?;
+            self.block(list(&function["canonical_body"])?, &mut bindings, BTreeSet::new(), result)?;
         if !complete {
             return Err(invalid(format!(
                 "function {identity:?} must return or fail on every path"
@@ -113,6 +113,7 @@ impl<'a> Lowerer<'a, '_> {
         &mut self,
         statements: &'a [Value],
         bindings: &mut Bindings,
+        mut writable: BTreeSet<String>,
         result: &str,
     ) -> Result<(Vec<Value>, bool)> {
         let mut compiled = Vec::new();
@@ -122,12 +123,21 @@ impl<'a> Lowerer<'a, '_> {
                 return Err(invalid("unreachable statement"));
             }
             match list(statement)? {
-                [tag, name, value] if tag == "let" => {
+                [tag, name, value] if tag == "assign" => {
+                    let name = identifier(name)?;
+                    let (term, kind) = self.expression(value, bindings)?;
+                    if !writable.contains(name) || bindings.get(name) != Some(&kind) {
+                        return Err(invalid("expected an exact writable scalar binding"));
+                    }
+                    compiled.push(json!(["assign", name, term]));
+                }
+                [tag, name, value] if tag == "let" || tag == "let_mut" => {
                     let name = identifier(name)?;
                     if bindings.contains_key(name) {
                         return Err(invalid(format!("binding {name:?} already exists")));
                     }
                     let (term, kind) = self.expression(value, bindings)?;
+                    if tag == "let_mut" { writable.insert(name.to_owned()); }
                     bindings.insert(name.to_owned(), kind);
                     compiled.push(json!(["let", name, term]));
                 }
@@ -141,9 +151,9 @@ impl<'a> Lowerer<'a, '_> {
                         return Err(invalid("expected a nonempty scalar then branch"));
                     }
                     let (then_body, then_complete) =
-                        self.block(yes, &mut bindings.clone(), result)?;
+                        self.block(yes, &mut bindings.clone(), writable.clone(), result)?;
                     let (else_body, else_complete) =
-                        self.block(list(no)?, &mut bindings.clone(), result)?;
+                        self.block(list(no)?, &mut bindings.clone(), writable.clone(), result)?;
                     compiled.push(json!(["if", term, then_body, else_body]));
                     complete = then_complete && else_complete;
                 }
@@ -268,6 +278,7 @@ impl<'a> Lowerer<'a, '_> {
                 let (left, lhs) = self.expression(left, bindings)?;
                 let (right, rhs) = self.expression(right, bindings)?;
                 let kind = match operator {
+                    "&&" | "||" if lhs == "bool" && rhs == "bool" => "bool".into(),
                     "+" | "-" | "*" | "/" => {
                         if lhs != rhs || integer_type(&lhs).is_none() {
                             return Err(invalid(

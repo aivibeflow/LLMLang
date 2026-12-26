@@ -11,10 +11,10 @@
 //! verification and code generation (plan items 037 and 038). Admission
 //! strictly validates the envelope, and lowering uses its canonical AST.
 //!
-//! Supported subset of this increment: the statements `let`, `return`,
+//! Supported subset of this increment: the statements `let`, local assignment, `return`,
 //! `fail`, `if` and `block`, and the expressions `bool`, `i64`, fixed-width
 //! integer literals, bindings, integer conversions, comparisons, checked
-//! arithmetic and exact direct calls. Resolved package calls carry their
+//! arithmetic, logical values and exact direct calls. Resolved package calls carry their
 //! exact required-reference object into the scalar IR for the obligation and
 //! admission views (plan item 102). The proof backend consumes a retained
 //! interface declaration. Native emission links the selected implementation
@@ -22,7 +22,7 @@
 //! scan recognizes two length guards, unit iteration and pure scalar
 //! predicates over the current byte. Ordered range matches over a bound U8
 //! value use the same scalar branches. The scalar IR does not cover general
-//! matches, sums, records, floats, logical values outside return predicates, word casts, SIMD,
+//! matches, sums, records, floats, truncating word casts, SIMD,
 //! assembly, callbacks or closures. The closed async subset projects normal
 //! outcomes after graph admission and preserves polls for native emission. A unified
 //! foreign declaration is not lowered at all: it stays an opaque body in
@@ -825,70 +825,10 @@ fn statement_list(items: &[Statement], parameters: &[String]) -> Result<Vec<Valu
             {
                 result.extend(byte_match(*id, arms, parameters)?);
             }
-            Statement::Return { value: value @ (Expression::LogicalAnd { .. }
-                | Expression::LogicalOr { .. } | Expression::LogicalNot { .. }) } => {
-                predicate_return(value, parameters, false, &mut result)?;
-            }
             _ => result.push(statement(item, parameters)?),
         }
     }
     Ok(result)
-}
-
-/// Both native emission and verification use the same ordered scalar
-/// branches. Only a Boolean constant can be copied. A call, arithmetic
-/// operand or conversion must occur just once and in its guarded position.
-fn predicate_return(
-    value: &Expression, parameters: &[String], invert: bool, out: &mut Vec<Value>,
-) -> Result<()> {
-    use Expression::{LogicalAnd, LogicalNot, LogicalOr};
-    match value {
-        LogicalNot { operand } => predicate_return(operand, parameters, !invert, out),
-        LogicalAnd { left, right } | LogicalOr { left, right } => {
-            let stop = matches!(value, LogicalOr { .. });
-            predicate_guard(left, parameters, stop, stop ^ invert, out)?;
-            predicate_return(right, parameters, invert, out)
-        }
-        _ => {
-            let mut result = expression(value, parameters)?;
-            if invert {
-                result = json!(["bin", "==", result, ["bool", false]]);
-            }
-            out.push(json!(["return", result]));
-            Ok(())
-        }
-    }
-}
-
-/// Return a constant on the decisive edge and fall through otherwise.
-/// Consecutive tests with the same decisive edge stay linear. A mixed
-/// guard with a compound left operand requires a general branch join.
-fn predicate_guard(
-    value: &Expression, parameters: &[String], stop: bool, result: bool, out: &mut Vec<Value>,
-) -> Result<()> {
-    use Expression::{LogicalAnd, LogicalNot, LogicalOr};
-    match value {
-        LogicalNot { operand } => predicate_guard(operand, parameters, !stop, result, out),
-        LogicalAnd { left, right } | LogicalOr { left, right } => {
-            let on_true = matches!(value, LogicalOr { .. });
-            if stop == on_true {
-                predicate_guard(left, parameters, stop, result, out)?;
-                predicate_guard(right, parameters, stop, result, out)
-            } else {
-                let condition = expression(left, parameters)?;
-                let mut guarded = Vec::new();
-                predicate_guard(right, parameters, stop, result, &mut guarded)?;
-                out.push(json!(["if", ["bin", "==", condition, ["bool", stop]], guarded, []]));
-                Ok(())
-            }
-        }
-        _ => {
-            let condition = expression(value, parameters)?;
-            let exit = json!([["return", ["bool", result]]]);
-            out.push(json!(["if", ["bin", "==", condition, ["bool", stop]], exit, []]));
-            Ok(())
-        }
-    }
 }
 
 fn statement(item: &Statement, parameters: &[String]) -> Result<Value> {
@@ -910,7 +850,12 @@ fn statement(item: &Statement, parameters: &[String]) -> Result<Value> {
         Statement::TempLet { .. } => return Err(unsupported("temp_let")),
         Statement::Match { .. } => return Err(unsupported("match")),
         Statement::While { .. } => return Err(unsupported("while")),
-        Statement::Assign { .. } => return Err(unsupported("assign")),
+        Statement::Assign { place: llmlang_spg::canonical_ast::Place::Local { id }, value }
+            if (*id as usize) >= parameters.len() =>
+        {
+            json!(["assign", binding_name(*id, parameters), expression(value, parameters)?])
+        }
+        Statement::Assign { .. } => return Err(unsupported("nonlocal assign")),
         Statement::Break => return Err(unsupported("break")),
         Statement::Continue => return Err(unsupported("continue")),
         Statement::For { .. } => return Err(unsupported("for")),
@@ -1014,9 +959,14 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         Expression::RecordLiteral { .. } => return Err(unsupported("record_literal")),
         Expression::FieldAccess { .. } => return Err(unsupported("field_access")),
         Expression::MethodCall { .. } => return Err(unsupported("method_call")),
-        Expression::LogicalAnd { .. } => return Err(unsupported("logical_and")),
-        Expression::LogicalOr { .. } => return Err(unsupported("logical_or")),
-        Expression::LogicalNot { .. } => return Err(unsupported("logical_not")),
+        Expression::LogicalAnd { left, right } => json!([
+            "bin", "&&", expression(left, parameters)?, expression(right, parameters)?,
+        ]),
+        Expression::LogicalOr { left, right } => json!([
+            "bin", "||", expression(left, parameters)?, expression(right, parameters)?,
+        ]),
+        Expression::LogicalNot { operand } =>
+            json!(["bin", "==", expression(operand, parameters)?, ["bool", false]]),
         Expression::WordCast { .. } => return Err(unsupported("word_cast")),
         Expression::U128 { .. } => return Err(unsupported("u128")),
         Expression::ByteString { .. } => return Err(unsupported("byte_string")),
@@ -1233,7 +1183,28 @@ pub(super) fn lower_scalar_ir(package: &Package, row: &Value, native: bool) -> R
             }
         }
     }
-    let steps = statement_list(&envelope.body.statements, &parameters)?;
+    let mut steps = statement_list(&envelope.body.statements, &parameters)?;
+    // Let has no wire mutability flag. Only locals with an actual write
+    // need writable storage. Canonical binding names are unique even when
+    // different source scopes reuse a spelling.
+    fn mark_writes(items: &mut [Value], names: &mut std::collections::BTreeSet<String>) {
+        for item in items.iter_mut().rev() {
+            if item[0] == "assign" {
+                if let Some(name) = item[1].as_str() { names.insert(name.to_owned()); }
+            } else if item[0] == "let" && item[1].as_str().is_some_and(|name| names.contains(name)) {
+                item[0] = json!("let_mut");
+            } else if item[0] == "if" {
+                for index in [2, 3] {
+                    if let Some(items) = item[index].as_array_mut() { mark_writes(items, names); }
+                }
+            }
+        }
+    }
+    let mut assigned = std::collections::BTreeSet::new();
+    mark_writes(&mut steps, &mut assigned);
+    if !assigned.is_empty() && !polls.is_empty() {
+        return Err(unsupported("assignment across computation polls"));
+    }
     if native || polls.is_empty() {
         return Ok(Value::Array(steps));
     }
@@ -1418,26 +1389,49 @@ mod tests {
     }
 
     #[test]
+    fn scalar_updates_keep_binding_identity_and_branch_order() {
+        let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let mut package = unified_package();
+        let typed = json!({"parameters": [{"name": "value", "type": "U8"}], "result": "U8"});
+        let source = "{ let mut count: U8 = value; if value < 255u8 { count += 1; } return count; }";
+        let lowered = |source: &str| {
+            let ir = scalar_source::lower_unified(source, edition).unwrap();
+            project_scalar_ir(&[("value".into(), ScalarType::U8)], ScalarType::U8, &ir)
+        };
+        assert!(scalar_source::lower(source, edition).is_err());
+        let body = lowered(source).unwrap();
+        assert_eq!(body, lowered(&source.replace("count += 1", "count = (count + (1))")
+            .replace("count", "number")).unwrap());
+        assert_ne!(body, lowered(&source.replace("count += 1", "count = 1 + count")).unwrap());
+        assert!(lowered(&source.replace("let mut", "let")).is_err());
+        assert!(lowered(&source.replace("count +=", "value +=")).is_err());
+        let row = row_with_body(&mut package, typed, &body);
+        let checked = scalar_ir(&package, &row).unwrap();
+        assert_eq!(checked, lower_scalar_ir(&package, &row, true).unwrap());
+        assert_eq!(checked[0][0], "let_mut");
+        assert_eq!(checked[1][2][0], json!(["assign", "v1", ["bin", "+", ["var", "v1"], ["u8", 1]]]));
+        assert_eq!(checked[2], json!(["return", ["var", "v1"]]));
+    }
+
+    #[test]
     fn scalar_predicate_returns_keep_checked_rhs_after_the_guard() {
         let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
         let mut package = unified_package();
         let typed = json!({"parameters": [{"name": "value", "type": "U8"}], "result": "Bool"});
-        for (op, comparison, stop) in [("&&", "!=", false), ("||", "==", true)] {
+        for (op, comparison) in [("&&", "!="), ("||", "==")] {
             let source = format!("{{ value {comparison} 0u8 {op} 255u8 / value > 0u8 }}");
             assert!(scalar_source::lower(&source, edition).is_err());
             let ir = scalar_source::lower_unified(&source, edition).unwrap();
             let body = project_scalar_ir(&[("value".into(), ScalarType::U8)], ScalarType::Bool, &ir).unwrap();
             let row = row_with_body(&mut package, typed.clone(), &body);
-            let expected = json!([
-                ["if", ["bin", "==", ["bin", comparison, ["var", "value"], ["u8", 0]],
-                    ["bool", stop]], [["return", ["bool", stop]]], []],
-                ["return", ["bin", ">", ["bin", "/", ["u8", 255], ["var", "value"]], ["u8", 0]]],
-            ]);
+            let expected = json!([["return", ["bin", op,
+                ["bin", comparison, ["var", "value"], ["u8", 0]],
+                ["bin", ">", ["bin", "/", ["u8", 255], ["var", "value"]], ["u8", 0]]]]]);
             assert_eq!(scalar_ir(&package, &row).unwrap(), expected);
             assert_eq!(lower_scalar_ir(&package, &row, true).unwrap(), expected);
         }
         for source in ["{ !value }", "{ false && value }", "{ value || true }",
-                       "{ let flag = value > 0u8 && value < 2u8; return flag; }"] {
+                       "{ let flag: Bool = value; return true; }"] {
             let ir = scalar_source::lower_unified(source, edition).unwrap();
             assert!(project_scalar_ir(&[("value".into(), ScalarType::U8)], ScalarType::Bool, &ir).is_err());
         }
@@ -1579,17 +1573,13 @@ mod tests {
             Statement::Continue,
         ];
         for item in &statements {
-            let error = statement(item, &[]).unwrap_err();
+            let error = statement(item, &["parameter".into()]).unwrap_err();
             assert!(
                 error.message.contains("does not support"),
                 "{}: {}", error, error.message
             );
         }
         let expressions: Vec<Expression> = vec![
-            Expression::LogicalAnd {
-                left: Box::new(Expression::Bool { value: true }),
-                right: Box::new(Expression::Bool { value: false }),
-            },
             Expression::U128 { value: "3".into() },
             Expression::SomeInteger {
                 payload: ScalarType::I64,
@@ -1650,6 +1640,13 @@ mod tests {
             "arguments":[{"kind":"binding","id":0},{"kind":"binding","id":1}],
         })).unwrap();
         let error = expression(&call, &["left".into(), "right".into()]).unwrap_err();
+        assert!(error.message.contains("borrowed direct_call"));
+
+        // An unreachable right operand still needs an admitted signature.
+        let skipped = Expression::LogicalAnd {
+            left: Box::new(Expression::Bool { value: false }), right: Box::new(call),
+        };
+        let error = expression(&skipped, &["left".into(), "right".into()]).unwrap_err();
         assert!(error.message.contains("borrowed direct_call"));
 
         let observed = Expression::DirectCall {
