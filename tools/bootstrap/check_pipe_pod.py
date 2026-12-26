@@ -225,7 +225,7 @@ def candidates(c, work):
                 assert review is None, private
             err = ex.refusal(c, ws, role + "-" + label, [io.PLAIN, *ops])
             if label == "whole":
-                assert err["message"] == "unified parameters must be scalar types", err
+                assert "process-wide restart exclusion" in err["message"], err
             assert "pipe_lowering" not in err.get("verification", {})
     mock(work, ids, reviews)
     return (ids, reviews), ws, replay

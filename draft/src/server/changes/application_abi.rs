@@ -1,4 +1,4 @@
-//! Review-only ABI projection. Called exclusively on an existing authoring error.
+//! Scoped record preflight and separate ABI projection on authoring errors.
 //! Pointer spellings are review notation, never admitted types or address loans.
 mod whole;
 use super::{Operation, Reference};
@@ -90,6 +90,45 @@ pub(crate) fn project(name: &str, signature: &str, source: &str) -> Option<Value
         "registers":["rax","rdi","rsi","rdx","r10","r8","r9"],"words":words,
         "return":"unchanged_rax_i64","proposed_effects":effects,"proposed_result":meaning,
         "success":[0,if meaning=="status"{0}else{i32::MAX}],"errno":[-4095,-1]}))
+}
+
+/// Intercept the two ordinary named record tails before scalar fallback.
+/// A matching storage layout and exact trap requirement still cannot
+/// express ADR-065 ownership or post-return process conditions in ADR-064.
+pub(super) fn preflight(
+    package: &Package,
+    parsed: &llmlang_spg::FunctionSignature,
+    source: &str,
+    provided: &str,
+    number: u16,
+) -> Result<()> {
+    let name = match number {
+        293 => "pipe2",
+        7 => "poll",
+        _ => return Ok(()),
+    };
+    let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+    let Some(role) = whole::Address::parse(name, &signature, source) else {
+        return Ok(());
+    };
+    role.validate_storage(package)?;
+    super::check_exact_function_contract(package, provided)?;
+    let import = super::pinned_native_import(package, "builtin")?;
+    let reference = super::pinned_package_requirement(package, "builtin", "builtin.syscall")?;
+    if import.version.as_deref() != Some(VERSION)
+        || reference.required_interface_hash != INTERFACE
+        || reference.function_signature_hash != SIGNATURE
+        || reference.required_contract_hash != REQUIRED
+    {
+        return Err(crate::validation("whole-record syscall requires the reviewed builtin pin"));
+    }
+    let resource = match role {
+        whole::Address::PipeSlots => "protected ordered pair acquisition and cleanup",
+        whole::Address::PollFd => "a live protected reader and revents-only output",
+    };
+    Err(crate::validation(format!(
+        "{name} requires {resource}, an exclusive whole loan through final return and process-wide restart exclusion; scalar contracts cannot discharge these conditions"
+    )))
 }
 
 pub(super) fn diagnostic(

@@ -88,6 +88,10 @@ impl Address {
         })
     }
 
+    pub(super) fn validate_storage(self, package: &Package) -> Result<()> {
+        self.checked(package).map(|_| ())
+    }
+
     pub(super) fn review(
         self,
         package: &Package,
