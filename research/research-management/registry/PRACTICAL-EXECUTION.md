@@ -65,6 +65,8 @@ unfinished records are covered below without amending their original test
 wording or status. This is a task-selection review, not an audit of every
 historical observation or a claim that all research was completed correctly.
 
+The subsequent three [deferred Sail studies](../../../PLAN.md#653-sail-based-machine-code-verification-deferred) remain open and prerequisite-gated, outside the pinned 150-record count above. Start only after a reproducible compiler self-build and a working seL4 port implemented in LLMLang have both been demonstrated; SAIL-02 follows the compiler theorem and SAIL-03 follows the actual pilot coverage. No experiment is authorized by this registration.
+
 | Execution priority | Studies | Meaning |
 | --- | ---: | --- |
 | Build | 19 | Next meaningful task is a real implementation, integrated test or a reusable independently checked proof. Prioritize the missing mechanism. |
