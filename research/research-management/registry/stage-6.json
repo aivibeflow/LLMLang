@@ -873,7 +873,8 @@
         "quarantine-setup": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/REPORT.md",
         "quarantine-v2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/protocol.md",
         "quarantine-v2-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/REPORT.md",
-        "handoff-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/protocol.md"
+        "handoff-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/protocol.md",
+        "handoff-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/REPORT.md"
       },
       "criteria": [
         {
@@ -883,7 +884,8 @@
           "evidence": [
             "append-results",
             "quarantine-setup",
-            "quarantine-v2-results"
+            "quarantine-v2-results",
+            "handoff-results"
           ]
         },
         {
