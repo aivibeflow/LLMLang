@@ -123,6 +123,41 @@ Commit regressed in CPU and wall time. The candidate spent 57.702 s
 on dependency upgrade during commit against 49.955 s in the baseline.
 Projection time increased on repeat, commit and restart for this pair.
 
+### Framing
+
+The framing group uses the 55 functions and 55 distinct bound
+implementations from `active_size_closure.py` action `framing`, using
+the above reviewed providers and the maintained 55 pins. Its published
+version is `f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a`.
+This brings first and repeat verification coverage to 118 of 274
+functions and 114 of 262 distinct bound implementations across 11
+packages. Framing remains PARTIALLY_VERIFIED.
+
+| Request | Base wall s | New wall s | Base CPU s | New CPU s | Base projection s | New projection s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First verify | 252.461 | 222.186 | 251.14 | 220.55 | 19.720 | 14.250 |
+| Warm verify | 241.965 | 217.445 | 241.76 | 216.39 | 29.805 | 13.330 |
+
+The first request in each arm had 22 verdict hits and 52 direct
+Z3 starts. Those starts accounted for only 0.483 s of the candidate's
+222.186 s. Both repeat requests had 74 verdict hits including 52 local
+verification_runs rows, 52 checks avoided and zero starts. Neither arm
+rechecked certificates on these calls. The candidate still spent
+112.823 s in dependency upgrade and 13.330 s in projection on repeat.
+The aggregate hit count includes local run hits. Adding them again
+would overstate the reuse.
+
+### Pending publications
+
+No paired compiler or libm results are included. The baseline libm
+authoring recipe staged all 121 implementations and checked the 118
+common prior pins. The ordinary `numbers` loop completed 101, 161,
+346, 353, 355, 357, 360 and 360 of 362 floating checks. The last
+request had 376 verdict hits, 11 local rows, 28 direct Z3 checks and
+status UNKNOWN. The recipe stopped on lack of progress. These are
+authoring observations only. The 35-function compiler requires the
+final guarded launcher publication. A partial compiler is ineligible.
+
 ## Proof controls
 
 Both servers emitted identical nine-row cache journals in the separate
@@ -181,6 +216,7 @@ wait "$baseline"
 # Repeat with fresh output directories for each of the following groups.
 # hosted   set -- stdlib
 # hosted3  set -- bootstrap_scalar_stdio 0001-hello-world
+# framing  set -- bootstrap_spg_framing
 ```
 
 This targeted comparison leaves U135 open. No final matrix, target support,
