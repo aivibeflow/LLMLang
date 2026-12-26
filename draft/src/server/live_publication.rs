@@ -368,7 +368,9 @@ impl Server {
     pub(super) fn invalidate_publication_caches(&mut self) {
         self.discovery_scans = Default::default();
         self.resolution_receipts = Default::default();
+        self.live_decodes = Default::default();
         self.verification_plans = Default::default();
+        self.sequence_conditions = super::proof_derivations::Derivations::local(&self.root);
         self.call_projections = super::proof_derivations::Derivations::local(&self.root);
         self.scalar_projections = super::proof_derivations::Derivations::local(&self.root);
         self.boogie_queries = super::proof_derivations::Derivations::local(&self.root);

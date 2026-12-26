@@ -173,7 +173,7 @@ fn append_segment(statement: &mut Stmt) -> Result<String> {
     Ok(name)
 }
 
-fn conditions(source: &str, input: &str) -> Result<String> {
+pub(super) fn conditions(source: &str, input: &str) -> Result<String> {
     if source.len() > 4096
         || [
             "prefix",
@@ -341,12 +341,11 @@ fn providers(package: &Package, catalog: &Catalog) -> Result<Value> {
     }))
 }
 
-pub(super) fn query(
+pub(super) fn prepare(
     package: &Package,
     row: &Value,
     signature: &Value,
     rule: &Value,
-    source: &str,
     catalog: &Catalog,
 ) -> Result<(String, Value)> {
     let input = one(signature, "AbiResult")?;
@@ -359,7 +358,7 @@ pub(super) fn query(
     {
         return Err(unsupported());
     }
-    Ok((conditions(source, &input)?, providers(package, catalog)?))
+    Ok((input, providers(package, catalog)?))
 }
 
 pub(super) fn dependencies_verified(

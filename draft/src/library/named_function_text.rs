@@ -192,7 +192,7 @@ pub struct NamedFunctionText {
 }
 
 #[derive(Clone, Copy)]
-enum Form {
+pub(super) enum Form {
     Search,
     Update,
     BorrowedUpdate,
@@ -1984,15 +1984,14 @@ impl NamedFunctionText {
     }
 
     fn parse(&self) -> Result<(Form, BTreeMap<String, String>)> {
-        crate::record_checks::measure("parse named form", || self.parse_form())
-    }
-
-    fn parse_form(&self) -> Result<(Form, BTreeMap<String, String>)> {
         if self.version != TEXT_VERSION || self.text.len() > crate::MAX_RECORD {
             return Err(invalid("unsupported named function text encoding or size"));
         }
-        let tokens: TokenStream = self
-            .text
+        crate::record_checks::named_form(&self.text, || Self::parse_form(&self.text))
+    }
+
+    fn parse_form(text: &str) -> Result<(Form, BTreeMap<String, String>)> {
+        let tokens: TokenStream = text
             .parse()
             .map_err(|_| invalid("invalid named function text"))?;
         let (form, names) = Self::parse_tokens(tokens)?;
@@ -2001,13 +2000,13 @@ impl NamedFunctionText {
             Form::CallOperands | Form::OffsetEmitter | Form::ReadEmitter => 8192,
             _ => 4096,
         };
-        if self.text.len() > limit {
+        if text.len() > limit {
             return Err(invalid("unsupported named function text size"));
         }
         if matches!(form, Form::Search | Form::Update | Form::BorrowedUpdate | Form::FallibleCopy | Form::FalliblePair | Form::OwnedUpdate) {
-            let syntax = compound::parse(&self.text)?;
-            compound::check_canonical(&syntax, &self.text)?;
-        } else if form.render(&names)? != self.text {
+            let syntax = compound::parse(text)?;
+            compound::check_canonical(&syntax, text)?;
+        } else if form.render(&names)? != text {
             return Err(invalid("noncanonical named function text"));
         }
         Ok((form, names))

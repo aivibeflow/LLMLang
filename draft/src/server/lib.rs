@@ -61,6 +61,7 @@ mod frame_layout;
 mod layout_size;
 mod frame_validator;
 mod inspection;
+mod live_decode;
 mod live_publication;
 #[cfg(test)]
 mod transaction_tests;
@@ -617,7 +618,9 @@ struct VerificationPlan {
 pub struct Server {
     root: PathBuf,
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
+    live_decodes: live_decode::Cache,
     verification_plans: proof_derivations::Derivations<VerificationPlan>,
+    sequence_conditions: proof_derivations::Derivations<String>,
     call_projections: proof_derivations::Derivations<Rows>,
     scalar_projections: proof_derivations::Derivations<scalar_backend::Projection>,
     boogie_queries: proof_derivations::Derivations<boogie_lower::Chunk>,
@@ -792,7 +795,9 @@ impl Server {
             workspace_prefix,
             storage,
             state_solver: std::sync::Mutex::new(None),
+            live_decodes: Default::default(),
             verification_plans: Default::default(),
+            sequence_conditions: proof_derivations::Derivations::local(&root),
             call_projections: proof_derivations::Derivations::local(&root),
             scalar_projections: proof_derivations::Derivations::local(&root),
             boogie_queries: proof_derivations::Derivations::local(&root),
@@ -3791,6 +3796,7 @@ impl Server {
                             syscall_checks.push(check);
                         }
                     } else if let Some(job) = sequence_proof::job(
+                        &self.sequence_conditions,
                         source_owner.as_ref().unwrap_or(package), hash, &check, rules, &boundaries,
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
@@ -5561,12 +5567,8 @@ impl Server {
             return Ok(());
         }
         let path = self.package_path(active)?;
-        let (disk, stored_id) = Self::load_snapshot(&path)
-            .map_err(|e| validation(format!("live publication {}: {}", active.name, e.message)))?;
-        if stored_id != catalog_key(active)? || !disk.same_stored_program(active) {
-            return Err(validation(format!("active package differs from the restored catalog: {}", active.name)));
-        }
-        Ok(())
+        self.live_decodes.authenticate(&path, active)
+            .map_err(|e| validation(format!("live publication {}: {}", active.name, e.message)))
     }
 
     // A draft can legitimately differ from the live root. Authenticate

@@ -210,7 +210,7 @@ fn exits(root: Node, flags: &Flags, errors: &mut Vec<String>) -> Result<()> {
 // A selected function is copied only after checking two 64-byte pins
 // using the high word of the little-endian field-location helper.
 fn pin(
-    package: &crate::Package,
+    providers: &Providers<'_>,
     source: (usize, usize, usize),
     nodes: &[Node],
     column: u64,
@@ -225,7 +225,7 @@ fn pin(
     let Op::Direct(id) = call.op() else {
         return Err(bad());
     };
-    let row = package.tables["functions"].get(id).ok_or_else(bad)?;
+    let row = providers.0.get(id).ok_or_else(bad)?;
     require(guarantees(
         row["provided_contract_hash"].as_str().ok_or_else(bad)?,
         "field_location_le()",
@@ -257,7 +257,7 @@ fn pin(
 }
 
 pub(super) fn check(
-    package: &crate::Package,
+    providers: &Providers<'_>,
     root: Node,
     source: (usize, usize, usize),
     [function, signature, implementation, required]: [usize; 4],
@@ -290,10 +290,10 @@ pub(super) fn check(
         return Err(bad());
     };
     require(assign.1 == store.1)?;
-    pin(package, source, &[location, start, guard], 3, 7, errors)?;
+    pin(providers, source, &[location, start, guard], 3, 7, errors)?;
     let selected = block.parent()?.parent()?;
     locations::check(
-        package,
+        providers,
         source,
         mode.slot()?,
         sig.parent()?.parent()?.parent()?,
@@ -323,7 +323,7 @@ pub(super) fn check(
     };
     require(e.slot()? == flags.either && y.slot()? == 5 && n.slot()? == required)?;
     pin(
-        package,
+        providers,
         source,
         &[location, start, guard],
         2,

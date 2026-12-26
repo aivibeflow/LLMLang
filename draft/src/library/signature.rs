@@ -1006,9 +1006,7 @@ pub fn resolve_function_signature(
     hash: &str,
     text: &str,
 ) -> Result<FunctionSignature> {
-    let signature = crate::record_checks::measure("parse signature", || {
-        parse_function_signature(manifest, text)
-    })?;
+    let signature = crate::record_checks::prototype(manifest, text)?;
     if digest(manifest, text) != hash {
         return Err(invalid("function signature hash mismatch"));
     }
