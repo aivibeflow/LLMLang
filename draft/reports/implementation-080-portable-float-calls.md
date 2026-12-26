@@ -68,9 +68,11 @@ provider interface's public requirement.
 | round_basic64, truncation, floor and ceiling | 3 | 21 |
 | sqrt16 | 1 | 5 |
 | sqrt32 | 1 | 5 |
-| **Completed** | **33** | **241** |
+| sqrt64 | 1 | 16 |
+| round_ties64 | 1 | 16 |
+| **Completed** | **35** | **273** |
 
-All eight groups verified, committed, built and verified after daemon
+All ten groups verified, committed, built and verified after daemon
 restart on each store. Totals count the first completed caller workspace
 checks, including repeated providers across groups. They exclude preflights,
 restart, negative cases and incomplete arms. They are not solver-start
@@ -112,12 +114,18 @@ passed. The existing F80 conversion regression progressed from 29/119 to
   Keeping that provider but omitting its forwarding caller gave SQLite
   29/29 and File 16/29 before timeout. Removing the unused ties provider
   from the separate three-operation test gave the paired 21/21 above.
+  Isolating only the ties call and its five actual providers gave 13/13
+  then 16/16 on both stores. The same caller hash and all 56 rules were
+  retained. The combined group remains sensitive to the deadline.
 * F64 square root selects
   `f90f7f390fcb960b10ace69420f8a072a933a1a6d34b8dd7af6264b966e02a20`.
   File hit the time limit on this body after five of 13 checks in the
   five-provider closure. It did not reach the caller. SQLite verified
-  13/13 before adding the caller. Its caller run is pending at this checkpoint.
-* Neither incomplete arm counts as a successful caller proof.
+  13/13 before adding the caller and 16/16 afterwards. An isolated File
+  run without competing groups also verified 13/13 then 16/16 and matched
+  the SQLite publication, build inputs, exports and native results.
+  This does not establish a unique cause for the timing variation.
+* The incomplete attempts are excluded from the totals.
   No extra deadlines, raw saved statuses, hardware substitutions or new
   assumptions were used. The Linux numeric entries in the previous
   [linker report](implementation-080-numeric-repin.md) remain conditional.
@@ -127,9 +135,9 @@ passed. The existing F80 conversion regression progressed from 29/119 to
 The server was built from the production changes in
 `84f0dc516cfa153150775b24c83878961ac2e865`. The following uses the
 repository's Linux Rust and solver environment with Z3 4.13.3. Each driver
-invocation needs a new directory. The two separate diagnostic choices
-`round64` and `sqrt64` exit unsuccessfully on pending evidence. They are
-excluded from the passing recipe.
+invocation needs a new directory. Run groups serially. A pending proof
+stops the driver. The combined `round64` diagnostic is separate from this
+passing recipe and previously exhausted its time budget.
 
 ```bash
 set -eu
@@ -141,7 +149,7 @@ bin=$PWD/draft/build/server/target/release/llmlang-server
 root=$(mktemp -d)
 for store in file sqlite
 do
-  for arm in historical catalog bits words half round16 round32 round_basic64 sqrt16 sqrt32
+  for arm in historical catalog bits words half round16 round32 round_basic64 round_ties64 sqrt16 sqrt32 sqrt64
   do
     python3 -B tools/bootstrap/check_portable_float_calls.py "$bin" "$root/$arm-$store" "$store" "$arm"
   done

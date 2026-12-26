@@ -263,9 +263,7 @@ fn expected(raw: u64, width: u32, frac: u32, bias: u64) -> [u64; 4] {
 fn check(raw: u64) {
     let v = TYPE::from_bits(raw as WORD);
     let want = expected(raw, WIDTH, FRAC, BIAS);
-    let got = [observe_trunc_fWIDTH(v), observe_floor_fWIDTH(v),
-               observe_ceil_fWIDTH(v), observe_round_ties_even_fWIDTH(v)];
-    assert_eq!(got.map(|n| n.to_bits() as u64), want, "{raw:x}");
+    ROUND_CHECKS
 }
 fn main() {
     for high in 0..=65535u64 {
@@ -323,8 +321,13 @@ fn main() {
         source = source.replace("FRAC", str(fraction)).replace("BIAS", str(bias))
         if width == 16:
             source = "use llmlang_native::F16;\n" + source
-    if arm == "round_basic64":
-        source = source.replace(", observe_round_ties_even_f64(v)", "").replace("want,", "want[..3],")
+    if arm.startswith("round"):
+        index = {"trunc": 0, "floor": 1, "ceil": 2, "round_ties_even": 3}
+        checks = []
+        for name in GROUPS[arm]:
+            op = name.rsplit("_", 1)[0]
+            checks.append(f'assert_eq!(observe_{name}(v).to_bits() as u64, want[{index[op]}], "{{raw:x}}");')
+        source = source.replace("ROUND_CHECKS", "\n    ".join(checks))
     path = root / "oracle.rs"
     path.write_text("\n".join(imports) + "\n" + source)
     subprocess.run(["rustc", "--edition=2021", "--extern", "llmlang_native=" + build["artifact"],
@@ -339,6 +342,7 @@ GROUPS = {
             ["is_nan_f32", "is_nan_f64", "is_finite_f32", "is_finite_f64"],
     "half": ["from_f32_f16", "from_f64_f16", "to_f32_f16", "to_f64_f16"],
     "words": [op + "_bits_f" + w for w in WIDTHS for op in ("to", "from")],
+    "round_ties64": ["round_ties_even_f64"],
     "round_basic64": ["trunc_f64", "floor_f64", "ceil_f64"],
     **{"round" + w: [op + "_f" + w for op in ("trunc", "floor", "ceil", "round_ties_even")] for w in WIDTHS},
     **{"sqrt" + w: ["sqrt_f" + w] for w in WIDTHS},
