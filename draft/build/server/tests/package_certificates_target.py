@@ -154,13 +154,40 @@ def check_shipped_certificates(executable, root):
 
 
 def author_unprovenanced(client, name):
-    # Use quantified search to keep the verdict-only controls independent of portable append proofs.
+    # The quantified scan now issues a portable certificate. Use the
+    # shipped array load for the independent local-verdict controls.
+    from unified_libm_lanes import lane_ops
+    from unified_size_spelling_e2e import apply, create
+    contracts, ops = lane_ops()
+    rule, = (op for op in contracts if op["id"] == "load")
+    index, = (i for i, op in enumerate(ops) if op.get("name") == "libm.simd_load_u8x16")
+    function, interface, binding = ops[index - 1:index + 2]
+    return scope(apply(client, create(client, name), "load", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        rule, function, dict(interface, name=name + ".simd_load_u8x16"), binding]))
+
+
+def check_search_certificate(executable, root):
     from unified_stdlib_byte_sequence_e2e import fixture, ORIGINAL, SEARCH_RULE, operations, create, apply
     _, signature, source = fixture("first_byte", ORIGINAL)
     edits = operations("first_byte", signature, source, SEARCH_RULE)
+    name = "search_probe"
     edits[2]["name"] = name + ".first_byte"
-    return scope(apply(client, create(client, name), "search", [
-        {"op": "set_version", "version": "1", "expected_version": None}, *edits]))
+    state = root / "search"
+    with server(executable, state) as client:
+        args = scope(apply(client, create(client, name), "search", [
+            {"op": "set_version", "version": "1", "expected_version": None}, *edits]))
+        first = client.call("verify_workspace", args)
+        check = body_check(first)
+        assert first["report"]["ok"] and check["solver_check"] is True, check
+        assert check["checked_certificate"]["format"] == "llmlang-sequence-fragments/v1"
+        shutil.rmtree(state / "proof-cache")
+        warm = client.call("verify_workspace", args)
+        replay = body_check(warm)
+        evidence = replay["verification_run_reuse"]
+        assert warm["report"]["ok"] and replay["solver_check"] is False
+        assert evidence["run_id"] in first["run_ids"] and evidence["source"] == "local"
+        assert evidence["certificate_rechecked"] and evidence["solver_check_avoided"]
 
 
 def check_local_run(executable, root):
@@ -300,7 +327,7 @@ def check_local_provenance(executable, root):
 def test(executable, conformance, root):
     check_shipped_certificates(executable, root / "stdlib")
     check_local_run(executable, root)
-    # Both verdict-only controls author the unified quantified search.
+    check_search_certificate(conformance, root)
     check_verdict_only_run(conformance, root)
     check_local_provenance(conformance, root / "provenance")
 

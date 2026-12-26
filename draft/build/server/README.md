@@ -119,8 +119,9 @@ reports the counters in its verification details.
 
 Run the MCP regression with Boogie and Z3 installed. It captures Z3's
 input to check which obligations reach the solver. Use the default server
-for shipped proofs and append mutations. The verdict-only search and
-provenance controls require the separate unified-conformance binary.
+for shipped proofs and append mutations. The quantified search certificate
+and verdict-only SIMD load provenance controls require the separate
+unified-conformance binary.
 
 ```sh
 python3 -B draft/build/server/tests/package_certificates_target.py \
