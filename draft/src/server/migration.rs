@@ -852,13 +852,28 @@ pub(super) fn run(
     // (OR-2, OR-4), so the catalog of the importer's conversion always
     // carries every provider identity its bodies pin.
     let mut run_catalog = RunCatalog::default();
+    // Count only providers scheduled in this run. An exact external pin
+    // still has to pass the stored mapping and admission checks below.
+    let mut importers: BTreeMap<&String, Vec<&String>> = BTreeMap::new();
+    let mut outstanding = BTreeMap::new();
+    let mut available = BTreeSet::new();
+    for &id in &remaining {
+        let mut count = 0usize;
+        for (_, _, provider) in &edges[id] {
+            if remaining.contains(provider) {
+                importers.entry(provider).or_default().push(id);
+                count += 1;
+            }
+        }
+        if count == 0 {
+            available.insert(id);
+        } else {
+            outstanding.insert(id, count);
+        }
+    }
     while !remaining.is_empty() {
-        let ready = remaining
-            .iter()
-            .copied()
-            .find(|id| {
-                edges[id].iter().all(|(_, _, provider)| !remaining.contains(provider))
-            })
+        let ready = available
+            .pop_first()
             .cloned()
             .ok_or_else(|| {
                 validation(format!(
@@ -922,6 +937,15 @@ pub(super) fn run(
             );
             provenance.insert((outcome.package_name, label), "run");
         }
+        // OR-2/OR-4: release dependents only after admission and recording
+        // the provider's new identity. Keep byte-order ties deterministic.
+        for importer in importers.remove(&ready).unwrap_or_default() {
+            let count = outstanding.get_mut(importer).expect("counted importer");
+            *count -= 1;
+            if *count == 0 {
+                available.insert(importer);
+            }
+        }
     }
 
     // S14 to S16 (AT-1..AT-11): the staging tree, the staged verification and
@@ -971,20 +995,24 @@ fn scope_closure<'a>(
     BTreeMap<&'a String, ()>,
     BTreeMap<&'a String, Vec<(String, String, String)>>,
 )> {
-    let resolve =
-        |name: &str, label: &str| -> Result<Vec<(&'a String, &'a Program)>> {
-            let matches: Vec<(&'a String, &'a Program)> = catalog
-                .iter()
-                .filter(|(_, candidate)| {
-                    candidate.name == name
-                        && candidate.selection.binding_version.as_deref() == Some(label)
-                })
-                .collect();
-            if matches.len() > 1 {
-                return Err(validation(format!("ambiguous dependency {name}@{label}")));
-            }
-            Ok(matches)
-        };
+    // OR-1: index exact name/label pairs once. Record ambiguity without
+    // refusing unrelated snapshots outside the requested closure.
+    let mut by_label = BTreeMap::new();
+    for (id, program) in catalog {
+        if let Some(label) = program.selection.binding_version.as_deref() {
+            by_label
+                .entry((program.name.as_str(), label))
+                .and_modify(|entry| *entry = None)
+                .or_insert(Some((id, program)));
+        }
+    }
+    let resolve = |name: &str, label: &str| -> Result<Option<(&'a String, &'a Program)>> {
+        match by_label.get(&(name, label)) {
+            Some(None) => Err(validation(format!("ambiguous dependency {name}@{label}"))),
+            Some(found) => Ok(*found),
+            None => Ok(None),
+        }
+    };
     let mut closure: BTreeMap<&'a String, ()> = BTreeMap::new();
     let mut queue: Vec<&'a String> = Vec::new();
     match scope {
@@ -997,7 +1025,7 @@ fn scope_closure<'a>(
         }
         Some(pairs) => {
             for (name, label) in pairs {
-                let Some((id, program)) = resolve(name, label)?.into_iter().next() else {
+                let Some((id, program)) = resolve(name, label)? else {
                     return Err(validation(format!(
                         "scope selects {name}@{label}, which is absent or not historical"
                     )));
@@ -1020,7 +1048,7 @@ fn scope_closure<'a>(
         let program = &catalog[id];
         let mut resolved = Vec::new();
         for (name, label) in &program.manifest.dependencies {
-            let Some((provider_id, provider)) = resolve(name, label)?.into_iter().next() else {
+            let Some((provider_id, provider)) = resolve(name, label)? else {
                 return Err(validation(format!("unavailable {name} at {label}")));
             };
             if !provider.unified && closure.insert(provider_id, ()).is_none() {
@@ -2657,6 +2685,11 @@ fn swap_staged_tree(staging: &Path, root: &Path, document: &Value) -> Result<()>
             pending.push(artifact);
             &staged
         } else {
+            // AT-7 installs a prefix in order. Matching bytes at a live
+            // path cannot prove a later rename happened ahead of a pending one.
+            if !pending.is_empty() {
+                return Err(validation(format!("out-of-order migration artifact: {artifact}")));
+            }
             &installed
         };
         if document["digests"][artifact] != json!(tree_digest(source, false)?) {

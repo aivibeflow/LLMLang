@@ -870,6 +870,17 @@ fn an_interrupted_swap_rolls_forward() {
     assert!(staging.join("packages").exists());
     assert!(directory.path().join("packages.previous").exists());
     fs::write(staging.join(MAPPING_FILE), saved).unwrap();
+    // Install the exact mapping ahead of packages and state. Every digest
+    // matches, but no interruption of the ordered swap can produce this.
+    let live_mapping = directory.path().join(MAPPING_FILE);
+    fs::rename(staging.join(MAPPING_FILE), &live_mapping).unwrap();
+    let error = Server::migrate_unified_copy(directory.path(), None, None).unwrap_err();
+    assert!(error.message.contains("out-of-order migration artifact"), "{error}");
+    assert!(staging.join("packages").is_dir() && staging.join("state.pb").is_file());
+    assert!(directory.path().join("packages.previous").is_dir());
+    assert!(directory.path().join(JOURNAL_FILE).is_file());
+    fs::rename(&live_mapping, staging.join(MAPPING_FILE)).unwrap();
+
     let mut altered = journal.clone();
     altered["artifacts"] = json!(["packages"]);
     write_object(&directory.path().join(JOURNAL_FILE), &altered).unwrap();
