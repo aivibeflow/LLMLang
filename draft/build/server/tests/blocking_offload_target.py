@@ -77,6 +77,25 @@ def check_submitted_callback_blocking(client, builtin, *, extended=False):
                 Some(pair) if pair.first == None && pair.second == Some(31i64) => (),
                 _ => return 5,
             }
+            if builtin::task_cancel(&sibling) { return 6; }
+            let mut iteration = 0u32;
+            while iteration < 2u32 {
+                let next = task_callback::apply(move |v| task_callback::ordinary(v), 41i64);
+                let peer = task_callback::offloaded();
+                if iteration == 1u32 {
+                    let moved_next = next;
+                    match builtin::task_run_pair_i64(moved_next, peer) {
+                        Some(pair) if pair.first == 41i64 && pair.second == 31i64 => (),
+                        _ => return 7,
+                    }
+                    break;
+                }
+                match builtin::task_run_pair_i64(next, peer) {
+                    Some(pair) if pair.first == 41i64 && pair.second == 31i64 => (),
+                    _ => return 8,
+                }
+                iteration = iteration + 1u32;
+            }
             let again = moved;
             match builtin::task_run_cancellable_pair_i64(
                 &first_control, again, &second_control, task_callback::offloaded()
@@ -190,6 +209,15 @@ def check_submitted_callback_blocking(client, builtin, *, extended=False):
     ]:
         refuse("opaque-" + mode, "let result = callback(value); result",
                "cannot establish the effect bound", signature)
+    refuse("loop-reuse", prefix.replace("::blocking", "::ordinary")
+           + "let mut i = 0u32; while i < 2u32 { builtin::task_run_pair_i64(moved, peer); i = i + 1u32; }",
+           "loop backedge")
+    refuse("loop-blocking", "let mut i = 0u32; while i < 2u32 { " + prefix
+           + "builtin::task_run_pair_i64(moved, peer); i = i + 1u32; }",
+           "task_callback::apply callback -> task_callback::blocking -> builtin::thread_join_i64")
+    refuse("loop-capture", prefix.replace("::blocking", "::ordinary")
+           + "builtin::thread_spawn_i64(move || { builtin::task_run_pair_i64(moved, peer); 0i64 });",
+           "implicit closure capture")
     if extended:
         for operation, arguments in [
             ("run_movable", "moved"),
@@ -437,6 +465,29 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
         build = {"target": "linux-x86_64"}
         artifact = client.call("build_package", dict(build, snapshot_id=control["snapshot_id"]))
         subprocess.run([artifact["artifact"]], check=True, timeout=10)
+
+        # Only the outer poll is exported. The diagnostic must cross that
+        # exact async edge before reaching the selected destructor.
+        opened = client.call("open_workspace", {"snapshot_id": control["snapshot_id"]})
+        staged = client.call("apply_change_set", apply_request(opened["workspace_id"], opened["revision"],
+                             "private-cleanup", [
+            {"op": "set_version", "version": "private-1", "expected_version": "1"},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            function("private_job", "async () -> I64", "{ cleanup_effects::named_discard() }"),
+        ]))
+        job = staged["identities"]["private_job"]
+        contract = staged["identities"]["plain"]
+        poll = f'{{ call("{job}", "{contract}").await }}'
+        changed = client.call("apply_change_set", apply_request(opened["workspace_id"], staged["revision"],
+                              "private-poll", [
+            {"op": "put_contract", "id": "plain", "rules": []},
+            function("poll", "async () -> I64", poll), *bind("poll"),
+        ]))
+        candidate = client.call("commit_workspace", scope(changed))
+        error = client.call("build_package", dict(build, snapshot_id=candidate["snapshot_id"]), succeeds=False)
+        path = (f"{job} -> cleanup_effects::named_discard -> cleanup cleanup_effects.Blocking.dispose"
+                " -> cleanup_effects::join_worker -> builtin::thread_join_i64")
+        assert "thread_block" in error["message"] and path in error["message"], error
 
         for label, signature, body, prefix in [
             ("submitted-cleanup", "() -> Unit", """{

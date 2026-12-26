@@ -58,9 +58,9 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
             signature.clone(),
         );
     }
-    let ir = json!(ordinary_scalar::statements(&syntax, &BTreeMap::new())?);
+    let ir = json!(ordinary_scalar::statement_ir(&syntax, &BTreeMap::new(), true)?);
     let mut body =
-        crate::canonical_ast::project_scalar_ir_with_calls(&parameters, result, &ir, &catalog)?;
+        crate::canonical_ast::project_named_scalar(&parameters, result, &ir, &catalog, &BTreeMap::new(), &BTreeMap::new(), true)?;
     body.callable_kind = ScalarCallableKind::Async;
     let mut stored = std::collections::BTreeSet::new();
     let mut positions = positions.into_iter();
@@ -92,6 +92,11 @@ use std::collections::BTreeSet;
 fn strip(block: &mut syn::Block, sites: &mut Vec<bool>) -> Result<()> {
     for step in &mut block.stmts {
         let value = match step {
+            Stmt::Expr(Expr::While(w), None) => {
+                strip(&mut w.body, sites)?;
+                continue;
+            }
+            Stmt::Expr(Expr::Break(_) | Expr::Continue(_) | Expr::Assign(_), Some(_)) => continue,
             Stmt::Expr(Expr::If(branch), None) => {
                 strip(&mut branch.then_branch, sites)?;
                 if let Some((_, other)) = &mut branch.else_branch {
@@ -132,6 +137,11 @@ fn restore(
 ) -> Result<()> {
     for step in steps {
         let value = match step {
+            Statement::While { body, .. } => {
+                restore(body, sites, stored)?;
+                continue;
+            }
+            Statement::Break | Statement::Continue | Statement::Assign { .. } => continue,
             Statement::If {
                 then_branch,
                 else_branch,
@@ -164,6 +174,7 @@ fn restore(
 fn infer_moves(steps: &mut [Statement], stored: &mut BTreeSet<u32>) -> Result<()> {
     for step in steps.iter_mut().rev() {
         match step {
+            Statement::While { body, .. } => infer_moves(body, stored)?,
             Statement::If {
                 then_branch,
                 else_branch,

@@ -5,11 +5,15 @@ use super::*;
 type Callback = (String, String);
 #[derive(Clone)]
 enum Work {
-    Plain,
+    Plain(String),
     Invoke(Callback),
 }
 
-type Submissions = BTreeMap<String, BTreeSet<Callback>>;
+#[derive(Default)]
+pub(super) struct Submissions {
+    pub tasks: BTreeMap<String, BTreeSet<String>>,
+    pub callbacks: BTreeMap<String, BTreeSet<Callback>>,
+}
 
 fn slots(name: &str) -> &'static [usize] {
     match name {
@@ -30,7 +34,7 @@ pub(super) fn collect(
 ) -> Result<Submissions> {
     let mut scan = Scan {
         package, catalog, target, locals: BTreeMap::new(), instances: Vec::new(),
-        submissions: BTreeMap::new(), error: None,
+        submissions: Submissions::default(), error: None, closure_base: 0, loop_base: 0,
     };
     scan.visit_block_mut(body);
     match scan.error {
@@ -48,6 +52,8 @@ struct Scan<'a> {
     instances: Vec<Option<Work>>,
     submissions: Submissions,
     error: Option<ServerError>,
+    closure_base: usize,
+    loop_base: usize,
 }
 
 impl Scan<'_> {
@@ -56,6 +62,14 @@ impl Scan<'_> {
             Expr::Paren(p) => self.take(&mut p.expr),
             Expr::Path(path) => {
                 let id = self.locals.get(&path.path.get_ident()?.to_string())?;
+                if *id < self.closure_base {
+                    self.error.get_or_insert_with(|| validation("implicit closure capture of cold computation"));
+                    return None;
+                }
+                if *id < self.loop_base {
+                    self.error.get_or_insert_with(|| validation("outer cold computation may cross a loop backedge"));
+                    return None;
+                }
                 let work = self.instances[*id].take();
                 if work.is_none() {
                     self.error.get_or_insert_with(|| validation("cold computation already moved or submitted"));
@@ -75,7 +89,7 @@ impl Scan<'_> {
                     return None;
                 }
                 let work = if callable_parameters(&signature.typed).is_empty() {
-                    Work::Plain
+                    Work::Plain(name)
                 } else {
                     let callback = literal_callback_argument(call.args.first()).filter(|_| {
                         invokes_first_task_parameter(self.package, row).unwrap_or(false)
@@ -96,6 +110,33 @@ impl Scan<'_> {
     }
 }
 
+// Only a definite exit removes an arm at the immediate join. A loop
+// boundary independently protects every instance from the outer scope.
+fn exits(expr: &Expr) -> bool {
+    match expr {
+        Expr::Return(_) | Expr::Break(_) | Expr::Continue(_) => true,
+        Expr::Block(block) => block_exits(&block.block),
+        Expr::If(branch) => block_exits(&branch.then_branch)
+            && branch.else_branch.as_ref().is_some_and(|(_, other)| exits(other)),
+        _ => false,
+    }
+}
+
+fn block_exits(block: &syn::Block) -> bool {
+    matches!(block.stmts.last(), Some(syn::Stmt::Expr(expr, _)) if exits(expr))
+}
+
+impl Scan<'_> {
+    // A stored outer task cannot be transferred into a repeated invocation.
+    // Locals constructed inside it have fresh lifetimes on each iteration.
+    fn repeated(&mut self, visit: impl FnOnce(&mut Self)) {
+        let outer = std::mem::replace(&mut self.loop_base, self.instances.len());
+        visit(self);
+        self.instances.truncate(self.loop_base);
+        self.loop_base = outer;
+    }
+}
+
 impl VisitMut for Scan<'_> {
     fn visit_block_mut(&mut self, block: &mut syn::Block) {
         let outer = self.locals.clone();
@@ -111,12 +152,35 @@ impl VisitMut for Scan<'_> {
         if let Some((_, no)) = &mut expr.else_branch {
             self.visit_expr_mut(no);
         }
-        // A later use requires ownership on both paths.
-        for &id in self.locals.values() {
-            if yes[id].is_none() {
-                self.instances[id] = None;
+        // An exiting arm cannot invalidate a transfer on the only path
+        // reaching the next statement. Activation edges from both arms remain.
+        if expr.else_branch.as_ref().is_some_and(|(_, other)| exits(other)) {
+            self.instances = yes;
+        } else if !block_exits(&expr.then_branch) {
+            for &id in self.locals.values() {
+                if yes[id].is_none() {
+                    self.instances[id] = None;
+                }
             }
         }
+    }
+
+    fn visit_expr_while_mut(&mut self, expr: &mut syn::ExprWhile) {
+        self.repeated(|scan| visit_mut::visit_expr_while_mut(scan, expr));
+    }
+
+    fn visit_expr_loop_mut(&mut self, expr: &mut syn::ExprLoop) {
+        self.repeated(|scan| visit_mut::visit_expr_loop_mut(scan, expr));
+    }
+
+    fn visit_expr_for_loop_mut(&mut self, expr: &mut syn::ExprForLoop) {
+        self.repeated(|scan| visit_mut::visit_expr_for_loop_mut(scan, expr));
+    }
+
+    fn visit_expr_closure_mut(&mut self, expr: &mut syn::ExprClosure) {
+        let outer = std::mem::replace(&mut self.closure_base, self.instances.len());
+        visit_mut::visit_expr_closure_mut(self, expr);
+        self.closure_base = outer;
     }
 
     fn visit_expr_await_mut(&mut self, expr: &mut syn::ExprAwait) {
@@ -185,8 +249,13 @@ impl VisitMut for Scan<'_> {
         for (i, arg) in call.args.iter_mut().enumerate() {
             if positions.contains(&i) {
                 if let Some(work) = self.take(arg) {
-                    if let Work::Invoke(callback) = work {
-                        self.submissions.entry(name.clone()).or_default().insert(callback);
+                    match work {
+                        Work::Invoke(callback) => {
+                            self.submissions.callbacks.entry(name.clone()).or_default().insert(callback);
+                        }
+                        Work::Plain(task) => {
+                            self.submissions.tasks.entry(name.clone()).or_default().insert(task);
+                        }
                     }
                     continue;
                 }
