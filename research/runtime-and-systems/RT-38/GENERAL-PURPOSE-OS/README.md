@@ -76,7 +76,7 @@ Repeat allocation, partial failure, exhaustion, cancellation, revocation and reu
 
 After the basic allocator, compare demand paging, copy-on-write and swap with resident private pages. Inject a fault under memory pressure in the pager itself. Reserve a bounded recovery pool and trace circular waits. Consider NUMA placement only on a separately specified multi-node machine.
 
-The [Linux descriptor lease study](LEASE-FD-01/REPORT.md) recorded both quota policies through teardown. Its independent checker stopped on reordered evidence, leaving the comparison inconclusive. The [archive qualification protocol](LEASE-FD-AUDIT-01/protocol.md) requires a separate rejection receipt for each evidence mutation.
+The [Linux descriptor lease study](LEASE-FD-01/REPORT.md) recorded both quota policies through teardown. Its independent checker stopped on reordered evidence, leaving the comparison inconclusive. The [replacement ledger](LEASE-FD-AUDIT-01/REPORT.md) reconciled the eight archived traces and rejected ten original evidence changes plus one missing-field control.
 
 ## OS-03 Asynchronous IPC
 

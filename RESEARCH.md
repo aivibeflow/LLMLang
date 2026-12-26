@@ -4585,6 +4585,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 passive PC99 startup across Bochs quantum and IPS](research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md)
 - **os-resource-domains** (partial) — Can independently replaceable LLMLang components confine authority and account for all delegated resources?
   - [RT-38 OS-02 · Linux descriptor leases and an interrupted ledger check](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/REPORT.md)
+  - [RT-38 OS-02 · Descriptor ledger qualification on archived traces](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-AUDIT-01/REPORT.md)
 - **os-async-ipc** (partial) — When do asynchronous protocols improve on a synchronous seL4 call while preserving delivery and buffer ownership?
   - [RT-38 OS-03 · Conditional signalling in a single-slot completion queue](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md)
   - [RT-38 OS-03 · Repeated waits across two generations](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md)
