@@ -16,7 +16,8 @@ from mcp_test_daemon import daemon
 from unified_duplicates_e2e import create
 
 
-PACKAGE = "active_size"
+# The choose fixture uses the ADR-034 explicit scalar failure statement.
+PACKAGE = "builtin"
 MAX_SIZE = (1 << 64) - 1
 
 

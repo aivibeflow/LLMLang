@@ -1,7 +1,7 @@
 //! Exact source context for compound bodies that cannot infer parameter types.
 use super::{framing_scan, owned, range};
-use crate::{canonical_ast::{AuthoredExpression as Expr, AuthoredStatement as Stmt, BodyType, ScalarBody, ScalarType}, invalid, Result};
-use syn::{Block, Ident, Pat};
+use crate::{canonical_ast::{BodyType, ScalarBody}, invalid, Result};
+use syn::{Block, Ident};
 
 pub(super) enum Context {
     Cursor(super::owned_cursor::Context),
@@ -12,7 +12,7 @@ pub(super) enum Context {
     Append { output: Ident, input: Ident },
     Range(Vec<Ident>),
     Scan { input: Ident, mixed: Ident },
-    SumTry { input: Ident, result: BodyType },
+    SumTry { inputs: Vec<Ident>, result: BodyType },
 }
 
 impl Context {
@@ -31,11 +31,15 @@ impl Context {
         }
         let Some((parameters, result)) = signature.strip_prefix('(').and_then(|text| text.split_once(") -> "))
             else { return Ok(None) };
-        if let Some((input, parameter)) = parameters.split_once(": ") {
-            if parameter == result && matches!(result, "Option<Bool>" | "\"Result<Bool, I32>\"") {
+        if matches!(result, "Option<Bool>" | "\"Result<Bool, I32>\"") {
+            let ty = result.trim_matches('"');
+            let sig = crate::signature::decode_signature(signature)?;
+            let Some(params) = sig["parameters"].as_array() else { return Ok(None) };
+            if !params.is_empty() && params.iter().all(|p| p["type"] == ty) {
+                let inputs = params.iter().map(|p| ident(p["name"].as_str().unwrap_or_default()))
+                    .collect::<Result<Vec<_>>>()?;
                 return Ok(Some(Self::SumTry {
-                    input: ident(input)?,
-                    result: crate::canonical_ast::parse_body_type_annotation(result.trim_matches('"'))?,
+                    inputs, result: crate::canonical_ast::parse_body_type_annotation(ty)?,
                 }));
             }
         }
@@ -87,38 +91,28 @@ impl Context {
                 _ => range::project(block, parameters),
             },
             Self::Scan { input, mixed } => framing_scan::project(block, input, Some(mixed)),
-            Self::SumTry { input, result } => sum_try(block, input, result),
+            Self::SumTry { inputs, result } => {
+                let params = inputs.iter().map(|id| {
+                    Ok((super::parametric_sum::name(&id.to_string())?, result.clone()))
+                }).collect::<Result<Vec<_>>>()?;
+                let statements = super::parametric_sum::sequence(block, result, params.clone())?;
+                let body = ScalarBody::normalize(&params, result.clone(), &statements)?;
+                if !body.statements.iter().any(has_try) {
+                    return Err(invalid("expected explicit sum propagation"));
+                }
+                Ok(body)
+            }
         }
     }
 }
 
-fn sum_try(block: &Block, input: &Ident, result: &BodyType) -> Result<ScalarBody> {
-    let unsupported = || invalid("expected one by-value propagation and return of its success payload");
-    let [syn::Stmt::Local(local), _] = block.stmts.as_slice() else { return Err(unsupported()); };
-    let Pat::Ident(payload) = &local.pat else { return Err(unsupported()); };
-    let payload = &payload.ident;
-    let constructor: Ident = syn::parse_str(if matches!(result, BodyType::Option(_)) { "Some" } else { "Ok" })
-        .expect("sum constructor");
-    let expected: Block = syn::parse_quote!({ let #payload = #input?; #constructor(#payload) });
-    if [input, payload].iter().any(|name| {
-        let name = name.to_string();
-        name.starts_with("r#") || matches!(name.as_str(), "Some" | "None" | "Ok" | "Err")
-    }) || super::compound::render(block)? != super::compound::render(&expected)? {
-        return Err(unsupported());
+fn has_try(stmt: &crate::canonical_ast::Statement) -> bool {
+    use crate::canonical_ast::{Expression as E, Statement as S};
+    match stmt {
+        S::Let { initializer: E::Try { .. }, .. } | S::Discard { value: E::Try { .. } } => true,
+        S::Return { value: E::Some { operand } | E::Ok { operand } } =>
+            matches!(operand.as_ref(), E::Try { .. }),
+        S::Match { arms, .. } => arms.iter().any(|arm| arm.statements.iter().any(has_try)),
+        _ => false,
     }
-    let value = Box::new(Expr::Name(payload.to_string()));
-    let returned = match result {
-        BodyType::Option(_) => Expr::Some { operand: value },
-        _ => Expr::Ok { operand: value },
-    };
-    ScalarBody::normalize(
-        &[(input.to_string(), result.clone())], result.clone(),
-        &[
-            Stmt::Let {
-                name: payload.to_string(), ty: BodyType::Scalar(ScalarType::Bool),
-                initializer: Expr::Try { operand: Box::new(Expr::Name(input.to_string())) },
-            },
-            Stmt::Return(returned),
-        ],
-    )
 }

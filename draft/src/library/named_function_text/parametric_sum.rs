@@ -1,5 +1,5 @@
 //! Closed, by-value sum declarations (ADR-046). No instance capabilities.
-//! Each arm transfers at most one live slot. Matching consumes the
+//! Each transfer consumes one live slot. Matching consumes the
 //! scrutinee, and each payload is local to its own arm.
 use super::{compound, NamedFunctionText, TEXT_VERSION};
 use crate::canonical_ast::{
@@ -51,7 +51,7 @@ pub fn covers(sig: &Value) -> bool {
     supported(sig).is_some()
 }
 
-fn name(value: &str) -> Result<String> {
+pub(super) fn name(value: &str) -> Result<String> {
     if value.starts_with("r#")
         || matches!(value, "Some" | "None" | "Ok" | "Err" | "Option" | "Result")
         || syn::parse_str::<syn::Ident>(value).is_err()
@@ -74,8 +74,80 @@ fn slot(expr: &Syntax) -> Result<String> {
 
 type Slots = Vec<(String, BodyType)>;
 
+// A failed try returns the original error or None. On success the sum
+// is consumed, and only its payload can enter the continuation.
+fn propagation(expr: &Syntax, result: &BodyType, slots: &mut Slots) -> Result<(Expr, BodyType)> {
+    let bad = || invalid("propagation requires a live slot of the exact result sum type");
+    let Syntax::Try(attempt) = expr else { return Err(bad()) };
+    if !attempt.attrs.is_empty() {
+        return Err(bad());
+    }
+    let id = slot(&attempt.expr)?;
+    let index = slots.iter().rposition(|(key, _)| key == &id).ok_or_else(bad)?;
+    let (_, ty) = slots.remove(index);
+    if &ty != result {
+        return Err(bad());
+    }
+    let payload = match ty {
+        BodyType::Option(t) | BodyType::Result(t, _) => *t,
+        _ => return Err(bad()),
+    };
+    Ok((Expr::Try { operand: Box::new(Expr::Name(id)) }, payload))
+}
+
+// Restrict the prefix to immutable moves out of sums and explicit
+// discard. A name cannot hide a consumed parameter and resurrect it.
+pub(super) fn sequence(block: &syn::Block, result: &BodyType, mut slots: Slots) -> Result<Vec<Stmt>> {
+    let bad = || invalid("expected immutable sum propagation followed by a tail result");
+    let (last, prefix) = block.stmts.split_last().ok_or_else(bad)?;
+    let mut names = slots.iter().map(|(id, _)| id.clone()).collect::<std::collections::BTreeSet<_>>();
+    let mut statements = Vec::new();
+    for statement in prefix {
+        statements.push(match statement {
+            syn::Stmt::Local(local) if local.attrs.is_empty() => {
+                let Pat::Ident(binding) = &local.pat else { return Err(bad()) };
+                let init = local.init.as_ref().ok_or_else(bad)?;
+                let id = name(&binding.ident.to_string())?;
+                if !binding.attrs.is_empty() || binding.by_ref.is_some() || binding.subpat.is_some()
+                    || binding.mutability.is_some() || init.diverge.is_some() || !names.insert(id.clone())
+                {
+                    return Err(bad());
+                }
+                let (initializer, ty) = propagation(&init.expr, result, &mut slots)?;
+                slots.push((id.clone(), ty.clone()));
+                Stmt::Let { name: id, ty, initializer }
+            }
+            syn::Stmt::Expr(expr, Some(_)) =>
+                Stmt::Discard(propagation(expr, result, &mut slots)?.0),
+            _ => return Err(bad()),
+        });
+    }
+    statements.push(match last {
+        syn::Stmt::Expr(Syntax::Return(output), _) if output.attrs.is_empty() =>
+            Stmt::Return(value(output.expr.as_deref().ok_or_else(bad)?, result, &slots)?),
+        syn::Stmt::Expr(expr, None) => tail(expr, result, slots)?,
+        _ => return Err(bad()),
+    });
+    Ok(statements)
+}
+
+fn arm_body(expr: &Syntax, result: &BodyType, slots: Slots) -> Result<Vec<Stmt>> {
+    match expr {
+        Syntax::Block(block) if block.attrs.is_empty() && block.label.is_none() =>
+            sequence(&block.block, result, slots),
+        _ => Ok(vec![Stmt::Return(value(expr, result, &slots)?)]),
+    }
+}
+
 fn value(expr: &Syntax, result: &BodyType, slots: &Slots) -> Result<Expr> {
-    let moved = |input, expected: &BodyType| {
+    let moved = |input: &Syntax, expected: &BodyType| {
+        if matches!(input, Syntax::Try(_)) {
+            let (attempt, payload) = propagation(input, result, &mut slots.clone())?;
+            if payload != *expected {
+                return Err(invalid("propagated success payload has the wrong type"));
+            }
+            return Ok(attempt);
+        }
         let id = slot(input)?;
         if slots.iter().rev().find(|(k, _)| k == &id).map(|(_, ty)| ty) != Some(expected) {
             return Err(invalid(
@@ -143,7 +215,7 @@ fn tail(expr: &Syntax, result: &BodyType, mut slots: Slots) -> Result<Stmt> {
         return Err(bad());
     }
     let id = slot(&branch.expr)?;
-    let index = slots.iter().position(|(k, _)| k == &id).ok_or_else(bad)?;
+    let index = slots.iter().rposition(|(k, _)| k == &id).ok_or_else(bad)?;
     let (_, ty) = slots.remove(index);
     let Pat::TupleStruct(pat) = &hit.pat else {
         return Err(bad());
@@ -202,18 +274,14 @@ fn tail(expr: &Syntax, result: &BodyType, mut slots: Slots) -> Result<Stmt> {
         }
         _ => return Err(bad()),
     };
-    let fallback = value(&miss.body, result, &slots)?;
+    let fallback = arm_body(&miss.body, result, slots.clone())?;
     slots.truncate(base);
     slots.push((item, *payload));
-    let arm = |pattern, v| AuthoredMatchArm {
-        pattern,
-        guard: None,
-        statements: vec![Stmt::Return(v)],
-    };
+    let arm = |pattern, statements| AuthoredMatchArm { pattern, guard: None, statements };
     Ok(Stmt::Match {
         scrutinee: Expr::Name(id),
         arms: vec![
-            arm(success, value(&hit.body, result, &slots)?),
+            arm(success, arm_body(&hit.body, result, slots)?),
             arm(failure, fallback),
         ],
     })
@@ -252,11 +320,8 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, AstEnvel
         return Err(invalid("generic sum body exceeds text budget"));
     }
     let syntax = compound::parse(source)?;
-    let [syn::Stmt::Expr(expr, None)] = syntax.stmts.as_slice() else {
-        return Err(invalid("expected one generic sum tail expression"));
-    };
-    let statement = tail(expr, &result, parameters.clone())?;
-    let body = ScalarBody::normalize(&parameters, result, &[statement])?;
+    let statements = sequence(&syntax, &result, parameters.clone())?;
+    let body = ScalarBody::normalize(&parameters, result, &statements)?;
     let named = NamedFunctionText {
         version: TEXT_VERSION,
         text: compound::render(&syntax)?,
@@ -300,6 +365,21 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn propagation_names_and_failure_order_replay() {
+        let sig = crate::signature::decode_signature(
+            "<T, E>(a: Result<T,E>, b: Result<T,E>) -> Result<T,E>",
+        ).unwrap();
+        let (mut named, body) = project(&sig, "{ let x = a?; b?; Ok(x) }").unwrap();
+        assert_eq!(replay(&named).unwrap(), Some(serde_json::to_value(&body).unwrap()));
+        let (_, renamed) = project(&sig, "{ let kept = a?; b?; Ok(kept) }").unwrap();
+        let (_, reordered) = project(&sig, "{ b?; let x = a?; Ok(x) }").unwrap();
+        assert_eq!(body, renamed);
+        assert_ne!(body.body.body_hash().unwrap(), reordered.body.body_hash().unwrap());
+        named.text = named.text.replace("b?;", "a?;");
+        assert!(replay(&named).is_err());
+    }
 
     #[test]
     fn generic_sum_roundtrip_preserves_names_and_binds_positions() {
