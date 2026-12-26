@@ -1612,6 +1612,13 @@ pub(super) fn put_unified_function(
     }
     parsed.check_unified_computation_signature().map_err(crate::validation)?;
     if names.contains("as_c_str") && names.contains("slice") && names.contains("match") {
+        if names.contains("len") {
+            let (named, ast) = llmlang_spg::named_function_text::bounded_c_str::author(parsed, source, provided)
+                .map_err(crate::validation)?;
+            check_exact_function_contract(package, provided)?;
+            super::unified_source::check_c_str_intrinsic(package)?;
+            return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(named));
+        }
         let (named, ast) = llmlang_spg::named_function_text::NamedFunctionText::from_c_str_match(parsed,source)
             .map_err(crate::validation)?;
         super::unified_source::check_c_str_intrinsic(package)?;

@@ -2361,7 +2361,7 @@ pub(crate) mod canonical_ast_tests {
                     .map(|argument| expression(argument, bindings, calls)).collect();
                 calls.borrowed_call(reference, &values)
             }
-            Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
+            Expression::IntegerConversion { .. } | Expression::DirectCall { .. } | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
             | Expression::RecordLiteral { .. }
             | Expression::MethodCall { .. }
             | Expression::FloatLiteral { .. } | Expression::FloatArithmetic { .. }

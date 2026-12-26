@@ -12748,6 +12748,9 @@ fallback. The public implementation and allocation policy are unchanged.
 A separate [literal conversion library](draft/reports/implementation-074-literal-c-str.md)
 verifies nine borrowed C-string discriminants and refinements through
 ordinary MCP and clean Git recovery. It has no process or descriptor.
+The [shared ByteSlice check](draft/reports/implementation-074-bounded-c-str.md)
+now accepts runtime inputs under the existing length-64 refusal rule.
+The stronger terminal and interior byte facts stay internal to the body.
 Freestanding main still performs signal setup and exit, and selected File
 acquisition still requires hosted support.
 Hosted runtime effects remain unproved, so the environment premise stays

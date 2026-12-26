@@ -4143,6 +4143,15 @@ fn lower_body_inner(
             return Ok((body, calls.into_iter().chain(selected).collect()));
         }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
+            if row["canonical_body"]["body"]["statements"][1]["value"]["kind"] == "shared_c_str_match" {
+                let id = row["impl_hash"].as_str().ok_or_else(|| validation("missing guarded caller"))?;
+                if !bindings.interfaces.get(id).is_some_and(|catalog| {
+                    slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+                        && collection_operation_is_intrinsic("slice::as_c_str", &package.manifest.language_version, catalog)
+                }) {
+                    return Err(validation("expected intrinsic guard and shared C-string test"));
+                }
+            }
             return Ok((body, BTreeSet::new()));
         }
         let declaration = package.function_signature(row).map_err(validation)?;

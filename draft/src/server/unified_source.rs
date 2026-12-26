@@ -944,7 +944,7 @@ pub(super) fn check_c_str_intrinsic(package: &Package) -> Result<()> {
 
 fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
     Ok(match expr {
-        Expression::LiteralCStrMatch { .. } => return Err(unsupported("nested C-string literal match")),
+        Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } => return Err(unsupported("nested C-string literal match")),
         Expression::Bool { value } => json!(["bool", value]),
         Expression::I64 { value } => json!(["i64", value]),
         Expression::Integer { ty, value } => integer(*ty, value)?,

@@ -78,6 +78,22 @@ pub(super) fn checked_lowering(
             "guarded byte reads require an ordinary synchronous body",
         ));
     }
+    if *body == llmlang_spg::named_function_text::bounded_c_str::shape() {
+        use llmlang_spg::{canonical_ast::byte_program::refusal, named_function_text::bounded_c_str};
+        super::unified_source::check_c_str_intrinsic(package)?;
+        if refusal::scalar_rule(provided) != Some(bounded_c_str::RULE)
+            || signature["result"] != "Bool" || signature["parameters"].as_array().map(Vec::len) != Some(1)
+            || signature["parameters"][0]["type"] != "ByteSlice"
+            || package.tables["interfaces"].values().any(|row| row["name"] == "slice.len")
+        {
+            return Err(validation("wrong shared C-string guard contract, intrinsic or parameter"));
+        }
+        let input = parameter(signature, 0)?;
+        return Ok(syn::parse_quote!({
+            if #input.len() != 64 { return Ok(false); }
+            Ok(core::ffi::CStr::from_bytes_with_nul(#input).is_ok())
+        }));
+    }
     if is_framing_header(signature) {
         if *body != llmlang_spg::named_function_text::framing_header_body() {
             return Err(validation("framing header requires the exact length guard, ordered bytes and both size bounds"));

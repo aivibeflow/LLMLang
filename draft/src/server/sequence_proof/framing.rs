@@ -228,6 +228,26 @@ fn prefix(stmts: &[Value], index: u64, empty: bool) -> Result<String> {
     Ok("(declare-const prefix (Seq Int))\n(declare-const old (Seq Int))\n(declare-const tail (Seq Int))\n(assert (or (not (seq.prefixof prefix prefix)) (and (seq.prefixof prefix old) (not (seq.prefixof prefix (seq.++ old tail))))))\n".into())
 }
 
+// Refine the actual bounded discriminant to the existing necessary length
+// condition. A first-zero scan and independent prefix/terminal specification
+// must agree on every possible initialized 64-byte input. Other lengths
+// return false before the intrinsic. No bytes are required on the short path.
+fn bounded_c_str(body: &Value) -> Result<String> {
+    let shape = llmlang_spg::named_function_text::bounded_c_str::shape();
+    if *body != serde_json::to_value(shape)? { return Err(unsupported()); }
+    let mut q = String::from("(declare-const n Int)\n(assert (>= n 0))\n");
+    for i in 0..64 {
+        q.push_str(&format!("(declare-const b{i} Int)\n(assert (<= 0 b{i} 255))\n"));
+    }
+    let first = (0..64).rev().fold("64".to_owned(), |rest, i| {
+        format!("(ite (= b{i} 0) {i} {rest})")
+    });
+    let prefix = (0..63).map(|i| format!("(distinct b{i} 0)")).collect::<Vec<_>>().join(" ");
+    q.push_str(&format!("(define-fun hit () Bool (ite (distinct n 64) false (= {first} 63)))\n\
+        (assert (or (and hit (distinct n 64)) (xor hit (and (= n 64) {prefix} (= b63 0)))))\n"));
+    Ok(q)
+}
+
 pub(super) fn conditions(row: &Value, predicate: &str) -> Result<String> {
     let body = &row["canonical_body"]["body"];
     let stmts = body["statements"].as_array().ok_or_else(unsupported)?;
@@ -238,6 +258,8 @@ pub(super) fn conditions(row: &Value, predicate: &str) -> Result<String> {
         "lower_hex_key()" => classification::scan(stmts, false),
         "identifier_bytes()" => classification::scan(stmts, true),
         "reject_unless(n0 == 40)" => guard(stmts, "(distinct n 40)", "0"),
+        "reject_unless(n0 == 64)" if body["statements"][1]["value"]["kind"] == "shared_c_str_match" =>
+            bounded_c_str(body),
         "reject_unless(n0 == 64)" => guard(stmts, "(distinct n 64)", "false"),
         "reject_unless(1 <= n0 <= 64)" => guard(stmts, "(not (<= 1 n 64))", "false"),
         "reject_unless(n0 >= 64)" => guard(stmts, "(< n 64)", "false"),
@@ -251,4 +273,32 @@ pub(super) fn conditions(row: &Value, predicate: &str) -> Result<String> {
         "empty_or_extends_prefix(arg1)" => prefix(stmts, 1, true),
         _ => Err(unsupported()),
     }
+}
+
+#[test]
+#[ignore = "requires Z3"]
+fn bounded_c_str_rejects_changed_extent_and_nul_tests() {
+    let mut solver = Solver::spawn().unwrap();
+    let mut solve = |wire: &str| {
+        solver.check(wire, &[], false, std::time::Instant::now() + std::time::Duration::from_secs(5)).unwrap()
+    };
+    let mut body = json!(llmlang_spg::named_function_text::bounded_c_str::shape());
+    let query = bounded_c_str(&body).unwrap();
+    assert!(matches!(solve(&query), Outcome::Unsat(_)));
+    for (old, new) in [
+        ("(distinct n 64)", "(distinct n 63)"),
+        ("(distinct n 64)", "(distinct n 65)"),
+        ("(= b0 0)", "false"),
+        ("(= b31 0)", "false"),
+        ("(= b62 0)", "false"),
+        ("(= b63 0)", "true"),
+        ("(= b63 0)", "false"),
+        ("false (= (ite", "true (= (ite"),
+    ] {
+        let changed = query.replacen(old, new, 1);
+        assert_ne!(query, changed);
+        assert!(matches!(solve(&changed), Outcome::Sat(_)), "{old} -> {new}");
+    }
+    body["statements"][1]["value"]["binding"] = json!(1);
+    assert!(bounded_c_str(&body).is_err());
 }

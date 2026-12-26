@@ -1852,6 +1852,8 @@ pub enum Expression {
     ByteString { length: u64, bytes: Vec<u8> },
     /// Closed match on a shared byte literal. Some(_) returns true and None false.
     LiteralCStrMatch { length: u64, bytes: Vec<u8> },
+    /// Discriminant only, following the same shared binding's checked length guard.
+    SharedCStrMatch { binding: u32 },
     DirectCall { reference: DirectCall, signature: DirectCallSignature, arguments: Vec<Expression> },
     PackageCall { reference: PackageCall, signature: PackageCallSignature, arguments: Vec<Expression> },
     LayoutQuery { reference: ExactLayoutQuery },
@@ -2568,7 +2570,7 @@ fn expr_contains_from_fn(expr: &Expression) -> bool {
         Expression::Bool { .. } | Expression::I64 { .. } | Expression::Integer { .. }
         | Expression::FloatLiteral { .. } | Expression::Binding { .. }
         | Expression::DirectCall { .. } | Expression::PackageCall { .. }
-        | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::OptionNone { .. }
         | Expression::None { .. } => false,
         Expression::PrimitiveCall { operand, .. } => {
@@ -4531,7 +4533,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         _ => Err(invalid(what)),
     };
     match expr {
-        Expression::LiteralCStrMatch { .. } => Err(invalid("nested C-string literal match")),
+        Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } => Err(invalid("nested C-string literal match")),
         Expression::Bool { .. } => scalar(ScalarType::Bool),
         Expression::I64 { .. } => scalar(ScalarType::I64),
         Expression::Integer { ty, value } => { ty.validate_integer(value)?; scalar(*ty) }
@@ -5744,7 +5746,7 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         | Expression::Integer { .. }
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
-        | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
         | Expression::U128 { .. } | Expression::ByteString { .. } => false,
         Expression::PrimitiveCall { operand, .. } => {
             operand.as_deref().is_some_and(expr_contains_record_form)
@@ -5848,7 +5850,7 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         | Expression::Integer { .. }
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
-        | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
         | Expression::U128 { .. } | Expression::ByteString { .. } => false,
         Expression::PrimitiveCall { operand, .. } => {
             operand.as_deref().is_some_and(expr_contains_sum_form)
@@ -6064,7 +6066,7 @@ impl BoundaryFacts {
             | Expression::Integer { .. }
             | Expression::FloatLiteral { .. }
             | Expression::Binding { .. }
-            | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
+            | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
             | Expression::U128 { .. } | Expression::ByteString { .. }
             | Expression::None { .. }
             | Expression::OptionNone { .. } => {}
@@ -6340,7 +6342,7 @@ fn check_expression_type_variables(expr: &Expression) -> Result<()> {
         }
         Expression::Bool { .. } | Expression::I64 { .. } | Expression::Integer { .. }
         | Expression::FloatLiteral { .. } | Expression::Binding { .. }
-        | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::OptionNone { .. } | Expression::CpuSupports { .. } => Ok(()),
     }
 }
@@ -6498,7 +6500,7 @@ fn check_try_context(
         | Expression::Integer { .. }
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
-        | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
         | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::None { .. }
         | Expression::OptionNone { .. } => Ok(()),
@@ -6798,7 +6800,7 @@ impl ClosureBindingScan {
             | Expression::I64 { .. }
             | Expression::Integer { .. }
             | Expression::FloatLiteral { .. }
-            | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
+            | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
             | Expression::U128 { .. } | Expression::ByteString { .. }
             | Expression::None { .. }
             | Expression::OptionNone { .. } => {}
@@ -6999,7 +7001,7 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
         | Expression::Integer { .. }
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
-        | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
         | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::None { .. }
         | Expression::OptionNone { .. } => Ok(()),
@@ -7913,6 +7915,10 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
+        if matches!(self.statements.last(), Some(Statement::Return { value: Expression::SharedCStrMatch { .. } })) {
+            return if self == &crate::named_function_text::bounded_c_str::shape() { Ok(()) }
+                else { Err(invalid("shared C-string match requires exact binding and length guard")) };
+        }
         if let [Statement::Return { value: Expression::LiteralCStrMatch { length, bytes } }]
             = self.statements.as_slice()
         {
