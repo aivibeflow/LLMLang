@@ -3128,7 +3128,7 @@ pub(super) fn solve(
     checks: &mut [Value], solver: &mut Solver, directory: &FilePath, manifest: &Value,
     history: Option<&super::verification_runs::History<'_>>,
 ) -> Result<()> {
-    use super::boolean_certificates as boolean;
+    use super::{boolean_certificates as boolean, sequence_certificates as sequence};
     use llmlang_spg::VerificationCertificate;
 
     let mut environment = std::env::vars_os()
@@ -3166,10 +3166,18 @@ pub(super) fn solve(
             let cache_hit = history_candidate.is_some_and(|(history, key)| {
                 history.sequence(check, key).any(|run| {
                     if let Some(value) = run.get("certificate") {
-                        if value["format"] == boolean::FORMAT
-                            && serde_json::from_value::<VerificationCertificate>(value.clone())
-                                .is_ok_and(|certificate| boolean::replay(wire, key, certificate.payload(), check))
-                        {
+                        let Some(format @ (boolean::FORMAT | sequence::FORMAT)) = value["format"].as_str() else {
+                            return false;
+                        };
+                        let Ok(certificate) = serde_json::from_value::<VerificationCertificate>(value.clone()) else {
+                            return false;
+                        };
+                        let accepted = if format == boolean::FORMAT {
+                            boolean::replay(wire, key, certificate.payload(), check)
+                        } else {
+                            sequence::replay(wire, key, &certificate, check)
+                        };
+                        if accepted {
                             history.certificate_hit(check, run);
                             return true;
                         }
@@ -3211,6 +3219,9 @@ pub(super) fn solve(
             && check.get("verification_run_reuse").is_none()
         {
             boolean::record(directory, manifest, wire, check);
+            if let Some(key) = history_key.as_deref().filter(|_| check.get("checked_certificate").is_none()) {
+                sequence::record(wire, key, check);
+            }
         }
         if let Some(key) = history_key.or_else(|| check["certificate_evidence"]["query_digest"].as_str().map(str::to_owned)) {
             check["history_query_digest"] = json!(key);

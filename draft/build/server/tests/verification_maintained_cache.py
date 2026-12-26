@@ -10,6 +10,7 @@ from time import monotonic_ns
 from mcp_e2e import TestSession, connect_http, scope
 from mcp_test_daemon import daemon
 
+FRAMING_PACKAGE_HITS = 28
 CATALOG = Path(__file__).resolve().parents[3] / "reports/implementation-073-075-live-named.json"
 
 
@@ -134,7 +135,7 @@ def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=Fals
                 "revision", "identities", "affected_functions", "diagnostics")})
         if operation in ("verify_workspace", "commit_workspace"):
             row["cache"] = reply["cache_stats"]
-            check_reuse(row, 2 if wave6 else 0)
+            check_reuse(row, FRAMING_PACKAGE_HITS if wave6 else 0)
         if operation == "verify_workspace":
             row["ok"] = reply["report"]["ok"]
             row["status"] = reply["report"]["report"]["status"]

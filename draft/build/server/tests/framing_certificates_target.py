@@ -1,17 +1,22 @@
 """Measure independent package proof replay on the maintained Linux framing graph."""
 import argparse
+from base64 import b64decode
 from collections import Counter
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 
-from verification_maintained_cache import CATALOG, digest, scope, session
+from verification_maintained_cache import CATALOG, FRAMING_PACKAGE_HITS, digest, scope, session
 
 PACKAGES = CATALOG.parents[1] / "packages"
 FRAMING = "bootstrap_spg_framing"
 PROVIDERS = ("builtin", "syscalls", "stdlib")
 EXPECTED = {"ordering_trit(result)", "selected_record_writes()"}
+# sourced_text_json() and trap_action_json() share one wire. Both
+# checks publish a certificate, but only one consumes a history lookup.
+TOTAL = FRAMING_PACKAGE_HITS
+SEQUENCE = "llmlang-sequence-valuation/v1"
 INVENTORY = json.loads(CATALOG.read_bytes())["packages"]
 
 
@@ -29,11 +34,13 @@ def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     assert [r["direct"] for r in imports] == [0, 0, 10, 0]
-    assert [r["certificates"] for r in imports] == [0, 0, 0, 0 if mode == "publish" else 2]
+    assert [r["certificates"] for r in imports] == [0, 0, 0, 2 if mode == "publish" else TOTAL + 1]
     assert not any(r["batches"] for r in records)
-    phases = ["commit"] if mode == "publish" else ["cold", "warm", "commit", "restart"]
+    phases = {"publish": ["commit"], "damaged": ["cold"]}.get(
+        mode, ["cold", "warm", "commit", "restart"])
     assert [r["phase"] for r in records[4:]] == phases
-    package = 2 if mode == "consume" else 0
+    package = {"consume": TOTAL, "damaged": TOTAL - 3}.get(mode, 2)
+    generated = {"publish": TOTAL - 1, "damaged": 4, "consume": 1}.get(mode, 0)
     for i, row in enumerate(records[4:]):
         stats = row["cache"]
         history = stats["verification_runs"]
@@ -44,13 +51,45 @@ def validate(records, mode):
         assert history["local_rows"] == avoided - package
         assert history["package_rows"] == history["package_solver_checks_avoided"] == package
         assert history["certificates_rechecked"] == stats["certificates"]["replayed"] == package
-        assert stats["certificates"]["generated"] == (2 if mode == "publish" else 0)
+        assert stats["certificates"]["generated"] == generated, stats
         if row["phase"] != "commit":
             assert row["status"] == "PARTIALLY_VERIFIED"
-            for key in ("projection", "checks", "queries"):
+            for key in ("projection", "checks", "queries", "proofs"):
                 assert row[key] == records[4][key]
         if row["phase"] == "restart":
             assert stats["generation_disk"]["hits"] > 0
+
+
+def compare(directory):
+    """Check the same six isolated consumer arms and the exact corrupt run IDs."""
+    changed = set((directory / "changed").read_text().splitlines())
+    assert len(changed) == 3
+    semantics = set()
+    for mode in ("baseline", "consume", "damaged"):
+        stores = []
+        for store in ("file", "sqlite"):
+            path = directory / f"{store}-{mode}" / "observations.json"
+            rows = json.loads(path.read_bytes())
+            validate(rows, mode)
+            stores.append([dict(row, store=None) for row in rows])
+            for row in rows:
+                if "projection" in row:
+                    semantics.add(digest([row[k] for k in ("projection", "status", "queries", "checks")]))
+        assert stores[0] == stores[1]
+        cold = stores[0][4]
+        solves = set(cold["solved"])
+        hits = set(cold["proofs"])
+        assert len(solves | hits) == 52 and not solves & hits
+        if mode == "baseline":
+            original = solves
+        elif mode == "consume":
+            assert original - solves == {k for k, p in cold["proofs"].items() if p["format"] == SEQUENCE}
+            intact = solves
+            refused = {k for k, p in cold["proofs"].items() if p["run"] in changed}
+            assert len(refused) == 3
+        else:
+            assert solves == intact | refused
+    assert len(semantics) == 1
 
 
 def run(binary, root, source, mode, store):
@@ -90,15 +129,30 @@ def run(binary, root, source, mode, store):
                 selected = [c for c in checks if c["kind"] == "body_conformance" and c["predicate"] in EXPECTED]
                 if name == FRAMING:
                     assert {c["predicate"] for c in selected} == EXPECTED and len(selected) == 2
-                    for c in selected:
+                    proofs = {}
+                    for c in checks:
                         evidence = c.get("verification_run_reuse", {})
-                        if mode == "consume":
-                            assert not c["solver_check"] and evidence["source"] == "package"
-                            assert evidence["certificate_rechecked"] and evidence["solver_check_avoided"]
-                            assert archived[evidence["run_id"]]["certificate"] == c["checked_certificate"]
-                        elif phase == "cold":
-                            assert c["solver_check"] and not evidence
-                    row["queries"] = {c["predicate"]: c["history_query_digest"] for c in selected}
+                        if evidence.get("source") != "package":
+                            continue
+                        assert not c["solver_check"] and evidence["certificate_rechecked"]
+                        assert evidence["solver_check_avoided"]
+                        cert = archived[evidence["run_id"]]["certificate"]
+                        assert cert == c["checked_certificate"]
+                        payload = b64decode(cert["payload"], validate=True)
+                        key = c["history_query_digest"]
+                        assert payload.startswith(key.encode()) and len(payload) < 10_000
+                        assert key not in proofs
+                        proofs[key] = dict(predicate=c["predicate"], format=cert["format"],
+                                           size=len(payload), run=evidence["run_id"])
+                    assert all(c["history_query_digest"] in proofs for c in selected)
+                    assert sum(p["format"] == SEQUENCE for p in proofs.values()) == (
+                        {"consume": TOTAL - 2, "damaged": TOTAL - 5}.get(mode, 0))
+                    row["proofs"] = proofs
+                    row["queries"] = sorted(c["history_query_digest"] for c in checks
+                                            if c.get("history_query_digest"))
+                    if phase == "cold":
+                        row["solved"] = sorted(c["history_query_digest"] for c in checks if c.get("solver_check"))
+                        assert len(row["solved"]) == direct
         records.append(row)
         print(name, phase, direct, batches, row.get("cache", {}).get("verification_runs", {}), flush=True)
         return response
@@ -116,13 +170,18 @@ def run(binary, root, source, mode, store):
         args = scope(client.call("open_workspace", {"package_name": FRAMING}))
         if mode != "publish":
             call(FRAMING, "cold", "verify_workspace", args)
+            if mode == "damaged":
+                (root / "observations.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
+                validate(records, mode)
+                return
             call(FRAMING, "warm", "verify_workspace", args)
         pub = call(FRAMING, "commit", "commit_workspace", args)
         current = inspect(client, FRAMING)
         assert archived.items() <= current.items()
         if mode == "publish":
             issued = [r for k, r in current.items() if k not in archived and "certificate" in r]
-            assert len(issued) == 2 and all(r["status"] == "VERIFIED" for r in issued)
+            assert len(issued) == TOTAL - 1 and all(
+                r["status"] == "VERIFIED" and r["certificate"]["format"] == SEQUENCE for r in issued)
             output = Path(pub["package_path"])
             for f in source.iterdir():
                 if f.suffix in (".dump", ".pb") and not f.name.startswith("verification_runs."):
@@ -133,21 +192,21 @@ def run(binary, root, source, mode, store):
             args = scope(client.call("open_workspace", {"package_name": FRAMING}))
             call(FRAMING, "restart", "verify_workspace", args)
             inspect(client, FRAMING)
-    validate(records, mode)
     (root / "observations.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
+    validate(records, mode)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("publish", "baseline", "consume"))
+    parser.add_argument("mode", choices=("publish", "baseline", "consume", "damaged"))
     parser.add_argument("server", type=Path)
     parser.add_argument("work", type=Path)
-    parser.add_argument("source", type=Path, nargs="?", help="uncertified input required for publish, otherwise defaults to current framing")
+    parser.add_argument("source", type=Path, nargs="?", help="previous two-certificate publication required for publish, otherwise defaults to current framing")
     parser.add_argument("--store", choices=("sqlite", "file"), default="sqlite")
     opts = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
     if opts.mode == "publish" and not opts.source:
-        parser.error("publish requires the original uncertified framing package")
+        parser.error("publish requires the previous two-certificate framing package")
     source = opts.source or PACKAGES / FRAMING
     run(opts.server.resolve(), opts.work.resolve(), source.resolve(), opts.mode, opts.store)
