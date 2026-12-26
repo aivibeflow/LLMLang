@@ -53,16 +53,27 @@ def entries(ids,key,src):
     return group
 
 
+def renamed_view(ids):
+    source = FORMS["view"][2].replace("x,n,ok","u,v,flag").replace("if ok => n","if flag => v")
+    return entries(ids,"view",source)[:1]
+
+
 def exercise(server,work):
     with session(server,work/"author") as c:
-        enums = apply(c,create(c,"nested"),"types",[enumeration("Status"),enumeration("Other"),
-            dict(sample("Sample"),copy_policy="forbidden"),sample("Alternate")])
+        types = [enumeration("Status"),enumeration("Other"),
+            dict(sample("Sample"),copy_policy="forbidden"),sample("Alternate")]
+        enums = apply(c,create(c,"nested"),"types",types)
+        peer = apply(c,create(c,"nested"),"types",types)
+        assert peer["workspace_id"] != enums["workspace_id"]
+        assert peer["identities"] == enums["identities"]
         ids = enums["identities"]
         layout = declarations(ids)
         for key,name,index in (("part","sample",99),("whole","ticket",1)):
             row = next(r for r in layout if r.get("id") == key)
             row["fields"].insert(index,dict(name=name,type={"constant_hash":ids["Sample"]}))
         base = apply(c,enums,"layout",layout)
+        peer = apply(c,peer,"layout",layout)
+        assert peer["identities"] == base["identities"]
         ids.update(base["identities"])
         drops = []
         for key,value in CLEAN.items():
@@ -70,6 +81,8 @@ def exercise(server,work):
             entries_[0]["canonical_body"] = entries_[0]["canonical_body"].replace("10i64",value)
             drops.extend(entries_)
         w = apply(c,base,"release",drops)
+        peer = apply(c,peer,"release",drops)
+        assert peer["identities"] == w["identities"]
         releases = {k:w["identities"][k+"release"] for k in KINDS}
         for key,(_,_,body) in FORMS.items():
             print(key)
@@ -97,6 +110,9 @@ def exercise(server,work):
                 releases[k] for k in ("last","branch","part")]
         print(len(checks),"mutation",len(made),"construction")
         pub = c.call("commit_workspace",scope(w))
+        # This independent workspace has no local spelling to reuse.
+        rejected = apply(c,peer,"rename",renamed_view(ids),succeeds=False)
+        assert rejected["message"] == "conflicting immutable implementation", rejected
         rows = c.call("inspect_spg",dict(package_name="nested",mode="raw"))["tables"]["functions"]
         reapply = []
         for key in FORMS:
@@ -177,11 +193,14 @@ def controls(c,ids):
         return c.call("open_workspace",dict(package_name="nested"))
     w = opened()
     view = FORMS["view"][2]
-    renamed = view.replace("x,n,ok","u,v,flag").replace("if ok => n","if flag => v")
-    # Same semantic identity. Alternate text cannot overwrite the immutable
-    # published source. The library test compares the projections directly.
-    alpha = apply(c,w,"rename",entries(ids,"view",renamed)[:1],succeeds=False)
-    assert "conflicting immutable implementation" in alpha["message"],alpha
+    # An imported local row keeps its original names and all proof inputs.
+    address = dict(workspace_id=w["workspace_id"],mode="raw")
+    before = c.call("inspect_spg",address)["tables"]["functions"]
+    alpha = apply(c,w,"rename",renamed_view(ids))
+    assert alpha["identities"]["view"] == ids["view"]
+    assert c.call("inspect_spg",address)["tables"]["functions"] == before
+    assert c.call("verify_workspace",scope(alpha))["report"]["ok"]
+    w = opened()
     distinct = apply(c,opened(),"fallback",entries(ids,"view",view.replace("7u8","9u8"))[:1])
     assert distinct["identities"]["view"] != ids["view"]
     bad = [
