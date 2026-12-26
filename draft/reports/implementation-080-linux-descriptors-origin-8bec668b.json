@@ -1,0 +1,107 @@
+{
+  "archive_commit": "8bec668b1c4ed77294a7e14ff8de000ccdc958e4",
+  "diagnostic": "ae98b842203e431dea6a3bf96e40341270a5a28ad601963d44af119cba675295",
+  "generated_program_rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "libc": {
+    "inputs": "7fbccf3141e3c9ecae4419f2d8c9e009a2e02d81a8754bc1247ca6a7f2d017bf",
+    "obligations": "743324ff06ef4649e4870f3752640056ad154c2a0d00dd6ad9dae6ec81d937a7",
+    "runs": "e67274fef5f2f2be156d933fff106162950084cf96bce3e859e41f23b8fee70f",
+    "source": "2196299ae5fd1d83adeb8d74cdd1bd6317b031421653d1cffffdcfb6762fa14d",
+    "status": "PARTIALLY_VERIFIED",
+    "version": "9b3af87aa29504033e921cf66cb08c9b63a2e7a3d8481d86dd3ac92852692f47"
+  },
+  "primitive_runtime_digest": "sha256:87c4afbace7910459ea81f0f4c0a70e7404bb4c2d59ea777b213bf80df1e5099",
+  "raw_report_sha256": "e51685ca0def5cbb60d5d7de03b83201cbe29b2b0e363d2a37145ca0bdc72ebe",
+  "receipt_sha256": "c73344d85bcdde249c945b8420d738ca31e743052e005fe4eb1ced1ab1c2a5d4",
+  "sequence_checks": [
+    {
+      "contract_hash": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+      "history_query_digest": "95cf37099df04cb239d0ade974150a83e5f8415240d34ffe9bb8d0cebe3739c6",
+      "implementation_hash": "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+      "kind": "body_conformance",
+      "predicate": "writes_errno_message(errno, dst)",
+      "rule_hash": "4b2327c23695fd5389c279a189c07a5925020360c33f1d432336b047bb65040e",
+      "solver": {
+        "fingerprint": {
+          "executable": "/workspace/py/bin/z3",
+          "executable_digest": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+          "mapped_files": {
+            "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+            "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+            "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+            "/usr/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+            "/usr/lib/x86_64-linux-gnu/libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+            "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+            "/workspace/py/bin/z3": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+          },
+          "version": "4.13.3"
+        },
+        "version": "4.13.3"
+      },
+      "solver_check": false,
+      "status": "VERIFIED"
+    },
+    {
+      "contract_hash": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+      "implementation_hash": "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+      "interface_hash": "b555f4063c7ea131005e8cd83f3cd64646a4e465b8426fa709b84c6fc0f18f81",
+      "kind": "public_refinement",
+      "predicate": "writes_errno_message(errno, dst)",
+      "rule_hash": "4b2327c23695fd5389c279a189c07a5925020360c33f1d432336b047bb65040e",
+      "solver": {
+        "fingerprint": {
+          "executable": "/workspace/py/bin/z3",
+          "executable_digest": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+          "mapped_files": {
+            "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+            "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+            "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+            "/usr/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+            "/usr/lib/x86_64-linux-gnu/libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+            "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+            "/workspace/py/bin/z3": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+          },
+          "version": "4.13.3"
+        },
+        "version": "4.13.3"
+      },
+      "solver_check": false,
+      "status": "VERIFIED"
+    }
+  ],
+  "server_source_commit": "e17fe973eabb4f0c0ae835b42e82eadbe1450c65",
+  "target": "linux-x86_64",
+  "toolchain": {
+    "floating_solver": null,
+    "scalar_tools": {
+      "Boogie": {
+        "executable_sha256": "9d334c7e9894e315f7f09a57a23dc80d59ea289b45f35bc5890b170672e0e1c7",
+        "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+      },
+      "Z3": {
+        "executable_sha256": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+        "version": "Z3 version 4.13.3 - 64 bit"
+      }
+    },
+    "sequence_solver": {
+      "fingerprint": {
+        "executable": "/workspace/py/bin/z3",
+        "executable_digest": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+        "mapped_files": {
+          "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+          "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+          "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+          "/usr/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+          "/usr/lib/x86_64-linux-gnu/libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+          "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+          "/workspace/py/bin/z3": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+        },
+        "version": "4.13.3"
+      },
+      "version": "4.13.3"
+    },
+    "server": "ca9aeec3248614beb78dac4967e21a0ce0dea0cb8feb8ece157eb15a031ef9ad",
+    "sources": {}
+  },
+  "toolchain_digest": "45313ca1a028d5e578f1c3502a5a6eeb1d43f6720c2fadcdae64416a36aefdcf"
+}
