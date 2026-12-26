@@ -2238,6 +2238,7 @@ impl Server {
             let context = unified_native::verification_context(&output)?;
             let report = self.backend_with_native_cleanup(
                 "verify", program, package, Some(roots), cleanup, proof_dependencies, context.as_ref(),
+                target == native::LINUX_X86_64 && !c_shared,
             )?;
             for &id in &streams {
                 memory_read::native_stream::require_proof(package, id, &report["report"])?;
@@ -2870,7 +2871,7 @@ impl Server {
         package: &Package,
         roots: Option<&BTreeSet<&str>>,
     ) -> Result<Value> {
-        self.backend_with_native_cleanup(action, program, package, roots, None, None, None)
+        self.backend_with_native_cleanup(action, program, package, roots, None, None, None, false)
     }
 
     fn backend_with_native_cleanup(
@@ -2882,6 +2883,7 @@ impl Server {
         cleanup: Option<native::cleanup_verification::Emission<'_>>,
         selected: Option<&BTreeMap<String, &Program>>,
         native_context: Option<&Value>,
+        linux_executable: bool,
     ) -> Result<Value> {
         let stats = (action == "verify" && !cache_stats::active() && cache_stats::journal_enabled())
             .then(cache_stats::Scope::start);
@@ -2940,7 +2942,19 @@ impl Server {
                     && imported_call.as_ref().is_none_or(|proof| !proof.covers(row))
             }).collect(),
         };
-        let result = self.check_plan_in_context(action, &plan, package, history_program, &unsupported, native_context)
+        // Scoped output proof: retain every native gate. Only offer a proof
+        // for a freshly generated owner query, with no foreign context and
+        // the exact selected provider projection. No state or verdict reuse.
+        let scoped = if linux_executable && program.unified && native_context.is_none()
+            && selected.is_some() && roots.is_some() && action == "verify"
+            && !plan.sequence_checks.is_empty()
+            && program.tables["verification_runs"].values().any(|r| r.get("certificate").is_some())
+        {
+            Some(verification_runs::History::selected_certificates(self, program, dependencies)?)
+        } else {
+            None
+        };
+        let result = self.check_plan_in_context(action, &plan, package, history_program, &unsupported, native_context, scoped.as_ref())
             .map(|mut reply| {
                 if let Some(context) = native_context {
                     reply["verification_context"] = context.clone();
@@ -4020,7 +4034,7 @@ impl Server {
         history_program: Option<&Program>,
         unsupported: &[&Value],
     ) -> Result<Value> {
-        self.check_plan_in_context(action, plan, package, history_program, unsupported, None)
+        self.check_plan_in_context(action, plan, package, history_program, unsupported, None, None)
     }
 
     fn proof_directory(&self, native_context: Option<&Value>) -> Result<PathBuf> {
@@ -4035,6 +4049,7 @@ impl Server {
         &self, action: &str, plan: &VerificationPlan, package: &Package,
         history_program: Option<&Program>,
         unsupported: &[&Value], native_context: Option<&Value>,
+        scoped_certificates: Option<&verification_runs::History<'_>>,
     ) -> Result<Value> {
         let proof_directory = self.proof_directory(native_context)?;
         let mut platform_refusals = Vec::new();
@@ -4055,7 +4070,7 @@ impl Server {
         if !sequence_checks.is_empty() {
             self.with_z3_solver(|solver| sequence_proof::solve(
                 &mut sequence_checks, solver, &proof_directory,
-                &plan.request["package"]["manifest"], history.as_ref(),
+                &plan.request["package"]["manifest"], history.as_ref().or(scoped_certificates),
             ))?;
         }
         if plan.no_solver_jobs {

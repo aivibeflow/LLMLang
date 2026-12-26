@@ -50,7 +50,12 @@ def check_reuse(row, framing_certificates=0):
     if framing_certificates and row["package"] == "bootstrap_spg_framing" and row["phase"] == "cold":
         runs = stats["verification_runs"]
         assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
-        assert runs["local_rows"] == 0 and runs["lookups"]["hits"] == framing_certificates, row
+        # The selected stdlib output may also replay its two copy queries.
+        # Lookup counts include nested checks, while package rows below
+        # count only the actual framing report.
+        assert runs["local_rows"] == 0 and runs["lookups"] in (
+            {"hits": framing_certificates, "misses": 54 - framing_certificates},
+            {"hits": framing_certificates + 2, "misses": 66 - framing_certificates}), row
         assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates, row
         assert runs["package_solver_checks_avoided"] == framing_certificates, row
     if row["phase"] in ("warm", "commit", "restart"):
@@ -137,6 +142,16 @@ def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=Fals
             row["cache"] = reply["cache_stats"]
             check_reuse(row, FRAMING_PACKAGE_HITS if wave6 else 0)
         if operation == "verify_workspace":
+            if wave6:
+                checks = reply["report"]["report"].get("sequence_checks", [])
+                row["sequence_digest"] = digest([{key: c.get(key) for key in (
+                    "kind", "implementation_hash", "predicate", "rule_hash", "status",
+                    "history_query_digest")} for c in checks])
+                row["sequence_queries"] = [
+                    dict(query=c["history_query_digest"], predicate=c["predicate"],
+                         status=c["status"], solver=c["solver_check"],
+                         reuse=c.get("verification_run_reuse"))
+                    for c in checks if c.get("history_query_digest")]
             row["ok"] = reply["report"]["ok"]
             row["status"] = reply["report"]["report"]["status"]
             row["projection"] = digest(reply["publication_projection"])

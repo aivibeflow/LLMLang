@@ -35,8 +35,9 @@ def inspect(client, name):
 def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
-    assert [r["direct"] for r in imports] == [0, 0, 10, 0]
-    assert [r["certificates"] for r in imports] == [0, 0, 0, PRIOR + 1 if mode == "publish" else TOTAL + 2]
+    # BASE predates both fragment proofs and selected Linux output replay.
+    assert [r["direct"] for r in imports] == [0, 0, 10 if mode == "baseline" else 8, 0]
+    assert [r["certificates"] for r in imports] == [0, 0, 3, PRIOR + 1 if mode == "publish" else TOTAL + 2]
     assert not any(r["batches"] for r in records)
     phases = {"publish": ["commit"], "damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])
@@ -48,7 +49,11 @@ def validate(records, mode):
         history = stats["verification_runs"]
         avoided = 52 if i else package
         assert row["direct"] == 52 - avoided
-        assert history["lookups"] == {"hits": avoided, "misses": 54 - avoided}
+        # Selected output checks also replay the two stdlib copy proofs.
+        # These are nested lookups, outside the framing report itself.
+        nested_hits, nested_misses = (0, 0) if mode == "baseline" else (2, 12)
+        assert history["lookups"] == {
+            "hits": avoided + nested_hits, "misses": 54 - avoided + nested_misses}
         assert history["solver_checks_avoided"] == avoided
         assert history["local_rows"] == avoided - package
         assert history["package_rows"] == history["package_solver_checks_avoided"] == package

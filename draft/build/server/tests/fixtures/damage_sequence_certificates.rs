@@ -15,13 +15,24 @@ fn main() {
         .filter(|(_, r)| r["certificate"]["format"] == "llmlang-sequence-fragments/v1")
         .map(|(id, _)| id.clone())
         .collect();
-    assert_eq!(ids.len(), 18);
-    // Choose three nontrivial cut traces with a first derivation.
-    let ids: Vec<_> = ids
-        .into_iter()
-        .filter(|id| runs[id]["certificate"]["payload"].as_str().unwrap().len() > 240)
-        .collect();
-    assert!(ids.len() >= 3);
+    let ids = if ids.len() == 3 {
+        // Linux stdlib. Two append obligations share the same wire.
+        // Exchange distinct witnesses and damage the other copy.
+        let mut ids = ids;
+        if runs[&ids[0]]["certificate"] == runs[&ids[1]]["certificate"] {
+            ids.swap(1, 2);
+        }
+        ids
+    } else {
+        assert_eq!(ids.len(), 18);
+        // Framing. Choose three cut traces with a first derivation.
+        let ids: Vec<_> = ids
+            .into_iter()
+            .filter(|id| runs[id]["certificate"]["payload"].as_str().unwrap().len() > 240)
+            .collect();
+        assert!(ids.len() >= 3);
+        ids
+    };
     // Exchange two complete proofs and invalidate the first branch size of
     // a third while retaining its exact query prefix.
     let a = runs[&ids[0]]["certificate"].clone();
