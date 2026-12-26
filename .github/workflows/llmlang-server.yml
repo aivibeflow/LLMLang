@@ -76,7 +76,9 @@ jobs:
         if: matrix.group == 'authoring'
         run: |
           python -B draft/build/server/run_timing.py mcp-transport -- python -B draft/build/server/tests/mcp_transport_e2e.py draft/build/server/target/debug/llmlang-server
-          python -B draft/build/server/tests/package_certificates_target.py draft/build/server/target/debug/llmlang-server
+          python -B draft/build/server/tests/package_certificates_target.py \
+            draft/build/server/target/debug/llmlang-server \
+            --conformance draft/build/server/target/debug/llmlang-server-conformance
       - name: Exercise MCP end-to-end group
         env:
           MCP_SUITE: ${{ matrix.group }}
