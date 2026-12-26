@@ -264,7 +264,7 @@ over all 10,698 output bytes. This control confers no current behavioral
 contract on the historical renderer. Its text is never compiled.
 
 The two stores reproduce the same sorted JSON evidence digest
-`55f34642ea041b0a3b6b9275a84b090faa281862ae1081717a850b8d3e2c8ba9`.
+`1afe51246b69eb506f09c81fea3316cb2a9e2017096bc284ed5832d2cc1ccac3`.
 The harness rejects changed proof identities, body indices, literal tables
 and write order. Each frozen generation independently checks seven
 positive cases and 34 refusals. A Linux driver links only the five distinct
@@ -370,12 +370,12 @@ and four validator edges retain their original empty requirements. These
 local queries do not create new exported rules or portable history rows.
 The validator keeps its separate linked check.
 
-On both stores the integrated workspace reused 10 local verdicts and
+On both stores the integrated workspace reused nine local verdicts and
 ran 25 queries (capacity, eight parsers and sixteen projection steps).
-Restarting with the same toolchain and process environment reused all 35
-local verdicts with zero solver calls. Rotating the 32 local receipts
-(seven from import and 25 from verification) among the wrong keys forced
-32 checks, including every projection lemma. In all three phases the
+Restarting with the same toolchain and process environment reused all 34
+local verdicts with zero solver calls. Rotating the 31 local receipts
+(six from import and 25 from verification) among the wrong keys forced
+31 checks, including every projection lemma. In all three phases the
 selected stdlib append certificate was independently replayed against
 the current body, obligation and query. The current ledger digest is
 `7e9af3b6d3b444925773db398e53a75b1bb73e6b38acaa9ba58203c86262adfd`.

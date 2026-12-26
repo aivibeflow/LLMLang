@@ -462,9 +462,9 @@ def current_replay(server, state, backend, expected):
 
 
 def misplaced(server, state, backend, prior):
-    # Include both the seven import receipts and the 25 workspace receipts.
+    # Include both the six import receipts and the 25 workspace receipts.
     files = sorted(set((state / "proof-cache").iterdir()) - prior)
-    assert len(files) == 7 + 1 + len(PARSER) + len(EMISSION)
+    assert len(files) == 6 + 1 + len(PARSER) + len(EMISSION)
     values = [f.read_bytes() for f in files]
     assert len(set(values)) == len(files)
     for path, wrong in zip(files, values[1:] + values[:1], strict=True):
@@ -497,8 +497,8 @@ def check_recovery(reply):
         c.get("role", c["kind"]) for c in reply["report"]["report"]["sequence_checks"] if c["solver_check"]
     }
     assert solved == {*PARSER, *EMISSION, *("checked_frame_" + role for role in FRAME)}
-    assert stats["direct_z3_checks_started"] == 32
-    assert stats["verdicts"] == dict(hits=3, misses=32)
+    assert stats["direct_z3_checks_started"] == 31
+    assert stats["verdicts"] == dict(hits=3, misses=31)
     assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 1
 
 
@@ -525,7 +525,7 @@ def check_solver_work(r, fresh):
     solved = {c.get("role", c["kind"]) for c in r["report"]["report"]["sequence_checks"] if c["solver_check"]}
     assert solved == ({"checked_frame_capacity", *PARSER, *EMISSION} if fresh else set())
     assert stats["direct_z3_checks_started"] == len(solved)
-    assert stats["verdicts"] == dict(hits=35 - len(solved), misses=len(solved))
+    assert stats["verdicts"] == dict(hits=34 - len(solved), misses=len(solved))
     assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 1
 
 

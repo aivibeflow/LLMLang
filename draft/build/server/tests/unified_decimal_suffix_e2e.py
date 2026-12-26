@@ -138,7 +138,7 @@ def exercise(server, work):
             pair_pin, repeated_owner, "move_pair", candidate=pair_signature,
             claim="record_result(left = a, right = b)", contract_id="pair_result",
         ), succeeds=False)
-        assert refusal["code"] == "ValidationFailed" and "expected a returned record literal" in refusal["message"], refusal
+        assert refusal["code"] == "ValidationFailed" and refusal["message"] == "record expressions require a copyable layout", refusal
         assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["revision"] == workspace["revision"]
         signature = signature.replace(declaration["structImplHash"], pin).replace("Usize", "USize")
 
