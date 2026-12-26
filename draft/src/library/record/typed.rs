@@ -560,6 +560,10 @@ impl SchedulingEffectEvidence {
     ///
     /// Report a known conflict first if the exclusion also intersects unknown bits.
     pub fn check_exclusions(self, requested: u32) -> Result<SchedulingExclusionCheck> {
+        self.check_allowed_mask(Self::allowed_after_exclusions(requested)?)
+    }
+
+    pub(crate) fn allowed_after_exclusions(requested: u32) -> Result<u32> {
         if requested & !KNOWN_SCHEDULING_EFFECTS != 0 {
             return Err(invalid("unknown bit in scheduling effect exclusion mask"));
         }
@@ -572,7 +576,7 @@ impl SchedulingEffectEvidence {
             excluded |= THREAD_BLOCK;
         }
 
-        self.check_absent(excluded)
+        Ok(KNOWN_SCHEDULING_EFFECTS & !excluded)
     }
 
     /// The exact normalized may and unresolved sets, respectively.

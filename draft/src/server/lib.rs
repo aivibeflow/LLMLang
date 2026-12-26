@@ -4875,8 +4875,8 @@ impl Server {
             }
         }
         if let Some(previous) = workspace.reports.get(&args.expected_revision) {
-            if previous["report"]["ok"] == true && previous.get("scheduling_projection").is_some()
-                && previous["scheduling_projection"] != verification.response["scheduling_projection"]
+            if previous["report"]["ok"] == true
+                && previous.get("scheduling_projection") != verification.response.get("scheduling_projection")
             {
                 return Err(ServerError::new("VerificationFailed",
                     "scheduling inputs changed after verification; verify the workspace again"));
