@@ -20,6 +20,7 @@ pub(super) struct Request {
     expected_version_hash: String,
     target: String,
     stage: String,
+    #[serde(default, deserialize_with = "present_build_option")]
     expected_unit_digest: Option<String>,
 }
 

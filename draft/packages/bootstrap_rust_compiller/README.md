@@ -532,7 +532,8 @@ rebuild, seed invocation or change to the compiler catalog.
 
 From the repository root, use the checked File O0 directory above and the
 same pinned toolchain. The Cargo JSON stream identifies the exact Rust
-dependencies of the adapter. Use a fresh destination.
+dependencies of the adapter. Use a fresh destination. The HTTP replay
+requires Python `jsonschema>=4.18,<5` for Draft 2020-12 validation.
 
 ```sh
 CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked --offline \
@@ -542,6 +543,14 @@ python3 -B draft/build/server/tests/current_verified_scalar_e2e.py \
   draft/build/server/target/debug/llmlang-server "$work/check/selfbuild" \
   "$work/host-build.jsonl" "$work/verified"
 ```
+
+The replay reads the live `tools/list` schemas on each daemon. It checks
+requests, compares JSON text with structured content on success and
+validates the complete response including required `cache_stats` before
+separating counters for cold and warm comparisons. Refusals must match
+the advertised `ToolError` in metadata and text and omit structured success
+content. Negative controls cover malformed requests, stale well-formed
+digests, missing counters, invalid nested counts and unexpected fields.
 
 ### Admission and handoff
 
@@ -559,7 +568,8 @@ forgery, loader injection or control over the trusted processes.
 
 1. MCP accepts only `package_name`, `expected_version_hash`, `stage`
    (`stage1` or `stage2`), `target` (`linux-x86_64`) and optionally the
-   previous `expected_unit_digest`. The last field checks equality and
+   previous `expected_unit_digest`. Omit it for a first request. An explicit
+   `null` is invalid. The last field checks equality and
    confers no authority. The [host](../../src/server/verified_scalar.rs)
    restores the live publication and checks it against the immutable
    catalog selection. Verification and encoding use that same in-memory
