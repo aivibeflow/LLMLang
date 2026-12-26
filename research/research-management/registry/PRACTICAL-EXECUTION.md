@@ -72,7 +72,7 @@ historical observation or a claim that all research was completed correctly.
 | Targeted | 2 | Perform only on demand when an affected technical decision, dependency or release claim needs evidence. |
 
 The table's open criterion IDs identify the exact remaining obligations in the
-linked registry file. The deliverable is the next useful step, not a weaker
+linked registry file. For all deferred studies, the [explicit implementation and external prerequisites in the main plan](../../../PLAN.md#implementation-and-external-prerequisites-for-deferred-research) identify the responsible layer and resumption gate. The deliverable is the next useful step, not a weaker
 replacement for all original acceptance tests. The stop rule is explicit.
 
 | Study / remaining criteria | Priority | Concrete next useful result | Avoid or defer |
