@@ -139,6 +139,10 @@ impl Server {
             }
             super::dependency_upgrade::effects::scalar_profile(target, &Default::default())?;
         }
+        // A cached catalog can outlive a damaged or replaced publication.
+        // Authenticate the live base and pinned providers before exposing
+        // signatures, continuing a page or proving any candidate.
+        self.check_live_inputs(program)?;
         let dependencies = self.dependency_packages(program)?;
         // Resolve once so selectors, visible interfaces and continuation
         // tokens all describe the same exact dependency closure.
